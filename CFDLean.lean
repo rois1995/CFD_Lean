@@ -108,3 +108,6 @@ import CFDLean.Exec.EulerReconstructionRefinement
 import CFDLean.Exec.NonuniformControls
 
 import CFDLean.Papers.JST1
+
+import CFDLean.Exec.FixedMeshRefinement
+import CFDLean.Exec.FixedMeshFixtures

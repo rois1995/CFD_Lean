@@ -242,6 +242,24 @@
       <data key="node_module">CFDLean.Exec.FV1DRefinement</data>
       <data key="node_path">CFDLean/Exec/FV1DRefinement.lean</data>
     </node>
+    <node id="CFDLean.Exec.FixedMesh">
+      <data key="node_label">CFDLean.Exec.FixedMesh</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FixedMesh</data>
+      <data key="node_path">CFDLean/Exec/FixedMesh.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FixedMeshFixtures">
+      <data key="node_label">CFDLean.Exec.FixedMeshFixtures</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FixedMeshFixtures</data>
+      <data key="node_path">CFDLean/Exec/FixedMeshFixtures.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FixedMeshRefinement">
+      <data key="node_label">CFDLean.Exec.FixedMeshRefinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FixedMeshRefinement</data>
+      <data key="node_path">CFDLean/Exec/FixedMeshRefinement.lean</data>
+    </node>
     <node id="CFDLean.Exec.Kernel">
       <data key="node_label">CFDLean.Exec.Kernel</data>
       <data key="node_layer">Exec</data>
@@ -1442,6 +1460,12 @@
       <data key="node_module">benchmarks.ReviewCases.EulerTraces</data>
       <data key="node_path">benchmarks/ReviewCases/EulerTraces.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.FixedMeshArray">
+      <data key="node_label">benchmarks.ReviewCases.FixedMeshArray</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.FixedMeshArray</data>
+      <data key="node_path">benchmarks/ReviewCases/FixedMeshArray.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.FixedMeshAssembly">
       <data key="node_label">benchmarks.ReviewCases.FixedMeshAssembly</data>
       <data key="node_layer">Benchmarks</data>
@@ -1767,6 +1791,21 @@
       <data key="edge_target_layer">Schemes</data>
     </edge>
     <edge source="CFDLean.Exec.FV1DRefinement" target="CFDLean.Schemes.Euler.FV1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.FixedMeshFixtures" target="CFDLean.Exec.FixedMesh">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FixedMeshRefinement" target="CFDLean.Exec.FixedMesh">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FixedMeshRefinement" target="CFDLean.Schemes.ScalarAdvectionGeometry">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
@@ -4181,6 +4220,16 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FixedMeshFixtures">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FixedMeshRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.Kernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -4837,6 +4886,11 @@
       <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="benchmarks.ReviewCases.EulerTraces" target="CFDLean.Exec.EulerTraces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.FixedMeshArray" target="CFDLean.Exec.FixedMeshFixtures">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

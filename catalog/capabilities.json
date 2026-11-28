@@ -35,6 +35,7 @@
   {"id": "scalar_upwind", "label": "Fixed-mesh scalar upwind advection", "parent": "multidimensional", "kind": "numerical_method", "status": "accepted", "evidence": {"milestones": ["SA"]}, "docs": ["references/MD-scalar-advection.md", "reviews/SA/Acceptance.md"]},
   {"id": "fixed_mesh_reindex", "label": "Fixed geometry and cellwise relabeling", "parent": "multidimensional", "kind": "geometry", "status": "implemented", "evidence": {"milestones": ["FG"]}, "docs": ["references/MD-fixed-geometry.md"]},
   {"id": "fixed_mesh_fv2d", "label": "Generic fixed-mesh multidimensional FV schemes", "parent": "multidimensional", "kind": "architecture", "status": "planned", "docs": ["roadmap/NEXT.md"]},
+  {"id": "md_scalar_array", "label": "Indexed scalar face traversal and exact-real refinement", "parent": "multidimensional", "kind": "numerical_method", "status": "implemented", "evidence": {"milestones": ["FGA"]}, "docs": ["references/MD-scalar-array.md"]},
   {"id": "future", "label": "Future refinement and backends", "parent": "cfd_lean", "kind": "group"},
   {"id": "ale", "label": "ALE", "parent": "future", "kind": "architecture", "status": "planned", "docs": ["roadmap/FUTURE.md"]},
   {"id": "amr", "label": "AMR", "parent": "future", "kind": "architecture", "status": "planned", "docs": ["roadmap/FUTURE.md"]},

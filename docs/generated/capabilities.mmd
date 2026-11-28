@@ -35,12 +35,13 @@ flowchart TD
     n_33["✅ Fixed-mesh scalar upwind advection"]
     n_34["🟡 Fixed geometry and cellwise relabeling"]
     n_35["⬜ Generic fixed-mesh multidimensional FV schemes"]
-    n_36["Future refinement and backends"]
-    n_37["⬜ ALE"]
-    n_38["⬜ AMR"]
-    n_39["⬜ MPI"]
-    n_40["⬜ GPU"]
-    n_41["🧪 JST paper 1 formalization"]
+    n_36["🟡 Indexed scalar face traversal and exact-real refinement"]
+    n_37["Future refinement and backends"]
+    n_38["⬜ ALE"]
+    n_39["⬜ AMR"]
+    n_40["⬜ MPI"]
+    n_41["⬜ GPU"]
+    n_42["🧪 JST paper 1 formalization"]
     n_0 --> n_1
     n_1 --> n_2
     n_1 --> n_3
@@ -76,9 +77,10 @@ flowchart TD
     n_28 --> n_33
     n_28 --> n_34
     n_28 --> n_35
-    n_0 --> n_36
-    n_36 --> n_37
-    n_36 --> n_38
-    n_36 --> n_39
-    n_36 --> n_40
-    n_23 --> n_41
+    n_28 --> n_36
+    n_0 --> n_37
+    n_37 --> n_38
+    n_37 --> n_39
+    n_37 --> n_40
+    n_37 --> n_41
+    n_23 --> n_42

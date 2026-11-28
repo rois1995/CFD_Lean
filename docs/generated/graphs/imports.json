@@ -274,6 +274,27 @@
       "path": "CFDLean/Exec/FV1DRefinement.lean"
     },
     {
+      "id": "CFDLean.Exec.FixedMesh",
+      "label": "CFDLean.Exec.FixedMesh",
+      "module": "CFDLean.Exec.FixedMesh",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FixedMesh.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FixedMeshFixtures",
+      "label": "CFDLean.Exec.FixedMeshFixtures",
+      "module": "CFDLean.Exec.FixedMeshFixtures",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FixedMeshFixtures.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FixedMeshRefinement",
+      "label": "CFDLean.Exec.FixedMeshRefinement",
+      "module": "CFDLean.Exec.FixedMeshRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FixedMeshRefinement.lean"
+    },
+    {
       "id": "CFDLean.Exec.Kernel",
       "label": "CFDLean.Exec.Kernel",
       "module": "CFDLean.Exec.Kernel",
@@ -1674,6 +1695,13 @@
       "path": "benchmarks/ReviewCases/EulerTraces.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.FixedMeshArray",
+      "label": "benchmarks.ReviewCases.FixedMeshArray",
+      "module": "benchmarks.ReviewCases.FixedMeshArray",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/FixedMeshArray.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.FixedMeshAssembly",
       "label": "benchmarks.ReviewCases.FixedMeshAssembly",
       "module": "benchmarks.ReviewCases.FixedMeshAssembly",
@@ -2119,6 +2147,27 @@
     {
       "source": "CFDLean.Exec.FV1DRefinement",
       "target": "CFDLean.Schemes.Euler.FV1D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Exec.FixedMeshFixtures",
+      "target": "CFDLean.Exec.FixedMesh",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FixedMeshRefinement",
+      "target": "CFDLean.Exec.FixedMesh",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FixedMeshRefinement",
+      "target": "CFDLean.Schemes.ScalarAdvectionGeometry",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Schemes"
@@ -5499,6 +5548,20 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.FixedMeshFixtures",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.FixedMeshRefinement",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.Kernel",
       "kind": "import",
       "source_layer": "Library",
@@ -6417,6 +6480,13 @@
     {
       "source": "benchmarks.ReviewCases.EulerTraces",
       "target": "CFDLean.Exec.EulerTraces",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.FixedMeshArray",
+      "target": "CFDLean.Exec.FixedMeshFixtures",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
