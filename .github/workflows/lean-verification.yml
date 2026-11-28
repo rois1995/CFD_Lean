@@ -87,6 +87,7 @@ jobs:
           ~/.elan/bin/lake build --wfail fv1d fv2d
           python3 scripts/test_fv1d.py -v
           python3 scripts/test_fv2d.py -v
+          python3 scripts/test_run_output.py -v
       - name: Check proposed arithmetic and finite-volume controls
         if: steps.docs.outputs.only != 'true'
         run: |

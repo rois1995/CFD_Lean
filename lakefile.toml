@@ -47,3 +47,6 @@ root = "E1NativeReplay"
 [[lean_exe]]
 name = "fv2d"
 root = "FV2Main"
+
+[[lean_lib]]
+name = "RunOutput"

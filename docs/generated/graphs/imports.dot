@@ -237,6 +237,7 @@ digraph {
   "FVMain" [label="FVMain", layer="Entry points", module="FVMain", path="FVMain.lean"];
   "Integrity" [label="Integrity", layer="Verification", module="Integrity", path="Integrity.lean"];
   "KernelAudit" [label="KernelAudit", layer="Verification", module="KernelAudit", path="KernelAudit.lean"];
+  "RunOutput" [label="RunOutput", layer="Entry points", module="RunOutput", path="RunOutput.lean"];
   "StatementChecks" [label="StatementChecks", layer="Verification", module="StatementChecks", path="StatementChecks.lean"];
   "benchmarks.E1NativeReplay" [label="benchmarks.E1NativeReplay", layer="Benchmarks", module="benchmarks.E1NativeReplay", path="benchmarks/E1NativeReplay.lean"];
   "benchmarks.ReviewCases.E1.Binary64" [label="benchmarks.ReviewCases.E1.Binary64", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Binary64", path="benchmarks/ReviewCases/E1/Binary64.lean"];
@@ -916,8 +917,9 @@ digraph {
   "Driver" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV2Main" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "CFDLean.Exec.EulerReconstruction" [kind="import", source_layer="Entry points", target_layer="Exec"];
-  "FVMain" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "FVMain" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "Integrity" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
   "KernelAudit" -> "CFDLean.Verification.BurgersB0Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersB1Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
@@ -932,6 +934,7 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.FV1DNonuniformVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.JST1Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "Integrity" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "RunOutput" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "StatementChecks" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
   "benchmarks.E1NativeReplay" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.Binary64" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
