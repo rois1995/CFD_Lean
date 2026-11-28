@@ -38,14 +38,15 @@ theorem scatter_refines [AddCommGroup S] (fs : Values S ni) (bs : Values S nb) (
   rw [show ∀ x : Values S n, x[i] = read x from fun _ => rfl]
   rw [read_fold read _ nb _ (fun j => if m.boundary[j].1 = i then bs[j] else 0)]
   · rw [read_fold read _ ni _ (fun j => FixedMesh.interior (geometry m).interfaces j fs[j] i)]
-    · simp [read, geometry] <;> rfl
+    · simp [read, geometry]
+      rfl
     · intro r j
       have hd := (m.interior[j]).distinct
       change ((r.set _ _).set _ _)[i.val] = _
       by_cases ho : m.interior[j].owner = i <;> by_cases hn : m.interior[j].neighbor = i <;>
         simp_all [read, FixedMesh.interior, geometry, Fin.val_inj, sub_eq_add_neg]
   · intro r j
-    by_cases h : m.boundary[j].1 = i <;> simp_all [read, Vector.getElem_set, Fin.val_inj]
+    by_cases h : m.boundary[j].1 = i <;> simp_all [read, Fin.val_inj]
 
 theorem step_refines [AddCommGroup S] [Module ℝ S] (flux : Area ℝ → S → S → S)
     (dt : ℝ) (u : Values S n) (ext : Values S nb) (i : Fin n) :
@@ -54,7 +55,7 @@ theorem step_refines [AddCommGroup S] [Module ℝ S] (flux : Area ℝ → S → 
         (FixedMesh.residual (geometry m).interfaces
           (fun j => (transfers m flux u ext).1[j]) (fun j => (transfers m flux u ext).2[j])) i := by
   simp [step, FixedMesh.step]
-  exact congrArg (fun x => u[i] - (dt / m.volume[i]) • x) (scatter_refines m _ _ i)
+  exact congrArg (fun x => (dt / m.volume[i]) • x) (scatter_refines m (transfers m flux u ext).1 (transfers m flux u ext).2 i)
 
 theorem upwind_refines (v a : Area ℝ) (l r : ℝ) :
     upwind v a l r = ScalarAdvection.flux (areaVector v) (areaVector a) l r := by

@@ -63,6 +63,7 @@ flowchart TD
 | Fixed-mesh scalar upwind advection | ✅ Accepted | [SA](../specifications/MD-scalar-advection-results.json), [MD-scalar-advection.md](../references/MD-scalar-advection.md), [Acceptance.md](../reviews/SA/Acceptance.md) |
 | Fixed geometry and cellwise relabeling | 🟡 Implemented / awaiting acceptance | [FG](../specifications/MD-fixed-geometry-results.json), [MD-fixed-geometry.md](../references/MD-fixed-geometry.md) |
 | Generic fixed-mesh multidimensional FV schemes | ⬜ Planned | [NEXT.md](../roadmap/NEXT.md) |
+| Indexed scalar face traversal and exact-real refinement | 🟡 Implemented / awaiting acceptance | [FGA](../specifications/MD-scalar-array-results.json), [MD-scalar-array.md](../references/MD-scalar-array.md) |
 | ALE | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |
 | AMR | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |
 | MPI | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |

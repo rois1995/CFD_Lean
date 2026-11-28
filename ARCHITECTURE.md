@@ -45,3 +45,7 @@ For inherited theorem types, see the [v4.36 port notes](evidence/port-types.md) 
 
 See the [concept map](docs/CONCEPTS.md) for concrete files and the [design principles](roadmap/PRINCIPLES.md) for the
 longer-term constraints.
+
+The [indexed fixed-mesh kernel](references/MD-scalar-array.md) materializes one integrated transfer per face,
+scatters it into cell residuals and reads the local volume in the update. Its exact-real interpretation connects
+these array operations to the mathematical geometry independently of the arithmetic backend.

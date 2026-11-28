@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-631 promised theorems, grouped by layer.
+635 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -68,13 +68,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 110 | 7 | 85 | 7 | 11 |
 | Time | 110 | 0 | 90 | 0 | 20 |
-| Execution | 90 | 0 | 89 | 0 | 1 |
-| **Total** | 631 | 17 | 413 | 30 | 171 |
+| Execution | 94 | 0 | 93 | 0 | 1 |
+| **Total** | 635 | 17 | 417 | 30 | 171 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 443 |
+| FVM | 447 |
 | method-free | 171 |
 
 | Milestone | Status | Theorems |
@@ -106,6 +106,7 @@ that this file equals the generated text. Do not edit by hand.
 | MD | accepted | 4 |
 | SA | accepted | 8 |
 | FG | pending | 2 |
+| FGA | pending | 4 |
 
 ## Foundations (12)
 
@@ -683,7 +684,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.ScalarAdvection.step_closed` | SA-C | FVM | accepted | A Forward Euler step on a mesh with empty boundary conserves scalar amount. |
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | pending | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 
-## Execution (90)
+## Execution (94)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -777,3 +778,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV1D.eulerReconstructedStep_refines` | E-F | FVM | pending | The reconstructed native step over the reals agrees with the oriented M1 Euler flux update. |
 | `CFDLean.Exec.FV1D.selectEulerPair_valid` | E-A | FVM | pending | Both selected endpoints pass the validity test when their mean passes. |
 | `CFDLean.Exec.FV1D.positiveState_iff_m1` | E-A | FVM | pending | The exact-real endpoint test agrees with M1 conservative-state admissibility. |
+| `CFDLean.Exec.Mesh2D.interior_refines` | FGA-F | FVM | pending | Each stored interior upwind flux reads the mathematical owner and neighbor. |
+| `CFDLean.Exec.Mesh2D.boundary_refines` | FGA-F | FVM | pending | Each stored boundary upwind flux uses the corresponding exterior mean. |
+| `CFDLean.Exec.Mesh2D.scatter_refines` | FGA-R | FVM | pending | Reading a sequential scatter equals the signed mathematical residual at that cell. |
+| `CFDLean.Exec.Mesh2D.scalar_step_refines` | FGA-U | FVM | pending | One indexed scalar step represents the fixed-geometry upwind update at every cell. |

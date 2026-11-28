@@ -713,6 +713,26 @@
       "evidence": []
     },
     {
+      "id": "md_scalar_array",
+      "label": "Indexed scalar face traversal and exact-real refinement",
+      "parent": "multidimensional",
+      "kind": "numerical_method",
+      "status": "implemented",
+      "evidence": [
+        {
+          "id": "FGA",
+          "type": "milestones",
+          "status": "pending",
+          "paths": [
+            "specifications/MD-scalar-array-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "references/MD-scalar-array.md"
+      ]
+    },
+    {
       "id": "future",
       "label": "Future refinement and backends",
       "parent": "cfd_lean",
@@ -966,6 +986,11 @@
     {
       "source": "multidimensional",
       "target": "fixed_mesh_fv2d",
+      "kind": "contains"
+    },
+    {
+      "source": "multidimensional",
+      "target": "md_scalar_array",
       "kind": "contains"
     },
     {

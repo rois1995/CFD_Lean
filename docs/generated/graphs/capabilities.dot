@@ -35,6 +35,7 @@ digraph {
   "scalar_upwind" [docs="[\"references/MD-scalar-advection.md\", \"reviews/SA/Acceptance.md\"]", evidence="[{\"id\": \"SA\", \"paths\": [\"specifications/MD-scalar-advection-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="numerical_method", label="Fixed-mesh scalar upwind advection", parent="multidimensional", status="accepted"];
   "fixed_mesh_reindex" [docs="[\"references/MD-fixed-geometry.md\"]", evidence="[{\"id\": \"FG\", \"paths\": [\"specifications/MD-fixed-geometry-results.json\"], \"status\": \"pending\", \"type\": \"milestones\"}]", kind="geometry", label="Fixed geometry and cellwise relabeling", parent="multidimensional", status="implemented"];
   "fixed_mesh_fv2d" [docs="[\"roadmap/NEXT.md\"]", evidence="[]", kind="architecture", label="Generic fixed-mesh multidimensional FV schemes", parent="multidimensional", status="planned"];
+  "md_scalar_array" [docs="[\"references/MD-scalar-array.md\"]", evidence="[{\"id\": \"FGA\", \"paths\": [\"specifications/MD-scalar-array-results.json\"], \"status\": \"pending\", \"type\": \"milestones\"}]", kind="numerical_method", label="Indexed scalar face traversal and exact-real refinement", parent="multidimensional", status="implemented"];
   "future" [docs="[]", evidence="[]", kind="group", label="Future refinement and backends", parent="cfd_lean"];
   "ale" [docs="[\"roadmap/FUTURE.md\"]", evidence="[]", kind="architecture", label="ALE", parent="future", status="planned"];
   "amr" [docs="[\"roadmap/FUTURE.md\"]", evidence="[]", kind="architecture", label="AMR", parent="future", status="planned"];
@@ -76,6 +77,7 @@ digraph {
   "multidimensional" -> "scalar_upwind" [kind="contains"];
   "multidimensional" -> "fixed_mesh_reindex" [kind="contains"];
   "multidimensional" -> "fixed_mesh_fv2d" [kind="contains"];
+  "multidimensional" -> "md_scalar_array" [kind="contains"];
   "cfd_lean" -> "future" [kind="contains"];
   "future" -> "ale" [kind="contains"];
   "future" -> "amr" [kind="contains"];

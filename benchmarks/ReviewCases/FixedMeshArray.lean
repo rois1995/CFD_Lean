@@ -19,13 +19,18 @@ private def replay (x : Fixture ℚ) := do
 #guard replay patch == some (#[2,4,-2,-4], #[0,1,6,3,0,0,8,0], #[1,3,6,8], #[7/8,21/8,5/4,3], 31/4)
 
 private def swapped : Fixture ℚ :=
-  {triangles with volumes := #[2,1], means := #[5,2], faces := #[(1,0,-1,2)],
-   boundaries := triangles.boundaries.map fun (i,a) => (1-i,a)}
+  { triangles with
+    volumes := #[2,1]
+    means := #[5,2]
+    faces := #[(1,0,-1,2)]
+    boundaries := triangles.boundaries.map fun (i,a) => (1-i,a)}
 
 -- Independently permute cell labels, interior record order and boundary record order.
 private def rotated : Fixture ℚ :=
-  {patch with means := #[4,1,3,2], faces := #[(3,0,1,0),(1,3,0,1),(2,0,0,1),(1,2,1,0)],
-   boundaries := patch.boundaries.reverse.map fun (i,a) => ((i+1)%4,a)}
+  { patch with
+    means := #[4,1,3,2]
+    faces := #[(3,0,1,0),(1,3,0,1),(2,0,0,1),(1,2,1,0)]
+    boundaries := patch.boundaries.reverse.map fun (i,a) => ((i+1)%4,a)}
 
 #guard replay swapped == some (#[6], #[-4,2,25,-2], #[17,4], #[63/16,3/2], 75/8)
 #guard replay rotated == some (#[4,-2,-4,2], #[0,8,0,0,3,6,1,0], #[8,1,3,6], #[3,7/8,21/8,5/4], 31/4)

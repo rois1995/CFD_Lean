@@ -2,7 +2,8 @@ name: Integration CI
 
 on:
   pull_request:
-    branches: [develop]
+    # Stacked implementation PRs target the preceding feature or proposal branch.
+    branches: [develop, 'feat/**', 'proposal/**']
 
 concurrency:
   group: integration-pr-${{ github.event.pull_request.number }}

@@ -285,6 +285,14 @@
       <data key="node_parent">multidimensional</data>
       <data key="node_status">planned</data>
     </node>
+    <node id="md_scalar_array">
+      <data key="node_docs">["references/MD-scalar-array.md"]</data>
+      <data key="node_evidence">[{"id": "FGA", "paths": ["specifications/MD-scalar-array-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_kind">numerical_method</data>
+      <data key="node_label">Indexed scalar face traversal and exact-real refinement</data>
+      <data key="node_parent">multidimensional</data>
+      <data key="node_status">implemented</data>
+    </node>
     <node id="future">
       <data key="node_docs">[]</data>
       <data key="node_evidence">[]</data>
@@ -435,6 +443,9 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="multidimensional" target="fixed_mesh_fv2d">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="multidimensional" target="md_scalar_array">
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="cfd_lean" target="future">

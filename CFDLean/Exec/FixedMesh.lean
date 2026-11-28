@@ -1,4 +1,4 @@
-import Mathlib.Data.Fintype.Pi
+import Std
 
 /-! Sequential face-array assembly. Fields and exterior states are supplied separately. -/
 namespace CFDLean.Exec.Mesh2D

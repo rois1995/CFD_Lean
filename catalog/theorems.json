@@ -8233,6 +8233,58 @@
       ],
       "summary": "A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field.",
       "source": "specifications/MD-fixed-geometry-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.interior_refines",
+      "id": "FGA-F",
+      "milestone": "FGA",
+      "module": "CFDLean.Exec.FixedMeshRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each stored interior upwind flux reads the mathematical owner and neighbor.",
+      "source": "specifications/MD-scalar-array-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.boundary_refines",
+      "id": "FGA-F",
+      "milestone": "FGA",
+      "module": "CFDLean.Exec.FixedMeshRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each stored boundary upwind flux uses the corresponding exterior mean.",
+      "source": "specifications/MD-scalar-array-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.scatter_refines",
+      "id": "FGA-R",
+      "milestone": "FGA",
+      "module": "CFDLean.Exec.FixedMeshRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reading a sequential scatter equals the signed mathematical residual at that cell.",
+      "source": "specifications/MD-scalar-array-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.scalar_step_refines",
+      "id": "FGA-U",
+      "milestone": "FGA",
+      "module": "CFDLean.Exec.FixedMeshRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "One indexed scalar step represents the fixed-geometry upwind update at every cell.",
+      "source": "specifications/MD-scalar-array-results.json"
     }
   ]
 }

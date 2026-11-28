@@ -9,8 +9,8 @@ Status date: 2026-11-28.
 
 **Review the [fixed-geometry implementation](../references/MD-fixed-geometry.md) against the
 [independently frozen FG-R proposal](../reviews/FG/Contract_Freeze.md).** The [scalar upwind implementation](../reviews/SA/Acceptance.md)
-is independently accepted on both meshes. The next scientific freeze is for the executable scalar array kernel and
-its one-step exact-real refinement. That execution layer uses fixed geometry and the accepted scalar physics adapter.
+is independently accepted on both meshes. The [provisional scalar array implementation](../references/MD-scalar-array.md) is ready for contract
+freeze and implementation review. That execution layer uses fixed geometry and the accepted scalar physics adapter.
 The [generic fixed-mesh assembly implementation](../references/MD-fixed-mesh-assembly.md) has received
 [independent acceptance](../reviews/MD/Acceptance.md) for MD-C, MD-K and MD-U.
 Burgers and Euler now use first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded
