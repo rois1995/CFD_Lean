@@ -1,5 +1,6 @@
 digraph {
   "CFDLean.Discrete.Assembly" [label="CFDLean.Discrete.Assembly", layer="Discrete", module="CFDLean.Discrete.Assembly", path="CFDLean/Discrete/Assembly.lean"];
+  "CFDLean.Discrete.FixedGeometry" [label="CFDLean.Discrete.FixedGeometry", layer="Discrete", module="CFDLean.Discrete.FixedGeometry", path="CFDLean/Discrete/FixedGeometry.lean"];
   "CFDLean.Discrete.FixedMesh" [label="CFDLean.Discrete.FixedMesh", layer="Discrete", module="CFDLean.Discrete.FixedMesh", path="CFDLean/Discrete/FixedMesh.lean"];
   "CFDLean.Discrete.Galerkin" [label="CFDLean.Discrete.Galerkin", layer="Discrete", module="CFDLean.Discrete.Galerkin", path="CFDLean/Discrete/Galerkin.lean"];
   "CFDLean.Discrete.Mesh" [label="CFDLean.Discrete.Mesh", layer="Discrete", module="CFDLean.Discrete.Mesh", path="CFDLean/Discrete/Mesh.lean"];
@@ -184,6 +185,7 @@ digraph {
   "CFDLean.Schemes.Scalar.Monotone" [label="CFDLean.Schemes.Scalar.Monotone", layer="Schemes", module="CFDLean.Schemes.Scalar.Monotone", path="CFDLean/Schemes/Scalar/Monotone.lean"];
   "CFDLean.Schemes.Scalar.NumericalFlux" [label="CFDLean.Schemes.Scalar.NumericalFlux", layer="Schemes", module="CFDLean.Schemes.Scalar.NumericalFlux", path="CFDLean/Schemes/Scalar/NumericalFlux.lean"];
   "CFDLean.Schemes.ScalarAdvection" [label="CFDLean.Schemes.ScalarAdvection", layer="Schemes", module="CFDLean.Schemes.ScalarAdvection", path="CFDLean/Schemes/ScalarAdvection.lean"];
+  "CFDLean.Schemes.ScalarAdvectionGeometry" [label="CFDLean.Schemes.ScalarAdvectionGeometry", layer="Schemes", module="CFDLean.Schemes.ScalarAdvectionGeometry", path="CFDLean/Schemes/ScalarAdvectionGeometry.lean"];
   "CFDLean.Time.Controls" [label="CFDLean.Time.Controls", layer="Time", module="CFDLean.Time.Controls", path="CFDLean/Time/Controls.lean"];
   "CFDLean.Time.ExplicitEuler" [label="CFDLean.Time.ExplicitEuler", layer="Time", module="CFDLean.Time.ExplicitEuler", path="CFDLean/Time/ExplicitEuler.lean"];
   "CFDLean.Time.ForwardEuler" [label="CFDLean.Time.ForwardEuler", layer="Time", module="CFDLean.Time.ForwardEuler", path="CFDLean/Time/ForwardEuler.lean"];
@@ -246,6 +248,7 @@ digraph {
   "scripts.MCNStatementDump" [label="scripts.MCNStatementDump", layer="Tooling", module="scripts.MCNStatementDump", path="scripts/MCNStatementDump.lean"];
   "scripts.PortTypesRawDump" [label="scripts.PortTypesRawDump", layer="Tooling", module="scripts.PortTypesRawDump", path="scripts/PortTypesRawDump.lean"];
   "CFDLean.Discrete.Assembly" -> "CFDLean.Schemes.Roe.Flux" [kind="import", source_layer="Discrete", target_layer="Schemes"];
+  "CFDLean.Discrete.FixedGeometry" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Discrete.FixedMesh" -> "CFDLean.Discrete.Assembly" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Discrete.Galerkin" -> "CFDLean.Discrete.Mesh" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Discrete.Mesh" -> "CFDLean.Geometry.Simplex" [kind="import", source_layer="Discrete", target_layer="Geometry"];
@@ -644,6 +647,8 @@ digraph {
   "CFDLean.Schemes.Scalar.Monotone" -> "CFDLean.Schemes.Scalar.NumericalFlux" [kind="import", source_layer="Schemes", target_layer="Schemes"];
   "CFDLean.Schemes.Scalar.NumericalFlux" -> "CFDLean.Physics.Scalar.ConservationLaw" [kind="import", source_layer="Schemes", target_layer="Physics"];
   "CFDLean.Schemes.ScalarAdvection" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Schemes", target_layer="Discrete"];
+  "CFDLean.Schemes.ScalarAdvectionGeometry" -> "CFDLean.Discrete.FixedGeometry" [kind="import", source_layer="Schemes", target_layer="Discrete"];
+  "CFDLean.Schemes.ScalarAdvectionGeometry" -> "CFDLean.Schemes.ScalarAdvection" [kind="import", source_layer="Schemes", target_layer="Schemes"];
   "CFDLean.Time.Controls" -> "CFDLean.Schemes.Boundary.AssemblyControls" [kind="import", source_layer="Time", target_layer="Schemes"];
   "CFDLean.Time.Controls" -> "CFDLean.Time.ExplicitEuler" [kind="import", source_layer="Time", target_layer="Time"];
   "CFDLean.Time.ExplicitEuler" -> "CFDLean.Schemes.Boundary.Assembly" [kind="import", source_layer="Time", target_layer="Schemes"];
@@ -844,6 +849,7 @@ digraph {
   "CFDLean" -> "CFDLean.Schemes.Scalar.Monotone" [kind="import", source_layer="Library", target_layer="Schemes"];
   "CFDLean" -> "CFDLean.Schemes.Scalar.NumericalFlux" [kind="import", source_layer="Library", target_layer="Schemes"];
   "CFDLean" -> "CFDLean.Schemes.ScalarAdvection" [kind="import", source_layer="Library", target_layer="Schemes"];
+  "CFDLean" -> "CFDLean.Schemes.ScalarAdvectionGeometry" [kind="import", source_layer="Library", target_layer="Schemes"];
   "CFDLean" -> "CFDLean.Time.Controls" [kind="import", source_layer="Library", target_layer="Time"];
   "CFDLean" -> "CFDLean.Time.ExplicitEuler" [kind="import", source_layer="Library", target_layer="Time"];
   "CFDLean" -> "CFDLean.Time.ForwardEuler" [kind="import", source_layer="Library", target_layer="Time"];
@@ -915,7 +921,7 @@ digraph {
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.Muscl" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.MusclReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.Weno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
-  "benchmarks.ReviewCases.ScalarAdvection" -> "CFDLean.Schemes.ScalarAdvection" [kind="import", source_layer="Benchmarks", target_layer="Schemes"];
+  "benchmarks.ReviewCases.ScalarAdvection" -> "CFDLean.Schemes.ScalarAdvectionGeometry" [kind="import", source_layer="Benchmarks", target_layer="Schemes"];
   "scripts.FV1DSmoke" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.JST1Dump" -> "CFDLean" [kind="import", source_layer="Tooling", target_layer="Library"];
   "scripts.MCNStatementDump" -> "CFDLean" [kind="import", source_layer="Tooling", target_layer="Library"];

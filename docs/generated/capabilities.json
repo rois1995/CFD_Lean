@@ -665,19 +665,40 @@
       "label": "Fixed-mesh scalar upwind advection",
       "parent": "multidimensional",
       "kind": "numerical_method",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "SA",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/MD-scalar-advection-results.json"
           ]
         }
       ],
       "docs": [
-        "references/MD-scalar-advection.md"
+        "references/MD-scalar-advection.md",
+        "reviews/SA/Acceptance.md"
+      ]
+    },
+    {
+      "id": "fixed_mesh_reindex",
+      "label": "Fixed geometry and cellwise relabeling",
+      "parent": "multidimensional",
+      "kind": "geometry",
+      "status": "implemented",
+      "evidence": [
+        {
+          "id": "FG",
+          "type": "milestones",
+          "status": "pending",
+          "paths": [
+            "specifications/MD-fixed-geometry-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "references/MD-fixed-geometry.md"
       ]
     },
     {
@@ -935,6 +956,11 @@
     {
       "source": "multidimensional",
       "target": "scalar_upwind",
+      "kind": "contains"
+    },
+    {
+      "source": "multidimensional",
+      "target": "fixed_mesh_reindex",
       "kind": "contains"
     },
     {

@@ -208,6 +208,7 @@
   "modules": [
     "CFDLean",
     "CFDLean.Discrete.Assembly",
+    "CFDLean.Discrete.FixedGeometry",
     "CFDLean.Discrete.FixedMesh",
     "CFDLean.Discrete.Galerkin",
     "CFDLean.Discrete.Mesh",
@@ -392,6 +393,7 @@
     "CFDLean.Schemes.Scalar.Monotone",
     "CFDLean.Schemes.Scalar.NumericalFlux",
     "CFDLean.Schemes.ScalarAdvection",
+    "CFDLean.Schemes.ScalarAdvectionGeometry",
     "CFDLean.Time.Controls",
     "CFDLean.Time.ExplicitEuler",
     "CFDLean.Time.ForwardEuler",
@@ -427,18 +429,22 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 6106,
+    "roots": 6136,
     "unsafe_reached": [],
-    "visited": 65768
+    "visited": 65798
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "f304d5b9c742fe9d4201918c6c0aaf606c2a5dfb6b2df4014990786b23a31944"
+      "sha256": "ef011c4a79ed5412858fe8db6bfc3c2f5618eee49ac632cc0048c52a4e1230d2"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
       "sha256": "03df5c208c38fcb294e2fc500b72125ebb3ca5013b72fe16d3bebbb52d1ed1f7"
+    },
+    "CFDLean.Discrete.FixedGeometry": {
+      "path": "CFDLean/Discrete/FixedGeometry.lean",
+      "sha256": "2c4c971692d8e105a88af44a636ef698eb888e9636d01f5b265156823e9c6eec"
     },
     "CFDLean.Discrete.FixedMesh": {
       "path": "CFDLean/Discrete/FixedMesh.lean",
@@ -1175,6 +1181,10 @@
     "CFDLean.Schemes.ScalarAdvection": {
       "path": "CFDLean/Schemes/ScalarAdvection.lean",
       "sha256": "c25efbe1908ed6d383fdbccfc63f3417fa30a1b02a24240b7c54daa0871e25d5"
+    },
+    "CFDLean.Schemes.ScalarAdvectionGeometry": {
+      "path": "CFDLean/Schemes/ScalarAdvectionGeometry.lean",
+      "sha256": "74c3bbc3081db7c0e58ff9c7c68742f3ec99cd9c7111881a473cbce80feb9674"
     },
     "CFDLean.Time.Controls": {
       "path": "CFDLean/Time/Controls.lean",
@@ -32379,6 +32389,524 @@
       "type": "\u2200 {S : Type u_1} {I : Type u_2} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] [inst_2 : Fintype I]\n  (g : CFDLean.Periodic.Grid I) (F : S \u2192 S) (a : S \u2192 S \u2192 \u211d) (dx dt : \u211d) (U : I \u2192 S),\n  \u2211 i, CFDLean.FV1D.step g F a dx dt U i = \u2211 i, U i",
       "unsafe": false
     },
+    "CFDLean.FixedMesh.Geometry": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.mk"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 Type u_1 \u2192 Type u_2 \u2192 Type u_3 \u2192 Type (max (max u_1 u_2) u_3)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry._sizeOf_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.rec",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces._sizeOf_inst",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry._sizeOf_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192 {B : Type u_3} \u2192 [SizeOf C] \u2192 [SizeOf I] \u2192 [SizeOf B] \u2192 CFDLean.FixedMesh.Geometry d C I B \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry._sizeOf_inst": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry._sizeOf_1",
+        "CFDLean.FixedMesh.Geometry"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry._sizeOf_inst",
+      "raw_type": null,
+      "root": true,
+      "type": "(d : \u2115) \u2192\n  (C : Type u_1) \u2192\n    (I : Type u_2) \u2192 (B : Type u_3) \u2192 [SizeOf C] \u2192 [SizeOf I] \u2192 [SizeOf B] \u2192 SizeOf (CFDLean.FixedMesh.Geometry d C I B)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.boundaryArea": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.boundaryArea",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192 {C : Type u_1} \u2192 {I : Type u_2} \u2192 {B : Type u_3} \u2192 CFDLean.FixedMesh.Geometry d C I B \u2192 B \u2192 CFDLean.Vector d",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.casesOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.rec",
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      {B : Type u_3} \u2192\n        {motive : CFDLean.FixedMesh.Geometry d C I B \u2192 Sort u} \u2192\n          (t : CFDLean.FixedMesh.Geometry d C I B) \u2192\n            ((interfaces : CFDLean.Assembly.Interfaces C I B) \u2192\n                (volume : C \u2192 \u211d) \u2192\n                  (interiorArea : I \u2192 CFDLean.Vector d) \u2192\n                    (boundaryArea : B \u2192 CFDLean.Vector d) \u2192\n                      motive\n                        { interfaces := interfaces, volume := volume, interiorArea := interiorArea,\n                          boundaryArea := boundaryArea }) \u2192\n              motive t",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.closure_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Assembly.Interfaces.reindex",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.FixedMesh.residual_reindex",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Geometry.reindex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.closure_reindex",
+      "raw_type": "\u2200 {d : Nat} {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  (G : CFDLean.FixedMesh.Geometry d C I B) (c : Equiv C C') (e : Equiv I I') (b : Equiv B B') [inst : DecidableEq C]\n  [inst_1 : DecidableEq C'] [inst_2 : Fintype I] [inst_3 : Fintype I'] [inst_4 : Fintype B] [inst_5 : Fintype B']\n  (i : C),\n  Eq (CFDLean.FixedMesh.residual G.interfaces G.interiorArea G.boundaryArea i) (OfNat.ofNat 0) \u2192\n    have G' := G.reindex c e b;\n    Eq (CFDLean.FixedMesh.residual G'.interfaces G'.interiorArea G'.boundaryArea (DFunLike.coe c i)) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {d : \u2115} {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  (G : CFDLean.FixedMesh.Geometry d C I B) (c : C \u2243 C') (e : I \u2243 I') (b : B \u2243 B') [inst : DecidableEq C]\n  [inst_1 : DecidableEq C'] [inst_2 : Fintype I] [inst_3 : Fintype I'] [inst_4 : Fintype B] [inst_5 : Fintype B']\n  (i : C),\n  CFDLean.FixedMesh.residual G.interfaces G.interiorArea G.boundaryArea i = 0 \u2192\n    have G' := G.reindex c e b;\n    CFDLean.FixedMesh.residual G'.interfaces G'.interiorArea G'.boundaryArea (c i) = 0",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.ctorIdx": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.ctorIdx",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192 {C : Type u_1} \u2192 {I : Type u_2} \u2192 {B : Type u_3} \u2192 CFDLean.FixedMesh.Geometry d C I B \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.interfaces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.interfaces",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192 {B : Type u_3} \u2192 CFDLean.FixedMesh.Geometry d C I B \u2192 CFDLean.Assembly.Interfaces C I B",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.interiorArea": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.interiorArea",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192 {C : Type u_1} \u2192 {I : Type u_2} \u2192 {B : Type u_3} \u2192 CFDLean.FixedMesh.Geometry d C I B \u2192 I \u2192 CFDLean.Vector d",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.mk": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Vector"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.mk",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      {B : Type u_3} \u2192\n        CFDLean.Assembly.Interfaces C I B \u2192\n          (C \u2192 \u211d) \u2192 (I \u2192 CFDLean.Vector d) \u2192 (B \u2192 CFDLean.Vector d) \u2192 CFDLean.FixedMesh.Geometry d C I B",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.mk._flat_ctor": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.mk._flat_ctor",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      {B : Type u_3} \u2192\n        CFDLean.Assembly.Interfaces C I B \u2192\n          (C \u2192 \u211d) \u2192 (I \u2192 CFDLean.Vector d) \u2192 (B \u2192 CFDLean.Vector d) \u2192 CFDLean.FixedMesh.Geometry d C I B",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.mk.inj": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.mk.noConfusion",
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.mk.inj",
+      "raw_type": "\u2200 {d : Nat} {C : Type u_1} {I : Type u_2} {B : Type u_3} {interfaces : CFDLean.Assembly.Interfaces C I B}\n  {volume : C \u2192 Real} {interiorArea : I \u2192 CFDLean.Vector d} {boundaryArea : B \u2192 CFDLean.Vector d}\n  {interfaces_1 : CFDLean.Assembly.Interfaces C I B} {volume_1 : C \u2192 Real} {interiorArea_1 : I \u2192 CFDLean.Vector d}\n  {boundaryArea_1 : B \u2192 CFDLean.Vector d},\n  Eq { interfaces := interfaces, volume := volume, interiorArea := interiorArea, boundaryArea := boundaryArea }\n      { interfaces := interfaces_1, volume := volume_1, interiorArea := interiorArea_1,\n        boundaryArea := boundaryArea_1 } \u2192\n    And (Eq interfaces interfaces_1)\n      (And (Eq volume volume_1) (And (Eq interiorArea interiorArea_1) (Eq boundaryArea boundaryArea_1)))",
+      "root": true,
+      "type": "\u2200 {d : \u2115} {C : Type u_1} {I : Type u_2} {B : Type u_3} {interfaces : CFDLean.Assembly.Interfaces C I B} {volume : C \u2192 \u211d}\n  {interiorArea : I \u2192 CFDLean.Vector d} {boundaryArea : B \u2192 CFDLean.Vector d}\n  {interfaces_1 : CFDLean.Assembly.Interfaces C I B} {volume_1 : C \u2192 \u211d} {interiorArea_1 : I \u2192 CFDLean.Vector d}\n  {boundaryArea_1 : B \u2192 CFDLean.Vector d},\n  { interfaces := interfaces, volume := volume, interiorArea := interiorArea, boundaryArea := boundaryArea } =\n      { interfaces := interfaces_1, volume := volume_1, interiorArea := interiorArea_1,\n        boundaryArea := boundaryArea_1 } \u2192\n    interfaces = interfaces_1 \u2227 volume = volume_1 \u2227 interiorArea = interiorArea_1 \u2227 boundaryArea = boundaryArea_1",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.mk.injEq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Geometry.mk.inj"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.mk.injEq",
+      "raw_type": "\u2200 {d : Nat} {C : Type u_1} {I : Type u_2} {B : Type u_3} (interfaces : CFDLean.Assembly.Interfaces C I B)\n  (volume : C \u2192 Real) (interiorArea : I \u2192 CFDLean.Vector d) (boundaryArea : B \u2192 CFDLean.Vector d)\n  (interfaces_1 : CFDLean.Assembly.Interfaces C I B) (volume_1 : C \u2192 Real) (interiorArea_1 : I \u2192 CFDLean.Vector d)\n  (boundaryArea_1 : B \u2192 CFDLean.Vector d),\n  Eq\n    (Eq { interfaces := interfaces, volume := volume, interiorArea := interiorArea, boundaryArea := boundaryArea }\n      { interfaces := interfaces_1, volume := volume_1, interiorArea := interiorArea_1,\n        boundaryArea := boundaryArea_1 })\n    (And (Eq interfaces interfaces_1)\n      (And (Eq volume volume_1) (And (Eq interiorArea interiorArea_1) (Eq boundaryArea boundaryArea_1))))",
+      "root": true,
+      "type": "\u2200 {d : \u2115} {C : Type u_1} {I : Type u_2} {B : Type u_3} (interfaces : CFDLean.Assembly.Interfaces C I B) (volume : C \u2192 \u211d)\n  (interiorArea : I \u2192 CFDLean.Vector d) (boundaryArea : B \u2192 CFDLean.Vector d)\n  (interfaces_1 : CFDLean.Assembly.Interfaces C I B) (volume_1 : C \u2192 \u211d) (interiorArea_1 : I \u2192 CFDLean.Vector d)\n  (boundaryArea_1 : B \u2192 CFDLean.Vector d),\n  ({ interfaces := interfaces, volume := volume, interiorArea := interiorArea, boundaryArea := boundaryArea } =\n      { interfaces := interfaces_1, volume := volume_1, interiorArea := interiorArea_1,\n        boundaryArea := boundaryArea_1 }) =\n    (interfaces = interfaces_1 \u2227 volume = volume_1 \u2227 interiorArea = interiorArea_1 \u2227 boundaryArea = boundaryArea_1)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.mk.noConfusion": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.FixedMesh.Geometry.noConfusion",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.mk.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      {B : Type u_3} \u2192\n        {P : Sort u} \u2192\n          {interfaces : CFDLean.Assembly.Interfaces C I B} \u2192\n            {volume : C \u2192 \u211d} \u2192\n              {interiorArea : I \u2192 CFDLean.Vector d} \u2192\n                {boundaryArea : B \u2192 CFDLean.Vector d} \u2192\n                  {interfaces' : CFDLean.Assembly.Interfaces C I B} \u2192\n                    {volume' : C \u2192 \u211d} \u2192\n                      {interiorArea' : I \u2192 CFDLean.Vector d} \u2192\n                        {boundaryArea' : B \u2192 CFDLean.Vector d} \u2192\n                          { interfaces := interfaces, volume := volume, interiorArea := interiorArea,\n                                boundaryArea := boundaryArea } =\n                              { interfaces := interfaces', volume := volume', interiorArea := interiorArea',\n                                boundaryArea := boundaryArea' } \u2192\n                            (interfaces \u224d interfaces' \u2192\n                                volume \u224d volume' \u2192 interiorArea \u224d interiorArea' \u2192 boundaryArea \u224d boundaryArea' \u2192 P) \u2192\n                              P",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.mk.sizeOf_spec": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry._sizeOf_inst",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces._sizeOf_inst",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.mk.sizeOf_spec",
+      "raw_type": "\u2200 {d : Nat} {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : SizeOf C] [inst_1 : SizeOf I] [inst_2 : SizeOf B]\n  (interfaces : CFDLean.Assembly.Interfaces C I B) (volume : C \u2192 Real) (interiorArea : I \u2192 CFDLean.Vector d)\n  (boundaryArea : B \u2192 CFDLean.Vector d),\n  Eq (sizeOf { interfaces := interfaces, volume := volume, interiorArea := interiorArea, boundaryArea := boundaryArea })\n    (HAdd.hAdd (OfNat.ofNat 1) (sizeOf interfaces))",
+      "root": true,
+      "type": "\u2200 {d : \u2115} {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : SizeOf C] [inst_1 : SizeOf I] [inst_2 : SizeOf B]\n  (interfaces : CFDLean.Assembly.Interfaces C I B) (volume : C \u2192 \u211d) (interiorArea : I \u2192 CFDLean.Vector d)\n  (boundaryArea : B \u2192 CFDLean.Vector d),\n  sizeOf { interfaces := interfaces, volume := volume, interiorArea := interiorArea, boundaryArea := boundaryArea } =\n    1 + sizeOf interfaces",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.noConfusion": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.casesOn",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.FixedMesh.Geometry.noConfusionType",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{P : Sort u} \u2192\n  {d : \u2115} \u2192\n    {C : Type u_1} \u2192\n      {I : Type u_2} \u2192\n        {B : Type u_3} \u2192\n          {t : CFDLean.FixedMesh.Geometry d C I B} \u2192\n            {d' : \u2115} \u2192\n              {C' : Type u_1} \u2192\n                {I' : Type u_2} \u2192\n                  {B' : Type u_3} \u2192\n                    {t' : CFDLean.FixedMesh.Geometry d' C' I' B'} \u2192\n                      d = d' \u2192 C = C' \u2192 I = I' \u2192 B = B' \u2192 t \u224d t' \u2192 CFDLean.FixedMesh.Geometry.noConfusionType P t t'",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.noConfusionType": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.casesOn",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.noConfusionType",
+      "raw_type": null,
+      "root": true,
+      "type": "Sort u \u2192\n  {d : \u2115} \u2192\n    {C : Type u_1} \u2192\n      {I : Type u_2} \u2192\n        {B : Type u_3} \u2192\n          CFDLean.FixedMesh.Geometry d C I B \u2192\n            {d' : \u2115} \u2192\n              {C' : Type u_1} \u2192 {I' : Type u_2} \u2192 {B' : Type u_3} \u2192 CFDLean.FixedMesh.Geometry d' C' I' B' \u2192 Sort u",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.positive_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.FixedMesh.Geometry.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.positive_reindex",
+      "raw_type": "\u2200 {d : Nat} {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  (G : CFDLean.FixedMesh.Geometry d C I B) (c : Equiv C C') (e : Equiv I I') (b : Equiv B B'),\n  (\u2200 (i : C), LT.lt (OfNat.ofNat 0) (G.volume i)) \u2192 \u2200 (j : C'), LT.lt (OfNat.ofNat 0) ((G.reindex c e b).volume j)",
+      "root": true,
+      "type": "\u2200 {d : \u2115} {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  (G : CFDLean.FixedMesh.Geometry d C I B) (c : C \u2243 C') (e : I \u2243 I') (b : B \u2243 B'),\n  (\u2200 (i : C), 0 < G.volume i) \u2192 \u2200 (j : C'), 0 < (G.reindex c e b).volume j",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.rec": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Vector"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      {B : Type u_3} \u2192\n        {motive : CFDLean.FixedMesh.Geometry d C I B \u2192 Sort u} \u2192\n          ((interfaces : CFDLean.Assembly.Interfaces C I B) \u2192\n              (volume : C \u2192 \u211d) \u2192\n                (interiorArea : I \u2192 CFDLean.Vector d) \u2192\n                  (boundaryArea : B \u2192 CFDLean.Vector d) \u2192\n                    motive\n                      { interfaces := interfaces, volume := volume, interiorArea := interiorArea,\n                        boundaryArea := boundaryArea }) \u2192\n            (t : CFDLean.FixedMesh.Geometry d C I B) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.recOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.rec",
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.recOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      {B : Type u_3} \u2192\n        {motive : CFDLean.FixedMesh.Geometry d C I B \u2192 Sort u} \u2192\n          (t : CFDLean.FixedMesh.Geometry d C I B) \u2192\n            ((interfaces : CFDLean.Assembly.Interfaces C I B) \u2192\n                (volume : C \u2192 \u211d) \u2192\n                  (interiorArea : I \u2192 CFDLean.Vector d) \u2192\n                    (boundaryArea : B \u2192 CFDLean.Vector d) \u2192\n                      motive\n                        { interfaces := interfaces, volume := volume, interiorArea := interiorArea,\n                          boundaryArea := boundaryArea }) \u2192\n              motive t",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Assembly.Interfaces.reindex",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.FixedMesh.Geometry.volume"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.reindex",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      {B : Type u_3} \u2192\n        {C' : Type u_4} \u2192\n          {I' : Type u_5} \u2192\n            {B' : Type u_6} \u2192\n              CFDLean.FixedMesh.Geometry d C I B \u2192 C \u2243 C' \u2192 I \u2243 I' \u2192 B \u2243 B' \u2192 CFDLean.FixedMesh.Geometry d C' I' B'",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.reindex._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.reindex._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Geometry.reindex._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.reindex._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Geometry.reindex._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.reindex._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Geometry.reindex._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.reindex._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Geometry.reindex._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.reindex._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Geometry.reindex.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Assembly.Interfaces.reindex",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.FixedMesh.Geometry.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.reindex.eq_1",
+      "raw_type": "\u2200 {d : Nat} {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  (G : CFDLean.FixedMesh.Geometry d C I B) (c : Equiv C C') (e : Equiv I I') (b : Equiv B B'),\n  Eq (G.reindex c e b)\n    { interfaces := G.interfaces.reindex c e b, volume := fun j => G.volume (DFunLike.coe c.symm j),\n      interiorArea := fun j => G.interiorArea (DFunLike.coe e.symm j),\n      boundaryArea := fun j => G.boundaryArea (DFunLike.coe b.symm j) }",
+      "root": true,
+      "type": "\u2200 {d : \u2115} {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  (G : CFDLean.FixedMesh.Geometry d C I B) (c : C \u2243 C') (e : I \u2243 I') (b : B \u2243 B'),\n  G.reindex c e b =\n    { interfaces := G.interfaces.reindex c e b, volume := fun j => G.volume (c.symm j),\n      interiorArea := fun j => G.interiorArea (e.symm j), boundaryArea := fun j => G.boundaryArea (b.symm j) }",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Geometry.volume": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.Geometry.volume",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192 {C : Type u_1} \u2192 {I : Type u_2} \u2192 {B : Type u_3} \u2192 CFDLean.FixedMesh.Geometry d C I B \u2192 C \u2192 \u211d",
+      "unsafe": false
+    },
     "CFDLean.FixedMesh.closed_balance": {
       "axioms": [
         "propext",
@@ -32708,6 +33236,29 @@
       "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {S : Type u_4} [inst : DecidableEq C]\n  (m : CFDLean.Assembly.Interfaces C I B) [inst_1 : AddCommGroup S] [inst_2 : Fintype I] [inst_3 : Fintype B]\n  (F : I \u2192 S) (G : B \u2192 S) (i : C),\n  CFDLean.FixedMesh.residual m F G i =\n    \u2211 f, CFDLean.FixedMesh.interior m f (F f) i + \u2211 b, if m.owner b = i then G b else 0",
       "unsafe": false
     },
+    "CFDLean.FixedMesh.residual_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Assembly.Interfaces.reindex",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.FixedMesh.interior",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.Assembly.Interfaces.tail"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.residual_reindex",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6} {S : Type u_7}\n  (c : Equiv C C') (e : Equiv I I') (b : Equiv B B') [inst : DecidableEq C] [inst_1 : DecidableEq C']\n  [inst_2 : Fintype I] [inst_3 : Fintype I'] [inst_4 : Fintype B] [inst_5 : Fintype B'] [inst_6 : AddCommGroup S]\n  (m : CFDLean.Assembly.Interfaces C I B) (F : I \u2192 S) (H : B \u2192 S) (i : C),\n  Eq\n    (CFDLean.FixedMesh.residual (m.reindex c e b) (Function.comp F (DFunLike.coe e.symm))\n      (Function.comp H (DFunLike.coe b.symm)) (DFunLike.coe c i))\n    (CFDLean.FixedMesh.residual m F H i)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6} {S : Type u_7}\n  (c : C \u2243 C') (e : I \u2243 I') (b : B \u2243 B') [inst : DecidableEq C] [inst_1 : DecidableEq C'] [inst_2 : Fintype I]\n  [inst_3 : Fintype I'] [inst_4 : Fintype B] [inst_5 : Fintype B'] [inst_6 : AddCommGroup S]\n  (m : CFDLean.Assembly.Interfaces C I B) (F : I \u2192 S) (H : B \u2192 S) (i : C),\n  CFDLean.FixedMesh.residual (m.reindex c e b) (F \u2218 \u21d1e.symm) (H \u2218 \u21d1b.symm) (c i) = CFDLean.FixedMesh.residual m F H i",
+      "unsafe": false
+    },
     "CFDLean.FixedMesh.residual_reverse": {
       "axioms": [
         "propext",
@@ -32894,6 +33445,29 @@
       "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {S : Type u_4} [inst : DecidableEq C]\n  (m : CFDLean.Assembly.Interfaces C I B) [inst_1 : AddCommGroup S] [inst_2 : Fintype I] [inst_3 : Fintype B]\n  [inst_4 : _root_.Module Real S] [inst_5 : Fintype C] [IsEmpty B] (V : C \u2192 Real),\n  (\u2200 (i : C), LT.lt (OfNat.ofNat 0) (V i)) \u2192\n    \u2200 (dt : Real) (U : C \u2192 S) (F : I \u2192 S) (G : B \u2192 S),\n      Eq\n        (Finset.univ.sum fun i =>\n          HSMul.hSMul (V i) (CFDLean.FixedMesh.step V dt U (CFDLean.FixedMesh.residual m F G) i))\n        (Finset.univ.sum fun i => HSMul.hSMul (V i) (U i))",
       "root": true,
       "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {S : Type u_4} [inst : DecidableEq C]\n  (m : CFDLean.Assembly.Interfaces C I B) [inst_1 : AddCommGroup S] [inst_2 : Fintype I] [inst_3 : Fintype B]\n  [inst_4 : _root_.Module \u211d S] [inst_5 : Fintype C] [IsEmpty B] (V : C \u2192 \u211d),\n  (\u2200 (i : C), 0 < V i) \u2192\n    \u2200 (dt : \u211d) (U : C \u2192 S) (F : I \u2192 S) (G : B \u2192 S),\n      \u2211 i, V i \u2022 CFDLean.FixedMesh.step V dt U (CFDLean.FixedMesh.residual m F G) i = \u2211 i, V i \u2022 U i",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.step_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.FixedMesh.residual_reindex",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.FixedMesh.Geometry.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "name": "CFDLean.FixedMesh.step_reindex",
+      "raw_type": "\u2200 {d : Nat} {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6} {S : Type u_7}\n  (G : CFDLean.FixedMesh.Geometry d C I B) (c : Equiv C C') (e : Equiv I I') (b : Equiv B B') [inst : DecidableEq C]\n  [inst_1 : DecidableEq C'] [inst_2 : Fintype I] [inst_3 : Fintype I'] [inst_4 : Fintype B] [inst_5 : Fintype B']\n  [inst_6 : AddCommGroup S] [inst_7 : _root_.Module Real S],\n  (\u2200 (i : C), LT.lt (OfNat.ofNat 0) (G.volume i)) \u2192\n    \u2200 (dt : Real) (U : C \u2192 S) (F : I \u2192 S) (H : B \u2192 S) (i : C),\n      have G' := G.reindex c e b;\n      Eq\n        (CFDLean.FixedMesh.step G'.volume dt (Function.comp U (DFunLike.coe c.symm))\n          (CFDLean.FixedMesh.residual G'.interfaces (Function.comp F (DFunLike.coe e.symm))\n            (Function.comp H (DFunLike.coe b.symm)))\n          (DFunLike.coe c i))\n        (CFDLean.FixedMesh.step G.volume dt U (CFDLean.FixedMesh.residual G.interfaces F H) i)",
+      "root": true,
+      "type": "\u2200 {d : \u2115} {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6} {S : Type u_7}\n  (G : CFDLean.FixedMesh.Geometry d C I B) (c : C \u2243 C') (e : I \u2243 I') (b : B \u2243 B') [inst : DecidableEq C]\n  [inst_1 : DecidableEq C'] [inst_2 : Fintype I] [inst_3 : Fintype I'] [inst_4 : Fintype B] [inst_5 : Fintype B']\n  [inst_6 : AddCommGroup S] [inst_7 : _root_.Module \u211d S],\n  (\u2200 (i : C), 0 < G.volume i) \u2192\n    \u2200 (dt : \u211d) (U : C \u2192 S) (F : I \u2192 S) (H : B \u2192 S) (i : C),\n      have G' := G.reindex c e b;\n      CFDLean.FixedMesh.step G'.volume dt (U \u2218 \u21d1c.symm)\n          (CFDLean.FixedMesh.residual G'.interfaces (F \u2218 \u21d1e.symm) (H \u2218 \u21d1b.symm)) (c i) =\n        CFDLean.FixedMesh.step G.volume dt U (CFDLean.FixedMesh.residual G.interfaces F H) i",
       "unsafe": false
     },
     "CFDLean.FixedMesh.step_zero": {
@@ -127786,6 +128360,27 @@
       "type": "{d : \u2115} \u2192\n  CFDLean.Vector d \u2192\n    {C : Type u_1} \u2192\n      {I : Type u_2} \u2192\n        {B : Type u_3} \u2192 CFDLean.Assembly.Interfaces C I B \u2192 (B \u2192 CFDLean.Vector d) \u2192 (C \u2192 \u211d) \u2192 (B \u2192 \u211d) \u2192 B \u2192 \u211d",
       "unsafe": false
     },
+    "CFDLean.ScalarAdvection.boundaryFlux.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarAdvection.boundaryFlux",
+        "CFDLean.ScalarAdvection.flux",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "name": "CFDLean.ScalarAdvection.boundaryFlux.eq_1",
+      "raw_type": "\u2200 {d : Nat} (v : CFDLean.Vector d) {C : Type u_1} {I : Type u_2} {B : Type u_3} (m : CFDLean.Assembly.Interfaces C I B)\n  (T : B \u2192 CFDLean.Vector d) (U : C \u2192 Real) (g : B \u2192 Real) (b : B),\n  Eq (CFDLean.ScalarAdvection.boundaryFlux v m T U g b) (CFDLean.ScalarAdvection.flux v (T b) (U (m.owner b)) (g b))",
+      "root": true,
+      "type": "\u2200 {d : \u2115} (v : CFDLean.Vector d) {C : Type u_1} {I : Type u_2} {B : Type u_3} (m : CFDLean.Assembly.Interfaces C I B)\n  (T : B \u2192 CFDLean.Vector d) (U : C \u2192 \u211d) (g : B \u2192 \u211d) (b : B),\n  CFDLean.ScalarAdvection.boundaryFlux v m T U g b = CFDLean.ScalarAdvection.flux v (T b) (U (m.owner b)) (g b)",
+      "unsafe": false
+    },
     "CFDLean.ScalarAdvection.constant_residual": {
       "axioms": [
         "propext",
@@ -127922,6 +128517,87 @@
       "type": "\u2200 {d : \u2115} (v A : CFDLean.Vector d) (left right : \u211d), v \u2b1d\u1d65 A = 0 \u2192 CFDLean.ScalarAdvection.flux v A left right = 0",
       "unsafe": false
     },
+    "CFDLean.ScalarAdvection.geometryResidual": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.ScalarAdvection.residual",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "name": "CFDLean.ScalarAdvection.geometryResidual",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      {B : Type u_3} \u2192\n        [DecidableEq C] \u2192\n          [Fintype I] \u2192 [Fintype B] \u2192 CFDLean.Vector d \u2192 CFDLean.FixedMesh.Geometry d C I B \u2192 (C \u2192 \u211d) \u2192 (B \u2192 \u211d) \u2192 C \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.ScalarAdvection.geometryResidual_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarAdvection.boundaryFlux",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry.reindex.eq_1",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.ScalarAdvection.flux",
+        "CFDLean.Assembly.Interfaces.mk",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.ScalarAdvection.residual",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.ScalarAdvection.geometryResidual",
+        "CFDLean.Assembly.Interfaces.reindex._proof_1",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.ScalarAdvection.interiorFlux",
+        "CFDLean.FixedMesh.residual_reindex",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.FixedMesh.Geometry.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "name": "CFDLean.ScalarAdvection.geometryResidual_reindex",
+      "raw_type": "\u2200 {d : Nat} {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B] (v : CFDLean.Vector d)\n  (G : CFDLean.FixedMesh.Geometry d C I B) [inst_3 : DecidableEq C'] [inst_4 : Fintype I'] [inst_5 : Fintype B']\n  (c : Equiv C C') (e : Equiv I I') (b : Equiv B B') (U : C \u2192 Real) (g : B \u2192 Real) (i : C),\n  Eq\n    (CFDLean.ScalarAdvection.geometryResidual v (G.reindex c e b) (Function.comp U (DFunLike.coe c.symm))\n      (Function.comp g (DFunLike.coe b.symm)) (DFunLike.coe c i))\n    (CFDLean.ScalarAdvection.geometryResidual v G U g i)",
+      "root": true,
+      "type": "\u2200 {d : \u2115} {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B] (v : CFDLean.Vector d)\n  (G : CFDLean.FixedMesh.Geometry d C I B) [inst_3 : DecidableEq C'] [inst_4 : Fintype I'] [inst_5 : Fintype B']\n  (c : C \u2243 C') (e : I \u2243 I') (b : B \u2243 B') (U : C \u2192 \u211d) (g : B \u2192 \u211d) (i : C),\n  CFDLean.ScalarAdvection.geometryResidual v (G.reindex c e b) (U \u2218 \u21d1c.symm) (g \u2218 \u21d1b.symm) (c i) =\n    CFDLean.ScalarAdvection.geometryResidual v G U g i",
+      "unsafe": false
+    },
+    "CFDLean.ScalarAdvection.geometryStep": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.ScalarAdvection.geometryResidual",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Geometry.volume"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "name": "CFDLean.ScalarAdvection.geometryStep",
+      "raw_type": null,
+      "root": true,
+      "type": "{d : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      {B : Type u_3} \u2192\n        [DecidableEq C] \u2192\n          [Fintype I] \u2192\n            [Fintype B] \u2192 CFDLean.Vector d \u2192 CFDLean.FixedMesh.Geometry d C I B \u2192 \u211d \u2192 (C \u2192 \u211d) \u2192 (B \u2192 \u211d) \u2192 C \u2192 \u211d",
+      "unsafe": false
+    },
     "CFDLean.ScalarAdvection.global_balance": {
       "axioms": [
         "propext",
@@ -127963,6 +128639,28 @@
       "raw_type": null,
       "root": true,
       "type": "{d : \u2115} \u2192\n  CFDLean.Vector d \u2192\n    {C : Type u_1} \u2192\n      {I : Type u_2} \u2192 {B : Type u_3} \u2192 CFDLean.Assembly.Interfaces C I B \u2192 (I \u2192 CFDLean.Vector d) \u2192 (C \u2192 \u211d) \u2192 I \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.ScalarAdvection.interiorFlux.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.ScalarAdvection.flux",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.ScalarAdvection.interiorFlux",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "name": "CFDLean.ScalarAdvection.interiorFlux.eq_1",
+      "raw_type": "\u2200 {d : Nat} (v : CFDLean.Vector d) {C : Type u_1} {I : Type u_2} {B : Type u_3} (m : CFDLean.Assembly.Interfaces C I B)\n  (A : I \u2192 CFDLean.Vector d) (U : C \u2192 Real) (f : I),\n  Eq (CFDLean.ScalarAdvection.interiorFlux v m A U f)\n    (CFDLean.ScalarAdvection.flux v (A f) (U (m.tail f)) (U (m.head f)))",
+      "root": true,
+      "type": "\u2200 {d : \u2115} (v : CFDLean.Vector d) {C : Type u_1} {I : Type u_2} {B : Type u_3} (m : CFDLean.Assembly.Interfaces C I B)\n  (A : I \u2192 CFDLean.Vector d) (U : C \u2192 \u211d) (f : I),\n  CFDLean.ScalarAdvection.interiorFlux v m A U f = CFDLean.ScalarAdvection.flux v (A f) (U (m.tail f)) (U (m.head f))",
       "unsafe": false
     },
     "CFDLean.ScalarAdvection.residual": {
@@ -157412,7 +158110,7 @@
   "mc_n_base_revision": "497b356610429c0760597724551b746605e038ba",
   "mc_n_unchanged_sources": 23,
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 629,
+  "catalog_entries": 631,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -158016,5 +158714,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 629
+  "raw_types_checked": 631
 }

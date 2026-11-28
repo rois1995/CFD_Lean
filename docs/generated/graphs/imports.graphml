@@ -14,6 +14,12 @@
       <data key="node_module">CFDLean.Discrete.Assembly</data>
       <data key="node_path">CFDLean/Discrete/Assembly.lean</data>
     </node>
+    <node id="CFDLean.Discrete.FixedGeometry">
+      <data key="node_label">CFDLean.Discrete.FixedGeometry</data>
+      <data key="node_layer">Discrete</data>
+      <data key="node_module">CFDLean.Discrete.FixedGeometry</data>
+      <data key="node_path">CFDLean/Discrete/FixedGeometry.lean</data>
+    </node>
     <node id="CFDLean.Discrete.FixedMesh">
       <data key="node_label">CFDLean.Discrete.FixedMesh</data>
       <data key="node_layer">Discrete</data>
@@ -1118,6 +1124,12 @@
       <data key="node_module">CFDLean.Schemes.ScalarAdvection</data>
       <data key="node_path">CFDLean/Schemes/ScalarAdvection.lean</data>
     </node>
+    <node id="CFDLean.Schemes.ScalarAdvectionGeometry">
+      <data key="node_label">CFDLean.Schemes.ScalarAdvectionGeometry</data>
+      <data key="node_layer">Schemes</data>
+      <data key="node_module">CFDLean.Schemes.ScalarAdvectionGeometry</data>
+      <data key="node_path">CFDLean/Schemes/ScalarAdvectionGeometry.lean</data>
+    </node>
     <node id="CFDLean.Time.Controls">
       <data key="node_label">CFDLean.Time.Controls</data>
       <data key="node_layer">Time</data>
@@ -1488,6 +1500,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Discrete</data>
       <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Discrete.FixedGeometry" target="CFDLean.Discrete.FixedMesh">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Discrete</data>
+      <data key="edge_target_layer">Discrete</data>
     </edge>
     <edge source="CFDLean.Discrete.FixedMesh" target="CFDLean.Discrete.Assembly">
       <data key="edge_kind">import</data>
@@ -3479,6 +3496,16 @@
       <data key="edge_source_layer">Schemes</data>
       <data key="edge_target_layer">Discrete</data>
     </edge>
+    <edge source="CFDLean.Schemes.ScalarAdvectionGeometry" target="CFDLean.Discrete.FixedGeometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Schemes</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Schemes.ScalarAdvectionGeometry" target="CFDLean.Schemes.ScalarAdvection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Schemes</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
     <edge source="CFDLean.Time.Controls" target="CFDLean.Schemes.Boundary.AssemblyControls">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Time</data>
@@ -4479,6 +4506,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Schemes.ScalarAdvectionGeometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Time.Controls">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -4834,7 +4866,7 @@
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Discrete</data>
     </edge>
-    <edge source="benchmarks.ReviewCases.ScalarAdvection" target="CFDLean.Schemes.ScalarAdvection">
+    <edge source="benchmarks.ReviewCases.ScalarAdvection" target="CFDLean.Schemes.ScalarAdvectionGeometry">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Schemes</data>

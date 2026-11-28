@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-629 promised theorems, grouped by layer.
+631 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -63,18 +63,18 @@ that this file equals the generated text. Do not edit by hand.
 |---|---:|---:|---:|---:|---:|
 | Foundations | 12 | 0 | 0 | 0 | 12 |
 | Geometry | 75 | 0 | 43 | 4 | 28 |
-| Discrete operators | 108 | 10 | 79 | 19 | 0 |
+| Discrete operators | 109 | 10 | 80 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 110 | 7 | 85 | 7 | 11 |
-| Time | 109 | 0 | 89 | 0 | 20 |
+| Time | 110 | 0 | 90 | 0 | 20 |
 | Execution | 90 | 0 | 89 | 0 | 1 |
-| **Total** | 629 | 17 | 411 | 30 | 171 |
+| **Total** | 631 | 17 | 413 | 30 | 171 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 441 |
+| FVM | 443 |
 | method-free | 171 |
 
 | Milestone | Status | Theorems |
@@ -104,7 +104,8 @@ that this file equals the generated text. Do not edit by hand.
 | FVT | pending | 5 |
 | WENO | pending | 17 |
 | MD | accepted | 4 |
-| SA | pending | 8 |
+| SA | accepted | 8 |
+| FG | pending | 2 |
 
 ## Foundations (12)
 
@@ -203,7 +204,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p8_23_1` | P8-23.1 | method-free | candidate | A valid trilinear hexahedron with its top face turned by about 106 degrees has a neighbour-fan (Kuhn) split that is not a triangulation of the cell. |
 | `CFDLean.JST1.Proofs.p8_23_2` | P8-23.2 | FVM | candidate | A conforming 8-cell mesh of valid hexahedra has an interior vertex (13) whose averaged vertex normals sum to (0, 0, 7/30), not zero. |
 
-## Discrete operators (108)
+## Discrete operators (109)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -315,6 +316,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.global_balance` | MD-C | FVM | accepted | The sum of cell residuals equals the realized outward boundary transfer in an additive commutative group. |
 | `CFDLean.FixedMesh.constant_defect` | MD-K | FVM | accepted | Compatible interior and boundary transfers at a constant state map the cell area-vector defect to the cell residual. |
 | `CFDLean.FixedMesh.constant_residual` | MD-K | FVM | accepted | Geometric closure and compatible constant-state transfers give a zero cell residual. |
+| `CFDLean.FixedMesh.residual_reindex` | FG-R | FVM | pending | An independent relabeling of cells and both face sets preserves every cell residual. |
 
 ## Entropy framework (32)
 
@@ -560,13 +562,13 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Euler1D.step_constant` | FV1D-K | FVM | accepted | One periodic Euler step preserves each admissible constant state. |
 | `CFDLean.Euler1D.component_balance` | FV1D-C | FVM | accepted | One common step conserves the discrete integrals of density, x-momentum and total energy. |
 | `CFDLean.Euler1D.step_admissible` | FVP-P | FVM | accepted | The local old-state CFL bound preserves strict M1 admissibility for one periodic Euler update. |
-| `CFDLean.ScalarAdvection.flux_consistent` | SA-F | FVM | pending | At equal states the upwind transfer equals the physical integrated face flux. |
-| `CFDLean.ScalarAdvection.flux_reverse` | SA-F | FVM | pending | Swapping the traces and reversing the area vector negates the transfer. |
-| `CFDLean.ScalarAdvection.flux_zero_speed` | SA-F | FVM | pending | A zero normal transport speed gives zero integrated transfer for every pair of states. |
-| `CFDLean.ScalarAdvection.constant_residual` | SA-K | FVM | pending | A closed cell with constant interior and exterior means has zero residual. |
-| `CFDLean.ScalarAdvection.global_balance` | SA-C | FVM | pending | The scalar residual sum equals the realized prescribed-boundary exchange. |
+| `CFDLean.ScalarAdvection.flux_consistent` | SA-F | FVM | accepted | At equal states the upwind transfer equals the physical integrated face flux. |
+| `CFDLean.ScalarAdvection.flux_reverse` | SA-F | FVM | accepted | Swapping the traces and reversing the area vector negates the transfer. |
+| `CFDLean.ScalarAdvection.flux_zero_speed` | SA-F | FVM | accepted | A zero normal transport speed gives zero integrated transfer for every pair of states. |
+| `CFDLean.ScalarAdvection.constant_residual` | SA-K | FVM | accepted | A closed cell with constant interior and exterior means has zero residual. |
+| `CFDLean.ScalarAdvection.global_balance` | SA-C | FVM | accepted | The scalar residual sum equals the realized prescribed-boundary exchange. |
 
-## Time (109)
+## Time (110)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -676,9 +678,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Burgers.Nonuniform.musclSsprk2Step_iterate_stable` | FVN-MB | FVM | pending | The same non-uniform-mesh bounds and total-variation result for n Burgers MUSCL SSPRK2 steps. |
 | `CFDLean.Burgers.Nonuniform.musclSsprk3Step_iterate_stable` | FVN-MB | FVM | pending | The same non-uniform-mesh bounds and total-variation result for n Burgers MUSCL SSPRK3 steps. |
 | `CFDLean.FixedMesh.step_balance` | MD-U | FVM | accepted | A common Forward Euler step changes total amount by the outward boundary exchange times minus the timestep. |
-| `CFDLean.ScalarAdvection.constant_step` | SA-K | FVM | pending | Compatible constant means remain constant at every common timestep on a closed cell. |
-| `CFDLean.ScalarAdvection.step_balance` | SA-C | FVM | pending | The weighted amount changes by minus the timestep times the outward boundary rate. |
-| `CFDLean.ScalarAdvection.step_closed` | SA-C | FVM | pending | A Forward Euler step on a mesh with empty boundary conserves scalar amount. |
+| `CFDLean.ScalarAdvection.constant_step` | SA-K | FVM | accepted | Compatible constant means remain constant at every common timestep on a closed cell. |
+| `CFDLean.ScalarAdvection.step_balance` | SA-C | FVM | accepted | The weighted amount changes by minus the timestep times the outward boundary rate. |
+| `CFDLean.ScalarAdvection.step_closed` | SA-C | FVM | accepted | A Forward Euler step on a mesh with empty boundary conserves scalar amount. |
+| `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | pending | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 
 ## Execution (90)
 
