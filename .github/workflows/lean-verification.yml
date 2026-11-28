@@ -88,6 +88,7 @@ jobs:
           python3 scripts/test_fv1d.py -v
           python3 scripts/test_fv2d.py -v
           python3 scripts/test_run_output.py -v
+          python3 -m unittest discover -s tools -p "test_postprocessing.py" -v
       - name: Check proposed arithmetic and finite-volume controls
         if: steps.docs.outputs.only != 'true'
         run: |

@@ -36,3 +36,24 @@ partial files in its directory. Use the manifest as the completion marker.
 
 The files describe native `Float` runs. Exact-real refinement theorems and their assumptions live in the
 mathematical and refinement layers. Native output and its diagnostics are binary64 observations.
+
+## Plot snapshots, compare runs and export polygons
+
+```sh
+python3 tools/plot_run.py runs/wave --time 0 --time 0.125 --variable density
+python3 tools/plot_run.py runs/wave --frames runs/wave-frames --variable pressure
+python3 tools/plot_run.py runs/wave --diagnostic drift_density
+lake exe fv1d --model euler 160 --weno --output runs/wave-fine --snapshot-every 10
+python3 tools/plot_run.py runs/wave --compare runs/wave-fine --variable velocity --save comparison.svg
+python3 tools/export_vtk.py runs/triangles --save triangles.vtk
+```
+
+The tools use only Python's standard library. Open the SVG files in a browser. Spatial plots show piecewise
+constant cell means. `--time` selects the nearest saved snapshot and the legend shows its actual time. With no
+time argument the plot uses the final snapshot. The frame sequence contains one SVG per saved step.
+Each frame labels physical time and uses its own axis range. Use the diagnostic column names from
+`diagnostics.csv` to plot the full time history.
+
+Euler plots derive velocity, transverse velocity, speed or pressure from the saved conservative variables and
+manifest γ. Open the legacy ASCII VTK file in a VTK-compatible viewer. The exporter uses saved polygons and
+writes the conservative components as cell data.
