@@ -66,7 +66,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "pending",
-                  "FVNA": "accepted", "E1": "pending", "FVT": "pending", "WENO": "pending", "MD": "accepted", "SA": "accepted", "FG": "pending", "FGA": "pending"}
+                  "FVNA": "accepted", "E1": "pending", "FVT": "pending", "WENO": "pending", "MD": "accepted", "SA": "accepted", "FG": "pending", "FGA": "pending", "E2": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -250,7 +250,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "4b7a64b803455a58b8c5349e6bfbf4b5e6bec566fb8f0647125f3ade027d3fde"
+RAW_TYPES_SHA256 = "1a9a9cba908c30b1e9ae60b5a33b3eadaca1f53ae755afe6bd5a57a545fff1bd"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1123,6 +1123,7 @@ def main(record_raw_types=False):
         ("MD", "MD-fixed-mesh-assembly", "0e1f9fbb9602a89daf6f9ce371f085ef3e8cb3a1", ["MD-C", "MD-K", "MD-U"]),
         ("FG", "MD-fixed-geometry", "d2e9741d3cff000b60a3b42a1ae808499798a5f1", ["FG-R"]),
         ("FGA", "MD-scalar-array", "c8f0fd8cc45b2f4f8d84e81a4e63ff68b40f5d27", ["FGA-F", "FGA-R", "FGA-U"]),
+        ("E2", "MD-euler-fv2d", "d05ef5e3f142875914f7133055bcfe7f3320d318", ["E2-F", "E2-K", "E2-C", "E2-U"]),
         ("SA", "MD-scalar-advection", "f32c86233f92f5c4de6b2749a5ff82cb0915e140", ["SA-F", "SA-K", "SA-C"]),
     ]:
         record = json.loads(read_source(f"specifications/{stem}-results.json"))
@@ -1180,7 +1181,7 @@ def main(record_raw_types=False):
             raise ValueError(f"Dependency revision or tracked source mismatch: {package['name']}")
     files = [ROOT / name for name in [".gitignore", "README.md", "lean-toolchain", "lakefile.toml",
                                      "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
-                                     "StatementChecks.lean", "Driver.lean", "FVMain.lean", RAW_TYPES]]
+                                     "StatementChecks.lean", "Driver.lean", "FVMain.lean", "FV2Main.lean", RAW_TYPES]]
     files.append(ROOT / native["provenance"])
     for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

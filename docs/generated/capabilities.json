@@ -703,14 +703,31 @@
     },
     {
       "id": "fixed_mesh_fv2d",
-      "label": "Generic fixed-mesh multidimensional FV schemes",
+      "label": "Shared fixed-mesh execution and refinement",
       "parent": "multidimensional",
       "kind": "architecture",
-      "status": "planned",
-      "docs": [
-        "roadmap/NEXT.md"
+      "status": "implemented",
+      "evidence": [
+        {
+          "id": "FGA",
+          "type": "milestones",
+          "status": "pending",
+          "paths": [
+            "specifications/MD-scalar-array-results.json"
+          ]
+        },
+        {
+          "id": "E2",
+          "type": "milestones",
+          "status": "pending",
+          "paths": [
+            "specifications/MD-euler-fv2d-results.json"
+          ]
+        }
       ],
-      "evidence": []
+      "docs": [
+        "references/MD-euler-fv2d.md"
+      ]
     },
     {
       "id": "md_scalar_array",
@@ -730,6 +747,26 @@
       ],
       "docs": [
         "references/MD-scalar-array.md"
+      ]
+    },
+    {
+      "id": "md_euler_fv2d",
+      "label": "First-order fixed-mesh Euler and fv2d",
+      "parent": "multidimensional",
+      "kind": "numerical_method",
+      "status": "implemented",
+      "evidence": [
+        {
+          "id": "E2",
+          "type": "milestones",
+          "status": "pending",
+          "paths": [
+            "specifications/MD-euler-fv2d-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "references/MD-euler-fv2d.md"
       ]
     },
     {
@@ -991,6 +1028,11 @@
     {
       "source": "multidimensional",
       "target": "md_scalar_array",
+      "kind": "contains"
+    },
+    {
+      "source": "multidimensional",
+      "target": "md_euler_fv2d",
       "kind": "contains"
     },
     {

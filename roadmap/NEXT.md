@@ -20,8 +20,9 @@ meshes. The [independent review and scope decision](../reviews/FV1D/2026-11-28/S
 The [two-triangle control](../reviews/FV2D/Two_Triangle_Freeze.md) is accepted. PR B implements MD-C, MD-K and MD-U.
 The scalar upwind adapter now uses this mesh and a second patch with four interior faces. These are the two concrete
 inputs for the next layer, common fixed geometry and relabeling invariance.
-The scalar array refinement precedes the Euler array refinement. The `fv2d` driver needs both. Multidimensional
-reconstruction follows stable first-order 2D execution. Binary64 work on the existing 1D step can proceed independently.
+Review the scalar face-loop correspondence before the [Euler and fv2d implementation](../references/MD-euler-fv2d.md).
+Both are provisional. After both reviews, propose a scalar multidimensional trace reconstruction with an affine
+reproduction control on a fixed mesh. Binary64 work on the existing 1D step can proceed independently.
 
 Human review of the trusted Burgers statements and independent M5 review remain open on their respective tracks.
 For future entries, name the prerequisite for the specific claim and state which work can proceed independently.

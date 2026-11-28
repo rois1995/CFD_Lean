@@ -206,6 +206,18 @@
       <data key="node_module">CFDLean.Exec.E1.ExactStep</data>
       <data key="node_path">CFDLean/Exec/E1/ExactStep.lean</data>
     </node>
+    <node id="CFDLean.Exec.Euler2D">
+      <data key="node_label">CFDLean.Exec.Euler2D</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.Euler2D</data>
+      <data key="node_path">CFDLean/Exec/Euler2D.lean</data>
+    </node>
+    <node id="CFDLean.Exec.Euler2DRefinement">
+      <data key="node_label">CFDLean.Exec.Euler2DRefinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.Euler2DRefinement</data>
+      <data key="node_path">CFDLean/Exec/Euler2DRefinement.lean</data>
+    </node>
     <node id="CFDLean.Exec.EulerReconstruction">
       <data key="node_label">CFDLean.Exec.EulerReconstruction</data>
       <data key="node_layer">Exec</data>
@@ -1112,6 +1124,12 @@
       <data key="node_module">CFDLean.Schemes.Euler.NonuniformControls</data>
       <data key="node_path">CFDLean/Schemes/Euler/NonuniformControls.lean</data>
     </node>
+    <node id="CFDLean.Schemes.FixedMeshEuler">
+      <data key="node_label">CFDLean.Schemes.FixedMeshEuler</data>
+      <data key="node_layer">Schemes</data>
+      <data key="node_module">CFDLean.Schemes.FixedMeshEuler</data>
+      <data key="node_path">CFDLean/Schemes/FixedMeshEuler.lean</data>
+    </node>
     <node id="CFDLean.Schemes.Roe.Flux">
       <data key="node_label">CFDLean.Schemes.Roe.Flux</data>
       <data key="node_layer">Schemes</data>
@@ -1394,6 +1412,12 @@
       <data key="node_module">Driver</data>
       <data key="node_path">Driver.lean</data>
     </node>
+    <node id="FV2Main">
+      <data key="node_label">FV2Main</data>
+      <data key="node_layer">Entry points</data>
+      <data key="node_module">FV2Main</data>
+      <data key="node_path">FV2Main.lean</data>
+    </node>
     <node id="FVMain">
       <data key="node_label">FVMain</data>
       <data key="node_layer">Entry points</data>
@@ -1459,6 +1483,12 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.ReviewCases.EulerTraces</data>
       <data key="node_path">benchmarks/ReviewCases/EulerTraces.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.FixedEulerControl">
+      <data key="node_label">benchmarks.ReviewCases.FixedEulerControl</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.FixedEulerControl</data>
+      <data key="node_path">benchmarks/ReviewCases/FixedEulerControl.lean</data>
     </node>
     <node id="benchmarks.ReviewCases.FixedMeshArray">
       <data key="node_label">benchmarks.ReviewCases.FixedMeshArray</data>
@@ -1729,6 +1759,31 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.Euler2D" target="CFDLean.Exec.FV1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.Euler2D" target="CFDLean.Exec.FixedMesh">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.Euler2DRefinement" target="CFDLean.Exec.Euler2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.Euler2DRefinement" target="CFDLean.Exec.FixedMeshRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.Euler2DRefinement" target="CFDLean.Schemes.FixedMeshEuler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Schemes</data>
     </edge>
     <edge source="CFDLean.Exec.EulerReconstruction" target="CFDLean.Exec.ReconstructedKernel">
       <data key="edge_kind">import</data>
@@ -3510,6 +3565,16 @@
       <data key="edge_source_layer">Schemes</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
+    <edge source="CFDLean.Schemes.FixedMeshEuler" target="CFDLean.Discrete.FixedGeometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Schemes</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Schemes.FixedMeshEuler" target="CFDLean.Physics.Euler.PhysicalFlux">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Schemes</data>
+      <data key="edge_target_layer">Physics</data>
+    </edge>
     <edge source="CFDLean.Schemes.Roe.Flux" target="CFDLean.Physics.Roe.Spectral">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Schemes</data>
@@ -4205,6 +4270,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.Euler2DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.EulerReconstructionRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -4770,6 +4840,16 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="FV2Main" target="CFDLean.Exec.Euler2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="FV2Main" target="CFDLean.Exec.FixedMeshFixtures">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="FVMain" target="CFDLean.Exec.EulerReconstruction">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
@@ -4886,6 +4966,11 @@
       <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="benchmarks.ReviewCases.EulerTraces" target="CFDLean.Exec.EulerTraces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.FixedEulerControl" target="CFDLean.Exec.Euler2DRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

@@ -81,7 +81,7 @@ jobs:
           path: .lake/build
           key: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
-      - name: Check the native FV1D driver and periodic density wave
+      - name: Check the native fv1d and fv2d drivers and reference fixtures
         if: steps.docs.outputs.only != 'true'
         run: |
           ~/.elan/bin/lake build --wfail fv1d fv2d

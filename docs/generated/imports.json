@@ -88,7 +88,7 @@
       "source": "Benchmarks",
       "target": "Exec",
       "kind": "import",
-      "count": 7
+      "count": 8
     },
     {
       "source": "Benchmarks",
@@ -142,7 +142,7 @@
       "source": "Entry points",
       "target": "Exec",
       "kind": "import",
-      "count": 2
+      "count": 4
     },
     {
       "source": "Exec",
@@ -154,7 +154,7 @@
       "source": "Exec",
       "target": "Schemes",
       "kind": "import",
-      "count": 11
+      "count": 12
     },
     {
       "source": "Foundations",
@@ -196,7 +196,7 @@
       "source": "Library",
       "target": "Exec",
       "kind": "import",
-      "count": 22
+      "count": 23
     },
     {
       "source": "Library",
@@ -274,7 +274,7 @@
       "source": "Schemes",
       "target": "Discrete",
       "kind": "import",
-      "count": 12
+      "count": 13
     },
     {
       "source": "Schemes",
@@ -286,7 +286,7 @@
       "source": "Schemes",
       "target": "Physics",
       "kind": "import",
-      "count": 4
+      "count": 5
     },
     {
       "source": "Schemes",

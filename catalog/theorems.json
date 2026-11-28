@@ -8285,6 +8285,84 @@
       ],
       "summary": "One indexed scalar step represents the fixed-geometry upwind update at every cell.",
       "source": "specifications/MD-scalar-array-results.json"
+    },
+    {
+      "name": "CFDLean.FixedEuler.flux_consistent",
+      "id": "E2-F",
+      "milestone": "E2",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Equal Euler traces give the integrated physical flux.",
+      "source": "specifications/MD-euler-fv2d-results.json"
+    },
+    {
+      "name": "CFDLean.FixedEuler.flux_reverse",
+      "id": "E2-F",
+      "milestone": "E2",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reversing the area and exchanging Euler traces negates the Rusanov transfer.",
+      "source": "specifications/MD-euler-fv2d-results.json"
+    },
+    {
+      "name": "CFDLean.FixedEuler.constant_step",
+      "id": "E2-K",
+      "milestone": "E2",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Area closure and a compatible realized boundary flux preserve a uniform state.",
+      "source": "specifications/MD-euler-fv2d-results.json"
+    },
+    {
+      "name": "CFDLean.FixedEuler.component_balance",
+      "id": "E2-C",
+      "milestone": "E2",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each conserved component changes by its realized boundary exchange.",
+      "source": "specifications/MD-euler-fv2d-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux_refines",
+      "id": "E2-U",
+      "milestone": "E2",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executable area-vector Rusanov face agrees with its physical Euler specification.",
+      "source": "specifications/MD-euler-fv2d-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.Euler.euler_step_refines",
+      "id": "E2-U",
+      "milestone": "E2",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared array step realizes one mathematical Euler step at each cell.",
+      "source": "specifications/MD-euler-fv2d-results.json"
     }
   ]
 }

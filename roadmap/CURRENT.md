@@ -5,6 +5,8 @@ Status date: 2026-11-26. Toolchain: Lean v4.36.0, Mathlib v4.36.0.
 This file is a compact snapshot of what exists today. Historical detail belongs in `references/`, formal contracts in
 `specifications/`, review records in `reviews/`, and theorem coverage in `catalog/`.
 
+The [draft fixed-mesh execution stack](../references/MD-euler-fv2d.md) runs scalar advection and 2D Euler through one indexed face loop and relates each real-valued step to its mathematical model. Independent review is pending.
+
 ## Core architecture
 
 The library is organized into layered modules:

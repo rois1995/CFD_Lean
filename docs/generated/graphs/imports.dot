@@ -32,6 +32,8 @@ digraph {
   "CFDLean.Exec.E1.Binary64" [label="CFDLean.Exec.E1.Binary64", layer="Exec", module="CFDLean.Exec.E1.Binary64", path="CFDLean/Exec/E1/Binary64.lean"];
   "CFDLean.Exec.E1.Budget" [label="CFDLean.Exec.E1.Budget", layer="Exec", module="CFDLean.Exec.E1.Budget", path="CFDLean/Exec/E1/Budget.lean"];
   "CFDLean.Exec.E1.ExactStep" [label="CFDLean.Exec.E1.ExactStep", layer="Exec", module="CFDLean.Exec.E1.ExactStep", path="CFDLean/Exec/E1/ExactStep.lean"];
+  "CFDLean.Exec.Euler2D" [label="CFDLean.Exec.Euler2D", layer="Exec", module="CFDLean.Exec.Euler2D", path="CFDLean/Exec/Euler2D.lean"];
+  "CFDLean.Exec.Euler2DRefinement" [label="CFDLean.Exec.Euler2DRefinement", layer="Exec", module="CFDLean.Exec.Euler2DRefinement", path="CFDLean/Exec/Euler2DRefinement.lean"];
   "CFDLean.Exec.EulerReconstruction" [label="CFDLean.Exec.EulerReconstruction", layer="Exec", module="CFDLean.Exec.EulerReconstruction", path="CFDLean/Exec/EulerReconstruction.lean"];
   "CFDLean.Exec.EulerReconstructionRefinement" [label="CFDLean.Exec.EulerReconstructionRefinement", layer="Exec", module="CFDLean.Exec.EulerReconstructionRefinement", path="CFDLean/Exec/EulerReconstructionRefinement.lean"];
   "CFDLean.Exec.EulerTraces" [label="CFDLean.Exec.EulerTraces", layer="Exec", module="CFDLean.Exec.EulerTraces", path="CFDLean/Exec/EulerTraces.lean"];
@@ -183,6 +185,7 @@ digraph {
   "CFDLean.Schemes.Euler.FV1DPositivity" [label="CFDLean.Schemes.Euler.FV1DPositivity", layer="Schemes", module="CFDLean.Schemes.Euler.FV1DPositivity", path="CFDLean/Schemes/Euler/FV1DPositivity.lean"];
   "CFDLean.Schemes.Euler.Nonuniform" [label="CFDLean.Schemes.Euler.Nonuniform", layer="Schemes", module="CFDLean.Schemes.Euler.Nonuniform", path="CFDLean/Schemes/Euler/Nonuniform.lean"];
   "CFDLean.Schemes.Euler.NonuniformControls" [label="CFDLean.Schemes.Euler.NonuniformControls", layer="Schemes", module="CFDLean.Schemes.Euler.NonuniformControls", path="CFDLean/Schemes/Euler/NonuniformControls.lean"];
+  "CFDLean.Schemes.FixedMeshEuler" [label="CFDLean.Schemes.FixedMeshEuler", layer="Schemes", module="CFDLean.Schemes.FixedMeshEuler", path="CFDLean/Schemes/FixedMeshEuler.lean"];
   "CFDLean.Schemes.Roe.Flux" [label="CFDLean.Schemes.Roe.Flux", layer="Schemes", module="CFDLean.Schemes.Roe.Flux", path="CFDLean/Schemes/Roe/Flux.lean"];
   "CFDLean.Schemes.Scalar.Lipschitz" [label="CFDLean.Schemes.Scalar.Lipschitz", layer="Schemes", module="CFDLean.Schemes.Scalar.Lipschitz", path="CFDLean/Schemes/Scalar/Lipschitz.lean"];
   "CFDLean.Schemes.Scalar.Monotone" [label="CFDLean.Schemes.Scalar.Monotone", layer="Schemes", module="CFDLean.Schemes.Scalar.Monotone", path="CFDLean/Schemes/Scalar/Monotone.lean"];
@@ -230,6 +233,7 @@ digraph {
   "Challenges.FV1DNonuniformArray" [label="Challenges.FV1DNonuniformArray", layer="Verification", module="Challenges.FV1DNonuniformArray", path="Challenges/FV1DNonuniformArray.lean"];
   "Challenges.JST1" [label="Challenges.JST1", layer="Verification", module="Challenges.JST1", path="Challenges/JST1.lean"];
   "Driver" [label="Driver", layer="Entry points", module="Driver", path="Driver.lean"];
+  "FV2Main" [label="FV2Main", layer="Entry points", module="FV2Main", path="FV2Main.lean"];
   "FVMain" [label="FVMain", layer="Entry points", module="FVMain", path="FVMain.lean"];
   "Integrity" [label="Integrity", layer="Verification", module="Integrity", path="Integrity.lean"];
   "KernelAudit" [label="KernelAudit", layer="Verification", module="KernelAudit", path="KernelAudit.lean"];
@@ -241,6 +245,7 @@ digraph {
   "benchmarks.ReviewCases.E1.ExactStep" [label="benchmarks.ReviewCases.E1.ExactStep", layer="Benchmarks", module="benchmarks.ReviewCases.E1.ExactStep", path="benchmarks/ReviewCases/E1/ExactStep.lean"];
   "benchmarks.ReviewCases.EulerReconstructedStep" [label="benchmarks.ReviewCases.EulerReconstructedStep", layer="Benchmarks", module="benchmarks.ReviewCases.EulerReconstructedStep", path="benchmarks/ReviewCases/EulerReconstructedStep.lean"];
   "benchmarks.ReviewCases.EulerTraces" [label="benchmarks.ReviewCases.EulerTraces", layer="Benchmarks", module="benchmarks.ReviewCases.EulerTraces", path="benchmarks/ReviewCases/EulerTraces.lean"];
+  "benchmarks.ReviewCases.FixedEulerControl" [label="benchmarks.ReviewCases.FixedEulerControl", layer="Benchmarks", module="benchmarks.ReviewCases.FixedEulerControl", path="benchmarks/ReviewCases/FixedEulerControl.lean"];
   "benchmarks.ReviewCases.FixedMeshArray" [label="benchmarks.ReviewCases.FixedMeshArray", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshArray", path="benchmarks/ReviewCases/FixedMeshArray.lean"];
   "benchmarks.ReviewCases.FixedMeshAssembly" [label="benchmarks.ReviewCases.FixedMeshAssembly", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshAssembly", path="benchmarks/ReviewCases/FixedMeshAssembly.lean"];
   "benchmarks.ReviewCases.GradedWeno" [label="benchmarks.ReviewCases.GradedWeno", layer="Benchmarks", module="benchmarks.ReviewCases.GradedWeno", path="benchmarks/ReviewCases/GradedWeno.lean"];
@@ -293,6 +298,11 @@ digraph {
   "CFDLean.Exec.E1.Budget" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Budget" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.ExactStep" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.Euler2D" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.Euler2D" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.Euler2DRefinement" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.Euler2DRefinement" -> "CFDLean.Exec.FixedMeshRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.Euler2DRefinement" -> "CFDLean.Schemes.FixedMeshEuler" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.EulerReconstruction" -> "CFDLean.Exec.ReconstructedKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.EulerReconstructionRefinement" -> "CFDLean.Discrete.Periodic.MusclReconstruction" [kind="import", source_layer="Exec", target_layer="Discrete"];
   "CFDLean.Exec.EulerReconstructionRefinement" -> "CFDLean.Exec.EulerReconstruction" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -649,6 +659,8 @@ digraph {
   "CFDLean.Schemes.Euler.Nonuniform" -> "CFDLean.Schemes.Euler.FV1D" [kind="import", source_layer="Schemes", target_layer="Schemes"];
   "CFDLean.Schemes.Euler.NonuniformControls" -> "CFDLean.Discrete.Periodic.Muscl" [kind="import", source_layer="Schemes", target_layer="Discrete"];
   "CFDLean.Schemes.Euler.NonuniformControls" -> "CFDLean.Schemes.Euler.Nonuniform" [kind="import", source_layer="Schemes", target_layer="Schemes"];
+  "CFDLean.Schemes.FixedMeshEuler" -> "CFDLean.Discrete.FixedGeometry" [kind="import", source_layer="Schemes", target_layer="Discrete"];
+  "CFDLean.Schemes.FixedMeshEuler" -> "CFDLean.Physics.Euler.PhysicalFlux" [kind="import", source_layer="Schemes", target_layer="Physics"];
   "CFDLean.Schemes.Roe.Flux" -> "CFDLean.Physics.Roe.Spectral" [kind="import", source_layer="Schemes", target_layer="Physics"];
   "CFDLean.Schemes.Scalar.Lipschitz" -> "CFDLean.Schemes.Scalar.NumericalFlux" [kind="import", source_layer="Schemes", target_layer="Schemes"];
   "CFDLean.Schemes.Scalar.Monotone" -> "CFDLean.Schemes.Scalar.NumericalFlux" [kind="import", source_layer="Schemes", target_layer="Schemes"];
@@ -788,6 +800,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.Euler2DRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.EulerReconstructionRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV1DControls" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -901,6 +914,8 @@ digraph {
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item8" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item9" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Driver" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV2Main" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV2Main" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.EulerReconstruction" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "Integrity" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
@@ -925,6 +940,7 @@ digraph {
   "benchmarks.ReviewCases.EulerReconstructedStep" -> "CFDLean.Exec.EulerReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.EulerReconstructedStep" -> "Driver" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.EulerTraces" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.FixedEulerControl" -> "CFDLean.Exec.Euler2DRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FixedMeshArray" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FixedMeshAssembly" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.GradedWeno" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];

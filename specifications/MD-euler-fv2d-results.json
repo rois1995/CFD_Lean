@@ -1,0 +1,31 @@
+{
+  "scope": "specifications/MD-euler-fv2d-proposal.md",
+  "results": [
+    {
+      "id": "E2-F",
+      "declarations": [
+        "CFDLean.FixedEuler.flux_consistent",
+        "CFDLean.FixedEuler.flux_reverse"
+      ]
+    },
+    {
+      "id": "E2-K",
+      "declarations": [
+        "CFDLean.FixedEuler.constant_step"
+      ]
+    },
+    {
+      "id": "E2-C",
+      "declarations": [
+        "CFDLean.FixedEuler.component_balance"
+      ]
+    },
+    {
+      "id": "E2-U",
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.Euler.flux_refines",
+        "CFDLean.Exec.Mesh2D.Euler.euler_step_refines"
+      ]
+    }
+  ]
+}

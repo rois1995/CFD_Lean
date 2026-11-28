@@ -49,3 +49,7 @@ longer-term constraints.
 The [indexed fixed-mesh kernel](references/MD-scalar-array.md) materializes one integrated transfer per face,
 scatters it into cell residuals and reads the local volume in the update. Its exact-real interpretation connects
 these array operations to the mathematical geometry independently of the arithmetic backend.
+
+The [first-order 2D Euler adapter](references/MD-euler-fv2d.md) supplies an integrated physical flux and an
+area-scaled endpoint speed to the existing Rusanov face operation. Its refinement uses the scalar milestone's
+geometry interpretation, signed scatter and Forward Euler update. Both models run through `fv2d`.
