@@ -1,10 +1,10 @@
-import Driver
+import RunOutput
 import CFDLean.Exec.EulerReconstruction
 
-open CFDLean.Exec
+open CFDLean.Exec Lean
 
 private def usageFV : String :=
-  "usage: fv1d --model burgers [N] [steps] [cfl] [--weno | --muscl | --limiter NAME] [--widths CSV] [--dump]\n\
+  "output options: --output DIRECTORY [--snapshot-every STEPS]\nusage: fv1d --model burgers [N] [steps] [cfl] [--weno | --muscl | --limiter NAME] [--widths CSV] [--dump]\n\
    or:    fv1d --model euler [N] [--muscl | --weno] [--widths CSV] [--dump]"
 
 private def parseWidths (n : Nat) (csv : String) : Except String (Array Float) := do
@@ -25,8 +25,22 @@ private def centers (widths : Array Float) : Array Float := Id.run do
     left := left + w
   return xs
 
-private def runBurgers (n steps : Nat) (cfl : Float) (opts : Opts) (widths : Option (Array Float)) :
-    IO UInt32 := do
+private def output1d (output : Option RunOutput.Options) (args : List String)
+    (model spatial integrator : String) (limiter : Option String) (widths xs : Array Float)
+    (explicitWidths : Bool) (components : List String) (initial : Array (List Float))
+    (cfl : Float) (policy : String) (parameters : List (String × Json)) : IO (Option RunOutput.Writer) :=
+  output.mapM fun options => RunOutput.start options
+    (Array.zipWith (fun w x => { x := x, measure := w }) widths xs) components initial [
+      ("executable", toJson "fv1d"), ("model", toJson model), ("flux", toJson "rusanov"),
+      ("reconstruction", toJson spatial), ("time_integrator", toJson integrator),
+      ("limiter", toJson limiter), ("arguments", toJson args), ("cfl_limit", RunOutput.number cfl),
+      ("timestep_policy", toJson policy), ("parameters", Json.mkObj parameters),
+      ("mesh", Json.mkObj [("dimension", toJson (1 : Nat)), ("cells", toJson widths.size),
+        ("kind", toJson (if explicitWidths then "explicit-widths" else "uniform")),
+        ("domain", toJson ([0,1] : List Nat)), ("boundary", toJson "periodic")])]
+
+private def runBurgers (n steps : Nat) (cfl : Float) (opts : Opts) (widths : Option (Array Float))
+    (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
   let muscl := opts.limiter.orElse fun _ => if opts.muscl then some Limiter.none else none
   let dx := 1 / n.toFloat
   let tau := 4 * Float.acos 0
@@ -53,7 +67,26 @@ private def runBurgers (n steps : Nat) (cfl : Float) (opts : Opts) (widths : Opt
       let e := FV1D.nonuniformStepArray FV1D.burgers 0.5 dt w
       fun u => axpby Scalar.third u Scalar.twoThirds
         (e (axpby Scalar.threeQuarters u Scalar.quarter (e (e u))))
-  let u := run step steps u0
+  let w := widths.getD (Array.replicate n dx)
+  let xs := match widths with
+    | some _ => centers w
+    | none => Array.ofFn fun i : Fin n => (i.val.toFloat + 0.5) * dx
+  let spatial := if opts.weno then "weno-js5" else if muscl.isSome then "muscl" else "first-order"
+  let rows := Array.map (fun q : Float => [q])
+  let writer ← output1d output args "burgers" spatial "ssprk3" (muscl.map limiterName)
+    w xs widths.isSome ["u"] (rows u0) cfl "fixed-from-initial-max-speed"
+    ([("initial_condition", toJson "0.5 + sin(2*pi*x) sampled at cell centers")] ++
+      if opts.weno then [("weno_epsilon", RunOutput.number 1e-6)] else [])
+  let u ← match writer with
+    | none => pure (run step steps u0)
+    | some writer => do
+      writer.sample 0 0 0 (rows u0) (some cfl) none
+      let mut u := u0
+      for i in [:steps] do
+        u := step u
+        writer.sample (i+1) ((i+1).toFloat * dt) dt (rows u) (some cfl) (some cfl) (i+1 == steps)
+      writer.finish steps (steps.toFloat * dt)
+      pure u
   reportState "final  " u
   match widths with
   | none => IO.println s!"sum drift (final - initial) * dx = {sci ((sumArray u - sumArray u0) * dx)}"
@@ -81,7 +114,7 @@ private def admissible (q : State) : Bool :=
   (q 0).isFinite && (q 1).isFinite && (q 2).isFinite && q 0 > 0 && p.isFinite && p > 0
 
 private def runEuler (n : Nat) (widths : Option (Array Float)) (scheme : Option FV1D.EulerReconstruction)
-    (dump : Bool) : IO UInt32 := do
+    (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
   let dx := 1 / n.toFloat
   let w := widths.getD (Array.replicate n dx)
   let xs := centers w
@@ -93,22 +126,37 @@ private def runEuler (n : Nat) (widths : Option (Array Float)) (scheme : Option 
   let states (v : Array (Vector Float 3)) : Array State := v.map fun q k => q[k]
   let totals (v : Array State) : State := fun k => integral w (v.map (· k))
   IO.println s!"initial integrals = {components (totals (states cells))}"
+  let rows := Array.map (fun q : State => [q 0, q 1, q 2])
+  let spatial := match scheme with
+    | none => "first-order"
+    | some .minmod => "muscl"
+    | some .weno => "weno-js5"
+  let limiter := if spatial == "muscl" then some "minmod" else none
+  let writer ← output1d output args "euler" spatial "forward-euler" limiter w xs widths.isSome
+    ["density","x_momentum_density","total_energy_density"] (rows (states cells)) 0.4
+    (if scheme.isSome then "adaptive-max-reconstructed-face-speed-clipped" else "adaptive-max-cell-speed-clipped")
+    ([("gamma", toJson (2 : Nat)), ("benchmark", toJson "euler-density-wave"),
+      ("target_time", RunOutput.number finish)] ++
+      if spatial == "weno-js5" then [("weno_epsilon", RunOutput.number 1e-6)] else [])
+  if let some writer := writer then
+    writer.sample 0 0 0 (rows (states cells)) (some 0.4) none
   let mut t := 0.0
   let mut steps := 0
   while t < finish do
     let u := states cells
-    let (dt?, advance) := match scheme with
+    let (dt?, advance, speed) : Option Float × (Float → Array State) × Float := match scheme with
       | none =>
         let step := match widths with
           | none => fun dt => FV1D.stepArray model 0.5 dx dt u
           | some ws => fun dt => FV1D.nonuniformStepArray model 0.5 dt ws u
         let speed := u.foldl (fun a q => max a (model.speed q q)) 0
-        (some (min (finish - t) (0.4 * minWidth / speed)), step)
+        (some (min (finish - t) (0.4 * minWidth / speed)), step, speed)
       | some method =>
         let endpoints := Vector.ofFn (FV1D.eulerCell method 1e-6 admissible w u)
         let speeds := Array.ofFn fun i : Fin u.size => model.speed endpoints[i].2 endpoints[nextIdx i].1
         (reconstructedEulerDt? (finish - t) minWidth speeds,
-          fun dt => reconstructedStep model 0.5 dt w u (fun i => endpoints[i]))
+          (fun dt => reconstructedStep model 0.5 dt w u (fun i => endpoints[i])),
+          if writer.isSome then maxArray speeds else 0)
     let some dt := dt? | do
       IO.eprintln "fv1d: invalid reconstructed Euler face speed"
       return 2
@@ -122,8 +170,11 @@ private def runEuler (n : Nat) (widths : Option (Array Float)) (scheme : Option 
       return 2
     t := t + dt
     steps := steps + 1
+    if let some writer := writer then
+      writer.sample steps t dt (rows (states cells)) (some 0.4) (some (dt * speed / minWidth)) (t >= finish)
   let u := states cells
   let exact := densityWave w xs t
+  if let some writer := writer then writer.finish steps t (some (rows exact))
   let errors : State := fun k => integral w (Array.zipWith (fun q ref => Float.abs (q k - ref k)) u exact)
   let reconstruction := match scheme with
     | none => ""
@@ -140,6 +191,9 @@ def main (args : List String) : IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv1d: {msg}\n{usageFV}"
     return 1
+  let (args, output) ← match RunOutput.parse args with
+    | .ok result => pure result
+    | .error e => return ← bad e
   let "--model" :: model :: rest := args | return ← bad "select a model"
   if model != "burgers" && model != "euler" then return ← bad s!"unknown model '{model}'"
   let opts ← match parseArgs rest {} with
@@ -158,9 +212,9 @@ def main (args : List String) : IO UInt32 := do
     let scheme := if opts.weno then some FV1D.EulerReconstruction.weno
       else if opts.muscl || opts.limiter.isSome then some .minmod else none
     if pos.length > 1 then return ← bad "Euler takes only the cell count"
-    return ← runEuler n widths scheme opts.dump
+    return ← runEuler n widths scheme opts.dump output args
   if pos.length > 3 then return ← bad "too many Burgers arguments"
   let some steps := pos[1]?.elim (some 200) String.toNat? | return ← bad "steps must be a nonnegative integer"
   let some cfl := pos[2]?.elim (some 0.4) parseFloat? | return ← bad "cfl must be an unsigned decimal"
   if !cfl.isFinite then return ← bad "cfl must be finite"
-  runBurgers n steps cfl opts widths
+  runBurgers n steps cfl opts widths output args

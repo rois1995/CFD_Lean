@@ -5,6 +5,11 @@ belong in `FUTURE.md`; persistent architectural rules belong in `PRINCIPLES.md`.
 
 Status date: 2026-11-28.
 
+## Solver output and analysis
+
+Both native drivers can save versioned runs with conservative snapshots and diagnostic histories.
+The [run format](../docs/guides/run-output.md) supplies the inputs for external visualization and convergence experiments.
+
 ## Next multidimensional milestone
 
 Propose scalar multidimensional reconstruction on the accepted fixed-mesh path. Freeze an oriented
