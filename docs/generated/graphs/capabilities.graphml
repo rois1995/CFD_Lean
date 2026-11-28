@@ -262,10 +262,18 @@
       <data key="node_status">accepted</data>
     </node>
     <node id="scalar_upwind">
-      <data key="node_docs">["references/MD-scalar-advection.md"]</data>
-      <data key="node_evidence">[{"id": "SA", "paths": ["specifications/MD-scalar-advection-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_docs">["references/MD-scalar-advection.md", "reviews/SA/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "SA", "paths": ["specifications/MD-scalar-advection-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">numerical_method</data>
       <data key="node_label">Fixed-mesh scalar upwind advection</data>
+      <data key="node_parent">multidimensional</data>
+      <data key="node_status">accepted</data>
+    </node>
+    <node id="fixed_mesh_reindex">
+      <data key="node_docs">["references/MD-fixed-geometry.md"]</data>
+      <data key="node_evidence">[{"id": "FG", "paths": ["specifications/MD-fixed-geometry-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_kind">geometry</data>
+      <data key="node_label">Fixed geometry and cellwise relabeling</data>
       <data key="node_parent">multidimensional</data>
       <data key="node_status">implemented</data>
     </node>
@@ -421,6 +429,9 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="multidimensional" target="scalar_upwind">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="multidimensional" target="fixed_mesh_reindex">
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="multidimensional" target="fixed_mesh_fv2d">

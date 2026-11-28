@@ -7,8 +7,10 @@ Status date: 2026-11-28.
 
 ## Next decision after the unified 1D driver
 
-**Review the [scalar upwind implementation](../references/MD-scalar-advection.md) against its
-[independently frozen contract](../reviews/SA/Contract_Freeze.md).**
+**Review the [fixed-geometry implementation](../references/MD-fixed-geometry.md) against the
+[independently frozen FG-R proposal](../reviews/FG/Contract_Freeze.md).** The [scalar upwind implementation](../reviews/SA/Acceptance.md)
+is independently accepted on both meshes. The next scientific freeze is for the executable scalar array kernel and
+its one-step exact-real refinement. That execution layer uses fixed geometry and the accepted scalar physics adapter.
 The [generic fixed-mesh assembly implementation](../references/MD-fixed-mesh-assembly.md) has received
 [independent acceptance](../reviews/MD/Acceptance.md) for MD-C, MD-K and MD-U.
 Burgers and Euler now use first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded

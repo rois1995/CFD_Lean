@@ -8109,7 +8109,7 @@
       "id": "SA-F",
       "milestone": "SA",
       "module": "CFDLean.Schemes.ScalarAdvection",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8122,7 +8122,7 @@
       "id": "SA-F",
       "milestone": "SA",
       "module": "CFDLean.Schemes.ScalarAdvection",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8135,7 +8135,7 @@
       "id": "SA-F",
       "milestone": "SA",
       "module": "CFDLean.Schemes.ScalarAdvection",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8148,7 +8148,7 @@
       "id": "SA-K",
       "milestone": "SA",
       "module": "CFDLean.Schemes.ScalarAdvection",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8161,7 +8161,7 @@
       "id": "SA-K",
       "milestone": "SA",
       "module": "CFDLean.Schemes.ScalarAdvection",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -8174,7 +8174,7 @@
       "id": "SA-C",
       "milestone": "SA",
       "module": "CFDLean.Schemes.ScalarAdvection",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8187,7 +8187,7 @@
       "id": "SA-C",
       "milestone": "SA",
       "module": "CFDLean.Schemes.ScalarAdvection",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -8200,13 +8200,39 @@
       "id": "SA-C",
       "milestone": "SA",
       "module": "CFDLean.Schemes.ScalarAdvection",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
       ],
       "summary": "A Forward Euler step on a mesh with empty boundary conserves scalar amount.",
       "source": "specifications/MD-scalar-advection-results.json"
+    },
+    {
+      "name": "CFDLean.FixedMesh.residual_reindex",
+      "id": "FG-R",
+      "milestone": "FG",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An independent relabeling of cells and both face sets preserves every cell residual.",
+      "source": "specifications/MD-fixed-geometry-results.json"
+    },
+    {
+      "name": "CFDLean.FixedMesh.step_reindex",
+      "id": "FG-R",
+      "milestone": "FG",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field.",
+      "source": "specifications/MD-fixed-geometry-results.json"
     }
   ]
 }

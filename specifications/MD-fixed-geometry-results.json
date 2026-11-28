@@ -1,0 +1,12 @@
+{
+  "scope": "specifications/MD-fixed-geometry-proposal.md",
+  "results": [
+    {
+      "id": "FG-R",
+      "declarations": [
+        "CFDLean.FixedMesh.residual_reindex",
+        "CFDLean.FixedMesh.step_reindex"
+      ]
+    }
+  ]
+}

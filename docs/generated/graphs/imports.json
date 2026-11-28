@@ -8,6 +8,13 @@
       "path": "CFDLean/Discrete/Assembly.lean"
     },
     {
+      "id": "CFDLean.Discrete.FixedGeometry",
+      "label": "CFDLean.Discrete.FixedGeometry",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "layer": "Discrete",
+      "path": "CFDLean/Discrete/FixedGeometry.lean"
+    },
+    {
       "id": "CFDLean.Discrete.FixedMesh",
       "label": "CFDLean.Discrete.FixedMesh",
       "module": "CFDLean.Discrete.FixedMesh",
@@ -1296,6 +1303,13 @@
       "path": "CFDLean/Schemes/ScalarAdvection.lean"
     },
     {
+      "id": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "label": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "module": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "layer": "Schemes",
+      "path": "CFDLean/Schemes/ScalarAdvectionGeometry.lean"
+    },
+    {
       "id": "CFDLean.Time.Controls",
       "label": "CFDLean.Time.Controls",
       "module": "CFDLean.Time.Controls",
@@ -1730,6 +1744,13 @@
       "kind": "import",
       "source_layer": "Discrete",
       "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Discrete.FixedGeometry",
+      "target": "CFDLean.Discrete.FixedMesh",
+      "kind": "import",
+      "source_layer": "Discrete",
+      "target_layer": "Discrete"
     },
     {
       "source": "CFDLean.Discrete.FixedMesh",
@@ -4518,6 +4539,20 @@
       "target_layer": "Discrete"
     },
     {
+      "source": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "target": "CFDLean.Discrete.FixedGeometry",
+      "kind": "import",
+      "source_layer": "Schemes",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "target": "CFDLean.Schemes.ScalarAdvection",
+      "kind": "import",
+      "source_layer": "Schemes",
+      "target_layer": "Schemes"
+    },
+    {
       "source": "CFDLean.Time.Controls",
       "target": "CFDLean.Schemes.Boundary.AssemblyControls",
       "kind": "import",
@@ -5919,6 +5954,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Time.Controls",
       "kind": "import",
       "source_layer": "Library",
@@ -6416,7 +6458,7 @@
     },
     {
       "source": "benchmarks.ReviewCases.ScalarAdvection",
-      "target": "CFDLean.Schemes.ScalarAdvection",
+      "target": "CFDLean.Schemes.ScalarAdvectionGeometry",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Schemes"
