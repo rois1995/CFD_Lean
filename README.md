@@ -43,3 +43,5 @@ with `ℝ`. The driver, compiler and floating-point error are outside that proof
   [Burgers B0](references/Burgers-B0.md), [B3b](references/Burgers-B3b.md), and [E0c](references/Burgers-E0c.md)
   are entry points into the Burgers contracts and proof maps. [JST1 specifications](specifications/JST1/README.md)
   map the paper statements to their implementations.
+
+The [fixed-mesh 2D reference driver](references/MD-euler-fv2d.md) runs the scalar and Euler fixtures with per-cell dumps and boundary-exchange diagnostics. The exact-real multidimensional executable stack has independent acceptance.

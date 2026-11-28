@@ -1,7 +1,7 @@
 # Fixed geometry and relabeling proof map
 
 The [FG-R contract](../specifications/MD-fixed-geometry-proposal.md) and [independent freeze](../reviews/FG/Contract_Freeze.md)
-cover the cell residual and one explicit update. `FixedMesh.Geometry` contains topology, cell volume and the interior
+cover the cell residual and one explicit update. The implementation has [independent acceptance](../reviews/FG/Acceptance.md). `FixedMesh.Geometry` contains topology, cell volume and the interior
 and boundary area vectors. `Geometry.reindex` delegates incidence transport to `Assembly.Interfaces.reindex`. Fields,
 prescribed boundary data, and the timestep are separate inputs.
 

@@ -56,11 +56,14 @@ def scatter [Zero S] [Add S] [Sub S] (fs : Values S ni) (bs : Values S nb) : Val
     let i := m.boundary[j].1
     r.set i (r[i] + bs[j])) inside
 
+/-- Shared local update, also used when diagnostics need the stored transfers. -/
+def advance [Sub S] [Div α] (scale : α → S → S) (dt : α) (u r : Values S n) : Values S n :=
+  Vector.ofFn fun i => u[i] - scale (dt / m.volume[i]) r[i]
+
 def step [Zero S] [Add S] [Sub S] [Div α] (scale : α → S → S)
     (flux : Area α → S → S → S) (dt : α) (u : Values S n) (ext : Values S nb) : Values S n :=
   let (fs, bs) := transfers m flux u ext
-  let r := scatter m fs bs
-  Vector.ofFn fun i => u[i] - scale (dt / m.volume[i]) r[i]
+  advance m scale dt u (scatter m fs bs)
 
 def upwind [Zero α] [LE α] [DecidableLE α] [Add α] [Mul α] (v a : Area α) (l r : α) : α :=
   let s := v.1 * a.1 + v.2 * a.2

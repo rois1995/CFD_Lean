@@ -240,6 +240,8 @@
     "CFDLean.Exec.E1.Binary64",
     "CFDLean.Exec.E1.Budget",
     "CFDLean.Exec.E1.ExactStep",
+    "CFDLean.Exec.Euler2D",
+    "CFDLean.Exec.Euler2DRefinement",
     "CFDLean.Exec.EulerReconstruction",
     "CFDLean.Exec.EulerReconstructionRefinement",
     "CFDLean.Exec.EulerTraces",
@@ -391,6 +393,7 @@
     "CFDLean.Schemes.Euler.FV1DPositivity",
     "CFDLean.Schemes.Euler.Nonuniform",
     "CFDLean.Schemes.Euler.NonuniformControls",
+    "CFDLean.Schemes.FixedMeshEuler",
     "CFDLean.Schemes.Roe.Flux",
     "CFDLean.Schemes.Scalar.Lipschitz",
     "CFDLean.Schemes.Scalar.Monotone",
@@ -432,14 +435,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 6242,
+    "roots": 6286,
     "unsafe_reached": [],
-    "visited": 65971
+    "visited": 66015
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "f8190964cebcacea8d71ca0de6eda8bba3c841c5c89217705de208977dccbeea"
+      "sha256": "1eb8315b58a2445ca6f33f82f3a1ba106fbbe5deb74aa49e84e1d689f545742b"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -573,6 +576,14 @@
       "path": "CFDLean/Exec/E1/ExactStep.lean",
       "sha256": "6ed302bb09ef4d901bef77466ae82d53c8fd68cb931e4b2cb4a0c1d9ee673567"
     },
+    "CFDLean.Exec.Euler2D": {
+      "path": "CFDLean/Exec/Euler2D.lean",
+      "sha256": "2048faa799c643a0cc9b0ba2490aeb0a77855df081c433bd3997adba31b59368"
+    },
+    "CFDLean.Exec.Euler2DRefinement": {
+      "path": "CFDLean/Exec/Euler2DRefinement.lean",
+      "sha256": "80417401a7ec6a3b0452cdc5fc62af0c9536c11831e232f04b7b86f5a9d5abb3"
+    },
     "CFDLean.Exec.EulerReconstruction": {
       "path": "CFDLean/Exec/EulerReconstruction.lean",
       "sha256": "e920c259180dd228e6e90e89e48173d89952edffc8833c26696a7780d91101a3"
@@ -599,7 +610,7 @@
     },
     "CFDLean.Exec.FixedMesh": {
       "path": "CFDLean/Exec/FixedMesh.lean",
-      "sha256": "5c112d492e1457d10c4e6ef13a4a8fbbfe038ffaea0f9ae48236082d3316eaf8"
+      "sha256": "06d0639c01c90707891c9a987c22e324d0bce92f46bb12a1bd77f584e75fb3dd"
     },
     "CFDLean.Exec.FixedMeshFixtures": {
       "path": "CFDLean/Exec/FixedMeshFixtures.lean",
@@ -607,7 +618,7 @@
     },
     "CFDLean.Exec.FixedMeshRefinement": {
       "path": "CFDLean/Exec/FixedMeshRefinement.lean",
-      "sha256": "e48836495a1c544e3ee375ec3dc5fd2cab647d70fa92b3316eef39c124f3b9c5"
+      "sha256": "89be80ee3744bf27d6a1482239b0f71fa43351ae3adbb752aee38dbc0227bb01"
     },
     "CFDLean.Exec.Kernel": {
       "path": "CFDLean/Exec/Kernel.lean",
@@ -1176,6 +1187,10 @@
     "CFDLean.Schemes.Euler.NonuniformControls": {
       "path": "CFDLean/Schemes/Euler/NonuniformControls.lean",
       "sha256": "ff52a38f100f6d6186c805bcf2383ec2a6060eeb172c170dcc2675dd7a98d5c7"
+    },
+    "CFDLean.Schemes.FixedMeshEuler": {
+      "path": "CFDLean/Schemes/FixedMeshEuler.lean",
+      "sha256": "02333b3fcdb30d9028ad70c6003d3619a124662f942d254797382ff1d8f1c85a"
     },
     "CFDLean.Schemes.Roe.Flux": {
       "path": "CFDLean/Schemes/Roe/Flux.lean",
@@ -20543,6 +20558,525 @@
       "type": "Type \u2192 Type",
       "unsafe": false
     },
+    "CFDLean.Exec.Mesh2D.Euler.State": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.State",
+      "raw_type": null,
+      "root": true,
+      "type": "Type \u2192 Type",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.euler_step_refines": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.step",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.transfers._proof_6",
+        "CFDLean.FixedEuler.inside",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.Mesh2D.step_refines",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.Exec.Mesh2D.Euler.flux_refines",
+        "CFDLean.Exec.Mesh2D.geometry._proof_1",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.Mesh2D.transfers._proof_8",
+        "CFDLean.FixedEuler.step",
+        "CFDLean.Exec.Mesh2D.geometry._proof_2",
+        "CFDLean.Exec.Mesh2D.Euler.flux",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.Exec.Mesh2D.transfers._proof_5",
+        "CFDLean.Exec.Mesh2D.areaVector",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Exec.Mesh2D.Mesh.boundary",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.Exec.Mesh2D.Euler.euler_step_refines._proof_1",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.Exec.Mesh2D.transfers",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.Exec.Mesh2D.geometry",
+        "CFDLean.FixedEuler.flux",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.FixedEuler.outside",
+        "CFDLean.Exec.Mesh2D.transfers._proof_7"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "name": "CFDLean.Exec.Mesh2D.Euler.euler_step_refines",
+      "raw_type": "\u2200 {n ni nb : Nat} (m : CFDLean.Exec.Mesh2D.Mesh Real n ni nb) (\u03b3 dt : Real)\n  (u : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Euler.State Real) n)\n  (ext : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Euler.State Real) nb) (i : Fin n),\n  Eq\n    (getElem\n      (CFDLean.Exec.Mesh2D.step m (fun x1 x2 => HSMul.hSMul x1 x2) (CFDLean.Exec.Mesh2D.Euler.flux \u03b3 abs Real.sqrt max)\n        dt u ext)\n      i \u22ef)\n    (CFDLean.FixedEuler.step \u03b3 (CFDLean.Exec.Mesh2D.geometry m) dt (fun j => getElem u j \u22ef) (fun j => getElem ext j \u22ef)\n      i)",
+      "root": true,
+      "type": "\u2200 {n ni nb : \u2115} (m : CFDLean.Exec.Mesh2D.Mesh \u211d n ni nb) (\u03b3 dt : \u211d)\n  (u : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Euler.State \u211d) n)\n  (ext : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Euler.State \u211d) nb) (i : Fin n),\n  (CFDLean.Exec.Mesh2D.step m (fun x1 x2 => x1 \u2022 x2) (CFDLean.Exec.Mesh2D.Euler.flux \u03b3 abs Real.sqrt max) dt u ext)[i] =\n    CFDLean.FixedEuler.step \u03b3 (CFDLean.Exec.Mesh2D.geometry m) dt (fun j => u[j]) (fun j => ext[j]) i",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.euler_step_refines._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "name": "CFDLean.Exec.Mesh2D.Euler.euler_step_refines._proof_1",
+      "raw_type": "\u2200 {n : Nat} (i : Fin n), Not (LT.lt i.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (i : Fin n), \u00ac\u2191i < n \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.flux": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Euler.pressure",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Euler.normalMomentum",
+        "CFDLean.Exec.FV1D.face",
+        "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.FV1D.Model.mk",
+        "CFDLean.Exec.Mesh2D.Euler.physical"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [Add \u03b1] \u2192\n    [Sub \u03b1] \u2192\n      [Mul \u03b1] \u2192\n        [Div \u03b1] \u2192\n          [OfNat \u03b1 1] \u2192\n            [OfNat \u03b1 2] \u2192\n              \u03b1 \u2192\n                (\u03b1 \u2192 \u03b1) \u2192\n                  (\u03b1 \u2192 \u03b1) \u2192\n                    (\u03b1 \u2192 \u03b1 \u2192 \u03b1) \u2192\n                      CFDLean.Exec.Mesh2D.Area \u03b1 \u2192\n                        CFDLean.Exec.Mesh2D.Euler.State \u03b1 \u2192\n                          CFDLean.Exec.Mesh2D.Euler.State \u03b1 \u2192 CFDLean.Exec.Mesh2D.Euler.State \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.flux._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.flux_refines": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Model.scale",
+        "CFDLean.Exec.Mesh2D.Euler.pressure",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV1D.Model.flux",
+        "CFDLean.Exec.Mesh2D.Euler.normalMomentum",
+        "CFDLean.Exec.FV1D.face",
+        "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
+        "_private.CFDLean.Exec.Euler2DRefinement.0.CFDLean.Exec.Mesh2D.Euler.momentum_eq",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.FV1D.Model.add",
+        "_private.CFDLean.Exec.Euler2DRefinement.0.CFDLean.Exec.Mesh2D.Euler.pressure_eq",
+        "CFDLean.Conservative.momentum",
+        "CFDLean.Exec.Mesh2D.Euler.flux",
+        "CFDLean.dot",
+        "CFDLean.Exec.FV1D.Model.speed",
+        "CFDLean.Exec.Mesh2D.areaVector",
+        "CFDLean.Exec.FV1D.Model.sub",
+        "CFDLean.Exec.FV1D.Model.mk",
+        "CFDLean.FixedEuler.flux",
+        "CFDLean.Conservative.pressure",
+        "CFDLean.FixedEuler.conservative",
+        "CFDLean.FixedEuler.physical",
+        "CFDLean.Exec.Mesh2D.Euler.physical_refines",
+        "CFDLean.Exec.Mesh2D.Euler.physical"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux_refines",
+      "raw_type": "\u2200 (\u03b3 : Real) (a : CFDLean.Exec.Mesh2D.Area Real) (l r : CFDLean.Exec.Mesh2D.Euler.State Real),\n  Eq (CFDLean.Exec.Mesh2D.Euler.flux \u03b3 abs Real.sqrt max a l r)\n    (CFDLean.FixedEuler.flux \u03b3 (CFDLean.Exec.Mesh2D.areaVector a) l r)",
+      "root": true,
+      "type": "\u2200 (\u03b3 : \u211d) (a : CFDLean.Exec.Mesh2D.Area \u211d) (l r : CFDLean.Exec.Mesh2D.Euler.State \u211d),\n  CFDLean.Exec.Mesh2D.Euler.flux \u03b3 abs Real.sqrt max a l r =\n    CFDLean.FixedEuler.flux \u03b3 (CFDLean.Exec.Mesh2D.areaVector a) l r",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.normalMomentum": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
+        "CFDLean.Exec.Mesh2D.Euler.State"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.normalMomentum",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 [Add \u03b1] \u2192 [Mul \u03b1] \u2192 CFDLean.Exec.Mesh2D.Euler.State \u03b1 \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.normalMomentum._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.normalMomentum._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.normalMomentum.eq_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Euler.normalMomentum",
+        "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
+        "CFDLean.Exec.Mesh2D.Euler.State"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "name": "CFDLean.Exec.Mesh2D.Euler.normalMomentum.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : Add \u03b1] [inst_1 : Mul \u03b1] (u : CFDLean.Exec.Mesh2D.Euler.State \u03b1) (a : CFDLean.Exec.Mesh2D.Area \u03b1),\n  Eq (CFDLean.Exec.Mesh2D.Euler.normalMomentum u a)\n    (HAdd.hAdd (HMul.hMul (u \u27e81, Fin.instOfNat\u27e9) a.1) (HMul.hMul (u \u27e82, Fin.instOfNat\u27e9) a.2))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : Add \u03b1] [inst_1 : Mul \u03b1] (u : CFDLean.Exec.Mesh2D.Euler.State \u03b1) (a : CFDLean.Exec.Mesh2D.Area \u03b1),\n  CFDLean.Exec.Mesh2D.Euler.normalMomentum u a = u 1 * a.1 + u 2 * a.2",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.physical": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Euler.pressure",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Euler.normalMomentum",
+        "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.Mesh2D.Euler.state"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.physical",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [Add \u03b1] \u2192\n    [Sub \u03b1] \u2192\n      [Mul \u03b1] \u2192\n        [Div \u03b1] \u2192\n          [OfNat \u03b1 1] \u2192\n            [OfNat \u03b1 2] \u2192\n              \u03b1 \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 CFDLean.Exec.Mesh2D.Euler.State \u03b1 \u2192 CFDLean.Exec.Mesh2D.Euler.State \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.physical._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.physical._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.physical._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.physical._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.physical._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.physical._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.physical.eq_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Euler.pressure",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Euler.normalMomentum",
+        "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.Mesh2D.Euler.state",
+        "CFDLean.Exec.Mesh2D.Euler.physical"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "name": "CFDLean.Exec.Mesh2D.Euler.physical.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : Add \u03b1] [inst_1 : Sub \u03b1] [inst_2 : Mul \u03b1] [inst_3 : Div \u03b1] [inst_4 : OfNat \u03b1 (OfNat.ofNat 1)]\n  [inst_5 : OfNat \u03b1 (OfNat.ofNat 2)] (\u03b3 : \u03b1) (a : CFDLean.Exec.Mesh2D.Area \u03b1) (u : CFDLean.Exec.Mesh2D.Euler.State \u03b1),\n  Eq (CFDLean.Exec.Mesh2D.Euler.physical \u03b3 a u)\n    (CFDLean.Exec.Mesh2D.Euler.state (CFDLean.Exec.Mesh2D.Euler.normalMomentum u a)\n      (HAdd.hAdd\n        (HMul.hMul (u \u27e81, Fin.instOfNat\u27e9)\n          (HDiv.hDiv (CFDLean.Exec.Mesh2D.Euler.normalMomentum u a) (u \u27e80, Fin.instOfNat\u27e9)))\n        (HMul.hMul (CFDLean.Exec.Mesh2D.Euler.pressure \u03b3 u) a.1))\n      (HAdd.hAdd\n        (HMul.hMul (u \u27e82, Fin.instOfNat\u27e9)\n          (HDiv.hDiv (CFDLean.Exec.Mesh2D.Euler.normalMomentum u a) (u \u27e80, Fin.instOfNat\u27e9)))\n        (HMul.hMul (CFDLean.Exec.Mesh2D.Euler.pressure \u03b3 u) a.2))\n      (HMul.hMul (HAdd.hAdd (u \u27e83, Fin.instOfNat\u27e9) (CFDLean.Exec.Mesh2D.Euler.pressure \u03b3 u))\n        (HDiv.hDiv (CFDLean.Exec.Mesh2D.Euler.normalMomentum u a) (u \u27e80, Fin.instOfNat\u27e9))))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : Add \u03b1] [inst_1 : Sub \u03b1] [inst_2 : Mul \u03b1] [inst_3 : Div \u03b1] [inst_4 : OfNat \u03b1 1] [inst_5 : OfNat \u03b1 2]\n  (\u03b3 : \u03b1) (a : CFDLean.Exec.Mesh2D.Area \u03b1) (u : CFDLean.Exec.Mesh2D.Euler.State \u03b1),\n  CFDLean.Exec.Mesh2D.Euler.physical \u03b3 a u =\n    CFDLean.Exec.Mesh2D.Euler.state (CFDLean.Exec.Mesh2D.Euler.normalMomentum u a)\n      (u 1 * (CFDLean.Exec.Mesh2D.Euler.normalMomentum u a / u 0) + CFDLean.Exec.Mesh2D.Euler.pressure \u03b3 u * a.1)\n      (u 2 * (CFDLean.Exec.Mesh2D.Euler.normalMomentum u a / u 0) + CFDLean.Exec.Mesh2D.Euler.pressure \u03b3 u * a.2)\n      ((u 3 + CFDLean.Exec.Mesh2D.Euler.pressure \u03b3 u) * (CFDLean.Exec.Mesh2D.Euler.normalMomentum u a / u 0))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.physical_refines": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Euler.pressure",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Euler.normalMomentum",
+        "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
+        "_private.CFDLean.Exec.Euler2DRefinement.0.CFDLean.Exec.Mesh2D.Euler.momentum_eq",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "_private.CFDLean.Exec.Euler2DRefinement.0.CFDLean.Exec.Mesh2D.Euler.pressure_eq",
+        "CFDLean.Conservative.momentum",
+        "CFDLean.Exec.Mesh2D.Euler.physical.eq_1",
+        "CFDLean.dot",
+        "CFDLean.Exec.Mesh2D.areaVector",
+        "CFDLean.Conservative.pressure",
+        "CFDLean.Exec.Mesh2D.Euler.state",
+        "CFDLean.FixedEuler.conservative",
+        "CFDLean.FixedEuler.physical",
+        "CFDLean.Exec.Mesh2D.Euler.physical"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "name": "CFDLean.Exec.Mesh2D.Euler.physical_refines",
+      "raw_type": "\u2200 (\u03b3 : Real) (a : CFDLean.Exec.Mesh2D.Area Real) (u : CFDLean.Exec.Mesh2D.Euler.State Real),\n  Eq (CFDLean.Exec.Mesh2D.Euler.physical \u03b3 a u) (CFDLean.FixedEuler.physical \u03b3 u (CFDLean.Exec.Mesh2D.areaVector a))",
+      "root": true,
+      "type": "\u2200 (\u03b3 : \u211d) (a : CFDLean.Exec.Mesh2D.Area \u211d) (u : CFDLean.Exec.Mesh2D.Euler.State \u211d),\n  CFDLean.Exec.Mesh2D.Euler.physical \u03b3 a u = CFDLean.FixedEuler.physical \u03b3 u (CFDLean.Exec.Mesh2D.areaVector a)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.pressure": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
+        "CFDLean.Exec.Mesh2D.Euler.State"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.pressure",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [Add \u03b1] \u2192 [Sub \u03b1] \u2192 [Mul \u03b1] \u2192 [Div \u03b1] \u2192 [OfNat \u03b1 1] \u2192 [OfNat \u03b1 2] \u2192 \u03b1 \u2192 CFDLean.Exec.Mesh2D.Euler.State \u03b1 \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
+      "raw_type": "NeZero (HAdd.hAdd (OfNat.ofNat 3) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "NeZero (3 + 1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.pressure._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.pressure._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.pressure.eq_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Euler.pressure",
+        "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
+        "CFDLean.Exec.Mesh2D.Euler.State"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "name": "CFDLean.Exec.Mesh2D.Euler.pressure.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : Add \u03b1] [inst_1 : Sub \u03b1] [inst_2 : Mul \u03b1] [inst_3 : Div \u03b1] [inst_4 : OfNat \u03b1 (OfNat.ofNat 1)]\n  [inst_5 : OfNat \u03b1 (OfNat.ofNat 2)] (\u03b3 : \u03b1) (u : CFDLean.Exec.Mesh2D.Euler.State \u03b1),\n  Eq (CFDLean.Exec.Mesh2D.Euler.pressure \u03b3 u)\n    (HMul.hMul (HSub.hSub \u03b3 (OfNat.ofNat 1))\n      (HSub.hSub (u \u27e83, Fin.instOfNat\u27e9)\n        (HDiv.hDiv\n          (HAdd.hAdd (HMul.hMul (u \u27e81, Fin.instOfNat\u27e9) (u \u27e81, Fin.instOfNat\u27e9))\n            (HMul.hMul (u \u27e82, Fin.instOfNat\u27e9) (u \u27e82, Fin.instOfNat\u27e9)))\n          (HMul.hMul (OfNat.ofNat 2) (u \u27e80, Fin.instOfNat\u27e9)))))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : Add \u03b1] [inst_1 : Sub \u03b1] [inst_2 : Mul \u03b1] [inst_3 : Div \u03b1] [inst_4 : OfNat \u03b1 1] [inst_5 : OfNat \u03b1 2]\n  (\u03b3 : \u03b1) (u : CFDLean.Exec.Mesh2D.Euler.State \u03b1),\n  CFDLean.Exec.Mesh2D.Euler.pressure \u03b3 u = (\u03b3 - 1) * (u 3 - (u 1 * u 1 + u 2 * u 2) / (2 * u 0))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.state": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Euler.State"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.state",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 CFDLean.Exec.Mesh2D.Euler.State \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.state._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.state._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.state._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.state._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.state._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.state._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.state._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.state._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.state._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.state._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.state._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.state._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.state._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.state._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.state._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.state._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.state._redArg._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.state._redArg._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.Mesh2D.Fixtures.Fixture": {
       "axioms": [],
       "direct": [
@@ -21497,6 +22031,89 @@
       "raw_type": null,
       "root": true,
       "type": "Type u_1 \u2192 \u2115 \u2192 Type u_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.advance": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.transfers._proof_5",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FixedMesh",
+      "name": "CFDLean.Exec.Mesh2D.advance",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 S : Type} \u2192\n  {n ni nb : \u2115} \u2192\n    CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb \u2192\n      [Sub S] \u2192\n        [Div \u03b1] \u2192\n          (\u03b1 \u2192 S \u2192 S) \u2192\n            \u03b1 \u2192 CFDLean.Exec.Mesh2D.Values S n \u2192 CFDLean.Exec.Mesh2D.Values S n \u2192 CFDLean.Exec.Mesh2D.Values S n",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.advance._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FixedMesh",
+      "name": "CFDLean.Exec.Mesh2D.advance._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.advance._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FixedMesh",
+      "name": "CFDLean.Exec.Mesh2D.advance._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.advance._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FixedMesh",
+      "name": "CFDLean.Exec.Mesh2D.advance._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.advance._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FixedMesh",
+      "name": "CFDLean.Exec.Mesh2D.advance._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.advance.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.transfers._proof_5",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.advance",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FixedMeshRefinement",
+      "name": "CFDLean.Exec.Mesh2D.advance.eq_1",
+      "raw_type": "\u2200 {\u03b1 S : Type} {n ni nb : Nat} (m : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) [inst : Sub S] [inst_1 : Div \u03b1]\n  (scale : \u03b1 \u2192 S \u2192 S) (dt : \u03b1) (u r : CFDLean.Exec.Mesh2D.Values S n),\n  Eq (CFDLean.Exec.Mesh2D.advance m scale dt u r)\n    (Vector.ofFn fun i => HSub.hSub (getElem u i \u22ef) (scale (HDiv.hDiv dt (getElem m.volume i \u22ef)) (getElem r i \u22ef)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} {n ni nb : \u2115} (m : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) [inst : Sub S] [inst_1 : Div \u03b1]\n  (scale : \u03b1 \u2192 S \u2192 S) (dt : \u03b1) (u r : CFDLean.Exec.Mesh2D.Values S n),\n  CFDLean.Exec.Mesh2D.advance m scale dt u r = Vector.ofFn fun i => u[i] - scale (dt / m.volume[i]) r[i]",
       "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.areaVector": {
@@ -22483,11 +23100,10 @@
         "CFDLean.Exec.Mesh2D.Mesh",
         "CFDLean.Exec.Mesh2D.Area",
         "CFDLean.Exec.Mesh2D.step.match_1",
-        "CFDLean.Exec.Mesh2D.transfers._proof_5",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.Mesh2D.scatter",
         "CFDLean.Exec.Mesh2D.transfers",
-        "CFDLean.Exec.Mesh2D.Mesh.volume"
+        "CFDLean.Exec.Mesh2D.advance"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FixedMesh",
@@ -22508,28 +23124,6 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.step._redArg._lam_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FixedMesh",
-      "name": "CFDLean.Exec.Mesh2D.step._redArg._lam_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.Mesh2D.step._redArg._lam_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FixedMesh",
-      "name": "CFDLean.Exec.Mesh2D.step._redArg._lam_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "CFDLean.Exec.Mesh2D.step.eq_1": {
       "axioms": [
         "propext",
@@ -22540,18 +23134,17 @@
         "CFDLean.Exec.Mesh2D.Mesh",
         "CFDLean.Exec.Mesh2D.Area",
         "CFDLean.Exec.Mesh2D.step.match_1",
-        "CFDLean.Exec.Mesh2D.transfers._proof_5",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.Mesh2D.scatter",
         "CFDLean.Exec.Mesh2D.transfers",
-        "CFDLean.Exec.Mesh2D.Mesh.volume"
+        "CFDLean.Exec.Mesh2D.advance"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FixedMeshRefinement",
       "name": "CFDLean.Exec.Mesh2D.step.eq_1",
-      "raw_type": "\u2200 {\u03b1 S : Type} {n ni nb : Nat} (m : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) [inst : Zero S] [inst_1 : Add S]\n  [inst_2 : Sub S] [inst_3 : Div \u03b1] (scale : \u03b1 \u2192 S \u2192 S) (flux : CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 S \u2192 S \u2192 S) (dt : \u03b1)\n  (u : CFDLean.Exec.Mesh2D.Values S n) (ext : CFDLean.Exec.Mesh2D.Values S nb),\n  Eq (CFDLean.Exec.Mesh2D.step m scale flux dt u ext)\n    (CFDLean.Exec.Mesh2D.step.match_1 (fun x => CFDLean.Exec.Mesh2D.Values S n)\n      (CFDLean.Exec.Mesh2D.transfers m flux u ext) fun fs bs =>\n      have r := CFDLean.Exec.Mesh2D.scatter m fs bs;\n      Vector.ofFn fun i => HSub.hSub (getElem u i \u22ef) (scale (HDiv.hDiv dt (getElem m.volume i \u22ef)) (getElem r i \u22ef)))",
+      "raw_type": "\u2200 {\u03b1 S : Type} {n ni nb : Nat} (m : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) [inst : Zero S] [inst_1 : Add S]\n  [inst_2 : Sub S] [inst_3 : Div \u03b1] (scale : \u03b1 \u2192 S \u2192 S) (flux : CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 S \u2192 S \u2192 S) (dt : \u03b1)\n  (u : CFDLean.Exec.Mesh2D.Values S n) (ext : CFDLean.Exec.Mesh2D.Values S nb),\n  Eq (CFDLean.Exec.Mesh2D.step m scale flux dt u ext)\n    (CFDLean.Exec.Mesh2D.step.match_1 (fun x => CFDLean.Exec.Mesh2D.Values S n)\n      (CFDLean.Exec.Mesh2D.transfers m flux u ext) fun fs bs =>\n      CFDLean.Exec.Mesh2D.advance m scale dt u (CFDLean.Exec.Mesh2D.scatter m fs bs))",
       "root": true,
-      "type": "\u2200 {\u03b1 S : Type} {n ni nb : \u2115} (m : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) [inst : Zero S] [inst_1 : Add S] [inst_2 : Sub S]\n  [inst_3 : Div \u03b1] (scale : \u03b1 \u2192 S \u2192 S) (flux : CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 S \u2192 S \u2192 S) (dt : \u03b1)\n  (u : CFDLean.Exec.Mesh2D.Values S n) (ext : CFDLean.Exec.Mesh2D.Values S nb),\n  CFDLean.Exec.Mesh2D.step m scale flux dt u ext =\n    match CFDLean.Exec.Mesh2D.transfers m flux u ext with\n    | (fs, bs) =>\n      have r := CFDLean.Exec.Mesh2D.scatter m fs bs;\n      Vector.ofFn fun i => u[i] - scale (dt / m.volume[i]) r[i]",
+      "type": "\u2200 {\u03b1 S : Type} {n ni nb : \u2115} (m : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) [inst : Zero S] [inst_1 : Add S] [inst_2 : Sub S]\n  [inst_3 : Div \u03b1] (scale : \u03b1 \u2192 S \u2192 S) (flux : CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 S \u2192 S \u2192 S) (dt : \u03b1)\n  (u : CFDLean.Exec.Mesh2D.Values S n) (ext : CFDLean.Exec.Mesh2D.Values S nb),\n  CFDLean.Exec.Mesh2D.step m scale flux dt u ext =\n    match CFDLean.Exec.Mesh2D.transfers m flux u ext with\n    | (fs, bs) => CFDLean.Exec.Mesh2D.advance m scale dt u (CFDLean.Exec.Mesh2D.scatter m fs bs)",
       "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.step.match_1": {
@@ -34809,6 +35402,565 @@
       "raw_type": "\u2200 {S : Type u_1} {I : Type u_2} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] [inst_2 : Fintype I]\n  (g : CFDLean.Periodic.Grid I) (F : S \u2192 S) (a : S \u2192 S \u2192 Real) (dx dt : Real) (U : I \u2192 S),\n  Eq (Finset.univ.sum fun i => CFDLean.FV1D.step g F a dx dt U i) (Finset.univ.sum fun i => U i)",
       "root": true,
       "type": "\u2200 {S : Type u_1} {I : Type u_2} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] [inst_2 : Fintype I]\n  (g : CFDLean.Periodic.Grid I) (F : S \u2192 S) (a : S \u2192 S \u2192 \u211d) (dx dt : \u211d) (U : I \u2192 S),\n  \u2211 i, CFDLean.FV1D.step g F a dx dt U i = \u2211 i, U i",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.State": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.State",
+      "raw_type": null,
+      "root": true,
+      "type": "Type \u2192 Type",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.component_balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.FixedEuler.inside",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedEuler.step",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.FixedEuler.outside",
+        "CFDLean.FixedMesh.step_balance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.component_balance",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B]\n  (\u03b3 : Real) (g : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I B) [inst_3 : Fintype C],\n  (\u2200 (i : C), LT.lt (OfNat.ofNat 0) (g.volume i)) \u2192\n    \u2200 (dt : Real) (u : C \u2192 CFDLean.FixedEuler.State Real) (ext : B \u2192 CFDLean.FixedEuler.State Real)\n      (k : Fin (OfNat.ofNat 4)),\n      Eq (Finset.univ.sum fun i => HMul.hMul (g.volume i) (CFDLean.FixedEuler.step \u03b3 g dt u ext i k))\n        (HSub.hSub (Finset.univ.sum fun i => HMul.hMul (g.volume i) (u i k))\n          (HMul.hMul dt (Finset.univ.sum fun b => CFDLean.FixedEuler.outside \u03b3 g u ext b k)))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B] (\u03b3 : \u211d)\n  (g : CFDLean.FixedMesh.Geometry 2 C I B) [inst_3 : Fintype C],\n  (\u2200 (i : C), 0 < g.volume i) \u2192\n    \u2200 (dt : \u211d) (u : C \u2192 CFDLean.FixedEuler.State \u211d) (ext : B \u2192 CFDLean.FixedEuler.State \u211d) (k : Fin 4),\n      \u2211 i, g.volume i * CFDLean.FixedEuler.step \u03b3 g dt u ext i k =\n        \u2211 i, g.volume i * u i k - dt * \u2211 b, CFDLean.FixedEuler.outside \u03b3 g u ext b k",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.components": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Conservative.energy",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.Conservative.density",
+        "CFDLean.Conservative.momentum",
+        "CFDLean.FixedEuler.components._proof_1",
+        "CFDLean.Conservative"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.components",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Conservative 2 \u2192 CFDLean.FixedEuler.State \u211d",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.components._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.components._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedEuler.components._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.components._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedEuler.components._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.components._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedEuler.components._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.components._proof_1",
+      "raw_type": "NeZero (HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "NeZero (1 + 1)",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.conservative": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Conservative.mk",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.Conservative",
+        "CFDLean.FixedEuler.conservative._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.conservative",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.FixedEuler.State \u211d \u2192 CFDLean.Conservative 2",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.conservative._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.conservative._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedEuler.conservative._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.conservative._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedEuler.conservative._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.conservative._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedEuler.conservative._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.conservative._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedEuler.conservative._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.conservative._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedEuler.conservative._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.conservative._proof_1",
+      "raw_type": "NeZero (HAdd.hAdd (OfNat.ofNat 3) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "NeZero (3 + 1)",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.conservative.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Conservative.mk",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.Conservative",
+        "CFDLean.FixedEuler.conservative",
+        "CFDLean.FixedEuler.conservative._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "name": "CFDLean.FixedEuler.conservative.eq_1",
+      "raw_type": "\u2200 (u : CFDLean.FixedEuler.State Real),\n  Eq (CFDLean.FixedEuler.conservative u)\n    { density := u \u27e80, Fin.instOfNat\u27e9,\n      momentum := Matrix.vecCons (u \u27e81, Fin.instOfNat\u27e9) (Matrix.vecCons (u \u27e82, Fin.instOfNat\u27e9) Matrix.vecEmpty),\n      energy := u \u27e83, Fin.instOfNat\u27e9 }",
+      "root": true,
+      "type": "\u2200 (u : CFDLean.FixedEuler.State \u211d),\n  CFDLean.FixedEuler.conservative u = { density := u 0, momentum := ![u 1, u 2], energy := u 3 }",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.constant_step": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.FixedEuler.inside",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedMesh.Geometry",
+        "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.physicalMap",
+        "CFDLean.FixedEuler.step",
+        "CFDLean.FixedEuler.flux_consistent",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.FixedEuler.outside",
+        "CFDLean.FixedMesh.constant_residual",
+        "CFDLean.FixedEuler.physical",
+        "CFDLean.FixedMesh.step_zero_residual"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.constant_step",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B]\n  (\u03b3 : Real) (g : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I B) (dt : Real) (k : CFDLean.FixedEuler.State Real)\n  (ext : B \u2192 CFDLean.FixedEuler.State Real) (i : C),\n  (\u2200 (b : B),\n      Eq (CFDLean.FixedEuler.outside \u03b3 g (fun x => k) ext b) (CFDLean.FixedEuler.physical \u03b3 k (g.boundaryArea b))) \u2192\n    Eq (CFDLean.FixedMesh.residual g.interfaces g.interiorArea g.boundaryArea i) (OfNat.ofNat 0) \u2192\n      Eq (CFDLean.FixedEuler.step \u03b3 g dt (fun x => k) ext i) k",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B] (\u03b3 : \u211d)\n  (g : CFDLean.FixedMesh.Geometry 2 C I B) (dt : \u211d) (k : CFDLean.FixedEuler.State \u211d)\n  (ext : B \u2192 CFDLean.FixedEuler.State \u211d) (i : C),\n  (\u2200 (b : B), CFDLean.FixedEuler.outside \u03b3 g (fun x => k) ext b = CFDLean.FixedEuler.physical \u03b3 k (g.boundaryArea b)) \u2192\n    CFDLean.FixedMesh.residual g.interfaces g.interiorArea g.boundaryArea i = 0 \u2192\n      CFDLean.FixedEuler.step \u03b3 g dt (fun x => k) ext i = k",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.endpoint": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedEuler.State",
+        "CFDLean.Conservative.density",
+        "CFDLean.Conservative.momentum",
+        "CFDLean.dot",
+        "CFDLean.Vector",
+        "CFDLean.Conservative",
+        "CFDLean.Conservative.pressure",
+        "CFDLean.FixedEuler.conservative"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.endpoint",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 CFDLean.FixedEuler.State \u211d \u2192 CFDLean.Vector 2 \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.endpoint.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedEuler.endpoint",
+        "CFDLean.Conservative.density",
+        "CFDLean.Conservative.momentum",
+        "CFDLean.dot",
+        "CFDLean.Vector",
+        "CFDLean.Conservative.pressure",
+        "CFDLean.FixedEuler.conservative"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.endpoint.eq_1",
+      "raw_type": "\u2200 (\u03b3 : Real) (u : CFDLean.FixedEuler.State Real) (a : CFDLean.Vector (OfNat.ofNat 2)),\n  Eq (CFDLean.FixedEuler.endpoint \u03b3 u a)\n    (HAdd.hAdd\n      (abs\n        (HDiv.hDiv (CFDLean.dot (CFDLean.FixedEuler.conservative u).momentum a)\n          (CFDLean.FixedEuler.conservative u).density))\n      (HMul.hMul\n        (HDiv.hDiv (HMul.hMul \u03b3 (CFDLean.Conservative.pressure \u03b3 (CFDLean.FixedEuler.conservative u)))\n            (CFDLean.FixedEuler.conservative u).density).sqrt\n        (CFDLean.dot a a).sqrt))",
+      "root": true,
+      "type": "\u2200 (\u03b3 : \u211d) (u : CFDLean.FixedEuler.State \u211d) (a : CFDLean.Vector 2),\n  CFDLean.FixedEuler.endpoint \u03b3 u a =\n    |CFDLean.dot (CFDLean.FixedEuler.conservative u).momentum a / (CFDLean.FixedEuler.conservative u).density| +\n      \u221a(\u03b3 * CFDLean.Conservative.pressure \u03b3 (CFDLean.FixedEuler.conservative u) /\n            (CFDLean.FixedEuler.conservative u).density) *\n        \u221a(CFDLean.dot a a)",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.flux": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedEuler.endpoint",
+        "CFDLean.FixedEuler.flux._proof_1",
+        "CFDLean.Vector",
+        "CFDLean.FixedEuler.physical"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.flux",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 CFDLean.Vector 2 \u2192 CFDLean.FixedEuler.State \u211d \u2192 CFDLean.FixedEuler.State \u211d \u2192 CFDLean.FixedEuler.State \u211d",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.flux._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.flux._proof_1",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(1 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.flux.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedEuler.endpoint",
+        "CFDLean.FixedEuler.flux._proof_1",
+        "CFDLean.Vector",
+        "CFDLean.FixedEuler.flux",
+        "CFDLean.FixedEuler.physical"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.flux.eq_1",
+      "raw_type": "\u2200 (\u03b3 : Real) (a : CFDLean.Vector (OfNat.ofNat 2)) (l r : CFDLean.FixedEuler.State Real),\n  Eq (CFDLean.FixedEuler.flux \u03b3 a l r)\n    (HSub.hSub\n      (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))\n        (HAdd.hAdd (CFDLean.FixedEuler.physical \u03b3 l a) (CFDLean.FixedEuler.physical \u03b3 r a)))\n      (HSMul.hSMul\n        (HMul.hMul (max (CFDLean.FixedEuler.endpoint \u03b3 l a) (CFDLean.FixedEuler.endpoint \u03b3 r a))\n          (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)))\n        (HSub.hSub r l)))",
+      "root": true,
+      "type": "\u2200 (\u03b3 : \u211d) (a : CFDLean.Vector 2) (l r : CFDLean.FixedEuler.State \u211d),\n  CFDLean.FixedEuler.flux \u03b3 a l r =\n    (1 / 2) \u2022 (CFDLean.FixedEuler.physical \u03b3 l a + CFDLean.FixedEuler.physical \u03b3 r a) -\n      (max (CFDLean.FixedEuler.endpoint \u03b3 l a) (CFDLean.FixedEuler.endpoint \u03b3 r a) * (1 / 2)) \u2022 (r - l)",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.flux_consistent": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedEuler.endpoint",
+        "CFDLean.FixedEuler.flux._proof_1",
+        "CFDLean.Vector",
+        "CFDLean.FixedEuler.flux",
+        "CFDLean.FixedEuler.physical"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.flux_consistent",
+      "raw_type": "\u2200 (\u03b3 : Real) (a : CFDLean.Vector (OfNat.ofNat 2)) (u : CFDLean.FixedEuler.State Real),\n  Eq (CFDLean.FixedEuler.flux \u03b3 a u u) (CFDLean.FixedEuler.physical \u03b3 u a)",
+      "root": true,
+      "type": "\u2200 (\u03b3 : \u211d) (a : CFDLean.Vector 2) (u : CFDLean.FixedEuler.State \u211d),\n  CFDLean.FixedEuler.flux \u03b3 a u u = CFDLean.FixedEuler.physical \u03b3 u a",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.flux_reverse": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedEuler.flux.eq_1",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedEuler.endpoint",
+        "CFDLean.FixedEuler.flux._proof_1",
+        "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.physicalMap",
+        "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.endpoint_neg",
+        "CFDLean.Vector",
+        "CFDLean.FixedEuler.flux",
+        "CFDLean.FixedEuler.physical"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.flux_reverse",
+      "raw_type": "\u2200 (\u03b3 : Real) (a : CFDLean.Vector (OfNat.ofNat 2)) (l r : CFDLean.FixedEuler.State Real),\n  Eq (CFDLean.FixedEuler.flux \u03b3 (Neg.neg a) r l) (Neg.neg (CFDLean.FixedEuler.flux \u03b3 a l r))",
+      "root": true,
+      "type": "\u2200 (\u03b3 : \u211d) (a : CFDLean.Vector 2) (l r : CFDLean.FixedEuler.State \u211d),\n  CFDLean.FixedEuler.flux \u03b3 (-a) r l = -CFDLean.FixedEuler.flux \u03b3 a l r",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.inside": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedEuler.flux"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.inside",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192\n      \u211d \u2192 CFDLean.FixedMesh.Geometry 2 C I B \u2192 (C \u2192 CFDLean.FixedEuler.State \u211d) \u2192 I \u2192 CFDLean.FixedEuler.State \u211d",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.inside.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedEuler.inside",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedEuler.flux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "name": "CFDLean.FixedEuler.inside.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (\u03b3 : Real) (g : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I B)\n  (u : C \u2192 CFDLean.FixedEuler.State Real) (j : I),\n  Eq (CFDLean.FixedEuler.inside \u03b3 g u j)\n    (CFDLean.FixedEuler.flux \u03b3 (g.interiorArea j) (u (g.interfaces.tail j)) (u (g.interfaces.head j)))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (\u03b3 : \u211d) (g : CFDLean.FixedMesh.Geometry 2 C I B)\n  (u : C \u2192 CFDLean.FixedEuler.State \u211d) (j : I),\n  CFDLean.FixedEuler.inside \u03b3 g u j =\n    CFDLean.FixedEuler.flux \u03b3 (g.interiorArea j) (u (g.interfaces.tail j)) (u (g.interfaces.head j))",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.outside": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.FixedEuler.flux"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.outside",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192\n      \u211d \u2192\n        CFDLean.FixedMesh.Geometry 2 C I B \u2192\n          (C \u2192 CFDLean.FixedEuler.State \u211d) \u2192 (B \u2192 CFDLean.FixedEuler.State \u211d) \u2192 B \u2192 CFDLean.FixedEuler.State \u211d",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.outside.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.FixedEuler.flux",
+        "CFDLean.FixedEuler.outside"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "name": "CFDLean.FixedEuler.outside.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (\u03b3 : Real) (g : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I B)\n  (u : C \u2192 CFDLean.FixedEuler.State Real) (ext : B \u2192 CFDLean.FixedEuler.State Real) (j : B),\n  Eq (CFDLean.FixedEuler.outside \u03b3 g u ext j)\n    (CFDLean.FixedEuler.flux \u03b3 (g.boundaryArea j) (u (g.interfaces.owner j)) (ext j))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (\u03b3 : \u211d) (g : CFDLean.FixedMesh.Geometry 2 C I B)\n  (u : C \u2192 CFDLean.FixedEuler.State \u211d) (ext : B \u2192 CFDLean.FixedEuler.State \u211d) (j : B),\n  CFDLean.FixedEuler.outside \u03b3 g u ext j =\n    CFDLean.FixedEuler.flux \u03b3 (g.boundaryArea j) (u (g.interfaces.owner j)) (ext j)",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.physical": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.physicalFlux",
+        "CFDLean.FixedEuler.components",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.Vector",
+        "CFDLean.FixedEuler.conservative"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.physical",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 CFDLean.FixedEuler.State \u211d \u2192 CFDLean.Vector 2 \u2192 CFDLean.FixedEuler.State \u211d",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.step": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.FixedEuler.inside",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.FixedEuler.outside"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.step",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192\n      [DecidableEq C] \u2192\n        [Fintype I] \u2192\n          [Fintype B] \u2192\n            \u211d \u2192\n              CFDLean.FixedMesh.Geometry 2 C I B \u2192\n                \u211d \u2192 (C \u2192 CFDLean.FixedEuler.State \u211d) \u2192 (B \u2192 CFDLean.FixedEuler.State \u211d) \u2192 C \u2192 CFDLean.FixedEuler.State \u211d",
+      "unsafe": false
+    },
+    "CFDLean.FixedEuler.step.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.FixedEuler.inside",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedEuler.step",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.FixedEuler.outside"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "CFDLean.FixedEuler.step.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B]\n  (\u03b3 : Real) (g : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I B) (dt : Real) (u : C \u2192 CFDLean.FixedEuler.State Real)\n  (ext : B \u2192 CFDLean.FixedEuler.State Real),\n  Eq (CFDLean.FixedEuler.step \u03b3 g dt u ext)\n    (CFDLean.FixedMesh.step g.volume dt u\n      (CFDLean.FixedMesh.residual g.interfaces (CFDLean.FixedEuler.inside \u03b3 g u)\n        (CFDLean.FixedEuler.outside \u03b3 g u ext)))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B] (\u03b3 : \u211d)\n  (g : CFDLean.FixedMesh.Geometry 2 C I B) (dt : \u211d) (u : C \u2192 CFDLean.FixedEuler.State \u211d)\n  (ext : B \u2192 CFDLean.FixedEuler.State \u211d),\n  CFDLean.FixedEuler.step \u03b3 g dt u ext =\n    CFDLean.FixedMesh.step g.volume dt u\n      (CFDLean.FixedMesh.residual g.interfaces (CFDLean.FixedEuler.inside \u03b3 g u) (CFDLean.FixedEuler.outside \u03b3 g u ext))",
       "unsafe": false
     },
     "CFDLean.FixedMesh.Geometry": {
@@ -153378,6 +154530,58 @@
       "type": "\u2200 (x y : \u211a), \u2191(CFDLean.Exec.Scalar.rusanov x y) = CFDLean.Exec.Scalar.rusanov \u2191x \u2191y",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.Euler2DRefinement.0.CFDLean.Exec.Mesh2D.Euler.momentum_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Euler.normalMomentum",
+        "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Conservative.momentum",
+        "CFDLean.dot",
+        "CFDLean.Exec.Mesh2D.areaVector",
+        "CFDLean.FixedEuler.conservative",
+        "CFDLean.FixedEuler.conservative._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "name": "_private.CFDLean.Exec.Euler2DRefinement.0.CFDLean.Exec.Mesh2D.Euler.momentum_eq",
+      "raw_type": "\u2200 (a : CFDLean.Exec.Mesh2D.Area Real) (u : CFDLean.Exec.Mesh2D.Euler.State Real),\n  Eq (CFDLean.Exec.Mesh2D.Euler.normalMomentum u a)\n    (CFDLean.dot (CFDLean.FixedEuler.conservative u).momentum (CFDLean.Exec.Mesh2D.areaVector a))",
+      "root": true,
+      "type": "\u2200 (a : CFDLean.Exec.Mesh2D.Area \u211d) (u : CFDLean.Exec.Mesh2D.Euler.State \u211d),\n  CFDLean.Exec.Mesh2D.Euler.normalMomentum u a =\n    CFDLean.dot (CFDLean.FixedEuler.conservative u).momentum (CFDLean.Exec.Mesh2D.areaVector a)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.Euler2DRefinement.0.CFDLean.Exec.Mesh2D.Euler.pressure_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Conservative.energy",
+        "CFDLean.Exec.Mesh2D.Euler.pressure",
+        "CFDLean.squareSum",
+        "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Conservative.density",
+        "CFDLean.Conservative.momentum",
+        "CFDLean.Conservative.pressure._proof_1",
+        "CFDLean.Conservative.pressure",
+        "CFDLean.FixedEuler.conservative",
+        "CFDLean.FixedEuler.conservative._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "name": "_private.CFDLean.Exec.Euler2DRefinement.0.CFDLean.Exec.Mesh2D.Euler.pressure_eq",
+      "raw_type": "\u2200 (\u03b3 : Real) (u : CFDLean.Exec.Mesh2D.Euler.State Real),\n  Eq (CFDLean.Exec.Mesh2D.Euler.pressure \u03b3 u) (CFDLean.Conservative.pressure \u03b3 (CFDLean.FixedEuler.conservative u))",
+      "root": true,
+      "type": "\u2200 (\u03b3 : \u211d) (u : CFDLean.Exec.Mesh2D.Euler.State \u211d),\n  CFDLean.Exec.Mesh2D.Euler.pressure \u03b3 u = CFDLean.Conservative.pressure \u03b3 (CFDLean.FixedEuler.conservative u)",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.EulerReconstructionRefinement.0.CFDLean.Exec.FV1D.face_real_euler": {
       "axioms": [
         "propext",
@@ -159587,6 +160791,107 @@
       "type": "CFDLean.Euler1D.NonuniformControls.m3.width 2 = 1",
       "unsafe": false
     },
+    "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.endpoint_neg": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedEuler.State",
+        "CFDLean.FixedEuler.endpoint",
+        "CFDLean.Conservative.density",
+        "CFDLean.Conservative.momentum",
+        "CFDLean.dot",
+        "CFDLean.Vector",
+        "CFDLean.Conservative.pressure",
+        "CFDLean.FixedEuler.conservative"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.endpoint_neg",
+      "raw_type": "\u2200 (\u03b3 : Real) (u : CFDLean.FixedEuler.State Real) (a : CFDLean.Vector (OfNat.ofNat 2)),\n  Eq (CFDLean.FixedEuler.endpoint \u03b3 u (Neg.neg a)) (CFDLean.FixedEuler.endpoint \u03b3 u a)",
+      "root": true,
+      "type": "\u2200 (\u03b3 : \u211d) (u : CFDLean.FixedEuler.State \u211d) (a : CFDLean.Vector 2),\n  CFDLean.FixedEuler.endpoint \u03b3 u (-a) = CFDLean.FixedEuler.endpoint \u03b3 u a",
+      "unsafe": false
+    },
+    "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.physicalMap": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.physicalMap._proof_2",
+        "CFDLean.FixedEuler.State",
+        "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.physicalMap._proof_1",
+        "CFDLean.Vector",
+        "CFDLean.FixedEuler.physical"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.physicalMap",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 CFDLean.FixedEuler.State \u211d \u2192 CFDLean.Vector 2 \u2192\u2097[\u211d] CFDLean.FixedEuler.State \u211d",
+      "unsafe": false
+    },
+    "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.physicalMap._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Conservative.energy",
+        "CFDLean.physicalFlux",
+        "CFDLean.FixedEuler.components",
+        "CFDLean.Conservative.mk",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.Conservative.density",
+        "CFDLean.Conservative.momentum",
+        "CFDLean.physicalFlux_add",
+        "CFDLean.Vector",
+        "CFDLean.Conservative",
+        "CFDLean.FixedEuler.conservative",
+        "CFDLean.FixedEuler.physical"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.physicalMap._proof_1",
+      "raw_type": "\u2200 (\u03b3 : Real) (u : CFDLean.FixedEuler.State Real) (a b : CFDLean.Vector (OfNat.ofNat 2)),\n  Eq (CFDLean.FixedEuler.physical \u03b3 u (HAdd.hAdd a b))\n    (HAdd.hAdd (CFDLean.FixedEuler.physical \u03b3 u a) (CFDLean.FixedEuler.physical \u03b3 u b))",
+      "root": true,
+      "type": "\u2200 (\u03b3 : \u211d) (u : CFDLean.FixedEuler.State \u211d) (a b : CFDLean.Vector 2),\n  CFDLean.FixedEuler.physical \u03b3 u (a + b) = CFDLean.FixedEuler.physical \u03b3 u a + CFDLean.FixedEuler.physical \u03b3 u b",
+      "unsafe": false
+    },
+    "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.physicalMap._proof_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Conservative.energy",
+        "CFDLean.physicalFlux",
+        "CFDLean.FixedEuler.components",
+        "CFDLean.Conservative.mk",
+        "CFDLean.FixedEuler.State",
+        "CFDLean.physicalFlux_mul",
+        "CFDLean.Conservative.density",
+        "CFDLean.Conservative.momentum",
+        "CFDLean.Vector",
+        "CFDLean.Conservative",
+        "CFDLean.FixedEuler.conservative",
+        "CFDLean.FixedEuler.physical"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "name": "_private.CFDLean.Schemes.FixedMeshEuler.0.CFDLean.FixedEuler.physicalMap._proof_2",
+      "raw_type": "\u2200 (\u03b3 : Real) (u : CFDLean.FixedEuler.State Real) (s : Real) (a : CFDLean.Vector (OfNat.ofNat 2)),\n  Eq (CFDLean.FixedEuler.physical \u03b3 u (HSMul.hSMul s a))\n    (HSMul.hSMul (DFunLike.coe (RingHom.id Real) s) (CFDLean.FixedEuler.physical \u03b3 u a))",
+      "root": true,
+      "type": "\u2200 (\u03b3 : \u211d) (u : CFDLean.FixedEuler.State \u211d) (s : \u211d) (a : CFDLean.Vector 2),\n  CFDLean.FixedEuler.physical \u03b3 u (s \u2022 a) = (RingHom.id \u211d) s \u2022 CFDLean.FixedEuler.physical \u03b3 u a",
+      "unsafe": false
+    },
     "_private.CFDLean.Schemes.ScalarAdvection.0.CFDLean.ScalarAdvection.physicalTransfer": {
       "axioms": [
         "propext",
@@ -160698,7 +162003,7 @@
   "mc_n_base_revision": "497b356610429c0760597724551b746605e038ba",
   "mc_n_unchanged_sources": 23,
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 635,
+  "catalog_entries": 641,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -161302,5 +162607,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 635
+  "raw_types_checked": 641
 }

@@ -33,9 +33,10 @@ digraph {
   "two_triangles" [docs="[\"reviews/FV2D/Two_Triangle_Freeze.md\", \"benchmarks/ReviewCases/OrientedTriangles.lean\"]", evidence="[]", kind="geometry", label="Oriented-face two-triangle control", parent="multidimensional", status="implemented"];
   "fixed_mesh_assembly" [docs="[\"references/MD-fixed-mesh-assembly.md\", \"reviews/MD/Acceptance.md\"]", evidence="[{\"id\": \"MD\", \"paths\": [\"specifications/MD-fixed-mesh-assembly-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="numerical_method", label="Fixed-mesh conservative assembly and update", parent="multidimensional", status="accepted"];
   "scalar_upwind" [docs="[\"references/MD-scalar-advection.md\", \"reviews/SA/Acceptance.md\"]", evidence="[{\"id\": \"SA\", \"paths\": [\"specifications/MD-scalar-advection-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="numerical_method", label="Fixed-mesh scalar upwind advection", parent="multidimensional", status="accepted"];
-  "fixed_mesh_reindex" [docs="[\"references/MD-fixed-geometry.md\"]", evidence="[{\"id\": \"FG\", \"paths\": [\"specifications/MD-fixed-geometry-results.json\"], \"status\": \"pending\", \"type\": \"milestones\"}]", kind="geometry", label="Fixed geometry and cellwise relabeling", parent="multidimensional", status="implemented"];
-  "fixed_mesh_fv2d" [docs="[\"roadmap/NEXT.md\"]", evidence="[]", kind="architecture", label="Generic fixed-mesh multidimensional FV schemes", parent="multidimensional", status="planned"];
-  "md_scalar_array" [docs="[\"references/MD-scalar-array.md\"]", evidence="[{\"id\": \"FGA\", \"paths\": [\"specifications/MD-scalar-array-results.json\"], \"status\": \"pending\", \"type\": \"milestones\"}]", kind="numerical_method", label="Indexed scalar face traversal and exact-real refinement", parent="multidimensional", status="implemented"];
+  "fixed_mesh_reindex" [docs="[\"references/MD-fixed-geometry.md\"]", evidence="[{\"id\": \"FG\", \"paths\": [\"specifications/MD-fixed-geometry-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="geometry", label="Fixed geometry and cellwise relabeling", parent="multidimensional", status="accepted"];
+  "fixed_mesh_fv2d" [docs="[\"references/MD-euler-fv2d.md\"]", evidence="[{\"id\": \"FGA\", \"paths\": [\"specifications/MD-scalar-array-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}, {\"id\": \"E2\", \"paths\": [\"specifications/MD-euler-fv2d-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="architecture", label="Shared fixed-mesh execution and refinement", parent="multidimensional", status="accepted"];
+  "md_scalar_array" [docs="[\"references/MD-scalar-array.md\"]", evidence="[{\"id\": \"FGA\", \"paths\": [\"specifications/MD-scalar-array-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="numerical_method", label="Indexed scalar face traversal and exact-real refinement", parent="multidimensional", status="accepted"];
+  "md_euler_fv2d" [docs="[\"references/MD-euler-fv2d.md\"]", evidence="[{\"id\": \"E2\", \"paths\": [\"specifications/MD-euler-fv2d-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="numerical_method", label="First-order fixed-mesh Euler and fv2d", parent="multidimensional", status="accepted"];
   "future" [docs="[]", evidence="[]", kind="group", label="Future refinement and backends", parent="cfd_lean"];
   "ale" [docs="[\"roadmap/FUTURE.md\"]", evidence="[]", kind="architecture", label="ALE", parent="future", status="planned"];
   "amr" [docs="[\"roadmap/FUTURE.md\"]", evidence="[]", kind="architecture", label="AMR", parent="future", status="planned"];
@@ -78,6 +79,7 @@ digraph {
   "multidimensional" -> "fixed_mesh_reindex" [kind="contains"];
   "multidimensional" -> "fixed_mesh_fv2d" [kind="contains"];
   "multidimensional" -> "md_scalar_array" [kind="contains"];
+  "multidimensional" -> "md_euler_fv2d" [kind="contains"];
   "cfd_lean" -> "future" [kind="contains"];
   "future" -> "ale" [kind="contains"];
   "future" -> "amr" [kind="contains"];

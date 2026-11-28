@@ -232,6 +232,20 @@
       "path": "CFDLean/Exec/E1/ExactStep.lean"
     },
     {
+      "id": "CFDLean.Exec.Euler2D",
+      "label": "CFDLean.Exec.Euler2D",
+      "module": "CFDLean.Exec.Euler2D",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/Euler2D.lean"
+    },
+    {
+      "id": "CFDLean.Exec.Euler2DRefinement",
+      "label": "CFDLean.Exec.Euler2DRefinement",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/Euler2DRefinement.lean"
+    },
+    {
       "id": "CFDLean.Exec.EulerReconstruction",
       "label": "CFDLean.Exec.EulerReconstruction",
       "module": "CFDLean.Exec.EulerReconstruction",
@@ -1289,6 +1303,13 @@
       "path": "CFDLean/Schemes/Euler/NonuniformControls.lean"
     },
     {
+      "id": "CFDLean.Schemes.FixedMeshEuler",
+      "label": "CFDLean.Schemes.FixedMeshEuler",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "layer": "Schemes",
+      "path": "CFDLean/Schemes/FixedMeshEuler.lean"
+    },
+    {
       "id": "CFDLean.Schemes.Roe.Flux",
       "label": "CFDLean.Schemes.Roe.Flux",
       "module": "CFDLean.Schemes.Roe.Flux",
@@ -1618,6 +1639,13 @@
       "path": "Driver.lean"
     },
     {
+      "id": "FV2Main",
+      "label": "FV2Main",
+      "module": "FV2Main",
+      "layer": "Entry points",
+      "path": "FV2Main.lean"
+    },
+    {
       "id": "FVMain",
       "label": "FVMain",
       "module": "FVMain",
@@ -1693,6 +1721,13 @@
       "module": "benchmarks.ReviewCases.EulerTraces",
       "layer": "Benchmarks",
       "path": "benchmarks/ReviewCases/EulerTraces.lean"
+    },
+    {
+      "id": "benchmarks.ReviewCases.FixedEulerControl",
+      "label": "benchmarks.ReviewCases.FixedEulerControl",
+      "module": "benchmarks.ReviewCases.FixedEulerControl",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/FixedEulerControl.lean"
     },
     {
       "id": "benchmarks.ReviewCases.FixedMeshArray",
@@ -2059,6 +2094,41 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.Euler2D",
+      "target": "CFDLean.Exec.FV1D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.Euler2D",
+      "target": "CFDLean.Exec.FixedMesh",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.Euler2DRefinement",
+      "target": "CFDLean.Exec.Euler2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.Euler2DRefinement",
+      "target": "CFDLean.Exec.FixedMeshRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.Euler2DRefinement",
+      "target": "CFDLean.Schemes.FixedMeshEuler",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Schemes"
     },
     {
       "source": "CFDLean.Exec.EulerReconstruction",
@@ -4553,6 +4623,20 @@
       "target_layer": "Schemes"
     },
     {
+      "source": "CFDLean.Schemes.FixedMeshEuler",
+      "target": "CFDLean.Discrete.FixedGeometry",
+      "kind": "import",
+      "source_layer": "Schemes",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Schemes.FixedMeshEuler",
+      "target": "CFDLean.Physics.Euler.PhysicalFlux",
+      "kind": "import",
+      "source_layer": "Schemes",
+      "target_layer": "Physics"
+    },
+    {
       "source": "CFDLean.Schemes.Roe.Flux",
       "target": "CFDLean.Physics.Roe.Spectral",
       "kind": "import",
@@ -5527,6 +5611,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.Euler2DRefinement",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.EulerReconstructionRefinement",
       "kind": "import",
       "source_layer": "Library",
@@ -6317,6 +6408,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "FV2Main",
+      "target": "CFDLean.Exec.Euler2D",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FV2Main",
+      "target": "CFDLean.Exec.FixedMeshFixtures",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
       "source": "FVMain",
       "target": "CFDLean.Exec.EulerReconstruction",
       "kind": "import",
@@ -6480,6 +6585,13 @@
     {
       "source": "benchmarks.ReviewCases.EulerTraces",
       "target": "CFDLean.Exec.EulerTraces",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.FixedEulerControl",
+      "target": "CFDLean.Exec.Euler2DRefinement",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

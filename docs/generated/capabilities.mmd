@@ -33,15 +33,16 @@ flowchart TD
     n_31["🟡 Oriented-face two-triangle control"]
     n_32["✅ Fixed-mesh conservative assembly and update"]
     n_33["✅ Fixed-mesh scalar upwind advection"]
-    n_34["🟡 Fixed geometry and cellwise relabeling"]
-    n_35["⬜ Generic fixed-mesh multidimensional FV schemes"]
-    n_36["🟡 Indexed scalar face traversal and exact-real refinement"]
-    n_37["Future refinement and backends"]
-    n_38["⬜ ALE"]
-    n_39["⬜ AMR"]
-    n_40["⬜ MPI"]
-    n_41["⬜ GPU"]
-    n_42["🧪 JST paper 1 formalization"]
+    n_34["✅ Fixed geometry and cellwise relabeling"]
+    n_35["✅ Shared fixed-mesh execution and refinement"]
+    n_36["✅ Indexed scalar face traversal and exact-real refinement"]
+    n_37["✅ First-order fixed-mesh Euler and fv2d"]
+    n_38["Future refinement and backends"]
+    n_39["⬜ ALE"]
+    n_40["⬜ AMR"]
+    n_41["⬜ MPI"]
+    n_42["⬜ GPU"]
+    n_43["🧪 JST paper 1 formalization"]
     n_0 --> n_1
     n_1 --> n_2
     n_1 --> n_3
@@ -78,9 +79,10 @@ flowchart TD
     n_28 --> n_34
     n_28 --> n_35
     n_28 --> n_36
-    n_0 --> n_37
-    n_37 --> n_38
-    n_37 --> n_39
-    n_37 --> n_40
-    n_37 --> n_41
-    n_23 --> n_42
+    n_28 --> n_37
+    n_0 --> n_38
+    n_38 --> n_39
+    n_38 --> n_40
+    n_38 --> n_41
+    n_38 --> n_42
+    n_23 --> n_43

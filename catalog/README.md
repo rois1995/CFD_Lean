@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-635 promised theorems, grouped by layer.
+641 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -66,15 +66,15 @@ that this file equals the generated text. Do not edit by hand.
 | Discrete operators | 109 | 10 | 80 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 93 | 0 | 0 | 0 | 93 |
-| Schemes | 110 | 7 | 85 | 7 | 11 |
+| Schemes | 114 | 7 | 89 | 7 | 11 |
 | Time | 110 | 0 | 90 | 0 | 20 |
-| Execution | 94 | 0 | 93 | 0 | 1 |
-| **Total** | 635 | 17 | 417 | 30 | 171 |
+| Execution | 96 | 0 | 95 | 0 | 1 |
+| **Total** | 641 | 17 | 423 | 30 | 171 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 447 |
+| FVM | 453 |
 | method-free | 171 |
 
 | Milestone | Status | Theorems |
@@ -105,8 +105,9 @@ that this file equals the generated text. Do not edit by hand.
 | WENO | pending | 17 |
 | MD | accepted | 4 |
 | SA | accepted | 8 |
-| FG | pending | 2 |
-| FGA | pending | 4 |
+| FG | accepted | 2 |
+| FGA | accepted | 4 |
+| E2 | accepted | 6 |
 
 ## Foundations (12)
 
@@ -317,7 +318,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.global_balance` | MD-C | FVM | accepted | The sum of cell residuals equals the realized outward boundary transfer in an additive commutative group. |
 | `CFDLean.FixedMesh.constant_defect` | MD-K | FVM | accepted | Compatible interior and boundary transfers at a constant state map the cell area-vector defect to the cell residual. |
 | `CFDLean.FixedMesh.constant_residual` | MD-K | FVM | accepted | Geometric closure and compatible constant-state transfers give a zero cell residual. |
-| `CFDLean.FixedMesh.residual_reindex` | FG-R | FVM | pending | An independent relabeling of cells and both face sets preserves every cell residual. |
+| `CFDLean.FixedMesh.residual_reindex` | FG-R | FVM | accepted | An independent relabeling of cells and both face sets preserves every cell residual. |
 
 ## Entropy framework (32)
 
@@ -454,7 +455,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p5_20_3` | P5-20.3 | method-free | candidate | The paper's Euler flux on a vector y equals M1's integrated physical flux on the area vector y, for every state. |
 | `CFDLean.JST1.Proofs.p5_20_4` | P5-20.4 | method-free | candidate | The paper's entropy −ρs/(γ−1) and its entropy variables written in M1's primitive variables (ρ, v, p). |
 
-## Schemes (110)
+## Schemes (114)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -568,6 +569,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.ScalarAdvection.flux_zero_speed` | SA-F | FVM | accepted | A zero normal transport speed gives zero integrated transfer for every pair of states. |
 | `CFDLean.ScalarAdvection.constant_residual` | SA-K | FVM | accepted | A closed cell with constant interior and exterior means has zero residual. |
 | `CFDLean.ScalarAdvection.global_balance` | SA-C | FVM | accepted | The scalar residual sum equals the realized prescribed-boundary exchange. |
+| `CFDLean.FixedEuler.flux_consistent` | E2-F | FVM | accepted | Equal Euler traces give the integrated physical flux. |
+| `CFDLean.FixedEuler.flux_reverse` | E2-F | FVM | accepted | Reversing the area and exchanging Euler traces negates the Rusanov transfer. |
+| `CFDLean.FixedEuler.constant_step` | E2-K | FVM | accepted | Area closure and a compatible realized boundary flux preserve a uniform state. |
+| `CFDLean.FixedEuler.component_balance` | E2-C | FVM | accepted | Each conserved component changes by its realized boundary exchange. |
 
 ## Time (110)
 
@@ -682,9 +687,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.ScalarAdvection.constant_step` | SA-K | FVM | accepted | Compatible constant means remain constant at every common timestep on a closed cell. |
 | `CFDLean.ScalarAdvection.step_balance` | SA-C | FVM | accepted | The weighted amount changes by minus the timestep times the outward boundary rate. |
 | `CFDLean.ScalarAdvection.step_closed` | SA-C | FVM | accepted | A Forward Euler step on a mesh with empty boundary conserves scalar amount. |
-| `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | pending | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
+| `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 
-## Execution (94)
+## Execution (96)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -778,7 +783,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV1D.eulerReconstructedStep_refines` | E-F | FVM | pending | The reconstructed native step over the reals agrees with the oriented M1 Euler flux update. |
 | `CFDLean.Exec.FV1D.selectEulerPair_valid` | E-A | FVM | pending | Both selected endpoints pass the validity test when their mean passes. |
 | `CFDLean.Exec.FV1D.positiveState_iff_m1` | E-A | FVM | pending | The exact-real endpoint test agrees with M1 conservative-state admissibility. |
-| `CFDLean.Exec.Mesh2D.interior_refines` | FGA-F | FVM | pending | Each stored interior upwind flux reads the mathematical owner and neighbor. |
-| `CFDLean.Exec.Mesh2D.boundary_refines` | FGA-F | FVM | pending | Each stored boundary upwind flux uses the corresponding exterior mean. |
-| `CFDLean.Exec.Mesh2D.scatter_refines` | FGA-R | FVM | pending | Reading a sequential scatter equals the signed mathematical residual at that cell. |
-| `CFDLean.Exec.Mesh2D.scalar_step_refines` | FGA-U | FVM | pending | One indexed scalar step represents the fixed-geometry upwind update at every cell. |
+| `CFDLean.Exec.Mesh2D.interior_refines` | FGA-F | FVM | accepted | Each stored interior upwind flux reads the mathematical owner and neighbor. |
+| `CFDLean.Exec.Mesh2D.boundary_refines` | FGA-F | FVM | accepted | Each stored boundary upwind flux uses the corresponding exterior mean. |
+| `CFDLean.Exec.Mesh2D.scatter_refines` | FGA-R | FVM | accepted | Reading a sequential scatter equals the signed mathematical residual at that cell. |
+| `CFDLean.Exec.Mesh2D.scalar_step_refines` | FGA-U | FVM | accepted | One indexed scalar step represents the fixed-geometry upwind update at every cell. |
+| `CFDLean.Exec.Mesh2D.Euler.flux_refines` | E2-U | FVM | accepted | The executable area-vector Rusanov face agrees with its physical Euler specification. |
+| `CFDLean.Exec.Mesh2D.Euler.euler_step_refines` | E2-U | FVM | accepted | The shared array step realizes one mathematical Euler step at each cell. |

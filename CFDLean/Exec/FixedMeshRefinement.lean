@@ -54,7 +54,7 @@ theorem step_refines [AddCommGroup S] [Module ℝ S] (flux : Area ℝ → S → 
       FixedMesh.step (geometry m).volume dt (fun j => u[j])
         (FixedMesh.residual (geometry m).interfaces
           (fun j => (transfers m flux u ext).1[j]) (fun j => (transfers m flux u ext).2[j])) i := by
-  simp [step, FixedMesh.step]
+  simp [step, advance, FixedMesh.step]
   exact congrArg (fun x => (dt / m.volume[i]) • x) (scatter_refines m (transfers m flux u ext).1 (transfers m flux u ext).2 i)
 
 theorem upwind_refines (v a : Area ℝ) (l r : ℝ) :

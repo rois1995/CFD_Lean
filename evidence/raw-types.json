@@ -581,6 +581,14 @@
       "type": "∀ (L : CFDLean.Exec.Limiter), L.theta ≤ 2",
       "raw_type": "∀ (L : CFDLean.Exec.Limiter), LE.le L.theta (OfNat.ofNat 2)"
     },
+    "CFDLean.Exec.Mesh2D.Euler.euler_step_refines": {
+      "type": "∀ {n ni nb : ℕ} (m : CFDLean.Exec.Mesh2D.Mesh ℝ n ni nb) (γ dt : ℝ)\n  (u : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Euler.State ℝ) n)\n  (ext : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Euler.State ℝ) nb) (i : Fin n),\n  (CFDLean.Exec.Mesh2D.step m (fun x1 x2 => x1 • x2) (CFDLean.Exec.Mesh2D.Euler.flux γ abs Real.sqrt max) dt u ext)[i] =\n    CFDLean.FixedEuler.step γ (CFDLean.Exec.Mesh2D.geometry m) dt (fun j => u[j]) (fun j => ext[j]) i",
+      "raw_type": "∀ {n ni nb : Nat} (m : CFDLean.Exec.Mesh2D.Mesh Real n ni nb) (γ dt : Real)\n  (u : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Euler.State Real) n)\n  (ext : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Euler.State Real) nb) (i : Fin n),\n  Eq\n    (getElem\n      (CFDLean.Exec.Mesh2D.step m (fun x1 x2 => HSMul.hSMul x1 x2) (CFDLean.Exec.Mesh2D.Euler.flux γ abs Real.sqrt max)\n        dt u ext)\n      i ⋯)\n    (CFDLean.FixedEuler.step γ (CFDLean.Exec.Mesh2D.geometry m) dt (fun j => getElem u j ⋯) (fun j => getElem ext j ⋯)\n      i)"
+    },
+    "CFDLean.Exec.Mesh2D.Euler.flux_refines": {
+      "type": "∀ (γ : ℝ) (a : CFDLean.Exec.Mesh2D.Area ℝ) (l r : CFDLean.Exec.Mesh2D.Euler.State ℝ),\n  CFDLean.Exec.Mesh2D.Euler.flux γ abs Real.sqrt max a l r =\n    CFDLean.FixedEuler.flux γ (CFDLean.Exec.Mesh2D.areaVector a) l r",
+      "raw_type": "∀ (γ : Real) (a : CFDLean.Exec.Mesh2D.Area Real) (l r : CFDLean.Exec.Mesh2D.Euler.State Real),\n  Eq (CFDLean.Exec.Mesh2D.Euler.flux γ abs Real.sqrt max a l r)\n    (CFDLean.FixedEuler.flux γ (CFDLean.Exec.Mesh2D.areaVector a) l r)"
+    },
     "CFDLean.Exec.Mesh2D.boundary_refines": {
       "type": "∀ {n ni nb : ℕ} (m : CFDLean.Exec.Mesh2D.Mesh ℝ n ni nb) (v : CFDLean.Exec.Mesh2D.Area ℝ)\n  (u : CFDLean.Exec.Mesh2D.Values ℝ n) (ext : CFDLean.Exec.Mesh2D.Values ℝ nb) (j : Fin nb),\n  (CFDLean.Exec.Mesh2D.transfers m (CFDLean.Exec.Mesh2D.upwind v) u ext).2[j] =\n    CFDLean.ScalarAdvection.boundaryFlux (CFDLean.Exec.Mesh2D.areaVector v) (CFDLean.Exec.Mesh2D.geometry m).interfaces\n      (CFDLean.Exec.Mesh2D.geometry m).boundaryArea (fun i => u[i]) (fun b => ext[b]) j",
       "raw_type": "∀ {n ni nb : Nat} (m : CFDLean.Exec.Mesh2D.Mesh Real n ni nb) (v : CFDLean.Exec.Mesh2D.Area Real)\n  (u : CFDLean.Exec.Mesh2D.Values Real n) (ext : CFDLean.Exec.Mesh2D.Values Real nb) (j : Fin nb),\n  Eq (getElem (CFDLean.Exec.Mesh2D.transfers m (CFDLean.Exec.Mesh2D.upwind v) u ext).2 j ⋯)\n    (CFDLean.ScalarAdvection.boundaryFlux (CFDLean.Exec.Mesh2D.areaVector v) (CFDLean.Exec.Mesh2D.geometry m).interfaces\n      (CFDLean.Exec.Mesh2D.geometry m).boundaryArea (fun i => getElem u i ⋯) (fun b => getElem ext b ⋯) j)"
@@ -968,6 +976,22 @@
     "CFDLean.FV1D.Reconstruction.wenoJS5_constants": {
       "type": "∀ {K : Type u_1} [inst : Field K] [inst_1 : LinearOrder K] [IsStrictOrderedRing K] {I : Type u_2}\n  (g : CFDLean.Periodic.Grid I) (dx : ℝ) (hdx : 0 < dx) (ε : { e // 0 < e }),\n  (CFDLean.FV1D.Reconstruction.wenoJS5 g dx hdx ε).PreservesConstants",
       "raw_type": "∀ {K : Type u_1} [inst : Field K] [inst_1 : LinearOrder K] [IsStrictOrderedRing K] {I : Type u_2}\n  (g : CFDLean.Periodic.Grid I) (dx : Real) (hdx : LT.lt (OfNat.ofNat 0) dx)\n  (ε : Subtype fun e => LT.lt (OfNat.ofNat 0) e), (CFDLean.FV1D.Reconstruction.wenoJS5 g dx hdx ε).PreservesConstants"
+    },
+    "CFDLean.FixedEuler.component_balance": {
+      "type": "∀ {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B] (γ : ℝ)\n  (g : CFDLean.FixedMesh.Geometry 2 C I B) [inst_3 : Fintype C],\n  (∀ (i : C), 0 < g.volume i) →\n    ∀ (dt : ℝ) (u : C → CFDLean.FixedEuler.State ℝ) (ext : B → CFDLean.FixedEuler.State ℝ) (k : Fin 4),\n      ∑ i, g.volume i * CFDLean.FixedEuler.step γ g dt u ext i k =\n        ∑ i, g.volume i * u i k - dt * ∑ b, CFDLean.FixedEuler.outside γ g u ext b k",
+      "raw_type": "∀ {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B]\n  (γ : Real) (g : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I B) [inst_3 : Fintype C],\n  (∀ (i : C), LT.lt (OfNat.ofNat 0) (g.volume i)) →\n    ∀ (dt : Real) (u : C → CFDLean.FixedEuler.State Real) (ext : B → CFDLean.FixedEuler.State Real)\n      (k : Fin (OfNat.ofNat 4)),\n      Eq (Finset.univ.sum fun i => HMul.hMul (g.volume i) (CFDLean.FixedEuler.step γ g dt u ext i k))\n        (HSub.hSub (Finset.univ.sum fun i => HMul.hMul (g.volume i) (u i k))\n          (HMul.hMul dt (Finset.univ.sum fun b => CFDLean.FixedEuler.outside γ g u ext b k)))"
+    },
+    "CFDLean.FixedEuler.constant_step": {
+      "type": "∀ {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B] (γ : ℝ)\n  (g : CFDLean.FixedMesh.Geometry 2 C I B) (dt : ℝ) (k : CFDLean.FixedEuler.State ℝ)\n  (ext : B → CFDLean.FixedEuler.State ℝ) (i : C),\n  (∀ (b : B), CFDLean.FixedEuler.outside γ g (fun x => k) ext b = CFDLean.FixedEuler.physical γ k (g.boundaryArea b)) →\n    CFDLean.FixedMesh.residual g.interfaces g.interiorArea g.boundaryArea i = 0 →\n      CFDLean.FixedEuler.step γ g dt (fun x => k) ext i = k",
+      "raw_type": "∀ {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B]\n  (γ : Real) (g : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I B) (dt : Real) (k : CFDLean.FixedEuler.State Real)\n  (ext : B → CFDLean.FixedEuler.State Real) (i : C),\n  (∀ (b : B),\n      Eq (CFDLean.FixedEuler.outside γ g (fun x => k) ext b) (CFDLean.FixedEuler.physical γ k (g.boundaryArea b))) →\n    Eq (CFDLean.FixedMesh.residual g.interfaces g.interiorArea g.boundaryArea i) (OfNat.ofNat 0) →\n      Eq (CFDLean.FixedEuler.step γ g dt (fun x => k) ext i) k"
+    },
+    "CFDLean.FixedEuler.flux_consistent": {
+      "type": "∀ (γ : ℝ) (a : CFDLean.Vector 2) (u : CFDLean.FixedEuler.State ℝ),\n  CFDLean.FixedEuler.flux γ a u u = CFDLean.FixedEuler.physical γ u a",
+      "raw_type": "∀ (γ : Real) (a : CFDLean.Vector (OfNat.ofNat 2)) (u : CFDLean.FixedEuler.State Real),\n  Eq (CFDLean.FixedEuler.flux γ a u u) (CFDLean.FixedEuler.physical γ u a)"
+    },
+    "CFDLean.FixedEuler.flux_reverse": {
+      "type": "∀ (γ : ℝ) (a : CFDLean.Vector 2) (l r : CFDLean.FixedEuler.State ℝ),\n  CFDLean.FixedEuler.flux γ (-a) r l = -CFDLean.FixedEuler.flux γ a l r",
+      "raw_type": "∀ (γ : Real) (a : CFDLean.Vector (OfNat.ofNat 2)) (l r : CFDLean.FixedEuler.State Real),\n  Eq (CFDLean.FixedEuler.flux γ (Neg.neg a) r l) (Neg.neg (CFDLean.FixedEuler.flux γ a l r))"
     },
     "CFDLean.FixedMesh.constant_defect": {
       "type": "∀ {C : Type u_1} {I : Type u_2} {B : Type u_3} {S : Type u_4} [inst : DecidableEq C]\n  (m : CFDLean.Assembly.Interfaces C I B) [inst_1 : AddCommGroup S] [inst_2 : Fintype I] [inst_3 : Fintype B]\n  [inst_4 : _root_.Module ℝ S] {d : ℕ} (L : CFDLean.Vector d →ₗ[ℝ] S) (A : I → CFDLean.Vector d)\n  (T : B → CFDLean.Vector d) (F : I → S) (G : B → S),\n  (∀ (f : I), F f = L (A f)) →\n    (∀ (b : B), G b = L (T b)) → ∀ (i : C), CFDLean.FixedMesh.residual m F G i = L (CFDLean.FixedMesh.residual m A T i)",

@@ -5,23 +5,17 @@ belong in `FUTURE.md`; persistent architectural rules belong in `PRINCIPLES.md`.
 
 Status date: 2026-11-28.
 
-## Next decision after the unified 1D driver
+## Next multidimensional milestone
 
-**Review the [fixed-geometry implementation](../references/MD-fixed-geometry.md) against the
-[independently frozen FG-R proposal](../reviews/FG/Contract_Freeze.md).** The [scalar upwind implementation](../reviews/SA/Acceptance.md)
-is independently accepted on both meshes. The [provisional scalar array implementation](../references/MD-scalar-array.md) is ready for contract
-freeze and implementation review. That execution layer uses fixed geometry and the accepted scalar physics adapter.
-The [generic fixed-mesh assembly implementation](../references/MD-fixed-mesh-assembly.md) has received
-[independent acceptance](../reviews/MD/Acceptance.md) for MD-C, MD-K and MD-U.
-Burgers and Euler now use first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded
-meshes. The [independent review and scope decision](../reviews/FV1D/2026-11-28/Scope_Decision.md) and the final
-[executable regression matrix](https://github.com/rois1995/CFD_Lean/pull/65) record the 1D baseline.
+Propose scalar multidimensional reconstruction on the accepted fixed-mesh path. Freeze an oriented
+face-trace contract and an exact affine-reproduction control on a fixed mesh before implementation.
+The proposal can use accepted geometry and cellwise relabeling, the generic face-array scatter, and
+first-order scalar and Euler execution. [FG-R acceptance](../reviews/FG/Acceptance.md) ·
+[FGA acceptance](../reviews/FGA/Acceptance.md) · [E2 acceptance](../reviews/E2/Acceptance.md)
 
-The [two-triangle control](../reviews/FV2D/Two_Triangle_Freeze.md) is accepted. PR B implements MD-C, MD-K and MD-U.
-The scalar upwind adapter now uses this mesh and a second patch with four interior faces. These are the two concrete
-inputs for the next layer, common fixed geometry and relabeling invariance.
-The scalar array refinement precedes the Euler array refinement. The `fv2d` driver needs both. Multidimensional
-reconstruction follows stable first-order 2D execution. Binary64 work on the existing 1D step can proceed independently.
+Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
+first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.
+[1D executable regression matrix](https://github.com/rois1995/CFD_Lean/pull/65)
 
 Human review of the trusted Burgers statements and independent M5 review remain open on their respective tracks.
 For future entries, name the prerequisite for the specific claim and state which work can proceed independently.
