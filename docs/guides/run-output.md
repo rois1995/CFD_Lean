@@ -57,3 +57,33 @@ Each frame labels physical time and uses its own axis range. Use the diagnostic 
 Euler plots derive velocity, transverse velocity, speed or pressure from the saved conservative variables and
 manifest γ. Open the legacy ASCII VTK file in a VTK-compatible viewer. The exporter uses saved polygons and
 writes the conservative components as cell data.
+
+## Run a convergence study
+
+With the simulation and temporal SVG sequence above, run a resolution sweep using the same executable.
+
+```sh
+lake build fv1d
+python3 tools/convergence.py runs/wave-study --case euler --method weno-js5 \
+  --resolutions 20,40,80,160 --revision "$(git rev-parse HEAD)"
+python3 tools/convergence.py runs/burgers-study --case burgers --method muscl \
+  --resolutions 20,40,80,160 --time 0.04 --cfl 0.12
+```
+
+The study prints a table and writes `convergence.csv` and `convergence.json`. Each resolution has a complete
+run directory. The JSON includes exact argument vectors, optional source revisions, the solver executable
+SHA-256 and informational wall-clock runtimes. The order between two resolutions is
+`log(E_coarse / E_fine) / log(h_coarse / h_fine)`. An unavailable order is blank in CSV and null in JSON.
+L1 is the volume-weighted mean absolute error, L2 is the volume-weighted root-mean-square error, and Linf is
+the largest absolute cell-mean error. All three use the final snapshot. Mesh scale is the largest cell width.
+
+The Euler experiment uses the driver's existing analytic density-wave cell averages at its fixed final time
+of 0.125. The Burgers reference uses the smooth characteristic map `x = a + t u0(a)`, with
+`u0(a) = 0.5 + sin(2πa)`, before the first shock at `1/(2π)`. It integrates the reference over
+each cell using the primitive of `u0(a) (1 + t u0'(a))`. Measured Burgers errors include the driver's
+existing midpoint initialization error. The runner chooses a step count and an input CFL below the requested
+cap to reach the same target time with the original fixed-timestep policy.
+
+These are empirical convergence measurements from native binary64 runs. They are separate from a formal
+convergence theorem. Forward Euler in the Euler driver can limit the observed rate even with higher-order
+spatial reconstruction.
