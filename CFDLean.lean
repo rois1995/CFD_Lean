@@ -111,3 +111,4 @@ import CFDLean.Papers.JST1
 
 import CFDLean.Exec.FixedMeshRefinement
 import CFDLean.Exec.FixedMeshFixtures
+import CFDLean.Exec.Euler2DRefinement
