@@ -3,7 +3,7 @@
 The [proposal](../specifications/MD-scalar-array-proposal.md) is pinned at
 `c8f0fd8cc45b2f4f8d84e81a4e63ff68b40f5d27`, on geometry parent
 `379a32e542d86cff5b7903c11cb5c4aaae94a0cc`. The owner authorized a provisional implementation for review.
-Independent contract freeze and implementation acceptance are both pending.
+The [independent acceptance](../reviews/FGA/Acceptance.md) records the contract freeze and implementation verdict.
 
 | Claim | Path through the implementation |
 |---|---|

@@ -686,12 +686,12 @@
       "label": "Fixed geometry and cellwise relabeling",
       "parent": "multidimensional",
       "kind": "geometry",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "FG",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/MD-fixed-geometry-results.json"
           ]
@@ -706,12 +706,12 @@
       "label": "Shared fixed-mesh execution and refinement",
       "parent": "multidimensional",
       "kind": "architecture",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "FGA",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/MD-scalar-array-results.json"
           ]
@@ -719,7 +719,7 @@
         {
           "id": "E2",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/MD-euler-fv2d-results.json"
           ]
@@ -734,12 +734,12 @@
       "label": "Indexed scalar face traversal and exact-real refinement",
       "parent": "multidimensional",
       "kind": "numerical_method",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "FGA",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/MD-scalar-array-results.json"
           ]
@@ -754,12 +754,12 @@
       "label": "First-order fixed-mesh Euler and fv2d",
       "parent": "multidimensional",
       "kind": "numerical_method",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "E2",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/MD-euler-fv2d-results.json"
           ]

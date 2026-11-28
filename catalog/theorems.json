@@ -8213,7 +8213,7 @@
       "id": "FG-R",
       "milestone": "FG",
       "module": "CFDLean.Discrete.FixedGeometry",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -8226,7 +8226,7 @@
       "id": "FG-R",
       "milestone": "FG",
       "module": "CFDLean.Discrete.FixedGeometry",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -8239,7 +8239,7 @@
       "id": "FGA-F",
       "milestone": "FGA",
       "module": "CFDLean.Exec.FixedMeshRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8252,7 +8252,7 @@
       "id": "FGA-F",
       "milestone": "FGA",
       "module": "CFDLean.Exec.FixedMeshRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8265,7 +8265,7 @@
       "id": "FGA-R",
       "milestone": "FGA",
       "module": "CFDLean.Exec.FixedMeshRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8278,7 +8278,7 @@
       "id": "FGA-U",
       "milestone": "FGA",
       "module": "CFDLean.Exec.FixedMeshRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8291,7 +8291,7 @@
       "id": "E2-F",
       "milestone": "E2",
       "module": "CFDLean.Schemes.FixedMeshEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8304,7 +8304,7 @@
       "id": "E2-F",
       "milestone": "E2",
       "module": "CFDLean.Schemes.FixedMeshEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8317,7 +8317,7 @@
       "id": "E2-K",
       "milestone": "E2",
       "module": "CFDLean.Schemes.FixedMeshEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8330,7 +8330,7 @@
       "id": "E2-C",
       "milestone": "E2",
       "module": "CFDLean.Schemes.FixedMeshEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8343,7 +8343,7 @@
       "id": "E2-U",
       "milestone": "E2",
       "module": "CFDLean.Exec.Euler2DRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8356,7 +8356,7 @@
       "id": "E2-U",
       "milestone": "E2",
       "module": "CFDLean.Exec.Euler2DRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

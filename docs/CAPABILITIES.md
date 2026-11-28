@@ -61,10 +61,10 @@ flowchart TD
 | Oriented-face two-triangle control | 🟡 Implemented / awaiting acceptance | [Two_Triangle_Freeze.md](../reviews/FV2D/Two_Triangle_Freeze.md), [OrientedTriangles.lean](../benchmarks/ReviewCases/OrientedTriangles.lean) |
 | Fixed-mesh conservative assembly and update | ✅ Accepted | [MD](../specifications/MD-fixed-mesh-assembly-results.json), [MD-fixed-mesh-assembly.md](../references/MD-fixed-mesh-assembly.md), [Acceptance.md](../reviews/MD/Acceptance.md) |
 | Fixed-mesh scalar upwind advection | ✅ Accepted | [SA](../specifications/MD-scalar-advection-results.json), [MD-scalar-advection.md](../references/MD-scalar-advection.md), [Acceptance.md](../reviews/SA/Acceptance.md) |
-| Fixed geometry and cellwise relabeling | 🟡 Implemented / awaiting acceptance | [FG](../specifications/MD-fixed-geometry-results.json), [MD-fixed-geometry.md](../references/MD-fixed-geometry.md) |
-| Shared fixed-mesh execution and refinement | 🟡 Implemented / awaiting acceptance | [FGA](../specifications/MD-scalar-array-results.json), [E2](../specifications/MD-euler-fv2d-results.json), [MD-euler-fv2d.md](../references/MD-euler-fv2d.md) |
-| Indexed scalar face traversal and exact-real refinement | 🟡 Implemented / awaiting acceptance | [FGA](../specifications/MD-scalar-array-results.json), [MD-scalar-array.md](../references/MD-scalar-array.md) |
-| First-order fixed-mesh Euler and fv2d | 🟡 Implemented / awaiting acceptance | [E2](../specifications/MD-euler-fv2d-results.json), [MD-euler-fv2d.md](../references/MD-euler-fv2d.md) |
+| Fixed geometry and cellwise relabeling | ✅ Accepted | [FG](../specifications/MD-fixed-geometry-results.json), [MD-fixed-geometry.md](../references/MD-fixed-geometry.md) |
+| Shared fixed-mesh execution and refinement | ✅ Accepted | [FGA](../specifications/MD-scalar-array-results.json), [E2](../specifications/MD-euler-fv2d-results.json), [MD-euler-fv2d.md](../references/MD-euler-fv2d.md) |
+| Indexed scalar face traversal and exact-real refinement | ✅ Accepted | [FGA](../specifications/MD-scalar-array-results.json), [MD-scalar-array.md](../references/MD-scalar-array.md) |
+| First-order fixed-mesh Euler and fv2d | ✅ Accepted | [E2](../specifications/MD-euler-fv2d-results.json), [MD-euler-fv2d.md](../references/MD-euler-fv2d.md) |
 | ALE | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |
 | AMR | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |
 | MPI | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |

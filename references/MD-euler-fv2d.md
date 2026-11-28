@@ -3,7 +3,7 @@
 Stack parent `adb6f9220c6fece7f0ebd2154a8a9aaad29b08ab` supplies the checked mesh and signed face loop.
 The [proposal-only revision](../specifications/MD-euler-fv2d-proposal.md) is
 `d05ef5e3f142875914f7133055bcfe7f3320d318`. The owner authorized provisional implementation.
-Independent freeze and implementation acceptance are pending.
+The [independent acceptance](../reviews/E2/Acceptance.md) records the contract freeze and implementation verdict.
 
 | Claim | Proof and reuse |
 |---|---|

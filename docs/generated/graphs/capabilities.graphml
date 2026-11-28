@@ -271,35 +271,35 @@
     </node>
     <node id="fixed_mesh_reindex">
       <data key="node_docs">["references/MD-fixed-geometry.md"]</data>
-      <data key="node_evidence">[{"id": "FG", "paths": ["specifications/MD-fixed-geometry-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_evidence">[{"id": "FG", "paths": ["specifications/MD-fixed-geometry-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">geometry</data>
       <data key="node_label">Fixed geometry and cellwise relabeling</data>
       <data key="node_parent">multidimensional</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="fixed_mesh_fv2d">
       <data key="node_docs">["references/MD-euler-fv2d.md"]</data>
-      <data key="node_evidence">[{"id": "FGA", "paths": ["specifications/MD-scalar-array-results.json"], "status": "pending", "type": "milestones"}, {"id": "E2", "paths": ["specifications/MD-euler-fv2d-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_evidence">[{"id": "FGA", "paths": ["specifications/MD-scalar-array-results.json"], "status": "accepted", "type": "milestones"}, {"id": "E2", "paths": ["specifications/MD-euler-fv2d-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">architecture</data>
       <data key="node_label">Shared fixed-mesh execution and refinement</data>
       <data key="node_parent">multidimensional</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="md_scalar_array">
       <data key="node_docs">["references/MD-scalar-array.md"]</data>
-      <data key="node_evidence">[{"id": "FGA", "paths": ["specifications/MD-scalar-array-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_evidence">[{"id": "FGA", "paths": ["specifications/MD-scalar-array-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">numerical_method</data>
       <data key="node_label">Indexed scalar face traversal and exact-real refinement</data>
       <data key="node_parent">multidimensional</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="md_euler_fv2d">
       <data key="node_docs">["references/MD-euler-fv2d.md"]</data>
-      <data key="node_evidence">[{"id": "E2", "paths": ["specifications/MD-euler-fv2d-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_evidence">[{"id": "E2", "paths": ["specifications/MD-euler-fv2d-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">numerical_method</data>
       <data key="node_label">First-order fixed-mesh Euler and fv2d</data>
       <data key="node_parent">multidimensional</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="future">
       <data key="node_docs">[]</data>
