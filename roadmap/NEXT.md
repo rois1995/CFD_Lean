@@ -8,7 +8,7 @@ Status date: 2026-11-28.
 ## Solver output and analysis
 
 Both native drivers can save versioned runs with conservative snapshots and diagnostic histories.
-The [run format](../docs/guides/run-output.md) supplies the inputs for external visualization and convergence experiments.
+The [run format](../docs/guides/run-output.md) supports offline SVG plots, temporal sequences, run comparison and 2D VTK export.
 
 ## Next multidimensional milestone
 
