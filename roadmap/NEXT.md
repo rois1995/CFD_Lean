@@ -8,7 +8,8 @@ Status date: 2026-11-28.
 ## Solver output and analysis
 
 Both native drivers can save versioned runs with conservative snapshots and diagnostic histories.
-The [run format](../docs/guides/run-output.md) supports offline SVG plots, temporal sequences, run comparison and 2D VTK export.
+The [run format](../docs/guides/run-output.md) supports offline SVG plots, temporal sequences, run comparison and 2D VTK export. The same files
+feed empirical Euler density-wave and smooth Burgers convergence studies.
 
 ## Next multidimensional milestone
 
