@@ -60,7 +60,7 @@
       <data key="node_status">accepted</data>
     </node>
     <node id="nonuniform">
-      <data key="node_docs">["references/FV1D-nonuniform.md"]</data>
+      <data key="node_docs">["references/FV1D-nonuniform.md", "reviews/FVN/Closure_Evidence.md"]</data>
       <data key="node_evidence">[{"id": "FVN", "paths": ["specifications/FV1D-nonuniform-results.json"], "status": "pending", "type": "milestones"}]</data>
       <data key="node_kind">geometry</data>
       <data key="node_label">Nonuniform geometry and exact-real updates</data>
@@ -192,7 +192,7 @@
       <data key="node_parent">cfd_lean</data>
     </node>
     <node id="trusted_statements">
-      <data key="node_docs">["CFDLean/Verification/BurgersB0Challenge.lean", "CFDLean/Verification/BurgersB0Verify.lean"]</data>
+      <data key="node_docs">["CFDLean/Verification/BurgersB0Challenge.lean", "CFDLean/Verification/BurgersB0Verify.lean", "reviews/Burgers-Implementation/Trusted_Statements_Handoff.md"]</data>
       <data key="node_evidence">[]</data>
       <data key="node_kind">verification</data>
       <data key="node_label">Trusted statements and proof bridges</data>
@@ -238,7 +238,7 @@
       <data key="node_status">accepted</data>
     </node>
     <node id="median_dual_step">
-      <data key="node_docs">["references/M5.md"]</data>
+      <data key="node_docs">["references/M5.md", "reviews/M5/Track_B_Review.md"]</data>
       <data key="node_evidence">[{"id": "M5", "paths": ["specifications/M5-results.json"], "status": "pending", "type": "milestones"}]</data>
       <data key="node_kind">numerical_method</data>
       <data key="node_label">Median-dual Euler explicit update</data>
@@ -246,12 +246,12 @@
       <data key="node_status">implemented</data>
     </node>
     <node id="two_triangles">
-      <data key="node_docs">["reviews/FV2D/Two_Triangle_Freeze.md", "benchmarks/ReviewCases/OrientedTriangles.lean"]</data>
-      <data key="node_evidence">[]</data>
+      <data key="node_docs">["benchmarks/ReviewCases/OrientedTriangles.lean"]</data>
+      <data key="node_evidence">[{"id": "two_triangle_fixture", "paths": ["reviews/FV2D/Two_Triangle_Freeze.md", "benchmarks/ReviewCases/OrientedTriangles.lean"], "revision": "d36848e44ff7dc951594b6c1e449f4c6696f2cff", "status": "accepted", "type": "reviewed_controls"}]</data>
       <data key="node_kind">geometry</data>
       <data key="node_label">Oriented-face two-triangle control</data>
       <data key="node_parent">multidimensional</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="fixed_mesh_assembly">
       <data key="node_docs">["references/MD-fixed-mesh-assembly.md", "reviews/MD/Acceptance.md"]</data>

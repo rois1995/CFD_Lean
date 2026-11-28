@@ -1,4 +1,13 @@
-{"capabilities": [
+{
+"reviewed_controls": {
+  "two_triangle_fixture": {
+    "revision": "d36848e44ff7dc951594b6c1e449f4c6696f2cff",
+    "review": "reviews/FV2D/Two_Triangle_Freeze.md",
+    "control": "benchmarks/ReviewCases/OrientedTriangles.lean",
+    "control_sha256": "077c989992ada640657f1effd3f1c0eb43c87fb3c24bf15abd7ea3175b5cff81"
+  }
+},
+"capabilities": [
   {"id": "cfd_lean", "label": "CFD_Lean", "parent": null, "kind": "group"},
   {"id": "physics", "label": "Physics", "parent": "cfd_lean", "kind": "group"},
   {"id": "burgers", "label": "Scalar Burgers flux and Rusanov consistency", "parent": "physics", "kind": "physics", "status": "accepted", "evidence": {"result_ids": ["B0-F"]}, "docs": ["references/Burgers-B0.md"]},
@@ -6,7 +15,7 @@
   {"id": "finite_volume", "label": "Finite volume", "parent": "cfd_lean", "kind": "group"},
   {"id": "fv1d", "label": "Periodic finite volume in 1D", "parent": "finite_volume", "kind": "group"},
   {"id": "uniform", "label": "Uniform Burgers and Euler Rusanov step", "parent": "fv1d", "kind": "numerical_method", "status": "accepted", "evidence": {"milestones": ["FV1D"]}, "docs": ["reviews/FV1D/Acceptance.md"]},
-  {"id": "nonuniform", "label": "Nonuniform geometry and exact-real updates", "parent": "fv1d", "kind": "geometry", "status": "implemented", "evidence": {"milestones": ["FVN"]}, "docs": ["references/FV1D-nonuniform.md"]},
+  {"id": "nonuniform", "label": "Nonuniform geometry and exact-real updates", "parent": "fv1d", "kind": "geometry", "status": "implemented", "evidence": {"milestones": ["FVN"]}, "docs": ["references/FV1D-nonuniform.md", "reviews/FVN/Closure_Evidence.md"]},
   {"id": "positivity", "label": "First-order Euler positivity under CFL hypotheses", "parent": "fv1d", "kind": "certificate", "status": "accepted", "evidence": {"milestones": ["FVP"]}, "docs": ["reviews/FVP/Acceptance.md"]},
   {"id": "reconstruction", "label": "Reconstruction", "parent": "finite_volume", "kind": "group"},
   {"id": "piecewise_constant", "label": "Piecewise-constant traces (first order)", "parent": "reconstruction", "kind": "numerical_method", "status": "accepted", "evidence": {"milestones": ["FV1D"]}},
@@ -23,14 +32,14 @@
   {"id": "fv1d_arrays", "label": "Uniform and nonuniform FV1D array refinement", "parent": "execution", "kind": "execution", "status": "accepted", "evidence": {"milestones": ["FVA", "FVNA"]}, "docs": ["reviews/FVNA/Acceptance.md"]},
   {"id": "native_float", "label": "Native Float / binary64 execution", "parent": "execution", "kind": "execution", "status": "implemented", "docs": ["CFDLean/Exec/README.md", "FVMain.lean"]},
   {"id": "verification", "label": "Verification", "parent": "cfd_lean", "kind": "group"},
-  {"id": "trusted_statements", "label": "Trusted statements and proof bridges", "parent": "verification", "kind": "verification", "status": "implemented", "docs": ["CFDLean/Verification/BurgersB0Challenge.lean", "CFDLean/Verification/BurgersB0Verify.lean"]},
+  {"id": "trusted_statements", "label": "Trusted statements and proof bridges", "parent": "verification", "kind": "verification", "status": "implemented", "docs": ["CFDLean/Verification/BurgersB0Challenge.lean", "CFDLean/Verification/BurgersB0Verify.lean", "reviews/Burgers-Implementation/Trusted_Statements_Handoff.md"]},
   {"id": "comparator", "label": "Comparator, catalog and evidence", "parent": "verification", "kind": "verification", "status": "implemented", "docs": ["Challenges/BurgersB0.comparator.json", "scripts/verify.py", "catalog/README.md"]},
   {"id": "machine_arithmetic", "label": "Machine arithmetic", "parent": "cfd_lean", "kind": "group"},
   {"id": "e1", "label": "E1 one-step binary64 certificate and native replay", "parent": "machine_arithmetic", "kind": "certificate", "status": "implemented", "evidence": {"milestones": ["E1"]}, "docs": ["references/E1.md"]},
   {"id": "multidimensional", "label": "Multidimensional", "parent": "cfd_lean", "kind": "group"},
   {"id": "median_dual", "label": "Median-dual Euler/Roe residual and boundaries", "parent": "multidimensional", "kind": "numerical_method", "status": "accepted", "evidence": {"milestones": ["M2", "M3", "M4"]}, "docs": ["references/Euler-Milestones.md"]},
-  {"id": "median_dual_step", "label": "Median-dual Euler explicit update", "parent": "multidimensional", "kind": "numerical_method", "status": "implemented", "evidence": {"milestones": ["M5"]}, "docs": ["references/M5.md"]},
-  {"id": "two_triangles", "label": "Oriented-face two-triangle control", "parent": "multidimensional", "kind": "geometry", "status": "implemented", "docs": ["reviews/FV2D/Two_Triangle_Freeze.md", "benchmarks/ReviewCases/OrientedTriangles.lean"]},
+  {"id": "median_dual_step", "label": "Median-dual Euler explicit update", "parent": "multidimensional", "kind": "numerical_method", "status": "implemented", "evidence": {"milestones": ["M5"]}, "docs": ["references/M5.md", "reviews/M5/Track_B_Review.md"]},
+  {"id": "two_triangles", "label": "Oriented-face two-triangle control", "parent": "multidimensional", "kind": "geometry", "status": "accepted", "evidence": {"reviewed_controls": ["two_triangle_fixture"]}, "docs": ["benchmarks/ReviewCases/OrientedTriangles.lean"]},
   {"id": "fixed_mesh_assembly", "label": "Fixed-mesh conservative assembly and update", "parent": "multidimensional", "kind": "numerical_method", "status": "accepted", "evidence": {"milestones": ["MD"]}, "docs": ["references/MD-fixed-mesh-assembly.md", "reviews/MD/Acceptance.md"]},
   {"id": "scalar_upwind", "label": "Fixed-mesh scalar upwind advection", "parent": "multidimensional", "kind": "numerical_method", "status": "accepted", "evidence": {"milestones": ["SA"]}, "docs": ["references/MD-scalar-advection.md", "reviews/SA/Acceptance.md"]},
   {"id": "fixed_mesh_reindex", "label": "Fixed geometry and cellwise relabeling", "parent": "multidimensional", "kind": "geometry", "status": "accepted", "evidence": {"milestones": ["FG"]}, "docs": ["references/MD-fixed-geometry.md"]},

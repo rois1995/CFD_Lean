@@ -28,5 +28,8 @@ class CapabilityTests(unittest.TestCase):
     def test_repository_registry(self):
         nodes = {node["id"]: node for node in load()}
         self.assertEqual(nodes["muscl"]["status"], "accepted")
+        reviewed_fixture, = nodes["two_triangles"]["evidence"]
+        self.assertEqual(reviewed_fixture["type"], "reviewed_controls")
+        self.assertEqual(reviewed_fixture["revision"], "d36848e44ff7dc951594b6c1e449f4c6696f2cff")
         for key in ("weno", "euler_reconstructed", "e1"):
             self.assertEqual(nodes[key]["status"], "implemented")

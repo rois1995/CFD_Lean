@@ -101,13 +101,23 @@ Use pull requests for repository changes, including documentation.
 
 ## Priority 0 - close the review and trust backlog
 
-Start the Burgers review at B0. Its kernel audit and result map cover the assembled `ZMod N` scheme B0-S. Decide during
-review whether to add a dedicated trusted challenge for that scheme. [B0 trust boundary](../references/Burgers-B0.md#trusted-boundary-and-exclusions)
+1. Obtain an independent implementation verdict on the six frozen M5 result groups.
+   [M5 review handoff](../reviews/M5/Track_B_Review.md).
+2. Obtain final FVN implementation confirmation on the corrected #43 candidate. The generic conservation binding
+   was corrected and the historical FVN comparator passed. [FVN closure evidence](../reviews/FVN/Closure_Evidence.md).
+3. Obtain human scientific review of the trusted Burgers statements from B0 through E0c.
+   [Statement review handoff](../reviews/Burgers-Implementation/Trusted_Statements_Handoff.md).
+   The [implementation verdict](../reviews/Burgers-Implementation/Review.md) already covers the assembled B0-S
+   scheme and records the decision to use its exact orientation control without a dedicated trusted challenge.
+4. Record final scope-pinned implementation verdicts for the amended 1D reconstruction contracts and FVT.
+   [Scope decision](../reviews/FV1D/2026-11-28/Scope_Decision.md).
+5. Keep JST1 P1–P8 and MC-N review status stage-specific. The proofs and result maps are implemented; the
+   paper approvals, statement reviews and migration waiver have their own scopes.
+   [JST specifications and result maps](../specifications/JST1/README.md) · [MC-N contract](../specifications/MC-N.md).
 
-1. [x] Complete independent implementation review of Burgers B0–B4, B3b, E0, E0b and E0c.
-   [Review](../reviews/Burgers-Implementation/Review.md). B0-S gets no dedicated trusted challenge; see the review.
-2. Human-review the trusted Burgers statements that currently have only agent review.
-3. Complete the independent implementation review of M5.
+The [two-triangle fixture review](../reviews/FV2D/Two_Triangle_Freeze.md) covers only the pinned oriented-face
+control. Comparator results are per challenge, and a proof-checking pass does not supply a scientific verdict.
+The binary64 certification and multidimensional higher-order tracks can advance independently of these reviews.
 
 ## Deferred work package - generated navigation tooling
 
@@ -160,8 +170,8 @@ median-dual M1–M6 milestones retain their own geometry and scope.
 ### Non-uniform fixed 1D finite volume
 
 **Status.** FVN is implemented: first-order and MUSCL steps on a fixed non-uniform periodic mesh, eight frozen
-results, three exact controls and a trusted challenge for the scalar claims. Independent implementation review is
-pending. [Contract](../specifications/FV1D-nonuniform.md) · [Proof map](../references/FV1D-nonuniform.md)
+results, three exact controls and a trusted challenge for the scalar claims. Final independent implementation
+confirmation is pending. [Closure evidence](../reviews/FVN/Closure_Evidence.md). [Contract](../specifications/FV1D-nonuniform.md) · [Proof map](../references/FV1D-nonuniform.md)
 
 Use Burgers to test geometry independently of the Euler model change. Apply the shared first-order step to both
 models on this mesh once their uniform-grid specializations are established.
