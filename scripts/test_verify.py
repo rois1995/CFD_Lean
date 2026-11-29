@@ -1184,11 +1184,12 @@ class BurgersTests(unittest.TestCase):
         from unittest import mock
         expected = {m: ("accepted at 4c77f6e145f1f5d8cdd812a02dce2e7324d179c0", f"reviews/Burgers-{m}/Acceptance.md")
                     for m in ("B0", "B1", "B2", "B3", "B4", "E0", "E0b", "B3b", "E0c")}
-        expected["FVN"] = ("pending", None)
+        expected["FVN"] = ("accepted at 8eceb6ba55ed14f040ce4254e27ecba4968b7d96",
+                           "reviews/FVN/Acceptance.md")
         expected["FVNA"] = ("accepted at 95e571ed1aed64d5b83e57686d0a1209fa5974bc",
                             "reviews/FVNA/Acceptance.md")
         self.assertEqual({m: verify.burgers_acceptance(m) for m in verify.BURGERS}, expected)
-        fvn = {key: value for key, value in verify.BURGERS["FVN"].items() if key != "pending"}
+        fvn = {key: value for key, value in verify.BURGERS["FVN"].items() if key not in ("accepted_revision", "acceptance_record")}
         with mock.patch.dict(verify.BURGERS, {"FVN": fvn}):
             with self.assertRaises(ValueError):  # no fallback to the Burgers-series acceptance
                 verify.burgers_acceptance("FVN")

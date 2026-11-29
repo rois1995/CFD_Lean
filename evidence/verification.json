@@ -161959,7 +161959,8 @@
   "m4_independent_acceptance": "accepted at 3a586a42546cba1784cc79269e3f9d1c5d843f0c",
   "m5_approval_record": "specifications/M5-approval.md",
   "m5_proposal_review": "reviews/M5/proposal-3dcb73d/report/Review_Record.json",
-  "m5_independent_acceptance": "pending implementation review",
+  "m5_independent_acceptance": "accepted at 9cf51ff4c2d37965c332ee1da724e8c097d1795c",
+  "m5_acceptance_record": "reviews/M5/Acceptance.md",
   "mc_n_results": "specifications/MC-N-results.json",
   "mc_n_promised_theorems": [
     "CFDLean.Num.Simplex.calculus",
@@ -162376,8 +162377,8 @@
         "CFDLean.Verification.FV1DNonuniformVerify.muscl_total_variation",
         "CFDLean.Verification.FV1DNonuniformVerify.reconstruction_bounds"
       ],
-      "independent_acceptance": "pending",
-      "acceptance_record": null
+      "independent_acceptance": "accepted at 8eceb6ba55ed14f040ce4254e27ecba4968b7d96",
+      "acceptance_record": "reviews/FVN/Acceptance.md"
     },
     "FVNA": {
       "results": "specifications/FV1D-nonuniform-array-results.json",

@@ -1,6 +1,6 @@
 # FVN — FV1D on a non-uniform periodic 1D mesh
 
-Status: **implemented, independent implementation review pending.**
+Status: **independently accepted** at `8eceb6ba55ed14f040ce4254e27ecba4968b7d96`. [Acceptance record](../reviews/FVN/Acceptance.md).
 
 The [contract](../specifications/FV1D-nonuniform.md) was frozen at `3eb7cae` after
 [independent proposal review](../reviews/FVN/Scientific_Proposal_Review.md).

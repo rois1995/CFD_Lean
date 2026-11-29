@@ -101,18 +101,19 @@
       "label": "Nonuniform geometry and exact-real updates",
       "parent": "fv1d",
       "kind": "geometry",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "FVN",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-nonuniform-results.json"
           ]
         }
       ],
       "docs": [
+        "reviews/FVN/Acceptance.md",
         "references/FV1D-nonuniform.md",
         "reviews/FVN/Closure_Evidence.md"
       ]
@@ -614,18 +615,19 @@
       "label": "Median-dual Euler explicit update",
       "parent": "multidimensional",
       "kind": "numerical_method",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "M5",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/M5-results.json"
           ]
         }
       ],
       "docs": [
+        "reviews/M5/Acceptance.md",
         "references/M5.md",
         "reviews/M5/Track_B_Review.md"
       ]
