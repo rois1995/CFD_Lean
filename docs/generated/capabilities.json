@@ -205,12 +205,12 @@
       "label": "Shared oriented-trace interface",
       "parent": "reconstruction",
       "kind": "numerical_method",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "U-C",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-WENO-reconstruction-results.json"
           ]
@@ -218,14 +218,16 @@
         {
           "id": "U-M",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-WENO-reconstruction-results.json"
           ]
         }
       ],
       "docs": [
-        "references/FV1D-WENO-reconstruction.md"
+        "references/FV1D-WENO-reconstruction.md",
+        "reviews/FV1D/2026-11-29/Reconstruction_WENO_Final_Review.md",
+        "reviews/FV1D/2026-11-29/Acceptance.md"
       ]
     },
     {
@@ -233,12 +235,12 @@
       "label": "Burgers WENO and graded reconstruction",
       "parent": "reconstruction",
       "kind": "numerical_method",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "U-W",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-WENO-reconstruction-results.json"
           ]
@@ -246,7 +248,7 @@
         {
           "id": "G-P",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-WENO-reconstruction-results.json"
           ]
@@ -254,7 +256,7 @@
         {
           "id": "G-I",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-WENO-reconstruction-results.json"
           ]
@@ -262,7 +264,7 @@
         {
           "id": "B-F",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-WENO-reconstruction-results.json"
           ]
@@ -270,14 +272,16 @@
         {
           "id": "B-3",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-WENO-reconstruction-results.json"
           ]
         }
       ],
       "docs": [
-        "references/FV1D-WENO-reconstruction.md"
+        "references/FV1D-WENO-reconstruction.md",
+        "reviews/FV1D/2026-11-29/Reconstruction_WENO_Final_Review.md",
+        "reviews/FV1D/2026-11-29/Acceptance.md"
       ]
     },
     {
@@ -285,12 +289,12 @@
       "label": "Reconstructed Euler traces and executable steps",
       "parent": "reconstruction",
       "kind": "numerical_method",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "FVT",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-euler-traces-results.json"
           ]
@@ -298,7 +302,7 @@
         {
           "id": "E-T",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-WENO-reconstruction-results.json"
           ]
@@ -306,7 +310,7 @@
         {
           "id": "E-F",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-WENO-reconstruction-results.json"
           ]
@@ -314,42 +318,16 @@
         {
           "id": "E-A",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-WENO-reconstruction-results.json"
-          ]
-        },
-        {
-          "id": "E-P",
-          "type": "result_ids",
-          "status": "control",
-          "paths": [
-            "specifications/FV1D-WENO-reconstruction-results.json",
-            "scripts/test_fv1d.py"
-          ]
-        },
-        {
-          "id": "E-D",
-          "type": "result_ids",
-          "status": "control",
-          "paths": [
-            "specifications/FV1D-WENO-reconstruction-results.json",
-            "benchmarks/ReviewCases/EulerReconstructedStep.lean"
-          ]
-        },
-        {
-          "id": "E-R",
-          "type": "result_ids",
-          "status": "control",
-          "paths": [
-            "specifications/FV1D-WENO-reconstruction-results.json",
-            "scripts/test_fv1d.py",
-            "scripts/fv1d_reference.py"
           ]
         }
       ],
       "docs": [
-        "references/FV1D-euler-traces.md"
+        "references/FV1D-euler-traces.md",
+        "reviews/FV1D/2026-11-29/Euler_Reconstruction_Final_Review.md",
+        "reviews/FV1D/2026-11-29/Acceptance.md"
       ]
     },
     {
@@ -517,11 +495,12 @@
       "label": "Trusted statements and proof bridges",
       "parent": "verification",
       "kind": "verification",
-      "status": "implemented",
+      "status": "review",
       "docs": [
         "CFDLean/Verification/BurgersB0Challenge.lean",
         "CFDLean/Verification/BurgersB0Verify.lean",
-        "reviews/Burgers-Implementation/Trusted_Statements_Handoff.md"
+        "reviews/Burgers-Implementation/Trusted_Statements_Handoff.md",
+        "reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md"
       ],
       "evidence": []
     },
