@@ -1,5 +1,6 @@
 import Driver
 import Lean.Data.Json
+import Init.Data.Rat
 
 /-! Versioned run files for native drivers. -/
 namespace RunOutput
@@ -8,25 +9,34 @@ open Lean System
 structure Options where
   directory : FilePath
   every : Nat
+  e1Budget : Option Rat
 
 def parse (args : List String) : Except String (List String × Option Options) :=
-  loop args [] none none
+  loop args [] none none none
 where
-  loop : List String → List String → Option FilePath → Option Nat →
+  loop : List String → List String → Option FilePath → Option Nat → Option Rat →
       Except String (List String × Option Options)
-    | [], kept, some path, every => .ok (kept.reverse, some ⟨path, every.getD 1⟩)
-    | [], kept, none, none => .ok (kept.reverse, none)
-    | [], _, none, some _ => .error "--snapshot-every requires --output"
-    | "--output" :: path :: rest, kept, none, every =>
+    | [], kept, some path, every, budget => .ok (kept.reverse, some ⟨path, every.getD 1, budget⟩)
+    | [], kept, none, none, none => .ok (kept.reverse, none)
+    | [], _, none, _, some _ => .error "--e1-budget requires --output"
+    | [], _, none, some _, _ => .error "--snapshot-every requires --output"
+    | "--output" :: path :: rest, kept, none, every, budget =>
       if path.isEmpty || path.startsWith "--" then .error "--output needs a directory"
-      else loop rest kept (some ⟨path⟩) every
-    | "--snapshot-every" :: count :: rest, kept, path, none =>
+      else loop rest kept (some ⟨path⟩) every budget
+    | "--snapshot-every" :: count :: rest, kept, path, none, budget =>
       match count.toNat? with
-      | some (n+1) => loop rest kept path (some (n+1))
+      | some (n+1) => loop rest kept path (some (n+1)) budget
       | _ => .error "--snapshot-every needs a positive step count"
-    | "--output" :: _, _, _, _ => .error "specify one --output directory"
-    | "--snapshot-every" :: _, _, _, _ => .error "specify one --snapshot-every count"
-    | arg :: rest, kept, path, every => loop rest (arg :: kept) path every
+    | "--e1-budget" :: value :: rest, kept, path, every, none => do
+      let error := "--e1-budget needs a nonnegative rational NUM/DEN with positive denominator"
+      let [num, den] := value.splitOn "/" | throw error
+      let some n := num.toNat? | throw error
+      let some (d+1) := den.toNat? | throw error
+      loop rest kept path every (some (Rat.divInt n (d+1)))
+    | "--output" :: _, _, _, _, _ => .error "specify one --output directory"
+    | "--snapshot-every" :: _, _, _, _, _ => .error "specify one --snapshot-every count"
+    | "--e1-budget" :: _, _, _, _, _ => .error "specify one --e1-budget NUM/DEN"
+    | arg :: rest, kept, path, every, budget => loop rest (arg :: kept) path every budget
 
 structure Cell where
   x : Float
@@ -113,15 +123,24 @@ def Writer.sample (writer : Writer) (step : Nat) (time dt : Float) (state : Arra
     let name := "solution_" ++ String.ofList (List.replicate (6 - digits.length) '0') ++ digits ++ ".csv"
     writeState writer (writer.options.directory / "snapshots" / name) step time state
 
+def e1Status (status reason : String) : List (String × Json) :=
+  [("status", toJson status), ("reason", toJson reason)]
+
 def Writer.finish (writer : Writer) (steps : Nat) (time : Float)
-    (reference : Option (Array (List Float)) := none) : IO Unit := do
+    (reference : Option (Array (List Float)) := none)
+    (e1 : List (String × Json) := e1Status "out-of-scope" "model-or-dimension") : IO Unit := do
   if let some state := reference then
     writeState writer (writer.options.directory / "reference.csv") steps time state
   writer.diagnostics.flush
   let revision ← IO.getEnv "CFDLEAN_REVISION"
+  let certification := Json.mkObj ([
+    ("schema_version", toJson (1 : Nat)),
+    ("contract", toJson "E1"),
+    ("contract_revision", toJson "4b914b5bb3ea39ded55b958f5b29d72b7bd20c80"),
+    ("requested_budget", toJson (writer.options.e1Budget.map toString))] ++ e1)
   let manifest := Json.mkObj (writer.metadata ++ [
     ("format_version", toJson (1 : Nat)), ("revision", toJson revision),
-    ("arithmetic_backend", toJson "Float/binary64"), ("initial_time", toJson (0 : Nat)),
+    ("certification", certification), ("arithmetic_backend", toJson "Float/binary64"), ("initial_time", toJson (0 : Nat)),
     ("final_time", number time), ("steps", toJson steps), ("snapshot_every", toJson writer.options.every),
     ("components", toJson writer.components), ("reference", if reference.isSome then toJson "reference.csv" else .null)])
   -- The manifest is the completion marker.
