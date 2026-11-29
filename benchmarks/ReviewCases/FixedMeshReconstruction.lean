@@ -63,11 +63,13 @@ theorem affine_interior (f : Fin 4) :
     interiorTraces points G.interfaces affineData (recovered affineData) f =
       (affineValues f, affineValues f) := by
   rw [affine_samples]
+  unfold recovered
   rw [(affine_traces points G.interfaces (11/2) ![2, -3] samples valid).1 f]
   fin_cases f <;> norm_num [points, affineValues, dot, Fin.sum_univ_two]
 
 theorem affine_east : boundaryTrace points G.interfaces affineData (recovered affineData) east = 8 := by
   rw [affine_samples]
+  unfold recovered
   rw [(affine_traces points G.interfaces (11/2) ![2, -3] samples valid).2 east]
   norm_num [points, east, dot, Fin.sum_univ_two]
 
@@ -88,7 +90,8 @@ theorem nonAffine_interior (f : Fin 4) :
 
 theorem nonAffine_east : boundaryTrace points G.interfaces nonAffine (recovered nonAffine) east = 4 := by
   rw [show recovered nonAffine = expectedGradients from funext nonAffine_gradients]
-  norm_num [boundaryTrace, evaluate, points, east_owner, east, nonAffine, expectedGradients, dot, Fin.sum_univ_two]
+  simp only [boundaryTrace, east_owner]
+  norm_num [evaluate, points, east, nonAffine, expectedGradients, dot, Fin.sum_univ_two]
 
 theorem reversed_north :
     let G' := { G with interfaces := G.interfaces.reverse (· = 2),
@@ -127,7 +130,8 @@ private def movedGradient (j : Fin 4) : Vector 2 :=
 private theorem movedGradient_eq : movedGradient = recovered nonAffine ∘ c.symm := by
   funext j
   obtain ⟨i, rfl⟩ := c.surjective j
-  simpa [Function.comp_def, recovered] using gradient_reindex points.centroid nonAffine samples c i (valid i)
+  simp only [Function.comp_apply, Equiv.symm_apply_apply]
+  exact gradient_reindex points.centroid nonAffine samples c i (valid i)
 
 theorem relabeled_interior (f : Fin 4) :
     interiorTraces moved movedMesh.interfaces (nonAffine ∘ c.symm) movedGradient f =

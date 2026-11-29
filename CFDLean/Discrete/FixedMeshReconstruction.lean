@@ -76,11 +76,11 @@ theorem constant_traces (p : Points C I B) (m : Assembly.Interfaces C I B) (k : 
 
 theorem gradient_affine (x : C → Vector 2) (a : ℝ) (β : Vector 2) (i : C) (s : C × C)
     (h : ValidStencil x i s) : gradient x (fun j => a + dot β (x j)) i s h = β := by
-  have hdet := h
-  simp only [ValidStencil, determinant, Pi.sub_apply] at hdet
+  have hdet : determinant x i s ≠ 0 := h
   funext j
   fin_cases j <;>
-    simp [gradient, determinant, dot, Fin.sum_univ_two, Pi.sub_apply] <;> field_simp [hdet] <;> ring
+    simp [gradient, dot, Fin.sum_univ_two, Pi.sub_apply] <;>
+    apply (div_eq_iff hdet).2 <;> simp only [determinant, Pi.sub_apply] <;> ring
 
 theorem evaluate_affine (x : C → Vector 2) (a : ℝ) (β : Vector 2)
     (g : C → Vector 2) (i : C) (p : Vector 2) (hg : g i = β) :
@@ -126,7 +126,7 @@ def reindexStencil (s : C → C × C) (c : C ≃ C') (j : C') : C' × C' :=
 
 theorem determinant_reindex (x : C → Vector 2) (s : C → C × C) (c : C ≃ C') (i : C) :
     determinant (x ∘ c.symm) (c i) (reindexStencil s c (c i)) = determinant x i (s i) := by
-  simp [determinant, reindexStencil, Function.comp_def]
+  simp [determinant, reindexStencil]
 
 theorem validStencil_reindex (x : C → Vector 2) (s : C → C × C) (c : C ≃ C') (i : C) :
     ValidStencil (x ∘ c.symm) (c i) (reindexStencil s c (c i)) ↔ ValidStencil x i (s i) := by
@@ -136,12 +136,12 @@ theorem gradient_reindex (x : C → Vector 2) (u : C → ℝ) (s : C → C × C)
     (c : C ≃ C') (i : C) (h : ValidStencil x i (s i)) :
     gradient (x ∘ c.symm) (u ∘ c.symm) (c i) (reindexStencil s c (c i))
         ((validStencil_reindex x s c i).mpr h) = gradient x u i (s i) h := by
-  simp [gradient, determinant_reindex, reindexStencil, Function.comp_def, determinant]
+  simp [gradient, reindexStencil, determinant]
 
 theorem evaluate_reindex (x : C → Vector 2) (u : C → ℝ) (g : C → Vector 2)
     (c : C ≃ C') (i : C) (p : Vector 2) :
     evaluate (x ∘ c.symm) (u ∘ c.symm) (g ∘ c.symm) (c i) p = evaluate x u g i p := by
-  simp [evaluate, Function.comp_def]
+  simp [evaluate]
 
 theorem interiorTraces_reindex (p : Points C I B) (G : Geometry 2 C I B)
     (u : C → ℝ) (g : C → Vector 2) (c : C ≃ C') (e : I ≃ I') (b : B ≃ B') (f : I) :
