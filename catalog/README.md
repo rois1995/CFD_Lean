@@ -101,8 +101,8 @@ that this file equals the generated text. Do not edit by hand.
 | FVN | accepted | 17 |
 | FVNA | accepted | 20 |
 | E1 | pending | 4 |
-| FVT | pending | 5 |
-| WENO | pending | 17 |
+| FVT | accepted | 5 |
+| WENO | accepted | 17 |
 | MD | accepted | 4 |
 | SA | accepted | 8 |
 | FG | accepted | 2 |
@@ -304,17 +304,17 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FV1D.Nonuniform.leftState_mem` | FVN-R | FVM | accepted | For a θ-bounded slope and mesh ratio θ the rescaled MUSCL left state of every face keeps the bounds m ≤ u ≤ M. |
 | `CFDLean.FV1D.Nonuniform.rightState_mem` | FVN-R | FVM | accepted | For a θ-bounded slope and mesh ratio θ the rescaled MUSCL right state of every face keeps the bounds m ≤ u ≤ M. |
 | `CFDLean.Burgers.Nonuniform.meshRatio_needed` | FVN-R | FVM | accepted | Exact example on widths (1, 3, 1, 1): the mesh ratio holds for θ = 5/4, fails for θ = 2, and the van Leer, MC, superbee and unlimited left states leave [0, 6/5]. |
-| `CFDLean.FV1D.Reconstruction.step_weighted_sum` | U-C | FVM | pending | The width-weighted update sum is conserved for any oriented reconstruction. |
-| `CFDLean.FV1D.Reconstruction.step_constant` | U-C | FVM | pending | Constant-preserving traces give a constant-preserving update. |
-| `CFDLean.FV1D.Reconstruction.muscl_step` | U-M | FVM | pending | The MUSCL reconstruction adapter gives the existing graded MUSCL step. |
-| `CFDLean.FV1D.Reconstruction.Weno.weight_pos` | U-W | FVM | pending | Positive regularization and ideal weight give a positive nonlinear weight. |
-| `CFDLean.FV1D.Reconstruction.Weno.edge_quadratic` | U-W | FVM | pending | Uniform WENO reproduces a quadratic from its cell averages. |
-| `CFDLean.FV1D.Reconstruction.wenoJS5_constants` | U-W | FVM | pending | Both oriented uniform WENO traces preserve constants. |
-| `CFDLean.FV1D.Reconstruction.ideal_positive` | G-P | FVM | pending | The three ideal weights are positive on positive cell widths. |
-| `CFDLean.FV1D.Reconstruction.gradedWeno_constants` | G-P | FVM | pending | Graded WENO preserves constant face traces in both orientations. |
-| `CFDLean.FV1D.Reconstruction.edge_quadratic_graded` | G-P | FVM | pending | Graded WENO exactly reconstructs a quadratic from its interval averages. |
-| `CFDLean.FV1D.Reconstruction.edge_uniform` | G-P | FVM | pending | Equal widths recover the uniform WENO reconstruction. |
-| `CFDLean.GradedWeno.ideal_cubic_quartic` | G-I | FVM | pending | The linear ideal weights reproduce cubic and quartic moments on positive widths. |
+| `CFDLean.FV1D.Reconstruction.step_weighted_sum` | U-C | FVM | accepted | The width-weighted update sum is conserved for any oriented reconstruction. |
+| `CFDLean.FV1D.Reconstruction.step_constant` | U-C | FVM | accepted | Constant-preserving traces give a constant-preserving update. |
+| `CFDLean.FV1D.Reconstruction.muscl_step` | U-M | FVM | accepted | The MUSCL reconstruction adapter gives the existing graded MUSCL step. |
+| `CFDLean.FV1D.Reconstruction.Weno.weight_pos` | U-W | FVM | accepted | Positive regularization and ideal weight give a positive nonlinear weight. |
+| `CFDLean.FV1D.Reconstruction.Weno.edge_quadratic` | U-W | FVM | accepted | Uniform WENO reproduces a quadratic from its cell averages. |
+| `CFDLean.FV1D.Reconstruction.wenoJS5_constants` | U-W | FVM | accepted | Both oriented uniform WENO traces preserve constants. |
+| `CFDLean.FV1D.Reconstruction.ideal_positive` | G-P | FVM | accepted | The three ideal weights are positive on positive cell widths. |
+| `CFDLean.FV1D.Reconstruction.gradedWeno_constants` | G-P | FVM | accepted | Graded WENO preserves constant face traces in both orientations. |
+| `CFDLean.FV1D.Reconstruction.edge_quadratic_graded` | G-P | FVM | accepted | Graded WENO exactly reconstructs a quadratic from its interval averages. |
+| `CFDLean.FV1D.Reconstruction.edge_uniform` | G-P | FVM | accepted | Equal widths recover the uniform WENO reconstruction. |
+| `CFDLean.GradedWeno.ideal_cubic_quartic` | G-I | FVM | accepted | The linear ideal weights reproduce cubic and quartic moments on positive widths. |
 | `CFDLean.FixedMesh.global_balance` | MD-C | FVM | accepted | The sum of cell residuals equals the realized outward boundary transfer in an additive commutative group. |
 | `CFDLean.FixedMesh.constant_defect` | MD-K | FVM | accepted | Compatible interior and boundary transfers at a constant state map the cell area-vector defect to the cell residual. |
 | `CFDLean.FixedMesh.constant_residual` | MD-K | FVM | accepted | Geometric closure and compatible constant-state transfers give a zero cell residual. |
@@ -772,17 +772,17 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.cast_step` | E1-2 | FVM | pending | Casting the rational Burgers update to reals agrees with the entire exact-real array step. |
 | `CFDLean.Exec.E1.checkStep_sound` | E1-3 | FVM | pending | Acceptance implies finite output and a per-cell bound for the represented inputs. |
 | `CFDLean.Exec.E1.real_cell_bound` | E1-3 | FVM | pending | Every present real-step output is within the supplied absolute budget of the decoded observed cell. |
-| `CFDLean.Exec.EulerTraces.face_admissible` | FVT-A | FVM | pending | Every oriented face receives two admissible selected traces when all means are admissible. |
-| `CFDLean.Exec.EulerTraces.pair_sum` | FVT-M | FVM | pending | The selected pair sums componentwise to twice its parent mean. |
-| `CFDLean.Exec.EulerTraces.retain_raw` | FVT-R | FVM | pending | An admissible raw pair is retained exactly. |
-| `CFDLean.Exec.EulerTraces.face_constant` | FVT-K | FVM | pending | Every face reconstructs the constant pair for a limiter that vanishes at zero. |
-| `CFDLean.Exec.EulerTraces.face_admissible_m1` | FVT-A | FVM | pending | Both selected real traces satisfy M1 admissibility whenever every parent mean satisfies M1 admissibility. |
-| `CFDLean.Exec.burgersWenoStep_refines` | B-F | FVM | pending | A Burgers WENO forward stage agrees with the exact-real graded finite-volume step. |
-| `CFDLean.Exec.burgersWenoSsprk3_refines` | B-3 | FVM | pending | The three native stages over the reals agree with SSPRK3 on the same periodic mesh. |
-| `CFDLean.Exec.FV1D.eulerCell_refines` | E-T | FVM | pending | Native reconstructed pairs over the reals agree with the mathematical Euler cell traces. |
-| `CFDLean.Exec.FV1D.eulerReconstructedStep_refines` | E-F | FVM | pending | The reconstructed native step over the reals agrees with the oriented M1 Euler flux update. |
-| `CFDLean.Exec.FV1D.selectEulerPair_valid` | E-A | FVM | pending | Both selected endpoints pass the validity test when their mean passes. |
-| `CFDLean.Exec.FV1D.positiveState_iff_m1` | E-A | FVM | pending | The exact-real endpoint test agrees with M1 conservative-state admissibility. |
+| `CFDLean.Exec.EulerTraces.face_admissible` | FVT-A | FVM | accepted | Every oriented face receives two admissible selected traces when all means are admissible. |
+| `CFDLean.Exec.EulerTraces.pair_sum` | FVT-M | FVM | accepted | The selected pair sums componentwise to twice its parent mean. |
+| `CFDLean.Exec.EulerTraces.retain_raw` | FVT-R | FVM | accepted | An admissible raw pair is retained exactly. |
+| `CFDLean.Exec.EulerTraces.face_constant` | FVT-K | FVM | accepted | Every face reconstructs the constant pair for a limiter that vanishes at zero. |
+| `CFDLean.Exec.EulerTraces.face_admissible_m1` | FVT-A | FVM | accepted | Both selected real traces satisfy M1 admissibility whenever every parent mean satisfies M1 admissibility. |
+| `CFDLean.Exec.burgersWenoStep_refines` | B-F | FVM | accepted | A Burgers WENO forward stage agrees with the exact-real graded finite-volume step. |
+| `CFDLean.Exec.burgersWenoSsprk3_refines` | B-3 | FVM | accepted | The three native stages over the reals agree with SSPRK3 on the same periodic mesh. |
+| `CFDLean.Exec.FV1D.eulerCell_refines` | E-T | FVM | accepted | Native reconstructed pairs over the reals agree with the mathematical Euler cell traces. |
+| `CFDLean.Exec.FV1D.eulerReconstructedStep_refines` | E-F | FVM | accepted | The reconstructed native step over the reals agrees with the oriented M1 Euler flux update. |
+| `CFDLean.Exec.FV1D.selectEulerPair_valid` | E-A | FVM | accepted | Both selected endpoints pass the validity test when their mean passes. |
+| `CFDLean.Exec.FV1D.positiveState_iff_m1` | E-A | FVM | accepted | The exact-real endpoint test agrees with M1 conservative-state admissibility. |
 | `CFDLean.Exec.Mesh2D.interior_refines` | FGA-F | FVM | accepted | Each stored interior upwind flux reads the mathematical owner and neighbor. |
 | `CFDLean.Exec.Mesh2D.boundary_refines` | FGA-F | FVM | accepted | Each stored boundary upwind flux uses the corresponding exterior mean. |
 | `CFDLean.Exec.Mesh2D.scatter_refines` | FGA-R | FVM | accepted | Reading a sequential scatter equals the signed mathematical residual at that cell. |
