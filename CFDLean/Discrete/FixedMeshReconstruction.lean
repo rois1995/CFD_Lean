@@ -88,6 +88,30 @@ theorem evaluate_affine (x : C → Vector 2) (a : ℝ) (β : Vector 2)
   simp only [evaluate, hg, dot, Fin.sum_univ_two, Pi.sub_apply]
   ring
 
+/-- Affine reproduction on one interior face needs only the two endpoint stencils. -/
+theorem affine_interiorTrace (p : Points C I B) (m : Assembly.Interfaces C I B)
+    (a : ℝ) (β : Vector 2) (s : C → C × C) (g : C → Vector 2) (f : I)
+    (ht : ValidStencil p.centroid (m.tail f) (s (m.tail f)))
+    (hh : ValidStencil p.centroid (m.head f) (s (m.head f))) :
+    let u := fun i => a + dot β (p.centroid i)
+    g (m.tail f) = gradient p.centroid u (m.tail f) (s (m.tail f)) ht →
+    g (m.head f) = gradient p.centroid u (m.head f) (s (m.head f)) hh →
+    interiorTraces p m u g f = (a + dot β (p.interior f), a + dot β (p.interior f)) := by
+  intro hgt hgh
+  exact Prod.ext
+    (evaluate_affine _ a β g _ _ (hgt.trans (gradient_affine _ a β _ _ ht)))
+    (evaluate_affine _ a β g _ _ (hgh.trans (gradient_affine _ a β _ _ hh)))
+
+/-- Affine reproduction at a boundary face needs only the owner's stencil. -/
+theorem affine_boundaryTrace (p : Points C I B) (m : Assembly.Interfaces C I B)
+    (a : ℝ) (β : Vector 2) (s : C → C × C) (g : C → Vector 2) (f : B)
+    (ho : ValidStencil p.centroid (m.owner f) (s (m.owner f))) :
+    let u := fun i => a + dot β (p.centroid i)
+    g (m.owner f) = gradient p.centroid u (m.owner f) (s (m.owner f)) ho →
+    boundaryTrace p m u g f = a + dot β (p.boundary f) := by
+  intro hgo
+  exact evaluate_affine _ a β g _ _ (hgo.trans (gradient_affine _ a β _ _ ho))
+
 theorem affine_traces (p : Points C I B) (m : Assembly.Interfaces C I B) (a : ℝ) (β : Vector 2)
     (s : C → C × C) (h : ∀ i, ValidStencil p.centroid i (s i)) :
     let u := fun i => a + dot β (p.centroid i)
@@ -95,12 +119,8 @@ theorem affine_traces (p : Points C I B) (m : Assembly.Interfaces C I B) (a : �
     (∀ f, interiorTraces p m u g f = (a + dot β (p.interior f), a + dot β (p.interior f))) ∧
       (∀ f, boundaryTrace p m u g f = a + dot β (p.boundary f)) := by
   dsimp only
-  constructor
-  · intro f
-    unfold interiorTraces
-    rw [evaluate_affine _ _ _ _ _ _ (gradient_affine ..), evaluate_affine _ _ _ _ _ _ (gradient_affine ..)]
-  · intro f
-    exact evaluate_affine _ _ _ _ _ _ (gradient_affine ..)
+  exact ⟨fun f => affine_interiorTrace p m a β s _ f (h (m.tail f)) (h (m.head f)) rfl rfl,
+    fun f => affine_boundaryTrace p m a β s _ f (h (m.owner f)) rfl⟩
 
 theorem trace_ownership (p : Points C I B) (m : Assembly.Interfaces C I B)
     (u : C → ℝ) (g : C → Vector 2) :

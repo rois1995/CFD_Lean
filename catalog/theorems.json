@@ -8417,6 +8417,32 @@
       "source": "references/MD-linear-reconstruction.md"
     },
     {
+      "name": "CFDLean.FixedMesh.Reconstruction.affine_interiorTrace",
+      "id": "LR-A",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Affine interior traces need valid stencils only at the tail and head.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.affine_boundaryTrace",
+      "id": "LR-A",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The affine boundary trace needs a valid stencil only at the owner.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
       "name": "CFDLean.FixedMesh.Reconstruction.affine_traces",
       "id": "LR-A",
       "milestone": "LR",

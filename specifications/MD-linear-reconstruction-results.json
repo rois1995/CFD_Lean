@@ -13,6 +13,8 @@
       "declarations": [
         "CFDLean.FixedMesh.Reconstruction.gradient_affine",
         "CFDLean.FixedMesh.Reconstruction.evaluate_affine",
+        "CFDLean.FixedMesh.Reconstruction.affine_interiorTrace",
+        "CFDLean.FixedMesh.Reconstruction.affine_boundaryTrace",
         "CFDLean.FixedMesh.Reconstruction.affine_traces"
       ]
     },
