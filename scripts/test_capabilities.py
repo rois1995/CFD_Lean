@@ -31,5 +31,7 @@ class CapabilityTests(unittest.TestCase):
         reviewed_fixture, = nodes["two_triangles"]["evidence"]
         self.assertEqual(reviewed_fixture["type"], "reviewed_controls")
         self.assertEqual(reviewed_fixture["revision"], "d36848e44ff7dc951594b6c1e449f4c6696f2cff")
-        for key in ("weno", "euler_reconstructed", "e1"):
-            self.assertEqual(nodes[key]["status"], "implemented")
+        self.assertEqual(nodes["weno"]["status"], "accepted")
+        self.assertEqual(nodes["euler_reconstructed"]["status"], "accepted")
+        self.assertEqual(nodes["e1"]["status"], "implemented")
+        self.assertEqual(nodes["trusted_statements"]["status"], "review")
