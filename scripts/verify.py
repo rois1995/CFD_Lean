@@ -67,7 +67,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
-                  "FVNA": "accepted", "E1": "pending", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted"}
+                  "FVNA": "accepted", "E1": "pending", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1127,6 +1127,8 @@ def main(record_raw_types=False):
         ("FGA", "MD-scalar-array", "c8f0fd8cc45b2f4f8d84e81a4e63ff68b40f5d27", ["FGA-F", "FGA-R", "FGA-U"]),
         ("E2", "MD-euler-fv2d", "d05ef5e3f142875914f7133055bcfe7f3320d318", ["E2-F", "E2-K", "E2-C", "E2-U"]),
         ("SA", "MD-scalar-advection", "f32c86233f92f5c4de6b2749a5ff82cb0915e140", ["SA-F", "SA-K", "SA-C"]),
+        ("LR", "MD-linear-reconstruction", "2430f5d99417ce8e378eb152066e210acd067ba3",
+         ["LR-K", "LR-A", "LR-O", "LR-R", "LR-Z"]),
     ]:
         record = json.loads(read_source(f"specifications/{stem}-results.json"))
         scope = f"specifications/{stem}-proposal.md"

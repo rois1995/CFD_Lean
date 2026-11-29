@@ -1,0 +1,46 @@
+{
+  "scope": "specifications/MD-linear-reconstruction-proposal.md",
+  "results": [
+    {
+      "id": "LR-K",
+      "declarations": [
+        "CFDLean.FixedMesh.Reconstruction.gradient_constant",
+        "CFDLean.FixedMesh.Reconstruction.constant_traces"
+      ]
+    },
+    {
+      "id": "LR-A",
+      "declarations": [
+        "CFDLean.FixedMesh.Reconstruction.gradient_affine",
+        "CFDLean.FixedMesh.Reconstruction.evaluate_affine",
+        "CFDLean.FixedMesh.Reconstruction.affine_traces"
+      ]
+    },
+    {
+      "id": "LR-O",
+      "declarations": [
+        "CFDLean.FixedMesh.Reconstruction.trace_ownership",
+        "CFDLean.FixedMesh.Reconstruction.interiorTraces_reverse"
+      ]
+    },
+    {
+      "id": "LR-R",
+      "declarations": [
+        "CFDLean.FixedMesh.Reconstruction.determinant_reindex",
+        "CFDLean.FixedMesh.Reconstruction.validStencil_reindex",
+        "CFDLean.FixedMesh.Reconstruction.gradient_reindex",
+        "CFDLean.FixedMesh.Reconstruction.evaluate_reindex",
+        "CFDLean.FixedMesh.Reconstruction.interiorTraces_reindex",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTrace_reindex"
+      ]
+    },
+    {
+      "id": "LR-Z",
+      "declarations": [
+        "CFDLean.FixedMesh.Reconstruction.evaluate_zero",
+        "CFDLean.FixedMesh.Reconstruction.interiorTraces_zero",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTrace_zero"
+      ]
+    }
+  ]
+}

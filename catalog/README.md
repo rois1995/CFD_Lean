@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-641 promised theorems, grouped by layer.
+657 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -63,18 +63,18 @@ that this file equals the generated text. Do not edit by hand.
 |---|---:|---:|---:|---:|---:|
 | Foundations | 12 | 0 | 0 | 0 | 12 |
 | Geometry | 75 | 0 | 43 | 4 | 28 |
-| Discrete operators | 109 | 10 | 80 | 19 | 0 |
+| Discrete operators | 125 | 10 | 96 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 114 | 7 | 89 | 7 | 11 |
 | Time | 110 | 0 | 90 | 0 | 20 |
 | Execution | 96 | 0 | 95 | 0 | 1 |
-| **Total** | 641 | 17 | 423 | 30 | 171 |
+| **Total** | 657 | 17 | 439 | 30 | 171 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 453 |
+| FVM | 469 |
 | method-free | 171 |
 
 | Milestone | Status | Theorems |
@@ -206,7 +206,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p8_23_1` | P8-23.1 | method-free | candidate | A valid trilinear hexahedron with its top face turned by about 106 degrees has a neighbour-fan (Kuhn) split that is not a triangulation of the cell. |
 | `CFDLean.JST1.Proofs.p8_23_2` | P8-23.2 | FVM | candidate | A conforming 8-cell mesh of valid hexahedra has an interior vertex (13) whose averaged vertex normals sum to (0, 0, 7/30), not zero. |
 
-## Discrete operators (109)
+## Discrete operators (125)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -319,6 +319,22 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.constant_defect` | MD-K | FVM | accepted | Compatible interior and boundary transfers at a constant state map the cell area-vector defect to the cell residual. |
 | `CFDLean.FixedMesh.constant_residual` | MD-K | FVM | accepted | Geometric closure and compatible constant-state transfers give a zero cell residual. |
 | `CFDLean.FixedMesh.residual_reindex` | FG-R | FVM | accepted | An independent relabeling of cells and both face sets preserves every cell residual. |
+| `CFDLean.FixedMesh.Reconstruction.gradient_constant` | LR-K | FVM | pending | The constant field recovers a zero gradient. |
+| `CFDLean.FixedMesh.Reconstruction.constant_traces` | LR-K | FVM | pending | Constant data give constant interior and boundary traces. |
+| `CFDLean.FixedMesh.Reconstruction.gradient_affine` | LR-A | FVM | pending | A nonsingular two-direction stencil recovers the gradient of affine samples. |
+| `CFDLean.FixedMesh.Reconstruction.evaluate_affine` | LR-A | FVM | pending | The affine gradient and cell value recover the affine field at the evaluation point. |
+| `CFDLean.FixedMesh.Reconstruction.affine_traces` | LR-A | FVM | pending | Both ordered interior traces and each boundary owner trace reproduce the affine value. |
+| `CFDLean.FixedMesh.Reconstruction.trace_ownership` | LR-O | FVM | pending | The ordered interior and outward boundary traces read the accepted endpoints and owner. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTraces_reverse` | LR-O | FVM | pending | Reversing an interior face swaps the two scalar traces. |
+| `CFDLean.FixedMesh.Reconstruction.determinant_reindex` | LR-R | FVM | pending | Transported stencils have identical centroid determinants. |
+| `CFDLean.FixedMesh.Reconstruction.validStencil_reindex` | LR-R | FVM | pending | Local stencil non-singularity is invariant under cell relabeling. |
+| `CFDLean.FixedMesh.Reconstruction.gradient_reindex` | LR-R | FVM | pending | The recovered scalar gradient is invariant under coherent cell and stencil relabeling. |
+| `CFDLean.FixedMesh.Reconstruction.evaluate_reindex` | LR-R | FVM | pending | Relabeled evaluation agrees at the same physical point. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTraces_reindex` | LR-R | FVM | pending | Independent cell and face relabelings preserve ordered interior traces. |
+| `CFDLean.FixedMesh.Reconstruction.boundaryTrace_reindex` | LR-R | FVM | pending | Independent cell and boundary relabelings preserve the boundary owner trace. |
+| `CFDLean.FixedMesh.Reconstruction.evaluate_zero` | LR-Z | FVM | pending | Evaluation with zero gradient gives the cell value. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTraces_zero` | LR-Z | FVM | pending | Two zero gradients give the ordered piecewise-constant traces. |
+| `CFDLean.FixedMesh.Reconstruction.boundaryTrace_zero` | LR-Z | FVM | pending | Zero gradient gives the boundary owner value. |
 
 ## Entropy framework (32)
 
