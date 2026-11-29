@@ -99,28 +99,28 @@
       <data key="node_status">accepted</data>
     </node>
     <node id="traces">
-      <data key="node_docs">["references/FV1D-WENO-reconstruction.md"]</data>
-      <data key="node_evidence">[{"id": "U-C", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-M", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "pending", "type": "result_ids"}]</data>
+      <data key="node_docs">["references/FV1D-WENO-reconstruction.md", "reviews/FV1D/2026-11-29/Reconstruction_WENO_Final_Review.md", "reviews/FV1D/2026-11-29/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "U-C", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-M", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "accepted", "type": "result_ids"}]</data>
       <data key="node_kind">numerical_method</data>
       <data key="node_label">Shared oriented-trace interface</data>
       <data key="node_parent">reconstruction</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="weno">
-      <data key="node_docs">["references/FV1D-WENO-reconstruction.md"]</data>
-      <data key="node_evidence">[{"id": "U-W", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "pending", "type": "result_ids"}, {"id": "G-P", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "pending", "type": "result_ids"}, {"id": "G-I", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "pending", "type": "result_ids"}, {"id": "B-F", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "pending", "type": "result_ids"}, {"id": "B-3", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "pending", "type": "result_ids"}]</data>
+      <data key="node_docs">["references/FV1D-WENO-reconstruction.md", "reviews/FV1D/2026-11-29/Reconstruction_WENO_Final_Review.md", "reviews/FV1D/2026-11-29/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "U-W", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "G-P", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "G-I", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "B-F", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "B-3", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "accepted", "type": "result_ids"}]</data>
       <data key="node_kind">numerical_method</data>
       <data key="node_label">Burgers WENO and graded reconstruction</data>
       <data key="node_parent">reconstruction</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="euler_reconstructed">
-      <data key="node_docs">["references/FV1D-euler-traces.md"]</data>
-      <data key="node_evidence">[{"id": "FVT", "paths": ["specifications/FV1D-euler-traces-results.json"], "status": "pending", "type": "milestones"}, {"id": "E-T", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "pending", "type": "result_ids"}, {"id": "E-F", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "pending", "type": "result_ids"}, {"id": "E-A", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "pending", "type": "result_ids"}, {"id": "E-P", "paths": ["specifications/FV1D-WENO-reconstruction-results.json", "scripts/test_fv1d.py"], "status": "control", "type": "result_ids"}, {"id": "E-D", "paths": ["specifications/FV1D-WENO-reconstruction-results.json", "benchmarks/ReviewCases/EulerReconstructedStep.lean"], "status": "control", "type": "result_ids"}, {"id": "E-R", "paths": ["specifications/FV1D-WENO-reconstruction-results.json", "scripts/test_fv1d.py", "scripts/fv1d_reference.py"], "status": "control", "type": "result_ids"}]</data>
+      <data key="node_docs">["references/FV1D-euler-traces.md", "reviews/FV1D/2026-11-29/Euler_Reconstruction_Final_Review.md", "reviews/FV1D/2026-11-29/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "FVT", "paths": ["specifications/FV1D-euler-traces-results.json"], "status": "accepted", "type": "milestones"}, {"id": "E-T", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "E-F", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "E-A", "paths": ["specifications/FV1D-WENO-reconstruction-results.json"], "status": "accepted", "type": "result_ids"}]</data>
       <data key="node_kind">numerical_method</data>
       <data key="node_label">Reconstructed Euler traces and executable steps</data>
       <data key="node_parent">reconstruction</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="time">
       <data key="node_docs">[]</data>
@@ -192,12 +192,12 @@
       <data key="node_parent">cfd_lean</data>
     </node>
     <node id="trusted_statements">
-      <data key="node_docs">["CFDLean/Verification/BurgersB0Challenge.lean", "CFDLean/Verification/BurgersB0Verify.lean", "reviews/Burgers-Implementation/Trusted_Statements_Handoff.md"]</data>
+      <data key="node_docs">["CFDLean/Verification/BurgersB0Challenge.lean", "CFDLean/Verification/BurgersB0Verify.lean", "reviews/Burgers-Implementation/Trusted_Statements_Handoff.md", "reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md"]</data>
       <data key="node_evidence">[]</data>
       <data key="node_kind">verification</data>
       <data key="node_label">Trusted statements and proof bridges</data>
       <data key="node_parent">verification</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">review</data>
     </node>
     <node id="comparator">
       <data key="node_docs">["Challenges/BurgersB0.comparator.json", "scripts/verify.py", "catalog/README.md"]</data>
