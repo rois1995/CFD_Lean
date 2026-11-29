@@ -1,6 +1,6 @@
 # Roadmap: current state
 
-Status date: 2026-11-26. Toolchain: Lean v4.36.0, Mathlib v4.36.0.
+Status date: 2026-11-29. Toolchain: Lean v4.36.0, Mathlib v4.36.0.
 
 This file is a compact snapshot of what exists today. Historical detail belongs in `references/`, formal contracts in
 `specifications/`, review records in `reviews/`, and theorem coverage in `catalog/`.
@@ -57,6 +57,15 @@ results cover the refinement, the uniform-width specialization and the transferr
 and a trusted challenge for FVNA-M and FVNA-T. The [independent review](../reviews/FVNA/Acceptance.md) accepted the implementation.
 [Contract](../specifications/FV1D-nonuniform-array.md) · [Proof map](../references/FV1D-nonuniform-array.md)
 
+The shared oriented-trace interface, uniform/graded WENO and Burgers reconstructed execution are independently
+accepted against the amended reconstruction scope at implementation baseline
+`2a9fd68045d61b387dee853a3077cc56662ff6ea`. FVT and the reconstructed Euler path are independently accepted
+against the same baseline, including the paired admissibility fallback, selected-face timestep policy and frozen
+executable controls. This acceptance does not assert positivity of reconstructed updated cell means.
+[Final acceptance](../reviews/FV1D/2026-11-29/Acceptance.md) ·
+[WENO review](../reviews/FV1D/2026-11-29/Reconstruction_WENO_Final_Review.md) ·
+[Euler review](../reviews/FV1D/2026-11-29/Euler_Reconstruction_Final_Review.md)
+
 ## Burgers line
 
 Merged into `main`:
@@ -75,8 +84,11 @@ Merged into `main`:
   refinement for every choice, transferred B3b guarantees (sum for all; bounds and TVD for every limiter).
 
 All Burgers milestones above are implemented, merged and accepted at `4c77f6e` by the
-[implementation review](../reviews/Burgers-Implementation/Review.md). Human review of the trusted Burgers statements
-is still open. [Statement-by-statement handoff](../reviews/Burgers-Implementation/Trusted_Statements_Handoff.md).
+[implementation review](../reviews/Burgers-Implementation/Review.md). The revision-pinned
+[scientific review](../reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md) independently assessed the
+trusted statements B0 through E0c as PASS with no mandatory correction. It is not a human approval record:
+human/domain-owner scientific sign-off remains pending using the checklist in that review.
+[Statement-by-statement handoff](../reviews/Burgers-Implementation/Trusted_Statements_Handoff.md).
 
 ## Executable status
 
