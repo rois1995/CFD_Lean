@@ -7719,7 +7719,7 @@
       "id": "E1-1",
       "milestone": "E1",
       "module": "CFDLean.Exec.E1.Binary64",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "method-free"
@@ -7732,7 +7732,7 @@
       "id": "E1-2",
       "milestone": "E1",
       "module": "CFDLean.Exec.E1.ExactStep",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7745,7 +7745,7 @@
       "id": "E1-3",
       "milestone": "E1",
       "module": "CFDLean.Exec.E1.Budget",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7758,7 +7758,7 @@
       "id": "E1-3",
       "milestone": "E1",
       "module": "CFDLean.Exec.E1.Budget",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

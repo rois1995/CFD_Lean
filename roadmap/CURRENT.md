@@ -106,7 +106,9 @@ to time 1/8. Both models accept explicit cell widths. The external reviewer
 accepted the implementation at `f297eea`. [Driver acceptance](../reviews/FV1D/Driver_Acceptance.md)
 
 Formal refinement currently connects the executable kernel instantiated over `Real` to the mathematical schemes.
-There is not yet a proof that the machine `Float` run lies within a certified error bound of the exact-real run.
+E1 has [independent acceptance](../reviews/E1/Acceptance.md) for an a posteriori per-cell budget on one
+uniform first-order Burgers Forward Euler step, under the stated native execution assumption. The driver’s
+SSPRK3 trajectory remains outside that result.
 
 ## Verification infrastructure
 

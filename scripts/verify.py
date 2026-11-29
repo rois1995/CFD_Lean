@@ -61,13 +61,15 @@ CATALOG_LAYERS = ("Foundations", "Geometry", "Discrete operators", "Entropy fram
 CATALOG_METHODS = (["FEM"], ["FVM"], ["FEM", "FVM"], ["method-free"])
 # Burgers B0-B4, B3b, E0, E0b and E0c: implementation accepted at this revision (reviews/Burgers-Implementation).
 # Only these milestones take it (and reviews/Burgers-<m>/Acceptance.md) by default; see BURGERS.
+E1_ACCEPTED_REVISION = "2a9fd68045d61b387dee853a3077cc56662ff6ea"
+E1_ACCEPTANCE = "reviews/E1/Acceptance.md"
 BURGERS_ACCEPTED_REVISION = "4c77f6e145f1f5d8cdd812a02dce2e7324d179c0"
 BURGERS_SERIES = ("B0", "B1", "B2", "B3", "B4", "E0", "E0b", "B3b", "E0c")
 CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "accepted", "M5": "accepted",
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
-                  "FVNA": "accepted", "E1": "pending", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "pending"}
+                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1103,6 +1105,14 @@ def main(record_raw_types=False):
             or replay["exit_status"] != 0 or not re.fullmatch(r"[0-9a-f]{64}", replay["executable_sha256"])
             or replay["output_bits_hex"] != ["3feaaaaaaaaaaaab", "3ff1555555555556", "3ff1555555555555"]):
         raise ValueError("Incomplete E1 native execution record")
+    if E1_ACCEPTED_REVISION not in read_source(E1_ACCEPTANCE).decode():
+        raise ValueError("E1 acceptance record lacks its reviewed revision")
+    for path in ("CFDLean/Exec/Kernel.lean", "CFDLean/Exec/RealScalar.lean", "lean-toolchain",
+                 "CFDLean/Exec/E1/Binary64.lean", "CFDLean/Exec/E1/ExactStep.lean",
+                 "CFDLean/Exec/E1/Budget.lean", native["control"], native["provenance"],
+                 "specifications/E1-results.json"):
+        if read_source(path) != git_blob(E1_ACCEPTED_REVISION, path):
+            raise ValueError(f"E1 accepted source differs from reviewed revision: {path}")
     fv_indices["E1"] = catalog_index("E1", e1)
     traces = json.loads(read_source("specifications/FV1D-euler-traces-results.json"))
     if read_source(traces["scope"]) != git_blob("5d76e8bea0390161aa388c92ec34f18d57bcbe50", traces["scope"]):
@@ -1186,7 +1196,7 @@ def main(record_raw_types=False):
     files = [ROOT / name for name in [".gitignore", "README.md", "lean-toolchain", "lakefile.toml",
                                      "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
                                      "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean", "FV2Main.lean", RAW_TYPES]]
-    files.append(ROOT / native["provenance"])
+    files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE))
     for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)
@@ -1226,6 +1236,8 @@ def main(record_raw_types=False):
         "m5_acceptance_record": "reviews/M5/Acceptance.md",
         "mc_n_results": MC_N_RESULTS, "mc_n_promised_theorems": mcn_promised,
         "mc_n_base_revision": MC_N_BASE_REVISION, "mc_n_unchanged_sources": mcn_sources,
+        "e1_independent_acceptance": "accepted at " + E1_ACCEPTED_REVISION,
+        "e1_acceptance_record": E1_ACCEPTANCE,
         "catalog": CATALOG, "catalog_entries": catalog_entries,
         "fva_promised_theorems": sorted(fv_indices["FVA"]),
         "fvp_promised_theorems": sorted(fv_indices["FVP"]),

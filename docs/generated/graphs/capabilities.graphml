@@ -215,12 +215,12 @@
       <data key="node_parent">cfd_lean</data>
     </node>
     <node id="e1">
-      <data key="node_docs">["references/E1.md"]</data>
-      <data key="node_evidence">[{"id": "E1", "paths": ["specifications/E1-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_docs">["references/E1.md", "reviews/E1/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "E1", "paths": ["specifications/E1-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">certificate</data>
       <data key="node_label">E1 one-step binary64 certificate and native replay</data>
       <data key="node_parent">machine_arithmetic</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="multidimensional">
       <data key="node_docs">[]</data>
