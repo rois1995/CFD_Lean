@@ -97,6 +97,7 @@ theorem affine_interiorTrace (p : Points C I B) (m : Assembly.Interfaces C I B)
     g (m.tail f) = gradient p.centroid u (m.tail f) (s (m.tail f)) ht →
     g (m.head f) = gradient p.centroid u (m.head f) (s (m.head f)) hh →
     interiorTraces p m u g f = (a + dot β (p.interior f), a + dot β (p.interior f)) := by
+  dsimp only
   intro hgt hgh
   exact Prod.ext
     (evaluate_affine _ a β g _ _ (hgt.trans (gradient_affine _ a β _ _ ht)))
@@ -109,6 +110,7 @@ theorem affine_boundaryTrace (p : Points C I B) (m : Assembly.Interfaces C I B)
     let u := fun i => a + dot β (p.centroid i)
     g (m.owner f) = gradient p.centroid u (m.owner f) (s (m.owner f)) ho →
     boundaryTrace p m u g f = a + dot β (p.boundary f) := by
+  dsimp only
   intro hgo
   exact evaluate_affine _ a β g _ _ (hgo.trans (gradient_affine _ a β _ _ ho))
 

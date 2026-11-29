@@ -92,9 +92,10 @@ theorem affine_local_stencils :
       localGradient i =
         gradient points.centroid (fun j => 11/2 + dot (![2, -3] : Vector 2) (points.centroid j))
           i (localSamples i) h := by
-    rw [localGradient, if_neg hi, gradient_affine]
+    rw [localGradient, ite_eq_right hi, gradient_affine]
   refine ⟨?_, ?_, ?_⟩
   · norm_num [ValidStencil, determinant, localSamples]
+    ring
   · rw [affine_samples, affine_interiorTrace points G.interfaces (11/2) ![2, -3]
       localSamples localGradient 0 h0 h1 (hgradient 0 (by decide) h0) (hgradient 1 (by decide) h1)]
     norm_num [points, dot, Fin.sum_univ_two]
