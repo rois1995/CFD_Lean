@@ -210,6 +210,7 @@
     "CFDLean.Discrete.Assembly",
     "CFDLean.Discrete.FixedGeometry",
     "CFDLean.Discrete.FixedMesh",
+    "CFDLean.Discrete.FixedMeshReconstruction",
     "CFDLean.Discrete.Galerkin",
     "CFDLean.Discrete.Mesh",
     "CFDLean.Discrete.Periodic.Conservation",
@@ -435,14 +436,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 6286,
+    "roots": 6338,
     "unsafe_reached": [],
-    "visited": 66015
+    "visited": 66067
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "1eb8315b58a2445ca6f33f82f3a1ba106fbbe5deb74aa49e84e1d689f545742b"
+      "sha256": "90dc718503d149510718bb7769141d8f65ffd1ae47ae52ca12e220afc15483bf"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -455,6 +456,10 @@
     "CFDLean.Discrete.FixedMesh": {
       "path": "CFDLean/Discrete/FixedMesh.lean",
       "sha256": "35ea950a11d85dbabb2e30f580f239a09d23a76444798a0f15c4dc331ccbda63"
+    },
+    "CFDLean.Discrete.FixedMeshReconstruction": {
+      "path": "CFDLean/Discrete/FixedMeshReconstruction.lean",
+      "sha256": "d78a0173695f52a364b255939a0d9b43b99ce375db57df3e33da1efd1d008ee0"
     },
     "CFDLean.Discrete.Galerkin": {
       "path": "CFDLean/Discrete/Galerkin.lean",
@@ -36479,6 +36484,1235 @@
       "raw_type": null,
       "root": true,
       "type": "{d : \u2115} \u2192 {C : Type u_1} \u2192 {I : Type u_2} \u2192 {B : Type u_3} \u2192 CFDLean.FixedMesh.Geometry d C I B \u2192 C \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.mk"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points",
+      "raw_type": null,
+      "root": true,
+      "type": "Type u_1 \u2192 Type u_2 \u2192 Type u_3 \u2192 Type (max (max u_1 u_2) u_3)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points._sizeOf_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.Points.rec"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points._sizeOf_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192 [SizeOf C] \u2192 [SizeOf I] \u2192 [SizeOf B] \u2192 CFDLean.FixedMesh.Reconstruction.Points C I B \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points._sizeOf_inst": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points._sizeOf_1",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points._sizeOf_inst",
+      "raw_type": null,
+      "root": true,
+      "type": "(C : Type u_1) \u2192\n  (I : Type u_2) \u2192\n    (B : Type u_3) \u2192 [SizeOf C] \u2192 [SizeOf I] \u2192 [SizeOf B] \u2192 SizeOf (CFDLean.FixedMesh.Reconstruction.Points C I B)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.boundary": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.boundary",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192 {I : Type u_2} \u2192 {B : Type u_3} \u2192 CFDLean.FixedMesh.Reconstruction.Points C I B \u2192 B \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.casesOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.mk",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.Points.rec"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192\n      {motive : CFDLean.FixedMesh.Reconstruction.Points C I B \u2192 Sort u} \u2192\n        (t : CFDLean.FixedMesh.Reconstruction.Points C I B) \u2192\n          ((centroid : C \u2192 CFDLean.Vector 2) \u2192\n              (interior : I \u2192 CFDLean.Vector 2) \u2192\n                (boundary : B \u2192 CFDLean.Vector 2) \u2192\n                  motive { centroid := centroid, interior := interior, boundary := boundary }) \u2192\n            motive t",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.centroid": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192 {I : Type u_2} \u2192 {B : Type u_3} \u2192 CFDLean.FixedMesh.Reconstruction.Points C I B \u2192 C \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.ctorIdx": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.ctorIdx",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192 {I : Type u_2} \u2192 {B : Type u_3} \u2192 CFDLean.FixedMesh.Reconstruction.Points C I B \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.interior": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.interior",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192 {I : Type u_2} \u2192 {B : Type u_3} \u2192 CFDLean.FixedMesh.Reconstruction.Points C I B \u2192 I \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.mk": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.mk",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.mk",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192\n      (C \u2192 CFDLean.Vector 2) \u2192\n        (I \u2192 CFDLean.Vector 2) \u2192 (B \u2192 CFDLean.Vector 2) \u2192 CFDLean.FixedMesh.Reconstruction.Points C I B",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.mk._flat_ctor": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.mk",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.mk._flat_ctor",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192\n      (C \u2192 CFDLean.Vector 2) \u2192\n        (I \u2192 CFDLean.Vector 2) \u2192 (B \u2192 CFDLean.Vector 2) \u2192 CFDLean.FixedMesh.Reconstruction.Points C I B",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.mk.inj": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.mk",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points.mk.noConfusion",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.mk.inj",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {centroid : C \u2192 CFDLean.Vector (OfNat.ofNat 2)}\n  {interior : I \u2192 CFDLean.Vector (OfNat.ofNat 2)} {boundary : B \u2192 CFDLean.Vector (OfNat.ofNat 2)}\n  {centroid_1 : C \u2192 CFDLean.Vector (OfNat.ofNat 2)} {interior_1 : I \u2192 CFDLean.Vector (OfNat.ofNat 2)}\n  {boundary_1 : B \u2192 CFDLean.Vector (OfNat.ofNat 2)},\n  Eq { centroid := centroid, interior := interior, boundary := boundary }\n      { centroid := centroid_1, interior := interior_1, boundary := boundary_1 } \u2192\n    And (Eq centroid centroid_1) (And (Eq interior interior_1) (Eq boundary boundary_1))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {centroid : C \u2192 CFDLean.Vector 2} {interior : I \u2192 CFDLean.Vector 2}\n  {boundary : B \u2192 CFDLean.Vector 2} {centroid_1 : C \u2192 CFDLean.Vector 2} {interior_1 : I \u2192 CFDLean.Vector 2}\n  {boundary_1 : B \u2192 CFDLean.Vector 2},\n  { centroid := centroid, interior := interior, boundary := boundary } =\n      { centroid := centroid_1, interior := interior_1, boundary := boundary_1 } \u2192\n    centroid = centroid_1 \u2227 interior = interior_1 \u2227 boundary = boundary_1",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.mk.injEq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.mk.inj",
+        "CFDLean.FixedMesh.Reconstruction.Points.mk",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.mk.injEq",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (centroid : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (interior : I \u2192 CFDLean.Vector (OfNat.ofNat 2)) (boundary : B \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (centroid_1 : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (interior_1 : I \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (boundary_1 : B \u2192 CFDLean.Vector (OfNat.ofNat 2)),\n  Eq\n    (Eq { centroid := centroid, interior := interior, boundary := boundary }\n      { centroid := centroid_1, interior := interior_1, boundary := boundary_1 })\n    (And (Eq centroid centroid_1) (And (Eq interior interior_1) (Eq boundary boundary_1)))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (centroid : C \u2192 CFDLean.Vector 2) (interior : I \u2192 CFDLean.Vector 2)\n  (boundary : B \u2192 CFDLean.Vector 2) (centroid_1 : C \u2192 CFDLean.Vector 2) (interior_1 : I \u2192 CFDLean.Vector 2)\n  (boundary_1 : B \u2192 CFDLean.Vector 2),\n  ({ centroid := centroid, interior := interior, boundary := boundary } =\n      { centroid := centroid_1, interior := interior_1, boundary := boundary_1 }) =\n    (centroid = centroid_1 \u2227 interior = interior_1 \u2227 boundary = boundary_1)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.mk.noConfusion": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.noConfusion",
+        "CFDLean.FixedMesh.Reconstruction.Points.mk",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.mk.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192\n      {P : Sort u} \u2192\n        {centroid : C \u2192 CFDLean.Vector 2} \u2192\n          {interior : I \u2192 CFDLean.Vector 2} \u2192\n            {boundary : B \u2192 CFDLean.Vector 2} \u2192\n              {centroid' : C \u2192 CFDLean.Vector 2} \u2192\n                {interior' : I \u2192 CFDLean.Vector 2} \u2192\n                  {boundary' : B \u2192 CFDLean.Vector 2} \u2192\n                    { centroid := centroid, interior := interior, boundary := boundary } =\n                        { centroid := centroid', interior := interior', boundary := boundary' } \u2192\n                      (centroid \u224d centroid' \u2192 interior \u224d interior' \u2192 boundary \u224d boundary' \u2192 P) \u2192 P",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.mk.sizeOf_spec": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points._sizeOf_inst",
+        "CFDLean.FixedMesh.Reconstruction.Points.mk",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.mk.sizeOf_spec",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : SizeOf C] [inst_1 : SizeOf I] [inst_2 : SizeOf B]\n  (centroid : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (interior : I \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (boundary : B \u2192 CFDLean.Vector (OfNat.ofNat 2)),\n  Eq (sizeOf { centroid := centroid, interior := interior, boundary := boundary }) (OfNat.ofNat 1)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : SizeOf C] [inst_1 : SizeOf I] [inst_2 : SizeOf B]\n  (centroid : C \u2192 CFDLean.Vector 2) (interior : I \u2192 CFDLean.Vector 2) (boundary : B \u2192 CFDLean.Vector 2),\n  sizeOf { centroid := centroid, interior := interior, boundary := boundary } = 1",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.noConfusion": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.casesOn",
+        "CFDLean.FixedMesh.Reconstruction.Points.noConfusionType",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{P : Sort u} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      {B : Type u_3} \u2192\n        {t : CFDLean.FixedMesh.Reconstruction.Points C I B} \u2192\n          {C' : Type u_1} \u2192\n            {I' : Type u_2} \u2192\n              {B' : Type u_3} \u2192\n                {t' : CFDLean.FixedMesh.Reconstruction.Points C' I' B'} \u2192\n                  C = C' \u2192 I = I' \u2192 B = B' \u2192 t \u224d t' \u2192 CFDLean.FixedMesh.Reconstruction.Points.noConfusionType P t t'",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.noConfusionType": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.casesOn",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.noConfusionType",
+      "raw_type": null,
+      "root": true,
+      "type": "Sort u \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      {B : Type u_3} \u2192\n        CFDLean.FixedMesh.Reconstruction.Points C I B \u2192\n          {C' : Type u_1} \u2192\n            {I' : Type u_2} \u2192 {B' : Type u_3} \u2192 CFDLean.FixedMesh.Reconstruction.Points C' I' B' \u2192 Sort u",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.rec": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.mk",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192\n      {motive : CFDLean.FixedMesh.Reconstruction.Points C I B \u2192 Sort u} \u2192\n        ((centroid : C \u2192 CFDLean.Vector 2) \u2192\n            (interior : I \u2192 CFDLean.Vector 2) \u2192\n              (boundary : B \u2192 CFDLean.Vector 2) \u2192\n                motive { centroid := centroid, interior := interior, boundary := boundary }) \u2192\n          (t : CFDLean.FixedMesh.Reconstruction.Points C I B) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.recOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.mk",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.Points.rec"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.recOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192\n      {motive : CFDLean.FixedMesh.Reconstruction.Points C I B \u2192 Sort u} \u2192\n        (t : CFDLean.FixedMesh.Reconstruction.Points C I B) \u2192\n          ((centroid : C \u2192 CFDLean.Vector 2) \u2192\n              (interior : I \u2192 CFDLean.Vector 2) \u2192\n                (boundary : B \u2192 CFDLean.Vector 2) \u2192\n                  motive { centroid := centroid, interior := interior, boundary := boundary }) \u2192\n            motive t",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.boundary",
+        "CFDLean.FixedMesh.Reconstruction.Points.mk",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.Points.interior"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.reindex",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192\n      {C' : Type u_4} \u2192\n        {I' : Type u_5} \u2192\n          {B' : Type u_6} \u2192\n            CFDLean.FixedMesh.Reconstruction.Points C I B \u2192\n              C \u2243 C' \u2192 I \u2243 I' \u2192 B \u2243 B' \u2192 CFDLean.FixedMesh.Reconstruction.Points C' I' B'",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.reindex._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.reindex._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.reindex._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.reindex._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.reindex._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.reindex._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.reindex._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.reindex._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.Points.reindex.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.boundary",
+        "CFDLean.FixedMesh.Reconstruction.Points.mk",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.Points.reindex",
+        "CFDLean.FixedMesh.Reconstruction.Points.interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.Points.reindex.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  (p : CFDLean.FixedMesh.Reconstruction.Points C I B) (c : Equiv C C') (e : Equiv I I') (b : Equiv B B'),\n  Eq (p.reindex c e b)\n    { centroid := Function.comp p.centroid (DFunLike.coe c.symm),\n      interior := Function.comp p.interior (DFunLike.coe e.symm),\n      boundary := Function.comp p.boundary (DFunLike.coe b.symm) }",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  (p : CFDLean.FixedMesh.Reconstruction.Points C I B) (c : C \u2243 C') (e : I \u2243 I') (b : B \u2243 B'),\n  p.reindex c e b =\n    { centroid := p.centroid \u2218 \u21d1c.symm, interior := p.interior \u2218 \u21d1e.symm, boundary := p.boundary \u2218 \u21d1b.symm }",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.ValidStencil": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.determinant"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.ValidStencil",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192 (C \u2192 CFDLean.Vector 2) \u2192 C \u2192 C \u00d7 C \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.ValidStencil.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.ValidStencil",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.determinant"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.ValidStencil.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (i : C) (stencil : Prod C C),\n  Eq (CFDLean.FixedMesh.Reconstruction.ValidStencil x i stencil)\n    (Ne (CFDLean.FixedMesh.Reconstruction.determinant x i stencil) (OfNat.ofNat 0))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector 2) (i : C) (stencil : C \u00d7 C),\n  CFDLean.FixedMesh.Reconstruction.ValidStencil x i stencil =\n    (CFDLean.FixedMesh.Reconstruction.determinant x i stencil \u2260 0)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.affine_traces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.evaluate_affine",
+        "CFDLean.FixedMesh.Reconstruction.interiorTraces",
+        "CFDLean.FixedMesh.Reconstruction.gradient_affine",
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.FixedMesh.Reconstruction.Points.boundary",
+        "CFDLean.FixedMesh.Reconstruction.ValidStencil",
+        "CFDLean.dot",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTrace",
+        "CFDLean.FixedMesh.Reconstruction.gradient",
+        "CFDLean.FixedMesh.Reconstruction.Points.interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.affine_traces",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (a : Real) (\u03b2 : CFDLean.Vector (OfNat.ofNat 2)) (s : C \u2192 Prod C C)\n  (h : \u2200 (i : C), CFDLean.FixedMesh.Reconstruction.ValidStencil p.centroid i (s i)),\n  have u := fun i => HAdd.hAdd a (CFDLean.dot \u03b2 (p.centroid i));\n  have g := fun i => CFDLean.FixedMesh.Reconstruction.gradient p.centroid u i (s i) \u22ef;\n  And\n    (\u2200 (f : I),\n      Eq (CFDLean.FixedMesh.Reconstruction.interiorTraces p m u g f)\n        (Prod.mk (HAdd.hAdd a (CFDLean.dot \u03b2 (p.interior f))) (HAdd.hAdd a (CFDLean.dot \u03b2 (p.interior f)))))\n    (\u2200 (f : B),\n      Eq (CFDLean.FixedMesh.Reconstruction.boundaryTrace p m u g f) (HAdd.hAdd a (CFDLean.dot \u03b2 (p.boundary f))))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (a : \u211d) (\u03b2 : CFDLean.Vector 2) (s : C \u2192 C \u00d7 C)\n  (h : \u2200 (i : C), CFDLean.FixedMesh.Reconstruction.ValidStencil p.centroid i (s i)),\n  have u := fun i => a + CFDLean.dot \u03b2 (p.centroid i);\n  have g := fun i => CFDLean.FixedMesh.Reconstruction.gradient p.centroid u i (s i) \u22ef;\n  (\u2200 (f : I),\n      CFDLean.FixedMesh.Reconstruction.interiorTraces p m u g f =\n        (a + CFDLean.dot \u03b2 (p.interior f), a + CFDLean.dot \u03b2 (p.interior f))) \u2227\n    \u2200 (f : B), CFDLean.FixedMesh.Reconstruction.boundaryTrace p m u g f = a + CFDLean.dot \u03b2 (p.boundary f)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.boundaryTrace": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.FixedMesh.Reconstruction.Points.boundary",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.boundaryTrace",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192\n      CFDLean.FixedMesh.Reconstruction.Points C I B \u2192\n        CFDLean.Assembly.Interfaces C I B \u2192 (C \u2192 \u211d) \u2192 (C \u2192 CFDLean.Vector 2) \u2192 B \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.boundaryTrace._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.boundaryTrace._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.boundaryTrace.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.FixedMesh.Reconstruction.Points.boundary",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTrace"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.boundaryTrace.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (f : B),\n  Eq (CFDLean.FixedMesh.Reconstruction.boundaryTrace p m u g f)\n    (CFDLean.FixedMesh.Reconstruction.evaluate p.centroid u g (m.owner f) (p.boundary f))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (f : B),\n  CFDLean.FixedMesh.Reconstruction.boundaryTrace p m u g f =\n    CFDLean.FixedMesh.Reconstruction.evaluate p.centroid u g (m.owner f) (p.boundary f)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.boundaryTrace_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.evaluate_reindex",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.FixedMesh.Reconstruction.Points.boundary",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.Points.reindex",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTrace"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.boundaryTrace_reindex",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  (p : CFDLean.FixedMesh.Reconstruction.Points C I B) (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I B)\n  (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (c : Equiv C C') (e : Equiv I I') (b : Equiv B B') (f : B),\n  Eq\n    (CFDLean.FixedMesh.Reconstruction.boundaryTrace (p.reindex c e b) (G.reindex c e b).interfaces\n      (Function.comp u (DFunLike.coe c.symm)) (Function.comp g (DFunLike.coe c.symm)) (DFunLike.coe b f))\n    (CFDLean.FixedMesh.Reconstruction.boundaryTrace p G.interfaces u g f)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  (p : CFDLean.FixedMesh.Reconstruction.Points C I B) (G : CFDLean.FixedMesh.Geometry 2 C I B) (u : C \u2192 \u211d)\n  (g : C \u2192 CFDLean.Vector 2) (c : C \u2243 C') (e : I \u2243 I') (b : B \u2243 B') (f : B),\n  CFDLean.FixedMesh.Reconstruction.boundaryTrace (p.reindex c e b) (G.reindex c e b).interfaces (u \u2218 \u21d1c.symm)\n      (g \u2218 \u21d1c.symm) (b f) =\n    CFDLean.FixedMesh.Reconstruction.boundaryTrace p G.interfaces u g f",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.boundaryTrace_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.Points.boundary",
+        "CFDLean.FixedMesh.Reconstruction.evaluate_zero",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTrace"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.boundaryTrace_zero",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (f : B),\n  Eq (g (m.owner f)) (OfNat.ofNat 0) \u2192 Eq (CFDLean.FixedMesh.Reconstruction.boundaryTrace p m u g f) (u (m.owner f))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (f : B),\n  g (m.owner f) = 0 \u2192 CFDLean.FixedMesh.Reconstruction.boundaryTrace p m u g f = u (m.owner f)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.constant_traces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.interiorTraces",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.FixedMesh.Reconstruction.interiorTraces_zero",
+        "CFDLean.FixedMesh.Reconstruction.ValidStencil",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTrace",
+        "CFDLean.FixedMesh.Reconstruction.gradient",
+        "CFDLean.FixedMesh.Reconstruction.gradient_constant",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTrace_zero"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.constant_traces",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (k : Real) (s : C \u2192 Prod C C)\n  (h : \u2200 (i : C), CFDLean.FixedMesh.Reconstruction.ValidStencil p.centroid i (s i)),\n  have g := fun i => CFDLean.FixedMesh.Reconstruction.gradient p.centroid (fun x => k) i (s i) \u22ef;\n  And (\u2200 (f : I), Eq (CFDLean.FixedMesh.Reconstruction.interiorTraces p m (fun x => k) g f) (Prod.mk k k))\n    (\u2200 (f : B), Eq (CFDLean.FixedMesh.Reconstruction.boundaryTrace p m (fun x => k) g f) k)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (k : \u211d) (s : C \u2192 C \u00d7 C)\n  (h : \u2200 (i : C), CFDLean.FixedMesh.Reconstruction.ValidStencil p.centroid i (s i)),\n  have g := fun i => CFDLean.FixedMesh.Reconstruction.gradient p.centroid (fun x => k) i (s i) \u22ef;\n  (\u2200 (f : I), CFDLean.FixedMesh.Reconstruction.interiorTraces p m (fun x => k) g f = (k, k)) \u2227\n    \u2200 (f : B), CFDLean.FixedMesh.Reconstruction.boundaryTrace p m (fun x => k) g f = k",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.determinant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.determinant._proof_1",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.determinant",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192 (C \u2192 CFDLean.Vector 2) \u2192 C \u2192 C \u00d7 C \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.determinant._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.determinant._proof_1",
+      "raw_type": "NeZero (HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "NeZero (1 + 1)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.determinant._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.determinant._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.determinant._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.determinant._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.determinant._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.determinant._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.determinant.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.determinant._proof_1",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.determinant"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.determinant.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (i : C) (stencil : Prod C C),\n  Eq (CFDLean.FixedMesh.Reconstruction.determinant x i stencil)\n    (HSub.hSub\n      (HMul.hMul (HSub.hSub (x stencil.1) (x i) \u27e80, Fin.instOfNat\u27e9) (HSub.hSub (x stencil.2) (x i) \u27e81, Fin.instOfNat\u27e9))\n      (HMul.hMul (HSub.hSub (x stencil.1) (x i) \u27e81, Fin.instOfNat\u27e9) (HSub.hSub (x stencil.2) (x i) \u27e80, Fin.instOfNat\u27e9)))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector 2) (i : C) (stencil : C \u00d7 C),\n  CFDLean.FixedMesh.Reconstruction.determinant x i stencil =\n    (x stencil.1 - x i) 0 * (x stencil.2 - x i) 1 - (x stencil.1 - x i) 1 * (x stencil.2 - x i) 0",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.determinant_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.determinant._proof_1",
+        "CFDLean.FixedMesh.Reconstruction.reindexStencil",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.determinant"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.determinant_reindex",
+      "raw_type": "\u2200 {C : Type u_1} {C' : Type u_4} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (s : C \u2192 Prod C C) (c : Equiv C C') (i : C),\n  Eq\n    (CFDLean.FixedMesh.Reconstruction.determinant (Function.comp x (DFunLike.coe c.symm)) (DFunLike.coe c i)\n      (CFDLean.FixedMesh.Reconstruction.reindexStencil s c (DFunLike.coe c i)))\n    (CFDLean.FixedMesh.Reconstruction.determinant x i (s i))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {C' : Type u_4} (x : C \u2192 CFDLean.Vector 2) (s : C \u2192 C \u00d7 C) (c : C \u2243 C') (i : C),\n  CFDLean.FixedMesh.Reconstruction.determinant (x \u2218 \u21d1c.symm) (c i)\n      (CFDLean.FixedMesh.Reconstruction.reindexStencil s c (c i)) =\n    CFDLean.FixedMesh.Reconstruction.determinant x i (s i)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.evaluate": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.dot",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192 (C \u2192 CFDLean.Vector 2) \u2192 (C \u2192 \u211d) \u2192 (C \u2192 CFDLean.Vector 2) \u2192 C \u2192 CFDLean.Vector 2 \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.evaluate._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.evaluate._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.evaluate.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.dot",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (i : C) (p : CFDLean.Vector (OfNat.ofNat 2)),\n  Eq (CFDLean.FixedMesh.Reconstruction.evaluate x u g i p) (HAdd.hAdd (u i) (CFDLean.dot (g i) (HSub.hSub p (x i))))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector 2) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (i : C) (p : CFDLean.Vector 2),\n  CFDLean.FixedMesh.Reconstruction.evaluate x u g i p = u i + CFDLean.dot (g i) (p - x i)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.evaluate_affine": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.dot",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate_affine",
+      "raw_type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (a : Real) (\u03b2 : CFDLean.Vector (OfNat.ofNat 2))\n  (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (i : C) (p : CFDLean.Vector (OfNat.ofNat 2)),\n  Eq (g i) \u03b2 \u2192\n    Eq (CFDLean.FixedMesh.Reconstruction.evaluate x (fun j => HAdd.hAdd a (CFDLean.dot \u03b2 (x j))) g i p)\n      (HAdd.hAdd a (CFDLean.dot \u03b2 p))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector 2) (a : \u211d) (\u03b2 : CFDLean.Vector 2) (g : C \u2192 CFDLean.Vector 2) (i : C)\n  (p : CFDLean.Vector 2),\n  g i = \u03b2 \u2192 CFDLean.FixedMesh.Reconstruction.evaluate x (fun j => a + CFDLean.dot \u03b2 (x j)) g i p = a + CFDLean.dot \u03b2 p",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.evaluate_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.dot",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate_reindex",
+      "raw_type": "\u2200 {C : Type u_1} {C' : Type u_4} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (u : C \u2192 Real)\n  (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (c : Equiv C C') (i : C) (p : CFDLean.Vector (OfNat.ofNat 2)),\n  Eq\n    (CFDLean.FixedMesh.Reconstruction.evaluate (Function.comp x (DFunLike.coe c.symm))\n      (Function.comp u (DFunLike.coe c.symm)) (Function.comp g (DFunLike.coe c.symm)) (DFunLike.coe c i) p)\n    (CFDLean.FixedMesh.Reconstruction.evaluate x u g i p)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {C' : Type u_4} (x : C \u2192 CFDLean.Vector 2) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (c : C \u2243 C') (i : C)\n  (p : CFDLean.Vector 2),\n  CFDLean.FixedMesh.Reconstruction.evaluate (x \u2218 \u21d1c.symm) (u \u2218 \u21d1c.symm) (g \u2218 \u21d1c.symm) (c i) p =\n    CFDLean.FixedMesh.Reconstruction.evaluate x u g i p",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.evaluate_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.dot",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate_zero",
+      "raw_type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (i : C) (p : CFDLean.Vector (OfNat.ofNat 2)),\n  Eq (g i) (OfNat.ofNat 0) \u2192 Eq (CFDLean.FixedMesh.Reconstruction.evaluate x u g i p) (u i)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector 2) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (i : C) (p : CFDLean.Vector 2),\n  g i = 0 \u2192 CFDLean.FixedMesh.Reconstruction.evaluate x u g i p = u i",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.gradient": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.determinant._proof_1",
+        "CFDLean.FixedMesh.Reconstruction.ValidStencil",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.determinant"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.gradient",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  (x : C \u2192 CFDLean.Vector 2) \u2192\n    (C \u2192 \u211d) \u2192 (i : C) \u2192 (stencil : C \u00d7 C) \u2192 CFDLean.FixedMesh.Reconstruction.ValidStencil x i stencil \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.gradient.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.determinant._proof_1",
+        "CFDLean.FixedMesh.Reconstruction.ValidStencil",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.gradient",
+        "CFDLean.FixedMesh.Reconstruction.determinant"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.gradient.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (u : C \u2192 Real) (i : C) (stencil : Prod C C)\n  (_valid : CFDLean.FixedMesh.Reconstruction.ValidStencil x i stencil),\n  Eq (CFDLean.FixedMesh.Reconstruction.gradient x u i stencil _valid)\n    (Matrix.vecCons\n      (HDiv.hDiv\n        (HSub.hSub (HMul.hMul (HSub.hSub (x stencil.2) (x i) \u27e81, Fin.instOfNat\u27e9) (HSub.hSub (u stencil.1) (u i)))\n          (HMul.hMul (HSub.hSub (x stencil.1) (x i) \u27e81, Fin.instOfNat\u27e9) (HSub.hSub (u stencil.2) (u i))))\n        (CFDLean.FixedMesh.Reconstruction.determinant x i stencil))\n      (Matrix.vecCons\n        (HDiv.hDiv\n          (HSub.hSub (HMul.hMul (HSub.hSub (x stencil.1) (x i) \u27e80, Fin.instOfNat\u27e9) (HSub.hSub (u stencil.2) (u i)))\n            (HMul.hMul (HSub.hSub (x stencil.2) (x i) \u27e80, Fin.instOfNat\u27e9) (HSub.hSub (u stencil.1) (u i))))\n          (CFDLean.FixedMesh.Reconstruction.determinant x i stencil))\n        Matrix.vecEmpty))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector 2) (u : C \u2192 \u211d) (i : C) (stencil : C \u00d7 C)\n  (_valid : CFDLean.FixedMesh.Reconstruction.ValidStencil x i stencil),\n  CFDLean.FixedMesh.Reconstruction.gradient x u i stencil _valid =\n    ![((x stencil.2 - x i) 1 * (u stencil.1 - u i) - (x stencil.1 - x i) 1 * (u stencil.2 - u i)) /\n        CFDLean.FixedMesh.Reconstruction.determinant x i stencil,\n      ((x stencil.1 - x i) 0 * (u stencil.2 - u i) - (x stencil.2 - x i) 0 * (u stencil.1 - u i)) /\n        CFDLean.FixedMesh.Reconstruction.determinant x i stencil]",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.gradient_affine": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.determinant._proof_1",
+        "CFDLean.FixedMesh.Reconstruction.ValidStencil",
+        "CFDLean.dot",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.gradient",
+        "CFDLean.FixedMesh.Reconstruction.determinant"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.gradient_affine",
+      "raw_type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (a : Real) (\u03b2 : CFDLean.Vector (OfNat.ofNat 2)) (i : C)\n  (s : Prod C C) (h : CFDLean.FixedMesh.Reconstruction.ValidStencil x i s),\n  Eq (CFDLean.FixedMesh.Reconstruction.gradient x (fun j => HAdd.hAdd a (CFDLean.dot \u03b2 (x j))) i s h) \u03b2",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector 2) (a : \u211d) (\u03b2 : CFDLean.Vector 2) (i : C) (s : C \u00d7 C)\n  (h : CFDLean.FixedMesh.Reconstruction.ValidStencil x i s),\n  CFDLean.FixedMesh.Reconstruction.gradient x (fun j => a + CFDLean.dot \u03b2 (x j)) i s h = \u03b2",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.gradient_constant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.determinant._proof_1",
+        "CFDLean.FixedMesh.Reconstruction.ValidStencil",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.gradient",
+        "CFDLean.FixedMesh.Reconstruction.determinant"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.gradient_constant",
+      "raw_type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (k : Real) (i : C) (s : Prod C C)\n  (h : CFDLean.FixedMesh.Reconstruction.ValidStencil x i s),\n  Eq (CFDLean.FixedMesh.Reconstruction.gradient x (fun x => k) i s h) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector 2) (k : \u211d) (i : C) (s : C \u00d7 C)\n  (h : CFDLean.FixedMesh.Reconstruction.ValidStencil x i s),\n  CFDLean.FixedMesh.Reconstruction.gradient x (fun x => k) i s h = 0",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.gradient_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.determinant._proof_1",
+        "CFDLean.FixedMesh.Reconstruction.reindexStencil",
+        "CFDLean.FixedMesh.Reconstruction.validStencil_reindex",
+        "CFDLean.FixedMesh.Reconstruction.ValidStencil",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.gradient",
+        "CFDLean.FixedMesh.Reconstruction.determinant"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.gradient_reindex",
+      "raw_type": "\u2200 {C : Type u_1} {C' : Type u_4} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (u : C \u2192 Real) (s : C \u2192 Prod C C)\n  (c : Equiv C C') (i : C) (h : CFDLean.FixedMesh.Reconstruction.ValidStencil x i (s i)),\n  Eq\n    (CFDLean.FixedMesh.Reconstruction.gradient (Function.comp x (DFunLike.coe c.symm))\n      (Function.comp u (DFunLike.coe c.symm)) (DFunLike.coe c i)\n      (CFDLean.FixedMesh.Reconstruction.reindexStencil s c (DFunLike.coe c i)) \u22ef)\n    (CFDLean.FixedMesh.Reconstruction.gradient x u i (s i) h)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {C' : Type u_4} (x : C \u2192 CFDLean.Vector 2) (u : C \u2192 \u211d) (s : C \u2192 C \u00d7 C) (c : C \u2243 C') (i : C)\n  (h : CFDLean.FixedMesh.Reconstruction.ValidStencil x i (s i)),\n  CFDLean.FixedMesh.Reconstruction.gradient (x \u2218 \u21d1c.symm) (u \u2218 \u21d1c.symm) (c i)\n      (CFDLean.FixedMesh.Reconstruction.reindexStencil s c (c i)) \u22ef =\n    CFDLean.FixedMesh.Reconstruction.gradient x u i (s i) h",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.interiorTraces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.Points.interior"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTraces",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    {B : Type u_3} \u2192\n      CFDLean.FixedMesh.Reconstruction.Points C I B \u2192\n        CFDLean.Assembly.Interfaces C I B \u2192 (C \u2192 \u211d) \u2192 (C \u2192 CFDLean.Vector 2) \u2192 I \u2192 \u211d \u00d7 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.interiorTraces._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTraces._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.interiorTraces.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.interiorTraces",
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.Points.interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTraces.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (f : I),\n  Eq (CFDLean.FixedMesh.Reconstruction.interiorTraces p m u g f)\n    (Prod.mk (CFDLean.FixedMesh.Reconstruction.evaluate p.centroid u g (m.tail f) (p.interior f))\n      (CFDLean.FixedMesh.Reconstruction.evaluate p.centroid u g (m.head f) (p.interior f)))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (f : I),\n  CFDLean.FixedMesh.Reconstruction.interiorTraces p m u g f =\n    (CFDLean.FixedMesh.Reconstruction.evaluate p.centroid u g (m.tail f) (p.interior f),\n      CFDLean.FixedMesh.Reconstruction.evaluate p.centroid u g (m.head f) (p.interior f))",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.interiorTraces_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.evaluate_reindex",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Reconstruction.interiorTraces",
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.Points.reindex",
+        "CFDLean.FixedMesh.Reconstruction.Points.interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTraces_reindex",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  (p : CFDLean.FixedMesh.Reconstruction.Points C I B) (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I B)\n  (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (c : Equiv C C') (e : Equiv I I') (b : Equiv B B') (f : I),\n  Eq\n    (CFDLean.FixedMesh.Reconstruction.interiorTraces (p.reindex c e b) (G.reindex c e b).interfaces\n      (Function.comp u (DFunLike.coe c.symm)) (Function.comp g (DFunLike.coe c.symm)) (DFunLike.coe e f))\n    (CFDLean.FixedMesh.Reconstruction.interiorTraces p G.interfaces u g f)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} {C' : Type u_4} {I' : Type u_5} {B' : Type u_6}\n  (p : CFDLean.FixedMesh.Reconstruction.Points C I B) (G : CFDLean.FixedMesh.Geometry 2 C I B) (u : C \u2192 \u211d)\n  (g : C \u2192 CFDLean.Vector 2) (c : C \u2243 C') (e : I \u2243 I') (b : B \u2243 B') (f : I),\n  CFDLean.FixedMesh.Reconstruction.interiorTraces (p.reindex c e b) (G.reindex c e b).interfaces (u \u2218 \u21d1c.symm)\n      (g \u2218 \u21d1c.symm) (e f) =\n    CFDLean.FixedMesh.Reconstruction.interiorTraces p G.interfaces u g f",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.interiorTraces_reverse": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Reconstruction.interiorTraces",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.Assembly.Interfaces.reverse",
+        "CFDLean.FixedMesh.Reconstruction.Points.interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTraces_reverse",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I B) (rev : I \u2192 Prop) [inst : DecidablePred rev] (u : C \u2192 Real)\n  (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (f : I),\n  rev f \u2192\n    have reversed :=\n      { interfaces := G.interfaces.reverse rev, volume := G.volume,\n        interiorArea := fun j => ite (rev j) (Neg.neg (G.interiorArea j)) (G.interiorArea j),\n        boundaryArea := G.boundaryArea };\n    Eq (CFDLean.FixedMesh.Reconstruction.interiorTraces p reversed.interfaces u g f)\n      (CFDLean.FixedMesh.Reconstruction.interiorTraces p G.interfaces u g f).swap",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (G : CFDLean.FixedMesh.Geometry 2 C I B) (rev : I \u2192 Prop) [inst : DecidablePred rev] (u : C \u2192 \u211d)\n  (g : C \u2192 CFDLean.Vector 2) (f : I),\n  rev f \u2192\n    have reversed :=\n      { interfaces := G.interfaces.reverse rev, volume := G.volume,\n        interiorArea := fun j => if rev j then -G.interiorArea j else G.interiorArea j,\n        boundaryArea := G.boundaryArea };\n    CFDLean.FixedMesh.Reconstruction.interiorTraces p reversed.interfaces u g f =\n      (CFDLean.FixedMesh.Reconstruction.interiorTraces p G.interfaces u g f).swap",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.interiorTraces_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.interiorTraces",
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.FixedMesh.Reconstruction.evaluate_zero",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.Points.interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTraces_zero",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (f : I),\n  Eq (g (m.tail f)) (OfNat.ofNat 0) \u2192\n    Eq (g (m.head f)) (OfNat.ofNat 0) \u2192\n      Eq (CFDLean.FixedMesh.Reconstruction.interiorTraces p m u g f) (Prod.mk (u (m.tail f)) (u (m.head f)))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (f : I),\n  g (m.tail f) = 0 \u2192\n    g (m.head f) = 0 \u2192 CFDLean.FixedMesh.Reconstruction.interiorTraces p m u g f = (u (m.tail f), u (m.head f))",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.reindexStencil": {
+      "axioms": [
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.reindexStencil",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192 {C' : Type u_4} \u2192 (C \u2192 C \u00d7 C) \u2192 C \u2243 C' \u2192 C' \u2192 C' \u00d7 C'",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.reindexStencil._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.reindexStencil._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.reindexStencil._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.reindexStencil._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.FixedMesh.Reconstruction.reindexStencil.eq_1": {
+      "axioms": [
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.reindexStencil"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.reindexStencil.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} {C' : Type u_4} (s : C \u2192 Prod C C) (c : Equiv C C') (j : C'),\n  Eq (CFDLean.FixedMesh.Reconstruction.reindexStencil s c j)\n    (Prod.mk (DFunLike.coe c (s (DFunLike.coe c.symm j)).1) (DFunLike.coe c (s (DFunLike.coe c.symm j)).2))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {C' : Type u_4} (s : C \u2192 C \u00d7 C) (c : C \u2243 C') (j : C'),\n  CFDLean.FixedMesh.Reconstruction.reindexStencil s c j = (c (s (c.symm j)).1, c (s (c.symm j)).2)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.stencil_data_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.reindexStencil",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.stencil_data_reindex",
+      "raw_type": "\u2200 {C : Type u_1} {C' : Type u_4} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (u : C \u2192 Real) (s : C \u2192 Prod C C)\n  (c : Equiv C C') (i : C),\n  have x' := Function.comp x (DFunLike.coe c.symm);\n  have u' := Function.comp u (DFunLike.coe c.symm);\n  have samples := CFDLean.FixedMesh.Reconstruction.reindexStencil s c (DFunLike.coe c i);\n  And\n    (Eq (Prod.mk (HSub.hSub (x' samples.1) (x' (DFunLike.coe c i))) (HSub.hSub (u' samples.1) (u' (DFunLike.coe c i))))\n      (Prod.mk (HSub.hSub (x (s i).1) (x i)) (HSub.hSub (u (s i).1) (u i))))\n    (Eq (Prod.mk (HSub.hSub (x' samples.2) (x' (DFunLike.coe c i))) (HSub.hSub (u' samples.2) (u' (DFunLike.coe c i))))\n      (Prod.mk (HSub.hSub (x (s i).2) (x i)) (HSub.hSub (u (s i).2) (u i))))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {C' : Type u_4} (x : C \u2192 CFDLean.Vector 2) (u : C \u2192 \u211d) (s : C \u2192 C \u00d7 C) (c : C \u2243 C') (i : C),\n  have x' := x \u2218 \u21d1c.symm;\n  have u' := u \u2218 \u21d1c.symm;\n  have samples := CFDLean.FixedMesh.Reconstruction.reindexStencil s c (c i);\n  (x' samples.1 - x' (c i), u' samples.1 - u' (c i)) = (x (s i).1 - x i, u (s i).1 - u i) \u2227\n    (x' samples.2 - x' (c i), u' samples.2 - u' (c i)) = (x (s i).2 - x i, u (s i).2 - u i)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.trace_ownership": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.interiorTraces",
+        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.FixedMesh.Reconstruction.Points.boundary",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTrace",
+        "CFDLean.FixedMesh.Reconstruction.Points.interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.trace_ownership",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)),\n  And\n    (\u2200 (f : I),\n      Eq (CFDLean.FixedMesh.Reconstruction.interiorTraces p m u g f).1\n        (CFDLean.FixedMesh.Reconstruction.evaluate p.centroid u g (m.tail f) (p.interior f)))\n    (And\n      (\u2200 (f : I),\n        Eq (CFDLean.FixedMesh.Reconstruction.interiorTraces p m u g f).2\n          (CFDLean.FixedMesh.Reconstruction.evaluate p.centroid u g (m.head f) (p.interior f)))\n      (\u2200 (f : B),\n        Eq (CFDLean.FixedMesh.Reconstruction.boundaryTrace p m u g f)\n          (CFDLean.FixedMesh.Reconstruction.evaluate p.centroid u g (m.owner f) (p.boundary f))))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2),\n  (\u2200 (f : I),\n      (CFDLean.FixedMesh.Reconstruction.interiorTraces p m u g f).1 =\n        CFDLean.FixedMesh.Reconstruction.evaluate p.centroid u g (m.tail f) (p.interior f)) \u2227\n    (\u2200 (f : I),\n        (CFDLean.FixedMesh.Reconstruction.interiorTraces p m u g f).2 =\n          CFDLean.FixedMesh.Reconstruction.evaluate p.centroid u g (m.head f) (p.interior f)) \u2227\n      \u2200 (f : B),\n        CFDLean.FixedMesh.Reconstruction.boundaryTrace p m u g f =\n          CFDLean.FixedMesh.Reconstruction.evaluate p.centroid u g (m.owner f) (p.boundary f)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.validStencil_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.reindexStencil",
+        "CFDLean.FixedMesh.Reconstruction.ValidStencil",
+        "CFDLean.FixedMesh.Reconstruction.determinant_reindex",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.determinant"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.validStencil_reindex",
+      "raw_type": "\u2200 {C : Type u_1} {C' : Type u_4} (x : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (s : C \u2192 Prod C C) (c : Equiv C C') (i : C),\n  Iff\n    (CFDLean.FixedMesh.Reconstruction.ValidStencil (Function.comp x (DFunLike.coe c.symm)) (DFunLike.coe c i)\n      (CFDLean.FixedMesh.Reconstruction.reindexStencil s c (DFunLike.coe c i)))\n    (CFDLean.FixedMesh.Reconstruction.ValidStencil x i (s i))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {C' : Type u_4} (x : C \u2192 CFDLean.Vector 2) (s : C \u2192 C \u00d7 C) (c : C \u2243 C') (i : C),\n  CFDLean.FixedMesh.Reconstruction.ValidStencil (x \u2218 \u21d1c.symm) (c i)\n      (CFDLean.FixedMesh.Reconstruction.reindexStencil s c (c i)) \u2194\n    CFDLean.FixedMesh.Reconstruction.ValidStencil x i (s i)",
       "unsafe": false
     },
     "CFDLean.FixedMesh.closed_balance": {
@@ -162006,7 +163240,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 641,
+  "catalog_entries": 658,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -162610,5 +163844,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 641
+  "raw_types_checked": 658
 }
