@@ -12,7 +12,7 @@ The evaluator takes a gradient independently of the non-collinear stencil produc
 | LR-K | `gradient_constant` turns both sample differences into zero. `constant_traces` then applies the zero-gradient identities to the tails, heads and boundary owners. |
 | LR-A | `gradient_affine` substitutes the affine data into the two numerators and cancels the nonzero determinant. `evaluate_affine` cancels the cell centroid in the offset. `affine_traces` specializes the result to a shared interior evaluation point and each boundary point. |
 | LR-O | `trace_ownership` identifies the slots by accepted incidence. `interiorTraces_reverse` uses `Interfaces.reverse` and the corresponding area negation. The ordered pair swaps, with the physical point and cell data fixed. |
-| LR-R | `determinant_reindex` and `validStencil_reindex` transport the determinant and its certificate. `gradient_reindex` and `evaluate_reindex` transport the recovered vector and evaluation. `interiorTraces_reindex` and `boundaryTrace_reindex` use the same cell map on both fields and accepted geometry. |
+| LR-R | `stencil_data_reindex` transports both displacement equations. `determinant_reindex` and `validStencil_reindex` transport the determinant and its certificate. `gradient_reindex` and `evaluate_reindex` transport the recovered vector and evaluation. `interiorTraces_reindex` and `boundaryTrace_reindex` use the same cell map on both fields and accepted geometry. |
 | LR-Z | `evaluate_zero`, `interiorTraces_zero` and `boundaryTrace_zero` identify the piecewise-constant values without assuming any stencil. |
 
 The [exact Lean controls](../benchmarks/ReviewCases/FixedMeshReconstruction.lean) reuse the accepted

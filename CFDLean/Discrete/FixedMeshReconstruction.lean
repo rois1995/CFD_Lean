@@ -124,6 +124,17 @@ def Points.reindex (p : Points C I B) (c : C ≃ C') (e : I ≃ I') (b : B ≃ B
 def reindexStencil (s : C → C × C) (c : C ≃ C') (j : C') : C' × C' :=
   (c (s (c.symm j)).1, c (s (c.symm j)).2)
 
+/-- Both rows of the displacement system retain the same vector and scalar difference. -/
+theorem stencil_data_reindex (x : C → Vector 2) (u : C → ℝ) (s : C → C × C) (c : C ≃ C') (i : C) :
+    let x' := x ∘ c.symm
+    let u' := u ∘ c.symm
+    let samples := reindexStencil s c (c i)
+    (x' samples.1 - x' (c i), u' samples.1 - u' (c i)) =
+      (x (s i).1 - x i, u (s i).1 - u i) ∧
+    (x' samples.2 - x' (c i), u' samples.2 - u' (c i)) =
+      (x (s i).2 - x i, u (s i).2 - u i) := by
+  simp [reindexStencil]
+
 theorem determinant_reindex (x : C → Vector 2) (s : C → C × C) (c : C ≃ C') (i : C) :
     determinant (x ∘ c.symm) (c i) (reindexStencil s c (c i)) = determinant x i (s i) := by
   simp [determinant, reindexStencil]

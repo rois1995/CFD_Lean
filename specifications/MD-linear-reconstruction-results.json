@@ -26,6 +26,7 @@
     {
       "id": "LR-R",
       "declarations": [
+        "CFDLean.FixedMesh.Reconstruction.stencil_data_reindex",
         "CFDLean.FixedMesh.Reconstruction.determinant_reindex",
         "CFDLean.FixedMesh.Reconstruction.validStencil_reindex",
         "CFDLean.FixedMesh.Reconstruction.gradient_reindex",

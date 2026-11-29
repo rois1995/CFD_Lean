@@ -8456,6 +8456,19 @@
       "source": "references/MD-linear-reconstruction.md"
     },
     {
+      "name": "CFDLean.FixedMesh.Reconstruction.stencil_data_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both displacement equations retain the same vector and scalar differences after relabeling.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
       "name": "CFDLean.FixedMesh.Reconstruction.determinant_reindex",
       "id": "LR-R",
       "milestone": "LR",
