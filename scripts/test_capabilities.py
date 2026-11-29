@@ -33,5 +33,5 @@ class CapabilityTests(unittest.TestCase):
         self.assertEqual(reviewed_fixture["revision"], "d36848e44ff7dc951594b6c1e449f4c6696f2cff")
         self.assertEqual(nodes["weno"]["status"], "accepted")
         self.assertEqual(nodes["euler_reconstructed"]["status"], "accepted")
-        self.assertEqual(nodes["e1"]["status"], "implemented")
+        self.assertEqual(nodes["e1"]["status"], "accepted")
         self.assertEqual(nodes["trusted_statements"]["status"], "review")
