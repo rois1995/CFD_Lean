@@ -13,10 +13,11 @@ feed empirical Euler density-wave and smooth Burgers convergence studies.
 
 ## Next multidimensional milestone
 
-Propose scalar multidimensional reconstruction on the accepted fixed-mesh path. Freeze an oriented
-face-trace contract and an exact affine-reproduction control on a fixed mesh before implementation.
-The proposal can use accepted geometry and cellwise relabeling, the generic face-array scatter, and
-first-order scalar and Euler execution. [FG-R acceptance](../reviews/FG/Acceptance.md) ·
+Review and freeze the [fixed-mesh 2D scalar linear reconstruction proposal](../specifications/MD-linear-reconstruction-proposal.md).
+It defines oriented traces, explicit non-collinear centroid stencils and an exact four-cell oracle.
+After an independent freeze, implement and prove the five claims and replay the same controls against the Lean
+definitions. A separate executable adapter is needed only if a later consumer requires it. The accepted geometry
+and first-order execution stack supply the interfaces. [FG-R acceptance](../reviews/FG/Acceptance.md) ·
 [FGA acceptance](../reviews/FGA/Acceptance.md) · [E2 acceptance](../reviews/E2/Acceptance.md)
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
