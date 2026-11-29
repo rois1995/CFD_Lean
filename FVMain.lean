@@ -1,10 +1,11 @@
 import RunOutput
 import CFDLean.Exec.EulerReconstruction
+import CFDLean.Exec.E1.Budget
 
 open CFDLean.Exec Lean
 
 private def usageFV : String :=
-  "output options: --output DIRECTORY [--snapshot-every STEPS]\nusage: fv1d --model burgers [N] [steps] [cfl] [--weno | --muscl | --limiter NAME] [--widths CSV] [--dump]\n\
+  "output options: --output DIRECTORY [--snapshot-every STEPS] [--e1-budget NUM/DEN]\nusage: fv1d --model burgers [N] [steps] [cfl] [--weno | --muscl | --limiter NAME] [--widths CSV] [--dump]\n\
    or:    fv1d --model euler [N] [--muscl | --weno] [--widths CSV] [--dump]"
 
 private def parseWidths (n : Nat) (csv : String) : Except String (Array Float) := do
@@ -38,6 +39,45 @@ private def output1d (output : Option RunOutput.Options) (args : List String)
       ("mesh", Json.mkObj [("dimension", toJson (1 : Nat)), ("cells", toJson widths.size),
         ("kind", toJson (if explicitWidths then "explicit-widths" else "uniform")),
         ("domain", toJson ([0,1] : List Nat)), ("boundary", toJson "periodic")])]
+
+private def binary64Word (x : Float) : String := toString x.toBits.toNat
+
+private def sha256 (args : Array String) (input : Option String := none) : IO String := do
+  let result ← IO.Process.output { cmd := "sha256sum", args } input
+  let hash := (result.stdout.take 64).toString
+  unless result.exitCode == 0 && hash.length == 64 && hash.toList.all (fun c => "0123456789abcdef".contains c) do
+    throw (IO.userError "unable to obtain E1 SHA-256 provenance")
+  return hash
+
+private def e1Revision : IO String := do
+  let revision := (← IO.getEnv "CFDLEAN_REVISION").getD ""
+  unless revision.length == 40 && revision.toList.all (fun c => "0123456789abcdef".contains c) do
+    throw (IO.userError "--e1-budget requires the full build commit in CFDLEAN_REVISION")
+  return revision
+
+private def e1Stage (budget : Rat) (revision : String) (dx dt : Float)
+    (u first : Array Float) : IO (List (String × Json)) := do
+  let words := toJson (u.map binary64Word)
+  let accepted := E1.checkStep dx dt u budget
+  let app ← IO.appPath
+  let exeHash ← sha256 #["--zero", "--", app.toString]
+  let inputHash ← sha256 #[] (some words.compress)
+  return [
+    ("status", toJson (if accepted then "accepted" else "rejected")),
+    ("run_step", toJson (1 : Nat)), ("ssprk_stage", toJson (1 : Nat)),
+    ("scope", toJson "one-uniform-first-order-burgers-forward-euler-stage"),
+    ("checker", toJson "CFDLean.Exec.E1.checkStep"), ("checker_result", toJson accepted),
+    ("claimed_build_revision", toJson revision), ("executable_sha256", toJson exeHash),
+    ("lean_toolchain", toJson Lean.versionString), ("arithmetic_backend", toJson "Float/binary64"),
+    ("word_encoding", toJson "decimal strings of unsigned binary64 words in cell order"),
+    ("dx_word", toJson (binary64Word dx)), ("dt_word", toJson (binary64Word dt)),
+    ("input_words", words), ("input_words_sha256", toJson inputHash),
+    ("output_words", toJson (first.map binary64Word)),
+    ("native_execution", toJson "assumed-faithful"),
+    ("trust_assumptions", toJson ["Faithful execution of the compiled kernel and faithful recovery of its binary64 output words.",
+      "Faithful execution of the compiled checker and accurate caller-supplied build revision."]),
+    ("excluded", toJson ["initialization", "timestep-selection", "other-stages", "SSPRK3-composition",
+      "trajectory", "driver-and-diagnostics", "discretization-error"])]
 
 private def runBurgers (n steps : Nat) (cfl : Float) (opts : Opts) (widths : Option (Array Float))
     (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
@@ -73,6 +113,9 @@ private def runBurgers (n steps : Nat) (cfl : Float) (opts : Opts) (widths : Opt
     | none => Array.ofFn fun i : Fin n => (i.val.toFloat + 0.5) * dx
   let spatial := if opts.weno then "weno-js5" else if muscl.isSome then "muscl" else "first-order"
   let rows := Array.map (fun q : Float => [q])
+  let inScope := spatial == "first-order" && widths.isNone && steps > 0
+  let request := if inScope then output.bind (·.e1Budget) else none
+  let revision ← request.mapM (fun _ => e1Revision)
   let writer ← output1d output args "burgers" spatial "ssprk3" (muscl.map limiterName)
     w xs widths.isSome ["u"] (rows u0) cfl "fixed-from-initial-max-speed"
     ([("initial_condition", toJson "0.5 + sin(2*pi*x) sampled at cell centers")] ++
@@ -82,10 +125,19 @@ private def runBurgers (n steps : Nat) (cfl : Float) (opts : Opts) (widths : Opt
     | some writer => do
       writer.sample 0 0 0 (rows u0) (some cfl) none
       let mut u := u0
+      let mut e1 := if inScope then RunOutput.e1Status "ordinary-native" "no-budget-requested"
+        else RunOutput.e1Status "out-of-scope" "requires-a-uniform-first-order-burgers-stage"
       for i in [:steps] do
-        u := step u
+        match i, request, revision with
+        | 0, some budget, some revision =>
+          let first := eulerStepArray dx dt u
+          e1 ← e1Stage budget revision dx dt u first
+          -- Substitute the observed first stage into the existing Shu–Osher expression.
+          u := axpby Scalar.third u Scalar.twoThirds
+            (eulerStepArray dx dt (axpby Scalar.threeQuarters u Scalar.quarter (eulerStepArray dx dt first)))
+        | _, _, _ => u := step u
         writer.sample (i+1) ((i+1).toFloat * dt) dt (rows u) (some cfl) (some cfl) (i+1 == steps)
-      writer.finish steps (steps.toFloat * dt)
+      writer.finish steps (steps.toFloat * dt) (e1 := e1)
       pure u
   reportState "final  " u
   match widths with

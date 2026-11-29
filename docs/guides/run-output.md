@@ -37,6 +37,32 @@ partial files in its directory. Use the manifest as the completion marker.
 The files describe native `Float` runs. Exact-real refinement theorems and their assumptions live in the
 mathematical and refinement layers. Native output and its diagnostics are binary64 observations.
 
+## E1 evidence for the first Burgers stage
+
+```sh
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model burgers 4 2 .12 \
+  --output runs/burgers-e1 --e1-budget 1/1000000000000
+```
+
+Use a clean executable built from the declared full Git commit. The E1 option takes a nonnegative
+rational `NUM/DEN` with positive denominator, requires `--output`, and uses `sha256sum` on the
+certified path. The driver records the supplied build revision and hashes its actual executable.
+
+The optional `certification` object extends run format 1 and has its own `schema_version` of 1.
+Existing run files lack this object and carry no E1 evidence. New files report `ordinary-native`
+for eligible runs without a budget, `out-of-scope` for other configurations, or `accepted` and
+`rejected` for a completed E1 comparison. A rejected comparison leaves the native simulation
+and its snapshots available. A status of `accepted` covers stage 1 of step 1 on the implicit
+uniform, first-order Burgers path. The stage is used in the SSPRK3 update. The manifest records
+`native_execution: assumed-faithful` alongside the checker decision and explicit trust assumptions.
+
+For replay, interpret the input, output, `dx` and `dt` word strings as unsigned 64-bit decimal
+integers and recover their binary64 values. The input hash covers the compact JSON array of input
+word strings, with no whitespace or trailing newline. Evaluate the pinned E1 checker with the
+recorded rational budget. Initialization, timestep selection, the other stages, SSPRK3 composition,
+driver operations and the trajectory are outside the recorded bound. Discretization error is
+outside E1. [E1 contract and proof map](../../references/E1.md)
+
 ## Plot snapshots, compare runs and export polygons
 
 ```sh

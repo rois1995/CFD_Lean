@@ -1,10 +1,13 @@
 """Black-box checks for the opt-in structured driver output."""
 import csv
+from fractions import Fraction
+import hashlib
 import json
 import math
 import os
 from pathlib import Path
 import subprocess
+import struct
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -17,10 +20,10 @@ def rows(path):
 
 
 class RunOutputTests(unittest.TestCase):
-    def invoke(self, executable, args, path=None, every=2):
+    def invoke(self, executable, args, path=None, every=2, revision="regression"):
         output = [] if path is None else ["--output", str(path), "--snapshot-every", str(every)]
         return subprocess.run([BIN / executable, *args, *output], text=True, capture_output=True,
-                              env={**os.environ, "CFDLEAN_REVISION": "regression"})
+                              env={**os.environ, "CFDLEAN_REVISION": revision})
 
     def test_deterministic_burgers_and_legacy_stdout(self):
         args = ["--model", "burgers", "4", "3", ".12", "--dump"]
@@ -38,6 +41,7 @@ class RunOutputTests(unittest.TestCase):
             self.assertEqual(manifest["arguments"], args)
             self.assertEqual(manifest["time_integrator"], "ssprk3")
             self.assertEqual(manifest["components"], ["u"])
+            self.assertEqual(manifest["certification"]["status"], "ordinary-native")
             self.assertEqual(sorted(p.name for p in (first / "snapshots").iterdir()),
                              ["solution_000000.csv", "solution_000002.csv", "solution_000003.csv"])
             history = rows(first / "diagnostics.csv")
@@ -51,6 +55,61 @@ class RunOutputTests(unittest.TestCase):
             self.assertEqual(contents[Path("run.json")], (first / "run.json").read_bytes())
             self.assertNotEqual(self.invoke("fv1d", args, Path(tmp) / "invalid", every=0).returncode, 0)
 
+    def test_e1_only_covers_first_stage(self):
+        def floats(words):
+            return [struct.unpack(">d", int(word).to_bytes(8, "big"))[0] for word in words]
+
+        def flux(a, b):
+            return (a*a/2 + b*b/2)/2 - max(abs(a), abs(b))/2*(b-a)
+
+        args = ["--model", "burgers", "4", "2", ".12"]
+        revision = "a" * 40
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            baseline = root / "baseline"
+            self.assertEqual(self.invoke("fv1d", args, baseline).returncode, 0)
+            for budget, status in (("1/1000000000000", "accepted"), ("0/1", "rejected")):
+                directory = root / status
+                run = self.invoke("fv1d", [*args, "--e1-budget", budget], directory, revision=revision)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                certificate = json.loads((directory / "run.json").read_text())["certification"]
+                self.assertEqual(certificate["status"], status)
+                self.assertEqual(certificate["checker_result"], status == "accepted")
+                self.assertEqual(certificate["native_execution"], "assumed-faithful")
+                self.assertEqual((certificate["run_step"], certificate["ssprk_stage"]), (1, 1))
+                self.assertEqual(certificate["claimed_build_revision"], revision)
+                self.assertEqual(certificate["executable_sha256"], hashlib.sha256((BIN / "fv1d").read_bytes()).hexdigest())
+                words = certificate["input_words"]
+                self.assertEqual(certificate["input_words_sha256"],
+                                 hashlib.sha256(json.dumps(words, separators=(",", ":")).encode()).hexdigest())
+                initial = floats(words)
+                self.assertEqual(initial, [float(r["u"]) for r in rows(baseline / "snapshots/solution_000000.csv")])
+                observed = floats(certificate["output_words"])
+                state = list(map(Fraction, initial))
+                dx, dt = map(Fraction, floats([certificate["dx_word"], certificate["dt_word"]]))
+                exact = [a + dt * (-(flux(a, state[(i+1) % len(state)]) - flux(state[i-1], a)) / dx)
+                         for i, a in enumerate(state)]
+                error = max(abs(Fraction(v) - r) for v, r in zip(observed, exact, strict=True))
+                self.assertEqual(error <= Fraction(budget), certificate["checker_result"])
+                self.assertEqual((directory / "snapshots/solution_000002.csv").read_bytes(),
+                                 (baseline / "snapshots/solution_000002.csv").read_bytes())
+            for name, arguments in [
+                ("weno", [*args, "--weno"]),
+                ("muscl", [*args, "--muscl"]),
+                ("explicit", [*args, "--widths", ".25,.25,.25,.25"]),
+                ("zero", ["--model", "burgers", "4", "0"]),
+            ]:
+                directory = root / name
+                run = self.invoke("fv1d", [*arguments, "--e1-budget", "1/1"], directory)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                cert = json.loads((directory / "run.json").read_text())["certification"]
+                self.assertEqual(cert["status"], "out-of-scope")
+                self.assertNotIn("checker_result", cert)
+            for extra in (["1/0"], ["-1/2"], ["1"], ["1/2", "--e1-budget", "1/2"]):
+                self.assertNotEqual(self.invoke("fv1d", [*args, "--e1-budget", *extra], root / "invalid").returncode, 0)
+            self.assertNotEqual(self.invoke("fv1d", [*args, "--e1-budget", "1/2"]).returncode, 0)
+            self.assertNotEqual(self.invoke("fv1d", [*args, "--e1-budget", "1/2"], root / "unidentified").returncode, 0)
+
     def test_graded_euler_final_and_reference(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp) / "wave"
@@ -60,6 +119,7 @@ class RunOutputTests(unittest.TestCase):
             self.assertEqual(manifest["mesh"]["kind"], "explicit-widths")
             self.assertEqual(manifest["final_time"], .125)
             self.assertEqual(manifest["parameters"]["gamma"], 2)
+            self.assertEqual(manifest["certification"]["status"], "out-of-scope")
             self.assertEqual(len(list((directory / "snapshots").iterdir())), 2)
             ref = rows(directory / manifest["reference"])
             self.assertEqual([float(r["measure"]) for r in ref], [.1, .2, .3, .4])
@@ -72,6 +132,7 @@ class RunOutputTests(unittest.TestCase):
             run = self.invoke("fv2d", args, directory)
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertEqual(run.stdout, self.invoke("fv2d", args).stdout)
+            self.assertEqual(json.loads((directory / "run.json").read_text())["certification"]["status"], "out-of-scope")
             mesh = rows(directory / "mesh.csv")
             self.assertEqual([float(r["measure"]) for r in mesh], [1, 2])
             self.assertEqual(float(mesh[0]["x"]), 4/3)
