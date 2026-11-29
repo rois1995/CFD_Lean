@@ -40,7 +40,7 @@ flowchart TD
 | Scalar Burgers flux and Rusanov consistency | ✅ Accepted | [B0-F](../specifications/Burgers-B0-results.json), [Burgers-B0.md](../references/Burgers-B0.md) |
 | Ideal-gas Euler state, admissibility and physical flux | ✅ Accepted | [M1](../specifications/M1.md), [M1.md](../references/M1.md) |
 | Uniform Burgers and Euler Rusanov step | ✅ Accepted | [FV1D](../specifications/FV1D-results.json), [Acceptance.md](../reviews/FV1D/Acceptance.md) |
-| Nonuniform geometry and exact-real updates | 🟡 Implemented / awaiting acceptance | [FVN](../specifications/FV1D-nonuniform-results.json), [FV1D-nonuniform.md](../references/FV1D-nonuniform.md) |
+| Nonuniform geometry and exact-real updates | 🟡 Implemented / awaiting acceptance | [FVN](../specifications/FV1D-nonuniform-results.json), [FV1D-nonuniform.md](../references/FV1D-nonuniform.md), [Closure_Evidence.md](../reviews/FVN/Closure_Evidence.md) |
 | First-order Euler positivity under CFL hypotheses | ✅ Accepted | [FVP](../specifications/FV1D-positivity-results.json), [Acceptance.md](../reviews/FVP/Acceptance.md) |
 | Piecewise-constant traces (first order) | ✅ Accepted | [FV1D](../specifications/FV1D-results.json) |
 | Uniform Burgers MUSCL and limiter certificates | ✅ Accepted | [B3](../specifications/Burgers-B3-results.json), [B3b](../specifications/Burgers-B3b-results.json), [E0c](../specifications/Burgers-E0c-results.json), [Burgers-B3b.md](../references/Burgers-B3b.md) |
@@ -53,12 +53,12 @@ flowchart TD
 | Burgers array kernels and exact-real refinement | ✅ Accepted | [E0](../specifications/Burgers-E0-results.json), [E0b](../specifications/Burgers-E0b-results.json), [E0c](../specifications/Burgers-E0c-results.json) |
 | Uniform and nonuniform FV1D array refinement | ✅ Accepted | [FVA](../specifications/FV1D-array-results.json), [FVNA](../specifications/FV1D-nonuniform-array-results.json), [Acceptance.md](../reviews/FVNA/Acceptance.md) |
 | Native Float / binary64 execution | 🟡 Implemented / awaiting acceptance | [README.md](../CFDLean/Exec/README.md), [FVMain.lean](../FVMain.lean) |
-| Trusted statements and proof bridges | 🟡 Implemented / awaiting acceptance | [BurgersB0Challenge.lean](../CFDLean/Verification/BurgersB0Challenge.lean), [BurgersB0Verify.lean](../CFDLean/Verification/BurgersB0Verify.lean) |
+| Trusted statements and proof bridges | 🟡 Implemented / awaiting acceptance | [BurgersB0Challenge.lean](../CFDLean/Verification/BurgersB0Challenge.lean), [BurgersB0Verify.lean](../CFDLean/Verification/BurgersB0Verify.lean), [Trusted_Statements_Handoff.md](../reviews/Burgers-Implementation/Trusted_Statements_Handoff.md) |
 | Comparator, catalog and evidence | 🟡 Implemented / awaiting acceptance | [BurgersB0.comparator.json](../Challenges/BurgersB0.comparator.json), [verify.py](../scripts/verify.py), [README.md](../catalog/README.md) |
 | E1 one-step binary64 certificate and native replay | 🟡 Implemented / awaiting acceptance | [E1](../specifications/E1-results.json), [E1.md](../references/E1.md) |
 | Median-dual Euler/Roe residual and boundaries | ✅ Accepted | [M2](../specifications/M2-results.json), [M3](../specifications/M3-results.json), [M4](../specifications/M4-results.json), [Euler-Milestones.md](../references/Euler-Milestones.md) |
-| Median-dual Euler explicit update | 🟡 Implemented / awaiting acceptance | [M5](../specifications/M5-results.json), [M5.md](../references/M5.md) |
-| Oriented-face two-triangle control | 🟡 Implemented / awaiting acceptance | [Two_Triangle_Freeze.md](../reviews/FV2D/Two_Triangle_Freeze.md), [OrientedTriangles.lean](../benchmarks/ReviewCases/OrientedTriangles.lean) |
+| Median-dual Euler explicit update | 🟡 Implemented / awaiting acceptance | [M5](../specifications/M5-results.json), [M5.md](../references/M5.md), [Track_B_Review.md](../reviews/M5/Track_B_Review.md) |
+| Oriented-face two-triangle control | ✅ Accepted | [two_triangle_fixture](../reviews/FV2D/Two_Triangle_Freeze.md), [OrientedTriangles.lean](../benchmarks/ReviewCases/OrientedTriangles.lean) |
 | Fixed-mesh conservative assembly and update | ✅ Accepted | [MD](../specifications/MD-fixed-mesh-assembly-results.json), [MD-fixed-mesh-assembly.md](../references/MD-fixed-mesh-assembly.md), [Acceptance.md](../reviews/MD/Acceptance.md) |
 | Fixed-mesh scalar upwind advection | ✅ Accepted | [SA](../specifications/MD-scalar-advection-results.json), [MD-scalar-advection.md](../references/MD-scalar-advection.md), [Acceptance.md](../reviews/SA/Acceptance.md) |
 | Fixed geometry and cellwise relabeling | ✅ Accepted | [FG](../specifications/MD-fixed-geometry-results.json), [MD-fixed-geometry.md](../references/MD-fixed-geometry.md) |

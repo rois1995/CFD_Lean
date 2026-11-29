@@ -2,6 +2,7 @@
 import json
 import re
 from collections import defaultdict
+from hashlib import sha256
 from pathlib import Path
 
 from verify import CATALOG, CATALOG_STATUS, catalog_index, m1_accepted_theorems
@@ -120,9 +121,21 @@ def load(root=ROOT):
             repo_file(root, row["module"].replace(".", "/") + ".lean")
         return {"status": next(iter(statuses)) if len(statuses) == 1 else "mixed", "paths": sorted(paths)}
 
-    entries = read_json(root / REGISTRY)["capabilities"]
+    registry = read_json(root / REGISTRY)
+    entries = registry["capabilities"]
     indices = {"milestones": by_milestone, "result_ids": by_result}
-    evidence = {"milestones": {}, "result_ids": {}}
+    evidence = {"milestones": {}, "result_ids": {}, "reviewed_controls": {}}
+    for name, record in registry.get("reviewed_controls", {}).items():
+        review = repo_file(root, record["review"])
+        control = repo_file(root, record["control"])
+        revision = record["revision"]
+        if not re.fullmatch(r"[0-9a-f]{40}", revision) or revision not in (root / review).read_text():
+            raise ValueError(f"Missing exact revision in control review: {name}")
+        if sha256((root / control).read_bytes()).hexdigest() != record["control_sha256"]:
+            raise ValueError(f"Reviewed control bytes changed: {name}")
+        evidence["reviewed_controls"][name] = {
+            "status": "accepted", "revision": revision, "paths": [review, control],
+        }
     for entry in entries:
         for key in entry.get("evidence", {}).get("result_ids", []):
             if key in controls:

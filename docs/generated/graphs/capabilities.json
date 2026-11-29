@@ -113,7 +113,8 @@
         }
       ],
       "docs": [
-        "references/FV1D-nonuniform.md"
+        "references/FV1D-nonuniform.md",
+        "reviews/FVN/Closure_Evidence.md"
       ]
     },
     {
@@ -518,7 +519,8 @@
       "status": "implemented",
       "docs": [
         "CFDLean/Verification/BurgersB0Challenge.lean",
-        "CFDLean/Verification/BurgersB0Verify.lean"
+        "CFDLean/Verification/BurgersB0Verify.lean",
+        "reviews/Burgers-Implementation/Trusted_Statements_Handoff.md"
       ],
       "evidence": []
     },
@@ -624,7 +626,8 @@
         }
       ],
       "docs": [
-        "references/M5.md"
+        "references/M5.md",
+        "reviews/M5/Track_B_Review.md"
       ]
     },
     {
@@ -632,12 +635,22 @@
       "label": "Oriented-face two-triangle control",
       "parent": "multidimensional",
       "kind": "geometry",
-      "status": "implemented",
-      "docs": [
-        "reviews/FV2D/Two_Triangle_Freeze.md",
-        "benchmarks/ReviewCases/OrientedTriangles.lean"
+      "status": "accepted",
+      "evidence": [
+        {
+          "id": "two_triangle_fixture",
+          "type": "reviewed_controls",
+          "status": "accepted",
+          "revision": "d36848e44ff7dc951594b6c1e449f4c6696f2cff",
+          "paths": [
+            "reviews/FV2D/Two_Triangle_Freeze.md",
+            "benchmarks/ReviewCases/OrientedTriangles.lean"
+          ]
+        }
       ],
-      "evidence": []
+      "docs": [
+        "benchmarks/ReviewCases/OrientedTriangles.lean"
+      ]
     },
     {
       "id": "fixed_mesh_assembly",
