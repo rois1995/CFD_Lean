@@ -103,5 +103,7 @@
         "scripts/fv1d_reference.py"
       ]
     }
-  ]
+  ],
+  "independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
+  "acceptance_record": "reviews/FV1D/2026-11-29/Acceptance.md"
 }

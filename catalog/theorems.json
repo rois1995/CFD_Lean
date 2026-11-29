@@ -7771,7 +7771,7 @@
       "id": "FVT-A",
       "milestone": "FVT",
       "module": "CFDLean.Exec.EulerTraces",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7784,7 +7784,7 @@
       "id": "FVT-M",
       "milestone": "FVT",
       "module": "CFDLean.Exec.EulerTraces",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7797,7 +7797,7 @@
       "id": "FVT-R",
       "milestone": "FVT",
       "module": "CFDLean.Exec.EulerTraces",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7810,7 +7810,7 @@
       "id": "FVT-K",
       "milestone": "FVT",
       "module": "CFDLean.Exec.EulerTraces",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7823,7 +7823,7 @@
       "id": "FVT-A",
       "milestone": "FVT",
       "module": "CFDLean.Exec.EulerTraces",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7836,7 +7836,7 @@
       "id": "U-C",
       "milestone": "WENO",
       "module": "CFDLean.Discrete.Periodic.Reconstruction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -7849,7 +7849,7 @@
       "id": "U-C",
       "milestone": "WENO",
       "module": "CFDLean.Discrete.Periodic.Reconstruction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -7862,7 +7862,7 @@
       "id": "U-M",
       "milestone": "WENO",
       "module": "CFDLean.Discrete.Periodic.MusclReconstruction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -7875,7 +7875,7 @@
       "id": "U-W",
       "milestone": "WENO",
       "module": "CFDLean.Discrete.Periodic.Weno",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -7888,7 +7888,7 @@
       "id": "U-W",
       "milestone": "WENO",
       "module": "CFDLean.Discrete.Periodic.Weno",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -7901,7 +7901,7 @@
       "id": "U-W",
       "milestone": "WENO",
       "module": "CFDLean.Discrete.Periodic.Weno",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -7914,7 +7914,7 @@
       "id": "G-P",
       "milestone": "WENO",
       "module": "CFDLean.Discrete.Periodic.GradedWeno",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -7927,7 +7927,7 @@
       "id": "G-P",
       "milestone": "WENO",
       "module": "CFDLean.Discrete.Periodic.GradedWeno",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -7940,7 +7940,7 @@
       "id": "G-P",
       "milestone": "WENO",
       "module": "CFDLean.Discrete.Periodic.GradedWeno",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -7953,7 +7953,7 @@
       "id": "G-P",
       "milestone": "WENO",
       "module": "CFDLean.Discrete.Periodic.GradedWeno",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -7966,7 +7966,7 @@
       "id": "G-I",
       "milestone": "WENO",
       "module": "CFDLean.Discrete.Periodic.WenoMoments",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -7979,7 +7979,7 @@
       "id": "B-F",
       "milestone": "WENO",
       "module": "CFDLean.Exec.WenoRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7992,7 +7992,7 @@
       "id": "B-3",
       "milestone": "WENO",
       "module": "CFDLean.Exec.WenoRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8005,7 +8005,7 @@
       "id": "E-T",
       "milestone": "WENO",
       "module": "CFDLean.Exec.EulerReconstructionRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8018,7 +8018,7 @@
       "id": "E-F",
       "milestone": "WENO",
       "module": "CFDLean.Exec.EulerReconstructionRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8031,7 +8031,7 @@
       "id": "E-A",
       "milestone": "WENO",
       "module": "CFDLean.Exec.EulerReconstruction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8044,7 +8044,7 @@
       "id": "E-A",
       "milestone": "WENO",
       "module": "CFDLean.Exec.EulerReconstructionRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
