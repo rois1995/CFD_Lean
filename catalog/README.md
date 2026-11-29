@@ -83,7 +83,7 @@ that this file equals the generated text. Do not edit by hand.
 | M2 | accepted | 66 |
 | M3 | accepted | 51 |
 | M4 | accepted | 39 |
-| M5 | pending | 43 |
+| M5 | accepted | 43 |
 | MC-N | candidate | 37 |
 | B0 | accepted | 12 |
 | B1 | accepted | 9 |
@@ -98,7 +98,7 @@ that this file equals the generated text. Do not edit by hand.
 | FV1D | accepted | 4 |
 | FVP | accepted | 1 |
 | FVA | accepted | 2 |
-| FVN | pending | 17 |
+| FVN | accepted | 17 |
 | FVNA | accepted | 20 |
 | E1 | pending | 4 |
 | FVT | pending | 5 |
@@ -163,10 +163,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.MedianDual.MeshData.volume_partition` | M3-V | FVM | accepted | On a conforming mesh the dual volumes sum to the total cell volume. |
 | `CFDLean.Boundary.boundary_record_unique` | M4-B | FVM | accepted | A boundary record is determined by its primal face and owner node. |
 | `CFDLean.Boundary.boundary_record_range` | M4-B | FVM | accepted | Boundary records exist exactly for the faces used once and the nodes on them. |
-| `CFDLean.Time.mesh_used_volume_pos` | M5-V | FVM | pending | Used nodes have positive dual volume. |
-| `CFDLean.Time.tail_used` | M5-V | FVM | pending | The tail of every edge is a used node. |
-| `CFDLean.Time.head_used` | M5-V | FVM | pending | The head of every edge is a used node. |
-| `CFDLean.Time.owner_used` | M5-V | FVM | pending | The owner of every boundary record is a used node. |
+| `CFDLean.Time.mesh_used_volume_pos` | M5-V | FVM | accepted | Used nodes have positive dual volume. |
+| `CFDLean.Time.tail_used` | M5-V | FVM | accepted | The tail of every edge is a used node. |
+| `CFDLean.Time.head_used` | M5-V | FVM | accepted | The head of every edge is a used node. |
+| `CFDLean.Time.owner_used` | M5-V | FVM | accepted | The owner of every boundary record is a used node. |
 | `CFDLean.Num.Simplex.calculus` | MC-N.P1-5.1 | method-free | candidate | On a nondegenerate simplex the P1 gradients sum to zero, are dual to the edges, reproduce the identity, and the facet vectors sum to zero. |
 | `CFDLean.Num.Simplex.facet_cross3` | MC-N.P3-11.2 | method-free | candidate | A tetrahedron facet vector is half the cross product of two facet edges oriented away from the opposite vertex; neighbours across a triangle have opposite facet vectors. |
 | `CFDLean.Num.Simplex.facet_perp2` | MC-N.P3-11.2b | method-free | candidate | A triangle facet vector is the rotated facet edge pointing away from the opposite vertex. |
@@ -221,7 +221,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Assembly.global_balance` | M3-R | FVM | accepted | For arbitrary edge and boundary transfers the nodal residuals sum to the total boundary transfer. |
 | `CFDLean.Assembly.residual_reverse` | M3-O | FVM | accepted | Reversing a set of edges and negating their transfers leaves every assembled residual unchanged. |
 | `CFDLean.Assembly.residual_reindex` | M3-O | FVM | accepted | The assembled residual commutes with relabeling of nodes, edges and boundary pieces. |
-| `CFDLean.Time.weighted_residual` | M5-L | FVM | pending | Node-weighted residuals sum to step differences across edges times edge transfers plus owner-weighted boundary transfers. |
+| `CFDLean.Time.weighted_residual` | M5-L | FVM | accepted | Node-weighted residuals sum to step differences across edges times edge transfers plus owner-weighted boundary transfers. |
 | `CFDLean.Num.WMesh.nW_row_sum` | MC-N.P1-2.3 | FEM + FVM | candidate | For any dual of the P1 operator the edge normals at a node sum to −β_i, and β_i = 0 at a closed vertex. |
 | `CFDLean.Num.WMesh.sbp_defect` | MC-N.P2-6.1 | FEM | candidate | For any dual the P1 operator satisfies c + cᵀ = B + 2E with E symmetric with zero row sums, and c has zero row sums and column sums β. |
 | `CFDLean.Num.Simplex.median_defect_iff` | MC-N.P2-6.2 | FEM + FVM | candidate | On a nondegenerate simplex all off-diagonal SBP defect terms vanish iff the dual weights are the median weights. |
@@ -299,11 +299,11 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Scalar.FiniteVolume.slopeBounded_vanLeerFactor` | B3b-L | FVM | accepted | The van Leer limited slope is θ-bounded with θ = 2. |
 | `CFDLean.Scalar.FiniteVolume.slopeBounded_vanAlbadaFactor` | B3b-L | FVM | accepted | The van Albada limited slope is θ-bounded with θ = 5/4. |
 | `CFDLean.Scalar.FiniteVolume.muscl_incremental_bounded` | B3b-I | FVM | accepted | For a θ-bounded slope with θ ≤ 2 and a monotone flux that is Lipschitz on bounded states, the MUSCL Forward Euler step is an incremental update with 0 ≤ C ≤ (dt/dx)(1 + θ/2)KR and 0 ≤ D ≤ (dt/dx)(1 + θ/2)KL. |
-| `CFDLean.FV1D.Nonuniform.leftState_affine` | FVN-A | FVM | pending | Local affine reconstruction exactness: if both differences next to cell i are the centroid distance times β and lim d d = d, the left state at face i is U i + (w i/2) β. |
-| `CFDLean.FV1D.Nonuniform.rightState_prev_affine` | FVN-A | FVM | pending | Local affine reconstruction exactness: under the same hypotheses the right state at face prev i is U i − (w i/2) β. |
-| `CFDLean.FV1D.Nonuniform.leftState_mem` | FVN-R | FVM | pending | For a θ-bounded slope and mesh ratio θ the rescaled MUSCL left state of every face keeps the bounds m ≤ u ≤ M. |
-| `CFDLean.FV1D.Nonuniform.rightState_mem` | FVN-R | FVM | pending | For a θ-bounded slope and mesh ratio θ the rescaled MUSCL right state of every face keeps the bounds m ≤ u ≤ M. |
-| `CFDLean.Burgers.Nonuniform.meshRatio_needed` | FVN-R | FVM | pending | Exact example on widths (1, 3, 1, 1): the mesh ratio holds for θ = 5/4, fails for θ = 2, and the van Leer, MC, superbee and unlimited left states leave [0, 6/5]. |
+| `CFDLean.FV1D.Nonuniform.leftState_affine` | FVN-A | FVM | accepted | Local affine reconstruction exactness: if both differences next to cell i are the centroid distance times β and lim d d = d, the left state at face i is U i + (w i/2) β. |
+| `CFDLean.FV1D.Nonuniform.rightState_prev_affine` | FVN-A | FVM | accepted | Local affine reconstruction exactness: under the same hypotheses the right state at face prev i is U i − (w i/2) β. |
+| `CFDLean.FV1D.Nonuniform.leftState_mem` | FVN-R | FVM | accepted | For a θ-bounded slope and mesh ratio θ the rescaled MUSCL left state of every face keeps the bounds m ≤ u ≤ M. |
+| `CFDLean.FV1D.Nonuniform.rightState_mem` | FVN-R | FVM | accepted | For a θ-bounded slope and mesh ratio θ the rescaled MUSCL right state of every face keeps the bounds m ≤ u ≤ M. |
+| `CFDLean.Burgers.Nonuniform.meshRatio_needed` | FVN-R | FVM | accepted | Exact example on widths (1, 3, 1, 1): the mesh ratio holds for θ = 5/4, fails for θ = 2, and the van Leer, MC, superbee and unlimited left states leave [0, 6/5]. |
 | `CFDLean.FV1D.Reconstruction.step_weighted_sum` | U-C | FVM | pending | The width-weighted update sum is conserved for any oriented reconstruction. |
 | `CFDLean.FV1D.Reconstruction.step_constant` | U-C | FVM | pending | Constant-preserving traces give a constant-preserving update. |
 | `CFDLean.FV1D.Reconstruction.muscl_step` | U-M | FVM | pending | The MUSCL reconstruction adapter gives the existing graded MUSCL step. |
@@ -512,8 +512,8 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Boundary.stationary_common_correction` | M4-C | FVM | accepted | For a common state the residual is the defect flux plus the owned differences between constructed and physical transfers. |
 | `CFDLean.Boundary.mesh_constant_state` | M4-C | FVM | accepted | On a conforming mesh a common admissible state with tangent walls and matching exterior data has zero residual. |
 | `CFDLean.Boundary.mesh_common_correction` | M4-C | FVM | accepted | On a conforming mesh a common state's residual is the owned sum of patch transfer minus physical transfer. |
-| `CFDLean.Time.mesh_residual_unused` | M5-V | FVM | pending | The mesh residual vanishes at unused nodes. |
-| `CFDLean.Time.Controls.hot_cold_residual` | M5-C | FVM | pending | An incompatible hot/cold boundary control has the stated exact nonzero residual. |
+| `CFDLean.Time.mesh_residual_unused` | M5-V | FVM | accepted | The mesh residual vanishes at unused nodes. |
+| `CFDLean.Time.Controls.hot_cold_residual` | M5-C | FVM | accepted | An incompatible hot/cold boundary control has the stated exact nonzero residual. |
 | `CFDLean.Num.dissipativePairFlux_conservation` | MC-N.P1-2.6 | FVM | candidate | Central flux plus scalar second/fourth-difference dissipation with symmetric coefficients is antisymmetric and globally conservative. |
 | `CFDLean.Num.dissipativePairFlux_freeStream` | MC-N.P1-2.7 | FVM | candidate | A uniform state with matching boundary data has zero residual for the dissipative pair-flux scheme. |
 | `CFDLean.Num.WMesh.standardClosure_linear` | MC-N.P2-6.5b | FEM + FVM | candidate | For linear fluxes the standard boundary closure equals ½(B + diag β)F with weights (d+3):1. |
@@ -578,42 +578,42 @@ that this file equals the generated text. Do not edit by hand.
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
-| `CFDLean.Time.euler_coordinates` | M5-U | method-free | pending | The explicit Euler step subtracts (τ/v) times the residual in state coordinates. |
-| `CFDLean.Time.euler_zero_step` | M5-U | method-free | pending | A zero time step leaves the state unchanged. |
-| `CFDLean.Time.euler_zero_residual` | M5-U | method-free | pending | A zero residual leaves the state unchanged. |
-| `CFDLean.Time.euler_amount` | M5-U | method-free | pending | For nonzero volume the step changes the amount v·U by −τ times the residual. |
-| `CFDLean.Time.mesh_point_amount` | M5-U | FVM | pending | At a used node the mesh step changes the dual-volume amount by −τ times the old-state residual. |
-| `CFDLean.Time.mesh_zero_step` | M5-U | FVM | pending | Zero time steps leave every nodal state unchanged. |
-| `CFDLean.Time.mesh_step_used` | M5-V | FVM | pending | At a used node the mesh step is the explicit Euler update with its dual volume. |
-| `CFDLean.Time.mesh_step_unused` | M5-V | FVM | pending | At an unused node the mesh step holds the state. |
-| `CFDLean.Time.mesh_amount_used` | M5-V | FVM | pending | The total amount equals the amount summed over used nodes only. |
-| `CFDLean.Time.Controls.unused_all` | M5-V | FVM | pending | In the unused-node control the unused node has zero volume, zero residual and a held state. |
-| `CFDLean.Time.mesh_amount_change` | M5-B | FVM | pending | The step changes the total amount by minus the step-weighted sum of nodal residuals. |
-| `CFDLean.Time.mesh_common_balance` | M5-B | FVM | pending | With a common step on used nodes the total amount changes by −dt times the total patch transfer. |
-| `CFDLean.Time.mesh_common_balance_physical` | M5-B | FVM | pending | For admissible nodal and exterior states and a common nonnegative step the total amount changes by −dt times the total patch transfer. |
-| `CFDLean.Time.mesh_component_balance` | M5-B | FVM | pending | With a common step each amount component changes by −dt times its total boundary transfer. |
-| `CFDLean.Time.mesh_mass_balance` | M5-B | FVM | pending | With a common step the total mass changes only by the prescribed-exterior mass transfer. |
-| `CFDLean.Time.mesh_energy_balance` | M5-B | FVM | pending | With a common step the total energy changes only by the prescribed-exterior energy transfer. |
-| `CFDLean.Time.mesh_momentum_balance` | M5-B | FVM | pending | With a common step the total momentum changes by the prescribed-exterior transfer and the wall/symmetry pressure forces. |
-| `CFDLean.Time.mesh_traction_mass` | M5-B | FVM | pending | With only wall/symmetry boundaries a common step conserves total mass. |
-| `CFDLean.Time.mesh_traction_energy` | M5-B | FVM | pending | With only wall/symmetry boundaries a common step conserves total energy. |
-| `CFDLean.Time.mesh_local_balance` | M5-L | FVM | pending | With local steps the total amount changes by the edge step-difference defect plus owner-weighted boundary transfers. |
-| `CFDLean.Time.mesh_local_balance_physical` | M5-L | FVM | pending | For admissible data and nonnegative local steps the same edge-defect balance holds with the actual Roe transfers. |
-| `CFDLean.Time.Controls.local_amount_change` | M5-L | FVM | pending | In the standard control unequal local steps change the total amount by an exact nonzero vector. |
-| `CFDLean.Time.Controls.local_nonconservation` | M5-L | FVM | pending | In the standard control unequal local steps do not conserve the total amount. |
-| `CFDLean.Time.Controls.local_updated_admissible` | M5-L | FVM | pending | In the standard local-step control every updated state is admissible. |
-| `CFDLean.Time.mesh_common_state` | M5-C | FVM | pending | On a conforming mesh a compatible common admissible state is preserved by any nonnegative steps. |
-| `CFDLean.Time.Controls.standard_mixed_common` | M5-C | FVM | pending | On the standard tetrahedron with mixed boundary kinds a compatible moving state is preserved. |
-| `CFDLean.Time.Controls.standard_wall_rest` | M5-C | FVM | pending | On the all-wall standard tetrahedron a state at rest is preserved. |
-| `CFDLean.Time.Controls.oblique_rest` | M5-C | FVM | pending | On the oblique all-symmetry tetrahedron a state at rest is preserved. |
-| `CFDLean.Time.Controls.two_cell_common` | M5-C | FVM | pending | On the two-cell mesh with mixed boundaries a compatible moving state is preserved. |
-| `CFDLean.Time.Controls.negative_density_update` | M5-C | FVM | pending | A large step in the hot/cold control produces the stated update with negative density. |
-| `CFDLean.Time.Controls.negative_update_not_admissible` | M5-C | FVM | pending | The large-step hot/cold update is not admissible. |
-| `CFDLean.Time.held_reindex` | M5-O | method-free | pending | The held explicit step commutes with relabeling of nodes and transported data. |
-| `CFDLean.Time.amount_reindex` | M5-O | method-free | pending | The total amount is invariant under relabeling of nodes. |
-| `CFDLean.Time.mesh_step_reindex` | M5-O | FVM | pending | The mesh step commutes with relabeling of nodes, edges and boundary records with fully transported residual data. |
-| `CFDLean.Time.Controls.transported_nonconstant` | M5-O | FVM | pending | The relabeled two-cell step with nonconstant transported data equals the original step. |
-| `CFDLean.Time.Controls.transported_fields_nonconstant` | M5-O | FVM | pending | In the relabeling control the volumes, steps, states and exterior data differ between the swapped nodes and faces. |
+| `CFDLean.Time.euler_coordinates` | M5-U | method-free | accepted | The explicit Euler step subtracts (τ/v) times the residual in state coordinates. |
+| `CFDLean.Time.euler_zero_step` | M5-U | method-free | accepted | A zero time step leaves the state unchanged. |
+| `CFDLean.Time.euler_zero_residual` | M5-U | method-free | accepted | A zero residual leaves the state unchanged. |
+| `CFDLean.Time.euler_amount` | M5-U | method-free | accepted | For nonzero volume the step changes the amount v·U by −τ times the residual. |
+| `CFDLean.Time.mesh_point_amount` | M5-U | FVM | accepted | At a used node the mesh step changes the dual-volume amount by −τ times the old-state residual. |
+| `CFDLean.Time.mesh_zero_step` | M5-U | FVM | accepted | Zero time steps leave every nodal state unchanged. |
+| `CFDLean.Time.mesh_step_used` | M5-V | FVM | accepted | At a used node the mesh step is the explicit Euler update with its dual volume. |
+| `CFDLean.Time.mesh_step_unused` | M5-V | FVM | accepted | At an unused node the mesh step holds the state. |
+| `CFDLean.Time.mesh_amount_used` | M5-V | FVM | accepted | The total amount equals the amount summed over used nodes only. |
+| `CFDLean.Time.Controls.unused_all` | M5-V | FVM | accepted | In the unused-node control the unused node has zero volume, zero residual and a held state. |
+| `CFDLean.Time.mesh_amount_change` | M5-B | FVM | accepted | The step changes the total amount by minus the step-weighted sum of nodal residuals. |
+| `CFDLean.Time.mesh_common_balance` | M5-B | FVM | accepted | With a common step on used nodes the total amount changes by −dt times the total patch transfer. |
+| `CFDLean.Time.mesh_common_balance_physical` | M5-B | FVM | accepted | For admissible nodal and exterior states and a common nonnegative step the total amount changes by −dt times the total patch transfer. |
+| `CFDLean.Time.mesh_component_balance` | M5-B | FVM | accepted | With a common step each amount component changes by −dt times its total boundary transfer. |
+| `CFDLean.Time.mesh_mass_balance` | M5-B | FVM | accepted | With a common step the total mass changes only by the prescribed-exterior mass transfer. |
+| `CFDLean.Time.mesh_energy_balance` | M5-B | FVM | accepted | With a common step the total energy changes only by the prescribed-exterior energy transfer. |
+| `CFDLean.Time.mesh_momentum_balance` | M5-B | FVM | accepted | With a common step the total momentum changes by the prescribed-exterior transfer and the wall/symmetry pressure forces. |
+| `CFDLean.Time.mesh_traction_mass` | M5-B | FVM | accepted | With only wall/symmetry boundaries a common step conserves total mass. |
+| `CFDLean.Time.mesh_traction_energy` | M5-B | FVM | accepted | With only wall/symmetry boundaries a common step conserves total energy. |
+| `CFDLean.Time.mesh_local_balance` | M5-L | FVM | accepted | With local steps the total amount changes by the edge step-difference defect plus owner-weighted boundary transfers. |
+| `CFDLean.Time.mesh_local_balance_physical` | M5-L | FVM | accepted | For admissible data and nonnegative local steps the same edge-defect balance holds with the actual Roe transfers. |
+| `CFDLean.Time.Controls.local_amount_change` | M5-L | FVM | accepted | In the standard control unequal local steps change the total amount by an exact nonzero vector. |
+| `CFDLean.Time.Controls.local_nonconservation` | M5-L | FVM | accepted | In the standard control unequal local steps do not conserve the total amount. |
+| `CFDLean.Time.Controls.local_updated_admissible` | M5-L | FVM | accepted | In the standard local-step control every updated state is admissible. |
+| `CFDLean.Time.mesh_common_state` | M5-C | FVM | accepted | On a conforming mesh a compatible common admissible state is preserved by any nonnegative steps. |
+| `CFDLean.Time.Controls.standard_mixed_common` | M5-C | FVM | accepted | On the standard tetrahedron with mixed boundary kinds a compatible moving state is preserved. |
+| `CFDLean.Time.Controls.standard_wall_rest` | M5-C | FVM | accepted | On the all-wall standard tetrahedron a state at rest is preserved. |
+| `CFDLean.Time.Controls.oblique_rest` | M5-C | FVM | accepted | On the oblique all-symmetry tetrahedron a state at rest is preserved. |
+| `CFDLean.Time.Controls.two_cell_common` | M5-C | FVM | accepted | On the two-cell mesh with mixed boundaries a compatible moving state is preserved. |
+| `CFDLean.Time.Controls.negative_density_update` | M5-C | FVM | accepted | A large step in the hot/cold control produces the stated update with negative density. |
+| `CFDLean.Time.Controls.negative_update_not_admissible` | M5-C | FVM | accepted | The large-step hot/cold update is not admissible. |
+| `CFDLean.Time.held_reindex` | M5-O | method-free | accepted | The held explicit step commutes with relabeling of nodes and transported data. |
+| `CFDLean.Time.amount_reindex` | M5-O | method-free | accepted | The total amount is invariant under relabeling of nodes. |
+| `CFDLean.Time.mesh_step_reindex` | M5-O | FVM | accepted | The mesh step commutes with relabeling of nodes, edges and boundary records with fully transported residual data. |
+| `CFDLean.Time.Controls.transported_nonconstant` | M5-O | FVM | accepted | The relabeled two-cell step with nonconstant transported data equals the original step. |
+| `CFDLean.Time.Controls.transported_fields_nonconstant` | M5-O | FVM | accepted | In the relabeling control the volumes, steps, states and exterior data differ between the swapped nodes and faces. |
 | `CFDLean.Time.ForwardEuler.step_zero_rhs` | B0-T | method-free | accepted | A Forward Euler step with a zero right-hand side at the state returns the state. |
 | `CFDLean.Time.ForwardEuler.step_constant` | B0-T | method-free | accepted | A Forward Euler step keeps a constant state when the right-hand side is zero on it. |
 | `CFDLean.Time.ForwardEuler.step_sum` | B0-T | method-free | accepted | A Forward Euler step keeps the total sum when the right-hand side sums to zero. |
@@ -671,18 +671,18 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Burgers.Rusanov.musclSsprk3Step_vanAlbada_iterate_stable` | B3b-S | FVM | accepted | MUSCL-Rusanov SSPRK3 with the van Albada limiter: bounds and total variation after n steps under 13/2 · dt · max(\|m\|, \|M\|) ≤ dx. |
 | `CFDLean.Burgers.Rusanov.stepData_mem` | B3b-N | FVM | accepted | The four-cell state (0, 0, 1, 1) is between 0 and 1. |
 | `CFDLean.Burgers.Rusanov.unlimited_step_leaves_bounds` | B3b-N | FVM | accepted | The unlimited MUSCL-Rusanov scheme is not bound preserving: from (0, 0, 1, 1) with dx = 1, dt = 1/10 one Forward Euler step gives 167/160 in cell 3. |
-| `CFDLean.FV1D.Nonuniform.firstOrderStep_uniform` | FVN-U | FVM | pending | On the uniform mesh with width dx and the FV1D Rusanov face, the non-uniform first-order step is the FV1D step in every cell. |
-| `CFDLean.Burgers.Nonuniform.musclStep_uniform` | FVN-U | FVM | pending | On the uniform mesh the Burgers MUSCL step with rescaled differences is the B3 MUSCL-Rusanov Forward Euler step, for every slope function. |
-| `CFDLean.FV1D.Nonuniform.firstOrderStep_constant` | FVN-K | FVM | pending | On a non-uniform mesh the first-order step keeps every constant state, for every two-point flux. |
-| `CFDLean.FV1D.Nonuniform.musclStep_constant` | FVN-K | FVM | pending | On a non-uniform mesh the MUSCL step keeps every constant state, for every two-point flux and every limiter with lim 0 0 = 0. |
-| `CFDLean.FV1D.Nonuniform.update_weighted_sum` | FVN-C | FVM | pending | The flux-form update on a non-uniform periodic mesh keeps the width-weighted sum of the states, for every face-flux function. |
-| `CFDLean.Burgers.Nonuniform.firstOrderStep_mem` | FVN-B | FVM | pending | Under the cell CFL dt (a(prev i) + a i) ≤ w i the first-order Burgers step on a non-uniform mesh keeps the bounds m ≤ u ≤ M. |
-| `CFDLean.Burgers.Nonuniform.firstOrderStep_totalVariation_le` | FVN-B | FVM | pending | Under the face CFL dt · a i ≤ min(w i, w(next i)) the first-order Burgers step on a non-uniform mesh does not increase the total variation. |
-| `CFDLean.FV1D.Nonuniform.musclStep_mem` | FVN-M | FVM | pending | For a monotone flux with the Lipschitz certificate, a θ-bounded slope and mesh ratio θ, the scalar MUSCL step keeps the bounds under the local cell CFL condition. |
-| `CFDLean.FV1D.Nonuniform.musclStep_totalVariation_le` | FVN-M | FVM | pending | For a monotone flux with the Lipschitz certificate, a θ-bounded slope and mesh ratio θ, the scalar MUSCL step does not increase the total variation under the local face CFL condition. |
-| `CFDLean.Burgers.Nonuniform.musclStep_iterate_stable` | FVN-MB | FVM | pending | Under 8 · dt · max(\|m\|, \|M\|) ≤ w i, a θ-bounded slope and mesh ratio θ, n Burgers MUSCL Forward Euler steps keep the bounds and do not increase the total variation. |
-| `CFDLean.Burgers.Nonuniform.musclSsprk2Step_iterate_stable` | FVN-MB | FVM | pending | The same non-uniform-mesh bounds and total-variation result for n Burgers MUSCL SSPRK2 steps. |
-| `CFDLean.Burgers.Nonuniform.musclSsprk3Step_iterate_stable` | FVN-MB | FVM | pending | The same non-uniform-mesh bounds and total-variation result for n Burgers MUSCL SSPRK3 steps. |
+| `CFDLean.FV1D.Nonuniform.firstOrderStep_uniform` | FVN-U | FVM | accepted | On the uniform mesh with width dx and the FV1D Rusanov face, the non-uniform first-order step is the FV1D step in every cell. |
+| `CFDLean.Burgers.Nonuniform.musclStep_uniform` | FVN-U | FVM | accepted | On the uniform mesh the Burgers MUSCL step with rescaled differences is the B3 MUSCL-Rusanov Forward Euler step, for every slope function. |
+| `CFDLean.FV1D.Nonuniform.firstOrderStep_constant` | FVN-K | FVM | accepted | On a non-uniform mesh the first-order step keeps every constant state, for every two-point flux. |
+| `CFDLean.FV1D.Nonuniform.musclStep_constant` | FVN-K | FVM | accepted | On a non-uniform mesh the MUSCL step keeps every constant state, for every two-point flux and every limiter with lim 0 0 = 0. |
+| `CFDLean.FV1D.Nonuniform.update_weighted_sum` | FVN-C | FVM | accepted | The flux-form update on a non-uniform periodic mesh keeps the width-weighted sum of the states, for every face-flux function. |
+| `CFDLean.Burgers.Nonuniform.firstOrderStep_mem` | FVN-B | FVM | accepted | Under the cell CFL dt (a(prev i) + a i) ≤ w i the first-order Burgers step on a non-uniform mesh keeps the bounds m ≤ u ≤ M. |
+| `CFDLean.Burgers.Nonuniform.firstOrderStep_totalVariation_le` | FVN-B | FVM | accepted | Under the face CFL dt · a i ≤ min(w i, w(next i)) the first-order Burgers step on a non-uniform mesh does not increase the total variation. |
+| `CFDLean.FV1D.Nonuniform.musclStep_mem` | FVN-M | FVM | accepted | For a monotone flux with the Lipschitz certificate, a θ-bounded slope and mesh ratio θ, the scalar MUSCL step keeps the bounds under the local cell CFL condition. |
+| `CFDLean.FV1D.Nonuniform.musclStep_totalVariation_le` | FVN-M | FVM | accepted | For a monotone flux with the Lipschitz certificate, a θ-bounded slope and mesh ratio θ, the scalar MUSCL step does not increase the total variation under the local face CFL condition. |
+| `CFDLean.Burgers.Nonuniform.musclStep_iterate_stable` | FVN-MB | FVM | accepted | Under 8 · dt · max(\|m\|, \|M\|) ≤ w i, a θ-bounded slope and mesh ratio θ, n Burgers MUSCL Forward Euler steps keep the bounds and do not increase the total variation. |
+| `CFDLean.Burgers.Nonuniform.musclSsprk2Step_iterate_stable` | FVN-MB | FVM | accepted | The same non-uniform-mesh bounds and total-variation result for n Burgers MUSCL SSPRK2 steps. |
+| `CFDLean.Burgers.Nonuniform.musclSsprk3Step_iterate_stable` | FVN-MB | FVM | accepted | The same non-uniform-mesh bounds and total-variation result for n Burgers MUSCL SSPRK3 steps. |
 | `CFDLean.FixedMesh.step_balance` | MD-U | FVM | accepted | A common Forward Euler step changes total amount by the outward boundary exchange times minus the timestep. |
 | `CFDLean.ScalarAdvection.constant_step` | SA-K | FVM | accepted | Compatible constant means remain constant at every common timestep on a closed cell. |
 | `CFDLean.ScalarAdvection.step_balance` | SA-C | FVM | accepted | The weighted amount changes by minus the timestep times the outward boundary rate. |

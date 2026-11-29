@@ -5,7 +5,7 @@
   "approved_revision": "3eb7cae92331f3107caa942aec4b797577e47d67",
   "source_map": "references/FV1D-nonuniform.md",
   "trusted_statement_review": "reviews/FVN/TrustedStatements_Review.md",
-  "independent_acceptance": "pending",
+  "independent_acceptance": "accepted at 8eceb6ba55ed14f040ce4254e27ecba4968b7d96",
   "results": [
     {
       "id": "FVN-U",

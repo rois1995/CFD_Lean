@@ -33,7 +33,7 @@ These are treated as different realizations of shared numerical concepts rather 
 ## Euler / Roe / median-dual line
 
 - M1--M4 are independently accepted.
-- M5 is implemented and pending independent acceptance. [Pinned review handoff](../reviews/M5/Track_B_Review.md).
+- M5 is independently accepted for the six frozen single-update result groups. [Acceptance](../reviews/M5/Acceptance.md).
 - The code includes exact-real Euler state/flux machinery, Roe averages and linearization, spectral decomposition,
   Roe numerical flux, median-dual geometry, boundary transfers, residual assembly and explicit Euler stepping.
 - M6 multi-step composition remains open.
@@ -47,8 +47,8 @@ conservation of the three Euler quantities. [Independent implementation acceptan
 
 FVN repeats the first-order and MUSCL steps on a fixed non-uniform periodic 1D mesh, with one width per cell and
 rescaled MUSCL differences. It is implemented with eight frozen results, three exact controls and a trusted
-challenge for the scalar claims. The external source review was conditional. The corrected candidate's
-Integration and FVN comparator evidence are recorded for final confirmation. [Closure evidence](../reviews/FVN/Closure_Evidence.md).
+challenge for the scalar claims. The independent reviewer accepted the corrected candidate after the binding and
+verification conditions were met. [Acceptance](../reviews/FVN/Acceptance.md).
 [Contract](../specifications/FV1D-nonuniform.md) · [Proof map](../references/FV1D-nonuniform.md)
 
 FVNA adds executable array kernels with one width per cell (first order shared by Burgers and Euler; Burgers MUSCL

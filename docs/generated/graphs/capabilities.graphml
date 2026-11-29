@@ -60,12 +60,12 @@
       <data key="node_status">accepted</data>
     </node>
     <node id="nonuniform">
-      <data key="node_docs">["references/FV1D-nonuniform.md", "reviews/FVN/Closure_Evidence.md"]</data>
-      <data key="node_evidence">[{"id": "FVN", "paths": ["specifications/FV1D-nonuniform-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_docs">["reviews/FVN/Acceptance.md", "references/FV1D-nonuniform.md", "reviews/FVN/Closure_Evidence.md"]</data>
+      <data key="node_evidence">[{"id": "FVN", "paths": ["specifications/FV1D-nonuniform-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">geometry</data>
       <data key="node_label">Nonuniform geometry and exact-real updates</data>
       <data key="node_parent">fv1d</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="positivity">
       <data key="node_docs">["reviews/FVP/Acceptance.md"]</data>
@@ -238,12 +238,12 @@
       <data key="node_status">accepted</data>
     </node>
     <node id="median_dual_step">
-      <data key="node_docs">["references/M5.md", "reviews/M5/Track_B_Review.md"]</data>
-      <data key="node_evidence">[{"id": "M5", "paths": ["specifications/M5-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_docs">["reviews/M5/Acceptance.md", "references/M5.md", "reviews/M5/Track_B_Review.md"]</data>
+      <data key="node_evidence">[{"id": "M5", "paths": ["specifications/M5-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">numerical_method</data>
       <data key="node_label">Median-dual Euler explicit update</data>
       <data key="node_parent">multidimensional</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="two_triangles">
       <data key="node_docs">["benchmarks/ReviewCases/OrientedTriangles.lean"]</data>

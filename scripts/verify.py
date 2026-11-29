@@ -10,6 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+M5_ACCEPTED_REVISION = "9cf51ff4c2d37965c332ee1da724e8c097d1795c"
 M4_ACCEPTED_REVISION = "3a586a42546cba1784cc79269e3f9d1c5d843f0c"
 M4A_ACCEPTED_REVISION = "37c1e6ee4618b0183135c2795b3aa6ebea2f22d5"
 ACCEPTED_BASELINE = M4_ACCEPTED_REVISION
@@ -62,10 +63,10 @@ CATALOG_METHODS = (["FEM"], ["FVM"], ["FEM", "FVM"], ["method-free"])
 # Only these milestones take it (and reviews/Burgers-<m>/Acceptance.md) by default; see BURGERS.
 BURGERS_ACCEPTED_REVISION = "4c77f6e145f1f5d8cdd812a02dce2e7324d179c0"
 BURGERS_SERIES = ("B0", "B1", "B2", "B3", "B4", "E0", "E0b", "B3b", "E0c")
-CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "accepted", "M5": "pending",
+CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "accepted", "M5": "accepted",
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
-                  "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "pending",
+                  "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "pending", "FVT": "pending", "WENO": "pending", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
@@ -186,14 +187,15 @@ BURGERS = {
             "count": 19, "bridges": 8},
     # FVN: FV1D on a non-uniform periodic 1D mesh. Its scalar claims have trusted statements, bridges and a comparator
     # challenge, so it is checked as a Burgers milestone, with its own result map and bridge module (`bridge`).
-    # Independent implementation acceptance is pending (`pending`).
     "FVN": {"results": "specifications/FV1D-nonuniform-results.json",
             "approved": "3eb7cae92331f3107caa942aec4b797577e47d67",
             "statements": "CFDLean/Verification/FV1DNonuniformChallenge.lean",
             "statements_sha256": "15919e1b025ba49faba2f897d78f68ea903d062b8c97755209d467bf6f5f4057",
             "challenge": "Challenges/FV1DNonuniform.lean",
             "challenge_sha256": "280830599586c4c9dc69980375cd793fbc45f6b4d2715ae2f93c5e5d6ccf7a21",
-            "bridge": "CFDLean.Verification.FV1DNonuniformVerify", "pending": True,
+            "bridge": "CFDLean.Verification.FV1DNonuniformVerify",
+            "accepted_revision": "8eceb6ba55ed14f040ce4254e27ecba4968b7d96",
+            "acceptance_record": "reviews/FVN/Acceptance.md",
             "count": 17, "bridges": 9},
     # FVNA: executable array kernels on the non-uniform periodic 1D mesh. As E0c, the trusted statements of FVNA-M and
     # FVNA-T import, besides Mathlib, the hash-pinned kernel modules and real instances (`trusted_inputs`), here with
@@ -1218,7 +1220,8 @@ def main(record_raw_types=False):
         "m4_independent_acceptance": "accepted at " + M4_ACCEPTED_REVISION,
         "m5_approval_record": m5["approval_record"],
         "m5_proposal_review": "reviews/M5/proposal-3dcb73d/report/Review_Record.json",
-        "m5_independent_acceptance": "pending implementation review",
+        "m5_independent_acceptance": "accepted at " + M5_ACCEPTED_REVISION,
+        "m5_acceptance_record": "reviews/M5/Acceptance.md",
         "mc_n_results": MC_N_RESULTS, "mc_n_promised_theorems": mcn_promised,
         "mc_n_base_revision": MC_N_BASE_REVISION, "mc_n_unchanged_sources": mcn_sources,
         "catalog": CATALOG, "catalog_entries": catalog_entries,

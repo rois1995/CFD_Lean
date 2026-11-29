@@ -23,7 +23,7 @@ Binary64 work on the existing 1D step can proceed independently. Burgers and Eul
 first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.
 [1D executable regression matrix](https://github.com/rois1995/CFD_Lean/pull/65)
 
-Human review of the trusted Burgers statements and independent M5 review remain open on their respective tracks.
+Human scientific review of the trusted Burgers statements remains open.
 For future entries, name the prerequisite for the specific claim and state which work can proceed independently.
 Use the numbered priorities to choose among ready tasks. [Sequencing guide](SEQUENCING.md)
 
@@ -101,10 +101,8 @@ Use pull requests for repository changes, including documentation.
 
 ## Priority 0 - close the review and trust backlog
 
-1. Obtain an independent implementation verdict on the six frozen M5 result groups.
-   [M5 review handoff](../reviews/M5/Track_B_Review.md).
-2. Obtain final FVN implementation confirmation on the corrected #43 candidate. The generic conservation binding
-   was corrected and the historical FVN comparator passed. [FVN closure evidence](../reviews/FVN/Closure_Evidence.md).
+1. [x] Independently accept the six frozen M5 result groups. [M5 acceptance](../reviews/M5/Acceptance.md).
+2. [x] Independently accept the corrected FVN implementation. [FVN acceptance](../reviews/FVN/Acceptance.md).
 3. Obtain human scientific review of the trusted Burgers statements from B0 through E0c.
    [Statement review handoff](../reviews/Burgers-Implementation/Trusted_Statements_Handoff.md).
    The [implementation verdict](../reviews/Burgers-Implementation/Review.md) already covers the assembled B0-S
@@ -170,8 +168,8 @@ median-dual M1–M6 milestones retain their own geometry and scope.
 ### Non-uniform fixed 1D finite volume
 
 **Status.** FVN is implemented: first-order and MUSCL steps on a fixed non-uniform periodic mesh, eight frozen
-results, three exact controls and a trusted challenge for the scalar claims. Final independent implementation
-confirmation is pending. [Closure evidence](../reviews/FVN/Closure_Evidence.md). [Contract](../specifications/FV1D-nonuniform.md) · [Proof map](../references/FV1D-nonuniform.md)
+results, three exact controls and a trusted challenge for the scalar claims. The corrected implementation was
+[independently accepted](../reviews/FVN/Acceptance.md). [Contract](../specifications/FV1D-nonuniform.md) · [Proof map](../references/FV1D-nonuniform.md)
 
 Use Burgers to test geometry independently of the Euler model change. Apply the shared first-order step to both
 models on this mesh once their uniform-grid specializations are established.
