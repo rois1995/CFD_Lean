@@ -337,14 +337,15 @@
       "label": "E1 one-step binary64 certificate and native replay",
       "parent": "machine_arithmetic",
       "kind": "certificate",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": {
         "milestones": [
           "E1"
         ]
       },
       "docs": [
-        "references/E1.md"
+        "references/E1.md",
+        "reviews/E1/Acceptance.md"
       ]
     },
     {

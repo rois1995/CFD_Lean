@@ -100,7 +100,7 @@ that this file equals the generated text. Do not edit by hand.
 | FVA | accepted | 2 |
 | FVN | accepted | 17 |
 | FVNA | accepted | 20 |
-| E1 | pending | 4 |
+| E1 | accepted | 4 |
 | FVT | accepted | 5 |
 | WENO | accepted | 17 |
 | MD | accepted | 4 |
@@ -768,10 +768,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.run_nuLimiterEulerStepArray_stable` | FVNA-T | FVM | accepted | For a limiter other than none with mesh ratio L.theta, 0 ≤ dt, entries in [m, M] and 8 · dt · max(\|m\|, \|M\|) ≤ w[i], any number of non-uniform MUSCL Forward Euler kernel steps keep [m, M] and do not increase the total variation. |
 | `CFDLean.Exec.run_nuLimiterSsprk2StepArray_stable` | FVNA-T | FVM | accepted | The same bounds and total-variation result for any number of non-uniform MUSCL SSPRK2 kernel steps. |
 | `CFDLean.Exec.run_nuLimiterSsprk3StepArray_stable` | FVNA-T | FVM | accepted | The same bounds and total-variation result for any number of non-uniform MUSCL SSPRK3 kernel steps. |
-| `CFDLean.Exec.E1.value_isSome` | E1-1 | method-free | pending | Decoder succeeds exactly on finite binary64 values. |
-| `CFDLean.Exec.E1.cast_step` | E1-2 | FVM | pending | Casting the rational Burgers update to reals agrees with the entire exact-real array step. |
-| `CFDLean.Exec.E1.checkStep_sound` | E1-3 | FVM | pending | Acceptance implies finite output and a per-cell bound for the represented inputs. |
-| `CFDLean.Exec.E1.real_cell_bound` | E1-3 | FVM | pending | Every present real-step output is within the supplied absolute budget of the decoded observed cell. |
+| `CFDLean.Exec.E1.value_isSome` | E1-1 | method-free | accepted | Decoder succeeds exactly on finite binary64 values. |
+| `CFDLean.Exec.E1.cast_step` | E1-2 | FVM | accepted | Casting the rational Burgers update to reals agrees with the entire exact-real array step. |
+| `CFDLean.Exec.E1.checkStep_sound` | E1-3 | FVM | accepted | Acceptance implies finite output and a per-cell bound for the represented inputs. |
+| `CFDLean.Exec.E1.real_cell_bound` | E1-3 | FVM | accepted | Every present real-step output is within the supplied absolute budget of the decoded observed cell. |
 | `CFDLean.Exec.EulerTraces.face_admissible` | FVT-A | FVM | accepted | Every oriented face receives two admissible selected traces when all means are admissible. |
 | `CFDLean.Exec.EulerTraces.pair_sum` | FVT-M | FVM | accepted | The selected pair sums componentwise to twice its parent mean. |
 | `CFDLean.Exec.EulerTraces.retain_raw` | FVT-R | FVM | accepted | An admissible raw pair is retained exactly. |
