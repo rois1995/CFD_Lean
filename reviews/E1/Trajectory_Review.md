@@ -5,6 +5,15 @@ The independent external reviewer approved E1T-1, E1T-2 and E1T-3 at PR #96 head
 the earlier handoff at `8b709e1214b5b464583335e09ca406b3bf280d23`. The owner authorized
 freezing the reviewed experimental scope.
 
+Commit `38d0ada` corrected the handoff's candidate pin from `8b709e1` to the exact reviewed head `334df70`.
+The restack at `38d0ada` preserved both E1T Lean files, the proposal and the reference byte for byte.
+In the result map, only `status`, `review` and `reviewed_revision` changed.
+
+The proposal's pending status line is part of its frozen text. This record and the
+`experimental-frozen` result map give the current status. The experimental map is outside
+`scripts/verify.py`'s declaration and axiom audit. The evidence checksums pin the proposal
+and reference, and CI builds the ReviewCases module and runs the compiled replay.
+
 - [Proposal](../../specifications/E1-trajectory-experiment-proposal.md) at the reviewed revision has SHA-256
   `650a902c2873de50e94e11f68da8780885dee65529a68a24eb16e07c3beacf79`.
 - [Proof and replay map](../../references/E1-trajectory-experiment.md) at the reviewed revision has SHA-256
