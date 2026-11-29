@@ -436,9 +436,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 6338,
+    "roots": 6340,
     "unsafe_reached": [],
-    "visited": 66067
+    "visited": 66069
   },
   "source_modules": {
     "CFDLean": {
@@ -459,7 +459,7 @@
     },
     "CFDLean.Discrete.FixedMeshReconstruction": {
       "path": "CFDLean/Discrete/FixedMeshReconstruction.lean",
-      "sha256": "d78a0173695f52a364b255939a0d9b43b99ce375db57df3e33da1efd1d008ee0"
+      "sha256": "d55e7de7992ac71950f6fb558b30057b850bd688a9d8614c8fc7cd126321b01c"
     },
     "CFDLean.Discrete.Galerkin": {
       "path": "CFDLean/Discrete/Galerkin.lean",
@@ -36953,7 +36953,35 @@
       "type": "\u2200 {C : Type u_1} (x : C \u2192 CFDLean.Vector 2) (i : C) (stencil : C \u00d7 C),\n  CFDLean.FixedMesh.Reconstruction.ValidStencil x i stencil =\n    (CFDLean.FixedMesh.Reconstruction.determinant x i stencil \u2260 0)",
       "unsafe": false
     },
-    "CFDLean.FixedMesh.Reconstruction.affine_traces": {
+    "CFDLean.FixedMesh.Reconstruction.affine_boundaryTrace": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.evaluate_affine",
+        "CFDLean.FixedMesh.Reconstruction.gradient_affine",
+        "CFDLean.FixedMesh.Reconstruction.Points.boundary",
+        "CFDLean.FixedMesh.Reconstruction.ValidStencil",
+        "CFDLean.dot",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTrace",
+        "CFDLean.FixedMesh.Reconstruction.gradient"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.affine_boundaryTrace",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (a : Real) (\u03b2 : CFDLean.Vector (OfNat.ofNat 2)) (s : C \u2192 Prod C C)\n  (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (f : B)\n  (ho : CFDLean.FixedMesh.Reconstruction.ValidStencil p.centroid (m.owner f) (s (m.owner f))),\n  have u := fun i => HAdd.hAdd a (CFDLean.dot \u03b2 (p.centroid i));\n  Eq (g (m.owner f)) (CFDLean.FixedMesh.Reconstruction.gradient p.centroid u (m.owner f) (s (m.owner f)) ho) \u2192\n    Eq (CFDLean.FixedMesh.Reconstruction.boundaryTrace p m u g f) (HAdd.hAdd a (CFDLean.dot \u03b2 (p.boundary f)))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (a : \u211d) (\u03b2 : CFDLean.Vector 2) (s : C \u2192 C \u00d7 C) (g : C \u2192 CFDLean.Vector 2)\n  (f : B) (ho : CFDLean.FixedMesh.Reconstruction.ValidStencil p.centroid (m.owner f) (s (m.owner f))),\n  have u := fun i => a + CFDLean.dot \u03b2 (p.centroid i);\n  g (m.owner f) = CFDLean.FixedMesh.Reconstruction.gradient p.centroid u (m.owner f) (s (m.owner f)) ho \u2192\n    CFDLean.FixedMesh.Reconstruction.boundaryTrace p m u g f = a + CFDLean.dot \u03b2 (p.boundary f)",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.affine_interiorTrace": {
       "axioms": [
         "propext",
         "Classical.choice",
@@ -36963,7 +36991,34 @@
         "CFDLean.FixedMesh.Reconstruction.evaluate_affine",
         "CFDLean.FixedMesh.Reconstruction.interiorTraces",
         "CFDLean.FixedMesh.Reconstruction.gradient_affine",
-        "CFDLean.FixedMesh.Reconstruction.evaluate",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.FixedMesh.Reconstruction.ValidStencil",
+        "CFDLean.dot",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.FixedMesh.Reconstruction.Points.centroid",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedMesh.Reconstruction.Points",
+        "CFDLean.FixedMesh.Reconstruction.gradient",
+        "CFDLean.FixedMesh.Reconstruction.Points.interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "name": "CFDLean.FixedMesh.Reconstruction.affine_interiorTrace",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (a : Real) (\u03b2 : CFDLean.Vector (OfNat.ofNat 2)) (s : C \u2192 Prod C C)\n  (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (f : I)\n  (ht : CFDLean.FixedMesh.Reconstruction.ValidStencil p.centroid (m.tail f) (s (m.tail f)))\n  (hh : CFDLean.FixedMesh.Reconstruction.ValidStencil p.centroid (m.head f) (s (m.head f))),\n  have u := fun i => HAdd.hAdd a (CFDLean.dot \u03b2 (p.centroid i));\n  Eq (g (m.tail f)) (CFDLean.FixedMesh.Reconstruction.gradient p.centroid u (m.tail f) (s (m.tail f)) ht) \u2192\n    Eq (g (m.head f)) (CFDLean.FixedMesh.Reconstruction.gradient p.centroid u (m.head f) (s (m.head f)) hh) \u2192\n      Eq (CFDLean.FixedMesh.Reconstruction.interiorTraces p m u g f)\n        (Prod.mk (HAdd.hAdd a (CFDLean.dot \u03b2 (p.interior f))) (HAdd.hAdd a (CFDLean.dot \u03b2 (p.interior f))))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {B : Type u_3} (p : CFDLean.FixedMesh.Reconstruction.Points C I B)\n  (m : CFDLean.Assembly.Interfaces C I B) (a : \u211d) (\u03b2 : CFDLean.Vector 2) (s : C \u2192 C \u00d7 C) (g : C \u2192 CFDLean.Vector 2)\n  (f : I) (ht : CFDLean.FixedMesh.Reconstruction.ValidStencil p.centroid (m.tail f) (s (m.tail f)))\n  (hh : CFDLean.FixedMesh.Reconstruction.ValidStencil p.centroid (m.head f) (s (m.head f))),\n  have u := fun i => a + CFDLean.dot \u03b2 (p.centroid i);\n  g (m.tail f) = CFDLean.FixedMesh.Reconstruction.gradient p.centroid u (m.tail f) (s (m.tail f)) ht \u2192\n    g (m.head f) = CFDLean.FixedMesh.Reconstruction.gradient p.centroid u (m.head f) (s (m.head f)) hh \u2192\n      CFDLean.FixedMesh.Reconstruction.interiorTraces p m u g f =\n        (a + CFDLean.dot \u03b2 (p.interior f), a + CFDLean.dot \u03b2 (p.interior f))",
+      "unsafe": false
+    },
+    "CFDLean.FixedMesh.Reconstruction.affine_traces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.affine_boundaryTrace",
+        "CFDLean.FixedMesh.Reconstruction.interiorTraces",
         "CFDLean.Assembly.Interfaces.head",
         "CFDLean.FixedMesh.Reconstruction.Points.boundary",
         "CFDLean.FixedMesh.Reconstruction.ValidStencil",
@@ -36975,6 +37030,7 @@
         "CFDLean.Assembly.Interfaces.tail",
         "CFDLean.FixedMesh.Reconstruction.Points",
         "CFDLean.FixedMesh.Reconstruction.boundaryTrace",
+        "CFDLean.FixedMesh.Reconstruction.affine_interiorTrace",
         "CFDLean.FixedMesh.Reconstruction.gradient",
         "CFDLean.FixedMesh.Reconstruction.Points.interior"
       ],
@@ -163240,7 +163296,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 658,
+  "catalog_entries": 660,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -163844,5 +163900,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 658
+  "raw_types_checked": 660
 }
