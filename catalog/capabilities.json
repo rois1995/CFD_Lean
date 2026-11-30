@@ -306,13 +306,27 @@
       "label": "Trusted statements and proof bridges",
       "parent": "verification",
       "kind": "verification",
-      "status": "review",
+      "status": "accepted",
       "docs": [
         "CFDLean/Verification/BurgersB0Challenge.lean",
         "CFDLean/Verification/BurgersB0Verify.lean",
         "reviews/Burgers-Implementation/Trusted_Statements_Handoff.md",
-        "reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md"
-      ]
+        "reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md",
+        "reviews/Burgers-Implementation/Human_Signoff_2026-11-30.md"
+      ],
+      "evidence": {
+        "milestones": [
+          "B0",
+          "B1",
+          "B2",
+          "B3",
+          "B3b",
+          "B4",
+          "E0",
+          "E0b",
+          "E0c"
+        ]
+      }
     },
     {
       "id": "comparator",
