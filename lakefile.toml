@@ -50,3 +50,8 @@ root = "FV2Main"
 
 [[lean_lib]]
 name = "RunOutput"
+
+[[lean_exe]]
+name = "e1TrajectoryReplay"
+srcDir = "benchmarks"
+root = "E1TrajectoryReplay"

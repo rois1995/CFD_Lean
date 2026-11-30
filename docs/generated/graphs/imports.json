@@ -1695,6 +1695,13 @@
       "path": "benchmarks/E1NativeReplay.lean"
     },
     {
+      "id": "benchmarks.E1TrajectoryReplay",
+      "label": "benchmarks.E1TrajectoryReplay",
+      "module": "benchmarks.E1TrajectoryReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1TrajectoryReplay.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.E1.Binary64",
       "label": "benchmarks.ReviewCases.E1.Binary64",
       "module": "benchmarks.ReviewCases.E1.Binary64",
@@ -1721,6 +1728,13 @@
       "module": "benchmarks.ReviewCases.E1.ExactStep",
       "layer": "Benchmarks",
       "path": "benchmarks/ReviewCases/E1/ExactStep.lean"
+    },
+    {
+      "id": "benchmarks.ReviewCases.E1.Trajectory",
+      "label": "benchmarks.ReviewCases.E1.Trajectory",
+      "module": "benchmarks.ReviewCases.E1.Trajectory",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/E1/Trajectory.lean"
     },
     {
       "id": "benchmarks.ReviewCases.EulerReconstructedStep",
@@ -6620,6 +6634,13 @@
     {
       "source": "benchmarks.ReviewCases.E1.ExactStep",
       "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.E1.Trajectory",
+      "target": "CFDLean.Exec.E1.Budget",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
