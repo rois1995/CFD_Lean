@@ -1,6 +1,6 @@
 {
   "scope": "specifications/MD-linear-reconstruction-amendment-1.md",
-  "status": "implemented",
+  "status": "accepted",
   "freeze_record": "reviews/LR/Amendment-1_Contract_Freeze.md",
   "results": [
     {
@@ -67,7 +67,9 @@
       "controls": [
         "benchmarks/ReviewCases/periodic_mesh_oracle.py",
         "benchmarks/ReviewCases/lr_periodic_seam_oracle.py"
-      ]
+      ],
+      "bound_in": "specifications/MD-periodic-mesh-results.json"
     }
-  ]
+  ],
+  "acceptance": "reviews/LR/Amendment-1_Acceptance.md"
 }

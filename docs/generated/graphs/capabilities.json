@@ -835,12 +835,12 @@
       "label": "Periodic scalar linear traces and stencil refinement",
       "parent": "multidimensional",
       "kind": "numerical_method",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "LR-A1",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/MD-linear-reconstruction-amendment-1-results.json"
           ]
@@ -848,7 +848,7 @@
         {
           "id": "MD-MESH-LR",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/MD-periodic-mesh-results.json"
           ]
@@ -856,7 +856,8 @@
       ],
       "docs": [
         "references/MD-linear-reconstruction-amendment-1.md",
-        "reviews/LR/Amendment-1_Contract_Freeze.md"
+        "reviews/LR/Amendment-1_Contract_Freeze.md",
+        "reviews/LR/Amendment-1_Acceptance.md"
       ]
     },
     {

@@ -32,7 +32,7 @@
     },
     {
       "id": "MD-MESH-LR",
-      "status": "implemented",
+      "status": "accepted",
       "amendment": "specifications/MD-linear-reconstruction-amendment-1.md",
       "declarations": [
         "CFDLean.PeriodicMesh2D.liftedHead_sub_centroid",
@@ -43,7 +43,8 @@
       "controls": [
         "benchmarks/ReviewCases/periodic_mesh_oracle.py",
         "benchmarks/ReviewCases/lr_periodic_seam_oracle.py"
-      ]
+      ],
+      "acceptance": "reviews/LR/Amendment-1_Acceptance.md"
     },
     {
       "id": "MD-MESH-X",

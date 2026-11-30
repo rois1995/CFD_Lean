@@ -22,4 +22,5 @@ length-indexed `Values` vectors like the original mesh generator.
 The [Lean replay](../benchmarks/ReviewCases/PeriodicMeshSeam.lean) checks exact seam geometry and scalar traces
 against the rational [amendment oracle](../benchmarks/ReviewCases/lr_periodic_seam_oracle.py).
 Affine reproduction applies to nonwrapping stencils and chart-local faces.
-Implementation acceptance is pending. This milestone ends at traces and exact-real stencil refinement.
+The implementation has [independent acceptance](../reviews/LR/Amendment-1_Acceptance.md).
+This milestone ends at traces and exact-real stencil refinement.

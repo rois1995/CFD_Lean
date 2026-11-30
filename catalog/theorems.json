@@ -8967,7 +8967,7 @@
       "id": "LR-A1-K",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -8980,7 +8980,7 @@
       "id": "LR-A1-K",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -8993,7 +8993,7 @@
       "id": "LR-A1-K",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -9006,7 +9006,7 @@
       "id": "LR-A1-K",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -9019,7 +9019,7 @@
       "id": "LR-A1-A",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.PeriodicMeshSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -9032,7 +9032,7 @@
       "id": "LR-A1-A",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.PeriodicMeshSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -9045,7 +9045,7 @@
       "id": "LR-A1-A",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.PeriodicMeshSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -9058,7 +9058,7 @@
       "id": "LR-A1-A",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.PeriodicMeshSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -9071,7 +9071,7 @@
       "id": "LR-A1-O",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -9084,7 +9084,7 @@
       "id": "LR-A1-O",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -9097,7 +9097,7 @@
       "id": "LR-A1-R",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -9110,7 +9110,7 @@
       "id": "LR-A1-R",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -9123,7 +9123,7 @@
       "id": "LR-A1-R",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -9136,7 +9136,7 @@
       "id": "LR-A1-R",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -9149,7 +9149,7 @@
       "id": "LR-A1-R",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -9162,7 +9162,7 @@
       "id": "LR-A1-Z",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -9175,7 +9175,7 @@
       "id": "LR-A1-Z",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -9188,7 +9188,7 @@
       "id": "LR-A1-Z",
       "milestone": "LR-A1",
       "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -9201,7 +9201,7 @@
       "id": "MD-MESH-LR",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMeshSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -9214,7 +9214,7 @@
       "id": "MD-MESH-LR",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMeshSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -9227,7 +9227,7 @@
       "id": "MD-MESH-LR",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMeshSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -9240,7 +9240,7 @@
       "id": "MD-MESH-LR",
       "milestone": "MD-MESH",
       "module": "CFDLean.Exec.PeriodicMeshSeam",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
