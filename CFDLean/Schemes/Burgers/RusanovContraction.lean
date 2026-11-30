@@ -55,4 +55,56 @@ theorem eulerStep_l1_contraction {n : ℕ} (g : Grid (Fin n)) {dx dt A : ℝ}
   Time.l1_contraction _ _ _ (eulerStep_monotoneOn g hdx hdt hcfl)
     (fun w _ => eulerStep_sum g dx dt hdx.ne' w) hu hv
 
+/-- The E1P CFL retains the shared box in each exact Forward Euler stage. -/
+theorem eulerStep_mem_sharedBox {n : ℕ} (g : Grid (Fin n)) {dx dt A : ℝ}
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (hcfl : 4 * A * dt ≤ dx)
+    {u : Fin n → ℝ} (hu : u ∈ Set.Icc (fun _ => -A) (fun _ => A)) :
+    eulerStep g dx dt u ∈ Set.Icc (fun _ => -A) (fun _ => A) := by
+  have hcfl' : 2 * (dt * max |(-A)| |A|) ≤ dx := by
+    simp only [abs_neg, abs_of_nonneg hA, max_self]
+    nlinarith [mul_nonneg hA hdt]
+  have h := eulerStep_mem g dx dt (-A) A hdx hdt hcfl' u (fun i => ⟨hu.1 i, hu.2 i⟩)
+  exact ⟨fun i => (h i).1, fun i => (h i).2⟩
+
+/-- The exact Shu–Osher step retains the shared box under the E1P CFL. -/
+theorem ssprk3Step_mem_sharedBox {n : ℕ} (g : Grid (Fin n)) {dx dt A : ℝ}
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (hcfl : 4 * A * dt ≤ dx)
+    {u : Fin n → ℝ} (hu : u ∈ Set.Icc (fun _ => -A) (fun _ => A)) :
+    ssprk3Step g dx dt u ∈ Set.Icc (fun _ => -A) (fun _ => A) :=
+  Time.SSP.ssprk3_mem _ _ (convex_Icc _ _)
+    (fun _ => eulerStep_mem_sharedBox g hdx hdt hA hcfl) u hu
+
+/-- Positive affine weights transfer Euler order preservation to the Shu–Osher step. -/
+theorem ssprk3Step_monotoneOn {n : ℕ} (g : Grid (Fin n)) {dx dt A : ℝ}
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (hcfl : 4 * A * dt ≤ dx) :
+    MonotoneOn (ssprk3Step g dx dt) (Set.Icc (fun _ => -A) (fun _ => A)) := by
+  let H := eulerStep g dx dt
+  let B : Set (Fin n → ℝ) := Set.Icc (fun _ => -A) (fun _ => A)
+  have hH : ∀ u ∈ B, H u ∈ B := fun _ => eulerStep_mem_sharedBox g hdx hdt hA hcfl
+  have hm : MonotoneOn H B := eulerStep_monotoneOn g hdx hdt hcfl
+  intro u hu v hv huv
+  have h1 := hm hu hv huv
+  have h2 := hm (hH _ hu) (hH _ hv) h1
+  let Z (w : Fin n → ℝ) := (3 / 4 : ℝ) • w + (1 / 4 : ℝ) • H (H w)
+  have hz (w : Fin n → ℝ) (hw : w ∈ B) : Z w ∈ B :=
+    (convex_Icc _ _ : Convex ℝ B) hw (hH _ (hH _ hw)) (by norm_num) (by norm_num) (by norm_num)
+  have hZ : Z u ≤ Z v := by
+    intro i
+    simp only [Z, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    linarith [huv i, h2 i]
+  have h3 := hm (hz u hu) (hz v hv) hZ
+  intro i
+  change (1 / 3 : ℝ) * u i + (2 / 3 : ℝ) * H (Z u) i ≤
+    (1 / 3 : ℝ) * v i + (2 / 3 : ℝ) * H (Z v) i
+  linarith [huv i, h3 i]
+
+/-- Order and the existing SSPRK3 conservation law give L¹ contraction on the shared box. -/
+theorem ssprk3Step_l1_contraction {n : ℕ} (g : Grid (Fin n)) {dx dt A : ℝ}
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (hcfl : 4 * A * dt ≤ dx)
+    {u v : Fin n → ℝ} (hu : u ∈ Set.Icc (fun _ => -A) (fun _ => A))
+    (hv : v ∈ Set.Icc (fun _ => -A) (fun _ => A)) :
+    Time.l1Distance (ssprk3Step g dx dt u) (ssprk3Step g dx dt v) ≤ Time.l1Distance u v :=
+  Time.l1_contraction _ _ _ (ssprk3Step_monotoneOn g hdx hdt hA hcfl)
+    (fun w _ => ssprk3Step_sum g dx dt hdx.ne' w) hu hv
+
 end CFDLean.Burgers.Rusanov
