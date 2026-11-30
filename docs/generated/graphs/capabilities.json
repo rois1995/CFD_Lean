@@ -697,6 +697,27 @@
       ]
     },
     {
+      "id": "fixed_mesh_linear_traces",
+      "label": "Fixed-mesh 2D scalar linear traces",
+      "parent": "multidimensional",
+      "kind": "numerical_method",
+      "status": "implemented",
+      "evidence": [
+        {
+          "id": "LR",
+          "type": "milestones",
+          "status": "pending",
+          "paths": [
+            "specifications/MD-linear-reconstruction-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "references/MD-linear-reconstruction.md",
+        "reviews/LR/Contract_Freeze.md"
+      ]
+    },
+    {
       "id": "fixed_mesh_fv2d",
       "label": "Shared fixed-mesh execution and refinement",
       "parent": "multidimensional",
@@ -1013,6 +1034,11 @@
     {
       "source": "multidimensional",
       "target": "fixed_mesh_reindex",
+      "kind": "contains"
+    },
+    {
+      "source": "multidimensional",
+      "target": "fixed_mesh_linear_traces",
       "kind": "contains"
     },
     {

@@ -76,7 +76,7 @@
       "source": "Benchmarks",
       "target": "Discrete",
       "kind": "import",
-      "count": 5
+      "count": 6
     },
     {
       "source": "Benchmarks",
@@ -184,7 +184,7 @@
       "source": "Library",
       "target": "Discrete",
       "kind": "import",
-      "count": 20
+      "count": 21
     },
     {
       "source": "Library",

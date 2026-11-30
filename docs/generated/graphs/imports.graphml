@@ -26,6 +26,12 @@
       <data key="node_module">CFDLean.Discrete.FixedMesh</data>
       <data key="node_path">CFDLean/Discrete/FixedMesh.lean</data>
     </node>
+    <node id="CFDLean.Discrete.FixedMeshReconstruction">
+      <data key="node_label">CFDLean.Discrete.FixedMeshReconstruction</data>
+      <data key="node_layer">Discrete</data>
+      <data key="node_module">CFDLean.Discrete.FixedMeshReconstruction</data>
+      <data key="node_path">CFDLean/Discrete/FixedMeshReconstruction.lean</data>
+    </node>
     <node id="CFDLean.Discrete.Galerkin">
       <data key="node_label">CFDLean.Discrete.Galerkin</data>
       <data key="node_layer">Discrete</data>
@@ -1520,6 +1526,12 @@
       <data key="node_module">benchmarks.ReviewCases.FixedMeshAssembly</data>
       <data key="node_path">benchmarks/ReviewCases/FixedMeshAssembly.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.FixedMeshReconstruction">
+      <data key="node_label">benchmarks.ReviewCases.FixedMeshReconstruction</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.FixedMeshReconstruction</data>
+      <data key="node_path">benchmarks/ReviewCases/FixedMeshReconstruction.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.GradedWeno">
       <data key="node_label">benchmarks.ReviewCases.GradedWeno</data>
       <data key="node_layer">Benchmarks</data>
@@ -1579,6 +1591,11 @@
       <data key="edge_target_layer">Discrete</data>
     </edge>
     <edge source="CFDLean.Discrete.FixedMesh" target="CFDLean.Discrete.Assembly">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Discrete</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Discrete.FixedMeshReconstruction" target="CFDLean.Discrete.FixedGeometry">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Discrete</data>
       <data key="edge_target_layer">Discrete</data>
@@ -4153,6 +4170,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Discrete</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Discrete.FixedMeshReconstruction">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Discrete.Galerkin">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -5019,6 +5041,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.FixedMeshAssembly" target="CFDLean.Discrete.FixedMesh">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.FixedMeshReconstruction" target="CFDLean.Discrete.FixedMeshReconstruction">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Discrete</data>

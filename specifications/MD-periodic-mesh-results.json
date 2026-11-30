@@ -14,6 +14,8 @@
     },
     {
       "id": "MD-MESH-LR",
+      "status": "deferred",
+      "amendment": "specifications/MD-linear-reconstruction-amendment-1.md",
       "declarations": [],
       "controls": ["benchmarks/ReviewCases/periodic_mesh_oracle.py"]
     },

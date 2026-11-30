@@ -13,12 +13,15 @@ feed empirical Euler density-wave and smooth Burgers convergence studies.
 
 ## Next multidimensional milestone
 
-Review and freeze the [periodic 2D mesh family](../specifications/MD-periodic-mesh-proposal.md)
-and its local reconstruction offsets at the seam. The mesh proposal can rely on accepted
-fixed geometry and indexed execution. The [LR implementation](https://github.com/rois1995/CFD_Lean/pull/98)
-has its own review checkpoint. Limited scalar MUSCL will need both results; executable refinement and
-convergence controls follow under a separate contract.
-[FG-R acceptance](../reviews/FG/Acceptance.md) · [FGA acceptance](../reviews/FGA/Acceptance.md)
+The [fixed-mesh 2D scalar linear trace contract](../specifications/MD-linear-reconstruction-proposal.md)
+has an [independent freeze](../reviews/LR/Contract_Freeze.md). The [implementation](../references/MD-linear-reconstruction.md)
+proves the five exact-real claims and checks the four-cell oracle through the production definitions.
+The implementation has merged; independent implementation acceptance is pending.
+
+The [MD-MESH proposal](../specifications/MD-periodic-mesh-proposal.md) seeks a separate freeze for the
+periodic geometry, indexing and arithmetic-polymorphic generator. Freeze the
+[LR seam amendment](../specifications/MD-linear-reconstruction-amendment-1.md) only after recording LR
+acceptance. Limited reconstruction and solver stepping require their own contract.
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
 first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.

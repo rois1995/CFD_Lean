@@ -2,6 +2,7 @@ digraph {
   "CFDLean.Discrete.Assembly" [label="CFDLean.Discrete.Assembly", layer="Discrete", module="CFDLean.Discrete.Assembly", path="CFDLean/Discrete/Assembly.lean"];
   "CFDLean.Discrete.FixedGeometry" [label="CFDLean.Discrete.FixedGeometry", layer="Discrete", module="CFDLean.Discrete.FixedGeometry", path="CFDLean/Discrete/FixedGeometry.lean"];
   "CFDLean.Discrete.FixedMesh" [label="CFDLean.Discrete.FixedMesh", layer="Discrete", module="CFDLean.Discrete.FixedMesh", path="CFDLean/Discrete/FixedMesh.lean"];
+  "CFDLean.Discrete.FixedMeshReconstruction" [label="CFDLean.Discrete.FixedMeshReconstruction", layer="Discrete", module="CFDLean.Discrete.FixedMeshReconstruction", path="CFDLean/Discrete/FixedMeshReconstruction.lean"];
   "CFDLean.Discrete.Galerkin" [label="CFDLean.Discrete.Galerkin", layer="Discrete", module="CFDLean.Discrete.Galerkin", path="CFDLean/Discrete/Galerkin.lean"];
   "CFDLean.Discrete.Mesh" [label="CFDLean.Discrete.Mesh", layer="Discrete", module="CFDLean.Discrete.Mesh", path="CFDLean/Discrete/Mesh.lean"];
   "CFDLean.Discrete.Periodic.Conservation" [label="CFDLean.Discrete.Periodic.Conservation", layer="Discrete", module="CFDLean.Discrete.Periodic.Conservation", path="CFDLean/Discrete/Periodic/Conservation.lean"];
@@ -251,6 +252,7 @@ digraph {
   "benchmarks.ReviewCases.FixedEulerControl" [label="benchmarks.ReviewCases.FixedEulerControl", layer="Benchmarks", module="benchmarks.ReviewCases.FixedEulerControl", path="benchmarks/ReviewCases/FixedEulerControl.lean"];
   "benchmarks.ReviewCases.FixedMeshArray" [label="benchmarks.ReviewCases.FixedMeshArray", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshArray", path="benchmarks/ReviewCases/FixedMeshArray.lean"];
   "benchmarks.ReviewCases.FixedMeshAssembly" [label="benchmarks.ReviewCases.FixedMeshAssembly", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshAssembly", path="benchmarks/ReviewCases/FixedMeshAssembly.lean"];
+  "benchmarks.ReviewCases.FixedMeshReconstruction" [label="benchmarks.ReviewCases.FixedMeshReconstruction", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshReconstruction", path="benchmarks/ReviewCases/FixedMeshReconstruction.lean"];
   "benchmarks.ReviewCases.GradedWeno" [label="benchmarks.ReviewCases.GradedWeno", layer="Benchmarks", module="benchmarks.ReviewCases.GradedWeno", path="benchmarks/ReviewCases/GradedWeno.lean"];
   "benchmarks.ReviewCases.OrientedTriangles" [label="benchmarks.ReviewCases.OrientedTriangles", layer="Benchmarks", module="benchmarks.ReviewCases.OrientedTriangles", path="benchmarks/ReviewCases/OrientedTriangles.lean"];
   "benchmarks.ReviewCases.Reconstruction" [label="benchmarks.ReviewCases.Reconstruction", layer="Benchmarks", module="benchmarks.ReviewCases.Reconstruction", path="benchmarks/ReviewCases/Reconstruction.lean"];
@@ -262,6 +264,7 @@ digraph {
   "CFDLean.Discrete.Assembly" -> "CFDLean.Schemes.Roe.Flux" [kind="import", source_layer="Discrete", target_layer="Schemes"];
   "CFDLean.Discrete.FixedGeometry" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Discrete.FixedMesh" -> "CFDLean.Discrete.Assembly" [kind="import", source_layer="Discrete", target_layer="Discrete"];
+  "CFDLean.Discrete.FixedMeshReconstruction" -> "CFDLean.Discrete.FixedGeometry" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Discrete.Galerkin" -> "CFDLean.Discrete.Mesh" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Discrete.Mesh" -> "CFDLean.Geometry.Simplex" [kind="import", source_layer="Discrete", target_layer="Geometry"];
   "CFDLean.Discrete.Periodic.Conservation" -> "CFDLean.Discrete.Periodic.FiniteVolume" [kind="import", source_layer="Discrete", target_layer="Discrete"];
@@ -776,6 +779,7 @@ digraph {
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Spec.Item9" [kind="import", source_layer="Verification", target_layer="Papers"];
   "CFDLean" -> "CFDLean.Discrete.Assembly" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Library", target_layer="Discrete"];
+  "CFDLean" -> "CFDLean.Discrete.FixedMeshReconstruction" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.Galerkin" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.Mesh" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.Periodic.Conservation" [kind="import", source_layer="Library", target_layer="Discrete"];
@@ -950,6 +954,7 @@ digraph {
   "benchmarks.ReviewCases.FixedEulerControl" -> "CFDLean.Exec.Euler2DRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FixedMeshArray" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FixedMeshAssembly" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
+  "benchmarks.ReviewCases.FixedMeshReconstruction" -> "CFDLean.Discrete.FixedMeshReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.GradedWeno" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.Muscl" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.MusclReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];

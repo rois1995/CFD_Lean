@@ -114,7 +114,7 @@ def check(n, shear):
 
 
 if __name__ == "__main__":
-    for n in (2, 3):
-        for shear in (Q(0), Q(1, 2), -Q(1, 2)):
+    for n in (2, 3, 4):
+        for shear in (Q(0), Q(1, 2), -Q(1, 2), Q(1)):
             check(n, shear)
-    print("Periodic mesh oracle passed on Cartesian and sheared N=2,3 grids")
+    print("Periodic mesh oracle passed on Cartesian and sheared N=2,3,4 grids")
