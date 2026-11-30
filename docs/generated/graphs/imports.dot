@@ -36,6 +36,8 @@ digraph {
   "CFDLean.Exec.E1.ExactStep" [label="CFDLean.Exec.E1.ExactStep", layer="Exec", module="CFDLean.Exec.E1.ExactStep", path="CFDLean/Exec/E1/ExactStep.lean"];
   "CFDLean.Exec.E1.Propagation" [label="CFDLean.Exec.E1.Propagation", layer="Exec", module="CFDLean.Exec.E1.Propagation", path="CFDLean/Exec/E1/Propagation.lean"];
   "CFDLean.Exec.E1.PropagationChecker" [label="CFDLean.Exec.E1.PropagationChecker", layer="Exec", module="CFDLean.Exec.E1.PropagationChecker", path="CFDLean/Exec/E1/PropagationChecker.lean"];
+  "CFDLean.Exec.E1.SSPRK3" [label="CFDLean.Exec.E1.SSPRK3", layer="Exec", module="CFDLean.Exec.E1.SSPRK3", path="CFDLean/Exec/E1/SSPRK3.lean"];
+  "CFDLean.Exec.E1.SSPRK3Checker" [label="CFDLean.Exec.E1.SSPRK3Checker", layer="Exec", module="CFDLean.Exec.E1.SSPRK3Checker", path="CFDLean/Exec/E1/SSPRK3Checker.lean"];
   "CFDLean.Exec.Euler2D" [label="CFDLean.Exec.Euler2D", layer="Exec", module="CFDLean.Exec.Euler2D", path="CFDLean/Exec/Euler2D.lean"];
   "CFDLean.Exec.Euler2DRefinement" [label="CFDLean.Exec.Euler2DRefinement", layer="Exec", module="CFDLean.Exec.Euler2DRefinement", path="CFDLean/Exec/Euler2DRefinement.lean"];
   "CFDLean.Exec.EulerReconstruction" [label="CFDLean.Exec.EulerReconstruction", layer="Exec", module="CFDLean.Exec.EulerReconstruction", path="CFDLean/Exec/EulerReconstruction.lean"];
@@ -248,6 +250,7 @@ digraph {
   "StatementChecks" [label="StatementChecks", layer="Verification", module="StatementChecks", path="StatementChecks.lean"];
   "benchmarks.E1NativeReplay" [label="benchmarks.E1NativeReplay", layer="Benchmarks", module="benchmarks.E1NativeReplay", path="benchmarks/E1NativeReplay.lean"];
   "benchmarks.E1PropagationReplay" [label="benchmarks.E1PropagationReplay", layer="Benchmarks", module="benchmarks.E1PropagationReplay", path="benchmarks/E1PropagationReplay.lean"];
+  "benchmarks.E1SSPRK3Replay" [label="benchmarks.E1SSPRK3Replay", layer="Benchmarks", module="benchmarks.E1SSPRK3Replay", path="benchmarks/E1SSPRK3Replay.lean"];
   "benchmarks.E1TrajectoryReplay" [label="benchmarks.E1TrajectoryReplay", layer="Benchmarks", module="benchmarks.E1TrajectoryReplay", path="benchmarks/E1TrajectoryReplay.lean"];
   "benchmarks.ReviewCases.E1.Binary64" [label="benchmarks.ReviewCases.E1.Binary64", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Binary64", path="benchmarks/ReviewCases/E1/Binary64.lean"];
   "benchmarks.ReviewCases.E1.Budget" [label="benchmarks.ReviewCases.E1.Budget", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Budget", path="benchmarks/ReviewCases/E1/Budget.lean"];
@@ -317,6 +320,9 @@ digraph {
   "CFDLean.Exec.E1.Propagation" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Propagation" -> "CFDLean.Schemes.Burgers.RusanovContraction" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.E1.PropagationChecker" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.SSPRK3" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.SSPRK3" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.SSPRK3Checker" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.Euler2D" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.Euler2D" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.Euler2DRefinement" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -827,6 +833,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.E1.SSPRK3" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.Euler2DRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.EulerReconstructionRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -945,7 +952,7 @@ digraph {
   "FV2Main" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
-  "FVMain" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FVMain" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.EulerReconstruction" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "Integrity" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
@@ -966,6 +973,7 @@ digraph {
   "StatementChecks" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
   "benchmarks.E1NativeReplay" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1PropagationReplay" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.E1SSPRK3Replay" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.Binary64" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.Budget" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.ExactStep" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

@@ -60,3 +60,8 @@ root = "E1TrajectoryReplay"
 name = "e1PropagationReplay"
 srcDir = "benchmarks"
 root = "E1PropagationReplay"
+
+[[lean_exe]]
+name = "e1SSPRK3Replay"
+srcDir = "benchmarks"
+root = "E1SSPRK3Replay"

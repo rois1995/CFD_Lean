@@ -260,6 +260,20 @@
       "path": "CFDLean/Exec/E1/PropagationChecker.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.SSPRK3",
+      "label": "CFDLean.Exec.E1.SSPRK3",
+      "module": "CFDLean.Exec.E1.SSPRK3",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/SSPRK3.lean"
+    },
+    {
+      "id": "CFDLean.Exec.E1.SSPRK3Checker",
+      "label": "CFDLean.Exec.E1.SSPRK3Checker",
+      "module": "CFDLean.Exec.E1.SSPRK3Checker",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/SSPRK3Checker.lean"
+    },
+    {
       "id": "CFDLean.Exec.Euler2D",
       "label": "CFDLean.Exec.Euler2D",
       "module": "CFDLean.Exec.Euler2D",
@@ -1744,6 +1758,13 @@
       "path": "benchmarks/E1PropagationReplay.lean"
     },
     {
+      "id": "benchmarks.E1SSPRK3Replay",
+      "label": "benchmarks.E1SSPRK3Replay",
+      "module": "benchmarks.E1SSPRK3Replay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1SSPRK3Replay.lean"
+    },
+    {
       "id": "benchmarks.E1TrajectoryReplay",
       "label": "benchmarks.E1TrajectoryReplay",
       "module": "benchmarks.E1TrajectoryReplay",
@@ -2224,6 +2245,27 @@
     {
       "source": "CFDLean.Exec.E1.PropagationChecker",
       "target": "CFDLean.Exec.E1.Budget",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SSPRK3",
+      "target": "CFDLean.Exec.E1.Propagation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SSPRK3",
+      "target": "CFDLean.Exec.E1.SSPRK3Checker",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SSPRK3Checker",
+      "target": "CFDLean.Exec.E1.PropagationChecker",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -5800,6 +5842,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.E1.SSPRK3",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.Euler2DRefinement",
       "kind": "import",
       "source_layer": "Library",
@@ -6626,7 +6675,7 @@
     },
     {
       "source": "FVMain",
-      "target": "CFDLean.Exec.E1.Budget",
+      "target": "CFDLean.Exec.E1.SSPRK3Checker",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"
@@ -6767,6 +6816,13 @@
     {
       "source": "benchmarks.E1PropagationReplay",
       "target": "CFDLean.Exec.E1.PropagationChecker",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.E1SSPRK3Replay",
+      "target": "CFDLean.Exec.E1.SSPRK3Checker",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
