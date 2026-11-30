@@ -8694,7 +8694,7 @@
       "id": "E1S-1",
       "milestone": "E1S",
       "module": "CFDLean.Exec.E1.SSPRK3",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8707,7 +8707,7 @@
       "id": "E1S-1",
       "milestone": "E1S",
       "module": "CFDLean.Exec.E1.SSPRK3",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8720,7 +8720,7 @@
       "id": "E1S-2",
       "milestone": "E1S",
       "module": "CFDLean.Schemes.Burgers.RusanovContraction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8733,7 +8733,7 @@
       "id": "E1S-2",
       "milestone": "E1S",
       "module": "CFDLean.Schemes.Burgers.RusanovContraction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8746,7 +8746,7 @@
       "id": "E1S-2",
       "milestone": "E1S",
       "module": "CFDLean.Schemes.Burgers.RusanovContraction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8759,7 +8759,7 @@
       "id": "E1S-2",
       "milestone": "E1S",
       "module": "CFDLean.Schemes.Burgers.RusanovContraction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8772,7 +8772,7 @@
       "id": "E1S-3",
       "milestone": "E1S",
       "module": "CFDLean.Exec.E1.SSPRK3",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8785,7 +8785,7 @@
       "id": "E1S-4",
       "milestone": "E1S",
       "module": "CFDLean.Exec.E1.SSPRK3",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

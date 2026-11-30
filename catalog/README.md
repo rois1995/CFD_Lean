@@ -605,10 +605,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedEuler.component_balance` | E2-C | FVM | accepted | Each conserved component changes by its realized boundary exchange. |
 | `CFDLean.Burgers.Rusanov.eulerStep_monotoneOn` | E1P-2 | FVM | accepted | The periodic Burgers Forward Euler step preserves order on the shared CFL box. |
 | `CFDLean.Burgers.Rusanov.eulerStep_l1_contraction` | E1P-2 | FVM | accepted | The conservative Burgers Forward Euler step contracts L¹ on the shared CFL box. |
-| `CFDLean.Burgers.Rusanov.ssprk3Stages_mem_sharedBox` | E1S-2 | FVM | pending | Every exact intermediate Euler and affine stage stays in the shared box. |
-| `CFDLean.Burgers.Rusanov.ssprk3Step_mem_sharedBox` | E1S-2 | FVM | pending | The exact SSPRK3 step retains the shared box under the E1P CFL. |
-| `CFDLean.Burgers.Rusanov.ssprk3Step_monotoneOn` | E1S-2 | FVM | pending | Positive Shu–Osher weights preserve the Euler ordering under the E1P CFL. |
-| `CFDLean.Burgers.Rusanov.ssprk3Step_l1_contraction` | E1S-2 | FVM | pending | The exact SSPRK3 step contracts the L¹ distance on the shared box. |
+| `CFDLean.Burgers.Rusanov.ssprk3Stages_mem_sharedBox` | E1S-2 | FVM | accepted | Every exact intermediate Euler and affine stage stays in the shared box. |
+| `CFDLean.Burgers.Rusanov.ssprk3Step_mem_sharedBox` | E1S-2 | FVM | accepted | The exact SSPRK3 step retains the shared box under the E1P CFL. |
+| `CFDLean.Burgers.Rusanov.ssprk3Step_monotoneOn` | E1S-2 | FVM | accepted | Positive Shu–Osher weights preserve the Euler ordering under the E1P CFL. |
+| `CFDLean.Burgers.Rusanov.ssprk3Step_l1_contraction` | E1S-2 | FVM | accepted | The exact SSPRK3 step contracts the L¹ distance on the shared box. |
 
 ## Time (111)
 
@@ -829,9 +829,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.propagation_bound` | E1P-3 | FVM | accepted | Local per-cell bounds accumulate linearly in weighted L¹ along a box-checked trace. |
 | `CFDLean.Exec.E1.cell_error_le` | E1P-3 | FVM | accepted | The weighted L¹ arithmetic bound divided by positive cell width bounds each cell. |
 | `CFDLean.Exec.E1.checkPropagation_sound` | E1P-4 | FVM | accepted | The returned rational prefix bounds enclose the decoded trace relative to the exact-real discrete trajectory. |
-| `CFDLean.Exec.E1.SSPRK3.step_words` | E1S-1 | FVM | pending | Accepted stage words equal the five observations of the logical SSPRK3 step. |
-| `CFDLean.Exec.E1.SSPRK3.local_bound` | E1S-1 | FVM | pending | Three Euler and two affine budgets plus coefficient error enclose the weighted local discrepancy. |
-| `CFDLean.Exec.E1.SSPRK3.propagation_bound` | E1S-3 | FVM | pending | Local arithmetic budgets bound every prefix of a variable-timestep SSPRK3 trajectory. |
-| `CFDLean.Exec.E1.SSPRK3.checkTrace_sound` | E1S-4 | FVM | pending | An accepted trace matches the logical stages and satisfies every returned weighted L¹ and per-cell bound. |
+| `CFDLean.Exec.E1.SSPRK3.step_words` | E1S-1 | FVM | accepted | Accepted stage words equal the five observations of the logical SSPRK3 step. |
+| `CFDLean.Exec.E1.SSPRK3.local_bound` | E1S-1 | FVM | accepted | Three Euler and two affine budgets plus coefficient error enclose the weighted local discrepancy. |
+| `CFDLean.Exec.E1.SSPRK3.propagation_bound` | E1S-3 | FVM | accepted | Local arithmetic budgets bound every prefix of a variable-timestep SSPRK3 trajectory. |
+| `CFDLean.Exec.E1.SSPRK3.checkTrace_sound` | E1S-4 | FVM | accepted | An accepted trace matches the logical stages and satisfies every returned weighted L¹ and per-cell bound. |
 | `CFDLean.Exec.Mesh2D.Periodic.geometry_refines` | MD-MESH-X | FVM | accepted | Over the reals, the generated indexed mesh fields agree after relabeling. |
 | `CFDLean.Exec.Mesh2D.Periodic.points_refine` | MD-MESH-X | FVM | accepted | Over the reals, generated centroids, midpoints and squared scale agree. |

@@ -3,7 +3,8 @@
 The [frozen proposal](../specifications/E1S-ssprk3-proposal.md) and
 [scope review](../reviews/E1S/Contract_Freeze.md) define arithmetic discrepancy
 relative to the exact-real discrete SSPRK3 trajectory. The
-[result map](../specifications/E1S-results.json) binds the implementation candidate.
+[result map](../specifications/E1S-results.json) binds the results accepted in the
+[independent implementation review](../reviews/E1S/Acceptance.md).
 
 | Obligation | Proof and control |
 | --- | --- |

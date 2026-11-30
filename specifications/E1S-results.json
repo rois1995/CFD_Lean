@@ -1,6 +1,7 @@
 {
   "scope": "specifications/E1S-ssprk3-proposal.md",
-  "status": "implemented-awaiting-independent-acceptance",
+  "status": "accepted",
+  "acceptance": "reviews/E1S/Acceptance.md",
   "review": "reviews/E1S/Contract_Freeze.md",
   "results": [
     {
