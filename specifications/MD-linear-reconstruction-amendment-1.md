@@ -1,7 +1,11 @@
 # Proposed LR amendment 1 for periodic seams
 
-**Status: deferred.** This is a draft scoped amendment. Record independent implementation acceptance
-of LR in its own PR before requesting a freeze. The current MD-MESH freeze excludes this amendment.
+**Decision requested.** Independently freeze this scoped amendment before Lean implementation.
+Exact parent `1035376b8328332c9c8f9d7922934cc2a45f2fec`.
+The accepted [LR implementation](../reviews/LR/Acceptance.md) and
+[MD-MESH-G/I/X implementation](../reviews/MD-MESH/Acceptance.md) are prerequisites.
+The [draft result map](MD-linear-reconstruction-amendment-1-results.json) identifies the claims for this review.
+MD-MESH-LR remains deferred in the accepted mesh result map until the amendment is implemented.
 
 | Record | Revision |
 | --- | --- |
@@ -37,6 +41,6 @@ continues to own incidence and area vectors.
 
 The proposed MD-MESH-LR result would also refine the stencil labels and displacement and offset readings
 of the arithmetic-polymorphic mesh generator over `ℝ`. The [exact oracle](../benchmarks/ReviewCases/periodic_mesh_oracle.py)
-checks translated edges, both slot offsets, determinant and seam counterexamples. A later PR will replay
-these through the production definitions after the separate freeze. No boundary policy, limiter,
+checks translated edges, both slot offsets, determinant and seam counterexamples. The [amendment oracle](../benchmarks/ReviewCases/lr_periodic_seam_oracle.py) adds exact scalar
+trace controls. Replay both oracles through the production definitions after the freeze. No boundary policy, limiter,
 Euler reconstruction or timestep claim is part of the amendment.
