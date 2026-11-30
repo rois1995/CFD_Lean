@@ -1,0 +1,67 @@
+diff --git a/Flean/BitVecUtil.lean b/Flean/BitVecUtil.lean
+index 47e99c1..de2c211 100644
+--- a/Flean/BitVecUtil.lean
++++ b/Flean/BitVecUtil.lean
+@@ -96,7 +96,7 @@ theorem ofBool_beq_one_n (x : BitVec 1) : BitVec.ofBool (x == 1) = x := by
+   <;> simp_all only [ofNat_eq_ofNat, beq_self_eq_true, ofBool_true]
+   rfl
+ 
+-theorem extractLsb'_cast {n m : Nat} (h : n = m) (start : Nat) (len : Nat) (x : BitVec n) : (BitVec.extractLsb' start len (x.cast h)) = BitVec.extractLsb' start len x := by
++theorem extractLsb'_cast_flean {n m : Nat} (h : n = m) (start : Nat) (len : Nat) (x : BitVec n) : (BitVec.extractLsb' start len (x.cast h)) = BitVec.extractLsb' start len x := by
+   unfold BitVec.cast BitVec.extractLsb'
+   simp only [toNat_ofNatLT]
+ 
+diff --git a/Flean/BoundedSymm.lean b/Flean/BoundedSymm.lean
+index 61e70ce..0504636 100644
+--- a/Flean/BoundedSymm.lean
++++ b/Flean/BoundedSymm.lean
+@@ -25,16 +25,16 @@ instance : CoeNeg ℤ ℚ := {
+ }
+ 
+ instance : CoeNeg ℚ ℝ := {
+-  coe_neg := fun a => by simp only [instCoeHTCTRatOfRatCast, Rat.cast_neg]
++  coe_neg := fun a => by push_cast; rfl
+ }
+ 
+ instance : CoeNeg ℤ ℝ := {
+-  coe_neg := fun a => by simp [instCoeHTCTIntOfIntCast]
++  coe_neg := fun a => by push_cast; rfl
+ }
+ 
+ instance : CoeNeg ℝ EReal := {
+   coe_neg := fun a => by
+-    simp [instCoeHTCTOfCoeHTC, instCoeHTCOfCoeOTC, instCoeOTCOfCoeTC, instCoeTCOfCoe_1, EReal.instCoeReal]
++    exact EReal.coe_neg a
+ }
+ 
+ -- TODO: EInt, ERat
+diff --git a/Flean/ToVal.lean b/Flean/ToVal.lean
+index f8adb60..d452ca8 100644
+--- a/Flean/ToVal.lean
++++ b/Flean/ToVal.lean
+@@ -43,9 +43,9 @@ theorem toVal_mag_toVal_abs [Field R] [LinearOrder R] [IsStrictOrderedRing R] (x
+ theorem toVal_zero [Field R] : toVal (0 : FiniteFp) = (0 : R) := by
+   delta toVal sign'
+   norm_num
+-  simp_all only [reduceCtorEq, ↓reduceIte, mul_eq_zero]
+-  unfold_projs
+-  norm_num
++  all_goals (try simp_all only [reduceCtorEq, ↓reduceIte, mul_eq_zero])
++  all_goals (try unfold_projs)
++  all_goals (try norm_num)
+ 
+ theorem toVal_mag_zero [Field R] : toVal_mag (0 : FiniteFp) = (0 : R) := by
+   simp [toVal_mag, zero_def]
+diff --git a/Flean/Util.lean b/Flean/Util.lean
+index 527423f..a973b31 100644
+--- a/Flean/Util.lean
++++ b/Flean/Util.lean
+@@ -138,7 +138,7 @@ theorem List.nodup_product {α : Type*} {β : Type*} {l₁ : List α} {l₂ : Li
+ 
+ -- Doesn't exist in mathlib
+ @[simp]
+-theorem List.nodup_attachWith {α : Type*} {l : List α} (P : α → Prop) (H : ∀ x ∈ l, P x) : Nodup (attachWith l P H) ↔ Nodup l :=
++theorem List.nodup_attachWith_flean {α : Type*} {l : List α} (P : α → Prop) (H : ∀ x ∈ l, P x) : Nodup (attachWith l P H) ↔ Nodup l :=
+   ⟨fun h => attachWith_map_subtype_val (p := P) (l := l) H ▸ h.map fun _ _ => Subtype.ext, fun h =>
+     Nodup.of_map Subtype.val ((attachWith_map_subtype_val (p := P) (l := l) H).symm ▸ h)⟩
+ 

@@ -29,6 +29,10 @@ Binary64 work on the existing 1D step can proceed independently. Burgers and Eul
 first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.
 [1D executable regression matrix](https://github.com/rois1995/CFD_Lean/pull/65)
 
+The [a priori binary64 feasibility study](../references/FP-a-priori-feasibility.md) compares floating-point
+foundations and proposes an a priori track (FP-1 to FP-3) beside the a posteriori E1P/E1S route. It is a study,
+not a contract.
+
 The trusted Burgers statements B0 through E0c have an independent
 [scientific assessment](../reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md) (PASS) and
 [human/domain-owner scientific approval](../reviews/Burgers-Implementation/Human_Signoff_2026-11-30.md) (granted).
