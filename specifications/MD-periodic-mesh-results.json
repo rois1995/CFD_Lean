@@ -1,28 +1,50 @@
 {
   "scope": "specifications/MD-periodic-mesh-proposal.md",
-  "status": "frozen",
+  "status": "accepted",
   "freeze_record": "reviews/MD-MESH/Contract_Freeze.md",
   "results": [
     {
       "id": "MD-MESH-G",
-      "declarations": [],
-      "controls": ["benchmarks/ReviewCases/periodic_mesh_oracle.py"]
+      "declarations": [
+        "CFDLean.PeriodicMesh2D.closure",
+        "CFDLean.PeriodicMesh2D.volume_geometry",
+        "CFDLean.PeriodicMesh2D.position_integrable",
+        "CFDLean.PeriodicMesh2D.centroid_integral",
+        "CFDLean.PeriodicMesh2D.midpoint",
+        "CFDLean.PeriodicMesh2D.midpoint_in_edge",
+        "CFDLean.PeriodicMesh2D.rotated_area",
+        "CFDLean.PeriodicMesh2D.meshScale_eq"
+      ],
+      "controls": [
+        "benchmarks/ReviewCases/periodic_mesh_oracle.py"
+      ]
     },
     {
       "id": "MD-MESH-I",
-      "declarations": [],
-      "controls": ["benchmarks/ReviewCases/periodic_mesh_oracle.py"]
+      "declarations": [
+        "CFDLean.PeriodicMesh2D.neighbor_ne",
+        "CFDLean.PeriodicMesh2D.index_records",
+        "CFDLean.PeriodicMesh2D.orientation_reindex"
+      ],
+      "controls": [
+        "benchmarks/ReviewCases/periodic_mesh_oracle.py"
+      ]
     },
     {
       "id": "MD-MESH-LR",
       "status": "deferred",
       "amendment": "specifications/MD-linear-reconstruction-amendment-1.md",
       "declarations": [],
-      "controls": ["benchmarks/ReviewCases/periodic_mesh_oracle.py"]
+      "controls": [
+        "benchmarks/ReviewCases/periodic_mesh_oracle.py"
+      ]
     },
     {
       "id": "MD-MESH-X",
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.Periodic.geometry_refines",
+        "CFDLean.Exec.Mesh2D.Periodic.points_refine"
+      ]
     }
   ]
 }

@@ -232,6 +232,7 @@
     "CFDLean.Discrete.Periodic.Weno",
     "CFDLean.Discrete.Periodic.WenoMoments",
     "CFDLean.Discrete.Periodic.WenoStencil",
+    "CFDLean.Discrete.PeriodicMesh2D",
     "CFDLean.Entropy.PairFlux",
     "CFDLean.Entropy.Production",
     "CFDLean.Entropy.Scalar.Burgers",
@@ -264,6 +265,7 @@
     "CFDLean.Exec.NonuniformKernelSmoke",
     "CFDLean.Exec.NonuniformRefinement",
     "CFDLean.Exec.NonuniformTransfer",
+    "CFDLean.Exec.PeriodicMesh2D",
     "CFDLean.Exec.RealScalar",
     "CFDLean.Exec.RealScalarSign",
     "CFDLean.Exec.ReconstructedKernel",
@@ -440,14 +442,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 6370,
+    "roots": 6474,
     "unsafe_reached": [],
-    "visited": 66175
+    "visited": 66375
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "e5903a7cc29e0d077061fec2b19417868e4ba8b41cf2e09195d2d26db10ebdbc"
+      "sha256": "d83efe3393f5954cb51d9bf474a39bdc5a90210d55c1d310e27670f494849c73"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -548,6 +550,10 @@
     "CFDLean.Discrete.Periodic.WenoStencil": {
       "path": "CFDLean/Discrete/Periodic/WenoStencil.lean",
       "sha256": "bd61ceb50f217c17cae31d949ca7c874efba024062cf7c86c3cd842dd44ed5be"
+    },
+    "CFDLean.Discrete.PeriodicMesh2D": {
+      "path": "CFDLean/Discrete/PeriodicMesh2D.lean",
+      "sha256": "73d1535d0ee29a62c1351d1957c3929bf481987e45f62df4c120dedae123345e"
     },
     "CFDLean.Entropy.PairFlux": {
       "path": "CFDLean/Entropy/PairFlux.lean",
@@ -676,6 +682,10 @@
     "CFDLean.Exec.NonuniformTransfer": {
       "path": "CFDLean/Exec/NonuniformTransfer.lean",
       "sha256": "b8e18f8dc6c90197a007650b95f20224c2e2cf0e3f63f33a4afd9298709a337b"
+    },
+    "CFDLean.Exec.PeriodicMesh2D": {
+      "path": "CFDLean/Exec/PeriodicMesh2D.lean",
+      "sha256": "2ec5e20d91713a84d500888b5e241bbc049df497f662d17ebe7f6b8c45377f24"
     },
     "CFDLean.Exec.RealScalar": {
       "path": "CFDLean/Exec/RealScalar.lean",
@@ -22113,6 +22123,21 @@
       "type": "{\u03b1 : Type} \u2192\n  {n : \u2115} \u2192 (owner neighbor : Fin n) \u2192 owner \u2260 neighbor \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 CFDLean.Exec.Mesh2D.Interior \u03b1 n",
       "unsafe": false
     },
+    "CFDLean.Exec.Mesh2D.Interior.mk.congr_simp": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Interior.mk",
+        "CFDLean.Exec.Mesh2D.Interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Interior.mk.congr_simp",
+      "raw_type": "\u2200 {\u03b1 : Type} {n : Nat} (owner owner_1 : Fin n) (e_owner : Eq owner owner_1) (neighbor neighbor_1 : Fin n)\n  (e_neighbor : Eq neighbor neighbor_1) (distinct : Ne owner neighbor) (area area_1 : CFDLean.Exec.Mesh2D.Area \u03b1),\n  Eq area area_1 \u2192\n    Eq { owner := owner, neighbor := neighbor, distinct := distinct, area := area }\n      { owner := owner_1, neighbor := neighbor_1, distinct := \u22ef, area := area_1 }",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n : \u2115} (owner owner_1 : Fin n) (e_owner : owner = owner_1) (neighbor neighbor_1 : Fin n)\n  (e_neighbor : neighbor = neighbor_1) (distinct : owner \u2260 neighbor) (area area_1 : CFDLean.Exec.Mesh2D.Area \u03b1),\n  area = area_1 \u2192\n    { owner := owner, neighbor := neighbor, distinct := distinct, area := area } =\n      { owner := owner_1, neighbor := neighbor_1, distinct := \u22ef, area := area_1 }",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.Interior.mk.inj": {
       "axioms": [],
       "direct": [
@@ -22564,6 +22589,706 @@
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 : Type} \u2192 {n ni nb : \u2115} \u2192 CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated",
+      "raw_type": null,
+      "root": true,
+      "type": "Type \u2192 \u2115 \u2192 Type",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated._sizeOf_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Mesh._sizeOf_inst",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.rec"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated._sizeOf_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {N : \u2115} \u2192 [SizeOf \u03b1] \u2192 CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated._sizeOf_inst": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated._sizeOf_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated._sizeOf_inst",
+      "raw_type": null,
+      "root": true,
+      "type": "(\u03b1 : Type) \u2192 (N : \u2115) \u2192 [SizeOf \u03b1] \u2192 SizeOf (CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.casesOn": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.rec",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    {motive : CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N \u2192 Sort u} \u2192\n      (t : CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N) \u2192\n        ((mesh : CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0) \u2192\n            (centers : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N)) \u2192\n              (midpoints : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N))) \u2192\n                (scaleSquared : \u03b1) \u2192\n                  motive { mesh := mesh, centers := centers, midpoints := midpoints, scaleSquared := scaleSquared }) \u2192\n          motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.centers": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Values"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.centers",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192 CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N \u2192 CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.ctorIdx": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.ctorIdx",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {N : \u2115} \u2192 CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {N : \u2115} \u2192 CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N \u2192 CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.midpoints": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Values"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.midpoints",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N \u2192 CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.mk": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.mk",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0 \u2192\n      CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N) \u2192\n        CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N)) \u2192\n          \u03b1 \u2192 CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.mk._flat_ctor": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.mk._flat_ctor",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0 \u2192\n      CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N) \u2192\n        CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N)) \u2192\n          \u03b1 \u2192 CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.mk.inj": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk.noConfusion",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.mk.inj",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat}\n  {mesh : CFDLean.Exec.Mesh2D.Mesh \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0)}\n  {centers : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (HMul.hMul N N)}\n  {midpoints : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))}\n  {scaleSquared : \u03b1}\n  {mesh_1 : CFDLean.Exec.Mesh2D.Mesh \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0)}\n  {centers_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (HMul.hMul N N)}\n  {midpoints_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))}\n  {scaleSquared_1 : \u03b1},\n  Eq { mesh := mesh, centers := centers, midpoints := midpoints, scaleSquared := scaleSquared }\n      { mesh := mesh_1, centers := centers_1, midpoints := midpoints_1, scaleSquared := scaleSquared_1 } \u2192\n    And (Eq mesh mesh_1) (And (Eq centers centers_1) (And (Eq midpoints midpoints_1) (Eq scaleSquared scaleSquared_1)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} {mesh : CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0}\n  {centers : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N)}\n  {midpoints : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N))} {scaleSquared : \u03b1}\n  {mesh_1 : CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0}\n  {centers_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N)}\n  {midpoints_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N))} {scaleSquared_1 : \u03b1},\n  { mesh := mesh, centers := centers, midpoints := midpoints, scaleSquared := scaleSquared } =\n      { mesh := mesh_1, centers := centers_1, midpoints := midpoints_1, scaleSquared := scaleSquared_1 } \u2192\n    mesh = mesh_1 \u2227 centers = centers_1 \u2227 midpoints = midpoints_1 \u2227 scaleSquared = scaleSquared_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.mk.injEq": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk.inj",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.mk.injEq",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat}\n  (mesh : CFDLean.Exec.Mesh2D.Mesh \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (centers : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (HMul.hMul N N))\n  (midpoints : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)))\n  (scaleSquared : \u03b1)\n  (mesh_1 : CFDLean.Exec.Mesh2D.Mesh \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (centers_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (HMul.hMul N N))\n  (midpoints_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)))\n  (scaleSquared_1 : \u03b1),\n  Eq\n    (Eq { mesh := mesh, centers := centers, midpoints := midpoints, scaleSquared := scaleSquared }\n      { mesh := mesh_1, centers := centers_1, midpoints := midpoints_1, scaleSquared := scaleSquared_1 })\n    (And (Eq mesh mesh_1)\n      (And (Eq centers centers_1) (And (Eq midpoints midpoints_1) (Eq scaleSquared scaleSquared_1))))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} (mesh : CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0)\n  (centers : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N))\n  (midpoints : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N))) (scaleSquared : \u03b1)\n  (mesh_1 : CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0)\n  (centers_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N))\n  (midpoints_1 : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N))) (scaleSquared_1 : \u03b1),\n  ({ mesh := mesh, centers := centers, midpoints := midpoints, scaleSquared := scaleSquared } =\n      { mesh := mesh_1, centers := centers_1, midpoints := midpoints_1, scaleSquared := scaleSquared_1 }) =\n    (mesh = mesh_1 \u2227 centers = centers_1 \u2227 midpoints = midpoints_1 \u2227 scaleSquared = scaleSquared_1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.mk.noConfusion": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.noConfusion",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.mk.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    {P : Sort u} \u2192\n      {mesh : CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0} \u2192\n        {centers : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N)} \u2192\n          {midpoints : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N))} \u2192\n            {scaleSquared : \u03b1} \u2192\n              {mesh' : CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0} \u2192\n                {centers' : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N)} \u2192\n                  {midpoints' : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N))} \u2192\n                    {scaleSquared' : \u03b1} \u2192\n                      { mesh := mesh, centers := centers, midpoints := midpoints, scaleSquared := scaleSquared } =\n                          { mesh := mesh', centers := centers', midpoints := midpoints',\n                            scaleSquared := scaleSquared' } \u2192\n                        (mesh \u224d mesh' \u2192\n                            centers \u224d centers' \u2192 midpoints \u224d midpoints' \u2192 scaleSquared \u224d scaleSquared' \u2192 P) \u2192\n                          P",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.mk.sizeOf_spec": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Mesh._sizeOf_inst",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated._sizeOf_inst",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.mk.sizeOf_spec",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : SizeOf \u03b1]\n  (mesh : CFDLean.Exec.Mesh2D.Mesh \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (centers : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (HMul.hMul N N))\n  (midpoints : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)))\n  (scaleSquared : \u03b1),\n  Eq (sizeOf { mesh := mesh, centers := centers, midpoints := midpoints, scaleSquared := scaleSquared })\n    (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf mesh)) (sizeOf centers)) (sizeOf midpoints))\n      (sizeOf scaleSquared))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : SizeOf \u03b1] (mesh : CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0)\n  (centers : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N))\n  (midpoints : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N))) (scaleSquared : \u03b1),\n  sizeOf { mesh := mesh, centers := centers, midpoints := midpoints, scaleSquared := scaleSquared } =\n    1 + sizeOf mesh + sizeOf centers + sizeOf midpoints + sizeOf scaleSquared",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.noConfusion": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.casesOn",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.noConfusionType"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{P : Sort u} \u2192\n  {\u03b1 : Type} \u2192\n    {N : \u2115} \u2192\n      {t : CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N} \u2192\n        {\u03b1' : Type} \u2192\n          {N' : \u2115} \u2192\n            {t' : CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1' N'} \u2192\n              \u03b1 = \u03b1' \u2192 N = N' \u2192 t \u224d t' \u2192 CFDLean.Exec.Mesh2D.Periodic.Generated.noConfusionType P t t'",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.noConfusionType": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.casesOn",
+        "CFDLean.Exec.Mesh2D.Values"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.noConfusionType",
+      "raw_type": null,
+      "root": true,
+      "type": "Sort u \u2192\n  {\u03b1 : Type} \u2192\n    {N : \u2115} \u2192\n      CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N \u2192\n        {\u03b1' : Type} \u2192 {N' : \u2115} \u2192 CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1' N' \u2192 Sort u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.rec": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    {motive : CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N \u2192 Sort u} \u2192\n      ((mesh : CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0) \u2192\n          (centers : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N)) \u2192\n            (midpoints : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N))) \u2192\n              (scaleSquared : \u03b1) \u2192\n                motive { mesh := mesh, centers := centers, midpoints := midpoints, scaleSquared := scaleSquared }) \u2192\n        (t : CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.recOn": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.rec",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.recOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    {motive : CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N \u2192 Sort u} \u2192\n      (t : CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N) \u2192\n        ((mesh : CFDLean.Exec.Mesh2D.Mesh \u03b1 (N * N) (2 * (N * N)) 0) \u2192\n            (centers : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (N * N)) \u2192\n              (midpoints : CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u03b1) (2 * (N * N))) \u2192\n                (scaleSquared : \u03b1) \u2192\n                  motive { mesh := mesh, centers := centers, midpoints := midpoints, scaleSquared := scaleSquared }) \u2192\n          motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.Generated.scaleSquared": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.Generated.scaleSquared",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {N : \u2115} \u2192 CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.Exec.Mesh2D.Interior.mk",
+        "CFDLean.Exec.Mesh2D.Mesh.mk",
+        "CFDLean.Exec.Mesh2D.Periodic.generate.match_1",
+        "CFDLean.Exec.Scalar.toNeg",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.Periodic.generate._proof_1",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.PeriodicMesh2D.faceIndex",
+        "CFDLean.Exec.Mesh2D.Periodic.generate._proof_2",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 {N : \u2115} \u2192 2 \u2264 N \u2192 (\u2115 \u2192 \u03b1) \u2192 \u03b1 \u2192 CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.PeriodicMesh2D.neighbor_ne",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._proof_1",
+      "raw_type": "\u2200 {N : Nat},\n  LE.le (OfNat.ofNat 2) N \u2192\n    \u2200 (d : Fin (OfNat.ofNat 2)) (k : CFDLean.PeriodicMesh2D.Cell N),\n      Eq (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) k)\n          (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) (DFunLike.coe (CFDLean.PeriodicMesh2D.neighbor d) k)) \u2192\n        False",
+      "root": true,
+      "type": "\u2200 {N : \u2115},\n  2 \u2264 N \u2192\n    \u2200 (d : Fin 2) (k : CFDLean.PeriodicMesh2D.Cell N),\n      (CFDLean.PeriodicMesh2D.cellIndex N) k =\n          (CFDLean.PeriodicMesh2D.cellIndex N) ((CFDLean.PeriodicMesh2D.neighbor d) k) \u2192\n        False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._proof_2": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._proof_2",
+      "raw_type": "NeZero (HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "NeZero (1 + 1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._redArg._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.Exec.Mesh2D.Interior.mk",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.Exec.Mesh2D.Mesh.mk",
+        "CFDLean.Exec.Mesh2D.Periodic.generate.match_1",
+        "CFDLean.Exec.Scalar.toNeg",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.Periodic.generate._proof_1",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.PeriodicMesh2D.faceIndex",
+        "CFDLean.Exec.Mesh2D.Periodic.generate._proof_2",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (embed : Nat \u2192 \u03b1) (s : \u03b1),\n  Eq (CFDLean.Exec.Mesh2D.Periodic.generate h embed s)\n    {\n      mesh :=\n        {\n          volume :=\n            Vector.replicate (HMul.hMul N N)\n              (HMul.hMul (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N)) (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N))),\n          interior :=\n            Vector.ofFn fun i =>\n              CFDLean.Exec.Mesh2D.Periodic.generate.match_1 (fun x => CFDLean.Exec.Mesh2D.Interior \u03b1 (HMul.hMul N N))\n                (DFunLike.coe (CFDLean.PeriodicMesh2D.faceIndex N).symm i) fun d k =>\n                { owner := DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) k,\n                  neighbor :=\n                    DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N)\n                      (DFunLike.coe (CFDLean.PeriodicMesh2D.neighbor d) k),\n                  distinct := \u22ef,\n                  area :=\n                    ite (Eq d \u27e80, Fin.instOfNat\u27e9)\n                      (Prod.mk (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N))\n                        (Neg.neg (HMul.hMul s (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N)))))\n                      (Prod.mk (OfNat.ofNat 0) (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N))) },\n          boundary := Vector.ofFn Fin.elim0 },\n      centers :=\n        Vector.ofFn fun i =>\n          have k := DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N).symm i;\n          (fun i j =>\n              Prod.mk\n                (HAdd.hAdd (HMul.hMul i (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N)))\n                  (HMul.hMul s (HMul.hMul j (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N)))))\n                (HMul.hMul j (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N))))\n            (HAdd.hAdd (embed k.2.val) CFDLean.Exec.Scalar.half) (HAdd.hAdd (embed k.1.val) CFDLean.Exec.Scalar.half),\n      midpoints :=\n        Vector.ofFn fun i =>\n          CFDLean.Exec.Mesh2D.Periodic.generate.match_1 (fun x => CFDLean.Exec.Mesh2D.Area \u03b1)\n            (DFunLike.coe (CFDLean.PeriodicMesh2D.faceIndex N).symm i) fun d k =>\n            ite (Eq d \u27e80, Fin.instOfNat\u27e9)\n              ((fun i j =>\n                  Prod.mk\n                    (HAdd.hAdd (HMul.hMul i (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N)))\n                      (HMul.hMul s (HMul.hMul j (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N)))))\n                    (HMul.hMul j (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N))))\n                (HAdd.hAdd (embed k.2.val) (embed (OfNat.ofNat 1)))\n                (HAdd.hAdd (embed k.1.val) CFDLean.Exec.Scalar.half))\n              ((fun i j =>\n                  Prod.mk\n                    (HAdd.hAdd (HMul.hMul i (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N)))\n                      (HMul.hMul s (HMul.hMul j (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N)))))\n                    (HMul.hMul j (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N))))\n                (HAdd.hAdd (embed k.2.val) CFDLean.Exec.Scalar.half)\n                (HAdd.hAdd (embed k.1.val) (embed (OfNat.ofNat 1)))),\n      scaleSquared :=\n        HMul.hMul\n          (HMul.hMul (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N)) (HDiv.hDiv (embed (OfNat.ofNat 1)) (embed N)))\n          (HAdd.hAdd (embed (OfNat.ofNat 1)) (HMul.hMul s s)) }",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} (h : 2 \u2264 N) (embed : \u2115 \u2192 \u03b1) (s : \u03b1),\n  CFDLean.Exec.Mesh2D.Periodic.generate h embed s =\n    {\n      mesh :=\n        { volume := Vector.replicate (N * N) (embed 1 / embed N * (embed 1 / embed N)),\n          interior :=\n            Vector.ofFn fun i =>\n              match (CFDLean.PeriodicMesh2D.faceIndex N).symm i with\n              | (d, k) =>\n                { owner := (CFDLean.PeriodicMesh2D.cellIndex N) k,\n                  neighbor := (CFDLean.PeriodicMesh2D.cellIndex N) ((CFDLean.PeriodicMesh2D.neighbor d) k),\n                  distinct := \u22ef,\n                  area := if d = 0 then (embed 1 / embed N, -(s * (embed 1 / embed N))) else (0, embed 1 / embed N) },\n          boundary := Vector.ofFn Fin.elim0 },\n      centers :=\n        Vector.ofFn fun i =>\n          have k := (CFDLean.PeriodicMesh2D.cellIndex N).symm i;\n          (fun i j => (i * (embed 1 / embed N) + s * (j * (embed 1 / embed N)), j * (embed 1 / embed N)))\n            (embed \u2191k.2 + CFDLean.Exec.Scalar.half) (embed \u2191k.1 + CFDLean.Exec.Scalar.half),\n      midpoints :=\n        Vector.ofFn fun i =>\n          match (CFDLean.PeriodicMesh2D.faceIndex N).symm i with\n          | (d, k) =>\n            if d = 0 then\n              (fun i j => (i * (embed 1 / embed N) + s * (j * (embed 1 / embed N)), j * (embed 1 / embed N)))\n                (embed \u2191k.2 + embed 1) (embed \u2191k.1 + CFDLean.Exec.Scalar.half)\n            else\n              (fun i j => (i * (embed 1 / embed N) + s * (j * (embed 1 / embed N)), j * (embed 1 / embed N)))\n                (embed \u2191k.2 + CFDLean.Exec.Scalar.half) (embed \u2191k.1 + embed 1),\n      scaleSquared := embed 1 / embed N * (embed 1 / embed N) * (embed 1 + s * s) }",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192\n  (motive : CFDLean.PeriodicMesh2D.Face N \u2192 Sort u_1) \u2192\n    (x : CFDLean.PeriodicMesh2D.Face N) \u2192 ((d : Fin 2) \u2192 (k : CFDLean.PeriodicMesh2D.Cell N) \u2192 motive (d, k)) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.geometry_refines": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Assembly.Interfaces.reindex",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.PeriodicMesh2D.interfaces._proof_1",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.PeriodicMesh2D.interfaces",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.Mesh2D.Interior.mk.congr_simp",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "CFDLean.Exec.Mesh2D.Interior.mk",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.Assembly.Interfaces.mk",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.Mesh.mk",
+        "CFDLean.Exec.Mesh2D.Periodic.generate.match_1",
+        "CFDLean.Exec.Mesh2D.geometry._proof_2",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.Exec.Scalar.toNeg",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Exec.Mesh2D.areaVector",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Assembly.Interfaces.reindex._proof_1",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.Mesh.boundary",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.PeriodicMesh2D.area",
+        "CFDLean.Assembly.Interfaces.mk.congr_simp",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.Exec.Mesh2D.Periodic.generate._proof_1",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.Exec.Mesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh",
+        "CFDLean.PeriodicMesh2D.spacing",
+        "CFDLean.PeriodicMesh2D.faceIndex",
+        "CFDLean.Exec.Mesh2D.Periodic.generate._proof_2",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk",
+        "CFDLean.Exec.Mesh2D.geometry._proof_3",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.geometry_refines",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real),\n  have generated := CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => n.cast) s;\n  have actual := CFDLean.Exec.Mesh2D.geometry generated.mesh;\n  have expected :=\n    (CFDLean.PeriodicMesh2D.geometry h s).reindex (CFDLean.PeriodicMesh2D.cellIndex N)\n      (CFDLean.PeriodicMesh2D.faceIndex N) (Equiv.refl (Fin (OfNat.ofNat 0)));\n  And (\u2200 (i : Fin (HMul.hMul N N)), Eq (actual.volume i) (expected.volume i))\n    (\u2200 (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n      And (Eq (actual.interfaces.tail f) (expected.interfaces.tail f))\n        (And (Eq (actual.interfaces.head f) (expected.interfaces.head f))\n          (Eq (actual.interiorArea f) (expected.interiorArea f))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d),\n  have generated := CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => \u2191n) s;\n  have actual := CFDLean.Exec.Mesh2D.geometry generated.mesh;\n  have expected :=\n    (CFDLean.PeriodicMesh2D.geometry h s).reindex (CFDLean.PeriodicMesh2D.cellIndex N)\n      (CFDLean.PeriodicMesh2D.faceIndex N) (Equiv.refl (Fin 0));\n  (\u2200 (i : Fin (N * N)), actual.volume i = expected.volume i) \u2227\n    \u2200 (f : Fin (2 * (N * N))),\n      actual.interfaces.tail f = expected.interfaces.tail f \u2227\n        actual.interfaces.head f = expected.interfaces.head f \u2227 actual.interiorArea f = expected.interiorArea f",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.points_refine": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.PeriodicMesh2D.facePoint",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.Exec.Mesh2D.Interior.mk.congr_simp",
+        "CFDLean.Exec.Mesh2D.Interior.mk",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.midpoints",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.Mesh.mk",
+        "CFDLean.Exec.Mesh2D.Periodic.generate.match_1",
+        "CFDLean.Exec.Mesh2D.Periodic.points_refine._proof_2",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.Exec.Scalar.toNeg",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.PeriodicMesh2D.centroid",
+        "CFDLean.Exec.Mesh2D.areaVector",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.meshScale_eq",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Periodic.points_refine._proof_1",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Vector",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.centers",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.Periodic.generate._proof_1",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.PeriodicMesh2D.centroid._proof_1",
+        "CFDLean.PeriodicMesh2D.meshScale",
+        "CFDLean.PeriodicMesh2D.spacing",
+        "CFDLean.Exec.instScalarReal._proof_1",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.scaleSquared",
+        "CFDLean.PeriodicMesh2D.faceIndex",
+        "CFDLean.Exec.Mesh2D.Periodic.generate._proof_2",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.points_refine",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real),\n  have actual := CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => n.cast) s;\n  And\n    (\u2200 (k : CFDLean.PeriodicMesh2D.Cell N),\n      Eq\n        (CFDLean.Exec.Mesh2D.areaVector\n          (getElem actual.centers (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) k) \u22ef))\n        (CFDLean.PeriodicMesh2D.centroid s k))\n    (And\n      (\u2200 (f : CFDLean.PeriodicMesh2D.Face N),\n        Eq\n          (CFDLean.Exec.Mesh2D.areaVector\n            (getElem actual.midpoints (DFunLike.coe (CFDLean.PeriodicMesh2D.faceIndex N) f) \u22ef))\n          (CFDLean.PeriodicMesh2D.facePoint s f))\n      (\u2200 (k : CFDLean.PeriodicMesh2D.Cell N),\n        Eq actual.scaleSquared (HPow.hPow (CFDLean.PeriodicMesh2D.meshScale s k) (OfNat.ofNat 2))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d),\n  have actual := CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => \u2191n) s;\n  (\u2200 (k : CFDLean.PeriodicMesh2D.Cell N),\n      CFDLean.Exec.Mesh2D.areaVector actual.centers[(CFDLean.PeriodicMesh2D.cellIndex N) k] =\n        CFDLean.PeriodicMesh2D.centroid s k) \u2227\n    (\u2200 (f : CFDLean.PeriodicMesh2D.Face N),\n        CFDLean.Exec.Mesh2D.areaVector actual.midpoints[(CFDLean.PeriodicMesh2D.faceIndex N) f] =\n          CFDLean.PeriodicMesh2D.facePoint s f) \u2227\n      \u2200 (k : CFDLean.PeriodicMesh2D.Cell N), actual.scaleSquared = CFDLean.PeriodicMesh2D.meshScale s k ^ 2",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.points_refine._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.points_refine._proof_1",
+      "raw_type": "\u2200 {N : Nat} (k : CFDLean.PeriodicMesh2D.Cell N),\n  Not (LT.lt (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) k).val (HMul.hMul N N)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (k : CFDLean.PeriodicMesh2D.Cell N), \u00ac\u2191((CFDLean.PeriodicMesh2D.cellIndex N) k) < N * N \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.points_refine._proof_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.faceIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.points_refine._proof_2",
+      "raw_type": "\u2200 {N : Nat} (f : CFDLean.PeriodicMesh2D.Face N),\n  Not (LT.lt (DFunLike.coe (CFDLean.PeriodicMesh2D.faceIndex N) f).val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) \u2192\n    False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (f : CFDLean.PeriodicMesh2D.Face N), \u00ac\u2191((CFDLean.PeriodicMesh2D.faceIndex N) f) < 2 * (N * N) \u2192 False",
       "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.Values": {
@@ -120769,6 +121494,1307 @@
       "type": "\u2200 (N : \u2115) [inst : NeZero N], CFDLean.Periodic.zmodGrid N = { next := Equiv.addRight 1 }",
       "unsafe": false
     },
+    "CFDLean.PeriodicMesh2D.Cell": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.Cell",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 Type",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.Face": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.Face",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 Type",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.area": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.area",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 \u211d \u2192 Fin 2 \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.area.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.PeriodicMesh2D.area",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.area.eq_1",
+      "raw_type": "\u2200 (N : Nat) (s : Real) (d : Fin (OfNat.ofNat 2)),\n  Eq (CFDLean.PeriodicMesh2D.area N s d)\n    (ite (Eq d \u27e80, Fin.instOfNat\u27e9)\n      (Matrix.vecCons (CFDLean.PeriodicMesh2D.spacing N)\n        (Matrix.vecCons (Neg.neg (HMul.hMul s (CFDLean.PeriodicMesh2D.spacing N))) Matrix.vecEmpty))\n      (Matrix.vecCons (OfNat.ofNat 0) (Matrix.vecCons (CFDLean.PeriodicMesh2D.spacing N) Matrix.vecEmpty)))",
+      "root": true,
+      "type": "\u2200 (N : \u2115) (s : \u211d) (d : Fin 2),\n  CFDLean.PeriodicMesh2D.area N s d =\n    if d = 0 then ![CFDLean.PeriodicMesh2D.spacing N, -(s * CFDLean.PeriodicMesh2D.spacing N)]\n    else ![0, CFDLean.PeriodicMesh2D.spacing N]",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.cellIndex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.cellIndex",
+      "raw_type": null,
+      "root": true,
+      "type": "(N : \u2115) \u2192 CFDLean.PeriodicMesh2D.Cell N \u2243 Fin (N * N)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.cellSet": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.upper",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.lower"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.cellSet",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 Set (CFDLean.Vector 2)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.centroid": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.centroid._proof_1",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.centroid",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.centroid._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.centroid._proof_1",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(1 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.centroid.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.centroid",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.centroid._proof_1",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.centroid.eq_1",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq (CFDLean.PeriodicMesh2D.centroid s k)\n    (CFDLean.PeriodicMesh2D.shear s\n      (Matrix.vecCons\n        (HMul.hMul (HAdd.hAdd k.2.val.cast (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)))\n          (CFDLean.PeriodicMesh2D.spacing N))\n        (Matrix.vecCons\n          (HMul.hMul (HAdd.hAdd k.1.val.cast (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)))\n            (CFDLean.PeriodicMesh2D.spacing N))\n          Matrix.vecEmpty)))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicMesh2D.centroid s k =\n    CFDLean.PeriodicMesh2D.shear s\n      ![(\u2191\u2191k.2 + 1 / 2) * CFDLean.PeriodicMesh2D.spacing N, (\u2191\u2191k.1 + 1 / 2) * CFDLean.PeriodicMesh2D.spacing N]",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.centroid_integral": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.cellSet",
+        "CFDLean.PeriodicMesh2D.volume_geometry",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.matrix_preserving",
+        "CFDLean.PeriodicMesh2D.centroid",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.position_integrable",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.reflect_cell",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.centroid_integral",
+      "raw_type": "\u2200 {N : Nat},\n  LE.le (OfNat.ofNat 2) N \u2192\n    \u2200 (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n      Eq\n        (HSMul.hSMul (Inv.inv (DFunLike.coe MeasureTheory.volume (CFDLean.PeriodicMesh2D.cellSet s k)).toReal)\n          (MeasureTheory.integral (MeasureTheory.volume.restrict (CFDLean.PeriodicMesh2D.cellSet s k)) fun x => x))\n        (CFDLean.PeriodicMesh2D.centroid s k)",
+      "root": true,
+      "type": "\u2200 {N : \u2115},\n  2 \u2264 N \u2192\n    \u2200 (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n      (MeasureTheory.volume (CFDLean.PeriodicMesh2D.cellSet s k)).toReal\u207b\u00b9 \u2022\n          \u222b (x : CFDLean.Vector 2) in CFDLean.PeriodicMesh2D.cellSet s k, x =\n        CFDLean.PeriodicMesh2D.centroid s k",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.closure": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.FixedMesh.residual.eq_1",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.FixedMesh.interior",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.PeriodicMesh2D.area",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.closure",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq\n    (CFDLean.FixedMesh.residual (CFDLean.PeriodicMesh2D.geometry h s).interfaces\n      (CFDLean.PeriodicMesh2D.geometry h s).interiorArea (CFDLean.PeriodicMesh2D.geometry h s).boundaryArea k)\n    (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.FixedMesh.residual (CFDLean.PeriodicMesh2D.geometry h s).interfaces\n      (CFDLean.PeriodicMesh2D.geometry h s).interiorArea (CFDLean.PeriodicMesh2D.geometry h s).boundaryArea k =\n    0",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.edge": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.vertices",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.edge",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 Fin 4 \u2192 Set (CFDLean.Vector 2)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.edge.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.vertices",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.edge"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.edge.eq_1",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N) (l : Fin (OfNat.ofNat 4)),\n  Eq (CFDLean.PeriodicMesh2D.edge s k l)\n    (segment Real (CFDLean.PeriodicMesh2D.vertices s k l)\n      (CFDLean.PeriodicMesh2D.vertices s k (DFunLike.coe (finRotate (OfNat.ofNat 4)) l)))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N) (l : Fin 4),\n  CFDLean.PeriodicMesh2D.edge s k l =\n    segment \u211d (CFDLean.PeriodicMesh2D.vertices s k l) (CFDLean.PeriodicMesh2D.vertices s k ((finRotate 4) l))",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.edgeLength": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.PeriodicMesh2D.tangent",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.edgeLength",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 Fin 4 \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.edgeLength.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.PeriodicMesh2D.edgeLength",
+        "CFDLean.PeriodicMesh2D.tangent",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.edgeLength.eq_1",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N) (l : Fin (OfNat.ofNat 4)),\n  Eq (CFDLean.PeriodicMesh2D.edgeLength s k l)\n    (HAdd.hAdd (HPow.hPow (CFDLean.PeriodicMesh2D.tangent s k l \u27e80, Fin.instOfNat\u27e9) (OfNat.ofNat 2))\n        (HPow.hPow (CFDLean.PeriodicMesh2D.tangent s k l \u27e81, Fin.instOfNat\u27e9) (OfNat.ofNat 2))).sqrt",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N) (l : Fin 4),\n  CFDLean.PeriodicMesh2D.edgeLength s k l =\n    \u221a(CFDLean.PeriodicMesh2D.tangent s k l 0 ^ 2 + CFDLean.PeriodicMesh2D.tangent s k l 1 ^ 2)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.faceIndex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.faceIndex",
+      "raw_type": null,
+      "root": true,
+      "type": "(N : \u2115) \u2192 CFDLean.PeriodicMesh2D.Face N \u2243 Fin (2 * (N * N))",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.faceIndex._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.faceIndex._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.facePoint": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.centroid._proof_1",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.facePoint",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Face N \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.facePoint.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.facePoint",
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.centroid._proof_1",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.facePoint.eq_1",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (f : CFDLean.PeriodicMesh2D.Face N),\n  Eq (CFDLean.PeriodicMesh2D.facePoint s f)\n    (ite (Eq f.1 \u27e80, Fin.instOfNat\u27e9)\n      (CFDLean.PeriodicMesh2D.shear s\n        (Matrix.vecCons (HMul.hMul (HAdd.hAdd f.2.2.val.cast (OfNat.ofNat 1)) (CFDLean.PeriodicMesh2D.spacing N))\n          (Matrix.vecCons\n            (HMul.hMul (HAdd.hAdd f.2.1.val.cast (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)))\n              (CFDLean.PeriodicMesh2D.spacing N))\n            Matrix.vecEmpty)))\n      (CFDLean.PeriodicMesh2D.shear s\n        (Matrix.vecCons\n          (HMul.hMul (HAdd.hAdd f.2.2.val.cast (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)))\n            (CFDLean.PeriodicMesh2D.spacing N))\n          (Matrix.vecCons (HMul.hMul (HAdd.hAdd f.2.1.val.cast (OfNat.ofNat 1)) (CFDLean.PeriodicMesh2D.spacing N))\n            Matrix.vecEmpty))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (f : CFDLean.PeriodicMesh2D.Face N),\n  CFDLean.PeriodicMesh2D.facePoint s f =\n    if f.1 = 0 then\n      CFDLean.PeriodicMesh2D.shear s\n        ![(\u2191\u2191f.2.2 + 1) * CFDLean.PeriodicMesh2D.spacing N, (\u2191\u2191f.2.1 + 1 / 2) * CFDLean.PeriodicMesh2D.spacing N]\n    else\n      CFDLean.PeriodicMesh2D.shear s\n        ![(\u2191\u2191f.2.2 + 1 / 2) * CFDLean.PeriodicMesh2D.spacing N, (\u2191\u2191f.2.1 + 1) * CFDLean.PeriodicMesh2D.spacing N]",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.geometry": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.PeriodicMesh2D.interfaces",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.area",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.geometry",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192\n  2 \u2264 N \u2192 \u211d \u2192 CFDLean.FixedMesh.Geometry 2 (CFDLean.PeriodicMesh2D.Cell N) (CFDLean.PeriodicMesh2D.Face N) (Fin 0)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.geometry.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.geometry.congr_simp",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s s_1 : Real),\n  Eq s s_1 \u2192 Eq (CFDLean.PeriodicMesh2D.geometry h s) (CFDLean.PeriodicMesh2D.geometry h s_1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s s_1 : \u211d), s = s_1 \u2192 CFDLean.PeriodicMesh2D.geometry h s = CFDLean.PeriodicMesh2D.geometry h s_1",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.geometry.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.PeriodicMesh2D.interfaces",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.area",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.geometry.eq_1",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real),\n  Eq (CFDLean.PeriodicMesh2D.geometry h s)\n    { interfaces := CFDLean.PeriodicMesh2D.interfaces h,\n      volume := fun x => HPow.hPow (CFDLean.PeriodicMesh2D.spacing N) (OfNat.ofNat 2),\n      interiorArea := fun f => CFDLean.PeriodicMesh2D.area N s f.1, boundaryArea := Fin.elim0 }",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d),\n  CFDLean.PeriodicMesh2D.geometry h s =\n    { interfaces := CFDLean.PeriodicMesh2D.interfaces h, volume := fun x => CFDLean.PeriodicMesh2D.spacing N ^ 2,\n      interiorArea := fun f => CFDLean.PeriodicMesh2D.area N s f.1, boundaryArea := Fin.elim0 }",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.index_records": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.interfaces",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.PeriodicMesh2D.index_records._proof_1_1",
+        "CFDLean.PeriodicMesh2D.faceIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.index_records",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (d : Fin (OfNat.ofNat 2)) (k : CFDLean.PeriodicMesh2D.Cell N),\n  And (Eq (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) k).val (HAdd.hAdd k.2.val (HMul.hMul N k.1.val)))\n    (And\n      (Eq (DFunLike.coe (CFDLean.PeriodicMesh2D.faceIndex N) (Prod.mk d k)).val\n        (HAdd.hAdd (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) k).val (HMul.hMul (HMul.hMul N N) d.val)))\n      (And (Eq ((CFDLean.PeriodicMesh2D.interfaces h).tail (Prod.mk d k)) k)\n        (And\n          (Eq ((CFDLean.PeriodicMesh2D.interfaces h).head (Prod.mk d k)).1.val\n            (ite (Eq d \u27e80, Fin.instOfNat\u27e9) k.1.val (HMod.hMod (HAdd.hAdd k.1.val (OfNat.ofNat 1)) N)))\n          (Eq ((CFDLean.PeriodicMesh2D.interfaces h).head (Prod.mk d k)).2.val\n            (ite (Eq d \u27e80, Fin.instOfNat\u27e9) (HMod.hMod (HAdd.hAdd k.2.val (OfNat.ofNat 1)) N) k.2.val)))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (d : Fin 2) (k : CFDLean.PeriodicMesh2D.Cell N),\n  \u2191((CFDLean.PeriodicMesh2D.cellIndex N) k) = \u2191k.2 + N * \u2191k.1 \u2227\n    \u2191((CFDLean.PeriodicMesh2D.faceIndex N) (d, k)) = \u2191((CFDLean.PeriodicMesh2D.cellIndex N) k) + N * N * \u2191d \u2227\n      (CFDLean.PeriodicMesh2D.interfaces h).tail (d, k) = k \u2227\n        (\u2191((CFDLean.PeriodicMesh2D.interfaces h).head (d, k)).1 = if d = 0 then \u2191k.1 else (\u2191k.1 + 1) % N) \u2227\n          \u2191((CFDLean.PeriodicMesh2D.interfaces h).head (d, k)).2 = if d = 0 then (\u2191k.2 + 1) % N else \u2191k.2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.index_records._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.index_records._proof_1_1",
+      "raw_type": "\u2200 {N : Nat}, LE.le (OfNat.ofNat 2) N \u2192 Not (Eq N (HAdd.hAdd (HSub.hSub N (OfNat.ofNat 2)) (OfNat.ofNat 2))) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u00acN = N - 2 + 2 \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.interfaces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.interfaces._proof_1",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.Assembly.Interfaces.mk",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 2 \u2264 N \u2192 CFDLean.Assembly.Interfaces (CFDLean.PeriodicMesh2D.Cell N) (CFDLean.PeriodicMesh2D.Face N) (Fin 0)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.interfaces._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.PeriodicMesh2D.neighbor_ne",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces._proof_1",
+      "raw_type": "\u2200 {N : Nat},\n  LE.le (OfNat.ofNat 2) N \u2192\n    \u2200 (f : CFDLean.PeriodicMesh2D.Face N), Ne f.2 (DFunLike.coe (CFDLean.PeriodicMesh2D.neighbor f.1) f.2)",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u2200 (f : CFDLean.PeriodicMesh2D.Face N), f.2 \u2260 (CFDLean.PeriodicMesh2D.neighbor f.1) f.2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.interfaces._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.interfaces._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.interfaces._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.interfaces._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.interfaces._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.interfaces._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.interfaces._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.interfaces._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.interfaces._redArg._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces._redArg._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.interfaces.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.interfaces",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces.congr_simp",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N),\n  Eq (CFDLean.PeriodicMesh2D.interfaces h) (CFDLean.PeriodicMesh2D.interfaces h)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N), CFDLean.PeriodicMesh2D.interfaces h = CFDLean.PeriodicMesh2D.interfaces h",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.interfaces.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.interfaces._proof_1",
+        "CFDLean.PeriodicMesh2D.interfaces",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.Assembly.Interfaces.mk",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.interfaces.eq_1",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N),\n  Eq (CFDLean.PeriodicMesh2D.interfaces h)\n    { tail := Prod.snd, head := fun f => DFunLike.coe (CFDLean.PeriodicMesh2D.neighbor f.1) f.2, distinct := \u22ef,\n      owner := Fin.elim0 }",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N),\n  CFDLean.PeriodicMesh2D.interfaces h =\n    { tail := Prod.snd, head := fun f => (CFDLean.PeriodicMesh2D.neighbor f.1) f.2, distinct := \u22ef, owner := Fin.elim0 }",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.lower": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.lower",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.lower.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.lower",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.lower.eq_1",
+      "raw_type": "\u2200 {N : Nat} (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq (CFDLean.PeriodicMesh2D.lower k)\n    (Matrix.vecCons (HMul.hMul k.2.val.cast (CFDLean.PeriodicMesh2D.spacing N))\n      (Matrix.vecCons (HMul.hMul k.1.val.cast (CFDLean.PeriodicMesh2D.spacing N)) Matrix.vecEmpty))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicMesh2D.lower k = ![\u2191\u2191k.2 * CFDLean.PeriodicMesh2D.spacing N, \u2191\u2191k.1 * CFDLean.PeriodicMesh2D.spacing N]",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.meshScale": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.meshScale._proof_1",
+        "CFDLean.PeriodicMesh2D.edgeLength",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.meshScale",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.meshScale._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.meshScale._proof_1",
+      "raw_type": "NeZero (HAdd.hAdd (OfNat.ofNat 3) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "NeZero (3 + 1)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.meshScale.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.meshScale._proof_1",
+        "CFDLean.PeriodicMesh2D.edgeLength",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.meshScale"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.meshScale.eq_1",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq (CFDLean.PeriodicMesh2D.meshScale s k)\n    (max\n      (max (CFDLean.PeriodicMesh2D.edgeLength s k \u27e80, Fin.instOfNat\u27e9)\n        (CFDLean.PeriodicMesh2D.edgeLength s k \u27e81, Fin.instOfNat\u27e9))\n      (max (CFDLean.PeriodicMesh2D.edgeLength s k \u27e82, Fin.instOfNat\u27e9)\n        (CFDLean.PeriodicMesh2D.edgeLength s k \u27e83, Fin.instOfNat\u27e9)))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicMesh2D.meshScale s k =\n    max (max (CFDLean.PeriodicMesh2D.edgeLength s k 0) (CFDLean.PeriodicMesh2D.edgeLength s k 1))\n      (max (CFDLean.PeriodicMesh2D.edgeLength s k 2) (CFDLean.PeriodicMesh2D.edgeLength s k 3))",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.meshScale_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.tangent_values",
+        "CFDLean.PeriodicMesh2D.meshScale._proof_1",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.spacing_pos",
+        "CFDLean.PeriodicMesh2D.edgeLength",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.tangent",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.meshScale",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.meshScale_eq",
+      "raw_type": "\u2200 {N : Nat},\n  LE.le (OfNat.ofNat 2) N \u2192\n    \u2200 (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n      Eq (CFDLean.PeriodicMesh2D.meshScale s k)\n        (HMul.hMul (CFDLean.PeriodicMesh2D.spacing N) (HAdd.hAdd (OfNat.ofNat 1) (HPow.hPow s (OfNat.ofNat 2))).sqrt)",
+      "root": true,
+      "type": "\u2200 {N : \u2115},\n  2 \u2264 N \u2192\n    \u2200 (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n      CFDLean.PeriodicMesh2D.meshScale s k = CFDLean.PeriodicMesh2D.spacing N * \u221a(1 + s ^ 2)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.midpoint": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.facePoint",
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.vertices",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.centroid._proof_1",
+        "CFDLean.PeriodicMesh2D.spacing",
+        "CFDLean.PeriodicMesh2D.vertex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.midpoint",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (f : CFDLean.PeriodicMesh2D.Face N),\n  have l := ite (Eq f.1 \u27e80, Fin.instOfNat\u27e9) \u27e81, Fin.instOfNat\u27e9 \u27e82, Fin.instOfNat\u27e9;\n  Eq (CFDLean.PeriodicMesh2D.facePoint s f)\n    (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))\n      (HAdd.hAdd (CFDLean.PeriodicMesh2D.vertices s f.2 l)\n        (CFDLean.PeriodicMesh2D.vertices s f.2 (DFunLike.coe (finRotate (OfNat.ofNat 4)) l))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (f : CFDLean.PeriodicMesh2D.Face N),\n  have l := if f.1 = 0 then 1 else 2;\n  CFDLean.PeriodicMesh2D.facePoint s f =\n    (1 / 2) \u2022 (CFDLean.PeriodicMesh2D.vertices s f.2 l + CFDLean.PeriodicMesh2D.vertices s f.2 ((finRotate 4) l))",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.midpoint_in_edge": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.facePoint",
+        "CFDLean.PeriodicMesh2D.vertices",
+        "CFDLean.PeriodicMesh2D.edge.eq_1",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.midpoint",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.edge"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.midpoint_in_edge",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (f : CFDLean.PeriodicMesh2D.Face N),\n  Membership.mem\n    (CFDLean.PeriodicMesh2D.edge s f.2 (ite (Eq f.1 \u27e80, Fin.instOfNat\u27e9) \u27e81, Fin.instOfNat\u27e9 \u27e82, Fin.instOfNat\u27e9))\n    (CFDLean.PeriodicMesh2D.facePoint s f)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (f : CFDLean.PeriodicMesh2D.Face N),\n  CFDLean.PeriodicMesh2D.facePoint s f \u2208 CFDLean.PeriodicMesh2D.edge s f.2 (if f.1 = 0 then 1 else 2)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.neighbor": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.neighbor",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 Fin 2 \u2192 Equiv.Perm (CFDLean.PeriodicMesh2D.Cell N)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.neighbor._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.neighbor._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.neighbor._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+      "raw_type": "NeZero (HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "NeZero (1 + 1)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.neighbor.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.neighbor.eq_1",
+      "raw_type": "\u2200 {N : Nat} (direction : Fin (OfNat.ofNat 2)),\n  Eq (CFDLean.PeriodicMesh2D.neighbor direction)\n    (ite (Eq direction \u27e80, Fin.instOfNat\u27e9) ((Equiv.refl (Fin N)).prodCongr (finRotate N))\n      (Equiv.prodCongr (finRotate N) (Equiv.refl (Fin N))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (direction : Fin 2),\n  CFDLean.PeriodicMesh2D.neighbor direction =\n    if direction = 0 then (Equiv.refl (Fin N)).prodCongr (finRotate N)\n    else Equiv.prodCongr (finRotate N) (Equiv.refl (Fin N))",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.neighbor_ne": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_ne",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.neighbor_ne",
+      "raw_type": "\u2200 {N : Nat},\n  LE.le (OfNat.ofNat 2) N \u2192\n    \u2200 (d : Fin (OfNat.ofNat 2)) (k : CFDLean.PeriodicMesh2D.Cell N),\n      Ne (DFunLike.coe (CFDLean.PeriodicMesh2D.neighbor d) k) k",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u2200 (d : Fin 2) (k : CFDLean.PeriodicMesh2D.Cell N), (CFDLean.PeriodicMesh2D.neighbor d) k \u2260 k",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.orientation_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.area",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.orientation_reindex",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) {C : Type u_1} {I : Type u_2} {B : Type u_3}\n  (c : Equiv (CFDLean.PeriodicMesh2D.Cell N) C) (f : Equiv (CFDLean.PeriodicMesh2D.Face N) I)\n  (b : Equiv (Fin (OfNat.ofNat 0)) B) (j : CFDLean.PeriodicMesh2D.Face N),\n  And\n    (Eq (((CFDLean.PeriodicMesh2D.geometry h s).reindex c f b).interfaces.tail (DFunLike.coe f j)) (DFunLike.coe c j.2))\n    (And\n      (Eq (((CFDLean.PeriodicMesh2D.geometry h s).reindex c f b).interfaces.head (DFunLike.coe f j))\n        (DFunLike.coe c (DFunLike.coe (CFDLean.PeriodicMesh2D.neighbor j.1) j.2)))\n      (Eq (((CFDLean.PeriodicMesh2D.geometry h s).reindex c f b).interiorArea (DFunLike.coe f j))\n        (CFDLean.PeriodicMesh2D.area N s j.1)))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) {C : Type u_1} {I : Type u_2} {B : Type u_3} (c : CFDLean.PeriodicMesh2D.Cell N \u2243 C)\n  (f : CFDLean.PeriodicMesh2D.Face N \u2243 I) (b : Fin 0 \u2243 B) (j : CFDLean.PeriodicMesh2D.Face N),\n  ((CFDLean.PeriodicMesh2D.geometry h s).reindex c f b).interfaces.tail (f j) = c j.2 \u2227\n    ((CFDLean.PeriodicMesh2D.geometry h s).reindex c f b).interfaces.head (f j) =\n        c ((CFDLean.PeriodicMesh2D.neighbor j.1) j.2) \u2227\n      ((CFDLean.PeriodicMesh2D.geometry h s).reindex c f b).interiorArea (f j) = CFDLean.PeriodicMesh2D.area N s j.1",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.position_integrable": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.cellSet",
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.upper",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shear_continuous",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.lower"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.position_integrable",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  MeasureTheory.IntegrableOn id (CFDLean.PeriodicMesh2D.cellSet s k) MeasureTheory.volume",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  MeasureTheory.IntegrableOn id (CFDLean.PeriodicMesh2D.cellSet s k) MeasureTheory.volume",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.rotated_area": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.tangent_values",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.area",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.tangent",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.rotated_area",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (f : CFDLean.PeriodicMesh2D.Face N),\n  have t :=\n    CFDLean.PeriodicMesh2D.tangent s f.2 (ite (Eq f.1 \u27e80, Fin.instOfNat\u27e9) \u27e81, Fin.instOfNat\u27e9 \u27e82, Fin.instOfNat\u27e9);\n  Eq (CFDLean.PeriodicMesh2D.area N s f.1)\n    (Matrix.vecCons (t \u27e81, Fin.instOfNat\u27e9) (Matrix.vecCons (Neg.neg (t \u27e80, Fin.instOfNat\u27e9)) Matrix.vecEmpty))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (f : CFDLean.PeriodicMesh2D.Face N),\n  have t := CFDLean.PeriodicMesh2D.tangent s f.2 (if f.1 = 0 then 1 else 2);\n  CFDLean.PeriodicMesh2D.area N s f.1 = ![t 1, -t 0]",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.shear": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.shear",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 CFDLean.Vector 2 \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.shear._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.shear._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.shear._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.shear._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.shear._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.shear._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.shear._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.shear._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.shear._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.shear._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.shear._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.shear._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.PeriodicMesh2D.shear.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.shear.eq_1",
+      "raw_type": "\u2200 (s : Real) (x : CFDLean.Vector (OfNat.ofNat 2)),\n  Eq (CFDLean.PeriodicMesh2D.shear s x)\n    (Matrix.vecCons (HAdd.hAdd (x \u27e80, Fin.instOfNat\u27e9) (HMul.hMul s (x \u27e81, Fin.instOfNat\u27e9)))\n      (Matrix.vecCons (x \u27e81, Fin.instOfNat\u27e9) Matrix.vecEmpty))",
+      "root": true,
+      "type": "\u2200 (s : \u211d) (x : CFDLean.Vector 2), CFDLean.PeriodicMesh2D.shear s x = ![x 0 + s * x 1, x 1]",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.spacing": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.spacing",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.spacing.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.spacing.eq_1",
+      "raw_type": "\u2200 (N : Nat), Eq (CFDLean.PeriodicMesh2D.spacing N) (HDiv.hDiv (OfNat.ofNat 1) N.cast)",
+      "root": true,
+      "type": "\u2200 (N : \u2115), CFDLean.PeriodicMesh2D.spacing N = 1 / \u2191N",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.tangent": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.vertices",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.tangent",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 Fin 4 \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.tangent.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.vertices",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.tangent",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.tangent.eq_1",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N) (l : Fin (OfNat.ofNat 4)),\n  Eq (CFDLean.PeriodicMesh2D.tangent s k l)\n    (HSub.hSub (CFDLean.PeriodicMesh2D.vertices s k (DFunLike.coe (finRotate (OfNat.ofNat 4)) l))\n      (CFDLean.PeriodicMesh2D.vertices s k l))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N) (l : Fin 4),\n  CFDLean.PeriodicMesh2D.tangent s k l =\n    CFDLean.PeriodicMesh2D.vertices s k ((finRotate 4) l) - CFDLean.PeriodicMesh2D.vertices s k l",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.upper": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.upper",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.upper.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.upper",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.upper.eq_1",
+      "raw_type": "\u2200 {N : Nat} (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq (CFDLean.PeriodicMesh2D.upper k)\n    (Matrix.vecCons (HMul.hMul (HAdd.hAdd k.2.val.cast (OfNat.ofNat 1)) (CFDLean.PeriodicMesh2D.spacing N))\n      (Matrix.vecCons (HMul.hMul (HAdd.hAdd k.1.val.cast (OfNat.ofNat 1)) (CFDLean.PeriodicMesh2D.spacing N))\n        Matrix.vecEmpty))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicMesh2D.upper k =\n    ![(\u2191\u2191k.2 + 1) * CFDLean.PeriodicMesh2D.spacing N, (\u2191\u2191k.1 + 1) * CFDLean.PeriodicMesh2D.spacing N]",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.vertex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.vertex",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2115 \u2192 \u211d \u2192 \u2115 \u2192 \u2115 \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.vertex.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.spacing",
+        "CFDLean.PeriodicMesh2D.vertex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.vertex.eq_1",
+      "raw_type": "\u2200 (N : Nat) (s : Real) (i j : Nat),\n  Eq (CFDLean.PeriodicMesh2D.vertex N s i j)\n    (CFDLean.PeriodicMesh2D.shear s\n      (Matrix.vecCons (HMul.hMul i.cast (CFDLean.PeriodicMesh2D.spacing N))\n        (Matrix.vecCons (HMul.hMul j.cast (CFDLean.PeriodicMesh2D.spacing N)) Matrix.vecEmpty)))",
+      "root": true,
+      "type": "\u2200 (N : \u2115) (s : \u211d) (i j : \u2115),\n  CFDLean.PeriodicMesh2D.vertex N s i j =\n    CFDLean.PeriodicMesh2D.shear s ![\u2191i * CFDLean.PeriodicMesh2D.spacing N, \u2191j * CFDLean.PeriodicMesh2D.spacing N]",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.vertices": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.vertex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.vertices",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 Fin 4 \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.vertices.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.vertices",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.vertex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.vertices.eq_1",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq (CFDLean.PeriodicMesh2D.vertices s k)\n    (Matrix.vecCons (CFDLean.PeriodicMesh2D.vertex N s k.2.val k.1.val)\n      (Matrix.vecCons (CFDLean.PeriodicMesh2D.vertex N s (HAdd.hAdd k.2.val (OfNat.ofNat 1)) k.1.val)\n        (Matrix.vecCons\n          (CFDLean.PeriodicMesh2D.vertex N s (HAdd.hAdd k.2.val (OfNat.ofNat 1)) (HAdd.hAdd k.1.val (OfNat.ofNat 1)))\n          (Matrix.vecCons (CFDLean.PeriodicMesh2D.vertex N s k.2.val (HAdd.hAdd k.1.val (OfNat.ofNat 1)))\n            Matrix.vecEmpty))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicMesh2D.vertices s k =\n    ![CFDLean.PeriodicMesh2D.vertex N s \u2191k.2 \u2191k.1, CFDLean.PeriodicMesh2D.vertex N s (\u2191k.2 + 1) \u2191k.1,\n      CFDLean.PeriodicMesh2D.vertex N s (\u2191k.2 + 1) (\u2191k.1 + 1), CFDLean.PeriodicMesh2D.vertex N s (\u2191k.2) (\u2191k.1 + 1)]",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicMesh2D.volume_geometry": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.cellSet",
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.upper",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.spacing_pos",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.box_width",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shear_preserving",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Vector",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.PeriodicMesh2D.lower",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "CFDLean.PeriodicMesh2D.volume_geometry",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  And (Ne (DFunLike.coe MeasureTheory.volume (CFDLean.PeriodicMesh2D.cellSet s k)) Top.top)\n    (And\n      (Eq (DFunLike.coe MeasureTheory.volume (CFDLean.PeriodicMesh2D.cellSet s k)).toReal\n        ((CFDLean.PeriodicMesh2D.geometry h s).volume k))\n      (And\n        (Eq ((CFDLean.PeriodicMesh2D.geometry h s).volume k)\n          (HPow.hPow (CFDLean.PeriodicMesh2D.spacing N) (OfNat.ofNat 2)))\n        (LT.lt (OfNat.ofNat 0) ((CFDLean.PeriodicMesh2D.geometry h s).volume k))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  MeasureTheory.volume (CFDLean.PeriodicMesh2D.cellSet s k) \u2260 \u22a4 \u2227\n    (MeasureTheory.volume (CFDLean.PeriodicMesh2D.cellSet s k)).toReal =\n        (CFDLean.PeriodicMesh2D.geometry h s).volume k \u2227\n      (CFDLean.PeriodicMesh2D.geometry h s).volume k = CFDLean.PeriodicMesh2D.spacing N ^ 2 \u2227\n        0 < (CFDLean.PeriodicMesh2D.geometry h s).volume k",
+      "unsafe": false
+    },
     "CFDLean.PhysicalJacobian.coordinateFlux": {
       "axioms": [
         "propext",
@@ -156247,6 +158273,376 @@
       "type": "\u2200 {d e : \u211d},\n  0 < d \u2192\n    0 < e \u2192\n      have R := d + e;\n      have trace := fun f =>\n        (CFDLean.GradedWeno.candidate 1 d e (-(1 + d) / 2) (f 1 (-1 / 2)) (f d (d / 2)) (f e (d + e / 2))).1;\n      trace CFDLean.GradedWeno.cubicMean = -d * R / 4 \u2227 trace CFDLean.GradedWeno.quarticMean = -d * R * (-1 + d + R) / 5",
       "unsafe": false
     },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.box_width": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.upper",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.lower",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.box_width",
+      "raw_type": "\u2200 {N : Nat} (k : CFDLean.PeriodicMesh2D.Cell N) (i : Fin (OfNat.ofNat 2)),\n  Eq (HSub.hSub (CFDLean.PeriodicMesh2D.upper k i) (CFDLean.PeriodicMesh2D.lower k i))\n    (CFDLean.PeriodicMesh2D.spacing N)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (k : CFDLean.PeriodicMesh2D.Cell N) (i : Fin 2),\n  CFDLean.PeriodicMesh2D.upper k i - CFDLean.PeriodicMesh2D.lower k i = CFDLean.PeriodicMesh2D.spacing N",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.center_sum": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.upper",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.PeriodicMesh2D.centroid",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.centroid._proof_1",
+        "CFDLean.PeriodicMesh2D.lower",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.center_sum",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq (HAdd.hAdd (CFDLean.PeriodicMesh2D.centroid s k) (CFDLean.PeriodicMesh2D.centroid s k))\n    (CFDLean.PeriodicMesh2D.shear s (HAdd.hAdd (CFDLean.PeriodicMesh2D.lower k) (CFDLean.PeriodicMesh2D.upper k)))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicMesh2D.centroid s k + CFDLean.PeriodicMesh2D.centroid s k =\n    CFDLean.PeriodicMesh2D.shear s (CFDLean.PeriodicMesh2D.lower k + CFDLean.PeriodicMesh2D.upper k)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.matrix_preserving": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.matrix_preserving",
+      "raw_type": "\u2200 (M : Matrix (Fin (OfNat.ofNat 2)) (Fin (OfNat.ofNat 2)) Real),\n  Eq M.det (OfNat.ofNat 1) \u2192\n    MeasureTheory.MeasurePreserving (DFunLike.coe (DFunLike.coe Matrix.toLin' M)) MeasureTheory.volume\n      MeasureTheory.volume",
+      "root": true,
+      "type": "\u2200 (M : Matrix (Fin 2) (Fin 2) \u211d),\n  M.det = 1 \u2192 MeasureTheory.MeasurePreserving (\u21d1(Matrix.toLin' M)) MeasureTheory.volume MeasureTheory.volume",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.reflect_cell": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.cellSet",
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.upper",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.PeriodicMesh2D.centroid",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.center_sum",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.lower"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.reflect_cell",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq\n    (Set.image\n      (fun x => HSub.hSub (HAdd.hAdd (CFDLean.PeriodicMesh2D.centroid s k) (CFDLean.PeriodicMesh2D.centroid s k)) x)\n      (CFDLean.PeriodicMesh2D.cellSet s k))\n    (CFDLean.PeriodicMesh2D.cellSet s k)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  (fun x => CFDLean.PeriodicMesh2D.centroid s k + CFDLean.PeriodicMesh2D.centroid s k - x) ''\n      CFDLean.PeriodicMesh2D.cellSet s k =\n    CFDLean.PeriodicMesh2D.cellSet s k",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_ne": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_value",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_ne._proof_1_2",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_ne._proof_1_1",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_ne._proof_1_3"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_ne",
+      "raw_type": "\u2200 {N : Nat}, LE.le (OfNat.ofNat 2) N \u2192 \u2200 (i : Fin N), Ne (DFunLike.coe (finRotate N) i) i",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u2200 (i : Fin N), (finRotate N) i \u2260 i",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_ne._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_ne._proof_1_1",
+      "raw_type": "\u2200 {N : Nat} (i : Fin N), Eq (HAdd.hAdd i.val (OfNat.ofNat 1)) i.val \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (i : Fin N), \u2191i + 1 = \u2191i \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_ne._proof_1_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_ne._proof_1_2",
+      "raw_type": "\u2200 {N : Nat} (i : Fin N),\n  Eq (DFunLike.coe (finRotate N) i) i \u2192\n    Eq (HMod.hMod (HAdd.hAdd i.val (OfNat.ofNat 1)) N) i.val \u2192\n      Not (LT.lt (HAdd.hAdd i.val (OfNat.ofNat 1)) N) \u2192 Not (Eq (HAdd.hAdd i.val (OfNat.ofNat 1)) N) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (i : Fin N), (finRotate N) i = i \u2192 (\u2191i + 1) % N = \u2191i \u2192 \u00ac\u2191i + 1 < N \u2192 \u00ac\u2191i + 1 = N \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_ne._proof_1_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_ne._proof_1_3",
+      "raw_type": "\u2200 {N : Nat},\n  LE.le (OfNat.ofNat 2) N \u2192\n    \u2200 (i : Fin N),\n      Eq (DFunLike.coe (finRotate N) i) i \u2192\n        Eq (OfNat.ofNat 0) i.val \u2192 Not (LT.lt (HAdd.hAdd i.val (OfNat.ofNat 1)) N) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u2200 (i : Fin N), (finRotate N) i = i \u2192 0 = \u2191i \u2192 \u00ac\u2191i + 1 < N \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_value": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_value._proof_1_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_value",
+      "raw_type": "\u2200 {N : Nat},\n  LE.le (OfNat.ofNat 2) N \u2192\n    \u2200 (i : Fin N), Eq (DFunLike.coe (finRotate N) i).val (HMod.hMod (HAdd.hAdd i.val (OfNat.ofNat 1)) N)",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u2200 (i : Fin N), \u2191((finRotate N) i) = (\u2191i + 1) % N",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_value._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.rotate_value._proof_1_1",
+      "raw_type": "\u2200 {N : Nat}, LE.le (OfNat.ofNat 2) N \u2192 Not (Eq N (HAdd.hAdd (HSub.hSub N (OfNat.ofNat 2)) (OfNat.ofNat 2))) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u00acN = N - 2 + 2 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv._proof_3",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv._proof_1",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv._proof_2",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv._proof_4",
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 CFDLean.Vector 2 \u2243\u1d50 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv._proof_1",
+      "raw_type": "\u2200 (s : Real) (x : CFDLean.Vector (OfNat.ofNat 2)),\n  Eq (CFDLean.PeriodicMesh2D.shear (Neg.neg s) (CFDLean.PeriodicMesh2D.shear s x)) x",
+      "root": true,
+      "type": "\u2200 (s : \u211d) (x : CFDLean.Vector 2), CFDLean.PeriodicMesh2D.shear (-s) (CFDLean.PeriodicMesh2D.shear s x) = x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv._proof_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv._proof_2",
+      "raw_type": "\u2200 (s : Real) (x : CFDLean.Vector (OfNat.ofNat 2)),\n  Eq (CFDLean.PeriodicMesh2D.shear s (CFDLean.PeriodicMesh2D.shear (Neg.neg s) x)) x",
+      "root": true,
+      "type": "\u2200 (s : \u211d) (x : CFDLean.Vector 2), CFDLean.PeriodicMesh2D.shear s (CFDLean.PeriodicMesh2D.shear (-s) x) = x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv._proof_3": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shear_continuous",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv._proof_3",
+      "raw_type": "\u2200 (s : Real), Measurable (CFDLean.PeriodicMesh2D.shear s)",
+      "root": true,
+      "type": "\u2200 (s : \u211d), Measurable (CFDLean.PeriodicMesh2D.shear s)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv._proof_4": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shear_continuous",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shearEquiv._proof_4",
+      "raw_type": "\u2200 (s : Real), Measurable (CFDLean.PeriodicMesh2D.shear (Neg.neg s))",
+      "root": true,
+      "type": "\u2200 (s : \u211d), Measurable (CFDLean.PeriodicMesh2D.shear (-s))",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shear_continuous": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shear_continuous",
+      "raw_type": "\u2200 (s : Real), Continuous (CFDLean.PeriodicMesh2D.shear s)",
+      "root": true,
+      "type": "\u2200 (s : \u211d), Continuous (CFDLean.PeriodicMesh2D.shear s)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shear_preserving": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.matrix_preserving",
+        "CFDLean.PeriodicMesh2D.shear",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.shear_preserving",
+      "raw_type": "\u2200 (s : Real), MeasureTheory.MeasurePreserving (CFDLean.PeriodicMesh2D.shear s) MeasureTheory.volume MeasureTheory.volume",
+      "root": true,
+      "type": "\u2200 (s : \u211d), MeasureTheory.MeasurePreserving (CFDLean.PeriodicMesh2D.shear s) MeasureTheory.volume MeasureTheory.volume",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.spacing_pos": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.spacing_pos._proof_1_1",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.spacing_pos",
+      "raw_type": "\u2200 {N : Nat}, LE.le (OfNat.ofNat 2) N \u2192 LT.lt (OfNat.ofNat 0) (CFDLean.PeriodicMesh2D.spacing N)",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 0 < CFDLean.PeriodicMesh2D.spacing N",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.spacing_pos._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.spacing_pos._proof_1_1",
+      "raw_type": "\u2200 {N : Nat}, LE.le (OfNat.ofNat 2) N \u2192 Not (LT.lt (OfNat.ofNat 0) N) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u00ac0 < N \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.tangent_values": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.vertices",
+        "CFDLean.PeriodicMesh2D.neighbor._proof_1",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.tangent",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.spacing",
+        "CFDLean.PeriodicMesh2D.vertex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "name": "_private.CFDLean.Discrete.PeriodicMesh2D.0.CFDLean.PeriodicMesh2D.tangent_values",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N) (l : Fin (OfNat.ofNat 4)),\n  Eq (CFDLean.PeriodicMesh2D.tangent s k l)\n    (Matrix.vecCons (Matrix.vecCons (CFDLean.PeriodicMesh2D.spacing N) (Matrix.vecCons (OfNat.ofNat 0) Matrix.vecEmpty))\n      (Matrix.vecCons\n        (Matrix.vecCons (HMul.hMul s (CFDLean.PeriodicMesh2D.spacing N))\n          (Matrix.vecCons (CFDLean.PeriodicMesh2D.spacing N) Matrix.vecEmpty))\n        (Matrix.vecCons\n          (Matrix.vecCons (Neg.neg (CFDLean.PeriodicMesh2D.spacing N)) (Matrix.vecCons (OfNat.ofNat 0) Matrix.vecEmpty))\n          (Matrix.vecCons\n            (Matrix.vecCons (Neg.neg (HMul.hMul s (CFDLean.PeriodicMesh2D.spacing N)))\n              (Matrix.vecCons (Neg.neg (CFDLean.PeriodicMesh2D.spacing N)) Matrix.vecEmpty))\n            Matrix.vecEmpty)))\n      l)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N) (l : Fin 4),\n  CFDLean.PeriodicMesh2D.tangent s k l =\n    ![![CFDLean.PeriodicMesh2D.spacing N, 0], ![s * CFDLean.PeriodicMesh2D.spacing N, CFDLean.PeriodicMesh2D.spacing N],\n        ![-CFDLean.PeriodicMesh2D.spacing N, 0],\n        ![-(s * CFDLean.PeriodicMesh2D.spacing N), -CFDLean.PeriodicMesh2D.spacing N]]\n      l",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.E1.Binary64.0.CFDLean.Exec.E1.unpackedValue": {
       "axioms": [
         "propext",
@@ -164263,7 +166659,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 666,
+  "catalog_entries": 679,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -164867,5 +167263,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 666
+  "raw_types_checked": 679
 }

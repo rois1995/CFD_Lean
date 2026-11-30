@@ -35,15 +35,16 @@ flowchart TD
     n_33["✅ Fixed-mesh scalar upwind advection"]
     n_34["✅ Fixed geometry and cellwise relabeling"]
     n_35["✅ Fixed-mesh 2D scalar linear traces"]
-    n_36["✅ Shared fixed-mesh execution and refinement"]
-    n_37["✅ Indexed scalar face traversal and exact-real refinement"]
-    n_38["✅ First-order fixed-mesh Euler and fv2d"]
-    n_39["Future refinement and backends"]
-    n_40["⬜ ALE"]
-    n_41["⬜ AMR"]
-    n_42["⬜ MPI"]
-    n_43["⬜ GPU"]
-    n_44["🧪 JST paper 1 formalization"]
+    n_36["✅ Periodic Cartesian and sheared 2D mesh"]
+    n_37["✅ Shared fixed-mesh execution and refinement"]
+    n_38["✅ Indexed scalar face traversal and exact-real refinement"]
+    n_39["✅ First-order fixed-mesh Euler and fv2d"]
+    n_40["Future refinement and backends"]
+    n_41["⬜ ALE"]
+    n_42["⬜ AMR"]
+    n_43["⬜ MPI"]
+    n_44["⬜ GPU"]
+    n_45["🧪 JST paper 1 formalization"]
     n_0 --> n_1
     n_1 --> n_2
     n_1 --> n_3
@@ -82,9 +83,10 @@ flowchart TD
     n_28 --> n_36
     n_28 --> n_37
     n_28 --> n_38
-    n_0 --> n_39
-    n_39 --> n_40
-    n_39 --> n_41
-    n_39 --> n_42
-    n_39 --> n_43
-    n_23 --> n_44
+    n_28 --> n_39
+    n_0 --> n_40
+    n_40 --> n_41
+    n_40 --> n_42
+    n_40 --> n_43
+    n_40 --> n_44
+    n_23 --> n_45

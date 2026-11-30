@@ -28,6 +28,7 @@ import CFDLean.Discrete.Galerkin
 import CFDLean.Discrete.Assembly
 import CFDLean.Discrete.FixedMesh
 import CFDLean.Discrete.FixedMeshReconstruction
+import CFDLean.Discrete.PeriodicMesh2D
 import CFDLean.Schemes.ScalarAdvection
 import CFDLean.Schemes.ScalarAdvectionGeometry
 import CFDLean.Discrete.Periodic.Grid
@@ -112,5 +113,6 @@ import CFDLean.Exec.NonuniformControls
 import CFDLean.Papers.JST1
 
 import CFDLean.Exec.FixedMeshRefinement
+import CFDLean.Exec.PeriodicMesh2D
 import CFDLean.Exec.FixedMeshFixtures
 import CFDLean.Exec.Euler2DRefinement

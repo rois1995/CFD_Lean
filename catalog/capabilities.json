@@ -482,6 +482,23 @@
       ]
     },
     {
+      "id": "periodic_mesh_2d",
+      "label": "Periodic Cartesian and sheared 2D mesh",
+      "parent": "multidimensional",
+      "kind": "geometry",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "MD-MESH"
+        ]
+      },
+      "docs": [
+        "references/MD-periodic-mesh.md",
+        "reviews/MD-MESH/Contract_Freeze.md",
+        "reviews/MD-MESH/Acceptance.md"
+      ]
+    },
+    {
       "id": "fixed_mesh_fv2d",
       "label": "Shared fixed-mesh execution and refinement",
       "parent": "multidimensional",

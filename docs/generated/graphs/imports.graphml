@@ -158,6 +158,12 @@
       <data key="node_module">CFDLean.Discrete.Periodic.WenoStencil</data>
       <data key="node_path">CFDLean/Discrete/Periodic/WenoStencil.lean</data>
     </node>
+    <node id="CFDLean.Discrete.PeriodicMesh2D">
+      <data key="node_label">CFDLean.Discrete.PeriodicMesh2D</data>
+      <data key="node_layer">Discrete</data>
+      <data key="node_module">CFDLean.Discrete.PeriodicMesh2D</data>
+      <data key="node_path">CFDLean/Discrete/PeriodicMesh2D.lean</data>
+    </node>
     <node id="CFDLean.Entropy.PairFlux">
       <data key="node_label">CFDLean.Entropy.PairFlux</data>
       <data key="node_layer">Entropy</data>
@@ -349,6 +355,12 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.NonuniformTransfer</data>
       <data key="node_path">CFDLean/Exec/NonuniformTransfer.lean</data>
+    </node>
+    <node id="CFDLean.Exec.PeriodicMesh2D">
+      <data key="node_label">CFDLean.Exec.PeriodicMesh2D</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.PeriodicMesh2D</data>
+      <data key="node_path">CFDLean/Exec/PeriodicMesh2D.lean</data>
     </node>
     <node id="CFDLean.Exec.RealScalar">
       <data key="node_label">CFDLean.Exec.RealScalar</data>
@@ -1574,6 +1586,12 @@
       <data key="node_module">benchmarks.ReviewCases.OrientedTriangles</data>
       <data key="node_path">benchmarks/ReviewCases/OrientedTriangles.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.PeriodicMesh2D">
+      <data key="node_label">benchmarks.ReviewCases.PeriodicMesh2D</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.PeriodicMesh2D</data>
+      <data key="node_path">benchmarks/ReviewCases/PeriodicMesh2D.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.Reconstruction">
       <data key="node_label">benchmarks.ReviewCases.Reconstruction</data>
       <data key="node_layer">Benchmarks</data>
@@ -1766,6 +1784,11 @@
       <data key="edge_target_layer">Discrete</data>
     </edge>
     <edge source="CFDLean.Discrete.Periodic.WenoMoments" target="CFDLean.Discrete.Periodic.GradedWeno">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Discrete</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Discrete.PeriodicMesh2D" target="CFDLean.Discrete.FixedGeometry">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Discrete</data>
       <data key="edge_target_layer">Discrete</data>
@@ -2051,6 +2074,21 @@
       <data key="edge_target_layer">Schemes</data>
     </edge>
     <edge source="CFDLean.Exec.NonuniformTransfer" target="CFDLean.Exec.NonuniformRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.PeriodicMesh2D" target="CFDLean.Discrete.PeriodicMesh2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Exec.PeriodicMesh2D" target="CFDLean.Exec.FixedMeshRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.PeriodicMesh2D" target="CFDLean.Exec.RealScalar">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -4325,6 +4363,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Discrete</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Discrete.PeriodicMesh2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Entropy.PairFlux">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -4451,6 +4494,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean" target="CFDLean.Exec.NonuniformTransfer">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.PeriodicMesh2D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
@@ -5124,6 +5172,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.PeriodicMesh2D" target="CFDLean.Exec.PeriodicMesh2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.Reconstruction" target="CFDLean.Discrete.Periodic.Muscl">
       <data key="edge_kind">import</data>

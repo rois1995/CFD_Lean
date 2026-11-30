@@ -69,7 +69,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
-                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted"}
+                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "MD-MESH": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -254,7 +254,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "859a4e44daf2353f3f480476381d7bf6f05d3d8063c99558b21336af77f459fe"
+RAW_TYPES_SHA256 = "42f84efa4331ced7f466ce8bb73fb952ce1dc473383d5ba4debc0a004d9000d2"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1152,9 +1152,10 @@ def main(record_raw_types=False):
         if [r["id"] for r in results] != ids:
             raise ValueError(f"Unexpected {milestone} result IDs")
         if milestone == "MD-MESH":
-            if (record["status"] != "frozen" or any(r["declarations"] for r in results)
+            if (record["status"] != "accepted"
+                    or any(bool(r["declarations"]) == (r["id"] == "MD-MESH-LR") for r in results)
                     or [r["id"] for r in results if r.get("status") == "deferred"] != ["MD-MESH-LR"]):
-                raise ValueError("Unexpected MD-MESH implementation or amendment bindings at freeze")
+                raise ValueError("Incomplete MD-MESH implementation or premature amendment bindings")
             oracle = "benchmarks/ReviewCases/periodic_mesh_oracle.py"
             if read_source(oracle) != git_blob(revision, oracle):
                 raise ValueError("MD-MESH oracle differs from its pinned proposal revision")
