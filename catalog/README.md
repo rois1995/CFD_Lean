@@ -592,8 +592,8 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedEuler.flux_reverse` | E2-F | FVM | accepted | Reversing the area and exchanging Euler traces negates the Rusanov transfer. |
 | `CFDLean.FixedEuler.constant_step` | E2-K | FVM | accepted | Area closure and a compatible realized boundary flux preserve a uniform state. |
 | `CFDLean.FixedEuler.component_balance` | E2-C | FVM | accepted | Each conserved component changes by its realized boundary exchange. |
-| `CFDLean.Burgers.Rusanov.eulerStep_monotoneOn` | E1P-2 | FVM | pending | The periodic Burgers Forward Euler step preserves order on the shared CFL box. |
-| `CFDLean.Burgers.Rusanov.eulerStep_l1_contraction` | E1P-2 | FVM | pending | The conservative Burgers Forward Euler step contracts L¹ on the shared CFL box. |
+| `CFDLean.Burgers.Rusanov.eulerStep_monotoneOn` | E1P-2 | FVM | accepted | The periodic Burgers Forward Euler step preserves order on the shared CFL box. |
+| `CFDLean.Burgers.Rusanov.eulerStep_l1_contraction` | E1P-2 | FVM | accepted | The conservative Burgers Forward Euler step contracts L¹ on the shared CFL box. |
 
 ## Time (111)
 
@@ -709,7 +709,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.ScalarAdvection.step_balance` | SA-C | FVM | accepted | The weighted amount changes by minus the timestep times the outward boundary rate. |
 | `CFDLean.ScalarAdvection.step_closed` | SA-C | FVM | accepted | A Forward Euler step on a mesh with empty boundary conserves scalar amount. |
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
-| `CFDLean.Time.l1_contraction` | E1P-1 | method-free | pending | Order and cell-sum preservation on a box imply finite L¹ contraction. |
+| `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
 ## Execution (99)
 
@@ -811,6 +811,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.Mesh2D.scalar_step_refines` | FGA-U | FVM | accepted | One indexed scalar step represents the fixed-geometry upwind update at every cell. |
 | `CFDLean.Exec.Mesh2D.Euler.flux_refines` | E2-U | FVM | accepted | The executable area-vector Rusanov face agrees with its physical Euler specification. |
 | `CFDLean.Exec.Mesh2D.Euler.euler_step_refines` | E2-U | FVM | accepted | The shared array step realizes one mathematical Euler step at each cell. |
-| `CFDLean.Exec.E1.propagation_bound` | E1P-3 | FVM | pending | Local per-cell bounds accumulate linearly in weighted L¹ along a box-checked trace. |
-| `CFDLean.Exec.E1.cell_error_le` | E1P-3 | FVM | pending | The weighted L¹ arithmetic bound divided by positive cell width bounds each cell. |
-| `CFDLean.Exec.E1.checkPropagation_sound` | E1P-4 | FVM | pending | The returned rational prefix bounds enclose the decoded trace relative to the exact-real discrete trajectory. |
+| `CFDLean.Exec.E1.propagation_bound` | E1P-3 | FVM | accepted | Local per-cell bounds accumulate linearly in weighted L¹ along a box-checked trace. |
+| `CFDLean.Exec.E1.cell_error_le` | E1P-3 | FVM | accepted | The weighted L¹ arithmetic bound divided by positive cell width bounds each cell. |
+| `CFDLean.Exec.E1.checkPropagation_sound` | E1P-4 | FVM | accepted | The returned rational prefix bounds enclose the decoded trace relative to the exact-real discrete trajectory. |

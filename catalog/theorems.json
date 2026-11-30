@@ -8616,7 +8616,7 @@
       "id": "E1P-1",
       "milestone": "E1P",
       "module": "CFDLean.Time.L1Contraction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -8629,7 +8629,7 @@
       "id": "E1P-2",
       "milestone": "E1P",
       "module": "CFDLean.Schemes.Burgers.RusanovContraction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8642,7 +8642,7 @@
       "id": "E1P-2",
       "milestone": "E1P",
       "module": "CFDLean.Schemes.Burgers.RusanovContraction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -8655,7 +8655,7 @@
       "id": "E1P-3",
       "milestone": "E1P",
       "module": "CFDLean.Exec.E1.Propagation",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8668,7 +8668,7 @@
       "id": "E1P-3",
       "milestone": "E1P",
       "module": "CFDLean.Exec.E1.Propagation",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8681,7 +8681,7 @@
       "id": "E1P-4",
       "milestone": "E1P",
       "module": "CFDLean.Exec.E1.Propagation",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

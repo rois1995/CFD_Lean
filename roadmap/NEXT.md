@@ -224,7 +224,7 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
   and its independent numerical controls.
 - [x] Record the [independent E1P freeze](../reviews/E1P/Contract_Freeze.md).
 - [x] Implement [E1P Forward Euler propagation](../references/E1P.md) and replay its controls.
-- [ ] Obtain independent E1P implementation acceptance.
+- [x] Record [independent E1P implementation acceptance](../reviews/E1P/Acceptance.md).
 - [ ] Review SSPRK3 propagation (E1S) after E1P, then review uniform limited MUSCL one-step coverage (E1M).
 
 The Burgers array kernels already use `Scalar α`, with `ScalarSign α` where a limiter needs a sign test. The current

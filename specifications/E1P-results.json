@@ -1,6 +1,7 @@
 {
   "scope": "specifications/E1P-propagation-proposal.md",
-  "status": "pending-independent-implementation-review",
+  "status": "accepted",
+  "acceptance": "reviews/E1P/Acceptance.md",
   "review": "reviews/E1P/Contract_Freeze.md",
   "results": [
     {

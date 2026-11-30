@@ -31,4 +31,4 @@ and a mandatory CFL rejection.
 Native interpretation assumes faithful compiled kernel and checker execution and
 faithful recovery of binary64 words. The proof compares to the exact-real discrete
 trajectory. The measured run time is empirical, and discretization error is
-outside scope. Independent implementation review is pending.
+outside scope. The [independent implementation review](../reviews/E1P/Acceptance.md) accepted E1P-1 through E1P-4.
