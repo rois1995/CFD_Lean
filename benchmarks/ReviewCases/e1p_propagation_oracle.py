@@ -58,7 +58,13 @@ def check():
 
     dt = Q(1, 4)
     assert 4 * 2 * dt <= 3
-    for k, (_, error) in enumerate(short_replay(dt, budget, "weighted_l1_budget_bound"), 1):
+    companion = short_replay(dt, budget, "weighted_l1_budget_bound")
+    assert tuple(words for words, _ in companion) == (
+        ("3feeaaaaaaaaaaab", "3ffc555555555555", "3fd1555555555555"),
+        ("3fedaa38e38e38e4", "3ff9e28e38e38e39", "3fdd215555555555"),
+        ("3fecf709ca28086e", "3ff81a7740f14044", "3fe2d407b3f5770c"),
+    )
+    for k, (_, error) in enumerate(companion, 1):
         assert error <= k * 9 * budget
     state = [1.0, 2.0, 0.0]
     assert local_error(3, dt, state, step(3.0, float(dt), state)) > 0

@@ -1131,23 +1131,34 @@ def main(record_raw_types=False):
             if not (ROOT / control).is_file():
                 raise ValueError(f"Missing {r['id']} control: {control}")
     fv_indices["WENO"] = catalog_index("WENO", weno)
-    for milestone, stem, revision, ids in [
-        ("MD", "MD-fixed-mesh-assembly", "0e1f9fbb9602a89daf6f9ce371f085ef3e8cb3a1", ["MD-C", "MD-K", "MD-U"]),
-        ("FG", "MD-fixed-geometry", "d2e9741d3cff000b60a3b42a1ae808499798a5f1", ["FG-R"]),
-        ("FGA", "MD-scalar-array", "c8f0fd8cc45b2f4f8d84e81a4e63ff68b40f5d27", ["FGA-F", "FGA-R", "FGA-U"]),
-        ("E2", "MD-euler-fv2d", "d05ef5e3f142875914f7133055bcfe7f3320d318", ["E2-F", "E2-K", "E2-C", "E2-U"]),
-        ("SA", "MD-scalar-advection", "f32c86233f92f5c4de6b2749a5ff82cb0915e140", ["SA-F", "SA-K", "SA-C"]),
-        ("LR", "MD-linear-reconstruction", "2430f5d99417ce8e378eb152066e210acd067ba3",
+    for milestone, stem, results_stem, revision, ids in [
+        ("MD", "MD-fixed-mesh-assembly", "MD-fixed-mesh-assembly", "0e1f9fbb9602a89daf6f9ce371f085ef3e8cb3a1", ["MD-C", "MD-K", "MD-U"]),
+        ("FG", "MD-fixed-geometry", "MD-fixed-geometry", "d2e9741d3cff000b60a3b42a1ae808499798a5f1", ["FG-R"]),
+        ("FGA", "MD-scalar-array", "MD-scalar-array", "c8f0fd8cc45b2f4f8d84e81a4e63ff68b40f5d27", ["FGA-F", "FGA-R", "FGA-U"]),
+        ("E2", "MD-euler-fv2d", "MD-euler-fv2d", "d05ef5e3f142875914f7133055bcfe7f3320d318", ["E2-F", "E2-K", "E2-C", "E2-U"]),
+        ("SA", "MD-scalar-advection", "MD-scalar-advection", "f32c86233f92f5c4de6b2749a5ff82cb0915e140", ["SA-F", "SA-K", "SA-C"]),
+        ("LR", "MD-linear-reconstruction", "MD-linear-reconstruction", "2430f5d99417ce8e378eb152066e210acd067ba3",
          ["LR-K", "LR-A", "LR-O", "LR-R", "LR-Z"]),
-        ("E1P", "E1P-propagation", "11bffaf02132192c537312845ee18e22a4675c49",
+        ("MD-MESH", "MD-periodic-mesh", "MD-periodic-mesh", "62b07fde1c85ca88275d63a02a08c9ab3bbfdce5",
+         ["MD-MESH-G", "MD-MESH-I", "MD-MESH-LR", "MD-MESH-X"]),
+        ("E1P", "E1P-propagation", "E1P", "11bffaf02132192c537312845ee18e22a4675c49",
          ["E1P-1", "E1P-2", "E1P-3", "E1P-4"]),
     ]:
-        results = "E1P" if milestone == "E1P" else stem
-        record = json.loads(read_source(f"specifications/{results}-results.json"))
+        record = json.loads(read_source(f"specifications/{results_stem}-results.json"))
         scope = f"specifications/{stem}-proposal.md"
         if record["scope"] != scope or read_source(scope) != git_blob(revision, scope):
             raise ValueError(f"{milestone} scope differs from its pinned proposal revision")
-        if [r["id"] for r in record["results"]] != ids or not all(r["declarations"] for r in record["results"]):
+        results = record["results"]
+        if [r["id"] for r in results] != ids:
+            raise ValueError(f"Unexpected {milestone} result IDs")
+        if milestone == "MD-MESH":
+            if (record["status"] != "frozen" or any(r["declarations"] for r in results)
+                    or [r["id"] for r in results if r.get("status") == "deferred"] != ["MD-MESH-LR"]):
+                raise ValueError("Unexpected MD-MESH implementation or amendment bindings at freeze")
+            oracle = "benchmarks/ReviewCases/periodic_mesh_oracle.py"
+            if read_source(oracle) != git_blob(revision, oracle):
+                raise ValueError("MD-MESH oracle differs from its pinned proposal revision")
+        elif not all(r["declarations"] for r in results):
             raise ValueError(f"Incomplete {milestone} result bindings")
         fv_indices[milestone] = catalog_index(milestone, record)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
