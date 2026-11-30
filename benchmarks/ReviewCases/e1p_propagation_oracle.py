@@ -20,7 +20,7 @@ def local_error(dx, dt, state, successor):
     return max(abs(Q(actual) - ref) for actual, ref in zip(successor, exact, strict=True))
 
 
-def short_replay(dt, budget):
+def short_replay(dt, budget, bound_label):
     dx = 3
     machine = [1.0, 2.0, 0.0]
     exact = list(map(Q, machine))
@@ -33,14 +33,14 @@ def short_replay(dt, budget):
         accumulated = dx * sum(abs(Q(u) - v) for u, v in zip(successor, exact, strict=True))
         assert error <= budget
         rows.append((tuple(pack(">d", q).hex() for q in successor), accumulated))
-        print(f"dt={dt} prefix={k} local_max={error} weighted_l1={accumulated} budget_sum_bound={k * 9 * budget}")
+        print(f"dt={dt} prefix={k} local_max={error} weighted_l1={accumulated} {bound_label}={k * 9 * budget}")
         machine = successor
     return rows
 
 
 def check():
     budget = Q(1, 2**52)
-    original = short_replay(Q(1), budget)
+    original = short_replay(Q(1), budget, "out_of_cfl_cross_check")
     assert tuple(words for words, _ in original) == (
         ("3feaaaaaaaaaaaab", "3ff1555555555556", "3ff1555555555555"),
         ("3fed8e38e38e38e4", "3feff1c71c71c71d", "3ff1400000000000"),
@@ -58,7 +58,7 @@ def check():
 
     dt = Q(1, 4)
     assert 4 * 2 * dt <= 3
-    for k, (_, error) in enumerate(short_replay(dt, budget), 1):
+    for k, (_, error) in enumerate(short_replay(dt, budget, "weighted_l1_budget_bound"), 1):
         assert error <= k * 9 * budget
     state = [1.0, 2.0, 0.0]
     assert local_error(3, dt, state, step(3.0, float(dt), state)) > 0

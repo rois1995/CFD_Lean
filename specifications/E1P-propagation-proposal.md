@@ -34,7 +34,7 @@ so `eulerStep_mem` proves exact box retention by induction.
 | E1P-4 | Implement a fail-closed checker of a supplied trace and prove its successful result sound via E1P-3. Exercise the positive, negative and long-run controls below. |
 
 Write `D_k = dx · Σᵢ abs (U_{k,i} - V_{k,i})`. Then `D_0 = 0` and the triangle inequality,
-local E1 bounds and contraction give `D_{k+1} ≤ D_k + N·dx·b_k`. At prefix `k) the production claim is
+local E1 bounds and contraction give `D_{k+1} ≤ D_k + N·dx·b_k`. At prefix `k` the production claim is
 `D_k ≤ N·dx·Σ_{j<k} b_j`. The per-cell corollary is
 `abs (U_{k,i} - V_{k,i}) ≤ D_k/dx ≤ N·Σ_{j<k} b_j`.
 Order preservation is used for L¹ contraction only. There is no L∞ contraction claim
@@ -82,5 +82,5 @@ It supplies independent exact arithmetic and an operation-ordered binary64 repla
 short cases, and checks local budgets on the long case. It is experimental evidence for review.
 
 The reviewer should decide whether to freeze the conservative CFL, the prefix-bound statement,
-the trace interface and the amended E1T control plan. The [draft result map](E1P-results.json)
+the trace interface and the E1T fixture reused as a control. The [draft result map](E1P-results.json)
 assigns result IDs. The independent freeze precedes Lean implementation.
