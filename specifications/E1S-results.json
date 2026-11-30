@@ -1,0 +1,28 @@
+{
+  "scope": "specifications/E1S-ssprk3-proposal.md",
+  "status": "scope-frozen",
+  "review": "reviews/E1S/Contract_Freeze.md",
+  "results": [
+    {
+      "id": "E1S-1",
+      "claim": "Stage-wise Euler and affine checks give a local weighted L1 budget including represented coefficient error",
+      "declarations": []
+    },
+    {
+      "id": "E1S-2",
+      "claim": "Exact SSPRK3 retains the shared box and contracts L1 under the E1P CFL",
+      "declarations": []
+    },
+    {
+      "id": "E1S-3",
+      "claim": "Weighted L1 prefix enclosure and per-cell corollary for represented variable timesteps",
+      "declarations": []
+    },
+    {
+      "id": "E1S-4",
+      "claim": "Sound fail-closed SSPRK3 trace checker and native structured-run evidence",
+      "declarations": [],
+      "proposal_oracle": "benchmarks/ReviewCases/e1s_ssprk3_oracle.py"
+    }
+  ]
+}
