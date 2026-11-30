@@ -104,6 +104,7 @@ jobs:
           python3 benchmarks/ReviewCases/fixed_mesh_linear_oracle.py
           python3 benchmarks/ReviewCases/periodic_mesh_oracle.py
           python3 benchmarks/ReviewCases/lr_periodic_seam_oracle.py
+          python3 benchmarks/ReviewCases/e1s_ssprk3_oracle.py
       - name: Build Burgers modules
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Schemes.Burgers.Controls CFDLean.Schemes.Burgers.GridControls CFDLean.Schemes.Burgers.StabilityControls CFDLean.Schemes.Burgers.SSPControls CFDLean.Schemes.Burgers.MusclControls CFDLean.Schemes.Burgers.LimiterControls CFDLean.Entropy.Scalar.Controls CFDLean.Discrete.Periodic.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformControls CFDLean.Schemes.Euler.NonuniformControls CFDLean.Exec.NonuniformControls CFDLean.Exec.NonuniformKernelSmoke

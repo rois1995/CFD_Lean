@@ -1,6 +1,7 @@
 {
   "scope": "specifications/MD-linear-reconstruction-amendment-1.md",
-  "status": "proposed",
+  "status": "frozen",
+  "freeze_record": "reviews/LR/Amendment-1_Contract_Freeze.md",
   "results": [
     {
       "id": "LR-A1-K",
