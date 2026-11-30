@@ -101,6 +101,9 @@ jobs:
           sha256sum .lake/build/bin/e1PropagationReplay
           .lake/build/bin/e1PropagationReplay
           python3 benchmarks/ReviewCases/e1p_propagation_oracle.py
+          python3 benchmarks/ReviewCases/fixed_mesh_linear_oracle.py
+          python3 benchmarks/ReviewCases/periodic_mesh_oracle.py
+          python3 benchmarks/ReviewCases/lr_periodic_seam_oracle.py
           python3 benchmarks/ReviewCases/e1s_ssprk3_oracle.py
           sha256sum .lake/build/bin/e1SSPRK3Replay
           .lake/build/bin/e1SSPRK3Replay
