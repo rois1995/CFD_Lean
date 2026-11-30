@@ -34,4 +34,6 @@ class CapabilityTests(unittest.TestCase):
         self.assertEqual(nodes["weno"]["status"], "accepted")
         self.assertEqual(nodes["euler_reconstructed"]["status"], "accepted")
         self.assertEqual(nodes["e1"]["status"], "accepted")
-        self.assertEqual(nodes["trusted_statements"]["status"], "review")
+        self.assertEqual(nodes["trusted_statements"]["status"], "accepted")
+        self.assertIn("reviews/Burgers-Implementation/Human_Signoff_2026-11-30.md",
+                      nodes["trusted_statements"]["docs"])

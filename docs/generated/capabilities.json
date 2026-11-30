@@ -495,14 +495,88 @@
       "label": "Trusted statements and proof bridges",
       "parent": "verification",
       "kind": "verification",
-      "status": "review",
+      "status": "accepted",
       "docs": [
         "CFDLean/Verification/BurgersB0Challenge.lean",
         "CFDLean/Verification/BurgersB0Verify.lean",
         "reviews/Burgers-Implementation/Trusted_Statements_Handoff.md",
-        "reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md"
+        "reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md",
+        "reviews/Burgers-Implementation/Human_Signoff_2026-11-30.md"
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "id": "B0",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/Burgers-B0-results.json"
+          ]
+        },
+        {
+          "id": "B1",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/Burgers-B1-results.json"
+          ]
+        },
+        {
+          "id": "B2",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/Burgers-B2-results.json"
+          ]
+        },
+        {
+          "id": "B3",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/Burgers-B3-results.json"
+          ]
+        },
+        {
+          "id": "B3b",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/Burgers-B3b-results.json"
+          ]
+        },
+        {
+          "id": "B4",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/Burgers-B4-results.json"
+          ]
+        },
+        {
+          "id": "E0",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/Burgers-E0-results.json"
+          ]
+        },
+        {
+          "id": "E0b",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/Burgers-E0b-results.json"
+          ]
+        },
+        {
+          "id": "E0c",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/Burgers-E0c-results.json"
+          ]
+        }
+      ]
     },
     {
       "id": "comparator",

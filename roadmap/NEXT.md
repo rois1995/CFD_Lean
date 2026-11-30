@@ -3,7 +3,7 @@
 This file contains work that is actionable or close enough to guide near-term implementation. Long-horizon ideas
 belong in `FUTURE.md`; persistent architectural rules belong in `PRINCIPLES.md`.
 
-Status date: 2026-11-29.
+Status date: 2026-11-30.
 
 ## Solver output and analysis
 
@@ -27,9 +27,9 @@ Binary64 work on the existing 1D step can proceed independently. Burgers and Eul
 first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.
 [1D executable regression matrix](https://github.com/rois1995/CFD_Lean/pull/65)
 
-The independent scientific assessment of the trusted Burgers statements is complete and PASS; actual
-human/domain-owner sign-off remains open and must use the explicit checklist in the
-[scientific review](../reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md).
+The trusted Burgers statements B0 through E0c have an independent
+[scientific assessment](../reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md) (PASS) and
+[human/domain-owner scientific approval](../reviews/Burgers-Implementation/Human_Signoff_2026-11-30.md) (granted).
 For future entries, name the prerequisite for the specific claim and state which work can proceed independently.
 Use the numbered priorities to choose among ready tasks. [Sequencing guide](SEQUENCING.md)
 
@@ -109,19 +109,13 @@ Use pull requests for repository changes, including documentation.
 
 1. [x] Independently accept the six frozen M5 result groups. [M5 acceptance](../reviews/M5/Acceptance.md).
 2. [x] Independently accept the corrected FVN implementation. [FVN acceptance](../reviews/FVN/Acceptance.md).
-3. Obtain human/domain-owner scientific sign-off for the trusted Burgers statements from B0 through E0c.
-   The independent scientific assessment is complete and PASS, but it is not human approval.
-   [Scientific review and sign-off checklist](../reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md) ·
-   [Statement review handoff](../reviews/Burgers-Implementation/Trusted_Statements_Handoff.md).
-   The [implementation verdict](../reviews/Burgers-Implementation/Review.md) already covers the assembled B0-S
-   scheme and records the decision to use its exact orientation control without a dedicated trusted challenge.
-4. [x] Record final scope-pinned implementation verdicts for the amended 1D reconstruction contracts and FVT.
+3. [x] Record final scope-pinned implementation verdicts for the amended 1D reconstruction contracts and FVT.
    Reconstruction/WENO and reconstructed Euler are independently accepted at implementation baseline
    `2a9fd68045d61b387dee853a3077cc56662ff6ea`.
    [Final acceptance](../reviews/FV1D/2026-11-29/Acceptance.md) ·
    [WENO review](../reviews/FV1D/2026-11-29/Reconstruction_WENO_Final_Review.md) ·
    [Euler review](../reviews/FV1D/2026-11-29/Euler_Reconstruction_Final_Review.md).
-5. Keep JST1 P1–P8 and MC-N review status stage-specific. The proofs and result maps are implemented; the
+4. Keep JST1 P1–P8 and MC-N review status stage-specific. The proofs and result maps are implemented; the
    paper approvals, statement reviews and migration waiver have their own scopes.
    [JST specifications and result maps](../specifications/JST1/README.md) · [MC-N contract](../specifications/MC-N.md).
 
