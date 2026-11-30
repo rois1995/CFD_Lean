@@ -1,0 +1,25 @@
+{
+  "scope": "specifications/MD-periodic-mesh-proposal.md",
+  "status": "proposal",
+  "results": [
+    {
+      "id": "MD-MESH-G",
+      "declarations": [],
+      "controls": ["benchmarks/ReviewCases/periodic_mesh_oracle.py"]
+    },
+    {
+      "id": "MD-MESH-I",
+      "declarations": [],
+      "controls": ["benchmarks/ReviewCases/periodic_mesh_oracle.py"]
+    },
+    {
+      "id": "MD-MESH-LR",
+      "declarations": [],
+      "controls": ["benchmarks/ReviewCases/periodic_mesh_oracle.py"]
+    },
+    {
+      "id": "MD-MESH-X",
+      "declarations": []
+    }
+  ]
+}
