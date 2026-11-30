@@ -20,8 +20,10 @@ The merged implementation has [independent acceptance](../reviews/LR/Acceptance.
 
 The [MD-MESH contract](../specifications/MD-periodic-mesh-proposal.md) has an
 [independent freeze](../reviews/MD-MESH/Contract_Freeze.md) for the periodic geometry, indexing and
-arithmetic-polymorphic generator. Freeze the
-[LR seam amendment](../specifications/MD-linear-reconstruction-amendment-1.md) in a separate review after LR acceptance is recorded. Limited reconstruction and solver stepping require their own contract.
+arithmetic-polymorphic generator. The [implementation](../references/MD-periodic-mesh.md) has
+[independent acceptance](../reviews/MD-MESH/Acceptance.md) for G, I and X.
+[LR seam amendment 1](../specifications/MD-linear-reconstruction-amendment-1.md) can now be submitted for
+its own freeze review. Limited reconstruction and solver stepping require their own contract.
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
 first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.

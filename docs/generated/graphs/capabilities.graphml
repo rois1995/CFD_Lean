@@ -286,12 +286,12 @@
       <data key="node_status">accepted</data>
     </node>
     <node id="periodic_mesh_2d">
-      <data key="node_docs">["references/MD-periodic-mesh.md", "reviews/MD-MESH/Contract_Freeze.md"]</data>
-      <data key="node_evidence">[{"id": "MD-MESH", "paths": ["specifications/MD-periodic-mesh-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_docs">["references/MD-periodic-mesh.md", "reviews/MD-MESH/Contract_Freeze.md", "reviews/MD-MESH/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "MD-MESH", "paths": ["specifications/MD-periodic-mesh-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">geometry</data>
       <data key="node_label">Periodic Cartesian and sheared 2D mesh</data>
       <data key="node_parent">multidimensional</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="fixed_mesh_fv2d">
       <data key="node_docs">["references/MD-euler-fv2d.md"]</data>

@@ -8694,7 +8694,7 @@
       "id": "MD-MESH-G",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -8707,7 +8707,7 @@
       "id": "MD-MESH-G",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -8720,7 +8720,7 @@
       "id": "MD-MESH-G",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -8733,7 +8733,7 @@
       "id": "MD-MESH-G",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -8746,7 +8746,7 @@
       "id": "MD-MESH-G",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -8759,7 +8759,7 @@
       "id": "MD-MESH-G",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -8772,7 +8772,7 @@
       "id": "MD-MESH-G",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -8785,7 +8785,7 @@
       "id": "MD-MESH-G",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -8798,7 +8798,7 @@
       "id": "MD-MESH-I",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -8811,7 +8811,7 @@
       "id": "MD-MESH-I",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -8824,7 +8824,7 @@
       "id": "MD-MESH-I",
       "milestone": "MD-MESH",
       "module": "CFDLean.Discrete.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -8837,7 +8837,7 @@
       "id": "MD-MESH-X",
       "milestone": "MD-MESH",
       "module": "CFDLean.Exec.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -8850,7 +8850,7 @@
       "id": "MD-MESH-X",
       "milestone": "MD-MESH",
       "module": "CFDLean.Exec.PeriodicMesh2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

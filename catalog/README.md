@@ -205,17 +205,17 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p7_22_4` | P7-22.4 | FVM | candidate | A twisted cube (top face turned, cos θ = 3/5) is a valid trilinear hexahedron but has inverted pulling sub-tetrahedra; its one-cell mesh is not facet balanced and the boundary formula of β fails. |
 | `CFDLean.JST1.Proofs.p8_23_1` | P8-23.1 | method-free | candidate | A valid trilinear hexahedron with its top face turned by about 106 degrees has a neighbour-fan (Kuhn) split that is not a triangulation of the cell. |
 | `CFDLean.JST1.Proofs.p8_23_2` | P8-23.2 | FVM | candidate | A conforming 8-cell mesh of valid hexahedra has an interior vertex (13) whose averaged vertex normals sum to (0, 0, 7/30), not zero. |
-| `CFDLean.PeriodicMesh2D.closure` | MD-MESH-G | FVM | pending | Oriented area vectors have zero cellwise closure on the periodic grid. |
-| `CFDLean.PeriodicMesh2D.volume_geometry` | MD-MESH-G | FVM | pending | Lifted Lebesgue measure equals the specified positive cell volume. |
-| `CFDLean.PeriodicMesh2D.position_integrable` | MD-MESH-G | FVM | pending | The position field is integrable on each lifted cell. |
-| `CFDLean.PeriodicMesh2D.centroid_integral` | MD-MESH-G | FVM | pending | The normalized first moment equals the canonical cell centroid. |
-| `CFDLean.PeriodicMesh2D.midpoint` | MD-MESH-G | FVM | pending | The indexed face point is the midpoint of the corresponding lifted edge. |
-| `CFDLean.PeriodicMesh2D.midpoint_in_edge` | MD-MESH-G | FVM | pending | The canonical face point belongs to its lifted edge segment. |
-| `CFDLean.PeriodicMesh2D.rotated_area` | MD-MESH-G | FVM | pending | The indexed area vector is the clockwise rotation of the lifted edge tangent. |
-| `CFDLean.PeriodicMesh2D.meshScale_eq` | MD-MESH-G | FVM | pending | The longest Euclidean edge has length q times sqrt(1+s squared). |
-| `CFDLean.PeriodicMesh2D.neighbor_ne` | MD-MESH-I | FVM | pending | Periodic neighbors differ from their owners when N is at least two. |
-| `CFDLean.PeriodicMesh2D.index_records` | MD-MESH-I | FVM | pending | Row-major cell IDs and the two face blocks give the periodic endpoints. |
-| `CFDLean.PeriodicMesh2D.orientation_reindex` | MD-MESH-I | FVM | pending | Relabeling transports endpoints and preserves the oriented area vector. |
+| `CFDLean.PeriodicMesh2D.closure` | MD-MESH-G | FVM | accepted | Oriented area vectors have zero cellwise closure on the periodic grid. |
+| `CFDLean.PeriodicMesh2D.volume_geometry` | MD-MESH-G | FVM | accepted | Lifted Lebesgue measure equals the specified positive cell volume. |
+| `CFDLean.PeriodicMesh2D.position_integrable` | MD-MESH-G | FVM | accepted | The position field is integrable on each lifted cell. |
+| `CFDLean.PeriodicMesh2D.centroid_integral` | MD-MESH-G | FVM | accepted | The normalized first moment equals the canonical cell centroid. |
+| `CFDLean.PeriodicMesh2D.midpoint` | MD-MESH-G | FVM | accepted | The indexed face point is the midpoint of the corresponding lifted edge. |
+| `CFDLean.PeriodicMesh2D.midpoint_in_edge` | MD-MESH-G | FVM | accepted | The canonical face point belongs to its lifted edge segment. |
+| `CFDLean.PeriodicMesh2D.rotated_area` | MD-MESH-G | FVM | accepted | The indexed area vector is the clockwise rotation of the lifted edge tangent. |
+| `CFDLean.PeriodicMesh2D.meshScale_eq` | MD-MESH-G | FVM | accepted | The longest Euclidean edge has length q times sqrt(1+s squared). |
+| `CFDLean.PeriodicMesh2D.neighbor_ne` | MD-MESH-I | FVM | accepted | Periodic neighbors differ from their owners when N is at least two. |
+| `CFDLean.PeriodicMesh2D.index_records` | MD-MESH-I | FVM | accepted | Row-major cell IDs and the two face blocks give the periodic endpoints. |
+| `CFDLean.PeriodicMesh2D.orientation_reindex` | MD-MESH-I | FVM | accepted | Relabeling transports endpoints and preserves the oriented area vector. |
 
 ## Discrete operators (128)
 
@@ -825,5 +825,5 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.propagation_bound` | E1P-3 | FVM | accepted | Local per-cell bounds accumulate linearly in weighted L¹ along a box-checked trace. |
 | `CFDLean.Exec.E1.cell_error_le` | E1P-3 | FVM | accepted | The weighted L¹ arithmetic bound divided by positive cell width bounds each cell. |
 | `CFDLean.Exec.E1.checkPropagation_sound` | E1P-4 | FVM | accepted | The returned rational prefix bounds enclose the decoded trace relative to the exact-real discrete trajectory. |
-| `CFDLean.Exec.Mesh2D.Periodic.geometry_refines` | MD-MESH-X | FVM | pending | Over the reals, the generated indexed mesh fields agree after relabeling. |
-| `CFDLean.Exec.Mesh2D.Periodic.points_refine` | MD-MESH-X | FVM | pending | Over the reals, generated centroids, midpoints and squared scale agree. |
+| `CFDLean.Exec.Mesh2D.Periodic.geometry_refines` | MD-MESH-X | FVM | accepted | Over the reals, the generated indexed mesh fields agree after relabeling. |
+| `CFDLean.Exec.Mesh2D.Periodic.points_refine` | MD-MESH-X | FVM | accepted | Over the reals, generated centroids, midpoints and squared scale agree. |

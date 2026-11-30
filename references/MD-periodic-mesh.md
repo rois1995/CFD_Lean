@@ -15,4 +15,4 @@ The [Lean replays](../benchmarks/ReviewCases/PeriodicMesh2D.lean) inspect the in
 and mathematical lifted geometry. The [independent rational oracle](../benchmarks/ReviewCases/periodic_mesh_oracle.py)
 computes polygon moments and tests further shear and resolution combinations.
 Translated shared-edge coincidence remains descriptive and oracle-checked under the freeze.
-Independent mesh implementation acceptance is pending.
+The implementation has [independent acceptance](../reviews/MD-MESH/Acceptance.md) for G, I and X.

@@ -486,7 +486,7 @@
       "label": "Periodic Cartesian and sheared 2D mesh",
       "parent": "multidimensional",
       "kind": "geometry",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": {
         "milestones": [
           "MD-MESH"
@@ -494,7 +494,8 @@
       },
       "docs": [
         "references/MD-periodic-mesh.md",
-        "reviews/MD-MESH/Contract_Freeze.md"
+        "reviews/MD-MESH/Contract_Freeze.md",
+        "reviews/MD-MESH/Acceptance.md"
       ]
     },
     {
