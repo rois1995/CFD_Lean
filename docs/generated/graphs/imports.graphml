@@ -242,6 +242,18 @@
       <data key="node_module">CFDLean.Exec.E1.PropagationChecker</data>
       <data key="node_path">CFDLean/Exec/E1/PropagationChecker.lean</data>
     </node>
+    <node id="CFDLean.Exec.E1.SSPRK3">
+      <data key="node_label">CFDLean.Exec.E1.SSPRK3</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.SSPRK3</data>
+      <data key="node_path">CFDLean/Exec/E1/SSPRK3.lean</data>
+    </node>
+    <node id="CFDLean.Exec.E1.SSPRK3Checker">
+      <data key="node_label">CFDLean.Exec.E1.SSPRK3Checker</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.SSPRK3Checker</data>
+      <data key="node_path">CFDLean/Exec/E1/SSPRK3Checker.lean</data>
+    </node>
     <node id="CFDLean.Exec.Euler2D">
       <data key="node_label">CFDLean.Exec.Euler2D</data>
       <data key="node_layer">Exec</data>
@@ -1520,6 +1532,12 @@
       <data key="node_module">benchmarks.E1PropagationReplay</data>
       <data key="node_path">benchmarks/E1PropagationReplay.lean</data>
     </node>
+    <node id="benchmarks.E1SSPRK3Replay">
+      <data key="node_label">benchmarks.E1SSPRK3Replay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.E1SSPRK3Replay</data>
+      <data key="node_path">benchmarks/E1SSPRK3Replay.lean</data>
+    </node>
     <node id="benchmarks.E1TrajectoryReplay">
       <data key="node_label">benchmarks.E1TrajectoryReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -1903,6 +1921,21 @@
       <data key="edge_target_layer">Schemes</data>
     </edge>
     <edge source="CFDLean.Exec.E1.PropagationChecker" target="CFDLean.Exec.E1.Budget">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.SSPRK3" target="CFDLean.Exec.E1.Propagation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.SSPRK3" target="CFDLean.Exec.E1.SSPRK3Checker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.SSPRK3Checker" target="CFDLean.Exec.E1.PropagationChecker">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -4477,6 +4510,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.E1.SSPRK3">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.Euler2DRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -5072,7 +5110,7 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
     </edge>
-    <edge source="FVMain" target="CFDLean.Exec.E1.Budget">
+    <edge source="FVMain" target="CFDLean.Exec.E1.SSPRK3Checker">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
@@ -5173,6 +5211,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1PropagationReplay" target="CFDLean.Exec.E1.PropagationChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.E1SSPRK3Replay" target="CFDLean.Exec.E1.SSPRK3Checker">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

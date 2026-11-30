@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-701 promised theorems, grouped by layer.
+709 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -66,15 +66,15 @@ that this file equals the generated text. Do not edit by hand.
 | Discrete operators | 142 | 10 | 113 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 93 | 0 | 0 | 0 | 93 |
-| Schemes | 116 | 7 | 91 | 7 | 11 |
+| Schemes | 120 | 7 | 95 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 102 | 0 | 101 | 0 | 1 |
-| **Total** | 701 | 17 | 482 | 30 | 172 |
+| Execution | 106 | 0 | 105 | 0 | 1 |
+| **Total** | 709 | 17 | 490 | 30 | 172 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 512 |
+| FVM | 520 |
 | method-free | 172 |
 
 | Milestone | Status | Theorems |
@@ -506,7 +506,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p5_20_3` | P5-20.3 | method-free | candidate | The paper's Euler flux on a vector y equals M1's integrated physical flux on the area vector y, for every state. |
 | `CFDLean.JST1.Proofs.p5_20_4` | P5-20.4 | method-free | candidate | The paper's entropy −ρs/(γ−1) and its entropy variables written in M1's primitive variables (ρ, v, p). |
 
-## Schemes (116)
+## Schemes (120)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -626,6 +626,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedEuler.component_balance` | E2-C | FVM | accepted | Each conserved component changes by its realized boundary exchange. |
 | `CFDLean.Burgers.Rusanov.eulerStep_monotoneOn` | E1P-2 | FVM | accepted | The periodic Burgers Forward Euler step preserves order on the shared CFL box. |
 | `CFDLean.Burgers.Rusanov.eulerStep_l1_contraction` | E1P-2 | FVM | accepted | The conservative Burgers Forward Euler step contracts L¹ on the shared CFL box. |
+| `CFDLean.Burgers.Rusanov.ssprk3Stages_mem_sharedBox` | E1S-2 | FVM | accepted | Every exact intermediate Euler and affine stage stays in the shared box. |
+| `CFDLean.Burgers.Rusanov.ssprk3Step_mem_sharedBox` | E1S-2 | FVM | accepted | The exact SSPRK3 step retains the shared box under the E1P CFL. |
+| `CFDLean.Burgers.Rusanov.ssprk3Step_monotoneOn` | E1S-2 | FVM | accepted | Positive Shu–Osher weights preserve the Euler ordering under the E1P CFL. |
+| `CFDLean.Burgers.Rusanov.ssprk3Step_l1_contraction` | E1S-2 | FVM | accepted | The exact SSPRK3 step contracts the L¹ distance on the shared box. |
 
 ## Time (111)
 
@@ -743,7 +747,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (102)
+## Execution (106)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -846,6 +850,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.propagation_bound` | E1P-3 | FVM | accepted | Local per-cell bounds accumulate linearly in weighted L¹ along a box-checked trace. |
 | `CFDLean.Exec.E1.cell_error_le` | E1P-3 | FVM | accepted | The weighted L¹ arithmetic bound divided by positive cell width bounds each cell. |
 | `CFDLean.Exec.E1.checkPropagation_sound` | E1P-4 | FVM | accepted | The returned rational prefix bounds enclose the decoded trace relative to the exact-real discrete trajectory. |
+| `CFDLean.Exec.E1.SSPRK3.step_words` | E1S-1 | FVM | accepted | Accepted stage words equal the five observations of the logical SSPRK3 step. |
+| `CFDLean.Exec.E1.SSPRK3.local_bound` | E1S-1 | FVM | accepted | Three Euler and two affine budgets plus coefficient error enclose the weighted local discrepancy. |
+| `CFDLean.Exec.E1.SSPRK3.propagation_bound` | E1S-3 | FVM | accepted | Local arithmetic budgets bound every prefix of a variable-timestep SSPRK3 trajectory. |
+| `CFDLean.Exec.E1.SSPRK3.checkTrace_sound` | E1S-4 | FVM | accepted | An accepted trace matches the logical stages and satisfies every returned weighted L¹ and per-cell bound. |
 | `CFDLean.Exec.Mesh2D.Periodic.geometry_refines` | MD-MESH-X | FVM | accepted | Over the reals, the generated indexed mesh fields agree after relabeling. |
 | `CFDLean.Exec.Mesh2D.Periodic.points_refine` | MD-MESH-X | FVM | accepted | Over the reals, generated centroids, midpoints and squared scale agree. |
 | `CFDLean.Exec.Mesh2D.Periodic.seam_refines` | MD-MESH-LR | FVM | pending | Indexed labels, displacements and offsets refine the mathematical stencil over the reals. |

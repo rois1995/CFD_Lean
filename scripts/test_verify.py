@@ -457,6 +457,7 @@ class CatalogTests(unittest.TestCase):
                                 ("E2", "specifications/MD-euler-fv2d-results.json"),
                                 ("LR", "specifications/MD-linear-reconstruction-results.json"),
                                 ("E1P", "specifications/E1P-results.json"),
+                                ("E1S", "specifications/E1S-results.json"),
                                 ("LR-A1", "specifications/MD-linear-reconstruction-amendment-1-results.json"),
                                 ("MD-MESH", "specifications/MD-periodic-mesh-results.json")] + [
                                     (m, stem + "-results.json") for m, stem, _ in verify.FV_CONTRACTS] + [
@@ -470,7 +471,7 @@ class CatalogTests(unittest.TestCase):
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVA"], ['FVA-B', 'FVA-E'])
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVP"], ['FVP-P'])
         self.assertEqual(len(expected), 15 + verify.MC_PORT_COUNT + verify.MC_N_COUNT + len(fv1d_claims) + 3
-                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "MD-MESH", "LR-A1"} for milestone, _ in expected.values())
+                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "MD-MESH", "LR-A1"} for milestone, _ in expected.values())
                          + sum(pins["count"] for pins in verify.BURGERS.values()) + verify.JST1_COUNT)
         rows = json.loads((root / "evidence/verification.json").read_text())["declarations"]
         self.assertEqual(verify.check_catalog(catalog, expected, rows), len(expected))

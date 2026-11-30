@@ -69,7 +69,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
-                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "MD-MESH": "accepted", "LR-A1": "pending"}
+                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "pending"}
 CATALOG_RESULT_STATUS = {("MD-MESH", "MD-MESH-LR"): "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
@@ -255,7 +255,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "acb93ae05fd75699e0d21d2f0f386fa40608624ca54ce71a14a5b64ea40092c6"
+RAW_TYPES_SHA256 = "5146bd0ffbded6d787a7dbbe11a899658c1f0acabd178e5fef2eedd56e3d071d"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1166,10 +1166,13 @@ def main(record_raw_types=False):
             oracle = "benchmarks/ReviewCases/e1s_ssprk3_oracle.py"
             if results[-1]["proposal_oracle"] != oracle or read_source(oracle) != git_blob(revision, oracle):
                 raise ValueError("E1S oracle differs from its pinned proposal revision")
-            if record["status"] == "scope-frozen":
-                if any(r["declarations"] for r in results):
-                    raise ValueError("E1S scope freeze contains implementation bindings")
-                continue
+            acceptance = "reviews/E1S/Acceptance.md"
+            if record["status"] != "accepted" or record.get("acceptance") != acceptance:
+                raise ValueError("Missing E1S implementation acceptance")
+            read_source(acceptance)
+            for control in results[-1]["controls"]:
+                if not (ROOT / control).is_file():
+                    raise ValueError(f"Missing E1S control: {control}")
         if milestone == "LR-A1":
             for control in ("periodic_mesh_oracle.py", "lr_periodic_seam_oracle.py"):
                 oracle = f"benchmarks/ReviewCases/{control}"
@@ -1242,7 +1245,7 @@ def main(record_raw_types=False):
     files = [ROOT / name for name in [".gitignore", "README.md", "lean-toolchain", "lakefile.toml",
                                      "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
                                      "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean", "FV2Main.lean", RAW_TYPES]]
-    files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE))
+    files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md"))
     for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)

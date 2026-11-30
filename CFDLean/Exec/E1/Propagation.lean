@@ -7,13 +7,13 @@ namespace CFDLean.Exec.E1
 open CFDLean.Burgers.Rusanov CFDLean.Time Propagation
 open scoped BigOperators
 
-private theorem distance_triangle {n : ℕ} (u v w : Fin n → ℝ) :
+theorem distance_triangle {n : ℕ} (u v w : Fin n → ℝ) :
     l1Distance u w ≤ l1Distance u v + l1Distance v w := by
   unfold l1Distance
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun i _ => abs_sub_le (u i) (v i) (w i)
 
-private theorem distance_le_budget {n : ℕ} {u v : Fin n → ℝ} {b : ℝ}
+theorem distance_le_budget {n : ℕ} {u v : Fin n → ℝ} {b : ℝ}
     (h : ∀ i, |u i - v i| ≤ b) : l1Distance u v ≤ (n : ℝ) * b := by
   unfold l1Distance
   calc
@@ -92,14 +92,14 @@ private theorem decoded_list_entry {xs : List Float} {qs : List ℚ}
         | zero => simp [hx]
         | succ i => exact ih ht i
 
-private theorem decoded_entry {state : Array Float} {qs : Array ℚ}
+theorem decoded_entry {state : Array Float} {qs : Array ℚ}
     (h : state.mapM value = some qs) (i : ℕ) : state[i]?.bind value = qs[i]? := by
   have ht : state.toList.mapM value = some qs.toList := by
     rw [← Array.toList_mapM, h]
     rfl
   simpa using decoded_list_entry ht i
 
-private theorem toBits_injective : Function.Injective Float.toBits := by
+theorem toBits_injective : Function.Injective Float.toBits := by
   intro x y h
   rcases x with ⟨⟨x, hx⟩⟩
   rcases y with ⟨⟨y, hy⟩⟩
@@ -107,7 +107,7 @@ private theorem toBits_injective : Function.Injective Float.toBits := by
   subst y
   rfl
 
-private theorem stateOK_sound {A : ℚ} {n : ℕ} {state : Array Float}
+theorem stateOK_sound {A : ℚ} {n : ℕ} {state : Array Float}
     (h : stateOK A n state = true) :
     ∃ qs, state.mapM value = some qs ∧ qs.size = n ∧ ∀ i : Fin n, |qs[i.val]!| ≤ A := by
   cases hq : state.mapM value with
@@ -116,7 +116,7 @@ private theorem stateOK_sound {A : ℚ} {n : ℕ} {state : Array Float}
     simp [stateOK, hq] at h
     exact ⟨qs, rfl, h.2⟩
 
-private theorem prefixBounds_get {dx : ℚ} {n : ℕ} {budgets : Array ℚ}
+theorem prefixBounds_get {dx : ℚ} {n : ℕ} {budgets : Array ℚ}
     (k : ℕ) (hk : k ≤ budgets.size) :
     ∃ b, (prefixBounds dx n budgets)[k]? = some b ∧
       (b : ℝ) = (n : ℝ) * (dx : ℝ) * ∑ j ∈ Finset.range k, (budgets[j]! : ℝ) := by
