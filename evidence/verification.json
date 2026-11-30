@@ -241,6 +241,8 @@
     "CFDLean.Exec.E1.Binary64",
     "CFDLean.Exec.E1.Budget",
     "CFDLean.Exec.E1.ExactStep",
+    "CFDLean.Exec.E1.Propagation",
+    "CFDLean.Exec.E1.PropagationChecker",
     "CFDLean.Exec.Euler2D",
     "CFDLean.Exec.Euler2DRefinement",
     "CFDLean.Exec.EulerReconstruction",
@@ -382,6 +384,7 @@
     "CFDLean.Schemes.Burgers.NonuniformChecks",
     "CFDLean.Schemes.Burgers.NonuniformControls",
     "CFDLean.Schemes.Burgers.Rusanov",
+    "CFDLean.Schemes.Burgers.RusanovContraction",
     "CFDLean.Schemes.Burgers.RusanovForwardEuler",
     "CFDLean.Schemes.Burgers.RusanovLimiters",
     "CFDLean.Schemes.Burgers.RusanovMuscl",
@@ -404,6 +407,7 @@
     "CFDLean.Time.Controls",
     "CFDLean.Time.ExplicitEuler",
     "CFDLean.Time.ForwardEuler",
+    "CFDLean.Time.L1Contraction",
     "CFDLean.Time.SSP",
     "CFDLean.Verification.BurgersB0Challenge",
     "CFDLean.Verification.BurgersB0Verify",
@@ -436,14 +440,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 6340,
+    "roots": 6370,
     "unsafe_reached": [],
-    "visited": 66069
+    "visited": 66175
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "90dc718503d149510718bb7769141d8f65ffd1ae47ae52ca12e220afc15483bf"
+      "sha256": "e5903a7cc29e0d077061fec2b19417868e4ba8b41cf2e09195d2d26db10ebdbc"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -580,6 +584,14 @@
     "CFDLean.Exec.E1.ExactStep": {
       "path": "CFDLean/Exec/E1/ExactStep.lean",
       "sha256": "6ed302bb09ef4d901bef77466ae82d53c8fd68cb931e4b2cb4a0c1d9ee673567"
+    },
+    "CFDLean.Exec.E1.Propagation": {
+      "path": "CFDLean/Exec/E1/Propagation.lean",
+      "sha256": "ffe037061b83307670773baa4752f2f2b962ad302cf7cba64a4a9ec090bf9bf3"
+    },
+    "CFDLean.Exec.E1.PropagationChecker": {
+      "path": "CFDLean/Exec/E1/PropagationChecker.lean",
+      "sha256": "8ee3156a3adc48d8c024002a1c4db1e6dc84117935237e1eb8b273e2f3aa8a9d"
     },
     "CFDLean.Exec.Euler2D": {
       "path": "CFDLean/Exec/Euler2D.lean",
@@ -1145,6 +1157,10 @@
       "path": "CFDLean/Schemes/Burgers/Rusanov.lean",
       "sha256": "3745a2a8f0ab2241b06540f5e439e1eaae0beab7229e899a5a2c7798120ed041"
     },
+    "CFDLean.Schemes.Burgers.RusanovContraction": {
+      "path": "CFDLean/Schemes/Burgers/RusanovContraction.lean",
+      "sha256": "612b41b919734fe55b7d9a007706e23412836b027c7086690c7dfa4e31a41832"
+    },
     "CFDLean.Schemes.Burgers.RusanovForwardEuler": {
       "path": "CFDLean/Schemes/Burgers/RusanovForwardEuler.lean",
       "sha256": "22a783901d060cf47fd303bd85eb0ebd712aa6e8c0ee87de6f185a784e9b5b55"
@@ -1232,6 +1248,10 @@
     "CFDLean.Time.ForwardEuler": {
       "path": "CFDLean/Time/ForwardEuler.lean",
       "sha256": "970e50e0b49f4069cb58193e533e4644128853559dbdd060910f6c1a0f920fbe"
+    },
+    "CFDLean.Time.L1Contraction": {
+      "path": "CFDLean/Time/L1Contraction.lean",
+      "sha256": "ca1579da5c9ea7e2552f660996e0d843ce0b106d2209fb43f8931b0e9c8fb9ab"
     },
     "CFDLean.Time.SSP": {
       "path": "CFDLean/Time/SSP.lean",
@@ -1335,6 +1355,72 @@
     }
   },
   "declarations": {
+    "Array.instDecidableEqImpl._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "Array.instDecidableEqImpl._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Array.instDecidableEqImpl._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "Array.instDecidableEqImpl._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Array.isEqvAux._at_.Array.instDecidableEqImpl._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_1.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "Array.isEqvAux._at_.Array.instDecidableEqImpl._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_1.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Array.isEqvAux._at_.Array.instDecidableEqImpl._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_1.spec_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "Array.isEqvAux._at_.Array.instDecidableEqImpl._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_1.spec_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Array.isEqvAux._at_.Array.instDecidableEqImpl._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_1.spec_1._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "Array.isEqvAux._at_.Array.instDecidableEqImpl._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_1.spec_1._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Array.isEqvAux._at_.Array.instDecidableEqImpl._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_1.spec_1._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "Array.isEqvAux._at_.Array.instDecidableEqImpl._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_1.spec_1._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Assembly.Interfaces": {
       "axioms": [],
       "direct": [
@@ -10650,6 +10736,28 @@
       "type": "\u2200 {I : Type u_1} [inst : Fintype I] (g : CFDLean.Periodic.Grid I) (dx dt m M : \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      2 * (dt * max |m| |M|) \u2264 dx \u2192\n        \u2200 u \u2208 CFDLean.Scalar.FiniteVolume.boundedStates m M,\n          \u2200 (n : \u2115),\n            (CFDLean.Burgers.Rusanov.eulerStep g dx dt)^[n] u \u2208 CFDLean.Scalar.FiniteVolume.boundedStates m M \u2227\n              CFDLean.Scalar.FiniteVolume.totalVariation g ((CFDLean.Burgers.Rusanov.eulerStep g dx dt)^[n] u) \u2264\n                CFDLean.Scalar.FiniteVolume.totalVariation g u",
       "unsafe": false
     },
+    "CFDLean.Burgers.Rusanov.eulerStep_l1_contraction": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.Rusanov.eulerStep",
+        "CFDLean.Time.l1_contraction",
+        "CFDLean.Periodic.Grid",
+        "CFDLean.Time.l1Distance",
+        "CFDLean.Burgers.Rusanov.eulerStep_monotoneOn",
+        "CFDLean.Burgers.Rusanov.eulerStep_sum"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "name": "CFDLean.Burgers.Rusanov.eulerStep_l1_contraction",
+      "raw_type": "\u2200 {n : Nat} (g : CFDLean.Periodic.Grid (Fin n)) {dx dt A : Real},\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      LE.le (HMul.hMul (HMul.hMul (OfNat.ofNat 4) A) dt) dx \u2192\n        \u2200 {u v : Fin n \u2192 Real},\n          Membership.mem (Set.Icc (fun x => Neg.neg A) fun x => A) u \u2192\n            Membership.mem (Set.Icc (fun x => Neg.neg A) fun x => A) v \u2192\n              LE.le\n                (CFDLean.Time.l1Distance (CFDLean.Burgers.Rusanov.eulerStep g dx dt u)\n                  (CFDLean.Burgers.Rusanov.eulerStep g dx dt v))\n                (CFDLean.Time.l1Distance u v)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (g : CFDLean.Periodic.Grid (Fin n)) {dx dt A : \u211d},\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      4 * A * dt \u2264 dx \u2192\n        \u2200 {u v : Fin n \u2192 \u211d},\n          (u \u2208 Set.Icc (fun x => -A) fun x => A) \u2192\n            (v \u2208 Set.Icc (fun x => -A) fun x => A) \u2192\n              CFDLean.Time.l1Distance (CFDLean.Burgers.Rusanov.eulerStep g dx dt u)\n                  (CFDLean.Burgers.Rusanov.eulerStep g dx dt v) \u2264\n                CFDLean.Time.l1Distance u v",
+      "unsafe": false
+    },
     "CFDLean.Burgers.Rusanov.eulerStep_mem": {
       "axioms": [
         "propext",
@@ -10671,6 +10779,37 @@
       "raw_type": "\u2200 {I : Type u_1} (g : CFDLean.Periodic.Grid I) (dx dt m M : Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      LE.le (HMul.hMul (OfNat.ofNat 2) (HMul.hMul dt (max (abs m) (abs M)))) dx \u2192\n        \u2200 (u : I \u2192 Real),\n          Membership.mem (CFDLean.Scalar.FiniteVolume.boundedStates m M) u \u2192\n            Membership.mem (CFDLean.Scalar.FiniteVolume.boundedStates m M) (CFDLean.Burgers.Rusanov.eulerStep g dx dt u)",
       "root": true,
       "type": "\u2200 {I : Type u_1} (g : CFDLean.Periodic.Grid I) (dx dt m M : \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      2 * (dt * max |m| |M|) \u2264 dx \u2192\n        \u2200 u \u2208 CFDLean.Scalar.FiniteVolume.boundedStates m M,\n          CFDLean.Burgers.Rusanov.eulerStep g dx dt u \u2208 CFDLean.Scalar.FiniteVolume.boundedStates m M",
+      "unsafe": false
+    },
+    "CFDLean.Burgers.Rusanov.eulerStep_monotoneOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Periodic.Grid.next_prev",
+        "CFDLean.Periodic.Grid.prev",
+        "CFDLean.Scalar.NumericalFlux.mk",
+        "CFDLean.Burgers.Rusanov.eulerStep",
+        "CFDLean.Burgers.Rusanov.eval_anti_right",
+        "CFDLean.Scalar.NumericalFlux.eval",
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "CFDLean.Scalar.FiniteVolume.rhs",
+        "CFDLean.Burgers.Rusanov.eval_mono_left",
+        "CFDLean.Burgers.Rusanov.eval_lipschitz_right",
+        "CFDLean.Burgers.Rusanov.eval_lipschitz_left",
+        "CFDLean.Burgers.Rusanov.eval",
+        "CFDLean.Periodic.Grid",
+        "CFDLean.Periodic.Grid.next",
+        "CFDLean.Scalar.FiniteVolume.interfaceFlux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "name": "CFDLean.Burgers.Rusanov.eulerStep_monotoneOn",
+      "raw_type": "\u2200 {n : Nat} (g : CFDLean.Periodic.Grid (Fin n)) {dx dt A : Real},\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      LE.le (HMul.hMul (HMul.hMul (OfNat.ofNat 4) A) dt) dx \u2192\n        MonotoneOn (CFDLean.Burgers.Rusanov.eulerStep g dx dt) (Set.Icc (fun x => Neg.neg A) fun x => A)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (g : CFDLean.Periodic.Grid (Fin n)) {dx dt A : \u211d},\n  0 < dx \u2192\n    0 \u2264 dt \u2192 4 * A * dt \u2264 dx \u2192 MonotoneOn (CFDLean.Burgers.Rusanov.eulerStep g dx dt) (Set.Icc (fun x => -A) fun x => A)",
       "unsafe": false
     },
     "CFDLean.Burgers.Rusanov.eulerStep_sum": {
@@ -15544,6 +15683,145 @@
       "type": "\u2200 {N : \u2115} [inst : NeZero N] (\u03b3 dx dt : \u211d),\n  1 < \u03b3 \u2192\n    0 < dx \u2192\n      0 \u2264 dt \u2192\n        \u2200 (C : CFDLean.Conservative 1),\n          CFDLean.Conservative.Admissible \u03b3 C \u2192 (CFDLean.Euler1D.step \u03b3 dx dt fun x => C) = fun x => C",
       "unsafe": false
     },
+    "CFDLean.Exec.E1.Propagation.prefixBounds": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.Propagation.prefixBounds",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a \u2192 \u2115 \u2192 Array \u211a \u2192 List \u211a",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Propagation.prefixBounds._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.Propagation.prefixBounds._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Propagation.prefixBounds.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Propagation.prefixBounds"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "CFDLean.Exec.E1.Propagation.prefixBounds.eq_1",
+      "raw_type": "\u2200 (dx : Rat) (n : Nat) (budgets : Array Rat),\n  Eq (CFDLean.Exec.E1.Propagation.prefixBounds dx n budgets)\n    (List.scanl (fun s b => HAdd.hAdd s (HMul.hMul (HMul.hMul n.cast dx) b)) (OfNat.ofNat 0) budgets.toList)",
+      "root": true,
+      "type": "\u2200 (dx : \u211a) (n : \u2115) (budgets : Array \u211a),\n  CFDLean.Exec.E1.Propagation.prefixBounds dx n budgets = List.scanl (fun s b => s + \u2191n * dx * b) 0 budgets.toList",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Propagation.stateOK": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.Propagation.stateOK",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a \u2192 \u2115 \u2192 Array Float \u2192 Bool",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Propagation.stateOK._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.Propagation.stateOK._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Propagation.stateOK.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Propagation.stateOK",
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "CFDLean.Exec.E1.Propagation.stateOK.eq_1",
+      "raw_type": "\u2200 (A : Rat) (n : Nat) (state : Array Float),\n  Eq (CFDLean.Exec.E1.Propagation.stateOK A n state)\n    ((decide (Eq state.size n)).and\n      (Option.any (fun qs => decide (And (Eq qs.size n) (\u2200 (i : Fin n), LE.le (abs (getElem! qs i.val)) A)))\n        (Array.mapM CFDLean.Exec.E1.value state)))",
+      "root": true,
+      "type": "\u2200 (A : \u211a) (n : \u2115) (state : Array Float),\n  CFDLean.Exec.E1.Propagation.stateOK A n state =\n    (decide (state.size = n) &&\n      Option.any (fun qs => decide (qs.size = n \u2227 \u2200 (i : Fin n), |qs[\u2191i]!| \u2264 A))\n        (Array.mapM CFDLean.Exec.E1.value state))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Propagation.stepOK": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.eulerStepArray",
+        "CFDLean.Exec.E1.checkStep",
+        "CFDLean.Exec.instScalarFloat"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.Propagation.stepOK",
+      "raw_type": null,
+      "root": true,
+      "type": "Float \u2192 Float \u2192 Array Float \u2192 Array Float \u2192 \u211a \u2192 Bool",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Propagation.stepOK._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.Propagation.stepOK._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Propagation.stepOK.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Propagation.stepOK",
+        "CFDLean.Exec.eulerStepArray",
+        "CFDLean.Exec.E1.checkStep",
+        "CFDLean.Exec.instScalarFloat"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "CFDLean.Exec.E1.Propagation.stepOK.eq_1",
+      "raw_type": "\u2200 (dx dt : Float) (old next : Array Float) (b : Rat),\n  Eq (CFDLean.Exec.E1.Propagation.stepOK dx dt old next b)\n    ((decide (Eq (Array.map Float.toBits next) (Array.map Float.toBits (CFDLean.Exec.eulerStepArray dx dt old)))).and\n      (CFDLean.Exec.E1.checkStep dx dt old b))",
+      "root": true,
+      "type": "\u2200 (dx dt : Float) (old next : Array Float) (b : \u211a),\n  CFDLean.Exec.E1.Propagation.stepOK dx dt old next b =\n    (decide (Array.map Float.toBits next = Array.map Float.toBits (CFDLean.Exec.eulerStepArray dx dt old)) &&\n      CFDLean.Exec.E1.checkStep dx dt old b)",
+      "unsafe": false
+    },
     "CFDLean.Exec.E1.cast_step": {
       "axioms": [
         "propext",
@@ -15571,6 +15849,242 @@
       "raw_type": "\u2200 (dx dt : Rat) (u : Array Rat),\n  Eq (Array.map (fun q => q.cast) (CFDLean.Exec.eulerStepArray dx dt u))\n    (CFDLean.Exec.eulerStepArray dx.cast dt.cast (Array.map (fun q => q.cast) u))",
       "root": true,
       "type": "\u2200 (dx dt : \u211a) (u : Array \u211a),\n  Array.map (fun q => \u2191q) (CFDLean.Exec.eulerStepArray dx dt u) =\n    CFDLean.Exec.eulerStepArray (\u2191dx) (\u2191dt) (Array.map (fun q => \u2191q) u)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.cell_error_le": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.l1Distance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "CFDLean.Exec.E1.cell_error_le",
+      "raw_type": "\u2200 {n : Nat} {dx bound : Real},\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    \u2200 {u v : Fin n \u2192 Real},\n      LE.le (HMul.hMul dx (CFDLean.Time.l1Distance u v)) bound \u2192\n        \u2200 (i : Fin n), LE.le (abs (HSub.hSub (u i) (v i))) (HDiv.hDiv bound dx)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} {dx bound : \u211d},\n  0 < dx \u2192 \u2200 {u v : Fin n \u2192 \u211d}, dx * CFDLean.Time.l1Distance u v \u2264 bound \u2192 \u2200 (i : Fin n), |u i - v i| \u2264 bound / dx",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.checkPropagation": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Propagation.prefixBounds",
+        "CFDLean.Exec.E1.checkPropagation._proof_1",
+        "CFDLean.Exec.E1.Propagation.stateOK",
+        "CFDLean.Exec.E1.Propagation.stepOK",
+        "CFDLean.Exec.E1.checkPropagation._proof_2",
+        "CFDLean.Exec.E1.checkPropagation.match_1",
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.checkPropagation",
+      "raw_type": null,
+      "root": true,
+      "type": "Float \u2192 Float \u2192 Float \u2192 Array (Array Float) \u2192 Array \u211a \u2192 Option (List \u211a)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.checkPropagation._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.checkPropagation._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.checkPropagation._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.checkPropagation._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.checkPropagation._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.checkPropagation._proof_4"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.checkPropagation._proof_1",
+      "raw_type": "\u2200 (states : Array (Array Float)) (k : Fin states.size), LT.lt k.val states.size",
+      "root": true,
+      "type": "\u2200 (states : Array (Array Float)) (k : Fin states.size), \u2191k < states.size",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.checkPropagation._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.checkPropagation._proof_5"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.checkPropagation._proof_2",
+      "raw_type": "\u2200 (budgets : Array Rat) (k : Fin budgets.size), LT.lt k.val budgets.size",
+      "root": true,
+      "type": "\u2200 (budgets : Array \u211a) (k : Fin budgets.size), \u2191k < budgets.size",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.checkPropagation._proof_4": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.checkPropagation._proof_4",
+      "raw_type": "\u2200 (states : Array (Array Float)) (k : Fin states.size), Not (LT.lt k.val states.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 (states : Array (Array Float)) (k : Fin states.size), \u00ac\u2191k < states.size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.checkPropagation._proof_5": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.checkPropagation._proof_5",
+      "raw_type": "\u2200 (budgets : Array Rat) (k : Fin budgets.size), Not (LT.lt k.val budgets.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 (budgets : Array \u211a) (k : Fin budgets.size), \u00ac\u2191k < budgets.size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.checkPropagation._sparseCasesOn_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.checkPropagation._sparseCasesOn_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type u} \u2192\n  {motive : Option \u03b1 \u2192 Sort u_1} \u2192\n    (t : Option \u03b1) \u2192 ((val : \u03b1) \u2192 motive (some val)) \u2192 (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.checkPropagation.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Propagation.prefixBounds",
+        "CFDLean.Exec.E1.checkPropagation._proof_1",
+        "CFDLean.Exec.E1.Propagation.stateOK",
+        "CFDLean.Exec.E1.Propagation.stepOK",
+        "CFDLean.Exec.E1.checkPropagation",
+        "CFDLean.Exec.E1.checkPropagation._proof_2",
+        "CFDLean.Exec.E1.checkPropagation.match_1",
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "CFDLean.Exec.E1.checkPropagation.eq_1",
+      "raw_type": "\u2200 (dx dt A : Float) (states : Array (Array Float)) (budgets : Array Rat),\n  Eq (CFDLean.Exec.E1.checkPropagation dx dt A states budgets)\n    (CFDLean.Exec.E1.checkPropagation.match_1 (fun x x_1 x_2 => Option (List Rat)) (CFDLean.Exec.E1.value dx)\n      (CFDLean.Exec.E1.value dt) (CFDLean.Exec.E1.value A)\n      (fun x t a =>\n        have n := ((getElem? states (OfNat.ofNat 0)).getD List.nil.toArray).size;\n        ite\n          (Eq\n            (((decide\n                      (And (LT.lt (OfNat.ofNat 0) n)\n                        (And (Eq states.size (HAdd.hAdd budgets.size (OfNat.ofNat 1)))\n                          (And (LT.lt (OfNat.ofNat 0) x)\n                            (And (LE.le (OfNat.ofNat 0) t)\n                              (And (LE.le (OfNat.ofNat 0) a)\n                                (LE.le (HMul.hMul (HMul.hMul (OfNat.ofNat 4) a) t) x))))))).and\n                  (decide\n                    (\u2200 (k : Fin states.size),\n                      Eq (CFDLean.Exec.E1.Propagation.stateOK a n (getElem states k \u22ef)) true))).and\n              (decide\n                (\u2200 (k : Fin budgets.size),\n                  Eq\n                    (CFDLean.Exec.E1.Propagation.stepOK dx dt ((getElem? states k.val).getD List.nil.toArray)\n                      ((getElem? states (HAdd.hAdd k.val (OfNat.ofNat 1))).getD List.nil.toArray) (getElem budgets k \u22ef))\n                    true)))\n            true)\n          (some (CFDLean.Exec.E1.Propagation.prefixBounds x n budgets)) none)\n      fun x x_1 x_2 => none)",
+      "root": true,
+      "type": "\u2200 (dx dt A : Float) (states : Array (Array Float)) (budgets : Array \u211a),\n  CFDLean.Exec.E1.checkPropagation dx dt A states budgets =\n    match CFDLean.Exec.E1.value dx, CFDLean.Exec.E1.value dt, CFDLean.Exec.E1.value A with\n    | some x, some t, some a =>\n      have n := (states[0]?.getD #[]).size;\n      if\n          (decide (0 < n \u2227 states.size = budgets.size + 1 \u2227 0 < x \u2227 0 \u2264 t \u2227 0 \u2264 a \u2227 4 * a * t \u2264 x) &&\n                decide (\u2200 (k : Fin states.size), CFDLean.Exec.E1.Propagation.stateOK a n states[k] = true) &&\n              decide\n                (\u2200 (k : Fin budgets.size),\n                  CFDLean.Exec.E1.Propagation.stepOK dx dt (states[\u2191k]?.getD #[]) (states[\u2191k + 1]?.getD #[])\n                      budgets[k] =\n                    true)) =\n            true then\n        some (CFDLean.Exec.E1.Propagation.prefixBounds x n budgets)\n      else none\n    | x, x_1, x_2 => none",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.checkPropagation.match_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.checkPropagation._sparseCasesOn_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "CFDLean.Exec.E1.checkPropagation.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : Option \u211a \u2192 Option \u211a \u2192 Option \u211a \u2192 Sort u_1) \u2192\n  (x x_1 x_2 : Option \u211a) \u2192\n    ((x t a : \u211a) \u2192 motive (some x) (some t) (some a)) \u2192 ((x x_3 x_4 : Option \u211a) \u2192 motive x x_3 x_4) \u2192 motive x x_1 x_2",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.checkPropagation_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.finGrid",
+        "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.stateOK_sound",
+        "CFDLean.Exec.E1.propagation_bound",
+        "CFDLean.Exec.eulerStepArray_refines",
+        "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.decoded_entry",
+        "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.prefixBounds_get",
+        "CFDLean.Exec.E1.Propagation.prefixBounds",
+        "CFDLean.Burgers.Rusanov.eulerStep",
+        "CFDLean.Exec.E1.checkPropagation._proof_1",
+        "CFDLean.Exec.E1.Propagation.stateOK",
+        "CFDLean.Exec.E1.real_cell_bound",
+        "CFDLean.Exec.Represents.getElem_eq",
+        "CFDLean.Exec.E1.Propagation.stepOK",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Represents",
+        "CFDLean.Exec.E1.checkPropagation_sound._proof_1_2",
+        "CFDLean.Exec.eulerStepArray",
+        "CFDLean.Exec.E1.checkPropagation",
+        "CFDLean.Exec.E1.checkStep",
+        "CFDLean.Time.l1Distance",
+        "CFDLean.Exec.Represents._proof_1",
+        "CFDLean.Exec.instScalarFloat",
+        "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.toBits_injective",
+        "CFDLean.Exec.E1.checkPropagation._proof_2",
+        "CFDLean.Exec.E1.checkPropagation.match_1",
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "CFDLean.Exec.E1.checkPropagation_sound",
+      "raw_type": "\u2200 {dx dt A : Float} {states : Array (Array Float)} {budgets : Array Rat} {bounds : List Rat},\n  Eq (CFDLean.Exec.E1.checkPropagation dx dt A states budgets) (some bounds) \u2192\n    Exists fun x =>\n      Exists fun t =>\n        Exists fun a =>\n          And (Eq (CFDLean.Exec.E1.value dx) (some x))\n            (And (Eq (CFDLean.Exec.E1.value dt) (some t))\n              (And (Eq (CFDLean.Exec.E1.value A) (some a))\n                (And\n                  (And (LT.lt (OfNat.ofNat 0) x)\n                    (And (LE.le (OfNat.ofNat 0) t)\n                      (And (LE.le (OfNat.ofNat 0) a) (LE.le (HMul.hMul (HMul.hMul (OfNat.ofNat 4) a) t) x))))\n                  (And (Eq states.size (HAdd.hAdd budgets.size (OfNat.ofNat 1)))\n                    (Exists fun nonzero =>\n                      Exists fun U =>\n                        \u2200 (k : Nat),\n                          LE.le k budgets.size \u2192\n                            Exists fun qs =>\n                              Exists fun b =>\n                                And\n                                  (Eq (Array.mapM CFDLean.Exec.E1.value ((getElem? states k).getD List.nil.toArray))\n                                    (some qs))\n                                  (And (CFDLean.Exec.Represents (Array.map (fun q => q.cast) qs) (U k))\n                                    (And (Eq (getElem? bounds k) (some b))\n                                      (And\n                                        (Eq b.cast\n                                          (HMul.hMul\n                                            (HMul.hMul\n                                              ((getElem? states (OfNat.ofNat 0)).getD List.nil.toArray).size.cast\n                                              x.cast)\n                                            ((Finset.range k).sum fun j => (getElem! budgets j).cast)))\n                                        (LE.le\n                                          (HMul.hMul x.cast\n                                            (CFDLean.Time.l1Distance (U k)\n                                              (Nat.iterate\n                                                (CFDLean.Burgers.Rusanov.eulerStep\n                                                  (CFDLean.Exec.finGrid\n                                                    ((getElem? states (OfNat.ofNat 0)).getD List.nil.toArray).size)\n                                                  x.cast t.cast)\n                                                k (U (OfNat.ofNat 0)))))\n                                          b.cast)))))))))",
+      "root": true,
+      "type": "\u2200 {dx dt A : Float} {states : Array (Array Float)} {budgets : Array \u211a} {bounds : List \u211a},\n  CFDLean.Exec.E1.checkPropagation dx dt A states budgets = some bounds \u2192\n    \u2203 x t a,\n      CFDLean.Exec.E1.value dx = some x \u2227\n        CFDLean.Exec.E1.value dt = some t \u2227\n          CFDLean.Exec.E1.value A = some a \u2227\n            (0 < x \u2227 0 \u2264 t \u2227 0 \u2264 a \u2227 4 * a * t \u2264 x) \u2227\n              states.size = budgets.size + 1 \u2227\n                \u2203 (nonzero : NeZero (states[0]?.getD #[]).size),\n                  \u2203 U,\n                    \u2200 k \u2264 budgets.size,\n                      \u2203 qs b,\n                        Array.mapM CFDLean.Exec.E1.value (states[k]?.getD #[]) = some qs \u2227\n                          CFDLean.Exec.Represents (Array.map (fun q => \u2191q) qs) (U k) \u2227\n                            bounds[k]? = some b \u2227\n                              \u2191b = \u2191(states[0]?.getD #[]).size * \u2191x * \u2211 j \u2208 Finset.range k, \u2191budgets[j]! \u2227\n                                \u2191x *\n                                    CFDLean.Time.l1Distance (U k)\n                                      ((CFDLean.Burgers.Rusanov.eulerStep\n                                            (CFDLean.Exec.finGrid (states[0]?.getD #[]).size) \u2191x \u2191t)^[k]\n                                        (U 0)) \u2264\n                                  \u2191b",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.checkPropagation_sound._proof_1_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.checkPropagation._proof_1",
+        "CFDLean.Exec.E1.Propagation.stateOK",
+        "CFDLean.Exec.E1.Propagation.stepOK",
+        "CFDLean.Exec.E1.checkPropagation._proof_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "CFDLean.Exec.E1.checkPropagation_sound._proof_1_2",
+      "raw_type": "\u2200 {dx dt : Float} {states : Array (Array Float)} {budgets : Array Rat} (x t a : Rat),\n  And\n      (And\n        (And (LT.lt (OfNat.ofNat 0) ((getElem? states (OfNat.ofNat 0)).getD List.nil.toArray).size)\n          (And (Eq states.size (HAdd.hAdd budgets.size (OfNat.ofNat 1)))\n            (And (LT.lt (OfNat.ofNat 0) x)\n              (And (LE.le (OfNat.ofNat 0) t)\n                (And (LE.le (OfNat.ofNat 0) a) (LE.le (HMul.hMul (HMul.hMul (OfNat.ofNat 4) a) t) x))))))\n        (\u2200 (k : Fin states.size),\n          Eq\n            (CFDLean.Exec.E1.Propagation.stateOK a ((getElem? states (OfNat.ofNat 0)).getD List.nil.toArray).size\n              (getElem states k \u22ef))\n            true))\n      (\u2200 (k : Fin budgets.size),\n        Eq\n          (CFDLean.Exec.E1.Propagation.stepOK dx dt ((getElem? states k.val).getD List.nil.toArray)\n            ((getElem? states (HAdd.hAdd k.val (OfNat.ofNat 1))).getD List.nil.toArray) (getElem budgets k \u22ef))\n          true) \u2192\n    \u2200 (k : Nat), LE.le k budgets.size \u2192 Not (LT.lt k states.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {dx dt : Float} {states : Array (Array Float)} {budgets : Array \u211a} (x t a : \u211a),\n  (((0 < (states[0]?.getD #[]).size \u2227 states.size = budgets.size + 1 \u2227 0 < x \u2227 0 \u2264 t \u2227 0 \u2264 a \u2227 4 * a * t \u2264 x) \u2227\n        \u2200 (k : Fin states.size), CFDLean.Exec.E1.Propagation.stateOK a (states[0]?.getD #[]).size states[k] = true) \u2227\n      \u2200 (k : Fin budgets.size),\n        CFDLean.Exec.E1.Propagation.stepOK dx dt (states[\u2191k]?.getD #[]) (states[\u2191k + 1]?.getD #[]) budgets[k] = true) \u2192\n    \u2200 k \u2264 budgets.size, \u00ack < states.size \u2192 False",
       "unsafe": false
     },
     "CFDLean.Exec.E1.checkStep": {
@@ -15710,6 +16224,31 @@
       "raw_type": "\u2200 (x t : Rat) (qs : Array Rat) (i : Fin (CFDLean.Exec.eulerStepArray x t qs).size),\n  Not (LT.lt i.val (CFDLean.Exec.eulerStepArray x t qs).size) \u2192 False",
       "root": true,
       "type": "\u2200 (x t : \u211a) (qs : Array \u211a) (i : Fin (CFDLean.Exec.eulerStepArray x t qs).size),\n  \u00ac\u2191i < (CFDLean.Exec.eulerStepArray x t qs).size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.propagation_bound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.finGrid",
+        "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.distance_le_budget",
+        "CFDLean.Scalar.FiniteVolume.boundedStates",
+        "CFDLean.Burgers.Rusanov.eulerStep",
+        "CFDLean.Time.l1Distance",
+        "CFDLean.Time.SSP.iterate_mem",
+        "CFDLean.Burgers.Rusanov.eulerStep_mem",
+        "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.distance_triangle",
+        "CFDLean.Burgers.Rusanov.eulerStep_l1_contraction"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "CFDLean.Exec.E1.propagation_bound",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] {dx dt A : Real},\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      LE.le (OfNat.ofNat 0) A \u2192\n        LE.le (HMul.hMul (HMul.hMul (OfNat.ofNat 4) A) dt) dx \u2192\n          \u2200 (U : Nat \u2192 Fin n \u2192 Real) (budget : Nat \u2192 Real) (steps : Nat),\n            (\u2200 (k : Nat), LE.le k steps \u2192 Membership.mem (Set.Icc (fun x => Neg.neg A) fun x => A) (U k)) \u2192\n              (\u2200 (k : Nat),\n                  LT.lt k steps \u2192\n                    \u2200 (i : Fin n),\n                      LE.le\n                        (abs\n                          (HSub.hSub (U (HAdd.hAdd k (OfNat.ofNat 1)) i)\n                            (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt (U k) i)))\n                        (budget k)) \u2192\n                \u2200 (k : Nat),\n                  LE.le k steps \u2192\n                    LE.le\n                      (HMul.hMul dx\n                        (CFDLean.Time.l1Distance (U k)\n                          (Nat.iterate (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt) k\n                            (U (OfNat.ofNat 0)))))\n                      (HMul.hMul (HMul.hMul n.cast dx) ((Finset.range k).sum fun j => budget j))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] {dx dt A : \u211d},\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      0 \u2264 A \u2192\n        4 * A * dt \u2264 dx \u2192\n          \u2200 (U : \u2115 \u2192 Fin n \u2192 \u211d) (budget : \u2115 \u2192 \u211d) (steps : \u2115),\n            (\u2200 k \u2264 steps, U k \u2208 Set.Icc (fun x => -A) fun x => A) \u2192\n              (\u2200 k < steps,\n                  \u2200 (i : Fin n),\n                    |U (k + 1) i - CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt (U k) i| \u2264\n                      budget k) \u2192\n                \u2200 k \u2264 steps,\n                  dx *\n                      CFDLean.Time.l1Distance (U k)\n                        ((CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt)^[k] (U 0)) \u2264\n                    \u2191n * dx * \u2211 j \u2208 Finset.range k, budget j",
       "unsafe": false
     },
     "CFDLean.Exec.E1.ratScalar": {
@@ -136485,6 +137024,66 @@
       "type": "\u2200 {N : Type u_1} (used : N \u2192 Prop) (v \u03c4 : N \u2192 \u211d) (U : N \u2192 CFDLean.Conservative 3) (i : N),\n  CFDLean.Time.heldStep used v \u03c4 (fun x => 0) U i = U i",
       "unsafe": false
     },
+    "CFDLean.Time.l1Distance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Time.L1Contraction",
+      "name": "CFDLean.Time.l1Distance",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192 (Fin n \u2192 \u211d) \u2192 (Fin n \u2192 \u211d) \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Time.l1Distance._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Time.L1Contraction",
+      "name": "CFDLean.Time.l1Distance._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Time.l1Distance.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.l1Distance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "CFDLean.Time.l1Distance.eq_1",
+      "raw_type": "\u2200 {n : Nat} (u v : Fin n \u2192 Real),\n  Eq (CFDLean.Time.l1Distance u v) (Finset.univ.sum fun i => abs (HSub.hSub (u i) (v i)))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (u v : Fin n \u2192 \u211d), CFDLean.Time.l1Distance u v = \u2211 i, |u i - v i|",
+      "unsafe": false
+    },
+    "CFDLean.Time.l1_contraction": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.l1Distance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Time.L1Contraction",
+      "name": "CFDLean.Time.l1_contraction",
+      "raw_type": "\u2200 {n : Nat} (H : (Fin n \u2192 Real) \u2192 Fin n \u2192 Real) (lo hi : Real),\n  MonotoneOn H (Set.Icc (fun x => lo) fun x => hi) \u2192\n    (\u2200 (u : Fin n \u2192 Real),\n        Membership.mem (Set.Icc (fun x => lo) fun x => hi) u \u2192\n          Eq (Finset.univ.sum fun i => H u i) (Finset.univ.sum fun i => u i)) \u2192\n      \u2200 {u v : Fin n \u2192 Real},\n        Membership.mem (Set.Icc (fun x => lo) fun x => hi) u \u2192\n          Membership.mem (Set.Icc (fun x => lo) fun x => hi) v \u2192\n            LE.le (CFDLean.Time.l1Distance (H u) (H v)) (CFDLean.Time.l1Distance u v)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (H : (Fin n \u2192 \u211d) \u2192 Fin n \u2192 \u211d) (lo hi : \u211d),\n  MonotoneOn H (Set.Icc (fun x => lo) fun x => hi) \u2192\n    (\u2200 u \u2208 Set.Icc (fun x => lo) fun x => hi, \u2211 i, H u i = \u2211 i, u i) \u2192\n      \u2200 {u v : Fin n \u2192 \u211d},\n        (u \u2208 Set.Icc (fun x => lo) fun x => hi) \u2192\n          (v \u2208 Set.Icc (fun x => lo) fun x => hi) \u2192 CFDLean.Time.l1Distance (H u) (H v) \u2264 CFDLean.Time.l1Distance u v",
+      "unsafe": false
+    },
     "CFDLean.Time.meshStep": {
       "axioms": [
         "propext",
@@ -150494,6 +151093,28 @@
       "type": null,
       "unsafe": null
     },
+    "Finset.sum._at_.CFDLean.Time.l1Distance.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Time.L1Contraction",
+      "name": "Finset.sum._at_.CFDLean.Time.l1Distance.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Finset.sum._at_.CFDLean.Time.l1Distance.spec_1._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Time.L1Contraction",
+      "name": "Finset.sum._at_.CFDLean.Time.l1Distance.spec_1._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "Finset.sum._at_.CFDLean.squareSum.spec_1": {
       "axioms": [],
       "direct": [],
@@ -154454,6 +155075,28 @@
       "type": null,
       "unsafe": null
     },
+    "Multiset.sum._at_.Finset.sum._at_.CFDLean.Time.l1Distance.spec_1.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Time.L1Contraction",
+      "name": "Multiset.sum._at_.Finset.sum._at_.CFDLean.Time.l1Distance.spec_1.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Multiset.sum._at_.Finset.sum._at_.CFDLean.Time.l1Distance.spec_1.spec_1._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Time.L1Contraction",
+      "name": "Multiset.sum._at_.Finset.sum._at_.CFDLean.Time.l1Distance.spec_1.spec_1._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "Multiset.sum._at_.Finset.sum._at_.CFDLean.squareSum.spec_1.spec_1": {
       "axioms": [],
       "direct": [],
@@ -155818,6 +156461,121 @@
       "raw_type": "\u2200 (x y : Rat), Eq (CFDLean.Exec.Scalar.rusanov x y).cast (CFDLean.Exec.Scalar.rusanov x.cast y.cast)",
       "root": true,
       "type": "\u2200 (x y : \u211a), \u2191(CFDLean.Exec.Scalar.rusanov x y) = CFDLean.Exec.Scalar.rusanov \u2191x \u2191y",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.decoded_entry": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.decoded_list_entry",
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.decoded_entry",
+      "raw_type": "\u2200 {state : Array Float} {qs : Array Rat},\n  Eq (Array.mapM CFDLean.Exec.E1.value state) (some qs) \u2192\n    \u2200 (i : Nat), Eq ((getElem? state i).bind CFDLean.Exec.E1.value) (getElem? qs i)",
+      "root": true,
+      "type": "\u2200 {state : Array Float} {qs : Array \u211a},\n  Array.mapM CFDLean.Exec.E1.value state = some qs \u2192 \u2200 (i : \u2115), state[i]?.bind CFDLean.Exec.E1.value = qs[i]?",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.decoded_list_entry": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.decoded_list_entry",
+      "raw_type": "\u2200 {xs : List Float} {qs : List Rat},\n  Eq (List.mapM CFDLean.Exec.E1.value xs) (some qs) \u2192\n    \u2200 (i : Nat), Eq ((getElem? xs i).bind CFDLean.Exec.E1.value) (getElem? qs i)",
+      "root": true,
+      "type": "\u2200 {xs : List Float} {qs : List \u211a},\n  List.mapM CFDLean.Exec.E1.value xs = some qs \u2192 \u2200 (i : \u2115), xs[i]?.bind CFDLean.Exec.E1.value = qs[i]?",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.distance_le_budget": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.l1Distance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.distance_le_budget",
+      "raw_type": "\u2200 {n : Nat} {u v : Fin n \u2192 Real} {b : Real},\n  (\u2200 (i : Fin n), LE.le (abs (HSub.hSub (u i) (v i))) b) \u2192 LE.le (CFDLean.Time.l1Distance u v) (HMul.hMul n.cast b)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} {u v : Fin n \u2192 \u211d} {b : \u211d}, (\u2200 (i : Fin n), |u i - v i| \u2264 b) \u2192 CFDLean.Time.l1Distance u v \u2264 \u2191n * b",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.distance_triangle": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.l1Distance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.distance_triangle",
+      "raw_type": "\u2200 {n : Nat} (u v w : Fin n \u2192 Real),\n  LE.le (CFDLean.Time.l1Distance u w) (HAdd.hAdd (CFDLean.Time.l1Distance u v) (CFDLean.Time.l1Distance v w))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (u v w : Fin n \u2192 \u211d), CFDLean.Time.l1Distance u w \u2264 CFDLean.Time.l1Distance u v + CFDLean.Time.l1Distance v w",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.prefixBounds_get": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Propagation.prefixBounds"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.prefixBounds_get",
+      "raw_type": "\u2200 {dx : Rat} {n : Nat} {budgets : Array Rat} (k : Nat),\n  LE.le k budgets.size \u2192\n    Exists fun b =>\n      And (Eq (getElem? (CFDLean.Exec.E1.Propagation.prefixBounds dx n budgets) k) (some b))\n        (Eq b.cast (HMul.hMul (HMul.hMul n.cast dx.cast) ((Finset.range k).sum fun j => (getElem! budgets j).cast)))",
+      "root": true,
+      "type": "\u2200 {dx : \u211a} {n : \u2115} {budgets : Array \u211a},\n  \u2200 k \u2264 budgets.size,\n    \u2203 b,\n      (CFDLean.Exec.E1.Propagation.prefixBounds dx n budgets)[k]? = some b \u2227\n        \u2191b = \u2191n * \u2191dx * \u2211 j \u2208 Finset.range k, \u2191budgets[j]!",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.stateOK_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Propagation.stateOK",
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.stateOK_sound",
+      "raw_type": "\u2200 {A : Rat} {n : Nat} {state : Array Float},\n  Eq (CFDLean.Exec.E1.Propagation.stateOK A n state) true \u2192\n    Exists fun qs =>\n      And (Eq (Array.mapM CFDLean.Exec.E1.value state) (some qs))\n        (And (Eq qs.size n) (\u2200 (i : Fin n), LE.le (abs (getElem! qs i.val)) A))",
+      "root": true,
+      "type": "\u2200 {A : \u211a} {n : \u2115} {state : Array Float},\n  CFDLean.Exec.E1.Propagation.stateOK A n state = true \u2192\n    \u2203 qs, Array.mapM CFDLean.Exec.E1.value state = some qs \u2227 qs.size = n \u2227 \u2200 (i : Fin n), |qs[\u2191i]!| \u2264 A",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.toBits_injective": {
+      "axioms": [],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "name": "_private.CFDLean.Exec.E1.Propagation.0.CFDLean.Exec.E1.toBits_injective",
+      "raw_type": "Function.Injective Float.toBits",
+      "root": true,
+      "type": "Function.Injective Float.toBits",
       "unsafe": false
     },
     "_private.CFDLean.Exec.Euler2DRefinement.0.CFDLean.Exec.Mesh2D.Euler.momentum_eq": {
@@ -162510,6 +163268,28 @@
       "type": null,
       "unsafe": null
     },
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.E1.checkStep.spec_0": {
       "axioms": [],
       "direct": [],
@@ -162818,6 +163598,182 @@
       "type": null,
       "unsafe": null
     },
+    "_private.Init.Data.List.Scan.Basic.0.List.scanAuxM.go._at_.CFDLean.Exec.E1.Propagation.prefixBounds.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.List.Scan.Basic.0.List.scanAuxM.go._at_.CFDLean.Exec.E1.Propagation.prefixBounds.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.Propagation.stateOK.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.Propagation.stateOK.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.Propagation.stateOK.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.Propagation.stateOK.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.Propagation.stateOK.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.Propagation.stateOK.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.Propagation.stateOK.spec_0._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.Propagation.stateOK.spec_0._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_0._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_0._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1._redArg._lam_0._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "name": "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.E1.checkPropagation.spec_1._redArg._lam_0._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.Init.Data.Nat.Lemmas.0.Nat.allLTTR.loop._at_.CFDLean.Exec.Mesh2D.decode?.spec_0": {
       "axioms": [],
       "direct": [],
@@ -162956,6 +163912,17 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Schemes.Burgers.Rusanov",
       "name": "abs._at_.CFDLean.Burgers.Rusanov.waveSpeed.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "abs._at_.CFDLean.Time.l1Distance.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Time.L1Contraction",
+      "name": "abs._at_.CFDLean.Time.l1Distance.spec_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -163296,7 +164263,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 660,
+  "catalog_entries": 666,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -163900,5 +164867,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 660
+  "raw_types_checked": 666
 }
