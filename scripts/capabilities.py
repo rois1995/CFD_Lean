@@ -5,7 +5,7 @@ from collections import defaultdict
 from hashlib import sha256
 from pathlib import Path
 
-from verify import CATALOG, CATALOG_STATUS, catalog_index, m1_accepted_theorems
+from verify import CATALOG, catalog_index, catalog_status, m1_accepted_theorems
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = "catalog/capabilities.json"
@@ -114,7 +114,7 @@ def load(root=ROOT):
     def summarize(rows):
         # A partially cataloged binding cannot be promoted through a narrower result ID.
         statuses = {row["status"] for row, _ in rows}
-        if any(row["status"] != CATALOG_STATUS.get(row["milestone"]) for row, _ in rows):
+        if any(row["status"] != catalog_status(row["milestone"], row["id"]) for row, _ in rows):
             raise ValueError("Catalog status differs from the verifier's acceptance record")
         paths = {repo_file(root, path) for _, path in rows}
         for row, _ in rows:

@@ -266,6 +266,7 @@ digraph {
   "benchmarks.ReviewCases.GradedWeno" [label="benchmarks.ReviewCases.GradedWeno", layer="Benchmarks", module="benchmarks.ReviewCases.GradedWeno", path="benchmarks/ReviewCases/GradedWeno.lean"];
   "benchmarks.ReviewCases.OrientedTriangles" [label="benchmarks.ReviewCases.OrientedTriangles", layer="Benchmarks", module="benchmarks.ReviewCases.OrientedTriangles", path="benchmarks/ReviewCases/OrientedTriangles.lean"];
   "benchmarks.ReviewCases.PeriodicMesh2D" [label="benchmarks.ReviewCases.PeriodicMesh2D", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMesh2D", path="benchmarks/ReviewCases/PeriodicMesh2D.lean"];
+  "benchmarks.ReviewCases.PeriodicMeshSeam" [label="benchmarks.ReviewCases.PeriodicMeshSeam", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMeshSeam", path="benchmarks/ReviewCases/PeriodicMeshSeam.lean"];
   "benchmarks.ReviewCases.Reconstruction" [label="benchmarks.ReviewCases.Reconstruction", layer="Benchmarks", module="benchmarks.ReviewCases.Reconstruction", path="benchmarks/ReviewCases/Reconstruction.lean"];
   "benchmarks.ReviewCases.ScalarAdvection" [label="benchmarks.ReviewCases.ScalarAdvection", layer="Benchmarks", module="benchmarks.ReviewCases.ScalarAdvection", path="benchmarks/ReviewCases/ScalarAdvection.lean"];
   "scripts.FV1DSmoke" [label="scripts.FV1DSmoke", layer="Tooling", module="scripts.FV1DSmoke", path="scripts/FV1DSmoke.lean"];
@@ -826,6 +827,7 @@ digraph {
   "CFDLean" -> "CFDLean.Discrete.Periodic.Weno" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.Periodic.WenoMoments" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.PeriodicMesh2D" [kind="import", source_layer="Library", target_layer="Discrete"];
+  "CFDLean" -> "CFDLean.Discrete.PeriodicMeshSeam" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Entropy.PairFlux" [kind="import", source_layer="Library", target_layer="Entropy"];
   "CFDLean" -> "CFDLean.Entropy.Production" [kind="import", source_layer="Library", target_layer="Entropy"];
   "CFDLean" -> "CFDLean.Entropy.Scalar.Burgers" [kind="import", source_layer="Library", target_layer="Entropy"];
@@ -853,6 +855,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.NonuniformTransfer" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.RealScalarSign" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -988,6 +991,7 @@ digraph {
   "benchmarks.ReviewCases.FixedMeshReconstruction" -> "CFDLean.Discrete.FixedMeshReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.GradedWeno" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.PeriodicMesh2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.PeriodicMeshSeam" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.Muscl" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.MusclReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.Weno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];

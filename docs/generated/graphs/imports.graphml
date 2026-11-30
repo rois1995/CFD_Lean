@@ -1610,6 +1610,12 @@
       <data key="node_module">benchmarks.ReviewCases.PeriodicMesh2D</data>
       <data key="node_path">benchmarks/ReviewCases/PeriodicMesh2D.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.PeriodicMeshSeam">
+      <data key="node_label">benchmarks.ReviewCases.PeriodicMeshSeam</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.PeriodicMeshSeam</data>
+      <data key="node_path">benchmarks/ReviewCases/PeriodicMeshSeam.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.Reconstruction">
       <data key="node_label">benchmarks.ReviewCases.Reconstruction</data>
       <data key="node_layer">Benchmarks</data>
@@ -4416,6 +4422,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Discrete</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Discrete.PeriodicMeshSeam">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Entropy.PairFlux">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -4547,6 +4558,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean" target="CFDLean.Exec.PeriodicMesh2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.PeriodicMeshSeam">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
@@ -5222,6 +5238,11 @@
       <data key="edge_target_layer">Discrete</data>
     </edge>
     <edge source="benchmarks.ReviewCases.PeriodicMesh2D" target="CFDLean.Exec.PeriodicMesh2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.PeriodicMeshSeam" target="CFDLean.Exec.PeriodicMeshSeam">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

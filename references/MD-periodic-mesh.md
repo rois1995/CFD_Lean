@@ -3,7 +3,7 @@
 The [reviewed contract](../specifications/MD-periodic-mesh-proposal.md) is pinned by the
 [independent freeze](../reviews/MD-MESH/Contract_Freeze.md).
 The [result map](../specifications/MD-periodic-mesh-results.json) binds G, I and X.
-MD-MESH-LR is deferred.
+MD-MESH-LR is implemented under [LR amendment 1](MD-linear-reconstruction-amendment-1.md) and awaits independent acceptance.
 
 | Result | Proof route |
 | --- | --- |

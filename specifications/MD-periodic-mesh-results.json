@@ -32,11 +32,17 @@
     },
     {
       "id": "MD-MESH-LR",
-      "status": "deferred",
+      "status": "implemented",
       "amendment": "specifications/MD-linear-reconstruction-amendment-1.md",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.PeriodicMesh2D.liftedHead_sub_centroid",
+        "CFDLean.PeriodicMesh2D.displacement_det",
+        "CFDLean.PeriodicMesh2D.facePoint_offsets",
+        "CFDLean.Exec.Mesh2D.Periodic.seam_refines"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/periodic_mesh_oracle.py"
+        "benchmarks/ReviewCases/periodic_mesh_oracle.py",
+        "benchmarks/ReviewCases/lr_periodic_seam_oracle.py"
       ]
     },
     {

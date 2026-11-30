@@ -30,6 +30,7 @@ import CFDLean.Discrete.FixedMesh
 import CFDLean.Discrete.FixedMeshReconstruction
 import CFDLean.Discrete.FixedMeshReconstructionSeam
 import CFDLean.Discrete.PeriodicMesh2D
+import CFDLean.Discrete.PeriodicMeshSeam
 import CFDLean.Schemes.ScalarAdvection
 import CFDLean.Schemes.ScalarAdvectionGeometry
 import CFDLean.Discrete.Periodic.Grid
@@ -115,5 +116,6 @@ import CFDLean.Papers.JST1
 
 import CFDLean.Exec.FixedMeshRefinement
 import CFDLean.Exec.PeriodicMesh2D
+import CFDLean.Exec.PeriodicMeshSeam
 import CFDLean.Exec.FixedMeshFixtures
 import CFDLean.Exec.Euler2DRefinement

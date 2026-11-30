@@ -69,7 +69,8 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
-                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "MD-MESH": "accepted"}
+                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "MD-MESH": "accepted", "LR-A1": "pending"}
+CATALOG_RESULT_STATUS = {("MD-MESH", "MD-MESH-LR"): "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -725,6 +726,10 @@ def catalog_index(milestone, contract):
     return index
 
 
+def catalog_status(milestone, result_id):
+    return CATALOG_RESULT_STATUS.get((milestone, result_id), CATALOG_STATUS.get(milestone))
+
+
 def check_catalog(record, expected, rows):
     """The catalog covers exactly the expected promised theorems, with valid IDs, modules, layers, tags and status."""
     entries = record["theorems"]
@@ -738,7 +743,7 @@ def check_catalog(record, expected, rows):
                 not isinstance(entry[field], str) or not entry[field].strip()
                 for field in CATALOG_FIELDS if field != "methods"):
             raise ValueError(f"Malformed catalog entry: {name}")
-        if entry["milestone"] != milestone or entry["status"] != CATALOG_STATUS[milestone]:
+        if entry["milestone"] != milestone or entry["status"] != catalog_status(milestone, result_id):
             raise ValueError(f"Catalog milestone or status wrong: {name}")
         if entry["id"] != result_id if result_id is not None else not entry["id"].startswith("M1-"):
             raise ValueError(f"Catalog result ID wrong: {name}")
@@ -1157,18 +1162,6 @@ def main(record_raw_types=False):
         results = record["results"]
         if [r["id"] for r in results] != ids:
             raise ValueError(f"Unexpected {milestone} result IDs")
-        if milestone == "LR-A1":
-            for control in ("periodic_mesh_oracle.py", "lr_periodic_seam_oracle.py"):
-                oracle = f"benchmarks/ReviewCases/{control}"
-                if read_source(oracle) != git_blob(revision, oracle):
-                    raise ValueError(f"LR-A1 oracle differs from its pinned proposal revision: {oracle}")
-            freeze = "reviews/LR/Amendment-1_Contract_Freeze.md"
-            if record["status"] != "frozen" or record.get("freeze_record") != freeze:
-                raise ValueError("Missing LR-A1 freeze")
-            read_source(freeze)
-            if any(r["declarations"] for r in results):
-                raise ValueError("LR-A1 scope freeze contains implementation bindings")
-            continue
         if milestone == "E1S":
             oracle = "benchmarks/ReviewCases/e1s_ssprk3_oracle.py"
             if results[-1]["proposal_oracle"] != oracle or read_source(oracle) != git_blob(revision, oracle):
@@ -1177,11 +1170,23 @@ def main(record_raw_types=False):
                 if any(r["declarations"] for r in results):
                     raise ValueError("E1S scope freeze contains implementation bindings")
                 continue
-        if milestone == "MD-MESH":
+        if milestone == "LR-A1":
+            for control in ("periodic_mesh_oracle.py", "lr_periodic_seam_oracle.py"):
+                oracle = f"benchmarks/ReviewCases/{control}"
+                if read_source(oracle) != git_blob(revision, oracle):
+                    raise ValueError(f"LR-A1 oracle differs from its pinned proposal revision: {oracle}")
+            freeze = "reviews/LR/Amendment-1_Contract_Freeze.md"
+            if record["status"] != "implemented" or record.get("freeze_record") != freeze:
+                raise ValueError("Missing LR-A1 implementation or freeze record")
+            read_source(freeze)
+            if not all(r["declarations"] for r in results[:-1]) or results[-1]["declarations"]:
+                raise ValueError("Bind LR-A1 claims here and MD-MESH-LR only in the mesh result map")
+        elif milestone == "MD-MESH":
             if (record["status"] != "accepted"
-                    or any(bool(r["declarations"]) == (r["id"] == "MD-MESH-LR") for r in results)
-                    or [r["id"] for r in results if r.get("status") == "deferred"] != ["MD-MESH-LR"]):
-                raise ValueError("Incomplete MD-MESH implementation or premature amendment bindings")
+                    or not all(r["declarations"] for r in results)
+                    or any(r.get("status") == "deferred" for r in results)
+                    or results[2].get("status") != "implemented"):
+                raise ValueError("Incomplete MD-MESH or MD-MESH-LR implementation bindings")
             oracle = "benchmarks/ReviewCases/periodic_mesh_oracle.py"
             if read_source(oracle) != git_blob(revision, oracle):
                 raise ValueError("MD-MESH oracle differs from its pinned proposal revision")
