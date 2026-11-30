@@ -218,6 +218,18 @@
       <data key="node_module">CFDLean.Exec.E1.ExactStep</data>
       <data key="node_path">CFDLean/Exec/E1/ExactStep.lean</data>
     </node>
+    <node id="CFDLean.Exec.E1.Propagation">
+      <data key="node_label">CFDLean.Exec.E1.Propagation</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.Propagation</data>
+      <data key="node_path">CFDLean/Exec/E1/Propagation.lean</data>
+    </node>
+    <node id="CFDLean.Exec.E1.PropagationChecker">
+      <data key="node_label">CFDLean.Exec.E1.PropagationChecker</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.PropagationChecker</data>
+      <data key="node_path">CFDLean/Exec/E1/PropagationChecker.lean</data>
+    </node>
     <node id="CFDLean.Exec.Euler2D">
       <data key="node_label">CFDLean.Exec.Euler2D</data>
       <data key="node_layer">Exec</data>
@@ -1070,6 +1082,12 @@
       <data key="node_module">CFDLean.Schemes.Burgers.Rusanov</data>
       <data key="node_path">CFDLean/Schemes/Burgers/Rusanov.lean</data>
     </node>
+    <node id="CFDLean.Schemes.Burgers.RusanovContraction">
+      <data key="node_label">CFDLean.Schemes.Burgers.RusanovContraction</data>
+      <data key="node_layer">Schemes</data>
+      <data key="node_module">CFDLean.Schemes.Burgers.RusanovContraction</data>
+      <data key="node_path">CFDLean/Schemes/Burgers/RusanovContraction.lean</data>
+    </node>
     <node id="CFDLean.Schemes.Burgers.RusanovForwardEuler">
       <data key="node_label">CFDLean.Schemes.Burgers.RusanovForwardEuler</data>
       <data key="node_layer">Schemes</data>
@@ -1201,6 +1219,12 @@
       <data key="node_layer">Time</data>
       <data key="node_module">CFDLean.Time.ForwardEuler</data>
       <data key="node_path">CFDLean/Time/ForwardEuler.lean</data>
+    </node>
+    <node id="CFDLean.Time.L1Contraction">
+      <data key="node_label">CFDLean.Time.L1Contraction</data>
+      <data key="node_layer">Time</data>
+      <data key="node_module">CFDLean.Time.L1Contraction</data>
+      <data key="node_path">CFDLean/Time/L1Contraction.lean</data>
     </node>
     <node id="CFDLean.Time.SSP">
       <data key="node_label">CFDLean.Time.SSP</data>
@@ -1471,6 +1495,12 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.E1NativeReplay</data>
       <data key="node_path">benchmarks/E1NativeReplay.lean</data>
+    </node>
+    <node id="benchmarks.E1PropagationReplay">
+      <data key="node_label">benchmarks.E1PropagationReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.E1PropagationReplay</data>
+      <data key="node_path">benchmarks/E1PropagationReplay.lean</data>
     </node>
     <node id="benchmarks.E1TrajectoryReplay">
       <data key="node_label">benchmarks.E1TrajectoryReplay</data>
@@ -1814,6 +1844,26 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.E1.ExactStep" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.Propagation" target="CFDLean.Exec.E1.PropagationChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.Propagation" target="CFDLean.Exec.Refinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.Propagation" target="CFDLean.Schemes.Burgers.RusanovContraction">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.PropagationChecker" target="CFDLean.Exec.E1.Budget">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3523,6 +3573,16 @@
       <data key="edge_source_layer">Schemes</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
+    <edge source="CFDLean.Schemes.Burgers.RusanovContraction" target="CFDLean.Schemes.Burgers.RusanovMuscl">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Schemes</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Schemes.Burgers.RusanovContraction" target="CFDLean.Time.L1Contraction">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Schemes</data>
+      <data key="edge_target_layer">Time</data>
+    </edge>
     <edge source="CFDLean.Schemes.Burgers.RusanovForwardEuler" target="CFDLean.Discrete.Periodic.Conservation">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Schemes</data>
@@ -4353,6 +4413,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.E1.Propagation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.Euler2DRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -5039,6 +5104,11 @@
       <data key="edge_target_layer">Library</data>
     </edge>
     <edge source="benchmarks.E1NativeReplay" target="CFDLean.Exec.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.E1PropagationReplay" target="CFDLean.Exec.E1.PropagationChecker">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

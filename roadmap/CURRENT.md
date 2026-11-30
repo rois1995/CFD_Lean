@@ -1,6 +1,6 @@
 # Roadmap: current state
 
-Status date: 2026-11-29. Toolchain: Lean v4.36.0, Mathlib v4.36.0.
+Status date: 2026-11-30. Toolchain: Lean v4.36.0, Mathlib v4.36.0.
 
 This file is a compact snapshot of what exists today. Historical detail belongs in `references/`, formal contracts in
 `specifications/`, review records in `reviews/`, and theorem coverage in `catalog/`.
@@ -86,8 +86,9 @@ Merged into `main`:
 All Burgers milestones above are implemented, merged and accepted at `4c77f6e` by the
 [implementation review](../reviews/Burgers-Implementation/Review.md). The revision-pinned
 [scientific review](../reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md) independently assessed the
-trusted statements B0 through E0c as PASS with no mandatory correction. It is not a human approval record:
-human/domain-owner scientific sign-off remains pending using the checklist in that review.
+trusted statements B0 through E0c as PASS with no mandatory correction. Human/domain-owner scientific approval is
+granted for these statements at revision `a8f77fb30da85a28ec4d7db599d4c5ed04c8f147`.
+[Human sign-off record](../reviews/Burgers-Implementation/Human_Signoff_2026-11-30.md).
 [Statement-by-statement handoff](../reviews/Burgers-Implementation/Trusted_Statements_Handoff.md).
 
 ## Executable status

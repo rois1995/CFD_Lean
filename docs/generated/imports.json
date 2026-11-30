@@ -88,7 +88,7 @@
       "source": "Benchmarks",
       "target": "Exec",
       "kind": "import",
-      "count": 10
+      "count": 11
     },
     {
       "source": "Benchmarks",
@@ -154,7 +154,7 @@
       "source": "Exec",
       "target": "Schemes",
       "kind": "import",
-      "count": 12
+      "count": 13
     },
     {
       "source": "Foundations",
@@ -196,7 +196,7 @@
       "source": "Library",
       "target": "Exec",
       "kind": "import",
-      "count": 24
+      "count": 25
     },
     {
       "source": "Library",
@@ -292,7 +292,7 @@
       "source": "Schemes",
       "target": "Time",
       "kind": "import",
-      "count": 2
+      "count": 3
     },
     {
       "source": "Time",

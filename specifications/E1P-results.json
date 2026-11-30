@@ -1,0 +1,42 @@
+{
+  "scope": "specifications/E1P-propagation-proposal.md",
+  "status": "accepted",
+  "acceptance": "reviews/E1P/Acceptance.md",
+  "review": "reviews/E1P/Contract_Freeze.md",
+  "results": [
+    {
+      "id": "E1P-1",
+      "claim": "Finite-box L1 contraction from order and sum preservation",
+      "declarations": [
+        "CFDLean.Time.l1_contraction"
+      ]
+    },
+    {
+      "id": "E1P-2",
+      "claim": "Rusanov Forward Euler order preservation under the derived CFL and L1 contraction",
+      "declarations": [
+        "CFDLean.Burgers.Rusanov.eulerStep_monotoneOn",
+        "CFDLean.Burgers.Rusanov.eulerStep_l1_contraction"
+      ]
+    },
+    {
+      "id": "E1P-3",
+      "claim": "Weighted L1 prefix enclosure and per-cell corollary",
+      "declarations": [
+        "CFDLean.Exec.E1.propagation_bound",
+        "CFDLean.Exec.E1.cell_error_le"
+      ]
+    },
+    {
+      "id": "E1P-4",
+      "claim": "Fail-closed checker and soundness",
+      "declarations": [
+        "CFDLean.Exec.E1.checkPropagation_sound"
+      ],
+      "controls": [
+        "benchmarks/E1PropagationReplay.lean",
+        "benchmarks/ReviewCases/e1p_propagation_oracle.py"
+      ]
+    }
+  ]
+}

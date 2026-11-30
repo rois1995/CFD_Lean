@@ -55,3 +55,8 @@ name = "RunOutput"
 name = "e1TrajectoryReplay"
 srcDir = "benchmarks"
 root = "E1TrajectoryReplay"
+
+[[lean_exe]]
+name = "e1PropagationReplay"
+srcDir = "benchmarks"
+root = "E1PropagationReplay"
