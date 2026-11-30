@@ -2,4 +2,4 @@
 thread 'thread_0' (2158739) has overflowed its stack
 fatal runtime error: stack overflow, aborting
 Command terminated by signal 6
-nanoda_bin 14.02 s 890140 kB exit 0
+nanoda_bin 14.02 s 890140 kB exit 0   <- NOTE: GNU time prints exit 0 after a signal; the process aborted with signal 6 (see the line above)

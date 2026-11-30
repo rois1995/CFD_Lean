@@ -8,7 +8,7 @@ warningAsError = true
 
 [[require]]
 name = "cfdlean"
-path = ".."
+path = ".lake/cfdlean-src"
 
 [[require]]
 name = "floatlib"

@@ -8,7 +8,7 @@
    "name": "cfdlean",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
-   "dir": "./..",
+   "dir": "./.lake/cfdlean-src",
    "configFile": "lakefile.toml"
   },
   {

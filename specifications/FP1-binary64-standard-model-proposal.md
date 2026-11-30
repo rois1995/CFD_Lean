@@ -53,10 +53,18 @@ on the grid, so it is exact. Control C2 checks one such sum. A product or a quot
 
 | ID | Declarations (FloatLib `7835e85c`) |
 | --- | --- |
-| FP-1a | `Binary.toModel_ofFloat` (`IEEE754/Native/Representation.lean:74`, `rfl`: the import is `Model.ofFloatModel x.toModel`); `Model.toModel_ofFloatModel` (`IEEE754/Native/Model.lean:118`, `rfl`: its unpacked form is `x.toModel.unpack`, the same term `E1.value` reads); `Model.toReal_eq_unpackedToReal_toModel` (`BinaryInterchange/Model/RealSemantics.lean:224`); `Model.unpackedToReal_zero`, `Model.unpackedToReal_finite` (`:142`, `:147`); `Binary.isFinite_ofFloat` (`IEEE754/Native/Roundoff.lean:75`). The remaining step is a case split on `x.toModel.unpack` that matches `unpackedToReal` with the private `unpackedValue` of `E1.value`. It needs no change to E1. |
+| FP-1a | `Binary.toModel_ofFloat` (`IEEE754/Native/Representation.lean:74`, `rfl`: the import is `Model.ofFloatModel x.toModel`); `Model.toModel_ofFloatModel` (`IEEE754/Native/Model.lean:118`, `rfl`: its unpacked form is `x.toModel.unpack`, the same term `E1.value` reads); `Model.toReal_eq_unpackedToReal_toModel` (`BinaryInterchange/Model/RealSemantics.lean:224`); `Model.unpackedToReal_zero`, `Model.unpackedToReal_finite` (`:142`, `:147`); `Binary.isFinite_ofFloat` (`IEEE754/Native/Roundoff.lean:75`). The remaining step is a case split on `x.toModel.unpack` that matches `unpackedToReal` with the private `unpackedValue` of `E1.value` (see *Route for FP-1a* below). It needs no change to E1. |
 | FP-1b | Step (i), core operation = FloatLib operation: `Binary.ofFloat_add_of_isFinite`, `Binary.ofFloat_sub_of_isFinite` (`IEEE754/Native/AddSub.lean:242`, `:251`), `Binary.ofFloat_mul_of_isFinite`, `Binary.ofFloat_div_of_isFinite` (`IEEE754/Native/MulDiv.lean:574`, `:583`). Step (ii), error: `Model.abs_toReal_add_sub_le_unitRoundoffAt`, `Model.abs_toReal_sub_sub_le_unitRoundoffAt` (`BinaryInterchange/Analysis/StandardModel.lean:456`, `:468`); `Model.toReal_mul_eq_roundAt` (`BinaryInterchange/Arithmetic/Semantics.lean:234`) and `Model.toReal_div_eq_roundAt` (`BinaryInterchange/Arithmetic/DivisionSemantics.lean:151`), each followed by `Model.abs_roundAt_sub_le_unitRoundoffAt` (`BinaryInterchange/Analysis/StandardModel.lean:338`: `abs (roundAt x − x) ≤ u·abs x + eta`). Constants: `Model.unitRoundoffAt_eq`, `Model.underflowErrorAt_eq` (`:70`, `:76`). Then FP-1a on the three operands. |
 | FP-1c | `Model.isFinite_add_of_abs_toReal_add_le_posMaxFinite` (`BinaryInterchange/Arithmetic/Semantics.lean:100`), `Model.isFinite_sub_of_abs_toReal_sub_le_posMaxFinite` (`BinaryInterchange/Arithmetic/SignedSemantics/Subtraction.lean:50`), `Model.isFinite_mul_of_abs_mul_le_posMaxFinite` (`BinaryInterchange/Arithmetic/Semantics.lean:216`), `Model.isFinite_div_of_abs_div_le_posMaxFinite` (`BinaryInterchange/Arithmetic/DivisionSemantics.lean:119`, which also needs `isZero y = false`, given by `b ≠ 0`); `Model.toReal_posMaxFinite_ieee` (`BinaryInterchange/Arithmetic/Finiteness.lean:31`); step (i) lemmas of FP-1b; `Binary.isFinite_ofFloat`. |
 | FP-1d | Negation: `Binary.toReal_ofFloat_neg`, `Binary.isFinite_ofFloat_neg` (`IEEE754/Native/Roundoff.lean:170`, `:176`), `Model.toReal_neg` (`BinaryInterchange/Arithmetic/SignedSemantics/Core.lean:737`). Order: `Model.Interval.le_iff_toReal_le_of_isFinite` (`BinaryInterchange/IntervalSemantics/Order.lean:76`) is available, **but FloatLib has no lemma that links core `Float.le` (Lean core `Init/Data/Float/Float.lean:122`, defined by `Float.Model.UnpackedFloat.le`) to FloatLib's `Model.compare`** (searched at `7835e85c`). FP-1 proves `x ≤ y ↔ a ≤ b` for finite `x`, `y` itself, either directly on the unpacked values or through a new link lemma to `Model.compare`. Absolute value: FloatLib has no `Float.abs` bridge either. FP-1 proves it from core `Float.abs = ofModel (toModel.abs)` (`Float.lean:532`) and `Model.ofFloatModel_pack` (`IEEE754/Native/Model.lean:123`). `max` follows from the order lemma by cases. The literal: a closed `decide +kernel` (control C6); `Binary.ofFloat_ofNat` (`IEEE754/Native/Roundoff.lean:194`) is an alternative. |
+
+**Route for FP-1a.** `E1.value x` is `unpackedValue x.toModel.unpack`, and `unpackedValue` is private, with no public
+equation lemma. FP-1 does not change E1. It states, inside `fp/`, a public restatement of the body,
+`value_eq_match : E1.value x = match x.toModel.unpack with | .zero _ => some 0 | .finite s m e _ => … | _ => none`,
+proved by unfolding and `rfl` (definitional unfolding does not need the private name). FP-1a then works on that `match`. The spike checks this route: `value_eq_match` builds by `unfold` and a case split closed by `rfl`, with only the three standard axioms (`71-fp1-decode-c8.log`), and the comparator accepts it with all kernels.
+Adding a public equation lemma to E1 instead would be a new declaration in an accepted module; it would change no
+statement, but it would still change accepted source pinned by `verify.py`, so it would need the amendment workflow.
+FP-1 avoids that.
 
 **Difference from the study.** The study's Q3 composed the error bound from
 `Model.one_add_mul_abs_roundAt_sub_le_add` (`Analysis/HalfUlp.lean:342`) and the overflow guard from
@@ -71,22 +79,34 @@ study's lemmas stay valid; FP-1 does not need them.
 
 ```text
 fp/
-  lakefile.toml        name = "cfdlean_fp"; requires cfdlean (path = "..") and floatlib (git, full SHA)
+  stage.sh             stages the repository at HEAD into .lake/cfdlean-src (git archive HEAD | tar -x)
+  lakefile.toml        name = "cfdlean_fp"; requires cfdlean (path = ".lake/cfdlean-src") and floatlib (git, full SHA)
   lean-toolchain       identical to ../lean-toolchain (checked in CI)
-  lake-manifest.json   cfdlean (path) + floatlib 7835e85c + the root's mathlib pin and its transitive pins
+  lake-manifest.json   cfdlean (path .lake/cfdlean-src) + floatlib 7835e85c + the root's mathlib pin and its transitive pins
   CFDLeanFP.lean       umbrella
   CFDLeanFP/Binary64/Constants.lean      u, eta, maxFinite and their FloatLib identities
   CFDLeanFP/Binary64/Decode.lean         FP-1a
   CFDLeanFP/Binary64/StandardModel.lean  FP-1b and real corollaries
   CFDLeanFP/Binary64/Overflow.lean       FP-1c
   CFDLeanFP/Binary64/Exact.lean          FP-1d
-  CFDLeanFP/Binary64/Controls.lean       controls C1–C7
+  CFDLeanFP/Binary64/Controls.lean       controls C1–C8
+  Challenges/FP1.lean  FP-1a–FP-1d and C1–C8 with `sorry` (comparator challenge)
+  FP1.comparator.json  comparator configuration
   Audit.lean           #print axioms of every FP-1 declaration and every composed FloatLib declaration
 ```
 
 Package `cfdlean_fp`, library `CFDLeanFP`, namespace `CFDLeanFP.Binary64`. FP-1 imports only
 `CFDLean.Exec.E1.Binary64` and `CFDLean.Exec.Kernel` from the root package (both Mathlib-free), and FloatLib modules
 under `FloatLib.Floats.Formats`. No root module imports `CFDLeanFP`.
+
+**Why a staged copy, not `path = ".."`.** The `lake comparator` sandbox (`Lake/CLI/Check.lean`, `buildSandboxArgs`)
+covers `/home`, `/root`, `/run/user` and `/tmp` with empty file systems and binds back only the project directory and
+the Lean installation; only `<project>/.lake` is writable. With `path = ".."` the parent repository is hidden (on a
+GitHub runner it is under `/home/runner/work`), and its build directory is not writable. The spike showed this: the
+comparator stopped with `cfdlean: configuration file not found` (`66a-fp1-comparator-path-dotdot.log`). With the repository staged
+in `fp/.lake/cfdlean-src` the comparator ran (`67-…`, `68-…`, `69/`). The staged copy is the tracked tree at `HEAD`,
+so `fp/` always checks the same commit as the root. It is under `.lake/`, so git ignores it. CFDLean modules build into
+`fp/.lake/cfdlean-src/.lake/build`, so the FP job neither reads nor writes the root `.lake/build` or its CI cache.
 
 Consequences:
 
@@ -112,21 +132,30 @@ Consequences:
   needs no new freeze; a statement change would use the amendment workflow. If the port is not done in the bump PR, the
   FP job fails visibly (see CI) and `specifications/FP1-results.json` records `"status": "suspended"` with the reason
   until a later PR restores it. Freeze was rejected because it would block the main project on an optional package.
-  Drop was rejected because FP-2 and FP-3 would lose their foundation.
+  Drop was rejected because FP-2 and FP-3 would lose their foundation. Rules for a port:
+  - the fork keeps FloatLib's MIT `LICENSE` and copyright notice unchanged, and the port commit names the upstream SHA
+    it starts from;
+  - the PR that moves the pin reruns the axiom audit and the full comparator replay, and records both results;
+  - `"suspended"` is set only by the PR that moves the toolchain, with the reason and the failing run. It is not an
+    acceptance status and not a statement change. While FP-1 is suspended, FP-2 and FP-3 are suspended too: their
+    result maps carry the same status, and no FP result may be cited as accepted. Restoring needs a green FP job on the
+    new pin and a note in the FP-1 acceptance record; the independent reviewer confirms it.
 
 ## CI and cost
 
 - **Job.** A separate workflow `fp-verification.yml`, so it never shares a job with Integration CI. It runs on pull
   requests into `develop` and `proposal/**`/`feat/**` when a path matches `fp/**`, `lean-toolchain`, `lakefile.toml`,
   `lake-manifest.json`, `CFDLean/Exec/E1/Binary64.lean`, `CFDLean/Exec/Kernel.lean`, `specifications/FP1-*` or the
-  workflow file. It runs always on push to `develop` and in the release PR into `main`.
-- **Steps.** Check that `fp/lean-toolchain` equals the root file; run the dependency-revision loop above; `lake exe
+  workflow file. It runs always on push to `develop`. Release verification calls the same workflow (`workflow_call`), because the
+  root release step only loops over `Challenges/*.comparator.json` and would not see `fp/FP1.comparator.json`. The FP-1
+  comparator replay is part of the job, so it runs on every PR that touches the paths above, not only on demand.
+- **Steps.** Run `fp/stage.sh`; check that `fp/lean-toolchain` equals the root file; run the dependency-revision loop above; `lake exe
   cache get` for Mathlib inside `fp/`; `lake build CFDLeanFP`; `lake env lean Audit.lean` and fail on any axiom outside
-  `propext`, `Classical.choice`, `Quot.sound`; the comparator replay (see trust).
+  `propext`, `Classical.choice`, `Quot.sound`; `lake comparator --paranoid --config FP1.comparator.json` (see trust), on every run of the job.
 - **Cache.** Key `fp-floatlib-${os}-${arch}-${hash(fp/lean-toolchain, fp/lake-manifest.json)}`. The manifest carries
   the FloatLib SHA and the Mathlib SHA, so the key changes exactly when FloatLib, Mathlib or the toolchain changes.
-  Path: FloatLib's build directory in `fp/.lake/packages/floatlib/.lake/build`. CFDLean modules are rebuilt (two small
-  modules).
+  Path: FloatLib's build directory in `fp/.lake/packages/floatlib/.lake/build`. The staged CFDLean modules build in
+  `fp/.lake/cfdlean-src/.lake/build` and are not cached (two small, Init-only modules).
 - **Time budget.** Spike, local 8-core machine, `LEAN_NUM_THREADS=2`, `nice 19`, Mathlib from its cache: a cold build of the FP-1
   closure compiled 453 FloatLib modules in 11 min 34 s, peak 1.8 GB per process (`63-fp1-cold-floatlib.summary.log`).
   Warm: 10.4 s for the package and 10.6 s for the audit module (`60-…`, `61-…`). Budget: `timeout-minutes: 40` cold; a warm run is expected under 5 minutes. A GitHub runner is
@@ -148,20 +177,50 @@ Consequences:
   `Lean.ofReduceBool` from `native_decide`, and `Lean.trustCompiler`). Spike: 30 declarations (29 FloatLib, plus `E1.value_isSome`), all within the three
   axioms (`61-fp1-audit.log`).
 - **Paranoid comparator.** Replay of the FP-1 statements only. A challenge `fp/Challenges/FP1.lean` states FP-1a–FP-1d
-  with `sorry`, and `fp/FP1.comparator.json` names the FP-1 theorems with the three permitted axioms. `lake comparator
-  --paranoid` exports each named theorem with everything it uses, so the five external kernels re-check the FloatLib
-  and Mathlib closure that FP-1 actually uses. A full replay of all of FloatLib (1,832 source files at `7835e85c`) is not needed
-  for any FP-1 claim. An exemption was rejected: FP-1 is the trust root of the a priori track.
-  Spike measurement (`64-fp1-export.log`, `65-fp1-*.log`): the export of 26 of the composed FloatLib declarations (all but the three last added to the audit) and the
-  seven controls takes 12.7 s and gives 149 MB with 23,001 declarations. `con-ron` accepts it in 45 s at 0.45 GB peak
-  and `con-leche` in 35 s at 0.24 GB (two jobs each). Both are below the 7.6 GB runner limit of LEAN_PERFORMANCE
-  rule 9. `nanoda_bin`, run by hand outside the comparator harness, stopped with a stack overflow; `lean4lean` and
-  `leanchecker-paranoid` were not run locally. The first hosted comparator run records the five-kernel time.
+  and C1–C8 with `sorry`, and `fp/FP1.comparator.json` names these theorems with the three permitted axioms.
+  `lake comparator --paranoid` exports each named theorem with everything it uses, so the five external kernels
+  (`leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`) and Lean's default kernel re-check the
+  FloatLib and Mathlib closure that FP-1 actually uses. A full replay of all of FloatLib (1,832 source files at
+  `7835e85c`) is not needed for any FP-1 claim. An exemption was rejected: FP-1 is the trust root of the a priori track.
+- **Spike through the real harness.** The spike ran `lake comparator --paranoid` in the staged `fp/` package on a
+  stand-in challenge: each of the 29 composed FloatLib declarations restated by `type_of%`, C1–C8, and the
+  FP-1a restatement `value_eq_match`
+  (`build-record/fp1-spike/`, logs `66` to `71`). The run was local, on a shared 8-core machine, under the memory cap.
+  Results (times are wall time of one `lake comparator` run, including about 20 s of build and export):
+
+  | Exported set | `leanchecker-paranoid` | `lean4lean` | `nanoda` | `con-leche` | `con-ron` | Lean default | Total |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | C1–C8 and `value_eq_match` (2,477 declarations) | accepts | accepts | accepts | accepts | accepts | accepts | 30 s |
+  | each of 23 FloatLib declarations alone | accepts | accepts | accepts | accepts | accepts | accepts | 22–114 s each |
+  | `ofFloat_add_of_isFinite`, `ofFloat_div_of_isFinite`, `abs_toReal_add_sub_le_unitRoundoffAt`, each alone | accepts (25–28 s) | accepts (26–30 s) | accepts (4–5 s) | accepts (11–12 s) | accepts (15–16 s) | accepts (20–23 s) | 122–133 s |
+  | `ofFloat_sub_of_isFinite` alone | not finished in 45 min | not reached | not reached | not reached | not reached | not reached | stopped |
+  | `abs_toReal_sub_sub_le_unitRoundoffAt`, `isFinite_sub_of_abs_toReal_sub_le_posMaxFinite`, each alone | not finished in 2 min | not reached | not reached | not reached | not reached | not reached | stopped |
+
+  The comparator runs the kernels in sequence and stops at the first one that does not finish. So for the three
+  subtraction lemmas only `leanchecker-paranoid` is known to be slow. By hand, outside the harness, `con-ron` (45 s,
+  0.45 GB) and `con-leche` (35 s, 0.24 GB) accepted an export of 26 declarations that contains all three
+  (`65-fp1-*.log`). `leanchecker-paranoid` prints no per-declaration progress in export mode, so the slow declaration
+  inside FloatLib's subtraction closure is not yet identified. Core `Float` subtraction is its own definition in Lean
+  (`Float.Model.UnpackedFloat.sub`), not addition of the negation, so FP-1 cannot simply avoid these lemmas: the kernel
+  uses `uR - uL`. **Conclusion:** the statements-only replay is achievable for `+`, `×`, `÷`, the decoder, the exact
+  operations and the controls. For `−` it is not yet shown; the decision rule below applies, and step 1 there (a
+  smaller FloatLib route for `−`, or a direct proof of `x − y = x + (−y)` on finite core values) is the first thing
+  the implementation tries.
+- **Decision rule if a kernel cannot check the closure.** FP-1 acceptance requires a green hosted run of
+  `FP1.comparator.json` with all five external kernels and Lean's default kernel. A **rejection** by any kernel blocks
+  acceptance, without exception. If a kernel **cannot finish** (crash, time limit, memory), the steps are, in order:
+  1. shrink the exported surface: split `FP1.comparator.json` into several configurations (for example one per
+     obligation, and the controls apart), and state FP-1 so that it uses the smallest FloatLib lemma that suffices;
+  2. raise the job time limit, up to 6 hours, the GitHub-hosted maximum;
+  3. if a kernel still cannot finish, acceptance is blocked unless the independent reviewer grants a written exception
+     for that named kernel and that named declaration set. The exception records the failing run, an upstream issue
+     against the kernel, and the other kernels' verdicts, and it is listed in the FP-1 acceptance record and in
+     `FP1-results.json`. The exception lapses when the kernel's issue is fixed in our toolchain.
 
 ## Controls
 
 Each control is one small closed `decide +kernel` check in `CFDLeanFP/Binary64/Controls.lean` (LEAN_PERFORMANCE rules
-1, 6 and 9). In the spike, the seven checks build in 0.4 s (whole command 2.0 s, peak 0.8 GB) (`62-fp1-controls.summary.log`).
+1, 6 and 9). In the spike, the eight checks build in 0.4 s (whole command 2.0 s, peak 0.8 GB) (`62-fp1-controls.summary.log`).
 
 | ID | Check | Purpose |
 | --- | --- | --- |
@@ -172,6 +231,7 @@ Each control is one small closed `decide +kernel` check in `CFDLeanFP/Binary64/C
 | C5 | `(ofBits 0x7FE0000000000000 + ofBits 0x7FE0000000000000).isFinite = false` | negative: `abs (a + b) = 2^1024 > maxFinite`, the FP-1c hypothesis fails and the sum is infinite |
 | C6 | `value (2 : Float) = some 2` | the kernel literal |
 | C7 | `value (if ofBits 0x8000000000000000 ≤ ofBits 0 then ofBits 0 else ofBits 0x8000000000000000) = some 0` | the kernel `max` on signed zeros |
+| C8 | `value (if ofBits 0x4000000000000000 ≤ ofBits 0x3FF0000000000000 then ofBits 0x3FF0000000000000 else ofBits 0x4000000000000000) = some 2` | the kernel `max` with `a ≤ b` false and distinct values (2 and 1) |
 
 Here `ofBits` is `Float.ofBits` and `value` is `CFDLean.Exec.E1.value`. The axiom audit is a CI step (see CI).
 The implementation adds the instances of C3–C5 to the FP-1b and FP-1c statements, so each control is also checked
@@ -203,8 +263,18 @@ E1S-1 binds `CFDLean.Exec.E1.SSPRK3.step_words` and `local_bound`; E1S-2 binds
 `ssprk3Step_l1_contraction` ([result map](E1S-results.json)). FP-3 cites these and does not reprove them. FP-1 restates nothing from E1, E1P or
 E1S: it uses `E1.value` and `value_isSome` as accepted declarations and the `Scalar Float` instance as code.
 
+## Acceptance conditions for the implementation
+
+Besides the obligations and controls, FP-1 acceptance requires a first hosted run of `fp-verification.yml` that
+records, in the acceptance record:
+
+- a cold FloatLib build (empty cache) that finishes inside the job's 40-minute limit, with its time;
+- a warm run (cache hit) under 5 minutes, with its time;
+- the comparator verdict, time and peak memory of each of the five external kernels and of Lean's default kernel on
+  `FP1.comparator.json`, or the exception of the decision rule above.
+
 ## Freeze decision
 
 The reviewer should decide the packaging (`fp/` package and fork-pin policy), the CI job and its failure rule, the
-trust policy with the statements-only comparator replay, the four statements with their constants, and the controls.
+trust policy with the statements-only comparator replay and its decision rule, the staged `cfdlean` copy, the four statements with their constants, and the controls.
 The [draft result map](FP1-results.json) assigns result IDs. The independent freeze precedes Lean implementation.

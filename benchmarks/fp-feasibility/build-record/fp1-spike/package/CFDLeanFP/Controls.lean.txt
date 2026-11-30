@@ -41,4 +41,10 @@ theorem c7_max_signed_zero :
            else Float.ofBits 0x8000000000000000) = some 0 := by
   decide +kernel
 
+-- C8: the kernel max with `a ≤ b` false and distinct values: 2 ≤ 1 is false, so the result is 2.
+theorem c8_max_distinct :
+    value (if Float.ofBits 0x4000000000000000 ≤ Float.ofBits 0x3FF0000000000000 then Float.ofBits 0x3FF0000000000000
+           else Float.ofBits 0x4000000000000000) = some 2 := by
+  decide +kernel
+
 end CFDLeanFP.Controls
