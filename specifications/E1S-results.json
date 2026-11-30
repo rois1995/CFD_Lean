@@ -1,6 +1,7 @@
 {
   "scope": "specifications/E1S-ssprk3-proposal.md",
-  "status": "proposed",
+  "status": "scope-frozen",
+  "review": "reviews/E1S/Contract_Freeze.md",
   "results": [
     {
       "id": "E1S-1",
