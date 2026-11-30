@@ -14,10 +14,10 @@ theorem eulerStep_monotoneOn {n : ℕ} (g : Grid (Fin n)) {dx dt A : ℝ}
   intro u hu v hv huv i
   let l := g.prev i
   let r := g.next i
-  let λ := dt / dx
-  have hλ : 0 ≤ λ := div_nonneg hdt hdx.le
-  have hC : λ * (4 * A) ≤ 1 := by
-    dsimp [λ]
+  let rate := dt / dx
+  have hrate : 0 ≤ rate := div_nonneg hdt hdx.le
+  have hC : rate * (4 * A) ≤ 1 := by
+    dsimp [rate]
     rw [div_mul_eq_mul_div, div_le_one hdx]
     simpa [mul_comm] using hcfl
   have ab (w : Fin n → ℝ) (hw : w ∈ Set.Icc (fun _ => -A) (fun _ => A)) (j : Fin n) :
@@ -32,7 +32,7 @@ theorem eulerStep_monotoneOn {n : ℕ} (g : Grid (Fin n)) {dx dt A : ℝ}
       (eval (u i) (u r) - eval (u l) (u i)) ≤ (4 * A) * (v i - u i) := by
     linarith [le_abs_self (eval (v i) (v r) - eval (u i) (v r)),
       le_abs_self (eval (v l) (u i) - eval (v l) (v i))]
-  have hscaled := mul_le_mul_of_nonneg_left hchange hλ
+  have hscaled := mul_le_mul_of_nonneg_left hchange hrate
   have hcentre := mul_le_mul_of_nonneg_right hC (sub_nonneg.mpr (huv i))
   change eulerStep g dx dt u i ≤ eulerStep g dx dt v i
   simp only [eulerStep, Time.ForwardEuler.step, Scalar.FiniteVolume.rhs,
@@ -40,11 +40,11 @@ theorem eulerStep_monotoneOn {n : ℕ} (g : Grid (Fin n)) {dx dt A : ℝ}
   change u i + dt * (-(eval (u i) (u r) - eval (u l) (u i)) / dx) ≤
     v i + dt * (-(eval (v i) (v r) - eval (v l) (v i)) / dx)
   calc
-    _ = u i - λ * (eval (u i) (u r) - eval (u l) (u i)) := by dsimp [λ]; ring
-    _ ≤ v i - λ * (eval (v i) (v r) - eval (v l) (v i)) := by
+    _ = u i - rate * (eval (u i) (u r) - eval (u l) (u i)) := by dsimp [rate]; ring
+    _ ≤ v i - rate * (eval (v i) (v r) - eval (v l) (v i)) := by
       rw [one_mul] at hcentre
-      linarith [hscaled, hcentre, mul_assoc λ (4 * A) (v i - u i)]
-    _ = _ := by dsimp [λ]; ring
+      linarith [hscaled, hcentre, mul_assoc rate (4 * A) (v i - u i)]
+    _ = _ := by dsimp [rate]; ring
 
 /-- The conservative Rusanov update contracts the L¹ distance on the shared box. -/
 theorem eulerStep_l1_contraction {n : ℕ} (g : Grid (Fin n)) {dx dt A : ℝ}

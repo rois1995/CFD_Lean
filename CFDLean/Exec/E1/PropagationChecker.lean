@@ -21,17 +21,18 @@ end Propagation
 open Propagation
 
 /-- Check a binary64 trace and return exact weighted L¹ bounds for its prefixes. -/
-def checkPropagation (dx dt A : Float) (trace : Array (Array Float))
-    (budgets : Array ℚ) : Option (List ℚ) := do
-  let x ← value dx
-  let t ← value dt
-  let a ← value A
-  let n := trace[0]!.size
-  if decide (0 < n ∧ trace.size = budgets.size + 1 ∧ 0 < x ∧ 0 ≤ t ∧ 0 ≤ a ∧ 4*a*t ≤ x) &&
-      decide (∀ k : Fin trace.size, stateOK a n trace[k] = true) &&
-      decide (∀ k : Fin budgets.size, stepOK dx dt trace[k.val]! trace[k.val+1]! budgets[k] = true) then
-    some (prefixBounds x n budgets)
-  else
-    none
+def checkPropagation (dx dt A : Float) (states : Array (Array Float))
+    (budgets : Array ℚ) : Option (List ℚ) :=
+  match value dx, value dt, value A with
+  | some x, some t, some a =>
+    let n := (states[0]?.getD #[]).size
+    if decide (0 < n ∧ states.size = budgets.size + 1 ∧ 0 < x ∧ 0 ≤ t ∧ 0 ≤ a ∧ 4*a*t ≤ x) &&
+        decide (∀ k : Fin states.size, stateOK a n states[k] = true) &&
+        decide (∀ k : Fin budgets.size,
+          stepOK dx dt (states[k.val]?.getD #[]) (states[k.val+1]?.getD #[]) budgets[k] = true) then
+      some (prefixBounds x n budgets)
+    else
+      none
+  | _, _, _ => none
 
 end CFDLean.Exec.E1
