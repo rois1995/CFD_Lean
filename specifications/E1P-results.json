@@ -1,0 +1,29 @@
+{
+  "scope": "specifications/E1P-propagation-proposal.md",
+  "status": "proposed-pending-independent-freeze",
+  "results": [
+    {
+      "id": "E1P-1",
+      "claim": "Finite-box L1 contraction from order and sum preservation",
+      "declarations": []
+    },
+    {
+      "id": "E1P-2",
+      "claim": "Rusanov Forward Euler order preservation under the derived CFL and L1 contraction",
+      "declarations": []
+    },
+    {
+      "id": "E1P-3",
+      "claim": "Weighted L1 prefix enclosure and per-cell corollary",
+      "declarations": []
+    },
+    {
+      "id": "E1P-4",
+      "claim": "Fail-closed checker and soundness",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/e1p_propagation_oracle.py"
+      ]
+    }
+  ]
+}
