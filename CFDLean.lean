@@ -27,6 +27,7 @@ import CFDLean.Discrete.Mesh
 import CFDLean.Discrete.Galerkin
 import CFDLean.Discrete.Assembly
 import CFDLean.Discrete.FixedMesh
+import CFDLean.Discrete.FixedMeshReconstruction
 import CFDLean.Schemes.ScalarAdvection
 import CFDLean.Schemes.ScalarAdvectionGeometry
 import CFDLean.Discrete.Periodic.Grid

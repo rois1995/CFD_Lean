@@ -8363,6 +8363,253 @@
       ],
       "summary": "The shared array step realizes one mathematical Euler step at each cell.",
       "source": "specifications/MD-euler-fv2d-results.json"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.gradient_constant",
+      "id": "LR-K",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The constant field recovers a zero gradient.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.constant_traces",
+      "id": "LR-K",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Constant data give constant interior and boundary traces.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.gradient_affine",
+      "id": "LR-A",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A nonsingular two-direction stencil recovers the gradient of affine samples.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate_affine",
+      "id": "LR-A",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The affine gradient and cell value recover the affine field at the evaluation point.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.affine_interiorTrace",
+      "id": "LR-A",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Affine interior traces need valid stencils only at the tail and head.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.affine_boundaryTrace",
+      "id": "LR-A",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The affine boundary trace needs a valid stencil only at the owner.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.affine_traces",
+      "id": "LR-A",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both ordered interior traces and each boundary owner trace reproduce the affine value.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.trace_ownership",
+      "id": "LR-O",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The ordered interior and outward boundary traces read the accepted endpoints and owner.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTraces_reverse",
+      "id": "LR-O",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reversing an interior face swaps the two scalar traces.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.stencil_data_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both displacement equations retain the same vector and scalar differences after relabeling.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.determinant_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Transported stencils have identical centroid determinants.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.validStencil_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Local stencil non-singularity is invariant under cell relabeling.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.gradient_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The recovered scalar gradient is invariant under coherent cell and stencil relabeling.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Relabeled evaluation agrees at the same physical point.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTraces_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Independent cell and face relabelings preserve ordered interior traces.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.boundaryTrace_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Independent cell and boundary relabelings preserve the boundary owner trace.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate_zero",
+      "id": "LR-Z",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Evaluation with zero gradient gives the cell value.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTraces_zero",
+      "id": "LR-Z",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Two zero gradients give the ordered piecewise-constant traces.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.boundaryTrace_zero",
+      "id": "LR-Z",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "pending",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Zero gradient gives the boundary owner value.",
+      "source": "references/MD-linear-reconstruction.md"
     }
   ]
 }
