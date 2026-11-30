@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-660 promised theorems, grouped by layer.
+673 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -62,19 +62,19 @@ that this file equals the generated text. Do not edit by hand.
 | Layer | Theorems | FEM | FVM | FEM + FVM | method-free |
 |---|---:|---:|---:|---:|---:|
 | Foundations | 12 | 0 | 0 | 0 | 12 |
-| Geometry | 75 | 0 | 43 | 4 | 28 |
+| Geometry | 86 | 0 | 54 | 4 | 28 |
 | Discrete operators | 128 | 10 | 99 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 114 | 7 | 89 | 7 | 11 |
 | Time | 110 | 0 | 90 | 0 | 20 |
-| Execution | 96 | 0 | 95 | 0 | 1 |
-| **Total** | 660 | 17 | 442 | 30 | 171 |
+| Execution | 98 | 0 | 97 | 0 | 1 |
+| **Total** | 673 | 17 | 455 | 30 | 171 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 472 |
+| FVM | 485 |
 | method-free | 171 |
 
 | Milestone | Status | Theorems |
@@ -126,7 +126,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p4_16_2` | P4-16.2 | method-free | candidate | A symmetric, consistent two-point flux that is C² near the diagonal differs from the mean flux by O(\|u_k − u_i\|²). |
 | `CFDLean.JST1.Proofs.p5_19_1` | P5-19.1 | method-free | candidate | The logarithmic mean is Cⁿ for every n on (0,∞)², across the diagonal a = b (L(a,b) = a·E(ln b − ln a) with E(t) = (eᵗ−1)/t analytic). |
 
-## Geometry (75)
+## Geometry (86)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -205,6 +205,17 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p7_22_4` | P7-22.4 | FVM | candidate | A twisted cube (top face turned, cos θ = 3/5) is a valid trilinear hexahedron but has inverted pulling sub-tetrahedra; its one-cell mesh is not facet balanced and the boundary formula of β fails. |
 | `CFDLean.JST1.Proofs.p8_23_1` | P8-23.1 | method-free | candidate | A valid trilinear hexahedron with its top face turned by about 106 degrees has a neighbour-fan (Kuhn) split that is not a triangulation of the cell. |
 | `CFDLean.JST1.Proofs.p8_23_2` | P8-23.2 | FVM | candidate | A conforming 8-cell mesh of valid hexahedra has an interior vertex (13) whose averaged vertex normals sum to (0, 0, 7/30), not zero. |
+| `CFDLean.PeriodicMesh2D.closure` | MD-MESH-G | FVM | pending | Oriented area vectors have zero cellwise closure on the periodic grid. |
+| `CFDLean.PeriodicMesh2D.volume_geometry` | MD-MESH-G | FVM | pending | Lifted Lebesgue measure equals the specified positive cell volume. |
+| `CFDLean.PeriodicMesh2D.position_integrable` | MD-MESH-G | FVM | pending | The position field is integrable on each lifted cell. |
+| `CFDLean.PeriodicMesh2D.centroid_integral` | MD-MESH-G | FVM | pending | The normalized first moment equals the canonical cell centroid. |
+| `CFDLean.PeriodicMesh2D.midpoint` | MD-MESH-G | FVM | pending | The indexed face point is the midpoint of the corresponding lifted edge. |
+| `CFDLean.PeriodicMesh2D.midpoint_in_edge` | MD-MESH-G | FVM | pending | The canonical face point belongs to its lifted edge segment. |
+| `CFDLean.PeriodicMesh2D.rotated_area` | MD-MESH-G | FVM | pending | The indexed area vector is the clockwise rotation of the lifted edge tangent. |
+| `CFDLean.PeriodicMesh2D.meshScale_eq` | MD-MESH-G | FVM | pending | The longest Euclidean edge has length q times sqrt(1+s squared). |
+| `CFDLean.PeriodicMesh2D.neighbor_ne` | MD-MESH-I | FVM | pending | Periodic neighbors differ from their owners when N is at least two. |
+| `CFDLean.PeriodicMesh2D.index_records` | MD-MESH-I | FVM | pending | Row-major cell IDs and the two face blocks give the periodic endpoints. |
+| `CFDLean.PeriodicMesh2D.orientation_reindex` | MD-MESH-I | FVM | pending | Relabeling transports endpoints and preserves the oriented area vector. |
 
 ## Discrete operators (128)
 
@@ -708,7 +719,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.ScalarAdvection.step_closed` | SA-C | FVM | accepted | A Forward Euler step on a mesh with empty boundary conserves scalar amount. |
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 
-## Execution (96)
+## Execution (98)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -808,3 +819,5 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.Mesh2D.scalar_step_refines` | FGA-U | FVM | accepted | One indexed scalar step represents the fixed-geometry upwind update at every cell. |
 | `CFDLean.Exec.Mesh2D.Euler.flux_refines` | E2-U | FVM | accepted | The executable area-vector Rusanov face agrees with its physical Euler specification. |
 | `CFDLean.Exec.Mesh2D.Euler.euler_step_refines` | E2-U | FVM | accepted | The shared array step realizes one mathematical Euler step at each cell. |
+| `CFDLean.Exec.Mesh2D.Periodic.geometry_refines` | MD-MESH-X | FVM | pending | Over the reals, the generated indexed mesh fields agree after relabeling. |
+| `CFDLean.Exec.Mesh2D.Periodic.points_refine` | MD-MESH-X | FVM | pending | Over the reals, generated centroids, midpoints and squared scale agree. |

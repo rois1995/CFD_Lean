@@ -176,6 +176,13 @@
       "path": "CFDLean/Discrete/Periodic/WenoStencil.lean"
     },
     {
+      "id": "CFDLean.Discrete.PeriodicMesh2D",
+      "label": "CFDLean.Discrete.PeriodicMesh2D",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "layer": "Discrete",
+      "path": "CFDLean/Discrete/PeriodicMesh2D.lean"
+    },
+    {
       "id": "CFDLean.Entropy.PairFlux",
       "label": "CFDLean.Entropy.PairFlux",
       "module": "CFDLean.Entropy.PairFlux",
@@ -384,6 +391,13 @@
       "module": "CFDLean.Exec.NonuniformTransfer",
       "layer": "Exec",
       "path": "CFDLean/Exec/NonuniformTransfer.lean"
+    },
+    {
+      "id": "CFDLean.Exec.PeriodicMesh2D",
+      "label": "CFDLean.Exec.PeriodicMesh2D",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/PeriodicMesh2D.lean"
     },
     {
       "id": "CFDLean.Exec.RealScalar",
@@ -1793,6 +1807,13 @@
       "path": "benchmarks/ReviewCases/OrientedTriangles.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.PeriodicMesh2D",
+      "label": "benchmarks.ReviewCases.PeriodicMesh2D",
+      "module": "benchmarks.ReviewCases.PeriodicMesh2D",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/PeriodicMesh2D.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.Reconstruction",
       "label": "benchmarks.ReviewCases.Reconstruction",
       "module": "benchmarks.ReviewCases.Reconstruction",
@@ -2056,6 +2077,13 @@
     {
       "source": "CFDLean.Discrete.Periodic.WenoMoments",
       "target": "CFDLean.Discrete.Periodic.GradedWeno",
+      "kind": "import",
+      "source_layer": "Discrete",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Discrete.PeriodicMesh2D",
+      "target": "CFDLean.Discrete.FixedGeometry",
       "kind": "import",
       "source_layer": "Discrete",
       "target_layer": "Discrete"
@@ -2427,6 +2455,27 @@
     {
       "source": "CFDLean.Exec.NonuniformTransfer",
       "target": "CFDLean.Exec.NonuniformRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicMesh2D",
+      "target": "CFDLean.Discrete.PeriodicMesh2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicMesh2D",
+      "target": "CFDLean.Exec.FixedMeshRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicMesh2D",
+      "target": "CFDLean.Exec.RealScalar",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -5597,6 +5646,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Discrete.PeriodicMesh2D",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Entropy.PairFlux",
       "kind": "import",
       "source_layer": "Library",
@@ -5766,6 +5822,13 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Exec.NonuniformTransfer",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.PeriodicMesh2D",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"
@@ -6700,6 +6763,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Discrete"
+    },
+    {
+      "source": "benchmarks.ReviewCases.PeriodicMesh2D",
+      "target": "CFDLean.Exec.PeriodicMesh2D",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.Reconstruction",

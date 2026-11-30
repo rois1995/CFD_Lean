@@ -8610,6 +8610,175 @@
       ],
       "summary": "Zero gradient gives the boundary owner value.",
       "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.closure",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Oriented area vectors have zero cellwise closure on the periodic grid.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.volume_geometry",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Lifted Lebesgue measure equals the specified positive cell volume.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.position_integrable",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The position field is integrable on each lifted cell.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.centroid_integral",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The normalized first moment equals the canonical cell centroid.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.midpoint",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed face point is the midpoint of the corresponding lifted edge.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.midpoint_in_edge",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The canonical face point belongs to its lifted edge segment.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.rotated_area",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed area vector is the clockwise rotation of the lifted edge tangent.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.meshScale_eq",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The longest Euclidean edge has length q times sqrt(1+s squared).",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.neighbor_ne",
+      "id": "MD-MESH-I",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Periodic neighbors differ from their owners when N is at least two.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.index_records",
+      "id": "MD-MESH-I",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Row-major cell IDs and the two face blocks give the periodic endpoints.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.orientation_reindex",
+      "id": "MD-MESH-I",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Relabeling transports endpoints and preserves the oriented area vector.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.Periodic.geometry_refines",
+      "id": "MD-MESH-X",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Over the reals, the generated indexed mesh fields agree after relabeling.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.Periodic.points_refine",
+      "id": "MD-MESH-X",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Over the reals, generated centroids, midpoints and squared scale agree.",
+      "source": "references/MD-periodic-mesh.md"
     }
   ]
 }

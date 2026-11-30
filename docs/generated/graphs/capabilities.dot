@@ -35,6 +35,7 @@ digraph {
   "scalar_upwind" [docs="[\"references/MD-scalar-advection.md\", \"reviews/SA/Acceptance.md\"]", evidence="[{\"id\": \"SA\", \"paths\": [\"specifications/MD-scalar-advection-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="numerical_method", label="Fixed-mesh scalar upwind advection", parent="multidimensional", status="accepted"];
   "fixed_mesh_reindex" [docs="[\"references/MD-fixed-geometry.md\"]", evidence="[{\"id\": \"FG\", \"paths\": [\"specifications/MD-fixed-geometry-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="geometry", label="Fixed geometry and cellwise relabeling", parent="multidimensional", status="accepted"];
   "fixed_mesh_linear_traces" [docs="[\"references/MD-linear-reconstruction.md\", \"reviews/LR/Contract_Freeze.md\"]", evidence="[{\"id\": \"LR\", \"paths\": [\"specifications/MD-linear-reconstruction-results.json\"], \"status\": \"pending\", \"type\": \"milestones\"}]", kind="numerical_method", label="Fixed-mesh 2D scalar linear traces", parent="multidimensional", status="implemented"];
+  "periodic_mesh_2d" [docs="[\"references/MD-periodic-mesh.md\", \"reviews/MD-MESH/Contract_Freeze.md\"]", evidence="[{\"id\": \"MD-MESH\", \"paths\": [\"specifications/MD-periodic-mesh-results.json\"], \"status\": \"pending\", \"type\": \"milestones\"}]", kind="geometry", label="Periodic Cartesian and sheared 2D mesh", parent="multidimensional", status="implemented"];
   "fixed_mesh_fv2d" [docs="[\"references/MD-euler-fv2d.md\"]", evidence="[{\"id\": \"FGA\", \"paths\": [\"specifications/MD-scalar-array-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}, {\"id\": \"E2\", \"paths\": [\"specifications/MD-euler-fv2d-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="architecture", label="Shared fixed-mesh execution and refinement", parent="multidimensional", status="accepted"];
   "md_scalar_array" [docs="[\"references/MD-scalar-array.md\"]", evidence="[{\"id\": \"FGA\", \"paths\": [\"specifications/MD-scalar-array-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="numerical_method", label="Indexed scalar face traversal and exact-real refinement", parent="multidimensional", status="accepted"];
   "md_euler_fv2d" [docs="[\"references/MD-euler-fv2d.md\"]", evidence="[{\"id\": \"E2\", \"paths\": [\"specifications/MD-euler-fv2d-results.json\"], \"status\": \"accepted\", \"type\": \"milestones\"}]", kind="numerical_method", label="First-order fixed-mesh Euler and fv2d", parent="multidimensional", status="accepted"];
@@ -79,6 +80,7 @@ digraph {
   "multidimensional" -> "scalar_upwind" [kind="contains"];
   "multidimensional" -> "fixed_mesh_reindex" [kind="contains"];
   "multidimensional" -> "fixed_mesh_linear_traces" [kind="contains"];
+  "multidimensional" -> "periodic_mesh_2d" [kind="contains"];
   "multidimensional" -> "fixed_mesh_fv2d" [kind="contains"];
   "multidimensional" -> "md_scalar_array" [kind="contains"];
   "multidimensional" -> "md_euler_fv2d" [kind="contains"];

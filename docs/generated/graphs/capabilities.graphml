@@ -285,6 +285,14 @@
       <data key="node_parent">multidimensional</data>
       <data key="node_status">implemented</data>
     </node>
+    <node id="periodic_mesh_2d">
+      <data key="node_docs">["references/MD-periodic-mesh.md", "reviews/MD-MESH/Contract_Freeze.md"]</data>
+      <data key="node_evidence">[{"id": "MD-MESH", "paths": ["specifications/MD-periodic-mesh-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_kind">geometry</data>
+      <data key="node_label">Periodic Cartesian and sheared 2D mesh</data>
+      <data key="node_parent">multidimensional</data>
+      <data key="node_status">implemented</data>
+    </node>
     <node id="fixed_mesh_fv2d">
       <data key="node_docs">["references/MD-euler-fv2d.md"]</data>
       <data key="node_evidence">[{"id": "FGA", "paths": ["specifications/MD-scalar-array-results.json"], "status": "accepted", "type": "milestones"}, {"id": "E2", "paths": ["specifications/MD-euler-fv2d-results.json"], "status": "accepted", "type": "milestones"}]</data>
@@ -459,6 +467,9 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="multidimensional" target="fixed_mesh_linear_traces">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="multidimensional" target="periodic_mesh_2d">
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="multidimensional" target="fixed_mesh_fv2d">
