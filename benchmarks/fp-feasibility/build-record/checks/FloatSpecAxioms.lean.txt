@@ -1,0 +1,12 @@
+import FloatSpec.src.Prop.Sterbenz
+import FloatSpec.src.Prop.Relative
+import FloatSpec.src.Prop.Div_sqrt_error
+import FloatSpec.src.IEEE754.LeanFloat
+open FloatSpec
+#print axioms FloatSpec.IEEE754.LeanFloat.model64OfBinarySingleNaNFloat_Bplus_RNE
+#print axioms FloatSpec.IEEE754.LeanFloat.model64OfBinarySingleNaNFloat_Bsqrt_RNE
+#print axioms sterbenz
+#print axioms relative_error_N_FLT
+#print axioms error_N_FLT
+#print axioms sqrt_error_N_FLX
+#check @error_N_FLT

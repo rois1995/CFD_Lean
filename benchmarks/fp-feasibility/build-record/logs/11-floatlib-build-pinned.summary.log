@@ -1,0 +1,7 @@
+$ LEAN_NUM_THREADS=2 systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 /usr/bin/time -v lake build FloatLib.Floats.Formats.IEEE754.Native.AddSub FloatLib.Floats.Formats.BinaryInterchange.Configured.MixedError FloatLib.Floats.Formats.IEEE754.Native.Roundoff
+# 0 lines containing 'error:' (first 12 shown)
+Build completed successfully (5111 jobs).
+Elapsed (wall clock) time (h:mm:ss or m:ss): 7:10.35
+Maximum resident set size (kbytes): 1758464
+Exit status: 0
+EXIT 0

@@ -1,0 +1,20 @@
+$ LEAN_NUM_THREADS=2 systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 /usr/bin/time -v lake build FloatSpec.src.Prop.Sterbenz FloatSpec.src.Prop.Relative FloatSpec.src.Prop.Div_sqrt_error FloatSpec.src.IEEE754.LeanFloat
+# 31 lines containing 'error:' (first 12 shown)
+error: FloatSpec/src/Calc/Round.lean:2710:8: There exists a global instance of type class `Valid_rnd fun y ↦ Core.Raux.Zfloor y`.
+error: FloatSpec/src/Calc/Round.lean:2786:8: There exists a global instance of type class `Valid_rnd fun y ↦ Core.Raux.Zfloor y`.
+error: FloatSpec/src/Calc/Round.lean:2810:8: There exists a global instance of type class `Valid_rnd fun y ↦ Core.Raux.Zfloor y`.
+error: FloatSpec/src/Calc/Round.lean:2833:8: There exists a global instance of type class `Valid_rnd fun y ↦ Core.Raux.Zceil y`.
+error: FloatSpec/src/Calc/Round.lean:2856:8: There exists a global instance of type class `Valid_rnd fun y ↦ Core.Raux.Zceil y`.
+error: FloatSpec/src/Calc/Round.lean:2881:8: There exists a global instance of type class `Valid_rnd fun y ↦ Core.Raux.Zceil y`.
+error: FloatSpec/src/Calc/Round.lean:3155:8: There exists a global instance of type class `Valid_rnd fun y ↦ Core.Raux.Zfloor y`.
+error: FloatSpec/src/Calc/Round.lean:3180:8: There exists a global instance of type class `Valid_rnd fun y ↦ Core.Raux.Zfloor y`.
+error: FloatSpec/src/Calc/Round.lean:3206:8: There exists a global instance of type class `Valid_rnd fun y ↦ Core.Raux.Zfloor y`.
+error: FloatSpec/src/Calc/Round.lean:3231:8: There exists a global instance of type class `Valid_rnd fun y ↦ Core.Raux.Zceil y`.
+error: FloatSpec/src/Calc/Round.lean:3255:8: There exists a global instance of type class `Valid_rnd fun y ↦ Core.Raux.Zceil y`.
+error: FloatSpec/src/Calc/Round.lean:3280:8: There exists a global instance of type class `Valid_rnd fun y ↦ Core.Raux.Zceil y`.
+✖ [6427/6457] Building FloatSpec.src.Calc.Round (4.5s)
+Command exited with non-zero status 1
+Elapsed (wall clock) time (h:mm:ss or m:ss): 1:12.27
+Maximum resident set size (kbytes): 4314272
+Exit status: 1
+EXIT 1
