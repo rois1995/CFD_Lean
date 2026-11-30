@@ -74,6 +74,21 @@ theorem ssprk3Step_mem_sharedBox {n : ℕ} (g : Grid (Fin n)) {dx dt A : ℝ}
   Time.SSP.ssprk3_mem _ _ (convex_Icc _ _)
     (fun _ => eulerStep_mem_sharedBox g hdx hdt hA hcfl) u hu
 
+/-- Every intermediate stage in the exact Shu–Osher step also stays in the shared box. -/
+theorem ssprk3Stages_mem_sharedBox {n : ℕ} (g : Grid (Fin n)) {dx dt A : ℝ}
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (hcfl : 4 * A * dt ≤ dx)
+    {u : Fin n → ℝ} (hu : u ∈ Set.Icc (fun _ => -A) (fun _ => A)) :
+    let H := eulerStep g dx dt
+    let B : Set (Fin n → ℝ) := Set.Icc (fun _ => -A) (fun _ => A)
+    let z := (3 / 4 : ℝ) • u + (1 / 4 : ℝ) • H (H u)
+    H u ∈ B ∧ H (H u) ∈ B ∧ z ∈ B ∧ H z ∈ B := by
+  dsimp only
+  have hy := eulerStep_mem_sharedBox g hdx hdt hA hcfl hu
+  have hy' := eulerStep_mem_sharedBox g hdx hdt hA hcfl hy
+  have hz := (convex_Icc _ _) hu hy' (a := (3 / 4 : ℝ)) (b := (1 / 4 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num)
+  exact ⟨hy, hy', hz, eulerStep_mem_sharedBox g hdx hdt hA hcfl hz⟩
+
 /-- Positive affine weights transfer Euler order preservation to the Shu–Osher step. -/
 theorem ssprk3Step_monotoneOn {n : ℕ} (g : Grid (Fin n)) {dx dt A : ℝ}
     (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (hcfl : 4 * A * dt ≤ dx) :

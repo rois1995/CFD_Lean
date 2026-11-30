@@ -63,22 +63,22 @@ def stepOK (dx : Float) (x A : Rat) (n : Nat) (old : Array Float) (s : Step) : B
   Propagation.stepOK dx s.dt s.blend s.third s.budget.e3 &&
   affineOK n Scalar.third old Scalar.twoThirds s.third s.output s.budget.r3
 
-def inputAt (initial : Array Float) (trace : Array Step) (k : Nat) : Array Float :=
+def inputAt (initial : Array Float) (steps : Array Step) (k : Nat) : Array Float :=
   match k with
   | 0 => initial
-  | j + 1 => trace[j]!.output
+  | j + 1 => steps[j]!.output
 
-/-- Check every stage and return the exact rational weighted L¹ budgets for all prefixes. -/
+/-- Check the trace and return the exact rational weighted L¹ budgets for all prefixes. -/
 def checkTrace (dx radius : Float) (initial : Array Float) (expectedSteps : Nat)
-    (coefficients : Array UInt64) (trace : Array Step) : Option (List Rat) :=
+    (coefficients : Array UInt64) (steps : Array Step) : Option (List Rat) :=
   match value dx, value radius with
   | some x, some A =>
     let n := initial.size
-    if decide (0 < x ∧ 0 ≤ A ∧ 0 < n ∧ 0 < expectedSteps ∧ trace.size = expectedSteps ∧
+    if decide (0 < x ∧ 0 ≤ A ∧ 0 < n ∧ 0 < expectedSteps ∧ steps.size = expectedSteps ∧
           coefficients = coefficientWords ∧ kernelCoefficientWords = coefficientWords) &&
         Propagation.stateOK A n initial &&
-        decide (∀ k : Fin trace.size, stepOK dx x A n (inputAt initial trace k.val) trace[k] = true) then
-      some (Propagation.prefixBounds x n (trace.map fun s => localBudget A s.budget))
+        decide (∀ k : Fin steps.size, stepOK dx x A n (inputAt initial steps k.val) steps[k] = true) then
+      some (Propagation.prefixBounds x n (steps.map fun s => localBudget A s.budget))
     else none
   | _, _ => none
 
