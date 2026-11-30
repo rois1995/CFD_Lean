@@ -1,4 +1,4 @@
--- SCRATCH SKETCH for references/FP-a-priori-feasibility.md (Q3). Not part of any lakefile target.
+-- SCRATCH SKETCH for references/FP-a-priori-feasibility.md (Q3). Stored as .txt so no Lake target or graph sees it; rename to .lean to check it.
 -- It intentionally contains `sorry`. Checked in a scratch project on Lean v4.36.0 + Mathlib fc4f59e5:
 -- the file elaborates in about 7 s; `add_isRNE` depends on sorryAx through the four lemmas marked below.
 import Mathlib.Algebra.Order.Field.Rat

@@ -468,7 +468,7 @@ Scratch project: a Lake package with `lean-toolchain` `leanprover/lean4:v4.36.0`
 candidate required by Git SHA. Mathlib came from `lake exe cache get`. Every build ran under
 `LEAN_NUM_THREADS=2 systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 /usr/bin/time -v`.
 The project was never merged. The full logs were kept outside the repository. The repository keeps the Q3
-[sketch](../benchmarks/fp-feasibility/AddRNE.lean) and the two patches
+[sketch](../benchmarks/fp-feasibility/AddRNE.lean.txt) and the two patches
 ([FloatSpec](../benchmarks/fp-feasibility/floatspec-patched.diff), [Flean](../benchmarks/fp-feasibility/flean-patched.diff)).
 
 | Step | Command | Result |
