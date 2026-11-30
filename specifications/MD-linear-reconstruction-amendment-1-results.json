@@ -1,0 +1,40 @@
+{
+  "scope": "specifications/MD-linear-reconstruction-amendment-1.md",
+  "status": "frozen",
+  "freeze_record": "reviews/LR/Amendment-1_Contract_Freeze.md",
+  "results": [
+    {
+      "id": "LR-A1-K",
+      "declarations": [],
+      "controls": ["benchmarks/ReviewCases/lr_periodic_seam_oracle.py"]
+    },
+    {
+      "id": "LR-A1-A",
+      "declarations": [],
+      "controls": ["benchmarks/ReviewCases/lr_periodic_seam_oracle.py"]
+    },
+    {
+      "id": "LR-A1-O",
+      "declarations": [],
+      "controls": ["benchmarks/ReviewCases/lr_periodic_seam_oracle.py"]
+    },
+    {
+      "id": "LR-A1-R",
+      "declarations": [],
+      "controls": ["benchmarks/ReviewCases/lr_periodic_seam_oracle.py"]
+    },
+    {
+      "id": "LR-A1-Z",
+      "declarations": [],
+      "controls": ["benchmarks/ReviewCases/lr_periodic_seam_oracle.py"]
+    },
+    {
+      "id": "MD-MESH-LR",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/periodic_mesh_oracle.py",
+        "benchmarks/ReviewCases/lr_periodic_seam_oracle.py"
+      ]
+    }
+  ]
+}

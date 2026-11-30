@@ -1139,6 +1139,9 @@ def main(record_raw_types=False):
         ("SA", "MD-scalar-advection", "MD-scalar-advection", "f32c86233f92f5c4de6b2749a5ff82cb0915e140", ["SA-F", "SA-K", "SA-C"]),
         ("LR", "MD-linear-reconstruction", "MD-linear-reconstruction", "2430f5d99417ce8e378eb152066e210acd067ba3",
          ["LR-K", "LR-A", "LR-O", "LR-R", "LR-Z"]),
+        ("LR-A1", "MD-linear-reconstruction-amendment-1", "MD-linear-reconstruction-amendment-1",
+         "1a4f35d6814065b43f9abb711dcab5afc6d08098",
+         ["LR-A1-K", "LR-A1-A", "LR-A1-O", "LR-A1-R", "LR-A1-Z", "MD-MESH-LR"]),
         ("MD-MESH", "MD-periodic-mesh", "MD-periodic-mesh", "62b07fde1c85ca88275d63a02a08c9ab3bbfdce5",
          ["MD-MESH-G", "MD-MESH-I", "MD-MESH-LR", "MD-MESH-X"]),
         ("E1P", "E1P-propagation", "E1P", "11bffaf02132192c537312845ee18e22a4675c49",
@@ -1147,12 +1150,25 @@ def main(record_raw_types=False):
          ["E1S-1", "E1S-2", "E1S-3", "E1S-4"]),
     ]:
         record = json.loads(read_source(f"specifications/{results_stem}-results.json"))
-        scope = f"specifications/{stem}-proposal.md"
+        scope_name = stem if milestone == "LR-A1" else f"{stem}-proposal"
+        scope = f"specifications/{scope_name}.md"
         if record["scope"] != scope or read_source(scope) != git_blob(revision, scope):
             raise ValueError(f"{milestone} scope differs from its pinned proposal revision")
         results = record["results"]
         if [r["id"] for r in results] != ids:
             raise ValueError(f"Unexpected {milestone} result IDs")
+        if milestone == "LR-A1":
+            for control in ("periodic_mesh_oracle.py", "lr_periodic_seam_oracle.py"):
+                oracle = f"benchmarks/ReviewCases/{control}"
+                if read_source(oracle) != git_blob(revision, oracle):
+                    raise ValueError(f"LR-A1 oracle differs from its pinned proposal revision: {oracle}")
+            freeze = "reviews/LR/Amendment-1_Contract_Freeze.md"
+            if record["status"] != "frozen" or record.get("freeze_record") != freeze:
+                raise ValueError("Missing LR-A1 freeze")
+            read_source(freeze)
+            if any(r["declarations"] for r in results):
+                raise ValueError("LR-A1 scope freeze contains implementation bindings")
+            continue
         if milestone == "E1S":
             oracle = "benchmarks/ReviewCases/e1s_ssprk3_oracle.py"
             if results[-1]["proposal_oracle"] != oracle or read_source(oracle) != git_blob(revision, oracle):
