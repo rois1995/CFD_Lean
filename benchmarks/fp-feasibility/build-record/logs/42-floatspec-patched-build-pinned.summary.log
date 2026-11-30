@@ -1,0 +1,16 @@
+$ (patched lakefile: linter.concreteInstances false) lake build FloatSpec.src.Prop.Sterbenz FloatSpec.src.Prop.Relative FloatSpec.src.Prop.Div_sqrt_error FloatSpec.src.IEEE754.LeanFloat
+# 8 lines containing 'error:' (first 12 shown)
+⚠ [6443/6457] Ran FloatSpec.src.Prop.Plus_error:irArts
+⚠ [6447/6457] Ran FloatSpec.src.Prop.Mult_error:irArts
+⚠ [6451/6457] Ran FloatSpec.src.Prop.Div_sqrt_error:irArts
+error: FloatSpec/src/IEEE754/Bits.lean:1955:14: Invalid `⟨...⟩` notation: The expected type `ℕ` has more than one constructor
+error: FloatSpec/src/IEEE754/Bits.lean:1955:31: unsolved goals
+error: FloatSpec/src/IEEE754/Bits.lean:2010:14: Invalid `⟨...⟩` notation: The expected type `ℕ` has more than one constructor
+error: FloatSpec/src/IEEE754/Bits.lean:2010:31: unsolved goals
+error: build failed
+✖ [6452/6457] Building FloatSpec.src.IEEE754.Bits (6.6s)
+Command exited with non-zero status 1
+Elapsed (wall clock) time (h:mm:ss or m:ss): 1:55.05
+Maximum resident set size (kbytes): 4652872
+Exit status: 1
+EXIT 1

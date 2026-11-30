@@ -1,4 +1,6 @@
 -- SCRATCH SKETCH for references/FP-a-priori-feasibility.md (Q3). Stored as .txt so no Lake target or graph sees it; rename to .lean to check it.
+-- Provenance: the decoder `uval` restates the accepted CFD_Lean `E1.value`. The sketch names, but does not copy,
+-- definitions of Lean core v4.36.0 `Float.Model` (Copyright (c) 2026 Lean FRO, LLC; Apache-2.0).
 -- It intentionally contains `sorry`. Checked in a scratch project on Lean v4.36.0 + Mathlib fc4f59e5:
 -- the file elaborates in about 7 s; `add_isRNE` depends on sorryAx through the four lemmas marked below.
 import Mathlib.Algebra.Order.Field.Rat

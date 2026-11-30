@@ -1,0 +1,9 @@
+$ lake update
+$ lake exe cache get
+# 0 lines containing 'error:' (first 12 shown)
+Elapsed (wall clock) time (h:mm:ss or m:ss): 1:18.77
+Maximum resident set size (kbytes): 979556
+Exit status: 0
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.91
+Maximum resident set size (kbytes): 822392
+Exit status: 0

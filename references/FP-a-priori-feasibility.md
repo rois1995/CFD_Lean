@@ -10,9 +10,16 @@ Every statement carries one of these labels:
 
 - **[proven]**: an accepted theorem on `develop` or in an accepted PR, cited by declaration.
 - **[inspected]**: read in a pinned source revision, cited by path and revision.
-- **[built]**: a scratch build that we ran. The log is summarized in [Appendix A](#appendix-a-scratch-build-record).
+- **[built]**: a scratch build that we ran. The command, exit status, time and output are committed in
+  [`benchmarks/fp-feasibility/build-record/`](../benchmarks/fp-feasibility/README.md) (see
+  [Appendix A](#appendix-a-scratch-build-record)).
 - **[estimate]**: a derivation on paper or an empirical script. It is not a proof.
 - **[opinion]**: a recommendation.
+
+A compound label such as **[inspected + estimate]** means that the sentence or paragraph combines both kinds: the cited
+source facts are inspected, and the conclusion drawn from them is an estimate. **[proven ingredients]** means that every
+cited theorem is proven but the combination is not. **[pending]** marks a claim that a frozen or accepted contract has
+not yet settled. **[reported]** marks a statement taken from a third party that we did not check.
 
 Inspected revisions: `develop` at `1035376b8328332c9c8f9d7922934cc2a45f2fec` (also the head of release PR #106),
 E1S proposal PR #105 at `58b8d4afd78207787faa1662235fc4bf74b39e75`, Lean `v4.36.0`
@@ -27,13 +34,15 @@ No feasibility note, floating-point dependency or standard-model lemma existed o
 
 1. **Foundation.** Use **FloatLib** (`lean-dojo/FloatLib` at `7835e85c`). It builds unmodified on our exact Lean
    and Mathlib pins **[built]**. It uses only `propext`, `Classical.choice` and `Quot.sound` **[built]**. It already
-   proves that core `Float` `+ − × ÷ sqrt` equal its round-to-nearest-even model and gives the relative error lemma
-   with an underflow term **[inspected, built]**. An in-repo proof of the same bridge is a multi-thousand-line job
+   proves, in two steps, that core `Float` `+ − × ÷` equal round to nearest even of the exact result, and it gives
+   the relative error lemma with an underflow term **[inspected + built]** ([Q3](#q3-cost-of-the-bridge)). An in-repo proof of the same bridge is a multi-thousand-line job
    **[estimate]**. The cost of FloatLib is a large dependency (about 7 minutes cold build of the closure we need) and a
    toolchain coupling.
-2. **Targets.** First-order Burgers with Forward Euler (1D) and SSPRK3 (1D), and a future first-order 2D Burgers kernel
-   on MD-MESH, admit a useful a priori theorem with a bound linear in `n`. MUSCL and both Euler targets do not: they
-   have no contraction, so the bound grows exponentially. Euler also lacks quantitative positivity.
+2. **Targets.** First-order Burgers with Forward Euler (1D) and SSPRK3 (1D) admit a useful a priori theorem with a
+   bound linear in `n`. A future first-order 2D Burgers kernel on MD-MESH is a conditional estimate: linear if its
+   Forward Euler map is proved monotone and sum preserving. For MUSCL and both Euler targets no contraction theorem is
+   available. The only tool at hand is a Lipschitz bound, which grows exponentially. Euler also lacks quantitative
+   positivity.
 3. **Plan.** FP-1 foundation (can start now), FP-2 a priori Burgers Forward Euler (consumes accepted E1P-2/E1P-3, can
    run in parallel with E1S), FP-3 a priori Burgers SSPRK3 (must wait for accepted E1S-2). See [Q5](#q5-recommendation).
 
@@ -67,7 +76,8 @@ values it selects one operand exactly. The Euler drivers (`FVMain.lean:173`, `FV
 finite values it also selects one operand. `abs` clears the sign bit and is exact.
 
 **Kernel evaluation works.** `decide +kernel` proves `0.1 + 0.2 = ofBits 0x3FD3333333333334`, `1e308 + 1e308 = ∞`
-and the bits of `sqrt 2` in seconds, with no `native_decide` **[built]**.
+and the bits of `sqrt 2` in seconds, with no `native_decide` **[built]** (`build-record/checks/KernelControls.lean.txt`,
+`checks/FloatLibAxioms.lean.txt` and the sketch; outputs in `build-record/logs/24-nan-bits.log` and `23-sketch-v4.log`).
 
 **What E1 already gives.** `E1.value` (`CFDLean/Exec/E1/Binary64.lean`) decodes a word through
 `x.toModel.unpack` into `Option ℚ`. `value_isSome` **[proven]** says the decoder succeeds exactly on finite values.
@@ -88,16 +98,16 @@ project was never merged. See [Appendix A](#appendix-a-scratch-build-record).
 | Activity | very active, CI green | active (5418 commits), CI green | 575 commits, no CI runs | 52 commits; README points to a rewrite | static |
 | Own Lean / Mathlib | **`v4.36.0` / `fc4f59e5` (same as ours)**, `fixedToolchain := true` | `v4.34.0-rc2` / `85e3a25e` | `v4.27.0-rc1` / `32d24245` | `v4.27.0-rc1` / `2f24e66e` | **Rocq + Flocq, not Lean** |
 | Size (`.lean`) | 473k lines, 2158 files (library 337k, 1672 modules) | 197k lines, 80 files | 99k lines, 264 files | 2.6k lines, 9 files | no Lean code |
-| Builds on our pin | **yes, unmodified** [built] | **yes after a small patch** [built]: lint flags off, 2 proof repairs in `IEEE754/Bits.lean` | **no** [built]: 6 errors, then 7 deeper errors after 2 patch rounds | **no** [built]: 3 errors, downstream blocked | not applicable |
-| Build time / peak memory | 7 min 10 s / 1.8 GB for the 463-module closure of the error lemmas | about 2 min / 4.7 GB after the patch | — | — | — |
+| Builds on our pin | **yes, unmodified** [built] | **yes after a small patch** [built]: one lint off in its lakefile, 2 proof repairs in `IEEE754/Bits.lean` | **no** [built]: 5 errors; 1 after patch round 1; 4 in `CommonConstants` after round 2; stopped | **no** [built]: 3 errors, downstream blocked | not applicable |
+| Build time / peak memory | 7 min 10 s / 1.8 GB for the 463-module closure of the error lemmas | three rounds: 1:12 (fail), 1:55 (fail), 0:08 (pass, incremental); peak 4.7 GB | — | — | — |
 | RNE definition | `roundAt … nearestEven` | Flocq `Znearest`, `Round_NE` | all 5 modes | partial | — |
-| Relative error with underflow term | `one_add_mul_abs_roundAt_sub_le_add`: `(1+u)·|rnd x − x| ≤ u|x| + (1+u)η`; `mixedError_toReal_add` | `error_N_FLT`, `relative_error_N_FLT` | per mode | basic | relative only |
-| Sterbenz | `ExecFloat.Binary.sub_of_sterbenz` (with finiteness) | `sterbenz` | `sterbenz_*` | no | no |
-| `sqrt` error | `mixedError_toReal_sqrt` | `sqrt_error_N_FLX` | `fpSqrtFinite_correct` | no | no |
-| Overflow | finiteness hypotheses, `isFinite_add_of_mixedError`, `abs_toReal_le_posMaxFinite_of_isFinite` | Flocq overflow | yes | partial | no |
-| `#print axioms` | the three standard axioms on the 8 lemmas checked [built] | the three standard axioms on the 6 lemmas checked [built] | not verified | not verified | — |
+| Relative error with underflow term | `Model.one_add_mul_abs_roundAt_sub_le_add`: `(1+u)·|rnd x − x| ≤ u|x| + (1+u)η` (see Q3) | `error_N_FLT`, `relative_error_N_FLT` | per mode | basic | relative only |
+| Sterbenz | `ExecFloat.Binary.sub_of_sterbenz` (`Configured/MixedError.lean:350`, with finiteness) | `sterbenz` | `sterbenz_*` | no | no |
+| `sqrt` error | `Model.mixedError_toReal_sqrt` (`Analysis/MixedError.lean:250`) | `sqrt_error_N_FLX` | `fpSqrtFinite_correct` | no | no |
+| Overflow | finiteness hypotheses; see Q3 for the names | Flocq overflow | yes | partial | no |
+| `#print axioms` | the three standard axioms on 8 + 13 lemmas checked [built] | the three standard axioms on the 6 lemmas checked [built] | not verified | not verified | — |
 | Computable | executable soft float; `float_decide` by `decide +kernel` | executable reference operations | stated by the project | yes | — |
-| Bridge to core `Float` | **proved**: `ofFloat_{add,sub,mul,div}_of_isFinite`, `sqrt` (`Native/Sqrt.lean`), `le_iff_toReal_le_of_isFinite`, `ofFloat_ofNat` | **proved** to `Float.Model`: `model64OfBinarySingleNaNFloat_B{plus,minus,mult,div,sqrt}_RNE` | none | `native_decide` tests only | none |
+| Bridge to core `Float` | **proved**, two steps; exact names in Q3 | **proved** to `Float.Model`: `model64OfBinarySingleNaNFloat_B{plus,minus,mult,div,sqrt}_RNE` | none | `native_decide` tests only | none |
 
 Notes **[inspected]**:
 - FloatLib documents its trust surface in `TRUST.md`. It runs `leanchecker`, `leanchecker-paranoid` and `con-ron` on
@@ -106,7 +116,8 @@ Notes **[inspected]**:
   It also needs `cslib`.
 - For Flean and FloatSpec, `lake update` kept Mathlib but moved Mathlib's transitive dependencies. The manifests had to
   be repaired by hand. FloatLib caused no drift, because its manifest equals ours.
-- The arXiv number given in the task for FloatLib (2609.19352) was not opened. The claims above come from the code.
+- A web search finds arXiv 2609.19352 with the title "FloatLib: Verified Floating-Point Arithmetic in Lean" **[reported]**.
+  We did not read the paper. Every FloatLib claim in this study comes from the code at `7835e85c`.
 
 **In-repo alternative.** Prove only the needed standard-model lemmas about `Float.Model`, using the E1 decoder. See Q3
 for the cost. It has no dependency and no toolchain coupling. But it redoes the hardest part that FloatLib and FloatSpec
@@ -118,30 +129,75 @@ already prove: FloatLib has about 17.5k lines and FloatSpec about 20k lines that
 **Needed operations.** `+ − × ÷` (all targets), `sqrt` (Euler only), `abs`, negation, `le` and the selection
 `max` (all targets), and the decoding of the literal words `2`, `0.5`, `0.25`, `0.75`, `1/3`, `2/3`.
 
-**With FloatLib** **[estimate, built evidence for the ingredients]**. The bridge lemmas exist. The remaining work is a
-thin wrapper of about 150–300 lines:
+**With FloatLib.** The bridge is a two-step chain. All names below are in FloatLib `7835e85c`. File paths are relative
+to `FloatLib/Floats/Formats/`. The axiom output of every lemma is in `build-record/logs/13-floatlib-fp1-lemmas.log`
+**[built]**: only `propext`, `Classical.choice` and `Quot.sound`.
+
+*Step (i): the core `Float` operation equals the FloatLib `Binary64` operation.* Namespace
+`FloatLib.Floats.ExecFloat.Binary`. The hypotheses are finiteness of the two operands only.
+
+| Lemma | Location |
+| --- | --- |
+| `ofFloat_add_of_isFinite`, `ofFloat_sub_of_isFinite` | `IEEE754/Native/AddSub.lean:242`, `:251` |
+| `ofFloat_mul_of_isFinite`, `ofFloat_div_of_isFinite` | `IEEE754/Native/MulDiv.lean:574`, `:583` |
+| `toModel_ofFloat_sqrt` (equation to `Model.canonicalizeModel (Model.sqrt …)`) | `IEEE754/Native/Sqrt.lean:241` |
+| `ofFloat_ofNat` | `IEEE754/Native/Roundoff.lean:194` |
+
+*Step (ii): the model operation is round to nearest even of the exact result.* Namespace
+`FloatLib.Floats.Formats.BinaryInterchange.Model`. FP-1 would use the **`Model`** (analysis) versions, not the
+`ExecFloat.Binary` (configured) duplicates, because step (i) lands on the model.
+
+| Lemma | Location | Statement |
+| --- | --- | --- |
+| `toReal_add_eq_roundAt` | `BinaryInterchange/Arithmetic/Semantics.lean:129` | `isIEEE → isFinite (add x y) → toReal (add x y) = roundAt fmt (toReal x + toReal y)` |
+| `toReal_sub_eq_roundAt` | `BinaryInterchange/Arithmetic/SignedSemantics/Subtraction.lean:86` | the same for `sub` |
+| `toReal_mul_eq_roundAt` | `BinaryInterchange/Arithmetic/Semantics.lean:234` | the same for `mul` |
+| `toReal_div_eq_roundAt` | `BinaryInterchange/Arithmetic/DivisionSemantics.lean:151` | the same for `div` |
+| `one_add_mul_abs_roundAt_sub_le_add` | `BinaryInterchange/Analysis/HalfUlp.lean:342` | `(1+u)·|roundAt x − x| ≤ u·|x| + (1+u)·η` |
+| `isFinite_add_of_mixedError` | `BinaryInterchange/Analysis/MixedError/Rounding.lean:149` | an enclosure of the exact sum below the largest finite value implies a finite result |
+| `abs_toReal_le_posMaxFinite_of_isFinite` | `BinaryInterchange/DirectedSemantics/Basic.lean:321` | a finite value is at most the largest finite value |
+| `Interval.le_iff_toReal_le_of_isFinite` | `BinaryInterchange/IntervalSemantics/Order.lean:76` | order of finite values is real order |
+
+`roundAt fmt x` with its default mode is `round … nearestEven x` (`BinaryInterchange/Rounding/Grid.lean:58`), so step
+(ii) gives round-to-nearest-even **equality**, not only an error bound. The kernel bound of Q4 uses only the error bound.
+The duplicates `ExecFloat.Binary.mixedError_toReal_add` (`Configured/MixedError.lean:223`) and
+`Model.mixedError_toReal_add` (`Analysis/MixedError.lean:122`), and the two copies of
+`isFinite_add_of_mixedError` and `abs_toReal_le_posMaxFinite_of_isFinite`, are not needed by FP-1.
+
+*Constants* **[built]**. `Model.unitRoundoffAt FloatFormat.binary64 = 2^-53` and
+`Model.underflowErrorAt FloatFormat.binary64 = 2^-1075` are checked in `build-record/checks/FP1Lemmas.lean.txt` (by the
+library lemmas `unitRoundoffAt_eq` and `underflowErrorAt_eq`, `Analysis/StandardModel.lean`).
+
+*The bound used in this study.* FloatLib proves `(1+u)·|e| ≤ u·|x| + (1+u)·η`, that is `|e| ≤ (u/(1+u))·|x| + η`. The
+study uses the weaker `|fl(z) − z| ≤ u·|z| + η`, which follows because `u/(1+u) ≤ u`. Q4 and the script use the
+weaker form.
+
+**Remaining wrapper** **[estimate]**: about 150–300 lines.
 1. `E1.value x = some (ofFloat x).toReal` for finite `x`. This connects the accepted E1 decoder to FloatLib.
-2. Restate `|fl(a∘b) − a∘b| ≤ u·|a∘b| + η` for `Float` with `u = 2^-53`, `η = 2^-1075` and a finiteness hypothesis.
-   Restate no-overflow as `|a∘b| ≤ (2 − 2^-52)·2^1023` ⇒ finite.
-3. `abs`, negation and the `if a ≤ b then b else a` selection are exact. Use `le_iff_toReal_le_of_isFinite`.
-4. The literal words, by `decide +kernel`.
+2. Compose steps (i) and (ii), and restate the bound for `Float` with `u = 2^-53`, `η = 2^-1075` and a finiteness
+   hypothesis. Restate no-overflow as `|a∘b| ≤ (2 − 2^-52)·2^1023` ⇒ finite.
+3. `abs`, negation and the `if a ≤ b then b else a` selection are exact, by `Interval.le_iff_toReal_le_of_isFinite`.
+4. The literal word `2`, by `decide +kernel` or `ofFloat_ofNat`.
 The hardest item is the finiteness side condition. It must be threaded through every operation of the kernel.
 
 **With FloatSpec** **[estimate]**. The same wrapper, plus maintaining a patch for `v4.36.0` and namespace hygiene.
 About 300–500 lines plus a fork.
 
-**In-repo** **[built sketch + estimate]**. The scratch file `AddRNE.lean` states `add_isRNE`. For finite `x`, `y` and
+**In-repo.** The scratch file [`AddRNE.lean.txt`](../benchmarks/fp-feasibility/AddRNE.lean.txt) **[built]** states
+`add_isRNE`. For finite `x`, `y` and
 `x + y`, the decoded sum is the round-to-nearest-even of the exact sum. The decoder is the same as `E1.value`. It
-checks in about 7 s. What is proved: the reduction of `add_isRNE` to three lemmas, covering all zero and finite cases,
-sign algebra and exponent alignment, plus the shift lemma `(em >>> n).mantissa = m / 2^n`. What is left as `sorry`:
-- (A) `unpack ∘ pack` preserves the value of a finite rounded output;
-- (B) `roundWithAccuracy` is round to nearest even. This is the **hardest lemma**. It needs the guard/sticky invariant
-  across repeated `shiftRightOne`, the `Nat.log2`/`targetExponent` arithmetic, the carry renormalization and subnormal
-  clamping;
-- (D) decoded words lie on the binary64 grid.
+elaborates in about 7 s when renamed to `.lean` (output: `build-record/logs/23-sketch-v4.log`). What is proved: the
+reduction of `add_isRNE` to four lemmas, covering all zero and finite cases, sign algebra and exponent alignment, plus
+the shift lemma `(em >>> n).mantissa = m / 2^n`. What is left as `sorry` (four lemmas, as in the file):
+- (A) `uval_unpack_pack_of_isFinite`: `unpack ∘ pack` preserves the value of a finite rounded output;
+- (B) `round_isRNE`: the core rounding routine is round to nearest even. This is the **hardest lemma**. It needs the
+  guard/sticky invariant across repeated `shiftRightOne`, the `Nat.log2`/`targetExponent` arithmetic, the carry
+  renormalization and subnormal clamping;
+- (C) `normalize_isRNE`: `normalize` of a nonzero aligned integer sum reduces to (B);
+- (D) `uval_unpack_onGrid`: decoded words lie on the binary64 grid.
 The sketch also found a pitfall, checked by the kernel: (A) is **false** for an arbitrary `UnpackedFloat`.
 `pack (.finite + 1 0)` decodes to `2^-1074`. The lemma must carry the canonical-form invariant. Estimate: 3,000–6,000
-lines for `+ − × ÷` and more for `sqrt`, compared with the 17–20k lines the libraries spend.
+lines for `+ − × ÷` and more for `sqrt` **[estimate]**, compared with the 17–20k lines the libraries spend.
 
 **Remaining trust assumptions (any route)**:
 1. The compiled C code and the hardware implement the model: SSE2 binary64 (not x87), round to nearest, no flush to
@@ -156,7 +212,12 @@ lines for `+ − × ÷` and more for `sqrt`, compared with the 17–20k lines th
 
 ### Common skeleton
 
-Write `H` for the exact-real step and `Ĥ` for the binary64 step decoded to reals. An a priori theorem has three parts.
+Write `H` for the exact-real step and `Ĥ` for the binary64 step decoded to reals. **Reference trajectory.** `H` uses
+the decoded `dt` and `dx` words (and, in 2D, the decoded geometry), and the exact constants `1/2`, `3/4`, `1/4`, `1/3`
+and `2/3`. The reference is `V_0 = decode(U_0)`, `V_{k+1} = H(V_k)`. This is the E1P reference and the E1S reference
+at PR #105 head `58b8d4a` (`S_k = Time.SSP.ssprk3 H_k` with exact coefficients). The `A·2^-54` term of SSPRK3 accounts
+for the difference between the decoded words of `1/3`, `2/3` and the exact coefficients. An a priori theorem has three
+parts.
 
 1. **Local bound.** For machine inputs in a box `[-B,B]^N` that satisfy the CFL condition, every cell satisfies
    `|Ĥ(U)_i − H(U)_i| ≤ δ(B, λ)`. The proof uses the standard model `|fl(z) − z| ≤ u|z| + η` on each operation
@@ -198,17 +259,20 @@ E1P-1 and E1P-2 are reused unchanged, and E1P-3 is reused as a lemma.
 `|U_{n,i} − V_{n,i}| ≤ N·n·δ_FE`. The factor `N` is an artifact of passing from L¹ to L∞. A monotone Burgers scheme is
 not L∞-nonexpansive in general, because the map does not commute with adding constants.
 
-**Comparison with E1P a posteriori certificates** **[estimate, empirical]**. Output of
+**Comparison with an idealized a posteriori budget** **[estimate]** (empirical). Output of
 `python3 benchmarks/fp_apriori_estimate.py`. The initial data are `0.5 + sin(2πx)`, as in the `fv1d` driver.
 
-| Run | Measured mean / max error | E1P a posteriori (tightest budgets), mean / cell | A priori, mean / cell |
+| Run | Measured mean / max error | Idealized a posteriori (script's exact-replay budgets), mean / cell | A priori, mean / cell |
 | --- | --- | --- | --- |
 | FE, `N=16`, `λA=0.2`, `n=50` | `4.7e-17` / `1.7e-16` | `4.5e-15` / `7.3e-14` | `4.9e-14` / `7.9e-13` |
 | FE, `N=64`, `λA=0.2`, `n=100` | `1.5e-16` / `1.0e-15` | `1.2e-14` / `7.5e-13` | `1.0e-13` / `6.4e-12` |
 | FE, `N=64`, `λA=0.25`, `n=100` | `1.1e-16` / `1.1e-15` | `1.2e-14` / `7.4e-13` | not applicable: CFL fails on `B_n` |
 
-The a priori bound is about 4 to 10 times looser than the tightest E1P certificate. Both are about 100 to 1000 times
-above the measured error, because both add worst-case rounding linearly. This pessimism is acceptable. The a priori
+The middle column is the script's idealized budget: at each step it takes the exact one-step replay error of the run
+as the E1P budget. It is the smallest budget that an E1P check could accept. It is **not** the accepted E1P certificate
+(that certificate is `2^-40` on the 64-cell, 256-step fixture). The a priori bound is about 3.5 to 11 times looser than
+the idealized budget. Both are about 100 to 1000 times above the measured error, because both add worst-case rounding
+linearly. This pessimism is acceptable. The a priori
 result needs no trace, no checker run and no run-specific evidence.
 
 ### 4.2 Burgers SSPRK3 (the default `fv1d` path) — **feasible (linear bound), after E1S-2**
@@ -229,14 +293,14 @@ B2 `ssprk3Step_iterate_stable` **[proven]** keeps them in the box. The machine s
 `Y₁ ∈ B+δ`, `Y₂ ∈ B+2δ`, `Z ∈ B+2δ+r₂`, `Y₃ ∈ B+3δ+r₂`. So one step enlarges the box by at most a few `δ`. The CFL
 condition is imposed on `B_n` plus one stage enlargement.
 
-**Propagation** **[proven ingredients / pending]**. The convex-combination argument is the E1S-2 claim: exact SSPRK3
+**Propagation** **[proven ingredients]** for E1P-1; **[pending]** for E1S-2. The convex-combination argument is the E1S-2 claim: exact SSPRK3
 is order preserving and sum preserving on the box, so E1P-1 gives L¹ contraction. That claim is **proposed, not yet
 frozen** (PR #105). An a priori SSPRK3 theorem must consume the accepted E1S-2. It must not reprove it. The a priori
 work adds only the a priori `e_j`, `r_j` and the stage box.
 
-**Bound and comparison** **[estimate, empirical]**:
+**Bound and comparison** **[estimate]** (empirical):
 
-| Run | Measured mean / max | E1S-style a posteriori (measured per-operation budgets), mean / cell | A priori, mean / cell |
+| Run | Measured mean / max | Idealized E1S-style budget (measured per-operation errors), mean / cell | A priori, mean / cell |
 | --- | --- | --- | --- |
 | SSPRK3, `N=16`, `λA=0.2`, `n=20` | `6.4e-16` / `1.5e-15` | `7.3e-15` / `1.2e-13` | `3.2e-14` / `5.2e-13` |
 | SSPRK3, `N=64`, `λA=0.2`, `n=30` | `1.2e-15` / `2.7e-15` | `1.4e-14` / `9.1e-13` | `4.9e-14` / `3.1e-12` |
@@ -254,13 +318,14 @@ corrections at each face.
 (`CFDLean/Schemes/Burgers/RusanovMuscl.lean`) keep the exact iterate in `[m,M]` under `6·dt·max(|m|,|M|) ≤ dx`.
 Machine-box growth works as in 4.1.
 
-**Propagation** **[estimate]**. A limited MUSCL step is TVD and bounded, but it is not monotone. So it is not an L¹
-contraction. The only general tool is a Lipschitz bound. `lipschitzOnBounds` and `eval_lipschitz_*` **[proven]** give a
+**Propagation** **[estimate]**. A limited MUSCL step is TVD and bounded, but it is not monotone, so the Crandall–Tartar
+argument of E1P-1 does not apply. No contraction theorem is available for it in the repository. The only available
+tool is a Lipschitz bound. The growth below is a limit of that tool, not a proved property of the scheme. `lipschitzOnBounds` and `eval_lipschitz_*` **[proven]** give a
 face-flux Lipschitz constant on the box. A minmod reconstruction is 2-Lipschitz in sup norm. That gives a growth factor
 `ρ ≈ 1 + 16·λA` per step. At `λA = 0.05`, `0.1`, `1/6`, the bound reaches `10^-6` after about 35, 22 and 16 steps.
 
-**Verdict** **[opinion]**. Use the a posteriori E1 route for MUSCL (one checked step plus a checked trajectory). Do not
-prove an a priori MUSCL theorem.
+**Verdict** **[opinion]**. Do not prove an a priori MUSCL theorem with the available tools. Use the agreed Path 2
+direction: a verified dyadic-interval backend with a fail-closed checker, or E1-style replay where that suffices.
 
 ### 4.4 FV1D Euler, first-order Rusanov — **feasible only with an exponential bound and new positivity proofs; not useful now**
 
@@ -279,7 +344,8 @@ in the repository.
 
 **Lipschitz constants** **[estimate]**. On `{ρ ≥ ρ_min, p ≥ p_min, |v| ≤ V}` the flux is Lipschitz with a constant of
 order `1 + V² + (E/ρ_min)`. The speed has `∂c/∂p ~ 1/(ρc)`, which blows up like `1/sqrt(ρ_min·p_min)` near vacuum. A
-system has no L¹ contraction. So propagation is `e_{k+1} ≤ (1 + λL)·e_k + δ`, which is exponential in `n·λL`.
+system has no L¹ contraction theorem available here. The available propagation tool is `e_{k+1} ≤ (1 + λL)·e_k + δ`,
+which is exponential in `n·λL`. This is a limit of the tool, not a proved property of the scheme.
 
 **Domain retention** **[estimate]**. The machine state must remain admissible with margin. A computed speed that is too
 small by `O(u)` (rounded `sqrt`) can break the CFL inequality. Hence the CFL condition needs a relative margin. The
@@ -288,10 +354,15 @@ computed pressure can become negative near vacuum. A priori retention needs the 
 **Realistic horizon** **[estimate]**. With `λL ≈ 1` the bound doubles every step or so. A useful bound (`≤ 10^-6`)
 lasts some tens of steps. That is useless for typical runs of thousands of steps.
 
-**Verdict** **[opinion]**: not useful as an a priori target now. Euler binary64 certificates should be a posteriori
-(E1-style local replay plus a checked trajectory with admissibility checked on the trace).
+**Verdict** **[opinion]**: not useful as an a priori target now. Euler binary64 certificates should follow the agreed
+Path 2 direction: a verified dyadic-interval backend with a fail-closed checker, with admissibility checked on the
+trace.
 
-### 4.5 2D Burgers, first-order Rusanov on the refinable periodic mesh — **feasible (linear bound) once the kernel exists**
+### 4.5 2D Burgers, first-order Rusanov on the refinable periodic mesh — **conditional estimate**
+
+**Verdict** **[estimate]**: a linear bound, if the 2D Forward Euler map is proved monotone and sum preserving. The
+kernel does not exist yet, the 2D monotonicity and contraction claim below is unproved, and exact geometry holds only
+for `N` a power of two and dyadic `s`.
 
 **Status** **[inspected]**. The kernel does not exist. `fv2d --model scalar` is linear advection with `upwind`
 (`CFDLean/Exec/FixedMesh.lean`, `FV2Main.lean`).
@@ -341,11 +412,12 @@ theorem is cheaper to *maintain* (no checker, no trace evidence). As the **first
 E1-style a posteriori extension is cheaper: it needs no floating-point foundation and the 1D E1/E1P infrastructure
 transfers directly.
 
-**Recommendation** **[opinion]**. Yes. Propose a small Path 1 milestone (working name **MD-BURGERS**) after MD-MESH
-acceptance (done) and in parallel with LR-A1. Scope: an arithmetic-polymorphic first-order Rusanov flux for
+**Recommendation** **[opinion], not endorsed by this PR.** This is a Path 1 sequencing idea outside the brief of the
+study. It interacts with the current queue LR-A1 → MD-MUSCL → MD-MUSCL-X and needs its own roadmap proposal. A small
+milestone (working name **MD-BURGERS**) could have this scope: an arithmetic-polymorphic first-order Rusanov flux for
 `f(u) = ½u²(1,1)` on `Area α`; Forward Euler and SSPRK3 through the accepted FGA traversal; the real refinement; a
 maximum principle and the 2D CFL above; monotonicity and L¹ contraction on the uniform-volume periodic mesh (E1P-1
-reuse); a `fv2d --model burgers` executable path; and controls on Cartesian and sheared meshes. This milestone is the
+reuse); a `fv2d --model burgers` executable path; and controls on Cartesian and sheared meshes. Such a kernel is a
 prerequisite for both binary64 routes in 2D.
 
 ### 4.6 fv2d Euler, first-order Rusanov on the fixed mesh — **not useful (as 4.4), plus geometry rounding**
@@ -361,18 +433,18 @@ needs a CFL margin. It does not need any conservation identity. As in 4.5, the o
 word, and the reference should use the decoded geometry. So geometry rounding does not enter the conservation
 identities of the reference scheme.
 
-**Verdict** **[opinion]**: as 4.4. Exponential bound, missing quantitative positivity and no contraction. Use an
-a posteriori route.
+**Verdict** **[opinion]**: as 4.4. Only an exponential Lipschitz bound is available, quantitative positivity is
+missing, and no contraction theorem is available. Use the dyadic-interval backend with a fail-closed checker.
 
 ### Verdict table
 
 | Target | Verdict | Main reason |
 | --- | --- | --- |
-| 1. Burgers FE, 1D periodic | **feasible, linear bound** | E1P-1..3 reused unchanged; local bound ~`6u·A` |
+| 1. Burgers FE, 1D periodic | **feasible, linear bound** [estimate] | E1P-1..3 reused unchanged; local bound ~`6u·A` |
 | 2. Burgers SSPRK3, 1D periodic | **feasible, linear bound** | needs accepted E1S-2; adds `A·2^-54` constant term |
-| 3. Burgers MUSCL + limiter | **not useful** | no contraction; bound useless after ~20–35 steps |
-| 4. FV1D Euler | **not useful now** | no contraction, no quantitative positivity, `sqrt` and `1/ρ` near vacuum |
-| 5. 2D Burgers on MD-MESH | **feasible, linear bound, after a kernel milestone** | E1P-1 reused on uniform volumes; exact dyadic geometry |
+| 3. Burgers MUSCL + limiter | **not useful** | no contraction theorem available; Lipschitz bound useless after ~20–35 steps |
+| 4. FV1D Euler | **not useful now** | no contraction theorem available, no quantitative positivity, `sqrt` and `1/ρ` near vacuum |
+| 5. 2D Burgers on MD-MESH | **conditional estimate**: linear if the 2D FE map is proved monotone and sum preserving | kernel not written; 2D contraction unproved; geometry exact only for power-of-two `N` and dyadic `s` |
 | 6. fv2d Euler | **not useful now** | as 4, plus rounded face lengths need a CFL margin |
 
 ## Q5 — Recommendation
@@ -393,18 +465,24 @@ Each PR needs its own frozen contract under the [amendment and milestone workflo
 is a proposal for those contracts.
 
 **FP-1 — binary64 standard model (foundation).**
-- *Scope.* Add FloatLib as a dependency of a new opt-in Lean library target (for example `FPApriori`), so the default
-  `CFDLean` build and the paranoid comparator are not affected until the target is accepted. Add the wrapper of Q3:
-  `E1.value` agrees with FloatLib's real value; the standard model for `Float` `+ − × ÷` (and `sqrt` for later
-  use) with `u = 2^-53`, `η = 2^-1075`; no-overflow implies finite; exactness of `abs`, negation and the `Scalar Float`
-  `max`; decoded values of the kernel literal words.
+- *Packaging decision.* A Lake `require` is package-level, not per-target. A top-level `require` of FloatLib changes
+  `lake-manifest.json` (the scratch build shows that it only adds `floatlib`; see `manifest-after-floatlib.json`), adds
+  FloatLib to every clone and to the dependency-revision loop of `scripts/verify.py`, changes the
+  `lake-manifest.json` line of `evidence/SHA256SUMS`, and inherits FloatLib's `fixedToolchain := true`. An opt-in
+  `lean_lib` does not avoid any of this. The FP-1 contract must choose between (a) a separate Lake package or
+  workspace (for example `fp/`, which requires both `cfdlean` and FloatLib, so the root package is unchanged) and
+  (b) a top-level `require`. It must also settle the paranoid-replay policy for FloatLib. **[opinion]** Prefer (a).
+- *Scope.* The wrapper of Q3: `E1.value` agrees with FloatLib's real value; the standard model for `Float` `+ − × ÷`
+  with `u = 2^-53`, `η = 2^-1075`; no-overflow implies finite; exactness of `abs`, negation and the `Scalar Float`
+  `max`; the literal word `2` that FP-2 needs. No `sqrt`: no recommended target uses it. The words `0.75`, `0.25`,
+  `1/3` and `2/3` belong to E1S-1 and FP-3. FP-1 does not restate them.
 - *Formal obligations.* FP-1a decoder agreement. FP-1b standard model per operation. FP-1c finiteness. FP-1d exact
   operations and literals.
 - *Executable obligations.* None.
 - *Controls.* `decide +kernel` controls on the E1 native fixture words (`3feaaaaaaaaaaaab`, …), a subnormal case, an
   overflow case and a NaN rejection. `#print axioms` limited to the three standard axioms.
-- *Out of scope.* Any kernel-level bound. `fma`. Transcendental functions.
-- *Success.* CI builds the opt-in target within the CI time budget. The axiom audit passes. The lemmas are stated over
+- *Out of scope.* Any kernel-level bound. `sqrt`, `fma` and transcendental functions. The SSPRK3 coefficient words.
+- *Success.* CI builds the FP package or target within the CI time budget. The axiom audit passes. The lemmas are stated over
   `E1.value`.
 - *Depends on.* E1-1 `value_isSome` only. **Can start now, in parallel with E1S.**
 
@@ -413,7 +491,9 @@ is a proposal for those contracts.
   `|Ĥ(U)_i − H(U)_i| ≤ δ_FE` for finite `U ∈ [-B,B]^N` and `4B·dt ≤ dx`; no overflow under explicit size bounds;
   machine-box growth `B_{k+1} = B_k + δ_FE(B_k)`; the trajectory theorem
   `dx·‖U_n − H^n(U_0)‖₁ ≤ n·N·dx·δ_FE(B_n,λ)` under `4B_n·dt ≤ dx`, with the per-cell corollary.
-- *Formal obligations.* FP-2a local bound. FP-2b finiteness and box retention. FP-2c trajectory bound.
+- *Formal obligations.* Local bound, finiteness, box retention, trajectory bound.
+- *Agent scope.* The estimate (800–1,500 lines) is large for one PR. Split it: **FP-2a** one-step local bound plus
+  finiteness; **FP-2b** box growth plus the trajectory theorem through `propagation_bound`.
 - *Executable obligations.* None for the theorem. Optional: a compiled control that prints `δ_FE` and the bound for the
   E1P 64-cell, 256-step fixture next to the E1P certificate `2^-40`.
 - *Controls.* The [empirical script](../benchmarks/fp_apriori_estimate.py) as an independent oracle. The a priori
@@ -431,10 +511,10 @@ is a proposal for those contracts.
 - *Controls.* The same oracle on SSPRK3. A control that the default `fv1d` CFL `0.4` is outside the hypothesis.
 - *Out of scope.* As FP-2.
 - *Depends on.* FP-1, FP-2 (local Forward Euler bound) and accepted **E1S-2** (exact SSPRK3 order and sum
-  preservation and contraction). It may also reuse the E1S-1 coefficient-word facts. **Must wait for E1S acceptance.**
-  It must not duplicate E1S-2.
+  preservation and contraction) and the E1S-1 coefficient-word facts, cited by declaration once frozen. **Must wait
+  for E1S acceptance.** It must not duplicate E1S-1 or E1S-2.
 
-**Later (not in the first three).** FP-4: 2D Burgers a priori bound after the MD-BURGERS kernel milestone of 4.5. The
+**Later (not in the first three).** FP-4: a 2D Burgers a priori bound, once a 2D Burgers kernel exists (see 4.5). The
 first 2D binary64 certificate should be the cheaper E1-style a posteriori extension.
 
 ### What can start now
@@ -442,14 +522,13 @@ first 2D binary64 certificate should be the cheaper E1-style a posteriori extens
 | Work | Start now? | Waits for |
 | --- | --- | --- |
 | FP-1 | yes | — |
-| FP-2 | yes, after FP-1 | E1P (accepted) |
+| FP-2a, FP-2b | yes, after FP-1 | E1P (accepted) |
 | FP-3 | no | E1S-2 acceptance |
-| MD-BURGERS (Path 1) | yes | MD-MESH (accepted) |
 
 ### Top risks, ranked **[opinion]**
 
 1. **Toolchain drift.** FloatLib sets `fixedToolchain := true`. Every Lean or Mathlib bump in CFD_Lean then waits for
-   a matching FloatLib revision. *Mitigation:* keep the a priori work in an opt-in target. Pin FloatLib by SHA.
+   a matching FloatLib revision. *Mitigation:* keep the a priori work in a separate Lake package. Pin FloatLib by SHA.
    Keep FloatSpec as the fallback.
 2. **Verification cost of the dependency.** Cold build of the needed closure is about 7 minutes and 1.8 GB. The
    paranoid comparator and the external kernels would have to replay about 460 FloatLib modules. *Mitigation:* cache
@@ -457,7 +536,7 @@ first 2D binary64 certificate should be the cheaper E1-style a posteriori extens
    pinned revision.
 3. **Proof cost.** Threading finiteness through every kernel operation and writing explicit rational constants is
    mechanical but long. Estimate: FP-1 300 lines, FP-2 800–1,500 lines, FP-3 500–1,000 lines.
-4. **Bound pessimism.** The a priori bound is 4–10× the tightest E1P certificate and 100–1000× the measured error. The
+4. **Bound pessimism.** The a priori bound is about 3.5–11× the idealized a posteriori budget and 100–1000× the measured error. The
    per-cell corollary has a factor `N`. This is acceptable for a guarantee, but it is not a sharp estimate.
 5. **`decide`/kernel performance.** Small here. Kernel evaluation is needed only for literal words and controls.
    The study found no need for large `decide +kernel` checks.
@@ -467,20 +546,46 @@ first 2D binary64 certificate should be the cheaper E1-style a posteriori extens
 Scratch project: a Lake package with `lean-toolchain` `leanprover/lean4:v4.36.0`, Mathlib pinned at `fc4f59e5` and each
 candidate required by Git SHA. Mathlib came from `lake exe cache get`. Every build ran under
 `LEAN_NUM_THREADS=2 systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 /usr/bin/time -v`.
-The project was never merged. The full logs were kept outside the repository. The repository keeps the Q3
-[sketch](../benchmarks/fp-feasibility/AddRNE.lean.txt) and the two patches
-([FloatSpec](../benchmarks/fp-feasibility/floatspec-patched.diff), [Flean](../benchmarks/fp-feasibility/flean-patched.diff)).
+The project was never merged. The [build record](../benchmarks/fp-feasibility/README.md) keeps the scratch
+`lakefile.lean`, `lean-toolchain` and `lake-manifest.json`, the check files (Lean files stored as `.lean.txt`), the verbatim `#print axioms` and kernel
+outputs, and a summary of every build (command, error count and first errors, exit status, wall time, peak memory). It
+also keeps the Q3 [sketch](../benchmarks/fp-feasibility/AddRNE.lean.txt) and the two patches
+([FloatSpec](../benchmarks/fp-feasibility/floatspec-patched.diff), [Flean](../benchmarks/fp-feasibility/flean-patched.diff)),
+with provenance and licence notices.
 
 | Step | Command | Result |
 | --- | --- | --- |
 | FloatLib build | `lake build FloatLib.Floats.Formats.IEEE754.Native.AddSub FloatLib.Floats.Formats.BinaryInterchange.Configured.MixedError FloatLib.Floats.Formats.IEEE754.Native.Roundoff` | exit 0, 463 modules, 7:10 wall, 1.76 GB peak, 0 warnings |
-| FloatLib axioms | `#print axioms` on 8 lemmas, including `one_add_mul_abs_roundAt_sub_le_add`, `mixedError_toReal_add`, `mixedError_toReal_sqrt`, `sub_of_sterbenz` | `propext`, `Classical.choice`, `Quot.sound` only |
-| FloatSpec build | `lake build` of the error and bridge modules | first: 30 errors (`linter.concreteInstances` promoted by its `warningAsError`); after turning the lint off: 2 proof errors in `IEEE754/Bits.lean:1955,2010`; after the patch: exit 0, 1:55 wall, 4.7 GB peak |
-| FloatSpec axioms | `#print axioms` on 6 lemmas | the three standard axioms |
-| Flean (MinusGix) build | `lake build` | 6 errors in 3 root modules; 2 patch rounds; then 7 errors in `CommonConstants` (`List.attachWith` API, `grind`); stopped |
-| flean (josephmckinsey) build | `lake build` | 3 errors in `IntRounding` (removed Mathlib lemma, `positivity`); stopped |
-| Core semantics | `decide +kernel` on `0.1+0.2`, `1e308+1e308`, `sqrt 2`, `min 0 (−0)`, `max 1 NaN` | all checked by the kernel in seconds |
-| Q3 sketch | elaborate `AddRNE.lean` | about 7 s; `add_isRNE` depends on `sorryAx` through the 4 lemmas left open |
+| FloatLib axioms | `lake env lean checks/FloatLibAxioms.lean.txt` (8 lemmas) and `checks/FP1Lemmas.lean.txt` (13 lemmas and the two binary64 constants) | exit 0; `propext`, `Classical.choice`, `Quot.sound` only (`logs/12-…`, `logs/13-…`) |
+| FloatSpec build | `lake build` of the error and bridge modules | round 1: exit 1, 31 `error:` lines (`linter.concreteInstances`, promoted by its `warningAsError`), 1:12, 4.3 GB; round 2 (lint off): exit 1, 2 proof sites in `IEEE754/Bits.lean:1955,2010`, 1:55, 4.7 GB; round 3 (patched): exit 0, 0:08 incremental, 3.9 GB |
+| FloatSpec axioms | `lake env lean checks/FloatSpecAxioms.lean.txt` (6 lemmas) | the three standard axioms (`logs/44-…`) |
+| Flean (MinusGix) build | `lake build` of 4 modules | exit 1: 5 errors in 3 modules (`simp` no progress, duplicate declarations); round 1: 1 error in `ToVal`; round 2: 4 errors in `CommonConstants` (`rewrite`, `grind`); stopped |
+| flean (josephmckinsey) build | `lake build Flean` | exit 1: 3 errors in `IntRounding` (removed Mathlib lemma, `positivity`); stopped |
+| Core semantics | `decide +kernel` in `checks/KernelControls.lean.txt` and the sketch: `0.1+0.2`, `1e308+1e308`, `sqrt 2`, `min 0 (−0)`, `max 1 NaN`, NaN canonicalization | exit 0, checked by the kernel in seconds (`logs/24-…`, `logs/23-…`) |
+| Q3 sketch | `lake env lean` on `AddRNE.lean.txt` renamed to `.lean` | about 7 s; 4 `sorry` warnings; `add_isRNE` depends on `sorryAx` through lemmas (A)–(D) (`logs/23-…`) |
 
 Not verified: the native-toolchain health of Flean and FloatSpec (only their CI status was read), FloatLib modules
-outside the built closure, and the FloatLib paper.
+outside the built closure, and the content of the FloatLib paper.
+
+## Appendix B — related work
+
+These works are cited from their published records **[reported]**. We did not reproduce their results.
+
+- S. Boldo, F. Clément, J.-C. Filliâtre, M. Mayero, G. Melquiond, P. Weis. *Wave equation numerical resolution: a
+  comprehensive mechanized proof of a C program.* J. Automated Reasoning 50(4), 2013. A Coq proof of discretization
+  **and** round-off error for a second-order finite-difference scheme. It proves an a priori round-off bound that is
+  quadratic in the number of steps, by an energy argument for a linear scheme. Our targets are nonlinear but
+  monotone, so we use L¹ contraction instead of energy.
+- A. E. Kellison, A. W. Appel. *VCFloat2: Floating-point error analysis in Coq.* CPP 2024,
+  doi:10.1145/3636501.3636953. Automatic per-expression round-off bounds. It is the analogue of the running-error
+  analysis of `δ_FE` in Q4. FP-2 would do the same analysis by hand in Lean.
+- S. Boldo, F. Faissole, A. Chapoutot. *Round-off error analysis of explicit one-step numerical integration methods.*
+  ARITH 2017, pp. 82–89; and *Round-off error and exceptional behavior analysis of explicit Runge-Kutta methods.*
+  IEEE Trans. Computers 69(12), 2020, pp. 1745–1756, doi:10.1109/TC.2019.2917902. They bound the global round-off error
+  of explicit Runge-Kutta methods as a local error per step propagated by the **linear stability** of the method, and
+  they exclude underflow and overflow by explicit tests. FP-2 and FP-3 have the same structure: a local bound per step
+  plus a stability property of the exact map. The difference is the stability tool. We use order preservation and L¹
+  contraction of a nonlinear monotone scheme (E1P-2, E1S-2), not the linear stability of a linear problem. Their
+  underflow and overflow tests correspond to our finiteness side conditions.
+- Gorard–Hakim (2025), as requested in review: a web search on 2026-11-30 found no matching publication. It is not
+  cited until a reference is supplied.

@@ -1,0 +1,12 @@
+$ lake build Flean (josephmckinsey)
+# 4 lines containing 'error:' (first 12 shown)
+error: Flean/IntRounding.lean:248:14: Unknown constant `Set.mem_Icc_iff_abs_le.mp`
+error: Flean/IntRounding.lean:287:30: Application type mismatch: The argument
+error: Flean/IntRounding.lean:339:6: failed to prove positivity/nonnegativity/nonzeroness
+error: build failed
+✖ [6378/6395] Building Flean.IntRounding (3.9s)
+Command exited with non-zero status 1
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:12.57
+Maximum resident set size (kbytes): 3504820
+Exit status: 1
+EXIT 1

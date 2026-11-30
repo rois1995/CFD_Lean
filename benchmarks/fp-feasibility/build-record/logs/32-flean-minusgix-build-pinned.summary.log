@@ -1,0 +1,16 @@
+$ LEAN_NUM_THREADS=2 systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 /usr/bin/time -v lake build Flean.Operations.Sterbenz Flean.Operations.Sqrt Flean.Operations.Add Flean.RelativeError
+# 6 lines containing 'error:' (first 12 shown)
+error: Flean/BoundedSymm.lean:28:25: `simp` made no progress
+error: Flean/BoundedSymm.lean:32:25: `simp` made no progress
+error: Flean/BoundedSymm.lean:37:4: `simp` made no progress
+error: Flean/BitVecUtil.lean:99:8: `BitVec.extractLsb'_cast` has already been declared
+error: Flean/Util.lean:141:8: `List.nodup_attachWith` has already been declared
+error: build failed
+✖ [4409/4455] Building Flean.BoundedSymm (883ms)
+✖ [4425/4455] Building Flean.BitVecUtil (1.0s)
+✖ [4440/4505] Building Flean.Util (2.3s)
+Command exited with non-zero status 1
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:15.42
+Maximum resident set size (kbytes): 2832996
+Exit status: 1
+EXIT 1

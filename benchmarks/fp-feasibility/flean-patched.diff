@@ -1,3 +1,10 @@
+# Scratch-build patch, not used by any build. The patched build still failed (see build-record/).
+# Upstream: https://github.com/MinusGix/flean at ab9fe01a3df2111f870c8275a0c76e8ee338cf28
+# Licence: MIT or Apache-2.0 (SPDX: MIT OR Apache-2.0). Copyright (c) 2024-2026 MinusGix (LICENSE-MIT).
+# Modification notice (Apache-2.0 section 4(b)): modified on 2026-11-30 for the CFD_Lean FP feasibility study.
+# Changes: two patch rounds in Flean/BitVecUtil.lean, BoundedSymm.lean, ToVal.lean and Util.lean for
+# Lean v4.36.0 + Mathlib fc4f59e5.
+
 diff --git a/Flean/BitVecUtil.lean b/Flean/BitVecUtil.lean
 index 47e99c1..de2c211 100644
 --- a/Flean/BitVecUtil.lean

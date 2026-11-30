@@ -1,0 +1,10 @@
+$ (patched: linter off + 2 proof sites in Bits) lake build FloatSpec.src.Prop.Sterbenz FloatSpec.src.Prop.Relative FloatSpec.src.Prop.Div_sqrt_error FloatSpec.src.IEEE754.LeanFloat
+# 3 lines containing 'error:' (first 12 shown)
+⚠ [6435/6457] Ran FloatSpec.src.Prop.Plus_error:irArts
+⚠ [6437/6457] Ran FloatSpec.src.Prop.Mult_error:irArts
+⚠ [6439/6457] Ran FloatSpec.src.Prop.Div_sqrt_error:irArts
+Build completed successfully (6457 jobs).
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.90
+Maximum resident set size (kbytes): 3937668
+Exit status: 0
+EXIT 0

@@ -1,0 +1,36 @@
+import FloatLib.Floats.Formats.IEEE754.Native.AddSub
+import FloatLib.Floats.Formats.IEEE754.Native.MulDiv
+import FloatLib.Floats.Formats.IEEE754.Native.Roundoff
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Semantics
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.DivisionSemantics
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.SignedSemantics.Subtraction
+import FloatLib.Floats.Formats.BinaryInterchange.Analysis.HalfUlp
+import FloatLib.Floats.Formats.BinaryInterchange.Analysis.StandardModel
+import FloatLib.Floats.Formats.BinaryInterchange.Analysis.MixedError.Rounding
+import FloatLib.Floats.Formats.BinaryInterchange.IntervalSemantics.Order
+
+open FloatLib.Floats.Formats.BinaryInterchange
+
+-- binary64 constants of the standard model
+example : Model.unitRoundoffAt FloatFormat.binary64 = (2 : ℝ) ^ (-53 : ℤ) := by
+  rw [Model.unitRoundoffAt_eq]; rfl
+example : Model.underflowErrorAt FloatFormat.binary64 = (2 : ℝ) ^ (-1075 : ℤ) := by
+  rw [Model.underflowErrorAt_eq]; rfl
+
+-- step (i): core Float operation = FloatLib Binary64 operation
+#print axioms FloatLib.Floats.ExecFloat.Binary.ofFloat_add_of_isFinite
+#print axioms FloatLib.Floats.ExecFloat.Binary.ofFloat_sub_of_isFinite
+#print axioms FloatLib.Floats.ExecFloat.Binary.ofFloat_mul_of_isFinite
+#print axioms FloatLib.Floats.ExecFloat.Binary.ofFloat_div_of_isFinite
+#print axioms FloatLib.Floats.ExecFloat.Binary.ofFloat_ofNat
+-- step (ii): Model operation = roundAt (nearest even) of the exact result, for a finite result
+#check @Model.toReal_add_eq_roundAt
+#print axioms Model.toReal_add_eq_roundAt
+#print axioms Model.toReal_sub_eq_roundAt
+#print axioms Model.toReal_mul_eq_roundAt
+#print axioms Model.toReal_div_eq_roundAt
+-- error bound of roundAt, finiteness and order
+#print axioms Model.one_add_mul_abs_roundAt_sub_le_add
+#print axioms Model.isFinite_add_of_mixedError
+#print axioms Model.abs_toReal_le_posMaxFinite_of_isFinite
+#print axioms Model.Interval.le_iff_toReal_le_of_isFinite

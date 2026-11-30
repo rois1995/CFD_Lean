@@ -1,0 +1,63 @@
+Formats.BinaryInterchange.Model.one_add_mul_abs_roundAt_sub_le_add : ∀ (fmt : Formats.BinaryInterchange.FloatFormat)
+  (x : ℝ),
+  (1 + Formats.BinaryInterchange.Model.unitRoundoffAt fmt) * |Formats.BinaryInterchange.Model.roundAt fmt x - x| ≤
+    Formats.BinaryInterchange.Model.unitRoundoffAt fmt * |x| +
+      (1 + Formats.BinaryInterchange.Model.unitRoundoffAt fmt) * Formats.BinaryInterchange.Model.underflowErrorAt fmt
+'FloatLib.Floats.Formats.BinaryInterchange.Model.one_add_mul_abs_roundAt_sub_le_add' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloatLib.Floats.Formats.BinaryInterchange.Model.abs_roundAt_add_sub_le_of_genericFormat' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloatLib.Floats.ExecFloat.Binary.mixedError_toReal_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FloatLib.Floats.ExecFloat.Binary.mixedError_toReal_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ExecFloat.Binary.sub_of_sterbenz : ∀ {format : Formats.BinaryInterchange.FloatFormat}
+  {plan : Formats.BinaryInterchange.Configured.StoragePlan format} {code : Type}
+  [inst : ExecFloat.ModelCodec plan (Formats.BinaryInterchange.Model format) code] {x₀ y₀ rx ax ry ay : ℝ}
+  [inst_1 : ExecFloat.Backend.PolicyFor (Formats.BinaryInterchange.Configured.Family format code plan)]
+  [cap : ExecFloat.Sub (Formats.BinaryInterchange.Configured.Family format code plan)]
+  [ExecFloat.Capability.HasSpec cap Formats.BinaryInterchange.Configured.Spec.sub]
+  {left right :
+    ExecFloat.Binary format.expWidth format.fracWidth format.encoding format.exponentBias ⋯ ⋯ ⋯ ⋯ plan code},
+  left.isFinite = true →
+    right.isFinite = true →
+      FloatLib.Numerics.MixedError left.toReal x₀ rx ax →
+        FloatLib.Numerics.MixedError right.toReal y₀ ry ay →
+          0 ≤ left.toReal * right.toReal →
+            |left.toReal| ≤ 2 * |right.toReal| →
+              |right.toReal| ≤ 2 * |left.toReal| →
+                autoParam (format.isIEEE = true) ExecFloat.Binary.sub_of_sterbenz._auto_1 →
+                  (left - right).isFinite = true ∧
+                    FloatLib.Numerics.MixedError (left - right).toReal (x₀ - y₀) 0 (rx * |x₀| + ax + (ry * |y₀| + ay))
+'FloatLib.Floats.ExecFloat.Binary.sub_of_sterbenz' depends on axioms: [propext, Classical.choice, Quot.sound]
+ExecFloat.Binary.ofFloat_add_of_isFinite : ∀ (x y : Float),
+  x.isFinite = true →
+    y.isFinite = true → ExecFloat.Binary.ofFloat (x + y) = ExecFloat.Binary.ofFloat x + ExecFloat.Binary.ofFloat y
+'FloatLib.Floats.ExecFloat.Binary.ofFloat_add_of_isFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FloatLib.Floats.ExecFloat.Binary.toModel_ofFloat_add_of_isFinite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloatLib.Floats.ExecFloat.Binary.toReal_ofFloat_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+	Command being timed: "lake env lean <scratch>/axioms/FloatLibAxioms.lean"
+	User time (seconds): 2.00
+	System time (seconds): 1.02
+	Percent of CPU this job got: 101%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.97
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3141252
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 114715
+	Voluntary context switches: 2891
+	Involuntary context switches: 185
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

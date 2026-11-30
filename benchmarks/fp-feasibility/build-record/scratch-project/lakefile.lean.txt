@@ -1,0 +1,20 @@
+import Lake
+open Lake DSL
+
+package pin where
+
+require mathlib from git
+  "https://github.com/leanprover-community/mathlib4" @ "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+lean_lib Pin where
+
+require floatlib from git
+  "https://github.com/lean-dojo/FloatLib.git" @ "7835e85cafd3cc9af7ebfe194fa36c51f5e7a97c"
+
+require cslib from git
+  "https://github.com/leanprover/cslib" @ "22b39634cb3dc80d829683ad1f65c5680b722309"
+
+require FloatSpec from "../floatspec-patched"
+
+require flean from git
+  "https://github.com/josephmckinsey/flean" @ "b5e0bde66ee5b08edeb32b53d8aef80031df13ae"

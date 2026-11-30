@@ -1,0 +1,15 @@
+$ (patched copy, round 2) lake build Flean.Operations.Sterbenz Flean.Operations.Sqrt Flean.Operations.Add Flean.RelativeError
+# 7 lines containing 'error:' (first 12 shown)
+error: Flean/CommonConstants.lean:354:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+Full error:
+error: Flean/CommonConstants.lean:405:4: `grind` failed
+error: Flean/CommonConstants.lean:407:4: `grind` failed
+error: Flean/CommonConstants.lean:474:6: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+Full error:
+error: build failed
+✖ [4452/4505] Building Flean.CommonConstants (3.9s)
+Command exited with non-zero status 1
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.93
+Maximum resident set size (kbytes): 2745168
+Exit status: 1
+EXIT 1
