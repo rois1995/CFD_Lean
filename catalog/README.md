@@ -319,25 +319,25 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.constant_defect` | MD-K | FVM | accepted | Compatible interior and boundary transfers at a constant state map the cell area-vector defect to the cell residual. |
 | `CFDLean.FixedMesh.constant_residual` | MD-K | FVM | accepted | Geometric closure and compatible constant-state transfers give a zero cell residual. |
 | `CFDLean.FixedMesh.residual_reindex` | FG-R | FVM | accepted | An independent relabeling of cells and both face sets preserves every cell residual. |
-| `CFDLean.FixedMesh.Reconstruction.gradient_constant` | LR-K | FVM | pending | The constant field recovers a zero gradient. |
-| `CFDLean.FixedMesh.Reconstruction.constant_traces` | LR-K | FVM | pending | Constant data give constant interior and boundary traces. |
-| `CFDLean.FixedMesh.Reconstruction.gradient_affine` | LR-A | FVM | pending | A nonsingular two-direction stencil recovers the gradient of affine samples. |
-| `CFDLean.FixedMesh.Reconstruction.evaluate_affine` | LR-A | FVM | pending | The affine gradient and cell value recover the affine field at the evaluation point. |
-| `CFDLean.FixedMesh.Reconstruction.affine_interiorTrace` | LR-A | FVM | pending | Affine interior traces need valid stencils only at the tail and head. |
-| `CFDLean.FixedMesh.Reconstruction.affine_boundaryTrace` | LR-A | FVM | pending | The affine boundary trace needs a valid stencil only at the owner. |
-| `CFDLean.FixedMesh.Reconstruction.affine_traces` | LR-A | FVM | pending | Both ordered interior traces and each boundary owner trace reproduce the affine value. |
-| `CFDLean.FixedMesh.Reconstruction.trace_ownership` | LR-O | FVM | pending | The ordered interior and outward boundary traces read the accepted endpoints and owner. |
-| `CFDLean.FixedMesh.Reconstruction.interiorTraces_reverse` | LR-O | FVM | pending | Reversing an interior face swaps the two scalar traces. |
-| `CFDLean.FixedMesh.Reconstruction.stencil_data_reindex` | LR-R | FVM | pending | Both displacement equations retain the same vector and scalar differences after relabeling. |
-| `CFDLean.FixedMesh.Reconstruction.determinant_reindex` | LR-R | FVM | pending | Transported stencils have identical centroid determinants. |
-| `CFDLean.FixedMesh.Reconstruction.validStencil_reindex` | LR-R | FVM | pending | Local stencil non-singularity is invariant under cell relabeling. |
-| `CFDLean.FixedMesh.Reconstruction.gradient_reindex` | LR-R | FVM | pending | The recovered scalar gradient is invariant under coherent cell and stencil relabeling. |
-| `CFDLean.FixedMesh.Reconstruction.evaluate_reindex` | LR-R | FVM | pending | Relabeled evaluation agrees at the same physical point. |
-| `CFDLean.FixedMesh.Reconstruction.interiorTraces_reindex` | LR-R | FVM | pending | Independent cell and face relabelings preserve ordered interior traces. |
-| `CFDLean.FixedMesh.Reconstruction.boundaryTrace_reindex` | LR-R | FVM | pending | Independent cell and boundary relabelings preserve the boundary owner trace. |
-| `CFDLean.FixedMesh.Reconstruction.evaluate_zero` | LR-Z | FVM | pending | Evaluation with zero gradient gives the cell value. |
-| `CFDLean.FixedMesh.Reconstruction.interiorTraces_zero` | LR-Z | FVM | pending | Two zero gradients give the ordered piecewise-constant traces. |
-| `CFDLean.FixedMesh.Reconstruction.boundaryTrace_zero` | LR-Z | FVM | pending | Zero gradient gives the boundary owner value. |
+| `CFDLean.FixedMesh.Reconstruction.gradient_constant` | LR-K | FVM | accepted | The constant field recovers a zero gradient. |
+| `CFDLean.FixedMesh.Reconstruction.constant_traces` | LR-K | FVM | accepted | Constant data give constant interior and boundary traces. |
+| `CFDLean.FixedMesh.Reconstruction.gradient_affine` | LR-A | FVM | accepted | A nonsingular two-direction stencil recovers the gradient of affine samples. |
+| `CFDLean.FixedMesh.Reconstruction.evaluate_affine` | LR-A | FVM | accepted | The affine gradient and cell value recover the affine field at the evaluation point. |
+| `CFDLean.FixedMesh.Reconstruction.affine_interiorTrace` | LR-A | FVM | accepted | Affine interior traces need valid stencils only at the tail and head. |
+| `CFDLean.FixedMesh.Reconstruction.affine_boundaryTrace` | LR-A | FVM | accepted | The affine boundary trace needs a valid stencil only at the owner. |
+| `CFDLean.FixedMesh.Reconstruction.affine_traces` | LR-A | FVM | accepted | Both ordered interior traces and each boundary owner trace reproduce the affine value. |
+| `CFDLean.FixedMesh.Reconstruction.trace_ownership` | LR-O | FVM | accepted | The ordered interior and outward boundary traces read the accepted endpoints and owner. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTraces_reverse` | LR-O | FVM | accepted | Reversing an interior face swaps the two scalar traces. |
+| `CFDLean.FixedMesh.Reconstruction.stencil_data_reindex` | LR-R | FVM | accepted | Both displacement equations retain the same vector and scalar differences after relabeling. |
+| `CFDLean.FixedMesh.Reconstruction.determinant_reindex` | LR-R | FVM | accepted | Transported stencils have identical centroid determinants. |
+| `CFDLean.FixedMesh.Reconstruction.validStencil_reindex` | LR-R | FVM | accepted | Local stencil non-singularity is invariant under cell relabeling. |
+| `CFDLean.FixedMesh.Reconstruction.gradient_reindex` | LR-R | FVM | accepted | The recovered scalar gradient is invariant under coherent cell and stencil relabeling. |
+| `CFDLean.FixedMesh.Reconstruction.evaluate_reindex` | LR-R | FVM | accepted | Relabeled evaluation agrees at the same physical point. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTraces_reindex` | LR-R | FVM | accepted | Independent cell and face relabelings preserve ordered interior traces. |
+| `CFDLean.FixedMesh.Reconstruction.boundaryTrace_reindex` | LR-R | FVM | accepted | Independent cell and boundary relabelings preserve the boundary owner trace. |
+| `CFDLean.FixedMesh.Reconstruction.evaluate_zero` | LR-Z | FVM | accepted | Evaluation with zero gradient gives the cell value. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTraces_zero` | LR-Z | FVM | accepted | Two zero gradients give the ordered piecewise-constant traces. |
+| `CFDLean.FixedMesh.Reconstruction.boundaryTrace_zero` | LR-Z | FVM | accepted | Zero gradient gives the boundary owner value. |
 
 ## Entropy framework (32)
 

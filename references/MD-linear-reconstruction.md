@@ -26,4 +26,4 @@ gradient systems by elimination.
 The affine claim uses values sampled at the supplied centers. For affine cell averages, those centers
 must be the true volume centroids. The contract makes no conditioning, convergence or solver
 claim. Limiting, boundary policies, systems, time stepping, executable refinement and machine arithmetic
-belong to separate milestones. Independent implementation acceptance is pending.
+belong to separate milestones. [LR implementation acceptance](../reviews/LR/Acceptance.md) covers the five frozen results.
