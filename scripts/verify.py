@@ -1143,6 +1143,8 @@ def main(record_raw_types=False):
          ["MD-MESH-G", "MD-MESH-I", "MD-MESH-LR", "MD-MESH-X"]),
         ("E1P", "E1P-propagation", "E1P", "11bffaf02132192c537312845ee18e22a4675c49",
          ["E1P-1", "E1P-2", "E1P-3", "E1P-4"]),
+        ("E1S", "E1S-ssprk3", "E1S", "712c37dcf9f7299c0417cdd97303fa48121e6d2d",
+         ["E1S-1", "E1S-2", "E1S-3", "E1S-4"]),
     ]:
         record = json.loads(read_source(f"specifications/{results_stem}-results.json"))
         scope = f"specifications/{stem}-proposal.md"
@@ -1151,6 +1153,14 @@ def main(record_raw_types=False):
         results = record["results"]
         if [r["id"] for r in results] != ids:
             raise ValueError(f"Unexpected {milestone} result IDs")
+        if milestone == "E1S":
+            oracle = "benchmarks/ReviewCases/e1s_ssprk3_oracle.py"
+            if results[-1]["proposal_oracle"] != oracle or read_source(oracle) != git_blob(revision, oracle):
+                raise ValueError("E1S oracle differs from its pinned proposal revision")
+            if record["status"] == "scope-frozen":
+                if any(r["declarations"] for r in results):
+                    raise ValueError("E1S scope freeze contains implementation bindings")
+                continue
         if milestone == "MD-MESH":
             if (record["status"] != "accepted"
                     or any(bool(r["declarations"]) == (r["id"] == "MD-MESH-LR") for r in results)
