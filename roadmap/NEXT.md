@@ -22,8 +22,10 @@ The [MD-MESH contract](../specifications/MD-periodic-mesh-proposal.md) has an
 [independent freeze](../reviews/MD-MESH/Contract_Freeze.md) for the periodic geometry, indexing and
 arithmetic-polymorphic generator. The [implementation](../references/MD-periodic-mesh.md) has
 [independent acceptance](../reviews/MD-MESH/Acceptance.md) for G, I and X.
-[LR seam amendment 1](../specifications/MD-linear-reconstruction-amendment-1.md) can now be submitted for
-its own freeze review. Limited reconstruction and solver stepping require their own contract.
+[LR seam amendment 1](../specifications/MD-linear-reconstruction-amendment-1.md) has an
+[independent freeze](../reviews/LR/Amendment-1_Contract_Freeze.md). Its exact-real implementation is next.
+MD-MUSCL follows that implementation, and MD-MUSCL-X follows MD-MUSCL.
+Each requires a separate freeze before implementation.
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
 first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.
@@ -224,7 +226,10 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
 - [x] Record the [independent E1P freeze](../reviews/E1P/Contract_Freeze.md).
 - [x] Implement [E1P Forward Euler propagation](../references/E1P.md) and replay its controls.
 - [x] Record [independent E1P implementation acceptance](../reviews/E1P/Acceptance.md).
-- [ ] Review SSPRK3 propagation (E1S) after E1P, then review uniform limited MUSCL one-step coverage (E1M).
+- [x] Record the [independent E1S scope freeze](../reviews/E1S/Contract_Freeze.md).
+- [x] Implement the [E1S SSPRK3 trajectory certificate](../references/E1S.md) and its structured run evidence.
+- [x] Record [independent E1S implementation acceptance](../reviews/E1S/Acceptance.md).
+- [ ] Review uniform limited MUSCL one-step coverage (E1M).
 
 The Burgers array kernels already use `Scalar α`, with `ScalarSign α` where a limiter needs a sign test. The current
 refinement theorems cover the kernel interpreted over `ℝ`. The native driver selects Lean `Float` (binary64). E1 starts

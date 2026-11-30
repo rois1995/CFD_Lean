@@ -10,33 +10,42 @@ structure Options where
   directory : FilePath
   every : Nat
   e1Budget : Option Rat
+  e1sBudget : Option Rat
+
+private def parseBudget (flag value : String) : Except String Rat := do
+  let error := flag ++ " needs a nonnegative rational NUM/DEN with positive denominator"
+  let [num, den] := value.splitOn "/" | throw error
+  let some n := num.toNat? | throw error
+  let some (d+1) := den.toNat? | throw error
+  return Rat.divInt n (d+1)
 
 def parse (args : List String) : Except String (List String × Option Options) :=
-  loop args [] none none none
+  loop args [] none none none none
 where
-  loop : List String → List String → Option FilePath → Option Nat → Option Rat →
+  loop : List String → List String → Option FilePath → Option Nat → Option Rat → Option Rat →
       Except String (List String × Option Options)
-    | [], kept, some path, every, budget => .ok (kept.reverse, some ⟨path, every.getD 1, budget⟩)
-    | [], kept, none, none, none => .ok (kept.reverse, none)
-    | [], _, none, _, some _ => .error "--e1-budget requires --output"
-    | [], _, none, some _, _ => .error "--snapshot-every requires --output"
-    | "--output" :: path :: rest, kept, none, every, budget =>
+    | [], kept, some path, every, budget, trajectory =>
+      .ok (kept.reverse, some ⟨path, every.getD 1, budget, trajectory⟩)
+    | [], kept, none, none, none, none => .ok (kept.reverse, none)
+    | [], _, none, _, _, some _ => .error "--e1s-budget requires --output"
+    | [], _, none, _, some _, _ => .error "--e1-budget requires --output"
+    | [], _, none, some _, _, _ => .error "--snapshot-every requires --output"
+    | "--output" :: path :: rest, kept, none, every, budget, trajectory =>
       if path.isEmpty || path.startsWith "--" then .error "--output needs a directory"
-      else loop rest kept (some ⟨path⟩) every budget
-    | "--snapshot-every" :: count :: rest, kept, path, none, budget =>
+      else loop rest kept (some ⟨path⟩) every budget trajectory
+    | "--snapshot-every" :: count :: rest, kept, path, none, budget, trajectory =>
       match count.toNat? with
-      | some (n+1) => loop rest kept path (some (n+1)) budget
+      | some (n+1) => loop rest kept path (some (n+1)) budget trajectory
       | _ => .error "--snapshot-every needs a positive step count"
-    | "--e1-budget" :: value :: rest, kept, path, every, none => do
-      let error := "--e1-budget needs a nonnegative rational NUM/DEN with positive denominator"
-      let [num, den] := value.splitOn "/" | throw error
-      let some n := num.toNat? | throw error
-      let some (d+1) := den.toNat? | throw error
-      loop rest kept path every (some (Rat.divInt n (d+1)))
-    | "--output" :: _, _, _, _, _ => .error "specify one --output directory"
-    | "--snapshot-every" :: _, _, _, _, _ => .error "specify one --snapshot-every count"
-    | "--e1-budget" :: _, _, _, _, _ => .error "specify one --e1-budget NUM/DEN"
-    | arg :: rest, kept, path, every, budget => loop rest (arg :: kept) path every budget
+    | "--e1-budget" :: value :: rest, kept, path, every, none, trajectory => do
+      loop rest kept path every (some (← parseBudget "--e1-budget" value)) trajectory
+    | "--e1s-budget" :: value :: rest, kept, path, every, budget, none => do
+      loop rest kept path every budget (some (← parseBudget "--e1s-budget" value))
+    | "--output" :: _, _, _, _, _, _ => .error "specify one --output directory"
+    | "--snapshot-every" :: _, _, _, _, _, _ => .error "specify one --snapshot-every count"
+    | "--e1-budget" :: _, _, _, _, _, _ => .error "specify one --e1-budget NUM/DEN"
+    | "--e1s-budget" :: _, _, _, _, _, _ => .error "specify one --e1s-budget NUM/DEN"
+    | arg :: rest, kept, path, every, budget, trajectory => loop rest (arg :: kept) path every budget trajectory
 
 structure Cell where
   x : Float
@@ -128,7 +137,9 @@ def e1Status (status reason : String) : List (String × Json) :=
 
 def Writer.finish (writer : Writer) (steps : Nat) (time : Float)
     (reference : Option (Array (List Float)) := none)
-    (e1 : List (String × Json) := e1Status "out-of-scope" "model-or-dimension") : IO Unit := do
+    (e1 : List (String × Json) := e1Status "out-of-scope" "model-or-dimension")
+    (e1s : List (String × Json) := e1Status "out-of-scope" "requires-uniform-first-order-burgers-ssprk3") :
+    IO Unit := do
   if let some state := reference then
     writeState writer (writer.options.directory / "reference.csv") steps time state
   writer.diagnostics.flush
@@ -138,11 +149,16 @@ def Writer.finish (writer : Writer) (steps : Nat) (time : Float)
     ("contract", toJson "E1"),
     ("contract_revision", toJson "4b914b5bb3ea39ded55b958f5b29d72b7bd20c80"),
     ("requested_budget", toJson (writer.options.e1Budget.map toString))] ++ e1)
+  let trajectory := writer.options.e1sBudget.toList.map fun budget =>
+    ("trajectory_certification", Json.mkObj ([
+      ("schema_version", toJson (1 : Nat)), ("contract", toJson "E1S"),
+      ("contract_revision", toJson "712c37dcf9f7299c0417cdd97303fa48121e6d2d"),
+      ("requested_stage_budget", toJson (toString budget))] ++ e1s))
   let manifest := Json.mkObj (writer.metadata ++ [
     ("format_version", toJson (1 : Nat)), ("revision", toJson revision),
     ("certification", certification), ("arithmetic_backend", toJson "Float/binary64"), ("initial_time", toJson (0 : Nat)),
     ("final_time", number time), ("steps", toJson steps), ("snapshot_every", toJson writer.options.every),
-    ("components", toJson writer.components), ("reference", if reference.isSome then toJson "reference.csv" else .null)])
+    ("components", toJson writer.components), ("reference", if reference.isSome then toJson "reference.csv" else .null)] ++ trajectory)
   -- The manifest is the completion marker.
   IO.FS.writeFile (writer.options.directory / "run.json") (manifest.pretty ++ "\n")
 
