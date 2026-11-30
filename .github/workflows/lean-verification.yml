@@ -92,12 +92,14 @@ jobs:
       - name: Check proposed arithmetic and finite-volume controls
         if: steps.docs.outputs.only != 'true'
         run: |
-          ~/.elan/bin/lake build --wfail ReviewCases e1NativeReplay e1TrajectoryReplay
+          ~/.elan/bin/lake build --wfail ReviewCases e1NativeReplay e1TrajectoryReplay e1PropagationReplay
           ~/.elan/bin/lean --version
           sha256sum .lake/build/bin/e1NativeReplay
           .lake/build/bin/e1NativeReplay
           sha256sum .lake/build/bin/e1TrajectoryReplay
           .lake/build/bin/e1TrajectoryReplay
+          sha256sum .lake/build/bin/e1PropagationReplay
+          .lake/build/bin/e1PropagationReplay
           python3 benchmarks/ReviewCases/e1p_propagation_oracle.py
       - name: Build Burgers modules
         if: steps.docs.outputs.only != 'true'

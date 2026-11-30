@@ -69,7 +69,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
-                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "pending"}
+                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "pending", "E1P": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1139,8 +1139,11 @@ def main(record_raw_types=False):
         ("SA", "MD-scalar-advection", "f32c86233f92f5c4de6b2749a5ff82cb0915e140", ["SA-F", "SA-K", "SA-C"]),
         ("LR", "MD-linear-reconstruction", "2430f5d99417ce8e378eb152066e210acd067ba3",
          ["LR-K", "LR-A", "LR-O", "LR-R", "LR-Z"]),
+        ("E1P", "E1P-propagation", "11bffaf02132192c537312845ee18e22a4675c49",
+         ["E1P-1", "E1P-2", "E1P-3", "E1P-4"]),
     ]:
-        record = json.loads(read_source(f"specifications/{stem}-results.json"))
+        results = "E1P" if milestone == "E1P" else stem
+        record = json.loads(read_source(f"specifications/{results}-results.json"))
         scope = f"specifications/{stem}-proposal.md"
         if record["scope"] != scope or read_source(scope) != git_blob(revision, scope):
             raise ValueError(f"{milestone} scope differs from its pinned proposal revision")

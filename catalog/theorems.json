@@ -8610,6 +8610,84 @@
       ],
       "summary": "Zero gradient gives the boundary owner value.",
       "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.Time.l1_contraction",
+      "id": "E1P-1",
+      "milestone": "E1P",
+      "module": "CFDLean.Time.L1Contraction",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Order and cell-sum preservation on a box imply finite L¹ contraction.",
+      "source": "references/E1P.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Rusanov.eulerStep_monotoneOn",
+      "id": "E1P-2",
+      "milestone": "E1P",
+      "module": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic Burgers Forward Euler step preserves order on the shared CFL box.",
+      "source": "references/E1P.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Rusanov.eulerStep_l1_contraction",
+      "id": "E1P-2",
+      "milestone": "E1P",
+      "module": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The conservative Burgers Forward Euler step contracts L¹ on the shared CFL box.",
+      "source": "references/E1P.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.propagation_bound",
+      "id": "E1P-3",
+      "milestone": "E1P",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Local per-cell bounds accumulate linearly in weighted L¹ along a box-checked trace.",
+      "source": "references/E1P.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.cell_error_le",
+      "id": "E1P-3",
+      "milestone": "E1P",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The weighted L¹ arithmetic bound divided by positive cell width bounds each cell.",
+      "source": "references/E1P.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.checkPropagation_sound",
+      "id": "E1P-4",
+      "milestone": "E1P",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The returned rational prefix bounds enclose the decoded trace relative to the exact-real discrete trajectory.",
+      "source": "references/E1P.md"
     }
   ]
 }

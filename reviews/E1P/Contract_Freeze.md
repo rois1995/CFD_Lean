@@ -8,6 +8,10 @@ The [frozen proposal](../../specifications/E1P-propagation-proposal.md) is pinne
 The corrected revision also clarifies the use of the E1T fixture and labels its out-of-CFL
 numerical cross-check. The accepted E1 and frozen E1T scopes remain in force.
 
+The rebased `b94e347` preserved the reviewed proposal byte-for-byte (SHA-256
+`8e8ad1bda3125654bd7c5d53b6f369f97628cf2737f94fafcb081cec7158a270`).
+The proposal and oracle diff at `11bffaf` contains only the three approved corrections above.
+
 The [result map](../../specifications/E1P-results.json) tracks the four frozen obligations.
 E1P-1 belongs in the reusable time layer, in `CFDLean/Time/L1Contraction.lean`.
 The production claim is the weighted L¹ prefix enclosure under `4A·dt ≤ dx`. Its

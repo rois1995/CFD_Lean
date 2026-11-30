@@ -239,6 +239,20 @@
       "path": "CFDLean/Exec/E1/ExactStep.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.Propagation",
+      "label": "CFDLean.Exec.E1.Propagation",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/Propagation.lean"
+    },
+    {
+      "id": "CFDLean.Exec.E1.PropagationChecker",
+      "label": "CFDLean.Exec.E1.PropagationChecker",
+      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/PropagationChecker.lean"
+    },
+    {
       "id": "CFDLean.Exec.Euler2D",
       "label": "CFDLean.Exec.Euler2D",
       "module": "CFDLean.Exec.Euler2D",
@@ -1226,6 +1240,13 @@
       "path": "CFDLean/Schemes/Burgers/Rusanov.lean"
     },
     {
+      "id": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "label": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "module": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "layer": "Schemes",
+      "path": "CFDLean/Schemes/Burgers/RusanovContraction.lean"
+    },
+    {
       "id": "CFDLean.Schemes.Burgers.RusanovForwardEuler",
       "label": "CFDLean.Schemes.Burgers.RusanovForwardEuler",
       "module": "CFDLean.Schemes.Burgers.RusanovForwardEuler",
@@ -1378,6 +1399,13 @@
       "module": "CFDLean.Time.ForwardEuler",
       "layer": "Time",
       "path": "CFDLean/Time/ForwardEuler.lean"
+    },
+    {
+      "id": "CFDLean.Time.L1Contraction",
+      "label": "CFDLean.Time.L1Contraction",
+      "module": "CFDLean.Time.L1Contraction",
+      "layer": "Time",
+      "path": "CFDLean/Time/L1Contraction.lean"
     },
     {
       "id": "CFDLean.Time.SSP",
@@ -1693,6 +1721,13 @@
       "module": "benchmarks.E1NativeReplay",
       "layer": "Benchmarks",
       "path": "benchmarks/E1NativeReplay.lean"
+    },
+    {
+      "id": "benchmarks.E1PropagationReplay",
+      "label": "benchmarks.E1PropagationReplay",
+      "module": "benchmarks.E1PropagationReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1PropagationReplay.lean"
     },
     {
       "id": "benchmarks.E1TrajectoryReplay",
@@ -2133,6 +2168,34 @@
     {
       "source": "CFDLean.Exec.E1.ExactStep",
       "target": "CFDLean.Exec.RealScalar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.Propagation",
+      "target": "CFDLean.Exec.E1.PropagationChecker",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.Propagation",
+      "target": "CFDLean.Exec.Refinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.Propagation",
+      "target": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Exec.E1.PropagationChecker",
+      "target": "CFDLean.Exec.E1.Budget",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4504,6 +4567,20 @@
       "target_layer": "Schemes"
     },
     {
+      "source": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "target": "CFDLean.Schemes.Burgers.RusanovMuscl",
+      "kind": "import",
+      "source_layer": "Schemes",
+      "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "target": "CFDLean.Time.L1Contraction",
+      "kind": "import",
+      "source_layer": "Schemes",
+      "target_layer": "Time"
+    },
+    {
       "source": "CFDLean.Schemes.Burgers.RusanovForwardEuler",
       "target": "CFDLean.Discrete.Periodic.Conservation",
       "kind": "import",
@@ -5660,6 +5737,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.E1.Propagation",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.Euler2DRefinement",
       "kind": "import",
       "source_layer": "Library",
@@ -6613,6 +6697,13 @@
     {
       "source": "benchmarks.E1NativeReplay",
       "target": "CFDLean.Exec.Kernel",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.E1PropagationReplay",
+      "target": "CFDLean.Exec.E1.PropagationChecker",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
