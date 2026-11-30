@@ -22,7 +22,9 @@ cited theorem is proven but the combination is not. **[pending]** marks a claim 
 not yet settled. **[reported]** marks a statement taken from a third party that we did not check.
 
 Inspected revisions: `develop` at `1035376b8328332c9c8f9d7922934cc2a45f2fec` (also the head of release PR #106),
-E1S proposal PR #105 at `58b8d4afd78207787faa1662235fc4bf74b39e75`, Lean `v4.36.0`
+the frozen E1S scope on `develop` at `db5b5b1568c7c47a7098e2bf0de12815c8ec01ff`
+([E1S proposal](../specifications/E1S-ssprk3-proposal.md), [scope freeze](../reviews/E1S/Contract_Freeze.md); the
+proposal text is identical to the PR #105 head `58b8d4a` that the first version of this study read), Lean `v4.36.0`
 (`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`, as pinned by `lean-toolchain` and [E1](E1.md)), Mathlib
 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 
@@ -214,8 +216,9 @@ lines for `+ − × ÷` and more for `sqrt` **[estimate]**, compared with the 17
 
 Write `H` for the exact-real step and `Ĥ` for the binary64 step decoded to reals. **Reference trajectory.** `H` uses
 the decoded `dt` and `dx` words (and, in 2D, the decoded geometry), and the exact constants `1/2`, `3/4`, `1/4`, `1/3`
-and `2/3`. The reference is `V_0 = decode(U_0)`, `V_{k+1} = H(V_k)`. This is the E1P reference and the E1S reference
-at PR #105 head `58b8d4a` (`S_k = Time.SSP.ssprk3 H_k` with exact coefficients). The `A·2^-54` term of SSPRK3 accounts
+and `2/3`. The reference is `V_0 = decode(U_0)`, `V_{k+1} = H(V_k)`. This is the E1P reference and the reference of the
+[frozen E1S scope](../specifications/E1S-ssprk3-proposal.md#inputs-and-reference-trajectory)
+(`S_k = Time.SSP.ssprk3 H_k` with exact coefficients). The `A·2^-54` term of SSPRK3 accounts
 for the difference between the decoded words of `1/3`, `2/3` and the exact coefficients. An a priori theorem has three
 parts.
 
@@ -280,7 +283,8 @@ result needs no trace, no checker run and no run-specific evidence.
 **Operation inventory** **[inspected]**: three `eulerStepArray` calls and two `axpby` calls
 (`fun p q => a*p + b*q`) with `threeQuarters = 0.75`, `quarter = 0.25`, `third = 1/3` and `twoThirds = 2/3`.
 `3/4` and `1/4` are exact words. `1/3` and `2/3` round to `3fd5555555555555` and `3fe5555555555555`, with errors
-`−1/(3·2^54)` and `−1/(3·2^53)` (as recorded by the E1S proposal at PR #105 head `58b8d4a`).
+`−1/(3·2^54)` and `−1/(3·2^53)` (as recorded by the [frozen E1S scope](../specifications/E1S-ssprk3-proposal.md#local-machine-step-contract); the
+[scope freeze](../reviews/E1S/Contract_Freeze.md#review-clarifications) derives the per-cell contribution `A·2^-54`).
 
 **Local bound** **[estimate]**. Reuse the E1S local combination with a priori budgets instead of checked ones:
 `b = (2/3)·((e₁+e₂)/4 + r₂ + e₃) + r₃ + B·2^-54`. Here `e_j = δ_FE(B_stage,λ)`. The term `r₂ ≤ u·(0.75B + B)` comes
@@ -294,8 +298,8 @@ B2 `ssprk3Step_iterate_stable` **[proven]** keeps them in the box. The machine s
 condition is imposed on `B_n` plus one stage enlargement.
 
 **Propagation** **[proven ingredients]** for E1P-1; **[pending]** for E1S-2. The convex-combination argument is the E1S-2 claim: exact SSPRK3
-is order preserving and sum preserving on the box, so E1P-1 gives L¹ contraction. That claim is **proposed, not yet
-frozen** (PR #105). An a priori SSPRK3 theorem must consume the accepted E1S-2. It must not reprove it. The a priori
+is order preserving and sum preserving on the box, so E1P-1 gives L¹ contraction. That claim is **scope-frozen, not yet
+proven** ([E1S results](../specifications/E1S-results.json), [scope freeze](../reviews/E1S/Contract_Freeze.md)). An a priori SSPRK3 theorem must consume the accepted E1S-2. It must not reprove it. The a priori
 work adds only the a priori `e_j`, `r_j` and the stage box.
 
 **Bound and comparison** **[estimate]** (empirical):
@@ -511,7 +515,8 @@ is a proposal for those contracts.
 - *Controls.* The same oracle on SSPRK3. A control that the default `fv1d` CFL `0.4` is outside the hypothesis.
 - *Out of scope.* As FP-2.
 - *Depends on.* FP-1, FP-2 (local Forward Euler bound) and accepted **E1S-2** (exact SSPRK3 order and sum
-  preservation and contraction) and the E1S-1 coefficient-word facts, cited by declaration once frozen. **Must wait
+  preservation and contraction) and the E1S-1 coefficient-word facts, cited by declaration once E1S binds them (the scope is frozen; the
+  [result map](../specifications/E1S-results.json) has no declarations yet). **Must wait
   for E1S acceptance.** It must not duplicate E1S-1 or E1S-2.
 
 **Later (not in the first three).** FP-4: a 2D Burgers a priori bound, once a 2D Burgers kernel exists (see 4.5). The
@@ -587,5 +592,12 @@ These works are cited from their published records **[reported]**. We did not re
   plus a stability property of the exact map. The difference is the stability tool. We use order preservation and L¹
   contraction of a nonlinear monotone scheme (E1P-2, E1S-2), not the linear stability of a linear problem. Their
   underflow and overflow tests correspond to our finiteness side conditions.
-- Gorard–Hakim (2025), as requested in review: a web search on 2026-11-30 found no matching publication. It is not
-  cited until a reference is supplied.
+- J. Gorard, A. Hakim. *Shock with Confidence: Formal Proofs of Correctness for Hyperbolic Partial Differential
+  Equation Solvers.* arXiv:2503.13877, March 2025 **[reported]**. A pipeline written in Racket generates C code for a
+  hyperbolic solver and proves properties of it (L² stability, flux conservation, physical validity) with a
+  custom-built theorem prover that, per the abstract, respects the algebraic structure of floating-point arithmetic.
+  CFD_Lean instead proves scheme properties in the Lean kernel and states binary64 round-off as explicit enclosures
+  against an exact-real reference trajectory.
+- *Synthesizing Sound and Precise Abstract Transformers for Nonlinear Hyperbolic PDE Solvers* (OOPSLA 2025) would
+  relate to the dyadic-interval direction. On 2026-11-30 we found no primary record (no DOI page, no preprint) that we
+  could open, so it is not cited.
