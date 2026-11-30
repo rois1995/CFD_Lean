@@ -26,6 +26,11 @@ import CFDLean.Geometry.MedianDualBridge
 import CFDLean.Discrete.Mesh
 import CFDLean.Discrete.Galerkin
 import CFDLean.Discrete.Assembly
+import CFDLean.Discrete.FixedMesh
+import CFDLean.Discrete.FixedMeshReconstruction
+import CFDLean.Discrete.PeriodicMesh2D
+import CFDLean.Schemes.ScalarAdvection
+import CFDLean.Schemes.ScalarAdvectionGeometry
 import CFDLean.Discrete.Periodic.Grid
 import CFDLean.Discrete.Periodic.FiniteVolume
 import CFDLean.Discrete.Periodic.Conservation
@@ -33,6 +38,15 @@ import CFDLean.Discrete.Periodic.TotalVariation
 import CFDLean.Discrete.Periodic.Convexity
 import CFDLean.Discrete.Periodic.Muscl
 import CFDLean.Discrete.Periodic.Limiters
+import CFDLean.Discrete.Periodic.Mesh1D
+import CFDLean.Discrete.Periodic.Nonuniform
+import CFDLean.Discrete.Periodic.NonuniformMuscl
+import CFDLean.Discrete.Periodic.MusclReconstruction
+import CFDLean.Discrete.Periodic.Weno
+import CFDLean.Discrete.Periodic.GradedWeno
+import CFDLean.Discrete.Periodic.WenoMoments
+import CFDLean.Discrete.Periodic.NonuniformMusclStability
+import CFDLean.Discrete.Periodic.NonuniformChecks
 
 import CFDLean.Entropy.PairFlux
 import CFDLean.Entropy.Production
@@ -51,7 +65,12 @@ import CFDLean.Schemes.Scalar.Monotone
 import CFDLean.Schemes.Scalar.Lipschitz
 import CFDLean.Schemes.Burgers.Rusanov
 import CFDLean.Schemes.Burgers.RusanovForwardEuler
+import CFDLean.Schemes.Burgers.FV1D
+import CFDLean.Schemes.Euler.FV1DControls
+import CFDLean.Schemes.Euler.Nonuniform
+import CFDLean.Schemes.Euler.NonuniformControls
 import CFDLean.Schemes.Burgers.Controls
+import CFDLean.Schemes.Burgers.GridControls
 import CFDLean.Schemes.Burgers.RusanovStability
 import CFDLean.Schemes.Burgers.StabilityControls
 import CFDLean.Schemes.Burgers.RusanovSSP
@@ -60,12 +79,20 @@ import CFDLean.Schemes.Burgers.RusanovMuscl
 import CFDLean.Schemes.Burgers.MusclControls
 import CFDLean.Schemes.Burgers.RusanovLimiters
 import CFDLean.Schemes.Burgers.LimiterControls
+import CFDLean.Schemes.Burgers.Nonuniform
+import CFDLean.Schemes.Burgers.NonuniformChecks
+import CFDLean.Schemes.Burgers.NonuniformControls
 
 import CFDLean.Time.ExplicitEuler
 import CFDLean.Time.Controls
 import CFDLean.Time.ForwardEuler
 import CFDLean.Time.SSP
 
+import CFDLean.Exec.E1.Binary64
+import CFDLean.Exec.E1.ExactStep
+import CFDLean.Exec.E1.Budget
+import CFDLean.Exec.E1.Propagation
+import CFDLean.Exec.EulerTraces
 import CFDLean.Exec.Kernel
 import CFDLean.Exec.RealScalar
 import CFDLean.Exec.Refinement
@@ -74,5 +101,18 @@ import CFDLean.Exec.MusclRefinement
 import CFDLean.Exec.LimiterKernel
 import CFDLean.Exec.RealScalarSign
 import CFDLean.Exec.LimiterRefinement
+import CFDLean.Exec.FV1DControls
+import CFDLean.Exec.NonuniformKernel
+import CFDLean.Exec.NonuniformKernelSmoke
+import CFDLean.Exec.NonuniformRefinement
+import CFDLean.Exec.NonuniformTransfer
+import CFDLean.Exec.WenoRefinement
+import CFDLean.Exec.EulerReconstructionRefinement
+import CFDLean.Exec.NonuniformControls
 
 import CFDLean.Papers.JST1
+
+import CFDLean.Exec.FixedMeshRefinement
+import CFDLean.Exec.PeriodicMesh2D
+import CFDLean.Exec.FixedMeshFixtures
+import CFDLean.Exec.Euler2DRefinement

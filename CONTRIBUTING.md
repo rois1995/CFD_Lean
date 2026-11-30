@@ -4,10 +4,22 @@ Give the milestone or roadmap item, scope, and validation results in the PR desc
 [architecture guide](ARCHITECTURE.md) shows where code belongs. Match adjacent module, namespace and declaration
 naming, and use [the root umbrella](CFDLean.lean) for new public library exports when applicable.
 
+In the PR that completes a roadmap item, check it off with `- [x]` in [roadmap/NEXT.md](roadmap/NEXT.md).
+For partial work, check off the completed deliverables and keep the overall item open.
+
 ## Branches and releases
 
 - Base task branches on `develop` and target `develop` with the PR. [Integration CI](.github/workflows/integration.yml)
   builds the package and executable, runs the verifier and fixtures, and compares committed evidence.
+  To also run the trusted challenges with the paranoid comparator on a `develop` PR, add the `paranoid` label to the
+  PR. You can also start [the paranoid workflow](.github/workflows/paranoid.yml) for a branch from the Actions tab.
+  On a PR it skips the paper-1 challenge (JST1) unless the PR changes paper-1 files, and it builds only the modules
+  the selected challenges need. This check is optional, and the release PR runs it again with every challenge.
+- Integration CI reuses the compiled modules of unchanged files from a build cache (restored from the same PR or
+  from `develop`, which [Develop build cache](.github/workflows/develop-cache.yml) refreshes after each merge). Lake
+  validates its saved build traces and rebuilds artifacts whose recorded inputs no longer match, so source and import
+  changes invalidate affected modules transitively. Release verification never uses this cache and builds everything
+  from scratch.
 - Promote `develop` to `main` through a release PR. [Release verification](.github/workflows/release.yml) runs the
   integration checks and every trusted challenge with the paranoid comparator. Use a merge commit for the release.
 - For an emergency fix, branch `hotfix/<topic>` from `main` and open a PR into `main` through the same release gate.
@@ -15,9 +27,37 @@ naming, and use [the root umbrella](CFDLean.lean) for new public library exports
 - Use PRs for all changes to `develop` and `main`. Update the PR branch against the target and resolve review
   conversations before merging.
 
+### Owner override for CI
+
+The repository owner `rois1995` can explicitly override required CI on PRs into `develop` or `main`.
+Use `gh pr merge <number> --admin --merge --match-head-commit <reviewed-head-sha>` for the exact PR head reviewed.
+This also bypasses GitHub's up-to-date check. On `main`, it bypasses the CI check of the release PR source, so verify
+that the PR comes from `develop` or a same-repository `hotfix/` branch. Record the reason and any checks run in the PR.
+Both branches still require pull requests and resolved review conversations, and block force pushes and deletion.
+
+### Release tags
+
 Tag a verified release with an annotated `vMAJOR.MINOR.PATCH` tag on its exact `main` merge commit. Record that commit,
-the passing release PR and the catalog, specification and evidence paths in the release notes. Build `burgers1d` from
+the passing release PR and the catalog, specification and evidence paths in the release notes. Build `fv1d` from
 the tagged revision for the release executable. Scientific acceptance remains recorded in the milestone review records.
+
+### Release documentation
+
+Select GitHub Actions as the Pages publishing source. The [release documentation workflow](.github/workflows/documentation-release.yml)
+runs when a stable GitHub Release is published. It verifies the annotated tag against a merge on the first-parent
+history of `main`, checks generated files, and builds the exact revision in strict mode. When the repository is
+public, the workflow publishes that build to Pages. The site header shows the release tag and links to repository
+artifacts use the release commit SHA.
+
+To reproduce the tagged site from its checkout, install [the documentation dependencies](requirements-docs.txt),
+run both graph checks, then build with the release label and commit SHA.
+
+```bash
+CFDLEAN_DOCS_RELEASE="$(git describe --exact-match HEAD)" CFDLEAN_DOCS_REVISION="$(git rev-parse HEAD)" python3 -m mkdocs build --strict
+```
+
+The curated site includes contributor documentation and graph exports. Its relative links support retaining older
+release builds under versioned paths. Artifact links can require repository access.
 
 ## Milestone workflow
 
@@ -46,8 +86,56 @@ review are implementation evidence. Record independent acceptance when the revie
 
 ## Validation
 
+For new or slow proofs, follow the [Lean performance guide](docs/LEAN_PERFORMANCE.md) (measured patterns for fast
+kernel checks, memory cap, measuring build time).
+
 For documentation changes, check relative links and run `git diff --check`. Review the file list for scope. If a document
 is covered by [evidence/SHA256SUMS](evidence/SHA256SUMS), regenerate the manifest with the verifier and check the diff.
+
+For `develop` PRs that only add or edit ordinary Markdown in `docs/`, `roadmap/`, `AGENTS.md`, `ARCHITECTURE.md`,
+`CONTRIBUTING.md`, or `TODO.md`, Integration CI runs the link, anchor, whitespace, and checksum checks without building
+Lean. Other changes use full integration verification. Release PRs use the full release gate.
+
+### CI first
+
+Use GitHub CI as the main check for Lean, contracts and verification tooling. Push the task branch and open a draft PR
+into `develop` as soon as there is new code, then iterate on what CI reports. Quick local checks of the files you
+changed are welcome for fast feedback (`lake env lean Path/File.lean`, under the memory cap of the
+[performance guide](docs/LEAN_PERFORMANCE.md)); avoid routine full local builds and verifier runs.
+
+The evidence files are generated by `scripts/verify.py` and must be committed, but CI cannot commit. When the verifier
+or the evidence comparison fails in Integration CI, CI regenerates a complete evidence set and uploads it as the
+artifact `regenerated-evidence` (kept 7 days). After a verifier failure it first records the raw types and, in its own
+copy only, sets the new pin; the full verifier must then pass, otherwise nothing is uploaded.
+
+```bash
+gh run download <run-id> -n regenerated-evidence -D /tmp/evidence   # run id: gh run list --branch <branch>
+cp /tmp/evidence/* evidence/ && rm -f evidence/RAW_TYPES_SHA256.txt   # then review the diff
+```
+
+Check the diff before committing: the evidence must change only where the PR changed theorems. If `raw-types.json`
+changed, it must contain only additions (or reviewed changes) for the PR's theorems; then set `RAW_TYPES_SHA256` in
+`scripts/verify.py` to the value in the artifact's `RAW_TYPES_SHA256.txt`. Push again; the next run must be green.
+
+### Generated documentation
+
+Edit the [capability registry](catalog/capabilities.json), its cited evidence, or the Lean imports.
+Run both generators and commit the updated pages and graph exports.
+
+```bash
+python3 scripts/generate_capabilities.py
+python3 scripts/generate_import_graph.py
+```
+
+[Documentation CI](.github/workflows/documentation-ci.yml) checks committed outputs and builds the site
+in strict mode. The [local documentation commands](docs/getting-started.md) use the same checks.
+When hosted CI is unavailable, run the generators in `--check` mode, `python3 scripts/verify.py`,
+`lake build` and `python3 -m mkdocs build --strict` on each applicable stack head. Apply the
+[Lean memory cap](docs/LEAN_PERFORMANCE.md#6-run-lean-under-a-memory-cap).
+Record the exact parent and candidate SHAs, pinned toolchain, command exit statuses and SHA-256 hashes
+of the generated pages, exports and relevant registry or theorem evidence in the PR description or reviewer handoff.
+
+### Local checks
 
 For Lean, contracts or verification tooling, use the pinned [Lean toolchain](lean-toolchain) and [Lake manifest](lake-manifest.json).
 Run the following from the repository root. See the [shared verification workflow](.github/workflows/lean-verification.yml)
@@ -72,6 +160,6 @@ Use this command for B0.
 lake comparator --paranoid --config Challenges/BurgersB0.comparator.json
 ```
 
-For a driver or kernel change, also build `burgers1d` and exercise the affected options. For a frozen Euler checkpoint,
+For a driver or kernel change, also build `fv1d` and exercise the affected options. For a frozen Euler checkpoint,
 follow its [replay instructions](references/Euler-Milestones.md). Whole-build `lake check --paranoid` is reserved for an
 explicit request, as the external checkers can require substantial RAM and time.

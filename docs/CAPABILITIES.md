@@ -1,0 +1,81 @@
+<!-- Generated file. Edit its sources and rerun `python3 scripts/generate_capabilities.py`. -->
+# CFD_Lean capabilities
+
+The registry records the status of each capability at the checked-out revision. Acceptance applies to the linked results and their stated hypotheses. Exact-real refinement and native arithmetic have separate evidence.
+
+✅ Accepted · 🟡 Implemented / awaiting acceptance · 🧪 Proposal or scientific review · ⬜ Planned
+
+[GRAPHML](generated/graphs/capabilities.graphml) · [DOT](generated/graphs/capabilities.dot) · [JSON](generated/graphs/capabilities.json)
+ · [Full Mermaid source](generated/capabilities.mmd)
+
+```mermaid
+flowchart TD
+    n_0["CFD_Lean"]
+    n_1["Physics"]
+    n_2["Finite volume"]
+    n_3["Periodic finite volume in 1D"]
+    n_4["Reconstruction"]
+    n_5["Time integration"]
+    n_6["Execution"]
+    n_7["Verification"]
+    n_8["Machine arithmetic"]
+    n_9["Multidimensional"]
+    n_10["Future refinement and backends"]
+    n_0 --> n_1
+    n_0 --> n_2
+    n_2 --> n_3
+    n_2 --> n_4
+    n_0 --> n_5
+    n_0 --> n_6
+    n_0 --> n_7
+    n_0 --> n_8
+    n_0 --> n_9
+    n_0 --> n_10
+```
+
+## Capability evidence
+
+| Capability | Status | Evidence and documentation |
+| --- | --- | --- |
+| Scalar Burgers flux and Rusanov consistency | ✅ Accepted | [B0-F](../specifications/Burgers-B0-results.json), [Burgers-B0.md](../references/Burgers-B0.md) |
+| Ideal-gas Euler state, admissibility and physical flux | ✅ Accepted | [M1](../specifications/M1.md), [M1.md](../references/M1.md) |
+| Uniform Burgers and Euler Rusanov step | ✅ Accepted | [FV1D](../specifications/FV1D-results.json), [Acceptance.md](../reviews/FV1D/Acceptance.md) |
+| Nonuniform geometry and exact-real updates | ✅ Accepted | [FVN](../specifications/FV1D-nonuniform-results.json), [Acceptance.md](../reviews/FVN/Acceptance.md), [FV1D-nonuniform.md](../references/FV1D-nonuniform.md), [Closure_Evidence.md](../reviews/FVN/Closure_Evidence.md) |
+| First-order Euler positivity under CFL hypotheses | ✅ Accepted | [FVP](../specifications/FV1D-positivity-results.json), [Acceptance.md](../reviews/FVP/Acceptance.md) |
+| Piecewise-constant traces (first order) | ✅ Accepted | [FV1D](../specifications/FV1D-results.json) |
+| Uniform Burgers MUSCL and limiter certificates | ✅ Accepted | [B3](../specifications/Burgers-B3-results.json), [B3b](../specifications/Burgers-B3b-results.json), [E0c](../specifications/Burgers-E0c-results.json), [Burgers-B3b.md](../references/Burgers-B3b.md) |
+| Shared oriented-trace interface | ✅ Accepted | [U-C](../specifications/FV1D-WENO-reconstruction-results.json), [U-M](../specifications/FV1D-WENO-reconstruction-results.json), [FV1D-WENO-reconstruction.md](../references/FV1D-WENO-reconstruction.md), [Reconstruction_WENO_Final_Review.md](../reviews/FV1D/2026-11-29/Reconstruction_WENO_Final_Review.md), [Acceptance.md](../reviews/FV1D/2026-11-29/Acceptance.md) |
+| Burgers WENO and graded reconstruction | ✅ Accepted | [U-W](../specifications/FV1D-WENO-reconstruction-results.json), [G-P](../specifications/FV1D-WENO-reconstruction-results.json), [G-I](../specifications/FV1D-WENO-reconstruction-results.json), [B-F](../specifications/FV1D-WENO-reconstruction-results.json), [B-3](../specifications/FV1D-WENO-reconstruction-results.json), [FV1D-WENO-reconstruction.md](../references/FV1D-WENO-reconstruction.md), [Reconstruction_WENO_Final_Review.md](../reviews/FV1D/2026-11-29/Reconstruction_WENO_Final_Review.md), [Acceptance.md](../reviews/FV1D/2026-11-29/Acceptance.md) |
+| Reconstructed Euler traces and executable steps | ✅ Accepted | [FVT](../specifications/FV1D-euler-traces-results.json), [E-T](../specifications/FV1D-WENO-reconstruction-results.json), [E-F](../specifications/FV1D-WENO-reconstruction-results.json), [E-A](../specifications/FV1D-WENO-reconstruction-results.json), [FV1D-euler-traces.md](../references/FV1D-euler-traces.md), [Euler_Reconstruction_Final_Review.md](../reviews/FV1D/2026-11-29/Euler_Reconstruction_Final_Review.md), [Acceptance.md](../reviews/FV1D/2026-11-29/Acceptance.md) |
+| Forward Euler (periodic exact-real step) | ✅ Accepted | [FV1D](../specifications/FV1D-results.json), [B1](../specifications/Burgers-B1-results.json) |
+| SSPRK2 (scalar exact-real composition) | ✅ Accepted | [B2](../specifications/Burgers-B2-results.json) |
+| SSPRK3 (scalar exact-real composition) | ✅ Accepted | [B2](../specifications/Burgers-B2-results.json) |
+| Burgers array kernels and exact-real refinement | ✅ Accepted | [E0](../specifications/Burgers-E0-results.json), [E0b](../specifications/Burgers-E0b-results.json), [E0c](../specifications/Burgers-E0c-results.json) |
+| Uniform and nonuniform FV1D array refinement | ✅ Accepted | [FVA](../specifications/FV1D-array-results.json), [FVNA](../specifications/FV1D-nonuniform-array-results.json), [Acceptance.md](../reviews/FVNA/Acceptance.md) |
+| Native Float / binary64 execution | 🟡 Implemented / awaiting acceptance | [README.md](../CFDLean/Exec/README.md), [FVMain.lean](../FVMain.lean) |
+| Trusted statements and proof bridges | ✅ Accepted | [B0](../specifications/Burgers-B0-results.json), [B1](../specifications/Burgers-B1-results.json), [B2](../specifications/Burgers-B2-results.json), [B3](../specifications/Burgers-B3-results.json), [B3b](../specifications/Burgers-B3b-results.json), [B4](../specifications/Burgers-B4-results.json), [E0](../specifications/Burgers-E0-results.json), [E0b](../specifications/Burgers-E0b-results.json), [E0c](../specifications/Burgers-E0c-results.json), [BurgersB0Challenge.lean](../CFDLean/Verification/BurgersB0Challenge.lean), [BurgersB0Verify.lean](../CFDLean/Verification/BurgersB0Verify.lean), [Trusted_Statements_Handoff.md](../reviews/Burgers-Implementation/Trusted_Statements_Handoff.md), [Scientific_Review_2026-11-29.md](../reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md), [Human_Signoff_2026-11-30.md](../reviews/Burgers-Implementation/Human_Signoff_2026-11-30.md) |
+| Comparator, catalog and evidence | 🟡 Implemented / awaiting acceptance | [BurgersB0.comparator.json](../Challenges/BurgersB0.comparator.json), [verify.py](../scripts/verify.py), [README.md](../catalog/README.md) |
+| E1 one-step binary64 certificate and native replay | ✅ Accepted | [E1](../specifications/E1-results.json), [E1.md](../references/E1.md), [Acceptance.md](../reviews/E1/Acceptance.md) |
+| Median-dual Euler/Roe residual and boundaries | ✅ Accepted | [M2](../specifications/M2-results.json), [M3](../specifications/M3-results.json), [M4](../specifications/M4-results.json), [Euler-Milestones.md](../references/Euler-Milestones.md) |
+| Median-dual Euler explicit update | ✅ Accepted | [M5](../specifications/M5-results.json), [Acceptance.md](../reviews/M5/Acceptance.md), [M5.md](../references/M5.md), [Track_B_Review.md](../reviews/M5/Track_B_Review.md) |
+| Oriented-face two-triangle control | ✅ Accepted | [two_triangle_fixture](../reviews/FV2D/Two_Triangle_Freeze.md), [OrientedTriangles.lean](../benchmarks/ReviewCases/OrientedTriangles.lean) |
+| Fixed-mesh conservative assembly and update | ✅ Accepted | [MD](../specifications/MD-fixed-mesh-assembly-results.json), [MD-fixed-mesh-assembly.md](../references/MD-fixed-mesh-assembly.md), [Acceptance.md](../reviews/MD/Acceptance.md) |
+| Fixed-mesh scalar upwind advection | ✅ Accepted | [SA](../specifications/MD-scalar-advection-results.json), [MD-scalar-advection.md](../references/MD-scalar-advection.md), [Acceptance.md](../reviews/SA/Acceptance.md) |
+| Fixed geometry and cellwise relabeling | ✅ Accepted | [FG](../specifications/MD-fixed-geometry-results.json), [MD-fixed-geometry.md](../references/MD-fixed-geometry.md) |
+| Fixed-mesh 2D scalar linear traces | ✅ Accepted | [LR](../specifications/MD-linear-reconstruction-results.json), [MD-linear-reconstruction.md](../references/MD-linear-reconstruction.md), [Contract_Freeze.md](../reviews/LR/Contract_Freeze.md), [Acceptance.md](../reviews/LR/Acceptance.md) |
+| Periodic Cartesian and sheared 2D mesh | ✅ Accepted | [MD-MESH](../specifications/MD-periodic-mesh-results.json), [MD-periodic-mesh.md](../references/MD-periodic-mesh.md), [Contract_Freeze.md](../reviews/MD-MESH/Contract_Freeze.md), [Acceptance.md](../reviews/MD-MESH/Acceptance.md) |
+| Shared fixed-mesh execution and refinement | ✅ Accepted | [FGA](../specifications/MD-scalar-array-results.json), [E2](../specifications/MD-euler-fv2d-results.json), [MD-euler-fv2d.md](../references/MD-euler-fv2d.md) |
+| Indexed scalar face traversal and exact-real refinement | ✅ Accepted | [FGA](../specifications/MD-scalar-array-results.json), [MD-scalar-array.md](../references/MD-scalar-array.md) |
+| First-order fixed-mesh Euler and fv2d | ✅ Accepted | [E2](../specifications/MD-euler-fv2d-results.json), [MD-euler-fv2d.md](../references/MD-euler-fv2d.md) |
+| ALE | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |
+| AMR | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |
+| MPI | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |
+| GPU | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |
+| JST paper 1 formalization | 🧪 Proposal or scientific review | [JST1](../specifications/JST1/P1-results.json), [README.md](../specifications/JST1/README.md) |
+
+## Next architectural steps
+
+- ALE
+- AMR
+- MPI
+- GPU

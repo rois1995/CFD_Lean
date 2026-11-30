@@ -3,11 +3,13 @@
 CFD_Lean is a Lean 4 library of exact-real contracts and proofs for computational fluid dynamics. It
 formalizes numerical methods and connects the periodic 1D Burgers schemes to an executable array kernel.
 
-| Area | Current coverage |
-|---|---|
-| Euler and Roe | Ideal-gas Euler states and fluxes, Roe linearization and flux, median-dual assembly and boundary transfers. M1–M4 are independently accepted. The M5 lumped explicit Euler update awaits independent acceptance. |
-| Burgers | Periodic uniform-grid Rusanov, Forward Euler and SSP Runge–Kutta, MUSCL limiters, semidiscrete entropy stability, and exact-real array refinement. B0–B4, B3b and E0–E0c await independent acceptance. |
-| JST paper | Formal statements and proofs for paper 1, with shared simplex, mesh and pair-flux results in the numerical core. |
+## Repository capabilities
+
+CFD_Lean includes periodic Burgers and Euler finite-volume infrastructure, nonuniform 1D geometry,
+reconstruction and executable refinement, and the median-dual Euler/Roe line. The
+[capability map](docs/CAPABILITIES.md) records evidence and status for each scope. The
+[architecture graph](docs/ARCHITECTURE-GRAPH.md) follows actual Lean imports. Start with the
+[documentation home](docs/index.md) for the building blocks and contributor guides.
 
 ## Build and run
 
@@ -16,15 +18,18 @@ With [Elan](https://github.com/leanprover/elan) installed, run from the reposito
 
 ```bash
 lake build
-lake exe burgers1d 200 200 0.4
-lake exe burgers1d 200 600 0.12 --limiter vanleer
+lake exe fv1d --model burgers 200 200 0.4
+lake exe fv1d --model burgers 200 600 0.12 --limiter vanleer
+lake exe fv1d --model euler 4 --dump
 ```
 
-The arguments are cell count, step count and CFL number. Add `--dump` for the final cell values.
+The Burgers arguments are cell count, step count and CFL number. Add `--dump` for the final cell values.
 `--muscl` selects unlimited reconstruction, which can overshoot. Use `--limiter minmod` for the
-former E0b behavior. See the [driver and kernel guide](CFDLean/Exec/README.md) for limiter choices.
+former E0b behavior. See the [driver and kernel guide](CFDLean/Exec/README.md) for limiter choices, explicit cell widths and the first-order Euler density-wave comparison.
 
-`burgers1d` runs the kernel with `Float`. The refinement theorems apply to the kernel instantiated
+To migrate a Burgers run, replace `lake exe burgers1d` with `lake exe fv1d --model burgers` and keep the remaining arguments.
+
+`fv1d` runs the kernel with `Float`. The refinement theorems apply to the kernel instantiated
 with `ℝ`. The driver, compiler and floating-point error are outside that proof boundary.
 
 ## Find your way around
@@ -38,3 +43,5 @@ with `ℝ`. The driver, compiler and floating-point error are outside that proof
   [Burgers B0](references/Burgers-B0.md), [B3b](references/Burgers-B3b.md), and [E0c](references/Burgers-E0c.md)
   are entry points into the Burgers contracts and proof maps. [JST1 specifications](specifications/JST1/README.md)
   map the paper statements to their implementations.
+
+The [fixed-mesh 2D reference driver](references/MD-euler-fv2d.md) runs the scalar and Euler fixtures with per-cell dumps and boundary-exchange diagnostics. The exact-real multidimensional executable stack has independent acceptance.

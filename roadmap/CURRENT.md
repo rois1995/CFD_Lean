@@ -1,9 +1,11 @@
 # Roadmap: current state
 
-Status date: 2026-11-26. Toolchain: Lean v4.36.0, Mathlib v4.36.0.
+Status date: 2026-11-30. Toolchain: Lean v4.36.0, Mathlib v4.36.0.
 
 This file is a compact snapshot of what exists today. Historical detail belongs in `references/`, formal contracts in
 `specifications/`, review records in `reviews/`, and theorem coverage in `catalog/`.
+
+The [accepted fixed-mesh execution stack](../references/MD-euler-fv2d.md) runs scalar advection and 2D Euler through one indexed face loop and relates each real-valued step to its mathematical model.
 
 ## Core architecture
 
@@ -31,10 +33,38 @@ These are treated as different realizations of shared numerical concepts rather 
 ## Euler / Roe / median-dual line
 
 - M1--M4 are independently accepted.
-- M5 is implemented and pending independent acceptance.
+- M5 is independently accepted for the six frozen single-update result groups. [Acceptance](../reviews/M5/Acceptance.md).
 - The code includes exact-real Euler state/flux machinery, Roe averages and linearization, spectral decomposition,
   Roe numerical flux, median-dual geometry, boundary transfers, residual assembly and explicit Euler stepping.
 - M6 multi-step composition remains open.
+
+## Shared periodic 1D finite volume
+
+FV1D implements one exact-real Rusanov–Forward Euler step for Burgers and ideal-gas Euler on the same
+uniform periodic grid. The four frozen results cover B0 agreement, M1 equal-state flux, constant states and
+conservation of the three Euler quantities. [Independent implementation acceptance](../reviews/FV1D/Acceptance.md) covers all four results.
+[Contract](../specifications/FV1D.md) · [Proof map](../references/FV1D.md)
+
+FVN repeats the first-order and MUSCL steps on a fixed non-uniform periodic 1D mesh, with one width per cell and
+rescaled MUSCL differences. It is implemented with eight frozen results, three exact controls and a trusted
+challenge for the scalar claims. The independent reviewer accepted the corrected candidate after the binding and
+verification conditions were met. [Acceptance](../reviews/FVN/Acceptance.md).
+[Contract](../specifications/FV1D-nonuniform.md) · [Proof map](../references/FV1D-nonuniform.md)
+
+FVNA adds executable array kernels with one width per cell (first order shared by Burgers and Euler; Burgers MUSCL
+with every limiter and SSPRK2/SSPRK3) and proves that over the reals they compute the FVN steps. The four frozen
+results cover the refinement, the uniform-width specialization and the transferred FVN guarantees, with exact controls
+and a trusted challenge for FVNA-M and FVNA-T. The [independent review](../reviews/FVNA/Acceptance.md) accepted the implementation.
+[Contract](../specifications/FV1D-nonuniform-array.md) · [Proof map](../references/FV1D-nonuniform-array.md)
+
+The shared oriented-trace interface, uniform/graded WENO and Burgers reconstructed execution are independently
+accepted against the amended reconstruction scope at implementation baseline
+`2a9fd68045d61b387dee853a3077cc56662ff6ea`. FVT and the reconstructed Euler path are independently accepted
+against the same baseline, including the paired admissibility fallback, selected-face timestep policy and frozen
+executable controls. This acceptance does not assert positivity of reconstructed updated cell means.
+[Final acceptance](../reviews/FV1D/2026-11-29/Acceptance.md) ·
+[WENO review](../reviews/FV1D/2026-11-29/Reconstruction_WENO_Final_Review.md) ·
+[Euler review](../reviews/FV1D/2026-11-29/Euler_Reconstruction_Final_Review.md)
 
 ## Burgers line
 
@@ -53,11 +83,17 @@ Merged into `main`:
 - E0c: executable MUSCL array kernel with a limiter choice (none, minmod, MC, superbee, van Leer, van Albada),
   refinement for every choice, transferred B3b guarantees (sum for all; bounds and TVD for every limiter).
 
-All Burgers milestones above are implemented and merged, but independent scientific acceptance is still pending.
+All Burgers milestones above are implemented, merged and accepted at `4c77f6e` by the
+[implementation review](../reviews/Burgers-Implementation/Review.md). The revision-pinned
+[scientific review](../reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md) independently assessed the
+trusted statements B0 through E0c as PASS with no mandatory correction. Human/domain-owner scientific approval is
+granted for these statements at revision `a8f77fb30da85a28ec4d7db599d4c5ed04c8f147`.
+[Human sign-off record](../reviews/Burgers-Implementation/Human_Signoff_2026-11-30.md).
+[Statement-by-statement handoff](../reviews/Burgers-Implementation/Trusted_Statements_Handoff.md).
 
 ## Executable status
 
-`lake exe burgers1d` currently supports:
+`lake exe fv1d --model burgers` supports:
 
 - first-order Rusanov;
 - MUSCL + Rusanov, unlimited with `--muscl`, or with `--limiter none|minmod|mc|superbee|vanleer|vanalbada`;
@@ -66,8 +102,14 @@ All Burgers milestones above are implemented and merged, but independent scienti
 - integral diagnostics;
 - optional final-state dump.
 
+The [model-selecting driver](../CFDLean/Exec/README.md#model-selecting-driver) also runs the first-order Euler density wave
+to time 1/8. Both models accept explicit cell widths. The external reviewer
+accepted the implementation at `f297eea`. [Driver acceptance](../reviews/FV1D/Driver_Acceptance.md)
+
 Formal refinement currently connects the executable kernel instantiated over `Real` to the mathematical schemes.
-There is not yet a proof that the machine `Float` run lies within a certified error bound of the exact-real run.
+E1 has [independent acceptance](../reviews/E1/Acceptance.md) for an a posteriori per-cell budget on one
+uniform first-order Burgers Forward Euler step, under the stated native execution assumption. The driver’s
+SSPRK3 trajectory remains outside that result.
 
 ## Verification infrastructure
 
@@ -88,18 +130,22 @@ JST paper material has been folded into `CFDLean/Papers/JST1/`. The catalog cont
 with some proofs delegated to the generic numerical core. Remaining paper gaps and acceptance status are tracked in
 the roadmap and review records.
 
-Status (2026-11-26, status `candidate`): 115 frozen paper-1 statements, all proved with standard axioms
-(`specifications/JST1/P1.md` .. `P6.md`; 37 delegate to MC-N). P4: `prop:wallJST`, `prop:consistency`(b),(c),
+Status (2026-11-27, status `candidate`): 121 frozen paper-1 statements, all proved with standard axioms
+(`specifications/JST1/P1.md` .. `P8.md`; 37 delegate to MC-N). P4: `prop:wallJST`, `prop:consistency`(b),(c),
 `prop:sstpde`, `lem:sstentropy` Hessian. P5: the Ismail-Roe flux is smooth near the diagonal and `F^IR - mean =
 O(|y||Δu|²)` (gap G6, Lean side), and bridge theorems from the paper's Euler definitions to M1 (differences in
 `P5.md`). P6: `∫_T φ_i = m_T` with the Lebesgue integral, `|T| = |det|/d!`, and the Galerkin form of
-`prop:consistency`(b). Not covered: mixed cells that are not affine images of the reference cells (trilinear
-hexahedra). Paper gaps for the paper session: `specifications/JST1/PAPER_GAPS.md` (G5-G7 open, P6 notes).
+`prop:consistency`(b). P7: `lem:avg` for general hexahedra, prisms and pyramids whose pulling sub-tetrahedra keep
+one orientation, and a twisted-cube counterexample without that hypothesis (paper gap G8). P8: a valid trilinear
+hexahedron whose Kuhn split is not a triangulation, and a conforming 8-cell mesh of valid hexahedra whose interior
+vertex 13 has `Σ_k n_13,k = (0, 0, 7/30) ≠ 0` (G8). Paper gaps for the paper session:
+`specifications/JST1/PAPER_GAPS.md` (G1-G8 fixed in the paper on 2026-11-27; current reference
+`/media/rausa/4TB/SU2_Versions/SU2_NewJST/Handbook/paper1/paper1.tex`; two P6 notes remain).
 
 ## Current architectural limitation / next stress test
 
-The Burgers line is still a periodic, uniform-cell, cell-centered FV specialization. The next recommended geometry
-stress test is a non-uniform fixed 1D mesh with explicit cell geometry and geometry-aware MUSCL reconstruction.
+The Burgers line is a periodic, cell-centered FV specialization. The non-uniform fixed 1D mesh with geometry-aware
+MUSCL reconstruction (FVN) and its executable array kernels (FVNA) are implemented. FVNA has independent implementation acceptance.
 
 See:
 

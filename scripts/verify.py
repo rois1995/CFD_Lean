@@ -10,6 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+M5_ACCEPTED_REVISION = "9cf51ff4c2d37965c332ee1da724e8c097d1795c"
 M4_ACCEPTED_REVISION = "3a586a42546cba1784cc79269e3f9d1c5d843f0c"
 M4A_ACCEPTED_REVISION = "37c1e6ee4618b0183135c2795b3aa6ebea2f22d5"
 ACCEPTED_BASELINE = M4_ACCEPTED_REVISION
@@ -58,17 +59,33 @@ CATALOG_FIELDS = ("name", "id", "milestone", "module", "status", "layer", "metho
 CATALOG_LAYERS = ("Foundations", "Geometry", "Discrete operators", "Entropy framework", "Physics models", "Schemes",
                   "Time", "Execution")
 CATALOG_METHODS = (["FEM"], ["FVM"], ["FEM", "FVM"], ["method-free"])
-CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "accepted", "M5": "pending",
-                  "MC-N": "candidate", "B0": "pending", "B1": "pending", "B2": "pending", "B3": "pending",
-                  "B4": "pending", "E0": "pending", "E0b": "pending", "B3b": "pending", "E0c": "pending",
-                  "JST1": "candidate"}
-# Burgers milestones (scalar finite-volume core). For each milestone, specifications/Burgers-<m>-results.json binds every
-# frozen result ID of specifications/Burgers-<m>.md (frozen at the commit `approved`, an ancestor of the implementation)
-# to its definitions and theorems,
-# each in its module. The trusted statement file imports only Mathlib and is hash-pinned here, as is the
-# `lake comparator` challenge that restates the bridge theorems; each bridge theorem has the recorded type, which is
-# its trusted statement, and uses a promised implementation theorem of its result ID. `count` is the number of promised
-# theorems, `bridges` the number of trusted bindings.
+# Burgers B0-B4, B3b, E0, E0b and E0c: implementation accepted at this revision (reviews/Burgers-Implementation).
+# Only these milestones take it (and reviews/Burgers-<m>/Acceptance.md) by default; see BURGERS.
+E1_ACCEPTED_REVISION = "2a9fd68045d61b387dee853a3077cc56662ff6ea"
+E1_ACCEPTANCE = "reviews/E1/Acceptance.md"
+BURGERS_ACCEPTED_REVISION = "4c77f6e145f1f5d8cdd812a02dce2e7324d179c0"
+BURGERS_SERIES = ("B0", "B1", "B2", "B3", "B4", "E0", "E0b", "B3b", "E0c")
+CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "accepted", "M5": "accepted",
+                  "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
+                  "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
+                  "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
+                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "MD-MESH": "accepted"}
+FV_CONTRACTS = [
+    ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
+    ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
+    ("FVA", "specifications/FV1D-array", "0485406650f1edd00d8757f43b156e7b659a4110"),
+]
+
+# Burgers milestones (scalar finite-volume core). For each milestone, its results file `results` (for the Burgers series
+# specifications/Burgers-<m>-results.json) binds every frozen result ID of its contract (frozen at the commit
+# `approved`, an ancestor of the implementation) to its definitions and theorems, each in its module. The trusted
+# statement file imports only Mathlib and is hash-pinned here, as is the `lake comparator` challenge that restates the
+# bridge theorems; each bridge theorem has the recorded type, which is its trusted statement, and uses a promised
+# implementation theorem of its result ID. `count` is the number of promised theorems, `bridges` the number of trusted
+# bindings. `bridge` names the bridge module when it is not CFDLean.Verification.Burgers<m>Verify (the results file
+# must name the same module); `pending` marks a milestone whose independent acceptance is pending (its results file then
+# records "pending", and only then). An accepted milestone outside BURGERS_SERIES names its own `accepted_revision` and
+# `acceptance_record`; it never falls back to the Burgers-series acceptance.
 BURGERS = {
     "B0": {"results": "specifications/Burgers-B0-results.json",
            "approved": "9e4418d25b1a20d5df7e6c9b96b39ab367c58536",
@@ -170,38 +187,87 @@ BURGERS = {
                     "path": "CFDLean/Exec/RealScalarSign.lean",
                     "sha256": "d0959ddb8e4b4cda2b31b5cc1947ae3bbea5cfb7450ad8f0d12334497d43a6e2"}},
             "count": 19, "bridges": 8},
+    # FVN: FV1D on a non-uniform periodic 1D mesh. Its scalar claims have trusted statements, bridges and a comparator
+    # challenge, so it is checked as a Burgers milestone, with its own result map and bridge module (`bridge`).
+    "FVN": {"results": "specifications/FV1D-nonuniform-results.json",
+            "approved": "3eb7cae92331f3107caa942aec4b797577e47d67",
+            "statements": "CFDLean/Verification/FV1DNonuniformChallenge.lean",
+            "statements_sha256": "15919e1b025ba49faba2f897d78f68ea903d062b8c97755209d467bf6f5f4057",
+            "challenge": "Challenges/FV1DNonuniform.lean",
+            "challenge_sha256": "280830599586c4c9dc69980375cd793fbc45f6b4d2715ae2f93c5e5d6ccf7a21",
+            "bridge": "CFDLean.Verification.FV1DNonuniformVerify",
+            "accepted_revision": "8eceb6ba55ed14f040ce4254e27ecba4968b7d96",
+            "acceptance_record": "reviews/FVN/Acceptance.md",
+            "count": 17, "bridges": 9},
+    # FVNA: executable array kernels on the non-uniform periodic 1D mesh. As E0c, the trusted statements of FVNA-M and
+    # FVNA-T import, besides Mathlib, the hash-pinned kernel modules and real instances (`trusted_inputs`), here with
+    # the FVA first-order kernel and the non-uniform kernel. Implementation acceptance is recorded separately.
+    "FVNA": {"results": "specifications/FV1D-nonuniform-array-results.json",
+             "approved": "077a916beaa9b6b8ffbebdb0a3bc1571ff51537a",
+             "statements": "CFDLean/Verification/FV1DNonuniformArrayChallenge.lean",
+             "statements_sha256": "309726e83eafae4da3d60603009cd7cbfd1b1fcd6908e340e6a6e83388be7181",
+             "challenge": "Challenges/FV1DNonuniformArray.lean",
+             "challenge_sha256": "3824441f5eb77e469bee99a16e17aa135a5e910aed543e383b6366df7ac73ebb",
+             "trusted_inputs": {
+                 "CFDLean.Exec.Kernel": {
+                     "path": "CFDLean/Exec/Kernel.lean",
+                     "sha256": "5a01cf45d28ff448ef4a9e823d5c9c6ebb23819ebea49045139b953b90b692ac"},
+                 "CFDLean.Exec.RealScalar": {
+                     "path": "CFDLean/Exec/RealScalar.lean",
+                     "sha256": "1ffa874a796385474f160a5508233bf91d48a356d655477beacb78e9ca5ad17c"},
+                 "CFDLean.Exec.MusclKernel": {
+                     "path": "CFDLean/Exec/MusclKernel.lean",
+                     "sha256": "adf7819d7da436a969a52c76443f61b2661691da03f2d8dd7086f8aa9acac380"},
+                 "CFDLean.Exec.LimiterKernel": {
+                     "path": "CFDLean/Exec/LimiterKernel.lean",
+                     "sha256": "ca3223409971be33a593ed31d8e28f64a55e74a083711393ed96db7c9bf32e50"},
+                 "CFDLean.Exec.RealScalarSign": {
+                     "path": "CFDLean/Exec/RealScalarSign.lean",
+                     "sha256": "d0959ddb8e4b4cda2b31b5cc1947ae3bbea5cfb7450ad8f0d12334497d43a6e2"},
+                 "CFDLean.Exec.FV1D": {
+                     "path": "CFDLean/Exec/FV1D.lean",
+                     "sha256": "d45fb21909fef3491eda48c8712448e494f4e93a5541b86d36599f09e71ceb4e"},
+                 "CFDLean.Exec.NonuniformKernel": {
+                     "path": "CFDLean/Exec/NonuniformKernel.lean",
+                     "sha256": "9b7fbf1e82d0dfa1e05097e992317e20434008c9166a15caa956877de7682f95"}},
+             "bridge": "CFDLean.Verification.FV1DNonuniformArrayVerify",
+             "accepted_revision": "95e571ed1aed64d5b83e57686d0a1209fa5974bc",
+             "acceptance_record": "reviews/FVNA/Acceptance.md",
+             "count": 20, "bridges": 13},
 }
 # MR-2: paper 1 (JST) folded from JST_Paper_Lean into CFDLean/Papers/JST1 (namespace CFDLean.JST1). The frozen statement
 # and definition files are hash-listed in specifications/JST1/frozen.sha256 (the list itself is pinned here); each of
-# the 115 bindings of the P1-P6 result maps is an `example : statement := theorem` line of KernelAudit.lean (elaborated
+# the 121 bindings of the P1-P8 result maps is an `example : statement := theorem` line of KernelAudit.lean (elaborated
 # by the audit run) and its theorem is a root theorem with standard axioms in its module; a binding with a
 # `core_theorem` (the 37 MC-N statements) must use that MC-N theorem directly. CFDLean/Papers has no forbidden token.
 JST1_RESULTS = (("specifications/JST1/P1-results.json", 36), ("specifications/JST1/P2-results.json", 36),
                 ("specifications/JST1/P3-results.json", 20), ("specifications/JST1/P4-results.json", 13),
                 ("specifications/JST1/P5-results.json", 7),
-                ("specifications/JST1/P6-results.json", 3))
-JST1_PAPERS = ("P1", "P2", "P3", "P4", "P5", "P6")
-JST1_COUNT = 115
+                ("specifications/JST1/P6-results.json", 3),
+                ("specifications/JST1/P7-results.json", 4),
+                ("specifications/JST1/P8-results.json", 2))
+JST1_PAPERS = ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8")
+JST1_COUNT = 121
 # MR-3: the pretty and raw types (`pp.notation false`, `pp.coercions false`; field `raw_type` of KernelAudit.lean) of
 # every promised theorem (M1-M5, MC-N, Burgers, JST1: the catalog index) are pinned in evidence/raw-types.json, whose hash is
 # pinned here; a run fails if a type changes. The accepted v4.19 history has no raw types (they cannot be regenerated),
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "670b756c5d86912860e3996550bf12b440b1210df8d6b578063695612fe3e3ab"
+RAW_TYPES_SHA256 = "42f84efa4331ced7f466ce8bb73fb952ce1dc473383d5ba4debc0a004d9000d2"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
-JST1_FROZEN_SHA256 = "c24d5d04d64d77eeb3745ab4f3b80189164a17775e676104581b1b59ae3e1ac3"
-# The JST1 `lake comparator` challenge (pinned) states the 115 frozen statements with `sorry` and imports only the
+JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
+# The JST1 `lake comparator` challenge (pinned) states the 121 frozen statements with `sorry` and imports only the
 # JST1 statement modules; the solution module restates each under the same name, bound to its JST1 proof.
 JST1_CHALLENGE = "Challenges/JST1.lean"
-JST1_CHALLENGE_SHA256 = "42971a7eee131d5e438e7ea114c5e3886043ae0b000f2a9f3e80575ad574250c"
+JST1_CHALLENGE_SHA256 = "8a0d4e6b26fef4d5a38252af135a5cb76a36a259f81d3f6acef6a8edd62b3246"
 JST1_COMPARATOR = "Challenges/JST1.comparator.json"
 JST1_SOLUTION = "CFDLean.Verification.JST1Verify"
-JST1_ID = re.compile(r"P[1-6]-[0-9]+\.[0-9]+[a-z]?")
+JST1_ID = re.compile(r"P[1-8]-[0-9]+\.[0-9]+[a-z]?")
 # The frozen JST1 result IDs are the statement definitions `def P<a>_<b>_<c> : Prop` of the hash-pinned statement files
 # (CFDLean/Papers/JST1/Spec/); ID `P<a>-<b>.<c>` binds statement `CFDLean.JST1.Spec.P<a>_<b>_<c>`.
-JST1_SPEC_DEF = re.compile(r"^def (P[1-6])_([0-9]+)_([0-9]+[a-z]?) : Prop :=", re.MULTILINE)
+JST1_SPEC_DEF = re.compile(r"^def (P[1-8])_([0-9]+)_([0-9]+[a-z]?) : Prop :=", re.MULTILINE)
 FORBIDDEN_ROOT = "CFDLean/Papers"
 FORBIDDEN = re.compile(r"\bsorry\b|\badmit\b|\baxiom\b|native_decide|implemented_by|\bunsafe\b|\bopaque\b|@\[extern"
                        r"|skipKernelTC", re.MULTILINE)
@@ -527,14 +593,36 @@ def imported_modules(data):
     return re.findall(r"^[ \t]*(?:public[ \t]+)?import[ \t]+(\S+)", data.decode(), re.MULTILINE)
 
 
+def burgers_bridge(milestone, pins=None):
+    """The bridge module of a milestone of BURGERS (or of the given pins)."""
+    pins = BURGERS[milestone] if pins is None else pins
+    return pins.get("bridge", f"CFDLean.Verification.Burgers{milestone}Verify")
+
+
+def burgers_acceptance(milestone):
+    """(independent acceptance, acceptance record) of a milestone of BURGERS, for the evidence record. A milestone
+    with its own `accepted_revision` and `acceptance_record` uses them; only BURGERS_SERIES has the series default."""
+    pins = BURGERS[milestone]
+    if pins.get("pending"):
+        return "pending", None
+    if "accepted_revision" in pins or "acceptance_record" in pins:
+        return "accepted at " + pins["accepted_revision"], pins["acceptance_record"]
+    if milestone not in BURGERS_SERIES:
+        raise ValueError(f"{milestone} is neither pending nor has its own acceptance record")
+    return "accepted at " + BURGERS_ACCEPTED_REVISION, f"reviews/Burgers-{milestone}/Acceptance.md"
+
+
 def check_burgers(milestone, rows, record, contract_text, read=read_source, pins=None):
     """One Burgers milestone: the result map covers exactly the frozen IDs; each bound definition and theorem is in its
-    module, each theorem is a root theorem with standard axioms; the trusted statements and the comparator challenge
-    are the pinned files and import only Mathlib and the hash-pinned `trusted_inputs` of the milestone (the code under
-    verification, if any); each bridge theorem states its trusted statement and uses a promised theorem of its
-    result ID."""
+    module, each theorem is a root theorem with standard axioms; the results file records "pending" acceptance exactly
+    when the pins say `pending`; the trusted statements and the comparator challenge are the pinned files and import
+    only Mathlib and the hash-pinned `trusted_inputs` of the milestone (the code under verification, if any); the
+    bridge module is the pinned one, and each bridge theorem states its trusted statement and uses a promised theorem
+    of its result ID."""
     pins = BURGERS[milestone] if pins is None else pins
     check_result_ids(record, contract_text, milestone)
+    if (record["independent_acceptance"] == "pending") != bool(pins.get("pending")):
+        raise ValueError(f"{milestone} results file and pins disagree on pending acceptance")
     modules = record["modules"]
 
     def theorem(name, module):
@@ -566,6 +654,8 @@ def check_burgers(milestone, rows, record, contract_text, read=read_source, pins
     if len(promised) != pins["count"]:
         raise ValueError(f"{milestone} promised theorems differ from the frozen scope")
     trusted = record["trusted"]
+    if trusted["bridge_module"] != burgers_bridge(milestone, pins):
+        raise ValueError(f"{milestone} bridge module differs from the pinned bridge")
     if (trusted["statements"] != pins["statements"] or trusted["statements_sha256"] != pins["statements_sha256"]
             or trusted["comparator_challenge"] != pins["challenge"]
             or trusted["comparator_challenge_sha256"] != pins["challenge_sha256"]):
@@ -741,7 +831,7 @@ def strip_lean_comments(text):
 
 
 def check_jst1(rows, records, audit_text, core_theorems, frozen_ids):
-    """The 115 JST1 bindings: exactly the frozen IDs, each in the result map of its paper part and bound to the
+    """The 121 JST1 bindings: exactly the frozen IDs, each in the result map of its paper part and bound to the
     statement of its ID; unique names in CFDLean.JST1; each bound in the audit (outside comments); each a root theorem
     with standard axioms in its module whose type is its statement; the statement a definition; and a delegated
     binding uses its MC-N theorem."""
@@ -932,7 +1022,7 @@ def main(record_raw_types=False):
     with (evidence / "build.log").open("w") as log:
         subprocess.run(["lake", "build"], env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         # The trusted-statement bridges are not in the `CFDLean` umbrella; KernelAudit.lean imports them.
-        bridges = [f"CFDLean.Verification.Burgers{m}Verify" for m in BURGERS] + [JST1_SOLUTION]
+        bridges = [burgers_bridge(m) for m in BURGERS] + [JST1_SOLUTION]
         subprocess.run(["lake", "build"] + bridges, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
     result = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "KernelAudit.lean"],
                             env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -994,15 +1084,93 @@ def main(record_raw_types=False):
         raise ValueError("JST1 rebinds an M1-M5, MC-N or Burgers promised theorem")
     forbidden_scanned = check_forbidden_tokens(
         [path for path in lean_sources if path.startswith(FORBIDDEN_ROOT + "/")], read_source)
+    fv_indices = {}
+    for milestone, stem, freeze in FV_CONTRACTS:
+        for suffix in (".md", "-approval.md"):
+            path = stem + suffix
+            if read_source(path) != git_blob(freeze, path):
+                raise ValueError(f"{milestone} frozen contract or approval changed: {path}")
+        record = json.loads(read_source(stem + "-results.json"))
+        check_result_ids(record, read_source(stem + ".md").decode(), milestone)
+        fv_indices[milestone] = catalog_index(milestone, record)
+    e1 = json.loads(read_source("specifications/E1-results.json"))
+    if read_source(e1["scope"]) != git_blob("4b914b5bb3ea39ded55b958f5b29d72b7bd20c80", "specifications/E1-burgers-step-proposal.md"):
+        raise ValueError("E1 scope differs from its independently reviewed proposal")
+    if [r["id"] for r in e1["results"]] != ["E1-1", "E1-2", "E1-3", "E1-4"]:
+        raise ValueError("Unexpected E1 result bindings")
+    native = e1["results"][-1]
+    replay = json.loads(read_source(native["provenance"]))
+    if (native["proposal_obligation"] != 4 or native["declarations"] or not native["native_assumption"]
+            or replay["control"] != native["control"] or not (ROOT / native["control"]).is_file()
+            or replay["exit_status"] != 0 or not re.fullmatch(r"[0-9a-f]{64}", replay["executable_sha256"])
+            or replay["output_bits_hex"] != ["3feaaaaaaaaaaaab", "3ff1555555555556", "3ff1555555555555"]):
+        raise ValueError("Incomplete E1 native execution record")
+    if E1_ACCEPTED_REVISION not in read_source(E1_ACCEPTANCE).decode():
+        raise ValueError("E1 acceptance record lacks its reviewed revision")
+    for path in ("CFDLean/Exec/Kernel.lean", "CFDLean/Exec/RealScalar.lean", "lean-toolchain",
+                 "CFDLean/Exec/E1/Binary64.lean", "CFDLean/Exec/E1/ExactStep.lean",
+                 "CFDLean/Exec/E1/Budget.lean", native["control"], native["provenance"],
+                 "specifications/E1-results.json"):
+        if read_source(path) != git_blob(E1_ACCEPTED_REVISION, path):
+            raise ValueError(f"E1 accepted source differs from reviewed revision: {path}")
+    fv_indices["E1"] = catalog_index("E1", e1)
+    traces = json.loads(read_source("specifications/FV1D-euler-traces-results.json"))
+    if read_source(traces["scope"]) != git_blob("5d76e8bea0390161aa388c92ec34f18d57bcbe50", traces["scope"]):
+        raise ValueError("Uniform Euler MUSCL scope differs from its reviewed revision")
+    if [r["id"] for r in traces["results"]] != ["FVT-A", "FVT-M", "FVT-R", "FVT-K"]:
+        raise ValueError("Unexpected uniform Euler trace result bindings")
+    fv_indices["FVT"] = catalog_index("FVT", traces)
+    weno = json.loads(read_source("specifications/FV1D-WENO-reconstruction-results.json"))
+    scope = "specifications/FV1D-WENO-reconstruction-proposal.md"
+    if weno["scope"] != scope or read_source(scope) != git_blob("ba97f56d70d1a20622d4df1e7a6b96655b6426bc", scope):
+        raise ValueError("WENO contract differs from the reviewed and amended scope")
+    if [r["id"] for r in weno["results"]] != ["U-C", "U-M", "U-W", "G-P", "G-I", "G-S", "B-F", "B-3", "E-T", "E-F", "E-A", "E-P", "E-D", "E-R"]:
+        raise ValueError("Unexpected WENO reconstruction result bindings")
+    for r in weno["results"]:
+        for control in r.get("controls", []):
+            if not (ROOT / control).is_file():
+                raise ValueError(f"Missing {r['id']} control: {control}")
+    fv_indices["WENO"] = catalog_index("WENO", weno)
+    for milestone, stem, results_stem, revision, ids in [
+        ("MD", "MD-fixed-mesh-assembly", "MD-fixed-mesh-assembly", "0e1f9fbb9602a89daf6f9ce371f085ef3e8cb3a1", ["MD-C", "MD-K", "MD-U"]),
+        ("FG", "MD-fixed-geometry", "MD-fixed-geometry", "d2e9741d3cff000b60a3b42a1ae808499798a5f1", ["FG-R"]),
+        ("FGA", "MD-scalar-array", "MD-scalar-array", "c8f0fd8cc45b2f4f8d84e81a4e63ff68b40f5d27", ["FGA-F", "FGA-R", "FGA-U"]),
+        ("E2", "MD-euler-fv2d", "MD-euler-fv2d", "d05ef5e3f142875914f7133055bcfe7f3320d318", ["E2-F", "E2-K", "E2-C", "E2-U"]),
+        ("SA", "MD-scalar-advection", "MD-scalar-advection", "f32c86233f92f5c4de6b2749a5ff82cb0915e140", ["SA-F", "SA-K", "SA-C"]),
+        ("LR", "MD-linear-reconstruction", "MD-linear-reconstruction", "2430f5d99417ce8e378eb152066e210acd067ba3",
+         ["LR-K", "LR-A", "LR-O", "LR-R", "LR-Z"]),
+        ("MD-MESH", "MD-periodic-mesh", "MD-periodic-mesh", "62b07fde1c85ca88275d63a02a08c9ab3bbfdce5",
+         ["MD-MESH-G", "MD-MESH-I", "MD-MESH-LR", "MD-MESH-X"]),
+        ("E1P", "E1P-propagation", "E1P", "11bffaf02132192c537312845ee18e22a4675c49",
+         ["E1P-1", "E1P-2", "E1P-3", "E1P-4"]),
+    ]:
+        record = json.loads(read_source(f"specifications/{results_stem}-results.json"))
+        scope = f"specifications/{stem}-proposal.md"
+        if record["scope"] != scope or read_source(scope) != git_blob(revision, scope):
+            raise ValueError(f"{milestone} scope differs from its pinned proposal revision")
+        results = record["results"]
+        if [r["id"] for r in results] != ids:
+            raise ValueError(f"Unexpected {milestone} result IDs")
+        if milestone == "MD-MESH":
+            if (record["status"] != "accepted"
+                    or any(bool(r["declarations"]) == (r["id"] == "MD-MESH-LR") for r in results)
+                    or [r["id"] for r in results if r.get("status") == "deferred"] != ["MD-MESH-LR"]):
+                raise ValueError("Incomplete MD-MESH implementation or premature amendment bindings")
+            oracle = "benchmarks/ReviewCases/periodic_mesh_oracle.py"
+            if read_source(oracle) != git_blob(revision, oracle):
+                raise ValueError("MD-MESH oracle differs from its pinned proposal revision")
+        elif not all(r["declarations"] for r in results):
+            raise ValueError(f"Incomplete {milestone} result bindings")
+        fv_indices[milestone] = catalog_index(milestone, record)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
     for milestone, index in [(m, catalog_index(m, r)) for m, r in
                              [("M2", contract), ("M3", m3), ("M4", m4), ("M5", m5), ("MC-N", mcn)] + list(
-                                 burgers.items())] + [("JST1", jst1_catalog_index(jst1))]:
+                                 burgers.items())] + [("JST1", jst1_catalog_index(jst1))] + list(fv_indices.items()):
         if set(index) & set(catalog_expected):
             raise ValueError(f"{milestone} rebinds a theorem promised by another milestone")
         catalog_expected.update(index)
     if {name for name, (milestone, _) in catalog_expected.items() if milestone != "M1"} != set(promised) | set(
-            mcn_promised) | all_burgers | set(jst1_promised):
+            mcn_promised) | all_burgers | set(jst1_promised) | set().union(*fv_indices.values()):
         raise ValueError("Catalog promise index differs from the active promised theorems")
     catalog = json.loads((ROOT / CATALOG).read_text(encoding="utf-8"))
     catalog_entries = check_catalog(catalog, catalog_expected, rows)
@@ -1042,7 +1210,8 @@ def main(record_raw_types=False):
             raise ValueError(f"Dependency revision or tracked source mismatch: {package['name']}")
     files = [ROOT / name for name in [".gitignore", "README.md", "lean-toolchain", "lakefile.toml",
                                      "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
-                                     "StatementChecks.lean", "Main.lean", RAW_TYPES]]
+                                     "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean", "FV2Main.lean", RAW_TYPES]]
+    files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE))
     for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)
@@ -1078,14 +1247,21 @@ def main(record_raw_types=False):
         "m4_independent_acceptance": "accepted at " + M4_ACCEPTED_REVISION,
         "m5_approval_record": m5["approval_record"],
         "m5_proposal_review": "reviews/M5/proposal-3dcb73d/report/Review_Record.json",
-        "m5_independent_acceptance": "pending implementation review",
+        "m5_independent_acceptance": "accepted at " + M5_ACCEPTED_REVISION,
+        "m5_acceptance_record": "reviews/M5/Acceptance.md",
         "mc_n_results": MC_N_RESULTS, "mc_n_promised_theorems": mcn_promised,
         "mc_n_base_revision": MC_N_BASE_REVISION, "mc_n_unchanged_sources": mcn_sources,
+        "e1_independent_acceptance": "accepted at " + E1_ACCEPTED_REVISION,
+        "e1_acceptance_record": E1_ACCEPTANCE,
         "catalog": CATALOG, "catalog_entries": catalog_entries,
+        "fva_promised_theorems": sorted(fv_indices["FVA"]),
+        "fvp_promised_theorems": sorted(fv_indices["FVP"]),
+        "fv1d_promised_theorems": sorted(fv_indices["FV1D"]),
         "burgers": {milestone: {
             "results": BURGERS[milestone]["results"], "approved_revision": BURGERS[milestone]["approved"],
             "promised_theorems": burgers_promised[milestone], "trusted_bridge_theorems": burgers_bridges[milestone],
-            "independent_acceptance": "pending implementation review"} for milestone in BURGERS},
+            "independent_acceptance": burgers_acceptance(milestone)[0],
+            "acceptance_record": burgers_acceptance(milestone)[1]} for milestone in BURGERS},
         "mr_paths": MR_PATHS, "mr_base_revision": MR_BASE_REVISION, "mr_mapped_files": mr_files,
         "jst1_results": [path for path, _ in JST1_RESULTS], "jst1_promised_theorems": jst1_promised,
         "jst1_delegated_to_core": jst1_delegated, "jst1_frozen": JST1_FROZEN, "jst1_frozen_files": jst1_frozen,

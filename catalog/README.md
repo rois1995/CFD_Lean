@@ -1,18 +1,20 @@
 # CFD_Lean theorem catalog (MC-C)
 
-541 promised theorems, grouped by layer.
+679 promised theorems, grouped by layer.
 
 ## Rules
 
 Each entry of `theorems.json` is one promised theorem: the 15 accepted M1 theorems (M1 has no result map; its
 accepted list is the `#print axioms` list of the hash-pinned `Integrity.lean`, with IDs `M1-1`..`M1-6` for the
 targets of `specifications/M1.md` and `M1-aux` for the finite-sum lemmas), every declaration bound in
-`specifications/M2-results.json` .. `M5-results.json`, every theorem of `specifications/MC-N-results.json`, and the
-115 paper-1 proofs bound in `specifications/JST1/P1-results.json` .. `P6-results.json` (IDs `P1-x.y` .. `P6-x.y`).
+`specifications/M2-results.json` .. `M5-results.json`, the FV1D, FVP, FVA, FVN and FVNA result maps, every theorem of `specifications/MC-N-results.json`, and the
+121 paper-1 proofs bound in `specifications/JST1/P1-results.json` .. `P8-results.json` (IDs `P1-x.y` .. `P8-x.y`).
 
 **Status.** `accepted`: M1-M4, independently accepted (`reviews/*/Acceptance.md`). `pending`: M5, implemented,
-independent review pending. `candidate`: MC-N, moved from JST_Paper_Lean on branch `mc-n`, not yet merged to `main`;
-JST1, the paper-1 statements folded from JST_Paper_Lean by MR-2 and the P4-P6 statements written here (self-checked,
+independent review pending. FV1D is independently accepted (`reviews/FV1D/Acceptance.md`). FVN (FV1D on a
+non-uniform periodic 1D mesh, `specifications/FV1D-nonuniform-results.json`) is `pending`: implemented, independent
+review pending. FVNA is independently accepted (`reviews/FVNA/Acceptance.md`). `candidate`: MC-N, moved from JST_Paper_Lean on branch `mc-n`, not yet merged to `main`;
+JST1, the paper-1 statements folded from JST_Paper_Lean by MR-2 and the P4-P8 statements written here (self-checked,
 AI-reviewed, not independently accepted). The 37 JST1 proofs whose statement is an MC-N theorem delegate to it and carry its layer, tags and summary.
 
 **Layer** (by the mathematical object a statement is about, not by milestone or module):
@@ -41,7 +43,7 @@ AI-reviewed, not independently accepted). The 37 JST1 proofs whose statement is 
 - Entropy statements about one pair of states (a pair flux, its production) are `method-free`; sums over the nodes or
   pairs of a mesh, or semi-discrete rates over dual volumes `V_i`, are `FVM`.
 
-**Burgers** (milestones `B0` .. `B4`, `B3b`, `E0`, `E0b`, `E0c`, status `pending`: implemented, independent review pending). The declarations
+**Burgers** (milestones `B0` .. `B4`, `B3b`, `E0`, `E0b`, `E0c`, status `accepted`: implementation accepted, see `reviews/Burgers-Implementation/Review.md`). The declarations
 bound in `specifications/Burgers-B0-results.json` .. `Burgers-B4-results.json`, `Burgers-B3b-results.json`, `Burgers-E0-results.json`, `Burgers-E0b-results.json` and `Burgers-E0c-results.json`: the scalar two-point-flux finite-volume
 core on a periodic grid, the incremental-form stability lemmas, the convexity of bounded states and of the total
 variation, the MUSCL reconstruction with a limiter certificate (Discrete operators), the flux certificates and the
@@ -60,20 +62,20 @@ that this file equals the generated text. Do not edit by hand.
 | Layer | Theorems | FEM | FVM | FEM + FVM | method-free |
 |---|---:|---:|---:|---:|---:|
 | Foundations | 12 | 0 | 0 | 0 | 12 |
-| Geometry | 69 | 0 | 39 | 4 | 26 |
-| Discrete operators | 89 | 10 | 60 | 19 | 0 |
+| Geometry | 86 | 0 | 54 | 4 | 28 |
+| Discrete operators | 128 | 10 | 99 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 93 | 0 | 0 | 0 | 93 |
-| Schemes | 100 | 7 | 75 | 7 | 11 |
-| Time | 93 | 0 | 73 | 0 | 20 |
-| Execution | 53 | 0 | 53 | 0 | 0 |
-| **Total** | 541 | 17 | 326 | 30 | 168 |
+| Schemes | 116 | 7 | 91 | 7 | 11 |
+| Time | 111 | 0 | 90 | 0 | 21 |
+| Execution | 101 | 0 | 100 | 0 | 1 |
+| **Total** | 679 | 17 | 460 | 30 | 172 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 356 |
-| method-free | 168 |
+| FVM | 490 |
+| method-free | 172 |
 
 | Milestone | Status | Theorems |
 |---|---|---:|
@@ -81,18 +83,31 @@ that this file equals the generated text. Do not edit by hand.
 | M2 | accepted | 66 |
 | M3 | accepted | 51 |
 | M4 | accepted | 39 |
-| M5 | pending | 43 |
+| M5 | accepted | 43 |
 | MC-N | candidate | 37 |
-| B0 | pending | 12 |
-| B1 | pending | 9 |
-| B2 | pending | 23 |
-| B3 | pending | 24 |
-| B4 | pending | 14 |
-| E0 | pending | 20 |
-| E0b | pending | 14 |
-| B3b | pending | 40 |
-| E0c | pending | 19 |
-| JST1 | candidate | 115 |
+| B0 | accepted | 12 |
+| B1 | accepted | 9 |
+| B2 | accepted | 23 |
+| B3 | accepted | 24 |
+| B4 | accepted | 14 |
+| E0 | accepted | 20 |
+| E0b | accepted | 14 |
+| B3b | accepted | 40 |
+| E0c | accepted | 19 |
+| JST1 | candidate | 121 |
+| FV1D | accepted | 4 |
+| FVP | accepted | 1 |
+| FVA | accepted | 2 |
+| FVN | accepted | 17 |
+| FVNA | accepted | 20 |
+| E1 | accepted | 4 |
+| FVT | accepted | 5 |
+| WENO | accepted | 17 |
+| MD | accepted | 4 |
+| SA | accepted | 8 |
+| FG | accepted | 2 |
+| FGA | accepted | 4 |
+| E2 | accepted | 6 |
 
 ## Foundations (12)
 
@@ -111,7 +126,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p4_16_2` | P4-16.2 | method-free | candidate | A symmetric, consistent two-point flux that is C² near the diagonal differs from the mean flux by O(\|u_k − u_i\|²). |
 | `CFDLean.JST1.Proofs.p5_19_1` | P5-19.1 | method-free | candidate | The logarithmic mean is Cⁿ for every n on (0,∞)², across the diagonal a = b (L(a,b) = a·E(ln b − ln a) with E(t) = (eᵗ−1)/t analytic). |
 
-## Geometry (69)
+## Geometry (86)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -148,10 +163,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.MedianDual.MeshData.volume_partition` | M3-V | FVM | accepted | On a conforming mesh the dual volumes sum to the total cell volume. |
 | `CFDLean.Boundary.boundary_record_unique` | M4-B | FVM | accepted | A boundary record is determined by its primal face and owner node. |
 | `CFDLean.Boundary.boundary_record_range` | M4-B | FVM | accepted | Boundary records exist exactly for the faces used once and the nodes on them. |
-| `CFDLean.Time.mesh_used_volume_pos` | M5-V | FVM | pending | Used nodes have positive dual volume. |
-| `CFDLean.Time.tail_used` | M5-V | FVM | pending | The tail of every edge is a used node. |
-| `CFDLean.Time.head_used` | M5-V | FVM | pending | The head of every edge is a used node. |
-| `CFDLean.Time.owner_used` | M5-V | FVM | pending | The owner of every boundary record is a used node. |
+| `CFDLean.Time.mesh_used_volume_pos` | M5-V | FVM | accepted | Used nodes have positive dual volume. |
+| `CFDLean.Time.tail_used` | M5-V | FVM | accepted | The tail of every edge is a used node. |
+| `CFDLean.Time.head_used` | M5-V | FVM | accepted | The head of every edge is a used node. |
+| `CFDLean.Time.owner_used` | M5-V | FVM | accepted | The owner of every boundary record is a used node. |
 | `CFDLean.Num.Simplex.calculus` | MC-N.P1-5.1 | method-free | candidate | On a nondegenerate simplex the P1 gradients sum to zero, are dual to the edges, reproduce the identity, and the facet vectors sum to zero. |
 | `CFDLean.Num.Simplex.facet_cross3` | MC-N.P3-11.2 | method-free | candidate | A tetrahedron facet vector is half the cross product of two facet edges oriented away from the opposite vertex; neighbours across a triangle have opposite facet vectors. |
 | `CFDLean.Num.Simplex.facet_perp2` | MC-N.P3-11.2b | method-free | candidate | A triangle facet vector is the rotated facet edge pointing away from the opposite vertex. |
@@ -184,8 +199,25 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p4_16_4` | P4-16.4 | FVM | candidate | On the face vector the dissipation sum is at least Σ c̄ (n·e) sec ϑ, which is unbounded at fixed \|Ω\| on stretched triangles. |
 | `CFDLean.JST1.Proofs.p6_21_1` | P6-21.1 | method-free | candidate | The closed simplex (convex hull of the vertices) is where all barycentric coordinates are ≥ 0, and its Lebesgue measure is \|det(x_β − x_0)\|/d!. |
 | `CFDLean.JST1.Proofs.p6_21_2` | P6-21.2 | method-free | candidate | Each barycentric coordinate of a nondegenerate simplex is integrable on it and ∫_T φ_b = \|T\|/(d+1) = m_T. |
+| `CFDLean.JST1.Proofs.p7_22_1` | P7-22.1 | method-free | candidate | In a cell with free vertex positions whose pulling sub-tetrahedra all keep one orientation, sub-tetrahedra sharing an interior triangle lie on opposite sides, and those at a cell-face triangle on one side. |
+| `CFDLean.JST1.Proofs.p7_22_2` | P7-22.2 | FVM | candidate | A mesh of general hexahedra, prisms and pyramids, split-oriented and conforming at the sub-tetrahedron level, averaged over its pulling splits, is valid and facet balanced. |
+| `CFDLean.JST1.Proofs.p7_22_3` | P7-22.3 | FVM | candidate | Affine cells are split-oriented and centroid conformity implies sub-tetrahedron conformity, so the affine result P3-11.8 is a special case of P7-22.2. |
+| `CFDLean.JST1.Proofs.p7_22_4` | P7-22.4 | FVM | candidate | A twisted cube (top face turned, cos θ = 3/5) is a valid trilinear hexahedron but has inverted pulling sub-tetrahedra; its one-cell mesh is not facet balanced and the boundary formula of β fails. |
+| `CFDLean.JST1.Proofs.p8_23_1` | P8-23.1 | method-free | candidate | A valid trilinear hexahedron with its top face turned by about 106 degrees has a neighbour-fan (Kuhn) split that is not a triangulation of the cell. |
+| `CFDLean.JST1.Proofs.p8_23_2` | P8-23.2 | FVM | candidate | A conforming 8-cell mesh of valid hexahedra has an interior vertex (13) whose averaged vertex normals sum to (0, 0, 7/30), not zero. |
+| `CFDLean.PeriodicMesh2D.closure` | MD-MESH-G | FVM | accepted | Oriented area vectors have zero cellwise closure on the periodic grid. |
+| `CFDLean.PeriodicMesh2D.volume_geometry` | MD-MESH-G | FVM | accepted | Lifted Lebesgue measure equals the specified positive cell volume. |
+| `CFDLean.PeriodicMesh2D.position_integrable` | MD-MESH-G | FVM | accepted | The position field is integrable on each lifted cell. |
+| `CFDLean.PeriodicMesh2D.centroid_integral` | MD-MESH-G | FVM | accepted | The normalized first moment equals the canonical cell centroid. |
+| `CFDLean.PeriodicMesh2D.midpoint` | MD-MESH-G | FVM | accepted | The indexed face point is the midpoint of the corresponding lifted edge. |
+| `CFDLean.PeriodicMesh2D.midpoint_in_edge` | MD-MESH-G | FVM | accepted | The canonical face point belongs to its lifted edge segment. |
+| `CFDLean.PeriodicMesh2D.rotated_area` | MD-MESH-G | FVM | accepted | The indexed area vector is the clockwise rotation of the lifted edge tangent. |
+| `CFDLean.PeriodicMesh2D.meshScale_eq` | MD-MESH-G | FVM | accepted | The longest Euclidean edge has length q times sqrt(1+s squared). |
+| `CFDLean.PeriodicMesh2D.neighbor_ne` | MD-MESH-I | FVM | accepted | Periodic neighbors differ from their owners when N is at least two. |
+| `CFDLean.PeriodicMesh2D.index_records` | MD-MESH-I | FVM | accepted | Row-major cell IDs and the two face blocks give the periodic endpoints. |
+| `CFDLean.PeriodicMesh2D.orientation_reindex` | MD-MESH-I | FVM | accepted | Relabeling transports endpoints and preserves the oriented area vector. |
 
-## Discrete operators (89)
+## Discrete operators (128)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -200,7 +232,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Assembly.global_balance` | M3-R | FVM | accepted | For arbitrary edge and boundary transfers the nodal residuals sum to the total boundary transfer. |
 | `CFDLean.Assembly.residual_reverse` | M3-O | FVM | accepted | Reversing a set of edges and negating their transfers leaves every assembled residual unchanged. |
 | `CFDLean.Assembly.residual_reindex` | M3-O | FVM | accepted | The assembled residual commutes with relabeling of nodes, edges and boundary pieces. |
-| `CFDLean.Time.weighted_residual` | M5-L | FVM | pending | Node-weighted residuals sum to step differences across edges times edge transfers plus owner-weighted boundary transfers. |
+| `CFDLean.Time.weighted_residual` | M5-L | FVM | accepted | Node-weighted residuals sum to step differences across edges times edge transfers plus owner-weighted boundary transfers. |
 | `CFDLean.Num.WMesh.nW_row_sum` | MC-N.P1-2.3 | FEM + FVM | candidate | For any dual of the P1 operator the edge normals at a node sum to −β_i, and β_i = 0 at a closed vertex. |
 | `CFDLean.Num.WMesh.sbp_defect` | MC-N.P2-6.1 | FEM | candidate | For any dual the P1 operator satisfies c + cᵀ = B + 2E with E symmetric with zero row sums, and c has zero row sums and column sums β. |
 | `CFDLean.Num.Simplex.median_defect_iff` | MC-N.P2-6.2 | FEM + FVM | candidate | On a nondegenerate simplex all off-diagonal SBP defect terms vanish iff the dual weights are the median weights. |
@@ -217,20 +249,20 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Num.WMesh.closed_mean_galerkin` | MC-N.P2-6.7 | FEM + FVM | candidate | At a closed vertex the mean edge flux through the dual normals equals the Galerkin form Σ_k c_ik F_k. |
 | `CFDLean.Num.ofMeshData_closed` | MC-N.P1-5.0b | FEM + FVM | candidate | In a conforming tetrahedral median-dual mesh a vertex on no boundary face is closed for the induced P1 operator. |
 | `CFDLean.Num.ofMeshData_fv_galerkin` | MC-N.P1-5.7 | FEM + FVM | candidate | On a median-dual tetrahedral mesh the finite-volume residual over the dual facets equals the Galerkin residual. |
-| `CFDLean.Scalar.FiniteVolume.fluxDifference_sum_zero` | B0-C | FVM | pending | On a finite periodic grid the interface flux differences of any two-point flux sum to zero. |
-| `CFDLean.Scalar.FiniteVolume.rhs_sum_zero` | B0-C | FVM | pending | For dx ≠ 0 the periodic first-order finite-volume right-hand side of any two-point flux sums to zero. |
-| `CFDLean.Scalar.FiniteVolume.incrementalUpdate_totalVariation_le` | B1-H | FVM | pending | Harten lemma: an incremental-form update with C, D ≥ 0 and C + D ≤ 1 at every interface does not increase the periodic total variation. |
-| `CFDLean.Scalar.FiniteVolume.incrementalUpdate_bounds` | B1-X | FVM | pending | An incremental-form update with C_i, D_{i-1} ≥ 0 and C_i + D_{i-1} ≤ 1 keeps every lower and upper bound of the old state at cell i. |
-| `CFDLean.Scalar.FiniteVolume.boundedStates_convex` | B2-B | FVM | pending | The set of cell functions with m ≤ u_j ≤ M in every cell is convex. |
-| `CFDLean.Scalar.FiniteVolume.totalVariation_convexOn` | B2-B | FVM | pending | The periodic total variation is a convex functional on every convex set of states. |
-| `CFDLean.Scalar.FiniteVolume.minmod_minmodBounded` | B3-L | FVM | pending | The minmod limiter has the sign of both differences and is not larger than either in absolute value. |
-| `CFDLean.Scalar.FiniteVolume.zero_minmodBounded` | B3-L | FVM | pending | The zero limiter (first-order reconstruction) satisfies the limiter certificate. |
-| `CFDLean.Scalar.FiniteVolume.musclRhs_zero` | B3-R | FVM | pending | With the zero limiter the MUSCL right-hand side is the first-order flux-difference right-hand side. |
-| `CFDLean.Scalar.FiniteVolume.musclRhs_sum_zero` | B3-R | FVM | pending | The periodic MUSCL right-hand side sums to zero for every two-point flux and every limiter. |
-| `CFDLean.Scalar.FiniteVolume.musclRhs_constant` | B3-R | FVM | pending | The MUSCL right-hand side is zero on a constant state, for every flux and every limiter. |
-| `CFDLean.Scalar.FiniteVolume.leftState_mem` | B3-R | FVM | pending | With a limiter in the minmod region the reconstructed left state of an interface keeps the bounds m ≤ u ≤ M. |
-| `CFDLean.Scalar.FiniteVolume.rightState_mem` | B3-R | FVM | pending | With a limiter in the minmod region the reconstructed right state of an interface keeps the bounds m ≤ u ≤ M. |
-| `CFDLean.Scalar.FiniteVolume.muscl_incremental` | B3-I | FVM | pending | For a monotone flux that is Lipschitz on bounded states and a limiter in the minmod region, the MUSCL Forward Euler step is an incremental update with 0 ≤ C ≤ (dt/dx)(3/2)KR and 0 ≤ D ≤ (dt/dx)(3/2)KL. |
+| `CFDLean.Scalar.FiniteVolume.fluxDifference_sum_zero` | B0-C | FVM | accepted | On a finite periodic grid the interface flux differences of any two-point flux sum to zero. |
+| `CFDLean.Scalar.FiniteVolume.rhs_sum_zero` | B0-C | FVM | accepted | For dx ≠ 0 the periodic first-order finite-volume right-hand side of any two-point flux sums to zero. |
+| `CFDLean.Scalar.FiniteVolume.incrementalUpdate_totalVariation_le` | B1-H | FVM | accepted | Harten lemma: an incremental-form update with C, D ≥ 0 and C + D ≤ 1 at every interface does not increase the periodic total variation. |
+| `CFDLean.Scalar.FiniteVolume.incrementalUpdate_bounds` | B1-X | FVM | accepted | An incremental-form update with C_i, D_{i-1} ≥ 0 and C_i + D_{i-1} ≤ 1 keeps every lower and upper bound of the old state at cell i. |
+| `CFDLean.Scalar.FiniteVolume.boundedStates_convex` | B2-B | FVM | accepted | The set of cell functions with m ≤ u_j ≤ M in every cell is convex. |
+| `CFDLean.Scalar.FiniteVolume.totalVariation_convexOn` | B2-B | FVM | accepted | The periodic total variation is a convex functional on every convex set of states. |
+| `CFDLean.Scalar.FiniteVolume.minmod_minmodBounded` | B3-L | FVM | accepted | The minmod limiter has the sign of both differences and is not larger than either in absolute value. |
+| `CFDLean.Scalar.FiniteVolume.zero_minmodBounded` | B3-L | FVM | accepted | The zero limiter (first-order reconstruction) satisfies the limiter certificate. |
+| `CFDLean.Scalar.FiniteVolume.musclRhs_zero` | B3-R | FVM | accepted | With the zero limiter the MUSCL right-hand side is the first-order flux-difference right-hand side. |
+| `CFDLean.Scalar.FiniteVolume.musclRhs_sum_zero` | B3-R | FVM | accepted | The periodic MUSCL right-hand side sums to zero for every two-point flux and every limiter. |
+| `CFDLean.Scalar.FiniteVolume.musclRhs_constant` | B3-R | FVM | accepted | The MUSCL right-hand side is zero on a constant state, for every flux and every limiter. |
+| `CFDLean.Scalar.FiniteVolume.leftState_mem` | B3-R | FVM | accepted | With a limiter in the minmod region the reconstructed left state of an interface keeps the bounds m ≤ u ≤ M. |
+| `CFDLean.Scalar.FiniteVolume.rightState_mem` | B3-R | FVM | accepted | With a limiter in the minmod region the reconstructed right state of an interface keeps the bounds m ≤ u ≤ M. |
+| `CFDLean.Scalar.FiniteVolume.muscl_incremental` | B3-I | FVM | accepted | For a monotone flux that is Lipschitz on bounded states and a limiter in the minmod region, the MUSCL Forward Euler step is an incremental update with 0 ≤ C ≤ (dt/dx)(3/2)KR and 0 ≤ D ≤ (dt/dx)(3/2)KL. |
 | `CFDLean.JST1.Proofs.p1_2_3` | P1-2.3 | FEM + FVM | candidate | For any dual of the P1 operator the edge normals at a node sum to −β_i, and β_i = 0 at a closed vertex. |
 | `CFDLean.JST1.Proofs.p1_4_1` | P1-4.1 | FEM | candidate | The w-weighted sum of Galerkin residuals is minus the cell-weighted Frobenius product of the P1 gradient of w and the element fluxes. |
 | `CFDLean.JST1.Proofs.p1_5_0a` | P1-5.0a | FEM | candidate | A facet pairing at a vertex makes it a closed vertex of the P1 operator (zero boundary-matrix row). |
@@ -252,32 +284,71 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p4_15_6` | P4-15.6 | FVM | candidate | Linear model of the fourth-difference operator with the wall-crossing edges cut: every complex eigenvalue is real and non-negative. |
 | `CFDLean.JST1.Proofs.p4_16_1` | P4-16.1 | FEM + FVM | candidate | The P1 interpolant of nodal fluxes takes the nodal values, has derivative Σ_b g_b F_b, reproduces affine fluxes, and its divergence gives the mean flux at a closed vertex. |
 | `CFDLean.JST1.Proofs.p6_21_3` | P6-21.3 | FEM + FVM | candidate | At a closed vertex the mean flux equals Σ_T ω_T ∫_T φ_i ∇·F_h with F_h the P1 interpolant (the Galerkin form, with a real integral). |
-| `CFDLean.Scalar.FiniteVolume.limitedSlope_noLimiter` | B3b-U | FVM | pending | With the factor 1 (no limiter) the limited slope is the unlimited central slope (a + b)/2. |
-| `CFDLean.Scalar.FiniteVolume.minmodBounded_iff_slopeBounded_one` | B3b-C | FVM | pending | The minmod-region certificate of B3 is the θ-bounded certificate with θ = 1. |
-| `CFDLean.Scalar.FiniteVolume.SlopeBounded.mono` | B3b-C | FVM | pending | A θ-bounded slope function is θ'-bounded for every θ' ≥ θ. |
-| `CFDLean.Scalar.FiniteVolume.SlopeBounded.nonneg` | B3b-C | FVM | pending | A θ-bounded slope function exists only for θ ≥ 0. |
-| `CFDLean.Scalar.FiniteVolume.not_slopeBounded_centralSlope` | B3b-C | FVM | pending | The unlimited central slope is not θ-bounded for any θ. |
-| `CFDLean.Scalar.FiniteVolume.limitedSlope_minmodFactor` | B3b-L | FVM | pending | The minmod factor times the central slope is the classical minmod limited slope. |
-| `CFDLean.Scalar.FiniteVolume.limitedSlope_mcFactor` | B3b-L | FVM | pending | The MC factor times the central slope is the classical MC limited slope. |
-| `CFDLean.Scalar.FiniteVolume.limitedSlope_superbeeFactor` | B3b-L | FVM | pending | The superbee factor times the central slope is the classical superbee limited slope. |
-| `CFDLean.Scalar.FiniteVolume.limitedSlope_vanLeerFactor` | B3b-L | FVM | pending | The van Leer factor times the central slope is the classical van Leer limited slope. |
-| `CFDLean.Scalar.FiniteVolume.limitedSlope_vanAlbadaFactor` | B3b-L | FVM | pending | The van Albada factor times the central slope is the classical van Albada limited slope. |
-| `CFDLean.Scalar.FiniteVolume.minmodFactor_mem` | B3b-L | FVM | pending | The minmod limiter factor is between 0 and 1. |
-| `CFDLean.Scalar.FiniteVolume.mcFactor_mem` | B3b-L | FVM | pending | The MC limiter factor is between 0 and 1. |
-| `CFDLean.Scalar.FiniteVolume.superbeeFactor_mem` | B3b-L | FVM | pending | The superbee limiter factor is between 0 and 4/3. |
-| `CFDLean.Scalar.FiniteVolume.vanLeerFactor_mem` | B3b-L | FVM | pending | The van Leer limiter factor is between 0 and 1. |
-| `CFDLean.Scalar.FiniteVolume.vanAlbadaFactor_mem` | B3b-L | FVM | pending | The van Albada limiter factor is between 0 and 1. |
-| `CFDLean.Scalar.FiniteVolume.minmodFactor_comm` | B3b-L | FVM | pending | The minmod limiter factor is symmetric in the two differences. |
-| `CFDLean.Scalar.FiniteVolume.mcFactor_comm` | B3b-L | FVM | pending | The MC limiter factor is symmetric in the two differences. |
-| `CFDLean.Scalar.FiniteVolume.superbeeFactor_comm` | B3b-L | FVM | pending | The superbee limiter factor is symmetric in the two differences. |
-| `CFDLean.Scalar.FiniteVolume.vanLeerFactor_comm` | B3b-L | FVM | pending | The van Leer limiter factor is symmetric in the two differences. |
-| `CFDLean.Scalar.FiniteVolume.vanAlbadaFactor_comm` | B3b-L | FVM | pending | The van Albada limiter factor is symmetric in the two differences. |
-| `CFDLean.Scalar.FiniteVolume.slopeBounded_minmodFactor` | B3b-L | FVM | pending | The minmod limited slope is θ-bounded with θ = 1. |
-| `CFDLean.Scalar.FiniteVolume.slopeBounded_mcFactor` | B3b-L | FVM | pending | The MC limited slope is θ-bounded with θ = 2. |
-| `CFDLean.Scalar.FiniteVolume.slopeBounded_superbeeFactor` | B3b-L | FVM | pending | The superbee limited slope is θ-bounded with θ = 2. |
-| `CFDLean.Scalar.FiniteVolume.slopeBounded_vanLeerFactor` | B3b-L | FVM | pending | The van Leer limited slope is θ-bounded with θ = 2. |
-| `CFDLean.Scalar.FiniteVolume.slopeBounded_vanAlbadaFactor` | B3b-L | FVM | pending | The van Albada limited slope is θ-bounded with θ = 5/4. |
-| `CFDLean.Scalar.FiniteVolume.muscl_incremental_bounded` | B3b-I | FVM | pending | For a θ-bounded slope with θ ≤ 2 and a monotone flux that is Lipschitz on bounded states, the MUSCL Forward Euler step is an incremental update with 0 ≤ C ≤ (dt/dx)(1 + θ/2)KR and 0 ≤ D ≤ (dt/dx)(1 + θ/2)KL. |
+| `CFDLean.Scalar.FiniteVolume.limitedSlope_noLimiter` | B3b-U | FVM | accepted | With the factor 1 (no limiter) the limited slope is the unlimited central slope (a + b)/2. |
+| `CFDLean.Scalar.FiniteVolume.minmodBounded_iff_slopeBounded_one` | B3b-C | FVM | accepted | The minmod-region certificate of B3 is the θ-bounded certificate with θ = 1. |
+| `CFDLean.Scalar.FiniteVolume.SlopeBounded.mono` | B3b-C | FVM | accepted | A θ-bounded slope function is θ'-bounded for every θ' ≥ θ. |
+| `CFDLean.Scalar.FiniteVolume.SlopeBounded.nonneg` | B3b-C | FVM | accepted | A θ-bounded slope function exists only for θ ≥ 0. |
+| `CFDLean.Scalar.FiniteVolume.not_slopeBounded_centralSlope` | B3b-C | FVM | accepted | The unlimited central slope is not θ-bounded for any θ. |
+| `CFDLean.Scalar.FiniteVolume.limitedSlope_minmodFactor` | B3b-L | FVM | accepted | The minmod factor times the central slope is the classical minmod limited slope. |
+| `CFDLean.Scalar.FiniteVolume.limitedSlope_mcFactor` | B3b-L | FVM | accepted | The MC factor times the central slope is the classical MC limited slope. |
+| `CFDLean.Scalar.FiniteVolume.limitedSlope_superbeeFactor` | B3b-L | FVM | accepted | The superbee factor times the central slope is the classical superbee limited slope. |
+| `CFDLean.Scalar.FiniteVolume.limitedSlope_vanLeerFactor` | B3b-L | FVM | accepted | The van Leer factor times the central slope is the classical van Leer limited slope. |
+| `CFDLean.Scalar.FiniteVolume.limitedSlope_vanAlbadaFactor` | B3b-L | FVM | accepted | The van Albada factor times the central slope is the classical van Albada limited slope. |
+| `CFDLean.Scalar.FiniteVolume.minmodFactor_mem` | B3b-L | FVM | accepted | The minmod limiter factor is between 0 and 1. |
+| `CFDLean.Scalar.FiniteVolume.mcFactor_mem` | B3b-L | FVM | accepted | The MC limiter factor is between 0 and 1. |
+| `CFDLean.Scalar.FiniteVolume.superbeeFactor_mem` | B3b-L | FVM | accepted | The superbee limiter factor is between 0 and 4/3. |
+| `CFDLean.Scalar.FiniteVolume.vanLeerFactor_mem` | B3b-L | FVM | accepted | The van Leer limiter factor is between 0 and 1. |
+| `CFDLean.Scalar.FiniteVolume.vanAlbadaFactor_mem` | B3b-L | FVM | accepted | The van Albada limiter factor is between 0 and 1. |
+| `CFDLean.Scalar.FiniteVolume.minmodFactor_comm` | B3b-L | FVM | accepted | The minmod limiter factor is symmetric in the two differences. |
+| `CFDLean.Scalar.FiniteVolume.mcFactor_comm` | B3b-L | FVM | accepted | The MC limiter factor is symmetric in the two differences. |
+| `CFDLean.Scalar.FiniteVolume.superbeeFactor_comm` | B3b-L | FVM | accepted | The superbee limiter factor is symmetric in the two differences. |
+| `CFDLean.Scalar.FiniteVolume.vanLeerFactor_comm` | B3b-L | FVM | accepted | The van Leer limiter factor is symmetric in the two differences. |
+| `CFDLean.Scalar.FiniteVolume.vanAlbadaFactor_comm` | B3b-L | FVM | accepted | The van Albada limiter factor is symmetric in the two differences. |
+| `CFDLean.Scalar.FiniteVolume.slopeBounded_minmodFactor` | B3b-L | FVM | accepted | The minmod limited slope is θ-bounded with θ = 1. |
+| `CFDLean.Scalar.FiniteVolume.slopeBounded_mcFactor` | B3b-L | FVM | accepted | The MC limited slope is θ-bounded with θ = 2. |
+| `CFDLean.Scalar.FiniteVolume.slopeBounded_superbeeFactor` | B3b-L | FVM | accepted | The superbee limited slope is θ-bounded with θ = 2. |
+| `CFDLean.Scalar.FiniteVolume.slopeBounded_vanLeerFactor` | B3b-L | FVM | accepted | The van Leer limited slope is θ-bounded with θ = 2. |
+| `CFDLean.Scalar.FiniteVolume.slopeBounded_vanAlbadaFactor` | B3b-L | FVM | accepted | The van Albada limited slope is θ-bounded with θ = 5/4. |
+| `CFDLean.Scalar.FiniteVolume.muscl_incremental_bounded` | B3b-I | FVM | accepted | For a θ-bounded slope with θ ≤ 2 and a monotone flux that is Lipschitz on bounded states, the MUSCL Forward Euler step is an incremental update with 0 ≤ C ≤ (dt/dx)(1 + θ/2)KR and 0 ≤ D ≤ (dt/dx)(1 + θ/2)KL. |
+| `CFDLean.FV1D.Nonuniform.leftState_affine` | FVN-A | FVM | accepted | Local affine reconstruction exactness: if both differences next to cell i are the centroid distance times β and lim d d = d, the left state at face i is U i + (w i/2) β. |
+| `CFDLean.FV1D.Nonuniform.rightState_prev_affine` | FVN-A | FVM | accepted | Local affine reconstruction exactness: under the same hypotheses the right state at face prev i is U i − (w i/2) β. |
+| `CFDLean.FV1D.Nonuniform.leftState_mem` | FVN-R | FVM | accepted | For a θ-bounded slope and mesh ratio θ the rescaled MUSCL left state of every face keeps the bounds m ≤ u ≤ M. |
+| `CFDLean.FV1D.Nonuniform.rightState_mem` | FVN-R | FVM | accepted | For a θ-bounded slope and mesh ratio θ the rescaled MUSCL right state of every face keeps the bounds m ≤ u ≤ M. |
+| `CFDLean.Burgers.Nonuniform.meshRatio_needed` | FVN-R | FVM | accepted | Exact example on widths (1, 3, 1, 1): the mesh ratio holds for θ = 5/4, fails for θ = 2, and the van Leer, MC, superbee and unlimited left states leave [0, 6/5]. |
+| `CFDLean.FV1D.Reconstruction.step_weighted_sum` | U-C | FVM | accepted | The width-weighted update sum is conserved for any oriented reconstruction. |
+| `CFDLean.FV1D.Reconstruction.step_constant` | U-C | FVM | accepted | Constant-preserving traces give a constant-preserving update. |
+| `CFDLean.FV1D.Reconstruction.muscl_step` | U-M | FVM | accepted | The MUSCL reconstruction adapter gives the existing graded MUSCL step. |
+| `CFDLean.FV1D.Reconstruction.Weno.weight_pos` | U-W | FVM | accepted | Positive regularization and ideal weight give a positive nonlinear weight. |
+| `CFDLean.FV1D.Reconstruction.Weno.edge_quadratic` | U-W | FVM | accepted | Uniform WENO reproduces a quadratic from its cell averages. |
+| `CFDLean.FV1D.Reconstruction.wenoJS5_constants` | U-W | FVM | accepted | Both oriented uniform WENO traces preserve constants. |
+| `CFDLean.FV1D.Reconstruction.ideal_positive` | G-P | FVM | accepted | The three ideal weights are positive on positive cell widths. |
+| `CFDLean.FV1D.Reconstruction.gradedWeno_constants` | G-P | FVM | accepted | Graded WENO preserves constant face traces in both orientations. |
+| `CFDLean.FV1D.Reconstruction.edge_quadratic_graded` | G-P | FVM | accepted | Graded WENO exactly reconstructs a quadratic from its interval averages. |
+| `CFDLean.FV1D.Reconstruction.edge_uniform` | G-P | FVM | accepted | Equal widths recover the uniform WENO reconstruction. |
+| `CFDLean.GradedWeno.ideal_cubic_quartic` | G-I | FVM | accepted | The linear ideal weights reproduce cubic and quartic moments on positive widths. |
+| `CFDLean.FixedMesh.global_balance` | MD-C | FVM | accepted | The sum of cell residuals equals the realized outward boundary transfer in an additive commutative group. |
+| `CFDLean.FixedMesh.constant_defect` | MD-K | FVM | accepted | Compatible interior and boundary transfers at a constant state map the cell area-vector defect to the cell residual. |
+| `CFDLean.FixedMesh.constant_residual` | MD-K | FVM | accepted | Geometric closure and compatible constant-state transfers give a zero cell residual. |
+| `CFDLean.FixedMesh.residual_reindex` | FG-R | FVM | accepted | An independent relabeling of cells and both face sets preserves every cell residual. |
+| `CFDLean.FixedMesh.Reconstruction.gradient_constant` | LR-K | FVM | accepted | The constant field recovers a zero gradient. |
+| `CFDLean.FixedMesh.Reconstruction.constant_traces` | LR-K | FVM | accepted | Constant data give constant interior and boundary traces. |
+| `CFDLean.FixedMesh.Reconstruction.gradient_affine` | LR-A | FVM | accepted | A nonsingular two-direction stencil recovers the gradient of affine samples. |
+| `CFDLean.FixedMesh.Reconstruction.evaluate_affine` | LR-A | FVM | accepted | The affine gradient and cell value recover the affine field at the evaluation point. |
+| `CFDLean.FixedMesh.Reconstruction.affine_interiorTrace` | LR-A | FVM | accepted | Affine interior traces need valid stencils only at the tail and head. |
+| `CFDLean.FixedMesh.Reconstruction.affine_boundaryTrace` | LR-A | FVM | accepted | The affine boundary trace needs a valid stencil only at the owner. |
+| `CFDLean.FixedMesh.Reconstruction.affine_traces` | LR-A | FVM | accepted | Both ordered interior traces and each boundary owner trace reproduce the affine value. |
+| `CFDLean.FixedMesh.Reconstruction.trace_ownership` | LR-O | FVM | accepted | The ordered interior and outward boundary traces read the accepted endpoints and owner. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTraces_reverse` | LR-O | FVM | accepted | Reversing an interior face swaps the two scalar traces. |
+| `CFDLean.FixedMesh.Reconstruction.stencil_data_reindex` | LR-R | FVM | accepted | Both displacement equations retain the same vector and scalar differences after relabeling. |
+| `CFDLean.FixedMesh.Reconstruction.determinant_reindex` | LR-R | FVM | accepted | Transported stencils have identical centroid determinants. |
+| `CFDLean.FixedMesh.Reconstruction.validStencil_reindex` | LR-R | FVM | accepted | Local stencil non-singularity is invariant under cell relabeling. |
+| `CFDLean.FixedMesh.Reconstruction.gradient_reindex` | LR-R | FVM | accepted | The recovered scalar gradient is invariant under coherent cell and stencil relabeling. |
+| `CFDLean.FixedMesh.Reconstruction.evaluate_reindex` | LR-R | FVM | accepted | Relabeled evaluation agrees at the same physical point. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTraces_reindex` | LR-R | FVM | accepted | Independent cell and face relabelings preserve ordered interior traces. |
+| `CFDLean.FixedMesh.Reconstruction.boundaryTrace_reindex` | LR-R | FVM | accepted | Independent cell and boundary relabelings preserve the boundary owner trace. |
+| `CFDLean.FixedMesh.Reconstruction.evaluate_zero` | LR-Z | FVM | accepted | Evaluation with zero gradient gives the cell value. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTraces_zero` | LR-Z | FVM | accepted | Two zero gradients give the ordered piecewise-constant traces. |
+| `CFDLean.FixedMesh.Reconstruction.boundaryTrace_zero` | LR-Z | FVM | accepted | Zero gradient gives the boundary owner value. |
 
 ## Entropy framework (32)
 
@@ -300,20 +371,20 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p3_13_1` | P3-13.1 | method-free | candidate | The pair entropy production is exactly the path integral of the derivative along the straight segment in entropy variables, with no remainder. |
 | `CFDLean.JST1.Proofs.p3_13_2` | P3-13.2 | method-free | candidate | For Euler with \|v·E\| < c\|E\| the pair term production takes both signs for arbitrarily small admissible jumps. |
 | `CFDLean.JST1.Proofs.p3_14_2` | P3-14.2 | FVM | candidate | With slip and no-slip wall points and entropy-stable far-field points the boundary term B is at most the sum of ghost entropy fluxes. |
-| `CFDLean.Scalar.EntropyConservative.entropyStable` | B4-C | method-free | pending | An entropy-conservative two-point flux is entropy stable. |
-| `CFDLean.Scalar.FiniteVolume.entropyFlux_constant` | B4-Q | FVM | pending | On equal states the numerical entropy flux of a consistent flux is v f − ψ. |
-| `CFDLean.Scalar.FiniteVolume.cell_entropy_identity` | B4-I | FVM | pending | Cell entropy identity: v_i L_i + (Q_i − Q_{i−1})/dx is the sum of the two interface entropy defects over 2 dx. |
-| `CFDLean.Scalar.FiniteVolume.cell_entropy_inequality` | B4-I | FVM | pending | For an entropy-stable flux and dx > 0: v_i L_i ≤ −(Q_i − Q_{i−1})/dx in every cell. |
-| `CFDLean.Scalar.FiniteVolume.cell_entropy_equality` | B4-I | FVM | pending | For an entropy-conservative flux: v_i L_i = −(Q_i − Q_{i−1})/dx in every cell. |
-| `CFDLean.Scalar.FiniteVolume.entropy_production_nonpos` | B4-G | FVM | pending | For an entropy-stable flux and dx > 0 the total entropy production Σ v_i L_i on a periodic grid is nonpositive. |
-| `CFDLean.Scalar.FiniteVolume.entropy_production_zero` | B4-G | FVM | pending | For an entropy-conservative flux the total entropy production on a periodic grid is zero. |
-| `CFDLean.Burgers.entropyPotential_eq` | B4-B | method-free | pending | For Burgers and the square entropy the potential u³/6 is v f − q with v = u, f = u²/2, q = u³/3. |
-| `CFDLean.Burgers.EntropyConservativeFlux.consistent` | B4-B | FVM | pending | The flux (a² + ab + b²)/6 is consistent with the Burgers flux. |
-| `CFDLean.Burgers.EntropyConservativeFlux.entropyConservative` | B4-B | FVM | pending | The flux (a² + ab + b²)/6 is entropy conservative for the square entropy of Burgers. |
-| `CFDLean.Burgers.Rusanov.eval_eq_entropyConservative_sub` | B4-B | FVM | pending | The Burgers Rusanov flux is the entropy-conservative flux minus (α/2 − (b − a)/12)(b − a). |
-| `CFDLean.Burgers.Rusanov.entropyStable` | B4-B | FVM | pending | The Burgers Rusanov flux is entropy stable for the square entropy. |
-| `CFDLean.Burgers.Rusanov.cell_entropy_inequality` | B4-S | FVM | pending | Cell entropy inequality of the Burgers Rusanov operator for the square entropy, dx > 0. |
-| `CFDLean.Burgers.Rusanov.energy_production_nonpos` | B4-S | FVM | pending | The Burgers Rusanov operator does not produce energy: Σ u_i L_i(u) ≤ 0 for dx > 0. |
+| `CFDLean.Scalar.EntropyConservative.entropyStable` | B4-C | method-free | accepted | An entropy-conservative two-point flux is entropy stable. |
+| `CFDLean.Scalar.FiniteVolume.entropyFlux_constant` | B4-Q | FVM | accepted | On equal states the numerical entropy flux of a consistent flux is v f − ψ. |
+| `CFDLean.Scalar.FiniteVolume.cell_entropy_identity` | B4-I | FVM | accepted | Cell entropy identity: v_i L_i + (Q_i − Q_{i−1})/dx is the sum of the two interface entropy defects over 2 dx. |
+| `CFDLean.Scalar.FiniteVolume.cell_entropy_inequality` | B4-I | FVM | accepted | For an entropy-stable flux and dx > 0: v_i L_i ≤ −(Q_i − Q_{i−1})/dx in every cell. |
+| `CFDLean.Scalar.FiniteVolume.cell_entropy_equality` | B4-I | FVM | accepted | For an entropy-conservative flux: v_i L_i = −(Q_i − Q_{i−1})/dx in every cell. |
+| `CFDLean.Scalar.FiniteVolume.entropy_production_nonpos` | B4-G | FVM | accepted | For an entropy-stable flux and dx > 0 the total entropy production Σ v_i L_i on a periodic grid is nonpositive. |
+| `CFDLean.Scalar.FiniteVolume.entropy_production_zero` | B4-G | FVM | accepted | For an entropy-conservative flux the total entropy production on a periodic grid is zero. |
+| `CFDLean.Burgers.entropyPotential_eq` | B4-B | method-free | accepted | For Burgers and the square entropy the potential u³/6 is v f − q with v = u, f = u²/2, q = u³/3. |
+| `CFDLean.Burgers.EntropyConservativeFlux.consistent` | B4-B | FVM | accepted | The flux (a² + ab + b²)/6 is consistent with the Burgers flux. |
+| `CFDLean.Burgers.EntropyConservativeFlux.entropyConservative` | B4-B | FVM | accepted | The flux (a² + ab + b²)/6 is entropy conservative for the square entropy of Burgers. |
+| `CFDLean.Burgers.Rusanov.eval_eq_entropyConservative_sub` | B4-B | FVM | accepted | The Burgers Rusanov flux is the entropy-conservative flux minus (α/2 − (b − a)/12)(b − a). |
+| `CFDLean.Burgers.Rusanov.entropyStable` | B4-B | FVM | accepted | The Burgers Rusanov flux is entropy stable for the square entropy. |
+| `CFDLean.Burgers.Rusanov.cell_entropy_inequality` | B4-S | FVM | accepted | Cell entropy inequality of the Burgers Rusanov operator for the square entropy, dx > 0. |
+| `CFDLean.Burgers.Rusanov.energy_production_nonpos` | B4-S | FVM | accepted | The Burgers Rusanov operator does not produce energy: Σ u_i L_i(u) ≤ 0 for dx > 0. |
 | `CFDLean.JST1.Proofs.p4_15_5` | P4-15.5 | FVM | candidate | Linear wall-normal profile on a geometric mesh: L_k − L_s = (r−1)(ũ_k − ũ_s), and the fourth-difference wall flux produces ε4(r−1)λ[w]·[ũ] ≥ 0. |
 
 ## Physics models (93)
@@ -414,7 +485,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p5_20_3` | P5-20.3 | method-free | candidate | The paper's Euler flux on a vector y equals M1's integrated physical flux on the area vector y, for every state. |
 | `CFDLean.JST1.Proofs.p5_20_4` | P5-20.4 | method-free | candidate | The paper's entropy −ρs/(γ−1) and its entropy variables written in M1's primitive variables (ρ, v, p). |
 
-## Schemes (100)
+## Schemes (116)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -471,24 +542,24 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Boundary.stationary_common_correction` | M4-C | FVM | accepted | For a common state the residual is the defect flux plus the owned differences between constructed and physical transfers. |
 | `CFDLean.Boundary.mesh_constant_state` | M4-C | FVM | accepted | On a conforming mesh a common admissible state with tangent walls and matching exterior data has zero residual. |
 | `CFDLean.Boundary.mesh_common_correction` | M4-C | FVM | accepted | On a conforming mesh a common state's residual is the owned sum of patch transfer minus physical transfer. |
-| `CFDLean.Time.mesh_residual_unused` | M5-V | FVM | pending | The mesh residual vanishes at unused nodes. |
-| `CFDLean.Time.Controls.hot_cold_residual` | M5-C | FVM | pending | An incompatible hot/cold boundary control has the stated exact nonzero residual. |
+| `CFDLean.Time.mesh_residual_unused` | M5-V | FVM | accepted | The mesh residual vanishes at unused nodes. |
+| `CFDLean.Time.Controls.hot_cold_residual` | M5-C | FVM | accepted | An incompatible hot/cold boundary control has the stated exact nonzero residual. |
 | `CFDLean.Num.dissipativePairFlux_conservation` | MC-N.P1-2.6 | FVM | candidate | Central flux plus scalar second/fourth-difference dissipation with symmetric coefficients is antisymmetric and globally conservative. |
 | `CFDLean.Num.dissipativePairFlux_freeStream` | MC-N.P1-2.7 | FVM | candidate | A uniform state with matching boundary data has zero residual for the dissipative pair-flux scheme. |
 | `CFDLean.Num.WMesh.standardClosure_linear` | MC-N.P2-6.5b | FEM + FVM | candidate | For linear fluxes the standard boundary closure equals ½(B + diag β)F with weights (d+3):1. |
 | `CFDLean.Num.quadratureClosure_freeStream` | MC-N.P2-8.2 | FVM | candidate | With a uniform state, physical boundary fluxes and matching quadrature normals the quadrature closure has zero residual. |
 | `CFDLean.Num.quadratureClosure_linear` | MC-N.P2-8.3 | FVM | candidate | For linear fluxes the quadrature closure is ½(F_i β_i + Σ_k F_k Σ_q φ_qi φ_qk N_q). |
-| `CFDLean.Burgers.Rusanov.consistent` | B0-F | FVM | pending | The Burgers Rusanov (local Lax-Friedrichs) flux with wave speed max(\|uL\|, \|uR\|) equals the physical flux u²/2 on equal states. |
-| `CFDLean.Scalar.FiniteVolume.rhs_constant` | B0-K | FVM | pending | A consistent two-point flux gives a zero periodic finite-volume right-hand side on a constant state. |
-| `CFDLean.Burgers.Schemes.RusanovForwardEuler.semidiscrete_constant` | B0-S | FVM | pending | The Burgers Rusanov semidiscretization on ZMod N is zero on a constant state (composition of B0-F and B0-K). |
-| `CFDLean.Burgers.Schemes.RusanovForwardEuler.semidiscrete_sum_zero` | B0-S | FVM | pending | For dx ≠ 0 the Burgers Rusanov semidiscretization on ZMod N sums to zero (instance of B0-C). |
-| `CFDLean.Burgers.Rusanov.monotone` | B1-M | FVM | pending | The Burgers Rusanov flux is nondecreasing in the left state and nonincreasing in the right state. |
-| `CFDLean.Burgers.Rusanov.abs_mean_le_waveSpeed` | B1-I | FVM | pending | The mean of two states is bounded in absolute value by the Rusanov wave speed max(\|a\|, \|b\|). |
-| `CFDLean.Burgers.Rusanov.step_eq_incrementalUpdate` | B1-I | FVM | pending | The Burgers Rusanov Forward Euler step is in incremental form with C = (dt/dx)(a − ū)/2 and D = (dt/dx)(a + ū)/2. |
-| `CFDLean.Burgers.Rusanov.waveSpeed_le_of_bounds` | B2-B | FVM | pending | For states between m and M the Rusanov wave speed is at most max(\|m\|, \|M\|). |
-| `CFDLean.Burgers.Rusanov.eval_lipschitz_left` | B3-K | FVM | pending | For states with absolute value at most A the Burgers Rusanov flux is Lipschitz in the left state with constant 2A. |
-| `CFDLean.Burgers.Rusanov.eval_lipschitz_right` | B3-K | FVM | pending | For states with absolute value at most A the Burgers Rusanov flux is Lipschitz in the right state with constant 2A. |
-| `CFDLean.Burgers.Rusanov.lipschitzOnBounds` | B3-K | FVM | pending | Lipschitz certificate of the Burgers Rusanov flux on states between m and M with constants 2 max(\|m\|, \|M\|). |
+| `CFDLean.Burgers.Rusanov.consistent` | B0-F | FVM | accepted | The Burgers Rusanov (local Lax-Friedrichs) flux with wave speed max(\|uL\|, \|uR\|) equals the physical flux u²/2 on equal states. |
+| `CFDLean.Scalar.FiniteVolume.rhs_constant` | B0-K | FVM | accepted | A consistent two-point flux gives a zero periodic finite-volume right-hand side on a constant state. |
+| `CFDLean.Burgers.Schemes.RusanovForwardEuler.semidiscrete_constant` | B0-S | FVM | accepted | The Burgers Rusanov semidiscretization on ZMod N is zero on a constant state (composition of B0-F and B0-K). |
+| `CFDLean.Burgers.Schemes.RusanovForwardEuler.semidiscrete_sum_zero` | B0-S | FVM | accepted | For dx ≠ 0 the Burgers Rusanov semidiscretization on ZMod N sums to zero (instance of B0-C). |
+| `CFDLean.Burgers.Rusanov.monotone` | B1-M | FVM | accepted | The Burgers Rusanov flux is nondecreasing in the left state and nonincreasing in the right state. |
+| `CFDLean.Burgers.Rusanov.abs_mean_le_waveSpeed` | B1-I | FVM | accepted | The mean of two states is bounded in absolute value by the Rusanov wave speed max(\|a\|, \|b\|). |
+| `CFDLean.Burgers.Rusanov.step_eq_incrementalUpdate` | B1-I | FVM | accepted | The Burgers Rusanov Forward Euler step is in incremental form with C = (dt/dx)(a − ū)/2 and D = (dt/dx)(a + ū)/2. |
+| `CFDLean.Burgers.Rusanov.waveSpeed_le_of_bounds` | B2-B | FVM | accepted | For states between m and M the Rusanov wave speed is at most max(\|m\|, \|M\|). |
+| `CFDLean.Burgers.Rusanov.eval_lipschitz_left` | B3-K | FVM | accepted | For states with absolute value at most A the Burgers Rusanov flux is Lipschitz in the left state with constant 2A. |
+| `CFDLean.Burgers.Rusanov.eval_lipschitz_right` | B3-K | FVM | accepted | For states with absolute value at most A the Burgers Rusanov flux is Lipschitz in the right state with constant 2A. |
+| `CFDLean.Burgers.Rusanov.lipschitzOnBounds` | B3-K | FVM | accepted | Lipschitz certificate of the Burgers Rusanov flux on states between m and M with constants 2 max(\|m\|, \|M\|). |
 | `CFDLean.JST1.Proofs.p1_2_5` | P1-2.5 | method-free | candidate | The Ismail-Roe flux is entropy conservative (Tadmor condition), symmetric, linear in the normal and consistent. |
 | `CFDLean.JST1.Proofs.p1_2_6` | P1-2.6 | FVM | candidate | Central flux plus scalar second/fourth-difference dissipation with symmetric coefficients is antisymmetric and globally conservative. |
 | `CFDLean.JST1.Proofs.p1_2_7` | P1-2.7 | FVM | candidate | A uniform state with matching boundary data has zero residual for the dissipative pair-flux scheme. |
@@ -518,159 +589,241 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p4_16_3` | P4-16.3 | FVM | candidate | ε2 ≤ 6κ2, ε4 ≤ 9κ4, and the weak effect of the scalar dissipation is at most d(6κ2 + 18n_Eκ4) Φmax σmax h \|Ω\| Gφ Gu. |
 | `CFDLean.JST1.Proofs.p5_19_2` | P5-19.2 | method-free | candidate | The admissible Euler states form an open set, and the Ismail-Roe flux is Cⁿ for every n on admissible × admissible, diagonal included. |
 | `CFDLean.JST1.Proofs.p5_19_3` | P5-19.3 | method-free | candidate | At every admissible state the Ismail-Roe flux differs from the mean of the Euler fluxes by at most C\|y\|\|u_k − u_i\|² near the diagonal, one constant for all vectors y. |
+| `CFDLean.Burgers.fv1d_step_eq` | FV1D-B | FVM | accepted | The shared periodic Rusanov update agrees with the assembled B0 Forward Euler step in every cell. |
+| `CFDLean.Euler1D.face_consistent` | FV1D-F | FVM | accepted | On equal admissible states the Euler numerical flux equals the M1 positive-unit-face flux. |
+| `CFDLean.Euler1D.step_constant` | FV1D-K | FVM | accepted | One periodic Euler step preserves each admissible constant state. |
+| `CFDLean.Euler1D.component_balance` | FV1D-C | FVM | accepted | One common step conserves the discrete integrals of density, x-momentum and total energy. |
+| `CFDLean.Euler1D.step_admissible` | FVP-P | FVM | accepted | The local old-state CFL bound preserves strict M1 admissibility for one periodic Euler update. |
+| `CFDLean.ScalarAdvection.flux_consistent` | SA-F | FVM | accepted | At equal states the upwind transfer equals the physical integrated face flux. |
+| `CFDLean.ScalarAdvection.flux_reverse` | SA-F | FVM | accepted | Swapping the traces and reversing the area vector negates the transfer. |
+| `CFDLean.ScalarAdvection.flux_zero_speed` | SA-F | FVM | accepted | A zero normal transport speed gives zero integrated transfer for every pair of states. |
+| `CFDLean.ScalarAdvection.constant_residual` | SA-K | FVM | accepted | A closed cell with constant interior and exterior means has zero residual. |
+| `CFDLean.ScalarAdvection.global_balance` | SA-C | FVM | accepted | The scalar residual sum equals the realized prescribed-boundary exchange. |
+| `CFDLean.FixedEuler.flux_consistent` | E2-F | FVM | accepted | Equal Euler traces give the integrated physical flux. |
+| `CFDLean.FixedEuler.flux_reverse` | E2-F | FVM | accepted | Reversing the area and exchanging Euler traces negates the Rusanov transfer. |
+| `CFDLean.FixedEuler.constant_step` | E2-K | FVM | accepted | Area closure and a compatible realized boundary flux preserve a uniform state. |
+| `CFDLean.FixedEuler.component_balance` | E2-C | FVM | accepted | Each conserved component changes by its realized boundary exchange. |
+| `CFDLean.Burgers.Rusanov.eulerStep_monotoneOn` | E1P-2 | FVM | accepted | The periodic Burgers Forward Euler step preserves order on the shared CFL box. |
+| `CFDLean.Burgers.Rusanov.eulerStep_l1_contraction` | E1P-2 | FVM | accepted | The conservative Burgers Forward Euler step contracts L¹ on the shared CFL box. |
 
-## Time (93)
-
-| Theorem | ID | Methods | Status | Summary |
-|---|---|---|---|---|
-| `CFDLean.Time.euler_coordinates` | M5-U | method-free | pending | The explicit Euler step subtracts (τ/v) times the residual in state coordinates. |
-| `CFDLean.Time.euler_zero_step` | M5-U | method-free | pending | A zero time step leaves the state unchanged. |
-| `CFDLean.Time.euler_zero_residual` | M5-U | method-free | pending | A zero residual leaves the state unchanged. |
-| `CFDLean.Time.euler_amount` | M5-U | method-free | pending | For nonzero volume the step changes the amount v·U by −τ times the residual. |
-| `CFDLean.Time.mesh_point_amount` | M5-U | FVM | pending | At a used node the mesh step changes the dual-volume amount by −τ times the old-state residual. |
-| `CFDLean.Time.mesh_zero_step` | M5-U | FVM | pending | Zero time steps leave every nodal state unchanged. |
-| `CFDLean.Time.mesh_step_used` | M5-V | FVM | pending | At a used node the mesh step is the explicit Euler update with its dual volume. |
-| `CFDLean.Time.mesh_step_unused` | M5-V | FVM | pending | At an unused node the mesh step holds the state. |
-| `CFDLean.Time.mesh_amount_used` | M5-V | FVM | pending | The total amount equals the amount summed over used nodes only. |
-| `CFDLean.Time.Controls.unused_all` | M5-V | FVM | pending | In the unused-node control the unused node has zero volume, zero residual and a held state. |
-| `CFDLean.Time.mesh_amount_change` | M5-B | FVM | pending | The step changes the total amount by minus the step-weighted sum of nodal residuals. |
-| `CFDLean.Time.mesh_common_balance` | M5-B | FVM | pending | With a common step on used nodes the total amount changes by −dt times the total patch transfer. |
-| `CFDLean.Time.mesh_common_balance_physical` | M5-B | FVM | pending | For admissible nodal and exterior states and a common nonnegative step the total amount changes by −dt times the total patch transfer. |
-| `CFDLean.Time.mesh_component_balance` | M5-B | FVM | pending | With a common step each amount component changes by −dt times its total boundary transfer. |
-| `CFDLean.Time.mesh_mass_balance` | M5-B | FVM | pending | With a common step the total mass changes only by the prescribed-exterior mass transfer. |
-| `CFDLean.Time.mesh_energy_balance` | M5-B | FVM | pending | With a common step the total energy changes only by the prescribed-exterior energy transfer. |
-| `CFDLean.Time.mesh_momentum_balance` | M5-B | FVM | pending | With a common step the total momentum changes by the prescribed-exterior transfer and the wall/symmetry pressure forces. |
-| `CFDLean.Time.mesh_traction_mass` | M5-B | FVM | pending | With only wall/symmetry boundaries a common step conserves total mass. |
-| `CFDLean.Time.mesh_traction_energy` | M5-B | FVM | pending | With only wall/symmetry boundaries a common step conserves total energy. |
-| `CFDLean.Time.mesh_local_balance` | M5-L | FVM | pending | With local steps the total amount changes by the edge step-difference defect plus owner-weighted boundary transfers. |
-| `CFDLean.Time.mesh_local_balance_physical` | M5-L | FVM | pending | For admissible data and nonnegative local steps the same edge-defect balance holds with the actual Roe transfers. |
-| `CFDLean.Time.Controls.local_amount_change` | M5-L | FVM | pending | In the standard control unequal local steps change the total amount by an exact nonzero vector. |
-| `CFDLean.Time.Controls.local_nonconservation` | M5-L | FVM | pending | In the standard control unequal local steps do not conserve the total amount. |
-| `CFDLean.Time.Controls.local_updated_admissible` | M5-L | FVM | pending | In the standard local-step control every updated state is admissible. |
-| `CFDLean.Time.mesh_common_state` | M5-C | FVM | pending | On a conforming mesh a compatible common admissible state is preserved by any nonnegative steps. |
-| `CFDLean.Time.Controls.standard_mixed_common` | M5-C | FVM | pending | On the standard tetrahedron with mixed boundary kinds a compatible moving state is preserved. |
-| `CFDLean.Time.Controls.standard_wall_rest` | M5-C | FVM | pending | On the all-wall standard tetrahedron a state at rest is preserved. |
-| `CFDLean.Time.Controls.oblique_rest` | M5-C | FVM | pending | On the oblique all-symmetry tetrahedron a state at rest is preserved. |
-| `CFDLean.Time.Controls.two_cell_common` | M5-C | FVM | pending | On the two-cell mesh with mixed boundaries a compatible moving state is preserved. |
-| `CFDLean.Time.Controls.negative_density_update` | M5-C | FVM | pending | A large step in the hot/cold control produces the stated update with negative density. |
-| `CFDLean.Time.Controls.negative_update_not_admissible` | M5-C | FVM | pending | The large-step hot/cold update is not admissible. |
-| `CFDLean.Time.held_reindex` | M5-O | method-free | pending | The held explicit step commutes with relabeling of nodes and transported data. |
-| `CFDLean.Time.amount_reindex` | M5-O | method-free | pending | The total amount is invariant under relabeling of nodes. |
-| `CFDLean.Time.mesh_step_reindex` | M5-O | FVM | pending | The mesh step commutes with relabeling of nodes, edges and boundary records with fully transported residual data. |
-| `CFDLean.Time.Controls.transported_nonconstant` | M5-O | FVM | pending | The relabeled two-cell step with nonconstant transported data equals the original step. |
-| `CFDLean.Time.Controls.transported_fields_nonconstant` | M5-O | FVM | pending | In the relabeling control the volumes, steps, states and exterior data differ between the swapped nodes and faces. |
-| `CFDLean.Time.ForwardEuler.step_zero_rhs` | B0-T | method-free | pending | A Forward Euler step with a zero right-hand side at the state returns the state. |
-| `CFDLean.Time.ForwardEuler.step_constant` | B0-T | method-free | pending | A Forward Euler step keeps a constant state when the right-hand side is zero on it. |
-| `CFDLean.Time.ForwardEuler.step_sum` | B0-T | method-free | pending | A Forward Euler step keeps the total sum when the right-hand side sums to zero. |
-| `CFDLean.Burgers.Schemes.RusanovForwardEuler.step_preserves_constant` | B0-S | FVM | pending | The Burgers Rusanov Forward Euler step on ZMod N keeps every constant state, for every dx and dt. |
-| `CFDLean.Burgers.Schemes.RusanovForwardEuler.step_preserves_sum` | B0-S | FVM | pending | For dx ≠ 0 the Burgers Rusanov Forward Euler step on ZMod N keeps the total sum of the cell averages. |
-| `CFDLean.Burgers.Schemes.RusanovForwardEuler.step_preserves_integral` | B0-S | FVM | pending | For dx ≠ 0 the Burgers Rusanov Forward Euler step on ZMod N keeps the discrete integral dx · Σ u. |
-| `CFDLean.Burgers.Rusanov.step_totalVariation_le` | B1-S | FVM | pending | For dx > 0, dt ≥ 0 and dt · a_i ≤ dx at every interface the Burgers Rusanov Forward Euler step does not increase the total variation, on any periodic grid. |
-| `CFDLean.Burgers.Rusanov.step_bounds` | B1-S | FVM | pending | For dx > 0, dt ≥ 0 and 2 · dt · a_i ≤ dx at every interface the Burgers Rusanov Forward Euler step keeps every lower and upper bound of the old state. |
-| `CFDLean.Burgers.Schemes.RusanovForwardEuler.step_totalVariation_le` | B1-S | FVM | pending | Total variation under the per-interface CFL hypothesis for the assembled scheme on ZMod N. |
-| `CFDLean.Burgers.Schemes.RusanovForwardEuler.step_bounds` | B1-S | FVM | pending | Bounds under the per-interface CFL 1/2 hypothesis for the assembled scheme on ZMod N. |
-| `CFDLean.Time.SSP.ssprk2_forwardEuler` | B2-R | method-free | pending | SSPRK2 over a Forward Euler map is Heun's method: u + (dt/2)(L(u) + L(u + dt L(u))). |
-| `CFDLean.Time.SSP.ssprk2_mem` | B2-C | method-free | pending | SSPRK2 keeps every convex set that the one-step map keeps. |
-| `CFDLean.Time.SSP.ssprk3_mem` | B2-C | method-free | pending | SSPRK3 keeps every convex set that the one-step map keeps. |
-| `CFDLean.Time.SSP.ssprk2_le` | B2-C | method-free | pending | SSPRK2 does not increase a functional that is convex on an invariant set and not increased by the one-step map. |
-| `CFDLean.Time.SSP.ssprk3_le` | B2-C | method-free | pending | SSPRK3 does not increase a functional that is convex on an invariant set and not increased by the one-step map. |
-| `CFDLean.Time.SSP.iterate_mem` | B2-N | method-free | pending | A one-step map that keeps a set keeps it for every number of steps. |
-| `CFDLean.Time.SSP.iterate_le` | B2-N | method-free | pending | A functional not increased by one step on an invariant set is not increased by n steps. |
-| `CFDLean.Time.SSP.ssprk2_fixed` | B2-L | method-free | pending | A fixed point of the one-step map is a fixed point of SSPRK2. |
-| `CFDLean.Time.SSP.ssprk3_fixed` | B2-L | method-free | pending | A fixed point of the one-step map is a fixed point of SSPRK3. |
-| `CFDLean.Time.SSP.ssprk2_linear` | B2-L | method-free | pending | A linear functional kept by the one-step map is kept by SSPRK2. |
-| `CFDLean.Time.SSP.ssprk3_linear` | B2-L | method-free | pending | A linear functional kept by the one-step map is kept by SSPRK3. |
-| `CFDLean.Burgers.Rusanov.eulerStep_mem` | B2-B | FVM | pending | For dx > 0, dt ≥ 0 and 2 · dt · max(\|m\|, \|M\|) ≤ dx the Burgers Rusanov Forward Euler map keeps the bounds m ≤ u ≤ M. |
-| `CFDLean.Burgers.Rusanov.eulerStep_totalVariation_le` | B2-B | FVM | pending | Under the same hypothesis the Forward Euler map does not increase the total variation of a state with m ≤ u ≤ M. |
-| `CFDLean.Burgers.Rusanov.eulerStep_iterate_stable` | B2-S | FVM | pending | After n Burgers Rusanov Forward Euler steps with one dt from the initial bounds, the bounds hold and the total variation is not larger. |
-| `CFDLean.Burgers.Rusanov.ssprk2Step_iterate_stable` | B2-S | FVM | pending | The same multi-step bounds and total-variation result for n SSPRK2 steps. |
-| `CFDLean.Burgers.Rusanov.ssprk3Step_iterate_stable` | B2-S | FVM | pending | The same multi-step bounds and total-variation result for n SSPRK3 steps. |
-| `CFDLean.Burgers.Rusanov.ssprk2Step_sum` | B2-S | FVM | pending | For dx ≠ 0 one Burgers Rusanov SSPRK2 step keeps the total sum of the cell values. |
-| `CFDLean.Burgers.Rusanov.ssprk3Step_sum` | B2-S | FVM | pending | For dx ≠ 0 one Burgers Rusanov SSPRK3 step keeps the total sum of the cell values. |
-| `CFDLean.Burgers.Rusanov.ssprk2Step_constant` | B2-S | FVM | pending | One Burgers Rusanov SSPRK2 step keeps every constant state. |
-| `CFDLean.Burgers.Rusanov.ssprk3Step_constant` | B2-S | FVM | pending | One Burgers Rusanov SSPRK3 step keeps every constant state. |
-| `CFDLean.Scalar.FiniteVolume.muscl_step_totalVariation_le` | B3-T | FVM | pending | Under dt · (3/2)(KL + KR) ≤ dx one MUSCL Forward Euler step does not increase the total variation of a state with m ≤ u ≤ M. |
-| `CFDLean.Scalar.FiniteVolume.muscl_step_mem` | B3-T | FVM | pending | Under dt · (3/2)(KL + KR) ≤ dx one MUSCL Forward Euler step keeps the bounds m ≤ u ≤ M. |
-| `CFDLean.Burgers.Rusanov.musclEulerStep_mem` | B3-S | FVM | pending | Under 6 · dt · max(\|m\|, \|M\|) ≤ dx the MUSCL-Rusanov Forward Euler step keeps the bounds, for every limiter in the minmod region. |
-| `CFDLean.Burgers.Rusanov.musclEulerStep_totalVariation_le` | B3-S | FVM | pending | Under 6 · dt · max(\|m\|, \|M\|) ≤ dx the MUSCL-Rusanov Forward Euler step does not increase the total variation. |
-| `CFDLean.Burgers.Rusanov.musclEulerStep_iterate_stable` | B3-S | FVM | pending | Bounds and total variation after n MUSCL-Rusanov Forward Euler steps with one dt from the initial bounds. |
-| `CFDLean.Burgers.Rusanov.musclSsprk2Step_iterate_stable` | B3-S | FVM | pending | Bounds and total variation after n MUSCL-Rusanov SSPRK2 steps. |
-| `CFDLean.Burgers.Rusanov.musclSsprk3Step_iterate_stable` | B3-S | FVM | pending | Bounds and total variation after n MUSCL-Rusanov SSPRK3 steps. |
-| `CFDLean.Burgers.Rusanov.musclEulerStep_sum` | B3-S | FVM | pending | For dx ≠ 0 one MUSCL-Rusanov Forward Euler step keeps the total sum of the cell values. |
-| `CFDLean.Burgers.Rusanov.musclSsprk2Step_sum` | B3-S | FVM | pending | For dx ≠ 0 one MUSCL-Rusanov SSPRK2 step keeps the total sum of the cell values. |
-| `CFDLean.Burgers.Rusanov.musclSsprk3Step_sum` | B3-S | FVM | pending | For dx ≠ 0 one MUSCL-Rusanov SSPRK3 step keeps the total sum of the cell values. |
-| `CFDLean.Burgers.Rusanov.musclEulerStep_constant` | B3-S | FVM | pending | One MUSCL-Rusanov Forward Euler step keeps every constant state. |
-| `CFDLean.Burgers.Rusanov.musclSsprk2Step_constant` | B3-S | FVM | pending | One MUSCL-Rusanov SSPRK2 step keeps every constant state. |
-| `CFDLean.Burgers.Rusanov.musclSsprk3Step_constant` | B3-S | FVM | pending | One MUSCL-Rusanov SSPRK3 step keeps every constant state. |
-| `CFDLean.Scalar.FiniteVolume.muscl_step_totalVariation_le_bounded` | B3b-T | FVM | pending | Under dt · (1 + θ/2)(KL + KR) ≤ dx one MUSCL Forward Euler step with a θ-bounded slope (θ ≤ 2) does not increase the total variation. |
-| `CFDLean.Scalar.FiniteVolume.muscl_step_mem_bounded` | B3b-T | FVM | pending | Under dt · (1 + θ/2)(KL + KR) ≤ dx one MUSCL Forward Euler step with a θ-bounded slope (θ ≤ 2) keeps the bounds m ≤ u ≤ M. |
-| `CFDLean.Burgers.Rusanov.musclEulerStep_mem_bounded` | B3b-S | FVM | pending | Under (4 + 2θ) · dt · max(\|m\|, \|M\|) ≤ dx the MUSCL-Rusanov Forward Euler step with a θ-bounded slope (θ ≤ 2) keeps the bounds. |
-| `CFDLean.Burgers.Rusanov.musclEulerStep_totalVariation_le_bounded` | B3b-S | FVM | pending | Under (4 + 2θ) · dt · max(\|m\|, \|M\|) ≤ dx the MUSCL-Rusanov Forward Euler step with a θ-bounded slope (θ ≤ 2) does not increase the total variation. |
-| `CFDLean.Burgers.Rusanov.musclEulerStep_iterate_stable_bounded` | B3b-S | FVM | pending | Bounds and total variation after n MUSCL-Rusanov Forward Euler steps with a θ-bounded slope (θ ≤ 2). |
-| `CFDLean.Burgers.Rusanov.musclSsprk2Step_iterate_stable_bounded` | B3b-S | FVM | pending | Bounds and total variation after n MUSCL-Rusanov SSPRK2 steps with a θ-bounded slope (θ ≤ 2). |
-| `CFDLean.Burgers.Rusanov.musclSsprk3Step_iterate_stable_bounded` | B3b-S | FVM | pending | Bounds and total variation after n MUSCL-Rusanov SSPRK3 steps with a θ-bounded slope (θ ≤ 2). |
-| `CFDLean.Burgers.Rusanov.musclSsprk3Step_minmodFactor_iterate_stable` | B3b-S | FVM | pending | MUSCL-Rusanov SSPRK3 with the minmod limiter: bounds and total variation after n steps under 6 · dt · max(\|m\|, \|M\|) ≤ dx. |
-| `CFDLean.Burgers.Rusanov.musclSsprk3Step_mc_iterate_stable` | B3b-S | FVM | pending | MUSCL-Rusanov SSPRK3 with the MC limiter: bounds and total variation after n steps under 8 · dt · max(\|m\|, \|M\|) ≤ dx. |
-| `CFDLean.Burgers.Rusanov.musclSsprk3Step_superbee_iterate_stable` | B3b-S | FVM | pending | MUSCL-Rusanov SSPRK3 with the superbee limiter: bounds and total variation after n steps under 8 · dt · max(\|m\|, \|M\|) ≤ dx. |
-| `CFDLean.Burgers.Rusanov.musclSsprk3Step_vanLeer_iterate_stable` | B3b-S | FVM | pending | MUSCL-Rusanov SSPRK3 with the van Leer limiter: bounds and total variation after n steps under 8 · dt · max(\|m\|, \|M\|) ≤ dx. |
-| `CFDLean.Burgers.Rusanov.musclSsprk3Step_vanAlbada_iterate_stable` | B3b-S | FVM | pending | MUSCL-Rusanov SSPRK3 with the van Albada limiter: bounds and total variation after n steps under 13/2 · dt · max(\|m\|, \|M\|) ≤ dx. |
-| `CFDLean.Burgers.Rusanov.stepData_mem` | B3b-N | FVM | pending | The four-cell state (0, 0, 1, 1) is between 0 and 1. |
-| `CFDLean.Burgers.Rusanov.unlimited_step_leaves_bounds` | B3b-N | FVM | pending | The unlimited MUSCL-Rusanov scheme is not bound preserving: from (0, 0, 1, 1) with dx = 1, dt = 1/10 one Forward Euler step gives 167/160 in cell 3. |
-
-## Execution (53)
+## Time (111)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
-| `CFDLean.Exec.eulerStepArray_size` | E0-K | FVM | pending | The kernel Euler step returns an array of the same size. |
-| `CFDLean.Exec.axpby_size` | E0-K | FVM | pending | The kernel linear combination returns an array of the smaller of the two sizes. |
-| `CFDLean.Exec.ssprk3StepArray_size` | E0-K | FVM | pending | The kernel SSPRK3 step returns an array of the same size. |
-| `CFDLean.Exec.run_size` | E0-K | FVM | pending | Running a size-preserving step k times preserves the size. |
-| `CFDLean.Exec.rusanov_eq` | E0-R | FVM | pending | With real arithmetic the kernel flux is the Burgers Rusanov flux. |
-| `CFDLean.Exec.represents_iff_eq_ofFn` | E0-R | FVM | pending | An array represents a cell function on Fin n exactly when it is Array.ofFn of that function. |
-| `CFDLean.Exec.eulerStepArray_refines` | E0-S | FVM | pending | If an array represents u, the kernel Euler step of the array represents the Rusanov Forward Euler step of u on the periodic grid Fin n. |
-| `CFDLean.Exec.axpby_refines` | E0-S | FVM | pending | The kernel linear combination of two arrays represents the pointwise linear combination of the two cell functions. |
-| `CFDLean.Exec.ssprk2StepArray_refines` | E0-S | FVM | pending | The kernel SSPRK2 step represents the Rusanov SSPRK2 step. |
-| `CFDLean.Exec.ssprk3StepArray_refines` | E0-S | FVM | pending | The kernel SSPRK3 step represents the Rusanov SSPRK3 step. |
-| `CFDLean.Exec.run_refines` | E0-N | FVM | pending | k applications of a kernel step that refines T represent the k-fold iterate of T. |
-| `CFDLean.Exec.sumArray_eq` | E0-D | FVM | pending | The kernel sum diagnostic of an array that represents u is the sum of the cell values of u. |
-| `CFDLean.Exec.totalVariationArray_eq` | E0-D | FVM | pending | The kernel total-variation diagnostic of an array that represents u is the periodic total variation of u. |
-| `CFDLean.Exec.run_eulerStepArray_bounds` | E0-T | FVM | pending | With real arithmetic, dx > 0, dt ≥ 0 and 2 · dt · max(\|m\|, \|M\|) ≤ dx, every entry stays in [m, M] after k kernel Euler steps. |
-| `CFDLean.Exec.run_ssprk3StepArray_bounds` | E0-T | FVM | pending | The same bounds result after k kernel SSPRK3 steps. |
-| `CFDLean.Exec.run_eulerStepArray_sum` | E0-T | FVM | pending | With real arithmetic and dx ≠ 0, k kernel Euler steps keep the sum of the entries. |
-| `CFDLean.Exec.run_ssprk3StepArray_sum` | E0-T | FVM | pending | With real arithmetic and dx ≠ 0, k kernel SSPRK3 steps keep the sum of the entries. |
-| `CFDLean.Exec.run_eulerStepArray_totalVariation_le` | E0-T | FVM | pending | Under the hypotheses of the bounds result, k kernel Euler steps do not increase the total variation of the entries. |
-| `CFDLean.Exec.run_ssprk3StepArray_totalVariation_le` | E0-T | FVM | pending | Under the hypotheses of the bounds result, k kernel SSPRK3 steps do not increase the total variation of the entries. |
-| `CFDLean.Exec.instScalarReal_standard` | E0-K | FVM | pending | The real instance of the kernel arithmetic is the standard real arithmetic of Mathlib, field by field. |
-| `CFDLean.Exec.musclEulerStepArray_size` | E0b-K | FVM | pending | The kernel MUSCL Euler step returns an array of the same size. |
-| `CFDLean.Exec.musclSsprk2StepArray_size` | E0b-K | FVM | pending | The kernel MUSCL SSPRK2 step returns an array of the same size. |
-| `CFDLean.Exec.musclSsprk3StepArray_size` | E0b-K | FVM | pending | The kernel MUSCL SSPRK3 step returns an array of the same size. |
-| `CFDLean.Exec.min_eq` | E0b-L | FVM | pending | With real arithmetic the kernel min, written −max(−a, −b), is the minimum. |
-| `CFDLean.Exec.minmod_eq` | E0b-L | FVM | pending | With real arithmetic the comparison-free kernel limiter max 0 (min a b) + min 0 (max a b) is the minmod limiter. |
-| `CFDLean.Exec.musclEulerStepArray_refines` | E0b-S | FVM | pending | If an array represents u, the kernel MUSCL Euler step of the array represents the MUSCL-minmod-Rusanov Forward Euler step of u on the periodic grid Fin n. |
-| `CFDLean.Exec.musclSsprk2StepArray_refines` | E0b-S | FVM | pending | The kernel MUSCL SSPRK2 step represents the MUSCL-Rusanov SSPRK2 step. |
-| `CFDLean.Exec.musclSsprk3StepArray_refines` | E0b-S | FVM | pending | The kernel MUSCL SSPRK3 step represents the MUSCL-Rusanov SSPRK3 step. |
-| `CFDLean.Exec.run_musclEulerStepArray_bounds` | E0b-T | FVM | pending | With real arithmetic, dx > 0, dt ≥ 0 and 6 · dt · max(\|m\|, \|M\|) ≤ dx, every entry stays in [m, M] after k kernel MUSCL Euler steps. |
-| `CFDLean.Exec.run_musclSsprk3StepArray_bounds` | E0b-T | FVM | pending | The same bounds result after k kernel MUSCL SSPRK3 steps. |
-| `CFDLean.Exec.run_musclEulerStepArray_sum` | E0b-T | FVM | pending | With real arithmetic and dx ≠ 0, k kernel MUSCL Euler steps keep the sum of the entries. |
-| `CFDLean.Exec.run_musclSsprk3StepArray_sum` | E0b-T | FVM | pending | With real arithmetic and dx ≠ 0, k kernel MUSCL SSPRK3 steps keep the sum of the entries. |
-| `CFDLean.Exec.run_musclEulerStepArray_totalVariation_le` | E0b-T | FVM | pending | Under the hypotheses of the bounds result, k kernel MUSCL Euler steps do not increase the total variation of the entries. |
-| `CFDLean.Exec.run_musclSsprk3StepArray_totalVariation_le` | E0b-T | FVM | pending | Under the hypotheses of the bounds result, k kernel MUSCL SSPRK3 steps do not increase the total variation of the entries. |
-| `CFDLean.Exec.limiterEulerStepArray_size` | E0c-K | FVM | pending | The kernel MUSCL Euler step with a limiter choice returns an array of the same size. |
-| `CFDLean.Exec.limiterSsprk2StepArray_size` | E0c-K | FVM | pending | The kernel MUSCL SSPRK2 step with a limiter choice returns an array of the same size. |
-| `CFDLean.Exec.limiterSsprk3StepArray_size` | E0c-K | FVM | pending | The kernel MUSCL SSPRK3 step with a limiter choice returns an array of the same size. |
-| `CFDLean.Exec.isPos_eq` | E0c-L | FVM | pending | With real arithmetic the kernel sign test is the decision of 0 < x. |
-| `CFDLean.Exec.limiterSlope_eq` | E0c-L | FVM | pending | With real arithmetic the kernel slope of each limiter (none, minmod, MC, superbee, van Leer, van Albada) is its mathematical slope function. |
-| `CFDLean.Exec.Limiter.slopeBounded` | E0c-L | FVM | pending | The slope function of every kernel limiter except none is θ-bounded with the constant of that limiter. |
-| `CFDLean.Exec.Limiter.theta_le_two` | E0c-L | FVM | pending | The bound constant of every kernel limiter is at most 2. |
-| `CFDLean.Exec.limiterEulerStepArray_refines` | E0c-S | FVM | pending | For every limiter, also none: the kernel MUSCL Euler step of an array that represents u represents the MUSCL-Rusanov Forward Euler step of u with that slope function. |
-| `CFDLean.Exec.limiterSsprk2StepArray_refines` | E0c-S | FVM | pending | For every limiter the kernel MUSCL SSPRK2 step represents the MUSCL-Rusanov SSPRK2 step. |
-| `CFDLean.Exec.limiterSsprk3StepArray_refines` | E0c-S | FVM | pending | For every limiter the kernel MUSCL SSPRK3 step represents the MUSCL-Rusanov SSPRK3 step. |
-| `CFDLean.Exec.limiterEulerStepArray_minmod` | E0c-S | FVM | pending | With the minmod choice the limiter kernel Euler step is the E0b MUSCL kernel step, for every arithmetic. |
-| `CFDLean.Exec.limiterSsprk2StepArray_minmod` | E0c-S | FVM | pending | With the minmod choice the limiter kernel SSPRK2 step is the E0b one, for every arithmetic. |
-| `CFDLean.Exec.limiterSsprk3StepArray_minmod` | E0c-S | FVM | pending | With the minmod choice the limiter kernel SSPRK3 step is the E0b one, for every arithmetic. |
-| `CFDLean.Exec.run_limiterEulerStepArray_sum` | E0c-T | FVM | pending | With real arithmetic and dx ≠ 0, k kernel MUSCL Euler steps keep the sum of the entries, for every limiter and for the unlimited scheme. |
-| `CFDLean.Exec.run_limiterSsprk3StepArray_sum` | E0c-T | FVM | pending | With real arithmetic and dx ≠ 0, k kernel MUSCL SSPRK3 steps keep the sum of the entries, for every limiter and for the unlimited scheme. |
-| `CFDLean.Exec.run_limiterEulerStepArray_bounds` | E0c-T | FVM | pending | For every limiter except none, with dx > 0, dt ≥ 0 and (4 + 2θ) · dt · max(\|m\|, \|M\|) ≤ dx, every entry stays in [m, M] after k kernel MUSCL Euler steps. |
-| `CFDLean.Exec.run_limiterSsprk3StepArray_bounds` | E0c-T | FVM | pending | The same bounds result after k kernel MUSCL SSPRK3 steps. |
-| `CFDLean.Exec.run_limiterEulerStepArray_totalVariation_le` | E0c-T | FVM | pending | Under the hypotheses of the bounds result, k kernel MUSCL Euler steps do not increase the total variation of the entries. |
-| `CFDLean.Exec.run_limiterSsprk3StepArray_totalVariation_le` | E0c-T | FVM | pending | Under the hypotheses of the bounds result, k kernel MUSCL SSPRK3 steps do not increase the total variation of the entries. |
+| `CFDLean.Time.euler_coordinates` | M5-U | method-free | accepted | The explicit Euler step subtracts (τ/v) times the residual in state coordinates. |
+| `CFDLean.Time.euler_zero_step` | M5-U | method-free | accepted | A zero time step leaves the state unchanged. |
+| `CFDLean.Time.euler_zero_residual` | M5-U | method-free | accepted | A zero residual leaves the state unchanged. |
+| `CFDLean.Time.euler_amount` | M5-U | method-free | accepted | For nonzero volume the step changes the amount v·U by −τ times the residual. |
+| `CFDLean.Time.mesh_point_amount` | M5-U | FVM | accepted | At a used node the mesh step changes the dual-volume amount by −τ times the old-state residual. |
+| `CFDLean.Time.mesh_zero_step` | M5-U | FVM | accepted | Zero time steps leave every nodal state unchanged. |
+| `CFDLean.Time.mesh_step_used` | M5-V | FVM | accepted | At a used node the mesh step is the explicit Euler update with its dual volume. |
+| `CFDLean.Time.mesh_step_unused` | M5-V | FVM | accepted | At an unused node the mesh step holds the state. |
+| `CFDLean.Time.mesh_amount_used` | M5-V | FVM | accepted | The total amount equals the amount summed over used nodes only. |
+| `CFDLean.Time.Controls.unused_all` | M5-V | FVM | accepted | In the unused-node control the unused node has zero volume, zero residual and a held state. |
+| `CFDLean.Time.mesh_amount_change` | M5-B | FVM | accepted | The step changes the total amount by minus the step-weighted sum of nodal residuals. |
+| `CFDLean.Time.mesh_common_balance` | M5-B | FVM | accepted | With a common step on used nodes the total amount changes by −dt times the total patch transfer. |
+| `CFDLean.Time.mesh_common_balance_physical` | M5-B | FVM | accepted | For admissible nodal and exterior states and a common nonnegative step the total amount changes by −dt times the total patch transfer. |
+| `CFDLean.Time.mesh_component_balance` | M5-B | FVM | accepted | With a common step each amount component changes by −dt times its total boundary transfer. |
+| `CFDLean.Time.mesh_mass_balance` | M5-B | FVM | accepted | With a common step the total mass changes only by the prescribed-exterior mass transfer. |
+| `CFDLean.Time.mesh_energy_balance` | M5-B | FVM | accepted | With a common step the total energy changes only by the prescribed-exterior energy transfer. |
+| `CFDLean.Time.mesh_momentum_balance` | M5-B | FVM | accepted | With a common step the total momentum changes by the prescribed-exterior transfer and the wall/symmetry pressure forces. |
+| `CFDLean.Time.mesh_traction_mass` | M5-B | FVM | accepted | With only wall/symmetry boundaries a common step conserves total mass. |
+| `CFDLean.Time.mesh_traction_energy` | M5-B | FVM | accepted | With only wall/symmetry boundaries a common step conserves total energy. |
+| `CFDLean.Time.mesh_local_balance` | M5-L | FVM | accepted | With local steps the total amount changes by the edge step-difference defect plus owner-weighted boundary transfers. |
+| `CFDLean.Time.mesh_local_balance_physical` | M5-L | FVM | accepted | For admissible data and nonnegative local steps the same edge-defect balance holds with the actual Roe transfers. |
+| `CFDLean.Time.Controls.local_amount_change` | M5-L | FVM | accepted | In the standard control unequal local steps change the total amount by an exact nonzero vector. |
+| `CFDLean.Time.Controls.local_nonconservation` | M5-L | FVM | accepted | In the standard control unequal local steps do not conserve the total amount. |
+| `CFDLean.Time.Controls.local_updated_admissible` | M5-L | FVM | accepted | In the standard local-step control every updated state is admissible. |
+| `CFDLean.Time.mesh_common_state` | M5-C | FVM | accepted | On a conforming mesh a compatible common admissible state is preserved by any nonnegative steps. |
+| `CFDLean.Time.Controls.standard_mixed_common` | M5-C | FVM | accepted | On the standard tetrahedron with mixed boundary kinds a compatible moving state is preserved. |
+| `CFDLean.Time.Controls.standard_wall_rest` | M5-C | FVM | accepted | On the all-wall standard tetrahedron a state at rest is preserved. |
+| `CFDLean.Time.Controls.oblique_rest` | M5-C | FVM | accepted | On the oblique all-symmetry tetrahedron a state at rest is preserved. |
+| `CFDLean.Time.Controls.two_cell_common` | M5-C | FVM | accepted | On the two-cell mesh with mixed boundaries a compatible moving state is preserved. |
+| `CFDLean.Time.Controls.negative_density_update` | M5-C | FVM | accepted | A large step in the hot/cold control produces the stated update with negative density. |
+| `CFDLean.Time.Controls.negative_update_not_admissible` | M5-C | FVM | accepted | The large-step hot/cold update is not admissible. |
+| `CFDLean.Time.held_reindex` | M5-O | method-free | accepted | The held explicit step commutes with relabeling of nodes and transported data. |
+| `CFDLean.Time.amount_reindex` | M5-O | method-free | accepted | The total amount is invariant under relabeling of nodes. |
+| `CFDLean.Time.mesh_step_reindex` | M5-O | FVM | accepted | The mesh step commutes with relabeling of nodes, edges and boundary records with fully transported residual data. |
+| `CFDLean.Time.Controls.transported_nonconstant` | M5-O | FVM | accepted | The relabeled two-cell step with nonconstant transported data equals the original step. |
+| `CFDLean.Time.Controls.transported_fields_nonconstant` | M5-O | FVM | accepted | In the relabeling control the volumes, steps, states and exterior data differ between the swapped nodes and faces. |
+| `CFDLean.Time.ForwardEuler.step_zero_rhs` | B0-T | method-free | accepted | A Forward Euler step with a zero right-hand side at the state returns the state. |
+| `CFDLean.Time.ForwardEuler.step_constant` | B0-T | method-free | accepted | A Forward Euler step keeps a constant state when the right-hand side is zero on it. |
+| `CFDLean.Time.ForwardEuler.step_sum` | B0-T | method-free | accepted | A Forward Euler step keeps the total sum when the right-hand side sums to zero. |
+| `CFDLean.Burgers.Schemes.RusanovForwardEuler.step_preserves_constant` | B0-S | FVM | accepted | The Burgers Rusanov Forward Euler step on ZMod N keeps every constant state, for every dx and dt. |
+| `CFDLean.Burgers.Schemes.RusanovForwardEuler.step_preserves_sum` | B0-S | FVM | accepted | For dx ≠ 0 the Burgers Rusanov Forward Euler step on ZMod N keeps the total sum of the cell averages. |
+| `CFDLean.Burgers.Schemes.RusanovForwardEuler.step_preserves_integral` | B0-S | FVM | accepted | For dx ≠ 0 the Burgers Rusanov Forward Euler step on ZMod N keeps the discrete integral dx · Σ u. |
+| `CFDLean.Burgers.Rusanov.step_totalVariation_le` | B1-S | FVM | accepted | For dx > 0, dt ≥ 0 and dt · a_i ≤ dx at every interface the Burgers Rusanov Forward Euler step does not increase the total variation, on any periodic grid. |
+| `CFDLean.Burgers.Rusanov.step_bounds` | B1-S | FVM | accepted | For dx > 0, dt ≥ 0 and 2 · dt · a_i ≤ dx at every interface the Burgers Rusanov Forward Euler step keeps every lower and upper bound of the old state. |
+| `CFDLean.Burgers.Schemes.RusanovForwardEuler.step_totalVariation_le` | B1-S | FVM | accepted | Total variation under the per-interface CFL hypothesis for the assembled scheme on ZMod N. |
+| `CFDLean.Burgers.Schemes.RusanovForwardEuler.step_bounds` | B1-S | FVM | accepted | Bounds under the per-interface CFL 1/2 hypothesis for the assembled scheme on ZMod N. |
+| `CFDLean.Time.SSP.ssprk2_forwardEuler` | B2-R | method-free | accepted | SSPRK2 over a Forward Euler map is Heun's method: u + (dt/2)(L(u) + L(u + dt L(u))). |
+| `CFDLean.Time.SSP.ssprk2_mem` | B2-C | method-free | accepted | SSPRK2 keeps every convex set that the one-step map keeps. |
+| `CFDLean.Time.SSP.ssprk3_mem` | B2-C | method-free | accepted | SSPRK3 keeps every convex set that the one-step map keeps. |
+| `CFDLean.Time.SSP.ssprk2_le` | B2-C | method-free | accepted | SSPRK2 does not increase a functional that is convex on an invariant set and not increased by the one-step map. |
+| `CFDLean.Time.SSP.ssprk3_le` | B2-C | method-free | accepted | SSPRK3 does not increase a functional that is convex on an invariant set and not increased by the one-step map. |
+| `CFDLean.Time.SSP.iterate_mem` | B2-N | method-free | accepted | A one-step map that keeps a set keeps it for every number of steps. |
+| `CFDLean.Time.SSP.iterate_le` | B2-N | method-free | accepted | A functional not increased by one step on an invariant set is not increased by n steps. |
+| `CFDLean.Time.SSP.ssprk2_fixed` | B2-L | method-free | accepted | A fixed point of the one-step map is a fixed point of SSPRK2. |
+| `CFDLean.Time.SSP.ssprk3_fixed` | B2-L | method-free | accepted | A fixed point of the one-step map is a fixed point of SSPRK3. |
+| `CFDLean.Time.SSP.ssprk2_linear` | B2-L | method-free | accepted | A linear functional kept by the one-step map is kept by SSPRK2. |
+| `CFDLean.Time.SSP.ssprk3_linear` | B2-L | method-free | accepted | A linear functional kept by the one-step map is kept by SSPRK3. |
+| `CFDLean.Burgers.Rusanov.eulerStep_mem` | B2-B | FVM | accepted | For dx > 0, dt ≥ 0 and 2 · dt · max(\|m\|, \|M\|) ≤ dx the Burgers Rusanov Forward Euler map keeps the bounds m ≤ u ≤ M. |
+| `CFDLean.Burgers.Rusanov.eulerStep_totalVariation_le` | B2-B | FVM | accepted | Under the same hypothesis the Forward Euler map does not increase the total variation of a state with m ≤ u ≤ M. |
+| `CFDLean.Burgers.Rusanov.eulerStep_iterate_stable` | B2-S | FVM | accepted | After n Burgers Rusanov Forward Euler steps with one dt from the initial bounds, the bounds hold and the total variation is not larger. |
+| `CFDLean.Burgers.Rusanov.ssprk2Step_iterate_stable` | B2-S | FVM | accepted | The same multi-step bounds and total-variation result for n SSPRK2 steps. |
+| `CFDLean.Burgers.Rusanov.ssprk3Step_iterate_stable` | B2-S | FVM | accepted | The same multi-step bounds and total-variation result for n SSPRK3 steps. |
+| `CFDLean.Burgers.Rusanov.ssprk2Step_sum` | B2-S | FVM | accepted | For dx ≠ 0 one Burgers Rusanov SSPRK2 step keeps the total sum of the cell values. |
+| `CFDLean.Burgers.Rusanov.ssprk3Step_sum` | B2-S | FVM | accepted | For dx ≠ 0 one Burgers Rusanov SSPRK3 step keeps the total sum of the cell values. |
+| `CFDLean.Burgers.Rusanov.ssprk2Step_constant` | B2-S | FVM | accepted | One Burgers Rusanov SSPRK2 step keeps every constant state. |
+| `CFDLean.Burgers.Rusanov.ssprk3Step_constant` | B2-S | FVM | accepted | One Burgers Rusanov SSPRK3 step keeps every constant state. |
+| `CFDLean.Scalar.FiniteVolume.muscl_step_totalVariation_le` | B3-T | FVM | accepted | Under dt · (3/2)(KL + KR) ≤ dx one MUSCL Forward Euler step does not increase the total variation of a state with m ≤ u ≤ M. |
+| `CFDLean.Scalar.FiniteVolume.muscl_step_mem` | B3-T | FVM | accepted | Under dt · (3/2)(KL + KR) ≤ dx one MUSCL Forward Euler step keeps the bounds m ≤ u ≤ M. |
+| `CFDLean.Burgers.Rusanov.musclEulerStep_mem` | B3-S | FVM | accepted | Under 6 · dt · max(\|m\|, \|M\|) ≤ dx the MUSCL-Rusanov Forward Euler step keeps the bounds, for every limiter in the minmod region. |
+| `CFDLean.Burgers.Rusanov.musclEulerStep_totalVariation_le` | B3-S | FVM | accepted | Under 6 · dt · max(\|m\|, \|M\|) ≤ dx the MUSCL-Rusanov Forward Euler step does not increase the total variation. |
+| `CFDLean.Burgers.Rusanov.musclEulerStep_iterate_stable` | B3-S | FVM | accepted | Bounds and total variation after n MUSCL-Rusanov Forward Euler steps with one dt from the initial bounds. |
+| `CFDLean.Burgers.Rusanov.musclSsprk2Step_iterate_stable` | B3-S | FVM | accepted | Bounds and total variation after n MUSCL-Rusanov SSPRK2 steps. |
+| `CFDLean.Burgers.Rusanov.musclSsprk3Step_iterate_stable` | B3-S | FVM | accepted | Bounds and total variation after n MUSCL-Rusanov SSPRK3 steps. |
+| `CFDLean.Burgers.Rusanov.musclEulerStep_sum` | B3-S | FVM | accepted | For dx ≠ 0 one MUSCL-Rusanov Forward Euler step keeps the total sum of the cell values. |
+| `CFDLean.Burgers.Rusanov.musclSsprk2Step_sum` | B3-S | FVM | accepted | For dx ≠ 0 one MUSCL-Rusanov SSPRK2 step keeps the total sum of the cell values. |
+| `CFDLean.Burgers.Rusanov.musclSsprk3Step_sum` | B3-S | FVM | accepted | For dx ≠ 0 one MUSCL-Rusanov SSPRK3 step keeps the total sum of the cell values. |
+| `CFDLean.Burgers.Rusanov.musclEulerStep_constant` | B3-S | FVM | accepted | One MUSCL-Rusanov Forward Euler step keeps every constant state. |
+| `CFDLean.Burgers.Rusanov.musclSsprk2Step_constant` | B3-S | FVM | accepted | One MUSCL-Rusanov SSPRK2 step keeps every constant state. |
+| `CFDLean.Burgers.Rusanov.musclSsprk3Step_constant` | B3-S | FVM | accepted | One MUSCL-Rusanov SSPRK3 step keeps every constant state. |
+| `CFDLean.Scalar.FiniteVolume.muscl_step_totalVariation_le_bounded` | B3b-T | FVM | accepted | Under dt · (1 + θ/2)(KL + KR) ≤ dx one MUSCL Forward Euler step with a θ-bounded slope (θ ≤ 2) does not increase the total variation. |
+| `CFDLean.Scalar.FiniteVolume.muscl_step_mem_bounded` | B3b-T | FVM | accepted | Under dt · (1 + θ/2)(KL + KR) ≤ dx one MUSCL Forward Euler step with a θ-bounded slope (θ ≤ 2) keeps the bounds m ≤ u ≤ M. |
+| `CFDLean.Burgers.Rusanov.musclEulerStep_mem_bounded` | B3b-S | FVM | accepted | Under (4 + 2θ) · dt · max(\|m\|, \|M\|) ≤ dx the MUSCL-Rusanov Forward Euler step with a θ-bounded slope (θ ≤ 2) keeps the bounds. |
+| `CFDLean.Burgers.Rusanov.musclEulerStep_totalVariation_le_bounded` | B3b-S | FVM | accepted | Under (4 + 2θ) · dt · max(\|m\|, \|M\|) ≤ dx the MUSCL-Rusanov Forward Euler step with a θ-bounded slope (θ ≤ 2) does not increase the total variation. |
+| `CFDLean.Burgers.Rusanov.musclEulerStep_iterate_stable_bounded` | B3b-S | FVM | accepted | Bounds and total variation after n MUSCL-Rusanov Forward Euler steps with a θ-bounded slope (θ ≤ 2). |
+| `CFDLean.Burgers.Rusanov.musclSsprk2Step_iterate_stable_bounded` | B3b-S | FVM | accepted | Bounds and total variation after n MUSCL-Rusanov SSPRK2 steps with a θ-bounded slope (θ ≤ 2). |
+| `CFDLean.Burgers.Rusanov.musclSsprk3Step_iterate_stable_bounded` | B3b-S | FVM | accepted | Bounds and total variation after n MUSCL-Rusanov SSPRK3 steps with a θ-bounded slope (θ ≤ 2). |
+| `CFDLean.Burgers.Rusanov.musclSsprk3Step_minmodFactor_iterate_stable` | B3b-S | FVM | accepted | MUSCL-Rusanov SSPRK3 with the minmod limiter: bounds and total variation after n steps under 6 · dt · max(\|m\|, \|M\|) ≤ dx. |
+| `CFDLean.Burgers.Rusanov.musclSsprk3Step_mc_iterate_stable` | B3b-S | FVM | accepted | MUSCL-Rusanov SSPRK3 with the MC limiter: bounds and total variation after n steps under 8 · dt · max(\|m\|, \|M\|) ≤ dx. |
+| `CFDLean.Burgers.Rusanov.musclSsprk3Step_superbee_iterate_stable` | B3b-S | FVM | accepted | MUSCL-Rusanov SSPRK3 with the superbee limiter: bounds and total variation after n steps under 8 · dt · max(\|m\|, \|M\|) ≤ dx. |
+| `CFDLean.Burgers.Rusanov.musclSsprk3Step_vanLeer_iterate_stable` | B3b-S | FVM | accepted | MUSCL-Rusanov SSPRK3 with the van Leer limiter: bounds and total variation after n steps under 8 · dt · max(\|m\|, \|M\|) ≤ dx. |
+| `CFDLean.Burgers.Rusanov.musclSsprk3Step_vanAlbada_iterate_stable` | B3b-S | FVM | accepted | MUSCL-Rusanov SSPRK3 with the van Albada limiter: bounds and total variation after n steps under 13/2 · dt · max(\|m\|, \|M\|) ≤ dx. |
+| `CFDLean.Burgers.Rusanov.stepData_mem` | B3b-N | FVM | accepted | The four-cell state (0, 0, 1, 1) is between 0 and 1. |
+| `CFDLean.Burgers.Rusanov.unlimited_step_leaves_bounds` | B3b-N | FVM | accepted | The unlimited MUSCL-Rusanov scheme is not bound preserving: from (0, 0, 1, 1) with dx = 1, dt = 1/10 one Forward Euler step gives 167/160 in cell 3. |
+| `CFDLean.FV1D.Nonuniform.firstOrderStep_uniform` | FVN-U | FVM | accepted | On the uniform mesh with width dx and the FV1D Rusanov face, the non-uniform first-order step is the FV1D step in every cell. |
+| `CFDLean.Burgers.Nonuniform.musclStep_uniform` | FVN-U | FVM | accepted | On the uniform mesh the Burgers MUSCL step with rescaled differences is the B3 MUSCL-Rusanov Forward Euler step, for every slope function. |
+| `CFDLean.FV1D.Nonuniform.firstOrderStep_constant` | FVN-K | FVM | accepted | On a non-uniform mesh the first-order step keeps every constant state, for every two-point flux. |
+| `CFDLean.FV1D.Nonuniform.musclStep_constant` | FVN-K | FVM | accepted | On a non-uniform mesh the MUSCL step keeps every constant state, for every two-point flux and every limiter with lim 0 0 = 0. |
+| `CFDLean.FV1D.Nonuniform.update_weighted_sum` | FVN-C | FVM | accepted | The flux-form update on a non-uniform periodic mesh keeps the width-weighted sum of the states, for every face-flux function. |
+| `CFDLean.Burgers.Nonuniform.firstOrderStep_mem` | FVN-B | FVM | accepted | Under the cell CFL dt (a(prev i) + a i) ≤ w i the first-order Burgers step on a non-uniform mesh keeps the bounds m ≤ u ≤ M. |
+| `CFDLean.Burgers.Nonuniform.firstOrderStep_totalVariation_le` | FVN-B | FVM | accepted | Under the face CFL dt · a i ≤ min(w i, w(next i)) the first-order Burgers step on a non-uniform mesh does not increase the total variation. |
+| `CFDLean.FV1D.Nonuniform.musclStep_mem` | FVN-M | FVM | accepted | For a monotone flux with the Lipschitz certificate, a θ-bounded slope and mesh ratio θ, the scalar MUSCL step keeps the bounds under the local cell CFL condition. |
+| `CFDLean.FV1D.Nonuniform.musclStep_totalVariation_le` | FVN-M | FVM | accepted | For a monotone flux with the Lipschitz certificate, a θ-bounded slope and mesh ratio θ, the scalar MUSCL step does not increase the total variation under the local face CFL condition. |
+| `CFDLean.Burgers.Nonuniform.musclStep_iterate_stable` | FVN-MB | FVM | accepted | Under 8 · dt · max(\|m\|, \|M\|) ≤ w i, a θ-bounded slope and mesh ratio θ, n Burgers MUSCL Forward Euler steps keep the bounds and do not increase the total variation. |
+| `CFDLean.Burgers.Nonuniform.musclSsprk2Step_iterate_stable` | FVN-MB | FVM | accepted | The same non-uniform-mesh bounds and total-variation result for n Burgers MUSCL SSPRK2 steps. |
+| `CFDLean.Burgers.Nonuniform.musclSsprk3Step_iterate_stable` | FVN-MB | FVM | accepted | The same non-uniform-mesh bounds and total-variation result for n Burgers MUSCL SSPRK3 steps. |
+| `CFDLean.FixedMesh.step_balance` | MD-U | FVM | accepted | A common Forward Euler step changes total amount by the outward boundary exchange times minus the timestep. |
+| `CFDLean.ScalarAdvection.constant_step` | SA-K | FVM | accepted | Compatible constant means remain constant at every common timestep on a closed cell. |
+| `CFDLean.ScalarAdvection.step_balance` | SA-C | FVM | accepted | The weighted amount changes by minus the timestep times the outward boundary rate. |
+| `CFDLean.ScalarAdvection.step_closed` | SA-C | FVM | accepted | A Forward Euler step on a mesh with empty boundary conserves scalar amount. |
+| `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
+| `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
+
+## Execution (101)
+
+| Theorem | ID | Methods | Status | Summary |
+|---|---|---|---|---|
+| `CFDLean.Exec.eulerStepArray_size` | E0-K | FVM | accepted | The kernel Euler step returns an array of the same size. |
+| `CFDLean.Exec.axpby_size` | E0-K | FVM | accepted | The kernel linear combination returns an array of the smaller of the two sizes. |
+| `CFDLean.Exec.ssprk3StepArray_size` | E0-K | FVM | accepted | The kernel SSPRK3 step returns an array of the same size. |
+| `CFDLean.Exec.run_size` | E0-K | FVM | accepted | Running a size-preserving step k times preserves the size. |
+| `CFDLean.Exec.rusanov_eq` | E0-R | FVM | accepted | With real arithmetic the kernel flux is the Burgers Rusanov flux. |
+| `CFDLean.Exec.represents_iff_eq_ofFn` | E0-R | FVM | accepted | An array represents a cell function on Fin n exactly when it is Array.ofFn of that function. |
+| `CFDLean.Exec.eulerStepArray_refines` | E0-S | FVM | accepted | If an array represents u, the kernel Euler step of the array represents the Rusanov Forward Euler step of u on the periodic grid Fin n. |
+| `CFDLean.Exec.axpby_refines` | E0-S | FVM | accepted | The kernel linear combination of two arrays represents the pointwise linear combination of the two cell functions. |
+| `CFDLean.Exec.ssprk2StepArray_refines` | E0-S | FVM | accepted | The kernel SSPRK2 step represents the Rusanov SSPRK2 step. |
+| `CFDLean.Exec.ssprk3StepArray_refines` | E0-S | FVM | accepted | The kernel SSPRK3 step represents the Rusanov SSPRK3 step. |
+| `CFDLean.Exec.run_refines` | E0-N | FVM | accepted | k applications of a kernel step that refines T represent the k-fold iterate of T. |
+| `CFDLean.Exec.sumArray_eq` | E0-D | FVM | accepted | The kernel sum diagnostic of an array that represents u is the sum of the cell values of u. |
+| `CFDLean.Exec.totalVariationArray_eq` | E0-D | FVM | accepted | The kernel total-variation diagnostic of an array that represents u is the periodic total variation of u. |
+| `CFDLean.Exec.run_eulerStepArray_bounds` | E0-T | FVM | accepted | With real arithmetic, dx > 0, dt ≥ 0 and 2 · dt · max(\|m\|, \|M\|) ≤ dx, every entry stays in [m, M] after k kernel Euler steps. |
+| `CFDLean.Exec.run_ssprk3StepArray_bounds` | E0-T | FVM | accepted | The same bounds result after k kernel SSPRK3 steps. |
+| `CFDLean.Exec.run_eulerStepArray_sum` | E0-T | FVM | accepted | With real arithmetic and dx ≠ 0, k kernel Euler steps keep the sum of the entries. |
+| `CFDLean.Exec.run_ssprk3StepArray_sum` | E0-T | FVM | accepted | With real arithmetic and dx ≠ 0, k kernel SSPRK3 steps keep the sum of the entries. |
+| `CFDLean.Exec.run_eulerStepArray_totalVariation_le` | E0-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel Euler steps do not increase the total variation of the entries. |
+| `CFDLean.Exec.run_ssprk3StepArray_totalVariation_le` | E0-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel SSPRK3 steps do not increase the total variation of the entries. |
+| `CFDLean.Exec.instScalarReal_standard` | E0-K | FVM | accepted | The real instance of the kernel arithmetic is the standard real arithmetic of Mathlib, field by field. |
+| `CFDLean.Exec.musclEulerStepArray_size` | E0b-K | FVM | accepted | The kernel MUSCL Euler step returns an array of the same size. |
+| `CFDLean.Exec.musclSsprk2StepArray_size` | E0b-K | FVM | accepted | The kernel MUSCL SSPRK2 step returns an array of the same size. |
+| `CFDLean.Exec.musclSsprk3StepArray_size` | E0b-K | FVM | accepted | The kernel MUSCL SSPRK3 step returns an array of the same size. |
+| `CFDLean.Exec.min_eq` | E0b-L | FVM | accepted | With real arithmetic the kernel min, written −max(−a, −b), is the minimum. |
+| `CFDLean.Exec.minmod_eq` | E0b-L | FVM | accepted | With real arithmetic the comparison-free kernel limiter max 0 (min a b) + min 0 (max a b) is the minmod limiter. |
+| `CFDLean.Exec.musclEulerStepArray_refines` | E0b-S | FVM | accepted | If an array represents u, the kernel MUSCL Euler step of the array represents the MUSCL-minmod-Rusanov Forward Euler step of u on the periodic grid Fin n. |
+| `CFDLean.Exec.musclSsprk2StepArray_refines` | E0b-S | FVM | accepted | The kernel MUSCL SSPRK2 step represents the MUSCL-Rusanov SSPRK2 step. |
+| `CFDLean.Exec.musclSsprk3StepArray_refines` | E0b-S | FVM | accepted | The kernel MUSCL SSPRK3 step represents the MUSCL-Rusanov SSPRK3 step. |
+| `CFDLean.Exec.run_musclEulerStepArray_bounds` | E0b-T | FVM | accepted | With real arithmetic, dx > 0, dt ≥ 0 and 6 · dt · max(\|m\|, \|M\|) ≤ dx, every entry stays in [m, M] after k kernel MUSCL Euler steps. |
+| `CFDLean.Exec.run_musclSsprk3StepArray_bounds` | E0b-T | FVM | accepted | The same bounds result after k kernel MUSCL SSPRK3 steps. |
+| `CFDLean.Exec.run_musclEulerStepArray_sum` | E0b-T | FVM | accepted | With real arithmetic and dx ≠ 0, k kernel MUSCL Euler steps keep the sum of the entries. |
+| `CFDLean.Exec.run_musclSsprk3StepArray_sum` | E0b-T | FVM | accepted | With real arithmetic and dx ≠ 0, k kernel MUSCL SSPRK3 steps keep the sum of the entries. |
+| `CFDLean.Exec.run_musclEulerStepArray_totalVariation_le` | E0b-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel MUSCL Euler steps do not increase the total variation of the entries. |
+| `CFDLean.Exec.run_musclSsprk3StepArray_totalVariation_le` | E0b-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel MUSCL SSPRK3 steps do not increase the total variation of the entries. |
+| `CFDLean.Exec.limiterEulerStepArray_size` | E0c-K | FVM | accepted | The kernel MUSCL Euler step with a limiter choice returns an array of the same size. |
+| `CFDLean.Exec.limiterSsprk2StepArray_size` | E0c-K | FVM | accepted | The kernel MUSCL SSPRK2 step with a limiter choice returns an array of the same size. |
+| `CFDLean.Exec.limiterSsprk3StepArray_size` | E0c-K | FVM | accepted | The kernel MUSCL SSPRK3 step with a limiter choice returns an array of the same size. |
+| `CFDLean.Exec.isPos_eq` | E0c-L | FVM | accepted | With real arithmetic the kernel sign test is the decision of 0 < x. |
+| `CFDLean.Exec.limiterSlope_eq` | E0c-L | FVM | accepted | With real arithmetic the kernel slope of each limiter (none, minmod, MC, superbee, van Leer, van Albada) is its mathematical slope function. |
+| `CFDLean.Exec.Limiter.slopeBounded` | E0c-L | FVM | accepted | The slope function of every kernel limiter except none is θ-bounded with the constant of that limiter. |
+| `CFDLean.Exec.Limiter.theta_le_two` | E0c-L | FVM | accepted | The bound constant of every kernel limiter is at most 2. |
+| `CFDLean.Exec.limiterEulerStepArray_refines` | E0c-S | FVM | accepted | For every limiter, also none: the kernel MUSCL Euler step of an array that represents u represents the MUSCL-Rusanov Forward Euler step of u with that slope function. |
+| `CFDLean.Exec.limiterSsprk2StepArray_refines` | E0c-S | FVM | accepted | For every limiter the kernel MUSCL SSPRK2 step represents the MUSCL-Rusanov SSPRK2 step. |
+| `CFDLean.Exec.limiterSsprk3StepArray_refines` | E0c-S | FVM | accepted | For every limiter the kernel MUSCL SSPRK3 step represents the MUSCL-Rusanov SSPRK3 step. |
+| `CFDLean.Exec.limiterEulerStepArray_minmod` | E0c-S | FVM | accepted | With the minmod choice the limiter kernel Euler step is the E0b MUSCL kernel step, for every arithmetic. |
+| `CFDLean.Exec.limiterSsprk2StepArray_minmod` | E0c-S | FVM | accepted | With the minmod choice the limiter kernel SSPRK2 step is the E0b one, for every arithmetic. |
+| `CFDLean.Exec.limiterSsprk3StepArray_minmod` | E0c-S | FVM | accepted | With the minmod choice the limiter kernel SSPRK3 step is the E0b one, for every arithmetic. |
+| `CFDLean.Exec.run_limiterEulerStepArray_sum` | E0c-T | FVM | accepted | With real arithmetic and dx ≠ 0, k kernel MUSCL Euler steps keep the sum of the entries, for every limiter and for the unlimited scheme. |
+| `CFDLean.Exec.run_limiterSsprk3StepArray_sum` | E0c-T | FVM | accepted | With real arithmetic and dx ≠ 0, k kernel MUSCL SSPRK3 steps keep the sum of the entries, for every limiter and for the unlimited scheme. |
+| `CFDLean.Exec.run_limiterEulerStepArray_bounds` | E0c-T | FVM | accepted | For every limiter except none, with dx > 0, dt ≥ 0 and (4 + 2θ) · dt · max(\|m\|, \|M\|) ≤ dx, every entry stays in [m, M] after k kernel MUSCL Euler steps. |
+| `CFDLean.Exec.run_limiterSsprk3StepArray_bounds` | E0c-T | FVM | accepted | The same bounds result after k kernel MUSCL SSPRK3 steps. |
+| `CFDLean.Exec.run_limiterEulerStepArray_totalVariation_le` | E0c-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel MUSCL Euler steps do not increase the total variation of the entries. |
+| `CFDLean.Exec.run_limiterSsprk3StepArray_totalVariation_le` | E0c-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel MUSCL SSPRK3 steps do not increase the total variation of the entries. |
+| `CFDLean.Exec.FV1D.burgers_refines` | FVA-B | FVM | accepted | The shared real Burgers array step equals the assembled B0 and existing E0 updates. |
+| `CFDLean.Exec.FV1D.euler_refines` | FVA-E | FVM | accepted | All three coordinates of the real Euler array step represent the assembled FV1D update. |
+| `CFDLean.Exec.burgers_nonuniform_refines` | FVNA-F | FVM | accepted | Over the reals the first-order non-uniform array kernel with the Burgers model stores the FVN first-order Burgers step on the mesh of the width array, in every cell. |
+| `CFDLean.Exec.euler_nonuniform_refines` | FVNA-F | FVM | accepted | For γ > 1 and an array storing an admissible Euler field, the first-order non-uniform array kernel stores the FVN Euler step on the mesh of the width array, in all three components of every cell. |
+| `CFDLean.Exec.nuLimiterEulerStepArray_refines` | FVNA-M | FVM | accepted | For every limiter, including none, the non-uniform MUSCL Forward Euler array kernel over the reals stores the FVN Burgers MUSCL step with the limiter's slope function. |
+| `CFDLean.Exec.nuLimiterSsprk2StepArray_refines` | FVNA-M | FVM | accepted | For every limiter the non-uniform MUSCL SSPRK2 array kernel over the reals stores the FVN Burgers MUSCL SSPRK2 step. |
+| `CFDLean.Exec.nuLimiterSsprk3StepArray_refines` | FVNA-M | FVM | accepted | For every limiter the non-uniform MUSCL SSPRK3 array kernel over the reals stores the FVN Burgers MUSCL SSPRK3 step. |
+| `CFDLean.Exec.burgers_nonuniformStepArray_uniform` | FVNA-U | FVM | accepted | If every width equals dx > 0, the first-order non-uniform kernel with the real Burgers model is the FVA stepArray with dx. |
+| `CFDLean.Exec.euler_nonuniformStepArray_uniform` | FVNA-U | FVM | accepted | If every width equals dx > 0, the first-order non-uniform kernel with the real Euler model is the FVA stepArray with dx, for every γ. |
+| `CFDLean.Exec.nuLimiterEulerStepArray_uniform` | FVNA-U | FVM | accepted | If every width equals dx > 0, the non-uniform MUSCL Forward Euler kernel is the E0c limiterEulerStepArray with dx, for every limiter. |
+| `CFDLean.Exec.nuLimiterSsprk2StepArray_uniform` | FVNA-U | FVM | accepted | If every width equals dx > 0, the non-uniform MUSCL SSPRK2 kernel is the E0c limiterSsprk2StepArray with dx, for every limiter. |
+| `CFDLean.Exec.nuLimiterSsprk3StepArray_uniform` | FVNA-U | FVM | accepted | If every width equals dx > 0, the non-uniform MUSCL SSPRK3 kernel is the E0c limiterSsprk3StepArray with dx, for every limiter. |
+| `CFDLean.Exec.burgers_nonuniformStepArray_weighted_sum` | FVNA-T | FVM | accepted | The first-order Burgers non-uniform array kernel keeps the width-weighted sum ∑ w[i] u[i] for positive widths of the array size. |
+| `CFDLean.Exec.nuLimiterEulerStepArray_weighted_sum` | FVNA-T | FVM | accepted | For every limiter the non-uniform MUSCL Forward Euler array kernel keeps the width-weighted sum ∑ w[i] u[i]. |
+| `CFDLean.Exec.nuLimiterSsprk2StepArray_weighted_sum` | FVNA-T | FVM | accepted | For every limiter the non-uniform MUSCL SSPRK2 array kernel keeps the width-weighted sum ∑ w[i] u[i]. |
+| `CFDLean.Exec.nuLimiterSsprk3StepArray_weighted_sum` | FVNA-T | FVM | accepted | For every limiter the non-uniform MUSCL SSPRK3 array kernel keeps the width-weighted sum ∑ w[i] u[i]. |
+| `CFDLean.Exec.euler_nonuniformStepArray_weighted_sum` | FVNA-T | FVM | accepted | For every γ the first-order Euler non-uniform array kernel keeps the width-weighted sums of density, x-momentum and total energy, each separately. |
+| `CFDLean.Exec.burgers_nonuniformStepArray_bounds` | FVNA-T | FVM | accepted | If every entry lies in [m, M] and the FVN-B cell condition dt (a(i-1) + a i) ≤ w[i] holds, the first-order Burgers non-uniform array kernel keeps every entry in [m, M]. |
+| `CFDLean.Exec.burgers_nonuniformStepArray_totalVariation_le` | FVNA-T | FVM | accepted | Under the FVN-B face condition dt · a i ≤ min(w[i], w[i+1]) the first-order Burgers non-uniform array kernel does not increase the total variation of the entries. |
+| `CFDLean.Exec.run_nuLimiterEulerStepArray_stable` | FVNA-T | FVM | accepted | For a limiter other than none with mesh ratio L.theta, 0 ≤ dt, entries in [m, M] and 8 · dt · max(\|m\|, \|M\|) ≤ w[i], any number of non-uniform MUSCL Forward Euler kernel steps keep [m, M] and do not increase the total variation. |
+| `CFDLean.Exec.run_nuLimiterSsprk2StepArray_stable` | FVNA-T | FVM | accepted | The same bounds and total-variation result for any number of non-uniform MUSCL SSPRK2 kernel steps. |
+| `CFDLean.Exec.run_nuLimiterSsprk3StepArray_stable` | FVNA-T | FVM | accepted | The same bounds and total-variation result for any number of non-uniform MUSCL SSPRK3 kernel steps. |
+| `CFDLean.Exec.E1.value_isSome` | E1-1 | method-free | accepted | Decoder succeeds exactly on finite binary64 values. |
+| `CFDLean.Exec.E1.cast_step` | E1-2 | FVM | accepted | Casting the rational Burgers update to reals agrees with the entire exact-real array step. |
+| `CFDLean.Exec.E1.checkStep_sound` | E1-3 | FVM | accepted | Acceptance implies finite output and a per-cell bound for the represented inputs. |
+| `CFDLean.Exec.E1.real_cell_bound` | E1-3 | FVM | accepted | Every present real-step output is within the supplied absolute budget of the decoded observed cell. |
+| `CFDLean.Exec.EulerTraces.face_admissible` | FVT-A | FVM | accepted | Every oriented face receives two admissible selected traces when all means are admissible. |
+| `CFDLean.Exec.EulerTraces.pair_sum` | FVT-M | FVM | accepted | The selected pair sums componentwise to twice its parent mean. |
+| `CFDLean.Exec.EulerTraces.retain_raw` | FVT-R | FVM | accepted | An admissible raw pair is retained exactly. |
+| `CFDLean.Exec.EulerTraces.face_constant` | FVT-K | FVM | accepted | Every face reconstructs the constant pair for a limiter that vanishes at zero. |
+| `CFDLean.Exec.EulerTraces.face_admissible_m1` | FVT-A | FVM | accepted | Both selected real traces satisfy M1 admissibility whenever every parent mean satisfies M1 admissibility. |
+| `CFDLean.Exec.burgersWenoStep_refines` | B-F | FVM | accepted | A Burgers WENO forward stage agrees with the exact-real graded finite-volume step. |
+| `CFDLean.Exec.burgersWenoSsprk3_refines` | B-3 | FVM | accepted | The three native stages over the reals agree with SSPRK3 on the same periodic mesh. |
+| `CFDLean.Exec.FV1D.eulerCell_refines` | E-T | FVM | accepted | Native reconstructed pairs over the reals agree with the mathematical Euler cell traces. |
+| `CFDLean.Exec.FV1D.eulerReconstructedStep_refines` | E-F | FVM | accepted | The reconstructed native step over the reals agrees with the oriented M1 Euler flux update. |
+| `CFDLean.Exec.FV1D.selectEulerPair_valid` | E-A | FVM | accepted | Both selected endpoints pass the validity test when their mean passes. |
+| `CFDLean.Exec.FV1D.positiveState_iff_m1` | E-A | FVM | accepted | The exact-real endpoint test agrees with M1 conservative-state admissibility. |
+| `CFDLean.Exec.Mesh2D.interior_refines` | FGA-F | FVM | accepted | Each stored interior upwind flux reads the mathematical owner and neighbor. |
+| `CFDLean.Exec.Mesh2D.boundary_refines` | FGA-F | FVM | accepted | Each stored boundary upwind flux uses the corresponding exterior mean. |
+| `CFDLean.Exec.Mesh2D.scatter_refines` | FGA-R | FVM | accepted | Reading a sequential scatter equals the signed mathematical residual at that cell. |
+| `CFDLean.Exec.Mesh2D.scalar_step_refines` | FGA-U | FVM | accepted | One indexed scalar step represents the fixed-geometry upwind update at every cell. |
+| `CFDLean.Exec.Mesh2D.Euler.flux_refines` | E2-U | FVM | accepted | The executable area-vector Rusanov face agrees with its physical Euler specification. |
+| `CFDLean.Exec.Mesh2D.Euler.euler_step_refines` | E2-U | FVM | accepted | The shared array step realizes one mathematical Euler step at each cell. |
+| `CFDLean.Exec.E1.propagation_bound` | E1P-3 | FVM | accepted | Local per-cell bounds accumulate linearly in weighted L¹ along a box-checked trace. |
+| `CFDLean.Exec.E1.cell_error_le` | E1P-3 | FVM | accepted | The weighted L¹ arithmetic bound divided by positive cell width bounds each cell. |
+| `CFDLean.Exec.E1.checkPropagation_sound` | E1P-4 | FVM | accepted | The returned rational prefix bounds enclose the decoded trace relative to the exact-real discrete trajectory. |
+| `CFDLean.Exec.Mesh2D.Periodic.geometry_refines` | MD-MESH-X | FVM | accepted | Over the reals, the generated indexed mesh fields agree after relabeling. |
+| `CFDLean.Exec.Mesh2D.Periodic.points_refine` | MD-MESH-X | FVM | accepted | Over the reals, generated centroids, midpoints and squared scale agree. |

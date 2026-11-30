@@ -995,3 +995,337 @@ example {n m : ℕ} {N' E' B' : Type*} [DecidableEq N'] [Fintype E'] [Fintype B'
 
 end
 end M5Checks
+
+-- FV1D: public claims on the physical domain of the frozen first-order step.
+section
+variable {N : ℕ} [NeZero N]
+
+example (dx dt : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt) (u : ZMod N → ℝ) (i : ZMod N) :
+    FV1D.step (Periodic.zmodGrid N) Burgers.physicalFlux Burgers.Rusanov.waveSpeed dx dt u i =
+    Burgers.Schemes.RusanovForwardEuler.step dx dt u i := Burgers.fv1d_step_eq dx dt hdx hdt u i
+
+example (γ : ℝ) (hγ : 1 < γ) (C : Conservative 1) (hC : C.Admissible γ) :
+    Euler1D.face γ C C = physicalFlux γ C (fun _ => 1) := Euler1D.face_consistent γ hγ C hC
+
+example (γ dx dt : ℝ) (hγ : 1 < γ) (hdx : 0 < dx) (hdt : 0 ≤ dt)
+    (C : Conservative 1) (hC : C.Admissible γ) :
+    Euler1D.step (N := N) γ dx dt (fun _ => C) = fun _ => C :=
+  Euler1D.step_constant γ dx dt hγ hdx hdt C hC
+
+example (γ dx dt : ℝ) (hγ : 1 < γ) (hdx : 0 < dx) (hdt : 0 ≤ dt)
+    (U : ZMod N → Conservative 1) (hU : ∀ i, (U i).Admissible γ) :
+    (dx * ∑ i, (Euler1D.step γ dx dt U i).density = dx * ∑ i, (U i).density) ∧
+    (dx * ∑ i, (Euler1D.step γ dx dt U i).momentum 0 = dx * ∑ i, (U i).momentum 0) ∧
+    (dx * ∑ i, (Euler1D.step γ dx dt U i).energy = dx * ∑ i, (U i).energy) :=
+  Euler1D.component_balance γ dx dt hγ hdx hdt U hU
+end
+
+namespace CFDLean.Euler1D
+
+example {N : ℕ} [NeZero N] (γ dx dt : ℝ) (hg : 1 < γ) (hdx : 0 < dx)
+    (hdt : 0 ≤ dt) (U : ZMod N → Conservative 1) (hU : ∀ j, (U j).Admissible γ)
+    (hcfl : ∀ j, dt*(rightSpeed γ U ((Periodic.zmodGrid N).prev j)+rightSpeed γ U j) ≤ 2*dx)
+    (i : ZMod N) : (step γ dx dt U i).Admissible γ :=
+  step_admissible γ dx dt hg hdx hdt U hU hcfl i
+end CFDLean.Euler1D
+
+namespace CFDLean.Exec.FV1D
+variable {n : ℕ} [NeZero n]
+
+example (dx dt : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt) (u : ZMod n → ℝ)
+    (old : Array ℝ) (hu : old = samples u) :
+    stepArray burgers (1/2) dx dt old = samples (Burgers.Schemes.RusanovForwardEuler.step dx dt u) ∧
+    stepArray burgers (1/2) dx dt old = eulerStepArray dx dt old :=
+  burgers_refines dx dt hdx hdt u old hu
+
+example (γ dx dt : ℝ) (_hg : 1 < γ) (_hdx : 0 < dx) (_hdt : 0 ≤ dt)
+    (u : ZMod n → Conservative 1) (_hadm : ∀ j, (u j).Admissible γ) (old : Array (EulerState ℝ))
+    (hu : old = samples (fun j => Euler1D.encode (u j))) :
+    stepArray (euler 1 2 γ abs Real.sqrt max) (1/2) dx dt old =
+      samples (fun j => Euler1D.encode (Euler1D.step γ dx dt u j)) :=
+  euler_refines γ dx dt _hg _hdx _hdt u _hadm old hu
+end CFDLean.Exec.FV1D
+
+-- FVN: public claims of FV1D on a non-uniform periodic 1D mesh (generic first-order and MUSCL steps).
+section
+variable {I S : Type*} [AddCommGroup S] [Module ℝ S]
+
+example (g : Periodic.Grid I) (F : S → S) (a : S → S → ℝ) (dx : ℝ) (hdx : 0 < dx) (dt : ℝ) (U : I → S)
+    (i : I) :
+    FV1D.Nonuniform.firstOrderStep (Periodic.Mesh1D.uniform g dx hdx) (FV1D.face F a) dt U i =
+      FV1D.step g F a dx dt U i :=
+  FV1D.Nonuniform.firstOrderStep_uniform g F a dx hdx dt U i
+
+example (m : Periodic.Mesh1D I) (H : S → S → S) (dt : ℝ) (C : S) :
+    FV1D.Nonuniform.firstOrderStep m H dt (fun _ => C) = fun _ => C :=
+  FV1D.Nonuniform.firstOrderStep_constant m H dt C
+
+example (m : Periodic.Mesh1D I) (H lim : S → S → S) (dt : ℝ) (C : S) (hlim : lim 0 0 = 0) :
+    FV1D.Nonuniform.musclStep m H lim dt (fun _ => C) = fun _ => C :=
+  FV1D.Nonuniform.musclStep_constant m H lim dt C hlim
+
+example [Fintype I] (m : Periodic.Mesh1D I) (dt : ℝ) (h U : I → S) :
+    ∑ i, m.width i • FV1D.Nonuniform.update m dt h U i = ∑ i, m.width i • U i :=
+  FV1D.Nonuniform.update_weighted_sum m dt h U
+
+example [Fintype I] (m : Periodic.Mesh1D I) (H : S → S → S) (dt : ℝ) (U : I → S) :
+    ∑ i, m.width i • FV1D.Nonuniform.firstOrderStep m H dt U i = ∑ i, m.width i • U i :=
+  FV1D.Nonuniform.firstOrderStep_weighted_sum m H dt U
+
+example [Fintype I] (m : Periodic.Mesh1D I) (H lim : S → S → S) (dt : ℝ) (U : I → S) :
+    ∑ i, m.width i • FV1D.Nonuniform.musclStep m H lim dt U i = ∑ i, m.width i • U i :=
+  FV1D.Nonuniform.musclStep_weighted_sum m H lim dt U
+
+example (m : Periodic.Mesh1D I) (lim : S → S → S) (U : I → S) (i : I) (β : S) (hlim : ∀ d, lim d d = d)
+    (hf : U (m.grid.next i) - U i = m.spacing i • β)
+    (hb : U i - U (m.grid.prev i) = m.spacing (m.grid.prev i) • β) :
+    FV1D.Nonuniform.leftState m lim U i = U i + (m.width i / 2) • β :=
+  FV1D.Nonuniform.leftState_affine m lim U i β hlim hf hb
+
+example (m : Periodic.Mesh1D I) (lim : S → S → S) (U : I → S) (i : I) (β : S) (hlim : ∀ d, lim d d = d)
+    (hf : U (m.grid.next i) - U i = m.spacing i • β)
+    (hb : U i - U (m.grid.prev i) = m.spacing (m.grid.prev i) • β) :
+    FV1D.Nonuniform.rightState m lim U (m.grid.prev i) = U i - (m.width i / 2) • β :=
+  FV1D.Nonuniform.rightState_prev_affine m lim U i β hlim hf hb
+end
+
+-- FVN: public scalar claims (Burgers face, limiters with the `SlopeBounded θ` certificate, mesh ratio `θ`).
+section
+variable {I : Type*}
+
+example (g : Periodic.Grid I) (dx : ℝ) (hdx : 0 < dx) (dt : ℝ) (φ : ℝ → ℝ → ℝ) (u : I → ℝ) (i : I) :
+    Burgers.Nonuniform.musclStep (Periodic.Mesh1D.uniform g dx hdx) dt φ u i =
+      Burgers.Rusanov.musclEulerStep g dx dt φ u i :=
+  Burgers.Nonuniform.musclStep_uniform g dx hdx dt φ u i
+
+example (m : Periodic.Mesh1D I) (dt : ℝ) (hdt : 0 ≤ dt) (lo hi : ℝ) (u : I → ℝ)
+    (hu : u ∈ Scalar.FiniteVolume.boundedStates lo hi)
+    (hcfl : ∀ i, dt * (Burgers.Rusanov.waveSpeed (u (m.grid.prev i)) (u (m.grid.next (m.grid.prev i))) +
+      Burgers.Rusanov.waveSpeed (u i) (u (m.grid.next i))) ≤ m.width i) :
+    Burgers.Nonuniform.firstOrderStep m dt u ∈ Scalar.FiniteVolume.boundedStates lo hi :=
+  Burgers.Nonuniform.firstOrderStep_mem m dt hdt lo hi u hu hcfl
+
+example [Fintype I] (m : Periodic.Mesh1D I) (dt : ℝ) (hdt : 0 ≤ dt) (u : I → ℝ)
+    (hcfl : ∀ i, dt * Burgers.Rusanov.waveSpeed (u i) (u (m.grid.next i)) ≤
+      min (m.width i) (m.width (m.grid.next i))) :
+    Scalar.FiniteVolume.totalVariation m.grid (Burgers.Nonuniform.firstOrderStep m dt u) ≤
+      Scalar.FiniteVolume.totalVariation m.grid u :=
+  Burgers.Nonuniform.firstOrderStep_totalVariation_le m dt hdt u hcfl
+
+example (m : Periodic.Mesh1D I) (φ : ℝ → ℝ → ℝ) (θ : ℝ) (hφ : Scalar.FiniteVolume.SlopeBounded θ φ)
+    (hr : m.MeshRatio θ) (lo hi : ℝ) (u : I → ℝ) (hu : u ∈ Scalar.FiniteVolume.boundedStates lo hi) (i : I) :
+    lo ≤ FV1D.Nonuniform.leftState m φ u i ∧ FV1D.Nonuniform.leftState m φ u i ≤ hi :=
+  FV1D.Nonuniform.leftState_mem m φ θ hφ hr lo hi u hu i
+
+example (m : Periodic.Mesh1D I) (φ : ℝ → ℝ → ℝ) (θ : ℝ) (hφ : Scalar.FiniteVolume.SlopeBounded θ φ)
+    (hr : m.MeshRatio θ) (lo hi : ℝ) (u : I → ℝ) (hu : u ∈ Scalar.FiniteVolume.boundedStates lo hi) (i : I) :
+    lo ≤ FV1D.Nonuniform.rightState m φ u i ∧ FV1D.Nonuniform.rightState m φ u i ≤ hi :=
+  FV1D.Nonuniform.rightState_mem m φ θ hφ hr lo hi u hu i
+
+example :
+    Burgers.Nonuniform.fvnState ∈ Scalar.FiniteVolume.boundedStates 0 (6 / 5) ∧
+      Burgers.Nonuniform.fvnMesh.MeshRatio (5 / 4) ∧ ¬ Burgers.Nonuniform.fvnMesh.MeshRatio 2 ∧
+      FV1D.Nonuniform.backDiff Burgers.Nonuniform.fvnMesh Burgers.Nonuniform.fvnState 1 = 3 / 2 ∧
+      FV1D.Nonuniform.fwdDiff Burgers.Nonuniform.fvnMesh Burgers.Nonuniform.fvnState 1 = 3 / 10 ∧
+      FV1D.Nonuniform.leftState Burgers.Nonuniform.fvnMesh Scalar.FiniteVolume.minmod
+        Burgers.Nonuniform.fvnState 1 = 23 / 20 ∧
+      FV1D.Nonuniform.leftState Burgers.Nonuniform.fvnMesh
+        (Scalar.FiniteVolume.limitedSlope Scalar.FiniteVolume.vanAlbadaFactor) Burgers.Nonuniform.fvnState 1 =
+        61 / 52 ∧
+      FV1D.Nonuniform.leftState Burgers.Nonuniform.fvnMesh
+        (Scalar.FiniteVolume.limitedSlope Scalar.FiniteVolume.vanLeerFactor) Burgers.Nonuniform.fvnState 1 =
+        5 / 4 ∧
+      FV1D.Nonuniform.leftState Burgers.Nonuniform.fvnMesh
+        (Scalar.FiniteVolume.limitedSlope Scalar.FiniteVolume.mcFactor) Burgers.Nonuniform.fvnState 1 = 13 / 10 ∧
+      FV1D.Nonuniform.leftState Burgers.Nonuniform.fvnMesh
+        (Scalar.FiniteVolume.limitedSlope Scalar.FiniteVolume.superbeeFactor) Burgers.Nonuniform.fvnState 1 =
+        13 / 10 ∧
+      FV1D.Nonuniform.leftState Burgers.Nonuniform.fvnMesh Scalar.FiniteVolume.centralSlope
+        Burgers.Nonuniform.fvnState 1 = 29 / 20 :=
+  Burgers.Nonuniform.meshRatio_needed
+
+example (m : Periodic.Mesh1D I) (φ : ℝ → ℝ → ℝ) (θ : ℝ) (hφ : Scalar.FiniteVolume.SlopeBounded θ φ)
+    (hr : m.MeshRatio θ) (lo hi : ℝ) (u : I → ℝ) (hu : u ∈ Scalar.FiniteVolume.boundedStates lo hi)
+    (nf : Scalar.NumericalFlux) (hmono : Scalar.MonotoneFlux nf) (KL KR : ℝ)
+    (hlip : Scalar.LipschitzOnBounds nf lo hi KL KR) (dt : ℝ) (hdt : 0 ≤ dt)
+    (hcfl : ∀ i, dt * ((KL + KR) / m.width i + θ * (KR / (m.width i + m.width (m.grid.next i)) +
+      KL / (m.width (m.grid.prev i) + m.width i))) ≤ 1) :
+    FV1D.Nonuniform.musclStep m nf.eval φ dt u ∈ Scalar.FiniteVolume.boundedStates lo hi :=
+  FV1D.Nonuniform.musclStep_mem m φ θ hφ hr lo hi u hu nf hmono KL KR hlip dt hdt hcfl
+
+example [Fintype I] (m : Periodic.Mesh1D I) (φ : ℝ → ℝ → ℝ) (θ : ℝ)
+    (hφ : Scalar.FiniteVolume.SlopeBounded θ φ) (hr : m.MeshRatio θ) (lo hi : ℝ) (u : I → ℝ)
+    (hu : u ∈ Scalar.FiniteVolume.boundedStates lo hi) (nf : Scalar.NumericalFlux) (hmono : Scalar.MonotoneFlux nf)
+    (KL KR : ℝ) (hlip : Scalar.LipschitzOnBounds nf lo hi KL KR) (dt : ℝ) (hdt : 0 ≤ dt)
+    (hcfl : ∀ i, dt * (KR / m.width i + KL / m.width (m.grid.next i) +
+      θ * (KL + KR) / (m.width i + m.width (m.grid.next i))) ≤ 1) :
+    Scalar.FiniteVolume.totalVariation m.grid (FV1D.Nonuniform.musclStep m nf.eval φ dt u) ≤
+      Scalar.FiniteVolume.totalVariation m.grid u :=
+  FV1D.Nonuniform.musclStep_totalVariation_le m φ θ hφ hr lo hi u hu nf hmono KL KR hlip dt hdt hcfl
+
+example [Fintype I] (m : Periodic.Mesh1D I) (dt lo hi : ℝ) (φ : ℝ → ℝ → ℝ) (θ : ℝ)
+    (hφ : Scalar.FiniteVolume.SlopeBounded θ φ) (hr : m.MeshRatio θ) (hdt : 0 ≤ dt)
+    (hcfl : ∀ i, 8 * dt * max |lo| |hi| ≤ m.width i) (u : I → ℝ)
+    (hu : u ∈ Scalar.FiniteVolume.boundedStates lo hi) (n : ℕ) :
+    (Burgers.Nonuniform.musclStep m dt φ)^[n] u ∈ Scalar.FiniteVolume.boundedStates lo hi ∧
+      Scalar.FiniteVolume.totalVariation m.grid ((Burgers.Nonuniform.musclStep m dt φ)^[n] u) ≤
+        Scalar.FiniteVolume.totalVariation m.grid u :=
+  Burgers.Nonuniform.musclStep_iterate_stable m dt lo hi φ θ hφ hr hdt hcfl u hu n
+
+example [Fintype I] (m : Periodic.Mesh1D I) (dt lo hi : ℝ) (φ : ℝ → ℝ → ℝ) (θ : ℝ)
+    (hφ : Scalar.FiniteVolume.SlopeBounded θ φ) (hr : m.MeshRatio θ) (hdt : 0 ≤ dt)
+    (hcfl : ∀ i, 8 * dt * max |lo| |hi| ≤ m.width i) (u : I → ℝ)
+    (hu : u ∈ Scalar.FiniteVolume.boundedStates lo hi) (n : ℕ) :
+    (Burgers.Nonuniform.musclSsprk2Step m dt φ)^[n] u ∈ Scalar.FiniteVolume.boundedStates lo hi ∧
+      Scalar.FiniteVolume.totalVariation m.grid ((Burgers.Nonuniform.musclSsprk2Step m dt φ)^[n] u) ≤
+        Scalar.FiniteVolume.totalVariation m.grid u :=
+  Burgers.Nonuniform.musclSsprk2Step_iterate_stable m dt lo hi φ θ hφ hr hdt hcfl u hu n
+
+example [Fintype I] (m : Periodic.Mesh1D I) (dt lo hi : ℝ) (φ : ℝ → ℝ → ℝ) (θ : ℝ)
+    (hφ : Scalar.FiniteVolume.SlopeBounded θ φ) (hr : m.MeshRatio θ) (hdt : 0 ≤ dt)
+    (hcfl : ∀ i, 8 * dt * max |lo| |hi| ≤ m.width i) (u : I → ℝ)
+    (hu : u ∈ Scalar.FiniteVolume.boundedStates lo hi) (n : ℕ) :
+    (Burgers.Nonuniform.musclSsprk3Step m dt φ)^[n] u ∈ Scalar.FiniteVolume.boundedStates lo hi ∧
+      Scalar.FiniteVolume.totalVariation m.grid ((Burgers.Nonuniform.musclSsprk3Step m dt φ)^[n] u) ≤
+        Scalar.FiniteVolume.totalVariation m.grid u :=
+  Burgers.Nonuniform.musclSsprk3Step_iterate_stable m dt lo hi φ θ hφ hr hdt hcfl u hu n
+end
+
+-- FVNA: public claims of the executable array kernels on the non-uniform periodic 1D mesh, over the reals.
+namespace CFDLean.Exec
+section
+variable {n : ℕ} [NeZero n]
+open _root_.CFDLean.Exec.FV1D (samples)
+
+example (dt : ℝ) (widths : Array ℝ) (hw : widths.size = n)
+    (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (u : ZMod n → ℝ) (old : Array ℝ)
+    (hu : old = samples u) :
+    FV1D.nonuniformStepArray FV1D.burgers (1/2) dt widths old =
+      samples (Burgers.Nonuniform.firstOrderStep (meshOf widths hw hpos) dt u) :=
+  burgers_nonuniform_refines dt widths hw hpos u old hu
+
+example (γ dt : ℝ) (hg : 1 < γ) (widths : Array ℝ) (hw : widths.size = n)
+    (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (U : ZMod n → Conservative 1)
+    (hadm : ∀ j, (U j).Admissible γ) (old : Array (FV1D.EulerState ℝ))
+    (hu : old = samples (fun j => Euler1D.encode (U j))) :
+    FV1D.nonuniformStepArray (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) dt widths old =
+      samples (fun j => Euler1D.encode (Euler1D.nonuniformStep γ (meshOf widths hw hpos) dt U j)) :=
+  euler_nonuniform_refines γ dt hg widths hw hpos U hadm old hu
+
+example (L : Limiter) (widths : Array ℝ) (hw : widths.size = n)
+    (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (u : ZMod n → ℝ) (dt : ℝ) (old : Array ℝ)
+    (hu : old = samples u) :
+    nuLimiterEulerStepArray L dt widths old =
+      samples (Burgers.Nonuniform.musclStep (meshOf widths hw hpos) dt L.slopeFn u) :=
+  nuLimiterEulerStepArray_refines L widths hw hpos u dt old hu
+
+example (L : Limiter) (widths : Array ℝ) (hw : widths.size = n)
+    (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (u : ZMod n → ℝ) (dt : ℝ) (old : Array ℝ)
+    (hu : old = samples u) :
+    nuLimiterSsprk2StepArray L dt widths old =
+      samples (Burgers.Nonuniform.musclSsprk2Step (meshOf widths hw hpos) dt L.slopeFn u) :=
+  nuLimiterSsprk2StepArray_refines L widths hw hpos u dt old hu
+
+example (L : Limiter) (widths : Array ℝ) (hw : widths.size = n)
+    (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (u : ZMod n → ℝ) (dt : ℝ) (old : Array ℝ)
+    (hu : old = samples u) :
+    nuLimiterSsprk3StepArray L dt widths old =
+      samples (Burgers.Nonuniform.musclSsprk3Step (meshOf widths hw hpos) dt L.slopeFn u) :=
+  nuLimiterSsprk3StepArray_refines L widths hw hpos u dt old hu
+
+example (dx dt : ℝ) (widths : Array ℝ) (hdx : 0 < dx) (old : Array ℝ) (hs : widths.size = old.size)
+    (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
+    FV1D.nonuniformStepArray FV1D.burgers (1/2) dt widths old = FV1D.stepArray FV1D.burgers (1/2) dx dt old :=
+  burgers_nonuniformStepArray_uniform dx dt widths hdx old hs hw
+
+example (dx dt : ℝ) (widths : Array ℝ) (γ : ℝ) (hdx : 0 < dx) (old : Array (FV1D.EulerState ℝ))
+    (hs : widths.size = old.size) (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
+    FV1D.nonuniformStepArray (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) dt widths old =
+      FV1D.stepArray (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) dx dt old :=
+  euler_nonuniformStepArray_uniform dx dt widths γ hdx old hs hw
+
+example (dx dt : ℝ) (widths : Array ℝ) (L : Limiter) (hdx : 0 < dx) (u : Array ℝ) (hs : widths.size = u.size)
+    (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
+    nuLimiterEulerStepArray L dt widths u = limiterEulerStepArray L dx dt u :=
+  nuLimiterEulerStepArray_uniform dx dt widths L hdx u hs hw
+
+example (dx dt : ℝ) (widths : Array ℝ) (L : Limiter) (hdx : 0 < dx) (u : Array ℝ) (hs : widths.size = u.size)
+    (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
+    nuLimiterSsprk2StepArray L dt widths u = limiterSsprk2StepArray L dx dt u :=
+  nuLimiterSsprk2StepArray_uniform dx dt widths L hdx u hs hw
+
+example (dx dt : ℝ) (widths : Array ℝ) (L : Limiter) (hdx : 0 < dx) (u : Array ℝ) (hs : widths.size = u.size)
+    (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
+    nuLimiterSsprk3StepArray L dt widths u = limiterSsprk3StepArray L dx dt u :=
+  nuLimiterSsprk3StepArray_uniform dx dt widths L hdx u hs hw
+
+example (widths : Array ℝ) (hw : widths.size = n) (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i])
+    (dt : ℝ) (u : Array ℝ) (hs : u.size = n) :
+    sumArray (Array.zipWith (· * ·) widths (FV1D.nonuniformStepArray FV1D.burgers (1/2) dt widths u)) =
+      sumArray (Array.zipWith (· * ·) widths u) :=
+  burgers_nonuniformStepArray_weighted_sum widths hw hpos dt u hs
+
+example (widths : Array ℝ) (hw : widths.size = n) (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i])
+    (L : Limiter) (dt : ℝ) (u : Array ℝ) (hs : u.size = n) :
+    sumArray (Array.zipWith (· * ·) widths (nuLimiterEulerStepArray L dt widths u)) =
+      sumArray (Array.zipWith (· * ·) widths u) :=
+  nuLimiterEulerStepArray_weighted_sum widths hw hpos L dt u hs
+
+example (widths : Array ℝ) (hw : widths.size = n) (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i])
+    (L : Limiter) (dt : ℝ) (u : Array ℝ) (hs : u.size = n) :
+    sumArray (Array.zipWith (· * ·) widths (nuLimiterSsprk2StepArray L dt widths u)) =
+      sumArray (Array.zipWith (· * ·) widths u) :=
+  nuLimiterSsprk2StepArray_weighted_sum widths hw hpos L dt u hs
+
+example (widths : Array ℝ) (hw : widths.size = n) (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i])
+    (L : Limiter) (dt : ℝ) (u : Array ℝ) (hs : u.size = n) :
+    sumArray (Array.zipWith (· * ·) widths (nuLimiterSsprk3StepArray L dt widths u)) =
+      sumArray (Array.zipWith (· * ·) widths u) :=
+  nuLimiterSsprk3StepArray_weighted_sum widths hw hpos L dt u hs
+
+example (widths : Array ℝ) (hw : widths.size = n) (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i])
+    (γ dt : ℝ) (old : Array (FV1D.EulerState ℝ)) (hs : old.size = n) (k : Fin 3) :
+    sumArray (Array.zipWith (· * ·) widths
+        ((FV1D.nonuniformStepArray (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) dt widths old).map (fun s => s k))) =
+      sumArray (Array.zipWith (· * ·) widths (old.map (fun s => s k))) :=
+  euler_nonuniformStepArray_weighted_sum widths hw hpos γ dt old hs k
+
+example (widths : Array ℝ) (hw : widths.size = n) (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i])
+    (dt m M : ℝ) (hdt : 0 ≤ dt) (u : Array ℝ) (hs : u.size = n) (hb : EntriesBetween m M u)
+    (hcfl : ∀ i : Fin u.size, dt * (Burgers.Rusanov.waveSpeed u[prevIdx i] u[i] +
+      Burgers.Rusanov.waveSpeed u[i] u[nextIdx i]) ≤ widthAt widths i.val) :
+    EntriesBetween m M (FV1D.nonuniformStepArray FV1D.burgers (1/2) dt widths u) :=
+  burgers_nonuniformStepArray_bounds widths hw hpos dt m M hdt u hs hb hcfl
+
+example (widths : Array ℝ) (hw : widths.size = n) (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i])
+    (dt : ℝ) (hdt : 0 ≤ dt) (u : Array ℝ) (hs : u.size = n)
+    (hcfl : ∀ i : Fin u.size, dt * Burgers.Rusanov.waveSpeed u[i] u[nextIdx i] ≤
+      min (widthAt widths i.val) (widthAt widths (nextIdx i).val)) :
+    totalVariationArray (FV1D.nonuniformStepArray FV1D.burgers (1/2) dt widths u) ≤ totalVariationArray u :=
+  burgers_nonuniformStepArray_totalVariation_le widths hw hpos dt hdt u hs hcfl
+
+example (L : Limiter) (hL : L ≠ .none) (widths : Array ℝ) (hw : widths.size = n)
+    (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (hr : (meshOf widths hw hpos).MeshRatio L.theta)
+    (dt m M : ℝ) (hdt : 0 ≤ dt) (hcfl : ∀ (i : ℕ) (hi : i < widths.size), 8 * dt * max |m| |M| ≤ widths[i])
+    (u : Array ℝ) (hs : u.size = n) (hb : EntriesBetween m M u) (k : ℕ) :
+    EntriesBetween m M (run (nuLimiterEulerStepArray L dt widths) k u) ∧
+      totalVariationArray (run (nuLimiterEulerStepArray L dt widths) k u) ≤ totalVariationArray u :=
+  run_nuLimiterEulerStepArray_stable L hL widths hw hpos hr dt m M hdt hcfl u hs hb k
+
+example (L : Limiter) (hL : L ≠ .none) (widths : Array ℝ) (hw : widths.size = n)
+    (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (hr : (meshOf widths hw hpos).MeshRatio L.theta)
+    (dt m M : ℝ) (hdt : 0 ≤ dt) (hcfl : ∀ (i : ℕ) (hi : i < widths.size), 8 * dt * max |m| |M| ≤ widths[i])
+    (u : Array ℝ) (hs : u.size = n) (hb : EntriesBetween m M u) (k : ℕ) :
+    EntriesBetween m M (run (nuLimiterSsprk2StepArray L dt widths) k u) ∧
+      totalVariationArray (run (nuLimiterSsprk2StepArray L dt widths) k u) ≤ totalVariationArray u :=
+  run_nuLimiterSsprk2StepArray_stable L hL widths hw hpos hr dt m M hdt hcfl u hs hb k
+
+example (L : Limiter) (hL : L ≠ .none) (widths : Array ℝ) (hw : widths.size = n)
+    (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (hr : (meshOf widths hw hpos).MeshRatio L.theta)
+    (dt m M : ℝ) (hdt : 0 ≤ dt) (hcfl : ∀ (i : ℕ) (hi : i < widths.size), 8 * dt * max |m| |M| ≤ widths[i])
+    (u : Array ℝ) (hs : u.size = n) (hb : EntriesBetween m M u) (k : ℕ) :
+    EntriesBetween m M (run (nuLimiterSsprk3StepArray L dt widths) k u) ∧
+      totalVariationArray (run (nuLimiterSsprk3StepArray L dt widths) k u) ≤ totalVariationArray u :=
+  run_nuLimiterSsprk3StepArray_stable L hL widths hw hpos hr dt m M hdt hcfl u hs hb k
+end
+end CFDLean.Exec

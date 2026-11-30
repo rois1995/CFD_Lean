@@ -1,5 +1,8 @@
 # Architecture
 
+See the [generated architecture graph](docs/ARCHITECTURE-GRAPH.md) for direct Lean imports and the
+[capability map](docs/CAPABILITIES.md) for the evidence behind each supported scope.
+
 [CFDLean.lean](CFDLean.lean) is the public library umbrella. Use the smallest relevant import when adding a module.
 The folder describes the module's primary concern. Declaration namespaces can span folders. For example,
 `CFDLean.Num` covers several numerical-core layers and `CFDLean.Burgers` covers both physics and schemes.
@@ -30,9 +33,10 @@ For inherited theorem types, see the [v4.36 port notes](evidence/port-types.md) 
   [periodic finite volume](CFDLean/Discrete/Periodic/FiniteVolume.lean) consumes the
   [two-point flux interface](CFDLean/Schemes/Scalar/NumericalFlux.lean), and
   [median-dual Roe aggregation](CFDLean/Geometry/MedianDual/RoeAggregation.lean) consumes the selected Roe flux.
-- Keep execution dependencies out of the mathematical layers. The array kernels use a small arithmetic interface and
-  run without Mathlib. The refinement modules import the kernel and the exact-real scheme so they can relate the two.
-  [Main.lean](Main.lean) builds the native executable through the computable kernel.
+- Keep execution dependencies out of the mathematical layers. The array kernels use `Scalar α` and run without
+  Mathlib. The refinement modules relate the kernel interpreted over `ℝ` to the exact-real scheme. The native driver
+  selects `Float` and handles initialization and I/O. [FVMain.lean](FVMain.lean) ·
+  [Arithmetic backend boundary](roadmap/PRINCIPLES.md#18-arithmetic-precision-belongs-to-the-execution-backend)
 - Keep trusted statements separate from their bridge proofs. Burgers theorem-only challenges use Mathlib. Execution
   challenges also use the hash-pinned kernel and arithmetic inputs named in [the verifier](scripts/verify.py).
   The default Lake build checks the bridges through the library globs. Comparator targets live in `Challenges/`.
@@ -41,3 +45,11 @@ For inherited theorem types, see the [v4.36 port notes](evidence/port-types.md) 
 
 See the [concept map](docs/CONCEPTS.md) for concrete files and the [design principles](roadmap/PRINCIPLES.md) for the
 longer-term constraints.
+
+The [indexed fixed-mesh kernel](references/MD-scalar-array.md) materializes one integrated transfer per face,
+scatters it into cell residuals and reads the local volume in the update. Its exact-real interpretation connects
+these array operations to the mathematical geometry independently of the arithmetic backend.
+
+The [first-order 2D Euler adapter](references/MD-euler-fv2d.md) supplies an integrated physical flux and an
+area-scaled endpoint speed to the existing Rusanov face operation. Its refinement uses the scalar milestone's
+geometry interpretation, signed scatter and Forward Euler update. Both models run through `fv2d`.

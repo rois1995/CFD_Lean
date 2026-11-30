@@ -1,0 +1,36 @@
+{
+  "scope": "specifications/E1-burgers-step-proposal.md",
+  "review": "reviews/E1/Scope_Freeze.md",
+  "results": [
+    {
+      "id": "E1-1",
+      "proposal_obligation": 1,
+      "declarations": [
+        "CFDLean.Exec.E1.value_isSome"
+      ]
+    },
+    {
+      "id": "E1-2",
+      "proposal_obligation": 2,
+      "declarations": [
+        "CFDLean.Exec.E1.cast_step"
+      ]
+    },
+    {
+      "id": "E1-3",
+      "proposal_obligation": 3,
+      "declarations": [
+        "CFDLean.Exec.E1.checkStep_sound",
+        "CFDLean.Exec.E1.real_cell_bound"
+      ]
+    },
+    {
+      "id": "E1-4",
+      "proposal_obligation": 4,
+      "declarations": [],
+      "control": "benchmarks/E1NativeReplay.lean",
+      "provenance": "evidence/E1/native-replay.json",
+      "native_assumption": "Faithful execution of the compiled kernel and faithful recovery of its binary64 output words."
+    }
+  ]
+}

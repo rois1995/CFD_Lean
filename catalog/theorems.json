@@ -1,5 +1,5 @@
 {
-  "description": "Catalog of every promised CFD_Lean theorem (M1-M5, MC-N, Burgers B0-B4, B3b, E0, E0b, E0c, JST1). Source of catalog/README.md (scripts/catalog.py); checked by scripts/verify.py.",
+  "description": "Catalog of every promised CFD_Lean theorem (M1-M5, MC-N, Burgers B0-B4, B3b, E0, E0b, E0c, FV1D, FVP, FVA, FVN, FVNA, JST1). Source of catalog/README.md (scripts/catalog.py); checked by scripts/verify.py.",
   "theorems": [
     {
       "name": "CFDLean.squareSum_mul",
@@ -2229,7 +2229,7 @@
       "id": "M5-U",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -2242,7 +2242,7 @@
       "id": "M5-U",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -2255,7 +2255,7 @@
       "id": "M5-U",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -2268,7 +2268,7 @@
       "id": "M5-U",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -2281,7 +2281,7 @@
       "id": "M5-U",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2294,7 +2294,7 @@
       "id": "M5-U",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2307,7 +2307,7 @@
       "id": "M5-V",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -2320,7 +2320,7 @@
       "id": "M5-V",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -2333,7 +2333,7 @@
       "id": "M5-V",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -2346,7 +2346,7 @@
       "id": "M5-V",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -2359,7 +2359,7 @@
       "id": "M5-V",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -2372,7 +2372,7 @@
       "id": "M5-V",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2385,7 +2385,7 @@
       "id": "M5-V",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2398,7 +2398,7 @@
       "id": "M5-V",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2411,7 +2411,7 @@
       "id": "M5-V",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2424,7 +2424,7 @@
       "id": "M5-B",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2437,7 +2437,7 @@
       "id": "M5-B",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2450,7 +2450,7 @@
       "id": "M5-B",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2463,7 +2463,7 @@
       "id": "M5-B",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2476,7 +2476,7 @@
       "id": "M5-B",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2489,7 +2489,7 @@
       "id": "M5-B",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2502,7 +2502,7 @@
       "id": "M5-B",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2515,7 +2515,7 @@
       "id": "M5-B",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2528,7 +2528,7 @@
       "id": "M5-B",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2541,7 +2541,7 @@
       "id": "M5-L",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -2554,7 +2554,7 @@
       "id": "M5-L",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2567,7 +2567,7 @@
       "id": "M5-L",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2580,7 +2580,7 @@
       "id": "M5-L",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2593,7 +2593,7 @@
       "id": "M5-L",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2606,7 +2606,7 @@
       "id": "M5-L",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2619,7 +2619,7 @@
       "id": "M5-C",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2632,7 +2632,7 @@
       "id": "M5-C",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2645,7 +2645,7 @@
       "id": "M5-C",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2658,7 +2658,7 @@
       "id": "M5-C",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2671,7 +2671,7 @@
       "id": "M5-C",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2684,7 +2684,7 @@
       "id": "M5-C",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -2697,7 +2697,7 @@
       "id": "M5-C",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2710,7 +2710,7 @@
       "id": "M5-C",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2723,7 +2723,7 @@
       "id": "M5-O",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -2736,7 +2736,7 @@
       "id": "M5-O",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -2749,7 +2749,7 @@
       "id": "M5-O",
       "milestone": "M5",
       "module": "CFDLean.Time.ExplicitEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2762,7 +2762,7 @@
       "id": "M5-O",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -2775,7 +2775,7 @@
       "id": "M5-O",
       "milestone": "M5",
       "module": "CFDLean.Time.Controls",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3280,7 +3280,7 @@
       "id": "B0-C",
       "milestone": "B0",
       "module": "CFDLean.Discrete.Periodic.Conservation",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3293,7 +3293,7 @@
       "id": "B0-C",
       "milestone": "B0",
       "module": "CFDLean.Discrete.Periodic.Conservation",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3306,7 +3306,7 @@
       "id": "B0-F",
       "milestone": "B0",
       "module": "CFDLean.Schemes.Burgers.Rusanov",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -3319,7 +3319,7 @@
       "id": "B0-K",
       "milestone": "B0",
       "module": "CFDLean.Discrete.Periodic.FiniteVolume",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -3332,7 +3332,7 @@
       "id": "B0-S",
       "milestone": "B0",
       "module": "CFDLean.Schemes.Burgers.RusanovForwardEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -3345,7 +3345,7 @@
       "id": "B0-S",
       "milestone": "B0",
       "module": "CFDLean.Schemes.Burgers.RusanovForwardEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -3358,7 +3358,7 @@
       "id": "B0-T",
       "milestone": "B0",
       "module": "CFDLean.Time.ForwardEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3371,7 +3371,7 @@
       "id": "B0-T",
       "milestone": "B0",
       "module": "CFDLean.Time.ForwardEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3384,7 +3384,7 @@
       "id": "B0-T",
       "milestone": "B0",
       "module": "CFDLean.Time.ForwardEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3397,7 +3397,7 @@
       "id": "B0-S",
       "milestone": "B0",
       "module": "CFDLean.Schemes.Burgers.RusanovForwardEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3410,7 +3410,7 @@
       "id": "B0-S",
       "milestone": "B0",
       "module": "CFDLean.Schemes.Burgers.RusanovForwardEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3423,7 +3423,7 @@
       "id": "B0-S",
       "milestone": "B0",
       "module": "CFDLean.Schemes.Burgers.RusanovForwardEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3436,7 +3436,7 @@
       "id": "B1-H",
       "milestone": "B1",
       "module": "CFDLean.Discrete.Periodic.TotalVariation",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3449,7 +3449,7 @@
       "id": "B1-X",
       "milestone": "B1",
       "module": "CFDLean.Discrete.Periodic.TotalVariation",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3462,7 +3462,7 @@
       "id": "B1-M",
       "milestone": "B1",
       "module": "CFDLean.Schemes.Burgers.RusanovStability",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -3475,7 +3475,7 @@
       "id": "B1-I",
       "milestone": "B1",
       "module": "CFDLean.Schemes.Burgers.RusanovStability",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -3488,7 +3488,7 @@
       "id": "B1-I",
       "milestone": "B1",
       "module": "CFDLean.Schemes.Burgers.RusanovStability",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -3501,7 +3501,7 @@
       "id": "B1-S",
       "milestone": "B1",
       "module": "CFDLean.Schemes.Burgers.RusanovStability",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3514,7 +3514,7 @@
       "id": "B1-S",
       "milestone": "B1",
       "module": "CFDLean.Schemes.Burgers.RusanovStability",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3527,7 +3527,7 @@
       "id": "B1-S",
       "milestone": "B1",
       "module": "CFDLean.Schemes.Burgers.RusanovStability",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3540,7 +3540,7 @@
       "id": "B1-S",
       "milestone": "B1",
       "module": "CFDLean.Schemes.Burgers.RusanovStability",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3553,7 +3553,7 @@
       "id": "B2-B",
       "milestone": "B2",
       "module": "CFDLean.Discrete.Periodic.Convexity",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3566,7 +3566,7 @@
       "id": "B2-B",
       "milestone": "B2",
       "module": "CFDLean.Discrete.Periodic.Convexity",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3579,7 +3579,7 @@
       "id": "B2-B",
       "milestone": "B2",
       "module": "CFDLean.Schemes.Burgers.RusanovSSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -3592,7 +3592,7 @@
       "id": "B2-R",
       "milestone": "B2",
       "module": "CFDLean.Time.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3605,7 +3605,7 @@
       "id": "B2-C",
       "milestone": "B2",
       "module": "CFDLean.Time.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3618,7 +3618,7 @@
       "id": "B2-C",
       "milestone": "B2",
       "module": "CFDLean.Time.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3631,7 +3631,7 @@
       "id": "B2-C",
       "milestone": "B2",
       "module": "CFDLean.Time.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3644,7 +3644,7 @@
       "id": "B2-C",
       "milestone": "B2",
       "module": "CFDLean.Time.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3657,7 +3657,7 @@
       "id": "B2-N",
       "milestone": "B2",
       "module": "CFDLean.Time.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3670,7 +3670,7 @@
       "id": "B2-N",
       "milestone": "B2",
       "module": "CFDLean.Time.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3683,7 +3683,7 @@
       "id": "B2-L",
       "milestone": "B2",
       "module": "CFDLean.Time.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3696,7 +3696,7 @@
       "id": "B2-L",
       "milestone": "B2",
       "module": "CFDLean.Time.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3709,7 +3709,7 @@
       "id": "B2-L",
       "milestone": "B2",
       "module": "CFDLean.Time.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3722,7 +3722,7 @@
       "id": "B2-L",
       "milestone": "B2",
       "module": "CFDLean.Time.SSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -3735,7 +3735,7 @@
       "id": "B2-B",
       "milestone": "B2",
       "module": "CFDLean.Schemes.Burgers.RusanovSSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3748,7 +3748,7 @@
       "id": "B2-B",
       "milestone": "B2",
       "module": "CFDLean.Schemes.Burgers.RusanovSSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3761,7 +3761,7 @@
       "id": "B2-S",
       "milestone": "B2",
       "module": "CFDLean.Schemes.Burgers.RusanovSSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3774,7 +3774,7 @@
       "id": "B2-S",
       "milestone": "B2",
       "module": "CFDLean.Schemes.Burgers.RusanovSSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3787,7 +3787,7 @@
       "id": "B2-S",
       "milestone": "B2",
       "module": "CFDLean.Schemes.Burgers.RusanovSSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3800,7 +3800,7 @@
       "id": "B2-S",
       "milestone": "B2",
       "module": "CFDLean.Schemes.Burgers.RusanovSSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3813,7 +3813,7 @@
       "id": "B2-S",
       "milestone": "B2",
       "module": "CFDLean.Schemes.Burgers.RusanovSSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3826,7 +3826,7 @@
       "id": "B2-S",
       "milestone": "B2",
       "module": "CFDLean.Schemes.Burgers.RusanovSSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3839,7 +3839,7 @@
       "id": "B2-S",
       "milestone": "B2",
       "module": "CFDLean.Schemes.Burgers.RusanovSSP",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -3852,7 +3852,7 @@
       "id": "B3-L",
       "milestone": "B3",
       "module": "CFDLean.Discrete.Periodic.Muscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3865,7 +3865,7 @@
       "id": "B3-L",
       "milestone": "B3",
       "module": "CFDLean.Discrete.Periodic.Muscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3878,7 +3878,7 @@
       "id": "B3-R",
       "milestone": "B3",
       "module": "CFDLean.Discrete.Periodic.Muscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3891,7 +3891,7 @@
       "id": "B3-R",
       "milestone": "B3",
       "module": "CFDLean.Discrete.Periodic.Muscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3904,7 +3904,7 @@
       "id": "B3-R",
       "milestone": "B3",
       "module": "CFDLean.Discrete.Periodic.Muscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3917,7 +3917,7 @@
       "id": "B3-R",
       "milestone": "B3",
       "module": "CFDLean.Discrete.Periodic.Muscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3930,7 +3930,7 @@
       "id": "B3-R",
       "milestone": "B3",
       "module": "CFDLean.Discrete.Periodic.Muscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3943,7 +3943,7 @@
       "id": "B3-I",
       "milestone": "B3",
       "module": "CFDLean.Discrete.Periodic.Muscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -3956,7 +3956,7 @@
       "id": "B3-K",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -3969,7 +3969,7 @@
       "id": "B3-K",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -3982,7 +3982,7 @@
       "id": "B3-K",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -3995,7 +3995,7 @@
       "id": "B3-T",
       "milestone": "B3",
       "module": "CFDLean.Discrete.Periodic.Muscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -4008,7 +4008,7 @@
       "id": "B3-T",
       "milestone": "B3",
       "module": "CFDLean.Discrete.Periodic.Muscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -4021,7 +4021,7 @@
       "id": "B3-S",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -4034,7 +4034,7 @@
       "id": "B3-S",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -4047,7 +4047,7 @@
       "id": "B3-S",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -4060,7 +4060,7 @@
       "id": "B3-S",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -4073,7 +4073,7 @@
       "id": "B3-S",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -4086,7 +4086,7 @@
       "id": "B3-S",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -4099,7 +4099,7 @@
       "id": "B3-S",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -4112,7 +4112,7 @@
       "id": "B3-S",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -4125,7 +4125,7 @@
       "id": "B3-S",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -4138,7 +4138,7 @@
       "id": "B3-S",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -4151,7 +4151,7 @@
       "id": "B3-S",
       "milestone": "B3",
       "module": "CFDLean.Schemes.Burgers.RusanovMuscl",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -5376,7 +5376,7 @@
       "id": "B4-C",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Certificates",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "method-free"
@@ -5389,7 +5389,7 @@
       "id": "B4-Q",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Periodic",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -5402,7 +5402,7 @@
       "id": "B4-I",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Periodic",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -5415,7 +5415,7 @@
       "id": "B4-I",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Periodic",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -5428,7 +5428,7 @@
       "id": "B4-I",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Periodic",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -5441,7 +5441,7 @@
       "id": "B4-G",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Periodic",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -5454,7 +5454,7 @@
       "id": "B4-G",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Periodic",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -5467,7 +5467,7 @@
       "id": "B4-B",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Burgers",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "method-free"
@@ -5480,7 +5480,7 @@
       "id": "B4-B",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Burgers",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -5493,7 +5493,7 @@
       "id": "B4-B",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Burgers",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -5506,7 +5506,7 @@
       "id": "B4-B",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Burgers",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -5519,7 +5519,7 @@
       "id": "B4-B",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Burgers",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -5532,7 +5532,7 @@
       "id": "B4-S",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Burgers",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -5545,7 +5545,7 @@
       "id": "B4-S",
       "milestone": "B4",
       "module": "CFDLean.Entropy.Scalar.Burgers",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Entropy framework",
       "methods": [
         "FVM"
@@ -5558,7 +5558,7 @@
       "id": "E0-K",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5571,7 +5571,7 @@
       "id": "E0-K",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5584,7 +5584,7 @@
       "id": "E0-K",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5597,7 +5597,7 @@
       "id": "E0-K",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5610,7 +5610,7 @@
       "id": "E0-R",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5623,7 +5623,7 @@
       "id": "E0-R",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5636,7 +5636,7 @@
       "id": "E0-S",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5649,7 +5649,7 @@
       "id": "E0-S",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5662,7 +5662,7 @@
       "id": "E0-S",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5675,7 +5675,7 @@
       "id": "E0-S",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5688,7 +5688,7 @@
       "id": "E0-N",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5701,7 +5701,7 @@
       "id": "E0-D",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5714,7 +5714,7 @@
       "id": "E0-D",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5727,7 +5727,7 @@
       "id": "E0-T",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5740,7 +5740,7 @@
       "id": "E0-T",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5753,7 +5753,7 @@
       "id": "E0-T",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5766,7 +5766,7 @@
       "id": "E0-T",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5779,7 +5779,7 @@
       "id": "E0-T",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5792,7 +5792,7 @@
       "id": "E0-T",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5805,7 +5805,7 @@
       "id": "E0-K",
       "milestone": "E0",
       "module": "CFDLean.Exec.Refinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5818,7 +5818,7 @@
       "id": "E0b-K",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5831,7 +5831,7 @@
       "id": "E0b-K",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5844,7 +5844,7 @@
       "id": "E0b-K",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5857,7 +5857,7 @@
       "id": "E0b-L",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5870,7 +5870,7 @@
       "id": "E0b-L",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5883,7 +5883,7 @@
       "id": "E0b-S",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5896,7 +5896,7 @@
       "id": "E0b-S",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5909,7 +5909,7 @@
       "id": "E0b-S",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5922,7 +5922,7 @@
       "id": "E0b-T",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5935,7 +5935,7 @@
       "id": "E0b-T",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5948,7 +5948,7 @@
       "id": "E0b-T",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5961,7 +5961,7 @@
       "id": "E0b-T",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5974,7 +5974,7 @@
       "id": "E0b-T",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -5987,7 +5987,7 @@
       "id": "E0b-T",
       "milestone": "E0b",
       "module": "CFDLean.Exec.MusclRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6302,7 +6302,7 @@
       "id": "B3b-U",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6315,7 +6315,7 @@
       "id": "B3b-C",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6328,7 +6328,7 @@
       "id": "B3b-C",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6341,7 +6341,7 @@
       "id": "B3b-C",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6354,7 +6354,7 @@
       "id": "B3b-C",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6367,7 +6367,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6380,7 +6380,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6393,7 +6393,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6406,7 +6406,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6419,7 +6419,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6432,7 +6432,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6445,7 +6445,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6458,7 +6458,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6471,7 +6471,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6484,7 +6484,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6497,7 +6497,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6510,7 +6510,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6523,7 +6523,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6536,7 +6536,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6549,7 +6549,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6562,7 +6562,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6575,7 +6575,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6588,7 +6588,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6601,7 +6601,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6614,7 +6614,7 @@
       "id": "B3b-L",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6627,7 +6627,7 @@
       "id": "B3b-I",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Discrete operators",
       "methods": [
         "FVM"
@@ -6640,7 +6640,7 @@
       "id": "B3b-T",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6653,7 +6653,7 @@
       "id": "B3b-T",
       "milestone": "B3b",
       "module": "CFDLean.Discrete.Periodic.Limiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6666,7 +6666,7 @@
       "id": "B3b-S",
       "milestone": "B3b",
       "module": "CFDLean.Schemes.Burgers.RusanovLimiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6679,7 +6679,7 @@
       "id": "B3b-S",
       "milestone": "B3b",
       "module": "CFDLean.Schemes.Burgers.RusanovLimiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6692,7 +6692,7 @@
       "id": "B3b-S",
       "milestone": "B3b",
       "module": "CFDLean.Schemes.Burgers.RusanovLimiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6705,7 +6705,7 @@
       "id": "B3b-S",
       "milestone": "B3b",
       "module": "CFDLean.Schemes.Burgers.RusanovLimiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6718,7 +6718,7 @@
       "id": "B3b-S",
       "milestone": "B3b",
       "module": "CFDLean.Schemes.Burgers.RusanovLimiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6731,7 +6731,7 @@
       "id": "B3b-S",
       "milestone": "B3b",
       "module": "CFDLean.Schemes.Burgers.RusanovLimiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6744,7 +6744,7 @@
       "id": "B3b-S",
       "milestone": "B3b",
       "module": "CFDLean.Schemes.Burgers.RusanovLimiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6757,7 +6757,7 @@
       "id": "B3b-S",
       "milestone": "B3b",
       "module": "CFDLean.Schemes.Burgers.RusanovLimiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6770,7 +6770,7 @@
       "id": "B3b-S",
       "milestone": "B3b",
       "module": "CFDLean.Schemes.Burgers.RusanovLimiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6783,7 +6783,7 @@
       "id": "B3b-S",
       "milestone": "B3b",
       "module": "CFDLean.Schemes.Burgers.RusanovLimiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6796,7 +6796,7 @@
       "id": "B3b-N",
       "milestone": "B3b",
       "module": "CFDLean.Schemes.Burgers.RusanovLimiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6809,7 +6809,7 @@
       "id": "B3b-N",
       "milestone": "B3b",
       "module": "CFDLean.Schemes.Burgers.RusanovLimiters",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -6822,7 +6822,7 @@
       "id": "E0c-K",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6835,7 +6835,7 @@
       "id": "E0c-K",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6848,7 +6848,7 @@
       "id": "E0c-K",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6861,7 +6861,7 @@
       "id": "E0c-L",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6874,7 +6874,7 @@
       "id": "E0c-L",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6887,7 +6887,7 @@
       "id": "E0c-L",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6900,7 +6900,7 @@
       "id": "E0c-L",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6913,7 +6913,7 @@
       "id": "E0c-S",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6926,7 +6926,7 @@
       "id": "E0c-S",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6939,7 +6939,7 @@
       "id": "E0c-S",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6952,7 +6952,7 @@
       "id": "E0c-S",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6965,7 +6965,7 @@
       "id": "E0c-S",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6978,7 +6978,7 @@
       "id": "E0c-S",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -6991,7 +6991,7 @@
       "id": "E0c-T",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7004,7 +7004,7 @@
       "id": "E0c-T",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7017,7 +7017,7 @@
       "id": "E0c-T",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7030,7 +7030,7 @@
       "id": "E0c-T",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7043,7 +7043,7 @@
       "id": "E0c-T",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -7056,13 +7056,1807 @@
       "id": "E0c-T",
       "milestone": "E0c",
       "module": "CFDLean.Exec.LimiterRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
       ],
       "summary": "Under the hypotheses of the bounds result, k kernel MUSCL SSPRK3 steps do not increase the total variation of the entries.",
       "source": "specifications/Burgers-E0c-results.json E0c-T; references/Burgers-E0c.md"
+    },
+    {
+      "name": "CFDLean.JST1.Proofs.p7_22_1",
+      "id": "P7-22.1",
+      "milestone": "JST1",
+      "module": "CFDLean.Papers.JST1.Proofs.Item22",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "In a cell with free vertex positions whose pulling sub-tetrahedra all keep one orientation, sub-tetrahedra sharing an interior triangle lie on opposite sides, and those at a cell-face triangle on one side.",
+      "source": "specifications/JST1/P7-results.json P7-22.1 (CFDLean.JST1.Spec.P7_22_1)"
+    },
+    {
+      "name": "CFDLean.JST1.Proofs.p7_22_2",
+      "id": "P7-22.2",
+      "milestone": "JST1",
+      "module": "CFDLean.Papers.JST1.Proofs.Item22",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A mesh of general hexahedra, prisms and pyramids, split-oriented and conforming at the sub-tetrahedron level, averaged over its pulling splits, is valid and facet balanced.",
+      "source": "specifications/JST1/P7-results.json P7-22.2 (CFDLean.JST1.Spec.P7_22_2)"
+    },
+    {
+      "name": "CFDLean.JST1.Proofs.p7_22_3",
+      "id": "P7-22.3",
+      "milestone": "JST1",
+      "module": "CFDLean.Papers.JST1.Proofs.Item22",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Affine cells are split-oriented and centroid conformity implies sub-tetrahedron conformity, so the affine result P3-11.8 is a special case of P7-22.2.",
+      "source": "specifications/JST1/P7-results.json P7-22.3 (CFDLean.JST1.Spec.P7_22_3)"
+    },
+    {
+      "name": "CFDLean.JST1.Proofs.p7_22_4",
+      "id": "P7-22.4",
+      "milestone": "JST1",
+      "module": "CFDLean.Papers.JST1.Proofs.Item22",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A twisted cube (top face turned, cos θ = 3/5) is a valid trilinear hexahedron but has inverted pulling sub-tetrahedra; its one-cell mesh is not facet balanced and the boundary formula of β fails.",
+      "source": "specifications/JST1/P7-results.json P7-22.4 (CFDLean.JST1.Spec.P7_22_4)"
+    },
+    {
+      "name": "CFDLean.JST1.Proofs.p8_23_1",
+      "id": "P8-23.1",
+      "milestone": "JST1",
+      "module": "CFDLean.Papers.JST1.Proofs.Item23",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "A valid trilinear hexahedron with its top face turned by about 106 degrees has a neighbour-fan (Kuhn) split that is not a triangulation of the cell.",
+      "source": "specifications/JST1/P8-results.json P8-23.1 (CFDLean.JST1.Spec.P8_23_1)"
+    },
+    {
+      "name": "CFDLean.JST1.Proofs.p8_23_2",
+      "id": "P8-23.2",
+      "milestone": "JST1",
+      "module": "CFDLean.Papers.JST1.Proofs.Item23",
+      "status": "candidate",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A conforming 8-cell mesh of valid hexahedra has an interior vertex (13) whose averaged vertex normals sum to (0, 0, 7/30), not zero.",
+      "source": "specifications/JST1/P8-results.json P8-23.2 (CFDLean.JST1.Spec.P8_23_2)"
+    },
+    {
+      "name": "CFDLean.Burgers.fv1d_step_eq",
+      "id": "FV1D-B",
+      "milestone": "FV1D",
+      "module": "CFDLean.Schemes.Burgers.FV1D",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared periodic Rusanov update agrees with the assembled B0 Forward Euler step in every cell.",
+      "source": "references/FV1D.md"
+    },
+    {
+      "name": "CFDLean.Euler1D.face_consistent",
+      "id": "FV1D-F",
+      "milestone": "FV1D",
+      "module": "CFDLean.Schemes.Euler.FV1D",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "On equal admissible states the Euler numerical flux equals the M1 positive-unit-face flux.",
+      "source": "references/FV1D.md"
+    },
+    {
+      "name": "CFDLean.Euler1D.step_constant",
+      "id": "FV1D-K",
+      "milestone": "FV1D",
+      "module": "CFDLean.Schemes.Euler.FV1D",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "One periodic Euler step preserves each admissible constant state.",
+      "source": "references/FV1D.md"
+    },
+    {
+      "name": "CFDLean.Euler1D.component_balance",
+      "id": "FV1D-C",
+      "milestone": "FV1D",
+      "module": "CFDLean.Schemes.Euler.FV1D",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "One common step conserves the discrete integrals of density, x-momentum and total energy.",
+      "source": "references/FV1D.md"
+    },
+    {
+      "name": "CFDLean.Euler1D.step_admissible",
+      "id": "FVP-P",
+      "milestone": "FVP",
+      "module": "CFDLean.Schemes.Euler.FV1DPositivity",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The local old-state CFL bound preserves strict M1 admissibility for one periodic Euler update.",
+      "source": "references/FVP.md"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.burgers_refines",
+      "id": "FVA-B",
+      "milestone": "FVA",
+      "module": "CFDLean.Exec.FV1DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared real Burgers array step equals the assembled B0 and existing E0 updates.",
+      "source": "references/FVA.md"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.euler_refines",
+      "id": "FVA-E",
+      "milestone": "FVA",
+      "module": "CFDLean.Exec.FV1DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "All three coordinates of the real Euler array step represent the assembled FV1D update.",
+      "source": "references/FVA.md"
+    },
+    {
+      "name": "CFDLean.FV1D.Nonuniform.firstOrderStep_uniform",
+      "id": "FVN-U",
+      "milestone": "FVN",
+      "module": "CFDLean.Discrete.Periodic.Nonuniform",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "On the uniform mesh with width dx and the FV1D Rusanov face, the non-uniform first-order step is the FV1D step in every cell.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Nonuniform.musclStep_uniform",
+      "id": "FVN-U",
+      "milestone": "FVN",
+      "module": "CFDLean.Schemes.Burgers.Nonuniform",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "On the uniform mesh the Burgers MUSCL step with rescaled differences is the B3 MUSCL-Rusanov Forward Euler step, for every slope function.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.FV1D.Nonuniform.firstOrderStep_constant",
+      "id": "FVN-K",
+      "milestone": "FVN",
+      "module": "CFDLean.Discrete.Periodic.Nonuniform",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "On a non-uniform mesh the first-order step keeps every constant state, for every two-point flux.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.FV1D.Nonuniform.musclStep_constant",
+      "id": "FVN-K",
+      "milestone": "FVN",
+      "module": "CFDLean.Discrete.Periodic.NonuniformMuscl",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "On a non-uniform mesh the MUSCL step keeps every constant state, for every two-point flux and every limiter with lim 0 0 = 0.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.FV1D.Nonuniform.update_weighted_sum",
+      "id": "FVN-C",
+      "milestone": "FVN",
+      "module": "CFDLean.Discrete.Periodic.Nonuniform",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The flux-form update on a non-uniform periodic mesh keeps the width-weighted sum of the states, for every face-flux function.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.FV1D.Nonuniform.leftState_affine",
+      "id": "FVN-A",
+      "milestone": "FVN",
+      "module": "CFDLean.Discrete.Periodic.NonuniformMuscl",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Local affine reconstruction exactness: if both differences next to cell i are the centroid distance times β and lim d d = d, the left state at face i is U i + (w i/2) β.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.FV1D.Nonuniform.rightState_prev_affine",
+      "id": "FVN-A",
+      "milestone": "FVN",
+      "module": "CFDLean.Discrete.Periodic.NonuniformMuscl",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Local affine reconstruction exactness: under the same hypotheses the right state at face prev i is U i − (w i/2) β.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Nonuniform.firstOrderStep_mem",
+      "id": "FVN-B",
+      "milestone": "FVN",
+      "module": "CFDLean.Schemes.Burgers.Nonuniform",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Under the cell CFL dt (a(prev i) + a i) ≤ w i the first-order Burgers step on a non-uniform mesh keeps the bounds m ≤ u ≤ M.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Nonuniform.firstOrderStep_totalVariation_le",
+      "id": "FVN-B",
+      "milestone": "FVN",
+      "module": "CFDLean.Schemes.Burgers.Nonuniform",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Under the face CFL dt · a i ≤ min(w i, w(next i)) the first-order Burgers step on a non-uniform mesh does not increase the total variation.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.FV1D.Nonuniform.leftState_mem",
+      "id": "FVN-R",
+      "milestone": "FVN",
+      "module": "CFDLean.Discrete.Periodic.NonuniformMusclStability",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For a θ-bounded slope and mesh ratio θ the rescaled MUSCL left state of every face keeps the bounds m ≤ u ≤ M.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.FV1D.Nonuniform.rightState_mem",
+      "id": "FVN-R",
+      "milestone": "FVN",
+      "module": "CFDLean.Discrete.Periodic.NonuniformMusclStability",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For a θ-bounded slope and mesh ratio θ the rescaled MUSCL right state of every face keeps the bounds m ≤ u ≤ M.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Nonuniform.meshRatio_needed",
+      "id": "FVN-R",
+      "milestone": "FVN",
+      "module": "CFDLean.Schemes.Burgers.NonuniformControls",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Exact example on widths (1, 3, 1, 1): the mesh ratio holds for θ = 5/4, fails for θ = 2, and the van Leer, MC, superbee and unlimited left states leave [0, 6/5].",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.FV1D.Nonuniform.musclStep_mem",
+      "id": "FVN-M",
+      "milestone": "FVN",
+      "module": "CFDLean.Discrete.Periodic.NonuniformMusclStability",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For a monotone flux with the Lipschitz certificate, a θ-bounded slope and mesh ratio θ, the scalar MUSCL step keeps the bounds under the local cell CFL condition.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.FV1D.Nonuniform.musclStep_totalVariation_le",
+      "id": "FVN-M",
+      "milestone": "FVN",
+      "module": "CFDLean.Discrete.Periodic.NonuniformMusclStability",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For a monotone flux with the Lipschitz certificate, a θ-bounded slope and mesh ratio θ, the scalar MUSCL step does not increase the total variation under the local face CFL condition.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Nonuniform.musclStep_iterate_stable",
+      "id": "FVN-MB",
+      "milestone": "FVN",
+      "module": "CFDLean.Schemes.Burgers.Nonuniform",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Under 8 · dt · max(|m|, |M|) ≤ w i, a θ-bounded slope and mesh ratio θ, n Burgers MUSCL Forward Euler steps keep the bounds and do not increase the total variation.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Nonuniform.musclSsprk2Step_iterate_stable",
+      "id": "FVN-MB",
+      "milestone": "FVN",
+      "module": "CFDLean.Schemes.Burgers.Nonuniform",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The same non-uniform-mesh bounds and total-variation result for n Burgers MUSCL SSPRK2 steps.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Nonuniform.musclSsprk3Step_iterate_stable",
+      "id": "FVN-MB",
+      "milestone": "FVN",
+      "module": "CFDLean.Schemes.Burgers.Nonuniform",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The same non-uniform-mesh bounds and total-variation result for n Burgers MUSCL SSPRK3 steps.",
+      "source": "references/FV1D-nonuniform.md"
+    },
+    {
+      "name": "CFDLean.Exec.burgers_nonuniform_refines",
+      "id": "FVNA-F",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Over the reals the first-order non-uniform array kernel with the Burgers model stores the FVN first-order Burgers step on the mesh of the width array, in every cell.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.euler_nonuniform_refines",
+      "id": "FVNA-F",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For γ > 1 and an array storing an admissible Euler field, the first-order non-uniform array kernel stores the FVN Euler step on the mesh of the width array, in all three components of every cell.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.nuLimiterEulerStepArray_refines",
+      "id": "FVNA-M",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For every limiter, including none, the non-uniform MUSCL Forward Euler array kernel over the reals stores the FVN Burgers MUSCL step with the limiter's slope function.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.nuLimiterSsprk2StepArray_refines",
+      "id": "FVNA-M",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For every limiter the non-uniform MUSCL SSPRK2 array kernel over the reals stores the FVN Burgers MUSCL SSPRK2 step.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.nuLimiterSsprk3StepArray_refines",
+      "id": "FVNA-M",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For every limiter the non-uniform MUSCL SSPRK3 array kernel over the reals stores the FVN Burgers MUSCL SSPRK3 step.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.burgers_nonuniformStepArray_uniform",
+      "id": "FVNA-U",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "If every width equals dx > 0, the first-order non-uniform kernel with the real Burgers model is the FVA stepArray with dx.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.euler_nonuniformStepArray_uniform",
+      "id": "FVNA-U",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "If every width equals dx > 0, the first-order non-uniform kernel with the real Euler model is the FVA stepArray with dx, for every γ.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.nuLimiterEulerStepArray_uniform",
+      "id": "FVNA-U",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "If every width equals dx > 0, the non-uniform MUSCL Forward Euler kernel is the E0c limiterEulerStepArray with dx, for every limiter.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.nuLimiterSsprk2StepArray_uniform",
+      "id": "FVNA-U",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "If every width equals dx > 0, the non-uniform MUSCL SSPRK2 kernel is the E0c limiterSsprk2StepArray with dx, for every limiter.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.nuLimiterSsprk3StepArray_uniform",
+      "id": "FVNA-U",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "If every width equals dx > 0, the non-uniform MUSCL SSPRK3 kernel is the E0c limiterSsprk3StepArray with dx, for every limiter.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.burgers_nonuniformStepArray_weighted_sum",
+      "id": "FVNA-T",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformTransfer",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The first-order Burgers non-uniform array kernel keeps the width-weighted sum ∑ w[i] u[i] for positive widths of the array size.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.nuLimiterEulerStepArray_weighted_sum",
+      "id": "FVNA-T",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformTransfer",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For every limiter the non-uniform MUSCL Forward Euler array kernel keeps the width-weighted sum ∑ w[i] u[i].",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.nuLimiterSsprk2StepArray_weighted_sum",
+      "id": "FVNA-T",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformTransfer",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For every limiter the non-uniform MUSCL SSPRK2 array kernel keeps the width-weighted sum ∑ w[i] u[i].",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.nuLimiterSsprk3StepArray_weighted_sum",
+      "id": "FVNA-T",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformTransfer",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For every limiter the non-uniform MUSCL SSPRK3 array kernel keeps the width-weighted sum ∑ w[i] u[i].",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.euler_nonuniformStepArray_weighted_sum",
+      "id": "FVNA-T",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformTransfer",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For every γ the first-order Euler non-uniform array kernel keeps the width-weighted sums of density, x-momentum and total energy, each separately.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.burgers_nonuniformStepArray_bounds",
+      "id": "FVNA-T",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformTransfer",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "If every entry lies in [m, M] and the FVN-B cell condition dt (a(i-1) + a i) ≤ w[i] holds, the first-order Burgers non-uniform array kernel keeps every entry in [m, M].",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.burgers_nonuniformStepArray_totalVariation_le",
+      "id": "FVNA-T",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformTransfer",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Under the FVN-B face condition dt · a i ≤ min(w[i], w[i+1]) the first-order Burgers non-uniform array kernel does not increase the total variation of the entries.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.run_nuLimiterEulerStepArray_stable",
+      "id": "FVNA-T",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformTransfer",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For a limiter other than none with mesh ratio L.theta, 0 ≤ dt, entries in [m, M] and 8 · dt · max(|m|, |M|) ≤ w[i], any number of non-uniform MUSCL Forward Euler kernel steps keep [m, M] and do not increase the total variation.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.run_nuLimiterSsprk2StepArray_stable",
+      "id": "FVNA-T",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformTransfer",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The same bounds and total-variation result for any number of non-uniform MUSCL SSPRK2 kernel steps.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.run_nuLimiterSsprk3StepArray_stable",
+      "id": "FVNA-T",
+      "milestone": "FVNA",
+      "module": "CFDLean.Exec.NonuniformTransfer",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The same bounds and total-variation result for any number of non-uniform MUSCL SSPRK3 kernel steps.",
+      "source": "references/FV1D-nonuniform-array.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.value_isSome",
+      "id": "E1-1",
+      "milestone": "E1",
+      "module": "CFDLean.Exec.E1.Binary64",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Decoder succeeds exactly on finite binary64 values.",
+      "source": "specifications/E1-results.json; frozen E1 obligation 1"
+    },
+    {
+      "name": "CFDLean.Exec.E1.cast_step",
+      "id": "E1-2",
+      "milestone": "E1",
+      "module": "CFDLean.Exec.E1.ExactStep",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Casting the rational Burgers update to reals agrees with the entire exact-real array step.",
+      "source": "specifications/E1-results.json; frozen E1 obligation 2"
+    },
+    {
+      "name": "CFDLean.Exec.E1.checkStep_sound",
+      "id": "E1-3",
+      "milestone": "E1",
+      "module": "CFDLean.Exec.E1.Budget",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Acceptance implies finite output and a per-cell bound for the represented inputs.",
+      "source": "specifications/E1-results.json; frozen E1 obligation 3"
+    },
+    {
+      "name": "CFDLean.Exec.E1.real_cell_bound",
+      "id": "E1-3",
+      "milestone": "E1",
+      "module": "CFDLean.Exec.E1.Budget",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every present real-step output is within the supplied absolute budget of the decoded observed cell.",
+      "source": "specifications/E1-results.json; frozen E1 obligation 3"
+    },
+    {
+      "name": "CFDLean.Exec.EulerTraces.face_admissible",
+      "id": "FVT-A",
+      "milestone": "FVT",
+      "module": "CFDLean.Exec.EulerTraces",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every oriented face receives two admissible selected traces when all means are admissible.",
+      "source": "specifications/FV1D-euler-traces-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.EulerTraces.pair_sum",
+      "id": "FVT-M",
+      "milestone": "FVT",
+      "module": "CFDLean.Exec.EulerTraces",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected pair sums componentwise to twice its parent mean.",
+      "source": "specifications/FV1D-euler-traces-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.EulerTraces.retain_raw",
+      "id": "FVT-R",
+      "milestone": "FVT",
+      "module": "CFDLean.Exec.EulerTraces",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An admissible raw pair is retained exactly.",
+      "source": "specifications/FV1D-euler-traces-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.EulerTraces.face_constant",
+      "id": "FVT-K",
+      "milestone": "FVT",
+      "module": "CFDLean.Exec.EulerTraces",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every face reconstructs the constant pair for a limiter that vanishes at zero.",
+      "source": "specifications/FV1D-euler-traces-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.EulerTraces.face_admissible_m1",
+      "id": "FVT-A",
+      "milestone": "FVT",
+      "module": "CFDLean.Exec.EulerTraces",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both selected real traces satisfy M1 admissibility whenever every parent mean satisfies M1 admissibility.",
+      "source": "specifications/FV1D-euler-traces-results.json"
+    },
+    {
+      "name": "CFDLean.FV1D.Reconstruction.step_weighted_sum",
+      "id": "U-C",
+      "milestone": "WENO",
+      "module": "CFDLean.Discrete.Periodic.Reconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The width-weighted update sum is conserved for any oriented reconstruction.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.FV1D.Reconstruction.step_constant",
+      "id": "U-C",
+      "milestone": "WENO",
+      "module": "CFDLean.Discrete.Periodic.Reconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Constant-preserving traces give a constant-preserving update.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.FV1D.Reconstruction.muscl_step",
+      "id": "U-M",
+      "milestone": "WENO",
+      "module": "CFDLean.Discrete.Periodic.MusclReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The MUSCL reconstruction adapter gives the existing graded MUSCL step.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.FV1D.Reconstruction.Weno.weight_pos",
+      "id": "U-W",
+      "milestone": "WENO",
+      "module": "CFDLean.Discrete.Periodic.Weno",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Positive regularization and ideal weight give a positive nonlinear weight.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.FV1D.Reconstruction.Weno.edge_quadratic",
+      "id": "U-W",
+      "milestone": "WENO",
+      "module": "CFDLean.Discrete.Periodic.Weno",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Uniform WENO reproduces a quadratic from its cell averages.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.FV1D.Reconstruction.wenoJS5_constants",
+      "id": "U-W",
+      "milestone": "WENO",
+      "module": "CFDLean.Discrete.Periodic.Weno",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both oriented uniform WENO traces preserve constants.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.FV1D.Reconstruction.ideal_positive",
+      "id": "G-P",
+      "milestone": "WENO",
+      "module": "CFDLean.Discrete.Periodic.GradedWeno",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The three ideal weights are positive on positive cell widths.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.FV1D.Reconstruction.gradedWeno_constants",
+      "id": "G-P",
+      "milestone": "WENO",
+      "module": "CFDLean.Discrete.Periodic.GradedWeno",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Graded WENO preserves constant face traces in both orientations.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.FV1D.Reconstruction.edge_quadratic_graded",
+      "id": "G-P",
+      "milestone": "WENO",
+      "module": "CFDLean.Discrete.Periodic.GradedWeno",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Graded WENO exactly reconstructs a quadratic from its interval averages.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.FV1D.Reconstruction.edge_uniform",
+      "id": "G-P",
+      "milestone": "WENO",
+      "module": "CFDLean.Discrete.Periodic.GradedWeno",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Equal widths recover the uniform WENO reconstruction.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.GradedWeno.ideal_cubic_quartic",
+      "id": "G-I",
+      "milestone": "WENO",
+      "module": "CFDLean.Discrete.Periodic.WenoMoments",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The linear ideal weights reproduce cubic and quartic moments on positive widths.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.burgersWenoStep_refines",
+      "id": "B-F",
+      "milestone": "WENO",
+      "module": "CFDLean.Exec.WenoRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A Burgers WENO forward stage agrees with the exact-real graded finite-volume step.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.burgersWenoSsprk3_refines",
+      "id": "B-3",
+      "milestone": "WENO",
+      "module": "CFDLean.Exec.WenoRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The three native stages over the reals agree with SSPRK3 on the same periodic mesh.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerCell_refines",
+      "id": "E-T",
+      "milestone": "WENO",
+      "module": "CFDLean.Exec.EulerReconstructionRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Native reconstructed pairs over the reals agree with the mathematical Euler cell traces.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerReconstructedStep_refines",
+      "id": "E-F",
+      "milestone": "WENO",
+      "module": "CFDLean.Exec.EulerReconstructionRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The reconstructed native step over the reals agrees with the oriented M1 Euler flux update.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.selectEulerPair_valid",
+      "id": "E-A",
+      "milestone": "WENO",
+      "module": "CFDLean.Exec.EulerReconstruction",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both selected endpoints pass the validity test when their mean passes.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.positiveState_iff_m1",
+      "id": "E-A",
+      "milestone": "WENO",
+      "module": "CFDLean.Exec.EulerReconstructionRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The exact-real endpoint test agrees with M1 conservative-state admissibility.",
+      "source": "specifications/FV1D-WENO-reconstruction-results.json"
+    },
+    {
+      "name": "CFDLean.FixedMesh.global_balance",
+      "id": "MD-C",
+      "milestone": "MD",
+      "module": "CFDLean.Discrete.FixedMesh",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The sum of cell residuals equals the realized outward boundary transfer in an additive commutative group.",
+      "source": "specifications/MD-fixed-mesh-assembly-results.json"
+    },
+    {
+      "name": "CFDLean.FixedMesh.constant_defect",
+      "id": "MD-K",
+      "milestone": "MD",
+      "module": "CFDLean.Discrete.FixedMesh",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Compatible interior and boundary transfers at a constant state map the cell area-vector defect to the cell residual.",
+      "source": "specifications/MD-fixed-mesh-assembly-results.json"
+    },
+    {
+      "name": "CFDLean.FixedMesh.constant_residual",
+      "id": "MD-K",
+      "milestone": "MD",
+      "module": "CFDLean.Discrete.FixedMesh",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Geometric closure and compatible constant-state transfers give a zero cell residual.",
+      "source": "specifications/MD-fixed-mesh-assembly-results.json"
+    },
+    {
+      "name": "CFDLean.FixedMesh.step_balance",
+      "id": "MD-U",
+      "milestone": "MD",
+      "module": "CFDLean.Discrete.FixedMesh",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A common Forward Euler step changes total amount by the outward boundary exchange times minus the timestep.",
+      "source": "specifications/MD-fixed-mesh-assembly-results.json"
+    },
+    {
+      "name": "CFDLean.ScalarAdvection.flux_consistent",
+      "id": "SA-F",
+      "milestone": "SA",
+      "module": "CFDLean.Schemes.ScalarAdvection",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "At equal states the upwind transfer equals the physical integrated face flux.",
+      "source": "specifications/MD-scalar-advection-results.json"
+    },
+    {
+      "name": "CFDLean.ScalarAdvection.flux_reverse",
+      "id": "SA-F",
+      "milestone": "SA",
+      "module": "CFDLean.Schemes.ScalarAdvection",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Swapping the traces and reversing the area vector negates the transfer.",
+      "source": "specifications/MD-scalar-advection-results.json"
+    },
+    {
+      "name": "CFDLean.ScalarAdvection.flux_zero_speed",
+      "id": "SA-F",
+      "milestone": "SA",
+      "module": "CFDLean.Schemes.ScalarAdvection",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A zero normal transport speed gives zero integrated transfer for every pair of states.",
+      "source": "specifications/MD-scalar-advection-results.json"
+    },
+    {
+      "name": "CFDLean.ScalarAdvection.constant_residual",
+      "id": "SA-K",
+      "milestone": "SA",
+      "module": "CFDLean.Schemes.ScalarAdvection",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A closed cell with constant interior and exterior means has zero residual.",
+      "source": "specifications/MD-scalar-advection-results.json"
+    },
+    {
+      "name": "CFDLean.ScalarAdvection.constant_step",
+      "id": "SA-K",
+      "milestone": "SA",
+      "module": "CFDLean.Schemes.ScalarAdvection",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Compatible constant means remain constant at every common timestep on a closed cell.",
+      "source": "specifications/MD-scalar-advection-results.json"
+    },
+    {
+      "name": "CFDLean.ScalarAdvection.global_balance",
+      "id": "SA-C",
+      "milestone": "SA",
+      "module": "CFDLean.Schemes.ScalarAdvection",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The scalar residual sum equals the realized prescribed-boundary exchange.",
+      "source": "specifications/MD-scalar-advection-results.json"
+    },
+    {
+      "name": "CFDLean.ScalarAdvection.step_balance",
+      "id": "SA-C",
+      "milestone": "SA",
+      "module": "CFDLean.Schemes.ScalarAdvection",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The weighted amount changes by minus the timestep times the outward boundary rate.",
+      "source": "specifications/MD-scalar-advection-results.json"
+    },
+    {
+      "name": "CFDLean.ScalarAdvection.step_closed",
+      "id": "SA-C",
+      "milestone": "SA",
+      "module": "CFDLean.Schemes.ScalarAdvection",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A Forward Euler step on a mesh with empty boundary conserves scalar amount.",
+      "source": "specifications/MD-scalar-advection-results.json"
+    },
+    {
+      "name": "CFDLean.FixedMesh.residual_reindex",
+      "id": "FG-R",
+      "milestone": "FG",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An independent relabeling of cells and both face sets preserves every cell residual.",
+      "source": "specifications/MD-fixed-geometry-results.json"
+    },
+    {
+      "name": "CFDLean.FixedMesh.step_reindex",
+      "id": "FG-R",
+      "milestone": "FG",
+      "module": "CFDLean.Discrete.FixedGeometry",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field.",
+      "source": "specifications/MD-fixed-geometry-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.interior_refines",
+      "id": "FGA-F",
+      "milestone": "FGA",
+      "module": "CFDLean.Exec.FixedMeshRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each stored interior upwind flux reads the mathematical owner and neighbor.",
+      "source": "specifications/MD-scalar-array-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.boundary_refines",
+      "id": "FGA-F",
+      "milestone": "FGA",
+      "module": "CFDLean.Exec.FixedMeshRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each stored boundary upwind flux uses the corresponding exterior mean.",
+      "source": "specifications/MD-scalar-array-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.scatter_refines",
+      "id": "FGA-R",
+      "milestone": "FGA",
+      "module": "CFDLean.Exec.FixedMeshRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reading a sequential scatter equals the signed mathematical residual at that cell.",
+      "source": "specifications/MD-scalar-array-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.scalar_step_refines",
+      "id": "FGA-U",
+      "milestone": "FGA",
+      "module": "CFDLean.Exec.FixedMeshRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "One indexed scalar step represents the fixed-geometry upwind update at every cell.",
+      "source": "specifications/MD-scalar-array-results.json"
+    },
+    {
+      "name": "CFDLean.FixedEuler.flux_consistent",
+      "id": "E2-F",
+      "milestone": "E2",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Equal Euler traces give the integrated physical flux.",
+      "source": "specifications/MD-euler-fv2d-results.json"
+    },
+    {
+      "name": "CFDLean.FixedEuler.flux_reverse",
+      "id": "E2-F",
+      "milestone": "E2",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reversing the area and exchanging Euler traces negates the Rusanov transfer.",
+      "source": "specifications/MD-euler-fv2d-results.json"
+    },
+    {
+      "name": "CFDLean.FixedEuler.constant_step",
+      "id": "E2-K",
+      "milestone": "E2",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Area closure and a compatible realized boundary flux preserve a uniform state.",
+      "source": "specifications/MD-euler-fv2d-results.json"
+    },
+    {
+      "name": "CFDLean.FixedEuler.component_balance",
+      "id": "E2-C",
+      "milestone": "E2",
+      "module": "CFDLean.Schemes.FixedMeshEuler",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each conserved component changes by its realized boundary exchange.",
+      "source": "specifications/MD-euler-fv2d-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux_refines",
+      "id": "E2-U",
+      "milestone": "E2",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executable area-vector Rusanov face agrees with its physical Euler specification.",
+      "source": "specifications/MD-euler-fv2d-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.Euler.euler_step_refines",
+      "id": "E2-U",
+      "milestone": "E2",
+      "module": "CFDLean.Exec.Euler2DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared array step realizes one mathematical Euler step at each cell.",
+      "source": "specifications/MD-euler-fv2d-results.json"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.gradient_constant",
+      "id": "LR-K",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The constant field recovers a zero gradient.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.constant_traces",
+      "id": "LR-K",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Constant data give constant interior and boundary traces.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.gradient_affine",
+      "id": "LR-A",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A nonsingular two-direction stencil recovers the gradient of affine samples.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate_affine",
+      "id": "LR-A",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The affine gradient and cell value recover the affine field at the evaluation point.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.affine_interiorTrace",
+      "id": "LR-A",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Affine interior traces need valid stencils only at the tail and head.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.affine_boundaryTrace",
+      "id": "LR-A",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The affine boundary trace needs a valid stencil only at the owner.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.affine_traces",
+      "id": "LR-A",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both ordered interior traces and each boundary owner trace reproduce the affine value.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.trace_ownership",
+      "id": "LR-O",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The ordered interior and outward boundary traces read the accepted endpoints and owner.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTraces_reverse",
+      "id": "LR-O",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reversing an interior face swaps the two scalar traces.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.stencil_data_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both displacement equations retain the same vector and scalar differences after relabeling.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.determinant_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Transported stencils have identical centroid determinants.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.validStencil_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Local stencil non-singularity is invariant under cell relabeling.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.gradient_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The recovered scalar gradient is invariant under coherent cell and stencil relabeling.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Relabeled evaluation agrees at the same physical point.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTraces_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Independent cell and face relabelings preserve ordered interior traces.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.boundaryTrace_reindex",
+      "id": "LR-R",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Independent cell and boundary relabelings preserve the boundary owner trace.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluate_zero",
+      "id": "LR-Z",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Evaluation with zero gradient gives the cell value.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTraces_zero",
+      "id": "LR-Z",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Two zero gradients give the ordered piecewise-constant traces.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.boundaryTrace_zero",
+      "id": "LR-Z",
+      "milestone": "LR",
+      "module": "CFDLean.Discrete.FixedMeshReconstruction",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Zero gradient gives the boundary owner value.",
+      "source": "references/MD-linear-reconstruction.md"
+    },
+    {
+      "name": "CFDLean.Time.l1_contraction",
+      "id": "E1P-1",
+      "milestone": "E1P",
+      "module": "CFDLean.Time.L1Contraction",
+      "status": "accepted",
+      "layer": "Time",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Order and cell-sum preservation on a box imply finite L¹ contraction.",
+      "source": "references/E1P.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Rusanov.eulerStep_monotoneOn",
+      "id": "E1P-2",
+      "milestone": "E1P",
+      "module": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic Burgers Forward Euler step preserves order on the shared CFL box.",
+      "source": "references/E1P.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Rusanov.eulerStep_l1_contraction",
+      "id": "E1P-2",
+      "milestone": "E1P",
+      "module": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The conservative Burgers Forward Euler step contracts L¹ on the shared CFL box.",
+      "source": "references/E1P.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.propagation_bound",
+      "id": "E1P-3",
+      "milestone": "E1P",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Local per-cell bounds accumulate linearly in weighted L¹ along a box-checked trace.",
+      "source": "references/E1P.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.cell_error_le",
+      "id": "E1P-3",
+      "milestone": "E1P",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The weighted L¹ arithmetic bound divided by positive cell width bounds each cell.",
+      "source": "references/E1P.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.checkPropagation_sound",
+      "id": "E1P-4",
+      "milestone": "E1P",
+      "module": "CFDLean.Exec.E1.Propagation",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The returned rational prefix bounds enclose the decoded trace relative to the exact-real discrete trajectory.",
+      "source": "references/E1P.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.closure",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Oriented area vectors have zero cellwise closure on the periodic grid.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.volume_geometry",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Lifted Lebesgue measure equals the specified positive cell volume.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.position_integrable",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The position field is integrable on each lifted cell.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.centroid_integral",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The normalized first moment equals the canonical cell centroid.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.midpoint",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed face point is the midpoint of the corresponding lifted edge.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.midpoint_in_edge",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The canonical face point belongs to its lifted edge segment.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.rotated_area",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed area vector is the clockwise rotation of the lifted edge tangent.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.meshScale_eq",
+      "id": "MD-MESH-G",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The longest Euclidean edge has length q times sqrt(1+s squared).",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.neighbor_ne",
+      "id": "MD-MESH-I",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Periodic neighbors differ from their owners when N is at least two.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.index_records",
+      "id": "MD-MESH-I",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Row-major cell IDs and the two face blocks give the periodic endpoints.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.orientation_reindex",
+      "id": "MD-MESH-I",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Relabeling transports endpoints and preserves the oriented area vector.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.Periodic.geometry_refines",
+      "id": "MD-MESH-X",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Over the reals, the generated indexed mesh fields agree after relabeling.",
+      "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.Periodic.points_refine",
+      "id": "MD-MESH-X",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Exec.PeriodicMesh2D",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Over the reals, generated centroids, midpoints and squared scale agree.",
+      "source": "references/MD-periodic-mesh.md"
     }
   ]
 }

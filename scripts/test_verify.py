@@ -447,13 +447,29 @@ class CatalogTests(unittest.TestCase):
         expected = verify.m1_accepted_theorems((root / "Integrity.lean").read_text())
         for milestone, path in [("M2", "specifications/M2-results.json"), ("M3", "specifications/M3-results.json"),
                                 ("M4", "specifications/M4-results.json"), ("M5", "specifications/M5-results.json"),
-                                ("MC-N", verify.MC_N_RESULTS)] + [
+                                ("MC-N", verify.MC_N_RESULTS), ("E1", "specifications/E1-results.json"),
+                                ("FVT", "specifications/FV1D-euler-traces-results.json"),
+                                ("WENO", "specifications/FV1D-WENO-reconstruction-results.json"),
+                                ("MD", "specifications/MD-fixed-mesh-assembly-results.json"),
+                                ("SA", "specifications/MD-scalar-advection-results.json"),
+                                ("FG", "specifications/MD-fixed-geometry-results.json"),
+                                ("FGA", "specifications/MD-scalar-array-results.json"),
+                                ("E2", "specifications/MD-euler-fv2d-results.json"),
+                                ("LR", "specifications/MD-linear-reconstruction-results.json"),
+                                ("E1P", "specifications/E1P-results.json"),
+                                ("MD-MESH", "specifications/MD-periodic-mesh-results.json")] + [
+                                    (m, stem + "-results.json") for m, stem, _ in verify.FV_CONTRACTS] + [
                                     (m, pins["results"]) for m, pins in verify.BURGERS.items()]:
             expected.update(verify.catalog_index(milestone, json.loads((root / path).read_text())))
         expected.update(verify.jst1_catalog_index([json.loads((root / path).read_text())
                                                    for path, _ in verify.JST1_RESULTS]))
         catalog = json.loads((root / verify.CATALOG).read_text(encoding="utf-8"))
-        self.assertEqual(len(expected), 15 + verify.MC_PORT_COUNT + verify.MC_N_COUNT
+        fv1d_claims = {"FV1D-B", "FV1D-F", "FV1D-K", "FV1D-C"}
+        self.assertCountEqual([rid for milestone, rid in expected.values() if milestone == "FV1D"], fv1d_claims)
+        self.assertCountEqual([rid for m, rid in expected.values() if m == "FVA"], ['FVA-B', 'FVA-E'])
+        self.assertCountEqual([rid for m, rid in expected.values() if m == "FVP"], ['FVP-P'])
+        self.assertEqual(len(expected), 15 + verify.MC_PORT_COUNT + verify.MC_N_COUNT + len(fv1d_claims) + 3
+                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "MD-MESH"} for milestone, _ in expected.values())
                          + sum(pins["count"] for pins in verify.BURGERS.values()) + verify.JST1_COUNT)
         rows = json.loads((root / "evidence/verification.json").read_text())["declarations"]
         self.assertEqual(verify.check_catalog(catalog, expected, rows), len(expected))
@@ -464,7 +480,7 @@ class CatalogTests(unittest.TestCase):
 class JST1Tests(unittest.TestCase):
     def setUp(self):
         self.records, self.rows, lines = [], {}, []
-        for paper, count in [("P1", 36), ("P2", 36), ("P3", 20), ("P4", 13), ("P5", 7), ("P6", 3)]:
+        for paper, count in [("P1", 36), ("P2", 36), ("P3", 20), ("P4", 13), ("P5", 7), ("P6", 3), ("P7", 4), ("P8", 2)]:
             bindings = {}
             for i in range(count):
                 rid = f"{paper}-{i // 10 + 1}.{i % 10}"
@@ -516,8 +532,8 @@ class JST1Tests(unittest.TestCase):
 
     def test_ids_are_the_frozen_statements(self):
         spec = "def P1_1_0 : Prop :=\n  True\n/-- P1-1.1 -/\ndef P1_1_1 : Prop := True\ndef other : Prop := True\n"
-        self.assertEqual(verify.jst1_frozen_ids([spec] + [f"def P2_{i}_0 : Prop :=" for i in range(113)]),
-                         {"P1-1.0", "P1-1.1"} | {f"P2-{i}.0" for i in range(113)})
+        self.assertEqual(verify.jst1_frozen_ids([spec] + [f"def P2_{i}_0 : Prop :=" for i in range(119)]),
+                         {"P1-1.0", "P1-1.1"} | {f"P2-{i}.0" for i in range(119)})
         with self.assertRaises(ValueError):
             verify.jst1_frozen_ids([spec])
         with self.assertRaises(ValueError):
@@ -532,24 +548,24 @@ class JST1Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check(records=rebound)
 
-    def test_six_result_maps(self):
-        """P6 (MR-4 extension): exactly the six maps P1-P6; a P4, P5 or P6 ID only in its own map; P7 statements are
-        not IDs."""
-        for short in (self.records[:3], self.records[:4], self.records[:5]):
+    def test_eight_result_maps(self):
+        """P8 (MR-4 extension): exactly the eight maps P1-P8; a P4-P8 ID only in its own map; P9 statements are not
+        IDs."""
+        for short in (self.records[:3], self.records[:4], self.records[:5], self.records[:6], self.records[:7]):
             with self.assertRaises(ValueError):
                 self.check(records=short)
-        for src, dst, rid in ((3, 2, "P4-1.0"), (4, 3, "P5-1.0"), (5, 4, "P6-1.0")):
+        for src, dst, rid in ((3, 2, "P4-1.0"), (4, 3, "P5-1.0"), (5, 4, "P6-1.0"), (6, 5, "P7-1.0"), (7, 6, "P8-1.1")):
             moved = json.loads(json.dumps(self.records))
             moved[dst]["bindings"][rid] = moved[src]["bindings"].pop(rid)
             with self.assertRaises(ValueError):
                 self.check(records=moved)
         names, _ = self.check()
-        for name in ("pP4_1_2", "pP5_1_6", "pP6_1_2"):
+        for name in ("pP4_1_2", "pP5_1_6", "pP6_1_2", "pP7_1_3", "pP8_1_1"):
             self.assertIn("CFDLean.JST1.Proofs." + name, names)
-        spec = "\n".join(f"def P6_{i}_0 : Prop :=" for i in range(115))
-        self.assertEqual(len(verify.jst1_frozen_ids([spec])), 115)
+        spec = "\n".join(f"def P8_{i}_0 : Prop :=" for i in range(121))
+        self.assertEqual(len(verify.jst1_frozen_ids([spec])), 121)
         with self.assertRaises(ValueError):
-            verify.jst1_frozen_ids([spec.replace("def P6_0_0", "def P7_0_0")])
+            verify.jst1_frozen_ids([spec.replace("def P8_0_0", "def P9_0_0")])
 
     def test_theorem_type_is_its_statement(self):
         rows = json.loads(json.dumps(self.rows))
@@ -584,7 +600,7 @@ class JST1Tests(unittest.TestCase):
     def test_scope_ids_and_namespace(self):
         records = json.loads(json.dumps(self.records))
         del records[2]["bindings"]["P3-1.0"]
-        bad = [records, self.records + [{"bindings": {"P7-1.0": self.records[0]["bindings"]["P1-1.0"]}}],
+        bad = [records, self.records + [{"bindings": {"P8-1.0": self.records[0]["bindings"]["P1-1.0"]}}],
                self.mutated_binding(theorem="CFDLean.JST1.Proofs.pP1_1_1"),
                self.mutated_binding(statement="Paper1.Spec.P1_1_0"),
                self.mutated_binding(file="CFDLean/Papers/JST1/Proofs/Other.lean")]
@@ -652,7 +668,7 @@ class JST1Tests(unittest.TestCase):
         mcn = [r["theorem"] for r in json.loads((root / verify.MC_N_RESULTS).read_text())["results"]]
         spec = [p.read_text() for p in (root / verify.JST1_ROOT / "Spec").glob("*.lean")]
         names, delegated = verify.check_jst1(rows, records, audit, mcn, verify.jst1_frozen_ids(spec))
-        self.assertEqual((len(names), len(delegated)), (115, 37))
+        self.assertEqual((len(names), len(delegated)), (121, 37))
         sources = sorted(str(p.relative_to(root)) for p in (root / "CFDLean").rglob("*.lean"))
         verify.check_jst1_frozen(verify.load_jst1_frozen((root / verify.JST1_FROZEN).read_bytes()),
                                  verify.read_source, sources)
@@ -892,7 +908,7 @@ class JST1ComparatorTests(unittest.TestCase):
         return verify.check_jst1_comparator(self.rows if rows is None else rows, self.records, files.__getitem__)
 
     def test_committed_files_pass(self):
-        self.assertEqual(self.check(), 115)
+        self.assertEqual(self.check(), 121)
 
     def test_challenge_and_configuration_pinned(self):
         challenge = self.files[verify.JST1_CHALLENGE]
@@ -1048,8 +1064,9 @@ class BurgersTests(unittest.TestCase):
             row("V.claim", "V", direct=["A.result", "S.Claim"], type_="∀ {I : Type u_1}, S.Claim I")]}
         pins = {"statements": "S.lean", "statements_sha256": hashlib.sha256(self.STATEMENTS).hexdigest(),
                 "challenge": "C.lean", "challenge_sha256": hashlib.sha256(self.CHALLENGE).hexdigest(),
-                "count": 1, "bridges": 1}
+                "bridge": "V", "count": 1, "bridges": 1}
         record = {
+            "independent_acceptance": "accepted at 0000000",
             "results": [{"id": "B9-P", "definitions": ["A.flux", "A.Law"], "supporting": [], "declarations": []},
                         {"id": "B9-F", "definitions": [], "supporting": ["A.helper"], "declarations": ["A.result"]}],
             "modules": {"A.flux": "M.Flux", "A.Law": "M.Flux", "A.helper": "M.Flux", "A.result": "M.Scheme"},
@@ -1147,6 +1164,43 @@ class BurgersTests(unittest.TestCase):
             lambda rows, record, files, pins: files.update(config(definition_names=["S.Claim"])),
             lambda rows, record, files, pins: files.update(config(solution_module="C"))])
 
+    def test_bridge_module_is_the_pinned_bridge(self):
+        rows, record, files, pins = self.fixture()
+        del pins["bridge"]
+        with self.assertRaises(ValueError):  # the default bridge CFDLean.Verification.BurgersB9Verify is not V
+            self.check(rows, record, files, pins)
+        self.rejects([
+            lambda rows, record, files, pins: pins.update(bridge="W"),
+            lambda rows, record, files, pins: record["trusted"].update(bridge_module="W")], (ValueError, KeyError))
+
+    def test_pending_acceptance_follows_the_pins(self):
+        rows, record, files, pins = self.fixture()
+        pins["pending"] = True
+        record["independent_acceptance"] = "pending"
+        self.assertEqual(self.check(rows, record, files, pins), (["A.result"], ["V.claim"]))
+        self.rejects([
+            lambda rows, record, files, pins: pins.update(pending=True),
+            lambda rows, record, files, pins: record.update(independent_acceptance="pending"),
+            lambda rows, record, files, pins: record.pop("independent_acceptance")], (ValueError, KeyError))
+
+    def test_acceptance_labels(self):
+        from unittest import mock
+        expected = {m: ("accepted at 4c77f6e145f1f5d8cdd812a02dce2e7324d179c0", f"reviews/Burgers-{m}/Acceptance.md")
+                    for m in ("B0", "B1", "B2", "B3", "B4", "E0", "E0b", "B3b", "E0c")}
+        expected["FVN"] = ("accepted at 8eceb6ba55ed14f040ce4254e27ecba4968b7d96",
+                           "reviews/FVN/Acceptance.md")
+        expected["FVNA"] = ("accepted at 95e571ed1aed64d5b83e57686d0a1209fa5974bc",
+                            "reviews/FVNA/Acceptance.md")
+        self.assertEqual({m: verify.burgers_acceptance(m) for m in verify.BURGERS}, expected)
+        fvn = {key: value for key, value in verify.BURGERS["FVN"].items() if key not in ("accepted_revision", "acceptance_record")}
+        with mock.patch.dict(verify.BURGERS, {"FVN": fvn}):
+            with self.assertRaises(ValueError):  # no fallback to the Burgers-series acceptance
+                verify.burgers_acceptance("FVN")
+        own = dict(fvn, accepted_revision="1" * 40, acceptance_record="reviews/FVN/Acceptance.md")
+        with mock.patch.dict(verify.BURGERS, {"FVN": own}):
+            self.assertEqual(verify.burgers_acceptance("FVN"),
+                             ("accepted at " + "1" * 40, "reviews/FVN/Acceptance.md"))
+
     def test_trusted_inputs_are_pinned_and_closed(self):
         import hashlib
         kernel = b"def K.step (x : Nat) : Nat := x\n"
@@ -1181,6 +1235,14 @@ class BurgersTests(unittest.TestCase):
             self.assertEqual(len(record["trusted"]["bindings"]), pins["bridges"])
             self.assertEqual(sum(len(r["declarations"]) for r in record["results"]), pins["count"])
             self.assertTrue(all(r["id"].startswith(milestone + "-") for r in record["results"]))
+            self.assertEqual(record["trusted"]["bridge_module"], verify.burgers_bridge(milestone))
+            self.assertEqual(record["independent_acceptance"] == "pending", bool(pins.get("pending")))
+
+    def test_bridge_modules_are_pinned(self):
+        bridges = {m: verify.burgers_bridge(m) for m in verify.BURGERS}
+        self.assertEqual(bridges, dict({m: f"CFDLean.Verification.Burgers{m}Verify" for m in verify.BURGERS_SERIES},
+                                       FVN="CFDLean.Verification.FV1DNonuniformVerify",
+                                       FVNA="CFDLean.Verification.FV1DNonuniformArrayVerify"))
 
 
 if __name__ == "__main__":
