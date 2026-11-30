@@ -3,6 +3,7 @@ digraph {
   "CFDLean.Discrete.FixedGeometry" [label="CFDLean.Discrete.FixedGeometry", layer="Discrete", module="CFDLean.Discrete.FixedGeometry", path="CFDLean/Discrete/FixedGeometry.lean"];
   "CFDLean.Discrete.FixedMesh" [label="CFDLean.Discrete.FixedMesh", layer="Discrete", module="CFDLean.Discrete.FixedMesh", path="CFDLean/Discrete/FixedMesh.lean"];
   "CFDLean.Discrete.FixedMeshReconstruction" [label="CFDLean.Discrete.FixedMeshReconstruction", layer="Discrete", module="CFDLean.Discrete.FixedMeshReconstruction", path="CFDLean/Discrete/FixedMeshReconstruction.lean"];
+  "CFDLean.Discrete.FixedMeshReconstructionSeam" [label="CFDLean.Discrete.FixedMeshReconstructionSeam", layer="Discrete", module="CFDLean.Discrete.FixedMeshReconstructionSeam", path="CFDLean/Discrete/FixedMeshReconstructionSeam.lean"];
   "CFDLean.Discrete.Galerkin" [label="CFDLean.Discrete.Galerkin", layer="Discrete", module="CFDLean.Discrete.Galerkin", path="CFDLean/Discrete/Galerkin.lean"];
   "CFDLean.Discrete.Mesh" [label="CFDLean.Discrete.Mesh", layer="Discrete", module="CFDLean.Discrete.Mesh", path="CFDLean/Discrete/Mesh.lean"];
   "CFDLean.Discrete.Periodic.Conservation" [label="CFDLean.Discrete.Periodic.Conservation", layer="Discrete", module="CFDLean.Discrete.Periodic.Conservation", path="CFDLean/Discrete/Periodic/Conservation.lean"];
@@ -25,6 +26,7 @@ digraph {
   "CFDLean.Discrete.Periodic.WenoMoments" [label="CFDLean.Discrete.Periodic.WenoMoments", layer="Discrete", module="CFDLean.Discrete.Periodic.WenoMoments", path="CFDLean/Discrete/Periodic/WenoMoments.lean"];
   "CFDLean.Discrete.Periodic.WenoStencil" [label="CFDLean.Discrete.Periodic.WenoStencil", layer="Discrete", module="CFDLean.Discrete.Periodic.WenoStencil", path="CFDLean/Discrete/Periodic/WenoStencil.lean"];
   "CFDLean.Discrete.PeriodicMesh2D" [label="CFDLean.Discrete.PeriodicMesh2D", layer="Discrete", module="CFDLean.Discrete.PeriodicMesh2D", path="CFDLean/Discrete/PeriodicMesh2D.lean"];
+  "CFDLean.Discrete.PeriodicMeshSeam" [label="CFDLean.Discrete.PeriodicMeshSeam", layer="Discrete", module="CFDLean.Discrete.PeriodicMeshSeam", path="CFDLean/Discrete/PeriodicMeshSeam.lean"];
   "CFDLean.Entropy.PairFlux" [label="CFDLean.Entropy.PairFlux", layer="Entropy", module="CFDLean.Entropy.PairFlux", path="CFDLean/Entropy/PairFlux.lean"];
   "CFDLean.Entropy.Production" [label="CFDLean.Entropy.Production", layer="Entropy", module="CFDLean.Entropy.Production", path="CFDLean/Entropy/Production.lean"];
   "CFDLean.Entropy.Scalar.Burgers" [label="CFDLean.Entropy.Scalar.Burgers", layer="Entropy", module="CFDLean.Entropy.Scalar.Burgers", path="CFDLean/Entropy/Scalar/Burgers.lean"];
@@ -60,6 +62,7 @@ digraph {
   "CFDLean.Exec.NonuniformRefinement" [label="CFDLean.Exec.NonuniformRefinement", layer="Exec", module="CFDLean.Exec.NonuniformRefinement", path="CFDLean/Exec/NonuniformRefinement.lean"];
   "CFDLean.Exec.NonuniformTransfer" [label="CFDLean.Exec.NonuniformTransfer", layer="Exec", module="CFDLean.Exec.NonuniformTransfer", path="CFDLean/Exec/NonuniformTransfer.lean"];
   "CFDLean.Exec.PeriodicMesh2D" [label="CFDLean.Exec.PeriodicMesh2D", layer="Exec", module="CFDLean.Exec.PeriodicMesh2D", path="CFDLean/Exec/PeriodicMesh2D.lean"];
+  "CFDLean.Exec.PeriodicMeshSeam" [label="CFDLean.Exec.PeriodicMeshSeam", layer="Exec", module="CFDLean.Exec.PeriodicMeshSeam", path="CFDLean/Exec/PeriodicMeshSeam.lean"];
   "CFDLean.Exec.RealScalar" [label="CFDLean.Exec.RealScalar", layer="Exec", module="CFDLean.Exec.RealScalar", path="CFDLean/Exec/RealScalar.lean"];
   "CFDLean.Exec.RealScalarSign" [label="CFDLean.Exec.RealScalarSign", layer="Exec", module="CFDLean.Exec.RealScalarSign", path="CFDLean/Exec/RealScalarSign.lean"];
   "CFDLean.Exec.ReconstructedKernel" [label="CFDLean.Exec.ReconstructedKernel", layer="Exec", module="CFDLean.Exec.ReconstructedKernel", path="CFDLean/Exec/ReconstructedKernel.lean"];
@@ -266,6 +269,7 @@ digraph {
   "benchmarks.ReviewCases.GradedWeno" [label="benchmarks.ReviewCases.GradedWeno", layer="Benchmarks", module="benchmarks.ReviewCases.GradedWeno", path="benchmarks/ReviewCases/GradedWeno.lean"];
   "benchmarks.ReviewCases.OrientedTriangles" [label="benchmarks.ReviewCases.OrientedTriangles", layer="Benchmarks", module="benchmarks.ReviewCases.OrientedTriangles", path="benchmarks/ReviewCases/OrientedTriangles.lean"];
   "benchmarks.ReviewCases.PeriodicMesh2D" [label="benchmarks.ReviewCases.PeriodicMesh2D", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMesh2D", path="benchmarks/ReviewCases/PeriodicMesh2D.lean"];
+  "benchmarks.ReviewCases.PeriodicMeshSeam" [label="benchmarks.ReviewCases.PeriodicMeshSeam", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMeshSeam", path="benchmarks/ReviewCases/PeriodicMeshSeam.lean"];
   "benchmarks.ReviewCases.Reconstruction" [label="benchmarks.ReviewCases.Reconstruction", layer="Benchmarks", module="benchmarks.ReviewCases.Reconstruction", path="benchmarks/ReviewCases/Reconstruction.lean"];
   "benchmarks.ReviewCases.ScalarAdvection" [label="benchmarks.ReviewCases.ScalarAdvection", layer="Benchmarks", module="benchmarks.ReviewCases.ScalarAdvection", path="benchmarks/ReviewCases/ScalarAdvection.lean"];
   "scripts.FV1DSmoke" [label="scripts.FV1DSmoke", layer="Tooling", module="scripts.FV1DSmoke", path="scripts/FV1DSmoke.lean"];
@@ -276,6 +280,7 @@ digraph {
   "CFDLean.Discrete.FixedGeometry" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Discrete.FixedMesh" -> "CFDLean.Discrete.Assembly" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Discrete.FixedMeshReconstruction" -> "CFDLean.Discrete.FixedGeometry" [kind="import", source_layer="Discrete", target_layer="Discrete"];
+  "CFDLean.Discrete.FixedMeshReconstructionSeam" -> "CFDLean.Discrete.FixedMeshReconstruction" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Discrete.Galerkin" -> "CFDLean.Discrete.Mesh" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Discrete.Mesh" -> "CFDLean.Geometry.Simplex" [kind="import", source_layer="Discrete", target_layer="Geometry"];
   "CFDLean.Discrete.Periodic.Conservation" -> "CFDLean.Discrete.Periodic.FiniteVolume" [kind="import", source_layer="Discrete", target_layer="Discrete"];
@@ -305,6 +310,8 @@ digraph {
   "CFDLean.Discrete.Periodic.Weno" -> "CFDLean.Discrete.Periodic.Reconstruction" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Discrete.Periodic.WenoMoments" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Discrete.PeriodicMesh2D" -> "CFDLean.Discrete.FixedGeometry" [kind="import", source_layer="Discrete", target_layer="Discrete"];
+  "CFDLean.Discrete.PeriodicMeshSeam" -> "CFDLean.Discrete.FixedMeshReconstructionSeam" [kind="import", source_layer="Discrete", target_layer="Discrete"];
+  "CFDLean.Discrete.PeriodicMeshSeam" -> "CFDLean.Discrete.PeriodicMesh2D" [kind="import", source_layer="Discrete", target_layer="Discrete"];
   "CFDLean.Entropy.PairFlux" -> "CFDLean.Geometry.MeshBoundary" [kind="import", source_layer="Entropy", target_layer="Geometry"];
   "CFDLean.Entropy.Production" -> "CFDLean.Foundations.Basic" [kind="import", source_layer="Entropy", target_layer="Foundations"];
   "CFDLean.Entropy.Scalar.Burgers" -> "CFDLean.Entropy.Scalar.Periodic" [kind="import", source_layer="Entropy", target_layer="Entropy"];
@@ -368,6 +375,8 @@ digraph {
   "CFDLean.Exec.PeriodicMesh2D" -> "CFDLean.Discrete.PeriodicMesh2D" [kind="import", source_layer="Exec", target_layer="Discrete"];
   "CFDLean.Exec.PeriodicMesh2D" -> "CFDLean.Exec.FixedMeshRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicMesh2D" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.PeriodicMeshSeam" -> "CFDLean.Discrete.PeriodicMeshSeam" [kind="import", source_layer="Exec", target_layer="Discrete"];
+  "CFDLean.Exec.PeriodicMeshSeam" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.RealScalar" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.RealScalarSign" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.RealScalarSign" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -804,6 +813,7 @@ digraph {
   "CFDLean" -> "CFDLean.Discrete.Assembly" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.FixedMeshReconstruction" [kind="import", source_layer="Library", target_layer="Discrete"];
+  "CFDLean" -> "CFDLean.Discrete.FixedMeshReconstructionSeam" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.Galerkin" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.Mesh" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.Periodic.Conservation" [kind="import", source_layer="Library", target_layer="Discrete"];
@@ -823,6 +833,7 @@ digraph {
   "CFDLean" -> "CFDLean.Discrete.Periodic.Weno" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.Periodic.WenoMoments" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Discrete.PeriodicMesh2D" [kind="import", source_layer="Library", target_layer="Discrete"];
+  "CFDLean" -> "CFDLean.Discrete.PeriodicMeshSeam" [kind="import", source_layer="Library", target_layer="Discrete"];
   "CFDLean" -> "CFDLean.Entropy.PairFlux" [kind="import", source_layer="Library", target_layer="Entropy"];
   "CFDLean" -> "CFDLean.Entropy.Production" [kind="import", source_layer="Library", target_layer="Entropy"];
   "CFDLean" -> "CFDLean.Entropy.Scalar.Burgers" [kind="import", source_layer="Library", target_layer="Entropy"];
@@ -851,6 +862,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.NonuniformTransfer" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.RealScalarSign" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -987,6 +999,7 @@ digraph {
   "benchmarks.ReviewCases.FixedMeshReconstruction" -> "CFDLean.Discrete.FixedMeshReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.GradedWeno" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.PeriodicMesh2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.PeriodicMeshSeam" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.Muscl" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.MusclReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.Weno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];

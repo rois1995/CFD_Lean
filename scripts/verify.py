@@ -69,7 +69,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
-                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted"}
+                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -254,7 +254,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "5146bd0ffbded6d787a7dbbe11a899658c1f0acabd178e5fef2eedd56e3d071d"
+RAW_TYPES_SHA256 = "f90a95f11170884a8340fa9dce5549a13896f50a70252cc2d351d15eafc3dc51"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1157,18 +1157,6 @@ def main(record_raw_types=False):
         results = record["results"]
         if [r["id"] for r in results] != ids:
             raise ValueError(f"Unexpected {milestone} result IDs")
-        if milestone == "LR-A1":
-            for control in ("periodic_mesh_oracle.py", "lr_periodic_seam_oracle.py"):
-                oracle = f"benchmarks/ReviewCases/{control}"
-                if read_source(oracle) != git_blob(revision, oracle):
-                    raise ValueError(f"LR-A1 oracle differs from its pinned proposal revision: {oracle}")
-            freeze = "reviews/LR/Amendment-1_Contract_Freeze.md"
-            if record["status"] != "frozen" or record.get("freeze_record") != freeze:
-                raise ValueError("Missing LR-A1 freeze")
-            read_source(freeze)
-            if any(r["declarations"] for r in results):
-                raise ValueError("LR-A1 scope freeze contains implementation bindings")
-            continue
         if milestone == "E1S":
             oracle = "benchmarks/ReviewCases/e1s_ssprk3_oracle.py"
             if results[-1]["proposal_oracle"] != oracle or read_source(oracle) != git_blob(revision, oracle):
@@ -1180,11 +1168,30 @@ def main(record_raw_types=False):
             for control in results[-1]["controls"]:
                 if not (ROOT / control).is_file():
                     raise ValueError(f"Missing E1S control: {control}")
-        if milestone == "MD-MESH":
+        if milestone == "LR-A1":
+            for control in ("periodic_mesh_oracle.py", "lr_periodic_seam_oracle.py"):
+                oracle = f"benchmarks/ReviewCases/{control}"
+                if read_source(oracle) != git_blob(revision, oracle):
+                    raise ValueError(f"LR-A1 oracle differs from its pinned proposal revision: {oracle}")
+            freeze = "reviews/LR/Amendment-1_Contract_Freeze.md"
+            acceptance = "reviews/LR/Amendment-1_Acceptance.md"
+            if (record["status"] != "accepted" or record.get("freeze_record") != freeze
+                    or record.get("acceptance") != acceptance):
+                raise ValueError("Missing LR-A1 freeze or implementation acceptance")
+            read_source(freeze)
+            read_source(acceptance)
+            seam = next(r for r in results if r["id"] == "MD-MESH-LR")
+            if (not all(r["declarations"] for r in results if r is not seam) or seam["declarations"]
+                    or seam.get("bound_in") != "specifications/MD-periodic-mesh-results.json"):
+                raise ValueError("Bind LR-A1 claims here and MD-MESH-LR only in the mesh result map")
+        elif milestone == "MD-MESH":
+            seam = next(r for r in results if r["id"] == "MD-MESH-LR")
             if (record["status"] != "accepted"
-                    or any(bool(r["declarations"]) == (r["id"] == "MD-MESH-LR") for r in results)
-                    or [r["id"] for r in results if r.get("status") == "deferred"] != ["MD-MESH-LR"]):
-                raise ValueError("Incomplete MD-MESH implementation or premature amendment bindings")
+                    or not all(r["declarations"] for r in results)
+                    or any(r.get("status") == "deferred" for r in results)
+                    or seam.get("status") != "accepted"
+                    or seam.get("acceptance") != "reviews/LR/Amendment-1_Acceptance.md"):
+                raise ValueError("Missing MD-MESH or MD-MESH-LR implementation acceptance")
             oracle = "benchmarks/ReviewCases/periodic_mesh_oracle.py"
             if read_source(oracle) != git_blob(revision, oracle):
                 raise ValueError("MD-MESH oracle differs from its pinned proposal revision")

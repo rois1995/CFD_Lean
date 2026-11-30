@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-687 promised theorems, grouped by layer.
+709 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -62,19 +62,19 @@ that this file equals the generated text. Do not edit by hand.
 | Layer | Theorems | FEM | FVM | FEM + FVM | method-free |
 |---|---:|---:|---:|---:|---:|
 | Foundations | 12 | 0 | 0 | 0 | 12 |
-| Geometry | 86 | 0 | 54 | 4 | 28 |
-| Discrete operators | 128 | 10 | 99 | 19 | 0 |
+| Geometry | 93 | 0 | 61 | 4 | 28 |
+| Discrete operators | 142 | 10 | 113 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 120 | 7 | 95 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 105 | 0 | 104 | 0 | 1 |
-| **Total** | 687 | 17 | 468 | 30 | 172 |
+| Execution | 106 | 0 | 105 | 0 | 1 |
+| **Total** | 709 | 17 | 490 | 30 | 172 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 498 |
+| FVM | 520 |
 | method-free | 172 |
 
 | Milestone | Status | Theorems |
@@ -126,7 +126,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p4_16_2` | P4-16.2 | method-free | candidate | A symmetric, consistent two-point flux that is C² near the diagonal differs from the mean flux by O(\|u_k − u_i\|²). |
 | `CFDLean.JST1.Proofs.p5_19_1` | P5-19.1 | method-free | candidate | The logarithmic mean is Cⁿ for every n on (0,∞)², across the diagonal a = b (L(a,b) = a·E(ln b − ln a) with E(t) = (eᵗ−1)/t analytic). |
 
-## Geometry (86)
+## Geometry (93)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -216,8 +216,15 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.PeriodicMesh2D.neighbor_ne` | MD-MESH-I | FVM | accepted | Periodic neighbors differ from their owners when N is at least two. |
 | `CFDLean.PeriodicMesh2D.index_records` | MD-MESH-I | FVM | accepted | Row-major cell IDs and the two face blocks give the periodic endpoints. |
 | `CFDLean.PeriodicMesh2D.orientation_reindex` | MD-MESH-I | FVM | accepted | Relabeling transports endpoints and preserves the oriented area vector. |
+| `CFDLean.PeriodicMesh2D.chart_displacements` | LR-A1-A | FVM | accepted | Nonwrapping stencil rows are canonical centroid differences. |
+| `CFDLean.PeriodicMesh2D.chart_faceOffsets` | LR-A1-A | FVM | accepted | Chart-local face offsets use the two canonical centroids. |
+| `CFDLean.PeriodicMesh2D.gradientAt_affine_chart` | LR-A1-A | FVM | accepted | A nonwrapping stencil recovers the canonical affine gradient. |
+| `CFDLean.PeriodicMesh2D.affine_chart_traces` | LR-A1-A | FVM | accepted | Both chart-local traces agree with the affine midpoint value. |
+| `CFDLean.PeriodicMesh2D.liftedHead_sub_centroid` | MD-MESH-LR | FVM | accepted | The periodic lifted head advances by the prescribed displacement. |
+| `CFDLean.PeriodicMesh2D.displacement_det` | MD-MESH-LR | FVM | accepted | The east and north displacement determinant is the positive squared spacing. |
+| `CFDLean.PeriodicMesh2D.facePoint_offsets` | MD-MESH-LR | FVM | accepted | Both incident offsets reach the midpoint in the same lift. |
 
-## Discrete operators (128)
+## Discrete operators (142)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -349,6 +356,20 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.Reconstruction.evaluate_zero` | LR-Z | FVM | accepted | Evaluation with zero gradient gives the cell value. |
 | `CFDLean.FixedMesh.Reconstruction.interiorTraces_zero` | LR-Z | FVM | accepted | Two zero gradients give the ordered piecewise-constant traces. |
 | `CFDLean.FixedMesh.Reconstruction.boundaryTrace_zero` | LR-Z | FVM | accepted | Zero gradient gives the boundary owner value. |
+| `CFDLean.FixedMesh.Reconstruction.gradientOf_zero` | LR-A1-K | FVM | accepted | The factored displacement solve returns zero for zero differences. |
+| `CFDLean.FixedMesh.Reconstruction.gradientAt_constant` | LR-A1-K | FVM | accepted | Constant samples recover a zero gradient at any valid stencil. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTracesAt_constant` | LR-A1-K | FVM | accepted | Recovered constant interior traces use only the endpoint stencils. |
+| `CFDLean.FixedMesh.Reconstruction.boundaryTraceAt_constant` | LR-A1-K | FVM | accepted | The recovered constant owner trace uses only the owner stencil. |
+| `CFDLean.FixedMesh.Reconstruction.traceAt_ownership` | LR-A1-O | FVM | accepted | Each trace uses its incident cell and supplied offset. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTracesAt_reverse` | LR-A1-O | FVM | accepted | Reversing incidence and swapping offsets swaps the ordered traces. |
+| `CFDLean.FixedMesh.Reconstruction.stencilAt_reindex` | LR-A1-R | FVM | accepted | Relabeling preserves both ordered stencil equations and the determinant. |
+| `CFDLean.FixedMesh.Reconstruction.validStencilAt_reindex` | LR-A1-R | FVM | accepted | Relabeling transports the determinant validity certificate. |
+| `CFDLean.FixedMesh.Reconstruction.gradientAt_reindex` | LR-A1-R | FVM | accepted | Relabeling preserves the gradient recovered from the transported stencil. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTracesAt_reindex` | LR-A1-R | FVM | accepted | Relabeling preserves both ordered interior traces. |
+| `CFDLean.FixedMesh.Reconstruction.boundaryTraceAt_reindex` | LR-A1-R | FVM | accepted | Relabeling preserves the outward owner trace. |
+| `CFDLean.FixedMesh.Reconstruction.evaluateAt_zero` | LR-A1-Z | FVM | accepted | A zero gradient gives the cell mean at any offset. |
+| `CFDLean.FixedMesh.Reconstruction.interiorTracesAt_zero` | LR-A1-Z | FVM | accepted | Zero gradients give the ordered pair of incident cell means. |
+| `CFDLean.FixedMesh.Reconstruction.boundaryTraceAt_zero` | LR-A1-Z | FVM | accepted | A zero owner gradient gives the boundary owner's cell mean. |
 
 ## Entropy framework (32)
 
@@ -726,7 +747,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (105)
+## Execution (106)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -835,3 +856,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.SSPRK3.checkTrace_sound` | E1S-4 | FVM | accepted | An accepted trace matches the logical stages and satisfies every returned weighted L¹ and per-cell bound. |
 | `CFDLean.Exec.Mesh2D.Periodic.geometry_refines` | MD-MESH-X | FVM | accepted | Over the reals, the generated indexed mesh fields agree after relabeling. |
 | `CFDLean.Exec.Mesh2D.Periodic.points_refine` | MD-MESH-X | FVM | accepted | Over the reals, generated centroids, midpoints and squared scale agree. |
+| `CFDLean.Exec.Mesh2D.Periodic.seam_refines` | MD-MESH-LR | FVM | accepted | Indexed labels, displacements and offsets refine the mathematical stencil over the reals. |

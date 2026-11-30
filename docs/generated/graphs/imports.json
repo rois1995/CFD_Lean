@@ -29,6 +29,13 @@
       "path": "CFDLean/Discrete/FixedMeshReconstruction.lean"
     },
     {
+      "id": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "label": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "layer": "Discrete",
+      "path": "CFDLean/Discrete/FixedMeshReconstructionSeam.lean"
+    },
+    {
       "id": "CFDLean.Discrete.Galerkin",
       "label": "CFDLean.Discrete.Galerkin",
       "module": "CFDLean.Discrete.Galerkin",
@@ -181,6 +188,13 @@
       "module": "CFDLean.Discrete.PeriodicMesh2D",
       "layer": "Discrete",
       "path": "CFDLean/Discrete/PeriodicMesh2D.lean"
+    },
+    {
+      "id": "CFDLean.Discrete.PeriodicMeshSeam",
+      "label": "CFDLean.Discrete.PeriodicMeshSeam",
+      "module": "CFDLean.Discrete.PeriodicMeshSeam",
+      "layer": "Discrete",
+      "path": "CFDLean/Discrete/PeriodicMeshSeam.lean"
     },
     {
       "id": "CFDLean.Entropy.PairFlux",
@@ -426,6 +440,13 @@
       "module": "CFDLean.Exec.PeriodicMesh2D",
       "layer": "Exec",
       "path": "CFDLean/Exec/PeriodicMesh2D.lean"
+    },
+    {
+      "id": "CFDLean.Exec.PeriodicMeshSeam",
+      "label": "CFDLean.Exec.PeriodicMeshSeam",
+      "module": "CFDLean.Exec.PeriodicMeshSeam",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/PeriodicMeshSeam.lean"
     },
     {
       "id": "CFDLean.Exec.RealScalar",
@@ -1870,6 +1891,13 @@
       "path": "benchmarks/ReviewCases/PeriodicMesh2D.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.PeriodicMeshSeam",
+      "label": "benchmarks.ReviewCases.PeriodicMeshSeam",
+      "module": "benchmarks.ReviewCases.PeriodicMeshSeam",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/PeriodicMeshSeam.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.Reconstruction",
       "label": "benchmarks.ReviewCases.Reconstruction",
       "module": "benchmarks.ReviewCases.Reconstruction",
@@ -1937,6 +1965,13 @@
     {
       "source": "CFDLean.Discrete.FixedMeshReconstruction",
       "target": "CFDLean.Discrete.FixedGeometry",
+      "kind": "import",
+      "source_layer": "Discrete",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "target": "CFDLean.Discrete.FixedMeshReconstruction",
       "kind": "import",
       "source_layer": "Discrete",
       "target_layer": "Discrete"
@@ -2140,6 +2175,20 @@
     {
       "source": "CFDLean.Discrete.PeriodicMesh2D",
       "target": "CFDLean.Discrete.FixedGeometry",
+      "kind": "import",
+      "source_layer": "Discrete",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Discrete.PeriodicMeshSeam",
+      "target": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "kind": "import",
+      "source_layer": "Discrete",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Discrete.PeriodicMeshSeam",
+      "target": "CFDLean.Discrete.PeriodicMesh2D",
       "kind": "import",
       "source_layer": "Discrete",
       "target_layer": "Discrete"
@@ -2581,6 +2630,20 @@
     {
       "source": "CFDLean.Exec.PeriodicMesh2D",
       "target": "CFDLean.Exec.RealScalar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicMeshSeam",
+      "target": "CFDLean.Discrete.PeriodicMeshSeam",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicMeshSeam",
+      "target": "CFDLean.Exec.PeriodicMesh2D",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -5639,6 +5702,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Discrete.Galerkin",
       "kind": "import",
       "source_layer": "Library",
@@ -5766,6 +5836,13 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Discrete.PeriodicMesh2D",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Discrete.PeriodicMeshSeam",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Discrete"
@@ -5962,6 +6039,13 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Exec.PeriodicMesh2D",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.PeriodicMeshSeam",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"
@@ -6914,6 +6998,13 @@
     {
       "source": "benchmarks.ReviewCases.PeriodicMesh2D",
       "target": "CFDLean.Exec.PeriodicMesh2D",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.PeriodicMeshSeam",
+      "target": "CFDLean.Exec.PeriodicMeshSeam",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
