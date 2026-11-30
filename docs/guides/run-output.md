@@ -63,6 +63,34 @@ recorded rational budget. Initialization, timestep selection, the other stages, 
 driver operations and the trajectory are outside the recorded bound. Discretization error is
 outside E1. [E1 contract and proof map](../../references/E1.md)
 
+## E1S evidence for the Burgers SSPRK3 trajectory
+
+```sh
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model burgers 4 2 .2 \
+  --output runs/burgers-e1s --e1s-budget 1/1000000000000
+```
+
+Use a clean build from the stated full commit. The rational supplied to `--e1s-budget`
+is used for all five local comparisons at every step. The implicit uniform first-order
+Burgers path is eligible. Choose an explicit CFL below `0.25` for the conservative
+check. The checker uses the maximum absolute initial cell value as the box radius and
+requires `4 A dt ≤ dx` at the actual represented values and box membership at every
+observed stage. The usual `0.4` timestep policy stays in effect unless a CFL is supplied.
+
+The optional versioned `trajectory_certification` object records all stage words,
+three Euler and two affine budgets per step, provenance and the checker result.
+An accepted trace contains weighted L¹ and per-cell bounds at every prefix, including
+prefix zero. The existing `certification` object can still carry the original one-stage
+E1 evidence independently. The saved native run remains available if the requested
+trajectory comparison is rejected or outside scope.
+
+The reference trajectory uses exact-real SSPRK3 at the recorded represented timesteps
+and starts from the recorded represented initial state. Native interpretation assumes
+faithful compiled kernel and checker execution, faithful binary64 word recovery,
+and accurate claimed build provenance. Initialization, timestep selection, driver
+logic, diagnostics and discretization error are outside the bound.
+[E1S proof map](../../references/E1S.md)
+
 ## Plot snapshots, compare runs and export polygons
 
 ```sh
