@@ -1,0 +1,7 @@
+$ lake update Flean flean
+# 1 lines containing 'error:' (first 12 shown)
+error: mathlib: failed to fetch cache
+Command exited with non-zero status 1
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:17.63
+Maximum resident set size (kbytes): 994060
+Exit status: 1

@@ -1,0 +1,55 @@
+# Scratch-build patch, not used by any build.
+# Upstream: https://github.com/Beneficial-AI-Foundation/FloatSpec at 158263e983ec3925e02b10f5b312498bf414e0f1
+# Licence: Apache-2.0 (SPDX: Apache-2.0). Copyright: the FloatSpec authors (LICENSE names no holder;
+# repository owner Beneficial-AI-Foundation).
+# Modification notice (Apache-2.0 section 4(b)): modified on 2026-11-30 for the CFD_Lean FP feasibility study.
+# Changes: lakefile.lean sets linter.concreteInstances to false; FloatSpec/src/IEEE754/Bits.lean adds a
+# fallback proof at two sites (lines 1955 and 2010) for Lean v4.36.0 + Mathlib fc4f59e5.
+
+diff --git a/FloatSpec/src/IEEE754/Bits.lean b/FloatSpec/src/IEEE754/Bits.lean
+index aae5b92..1f3698c 100644
+--- a/FloatSpec/src/IEEE754/Bits.lean
++++ b/FloatSpec/src/IEEE754/Bits.lean
+@@ -1952,7 +1952,13 @@ theorem validStandardFloatOfModel64 (x : Float.Model) :
+                 simp [h])
+             omega) (by omega)
+         simp only [specFloat_bounded, Bool.and_eq_true, decide_eq_true_eq] at hspec
+-        exact ⟨lt_of_lt_of_le (by norm_num) hmLow, hspec.1, hspec.2⟩
++        first
++          | exact ⟨lt_of_lt_of_le (by norm_num) hmLow, hspec.1, hspec.2⟩
++          | (have hor := hmEq
++             simp only [BitVec.toNat_append] at hor ⊢
++             simp only [BitVec.toNat_append] at hspec
++             simp at hor hspec ⊢
++             exact ⟨hspec.1, by omega⟩)
+ 
+ /-- Decoding a canonical Lean binary32 model yields a valid FLoCq binary32 value. -/
+ theorem validStandardFloatOfModel32 (x : Float32.Model) :
+@@ -2007,7 +2013,13 @@ theorem validStandardFloatOfModel32 (x : Float32.Model) :
+                 simp [h])
+             omega) (by omega)
+         simp only [specFloat_bounded, Bool.and_eq_true, decide_eq_true_eq] at hspec
+-        exact ⟨lt_of_lt_of_le (by norm_num) hmLow, hspec.1, hspec.2⟩
++        first
++          | exact ⟨lt_of_lt_of_le (by norm_num) hmLow, hspec.1, hspec.2⟩
++          | (have hor := hmEq
++             simp only [BitVec.toNat_append] at hor ⊢
++             simp only [BitVec.toNat_append] at hspec
++             simp at hor hspec ⊢
++             exact ⟨hspec.1, by omega⟩)
+ 
+ theorem standardFloatOfModel64_model64OfStandardFloat
+     (x : StandardFloat)
+diff --git a/lakefile.lean b/lakefile.lean
+index e224829..e39ee64 100644
+--- a/lakefile.lean
++++ b/lakefile.lean
+@@ -18,6 +18,8 @@ package FloatSpec where
+     ⟨`weak.linter.unnecessarySeqFocus, false⟩,
+     -- Product builds reject proof hygiene warnings.
+     ⟨`warningAsError, true⟩,
++    -- scratch port to v4.36.0: new linter, warnings are errors here
++    ⟨`weak.linter.concreteInstances, false⟩,
+     ⟨`doc.verso, false⟩,
+     -- Prefer-grind is a style lint, not proof hygiene.
+     ⟨`weak.linter.preferGrind, false⟩,
