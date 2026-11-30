@@ -213,6 +213,13 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
 
 ## Priority 2 - E1 machine arithmetic strategy
 
+- [x] Draft the [E1P L¹ propagation contract](../specifications/E1P-propagation-proposal.md)
+  and its independent numerical controls.
+- [x] Record the [independent E1P freeze](../reviews/E1P/Contract_Freeze.md).
+- [x] Implement [E1P Forward Euler propagation](../references/E1P.md) and replay its controls.
+- [x] Record [independent E1P implementation acceptance](../reviews/E1P/Acceptance.md).
+- [ ] Review SSPRK3 propagation (E1S) after E1P, then review uniform limited MUSCL one-step coverage (E1M).
+
 The Burgers array kernels already use `Scalar α`, with `ScalarSign α` where a limiter needs a sign test. The current
 refinement theorems cover the kernel interpreted over `ℝ`. The native driver selects Lean `Float` (binary64). E1 starts
 with a design proposal defining an arithmetic backend and its refinement contract. Backend implementations follow

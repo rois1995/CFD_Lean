@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-660 promised theorems, grouped by layer.
+666 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -66,16 +66,16 @@ that this file equals the generated text. Do not edit by hand.
 | Discrete operators | 128 | 10 | 99 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 93 | 0 | 0 | 0 | 93 |
-| Schemes | 114 | 7 | 89 | 7 | 11 |
-| Time | 110 | 0 | 90 | 0 | 20 |
-| Execution | 96 | 0 | 95 | 0 | 1 |
-| **Total** | 660 | 17 | 442 | 30 | 171 |
+| Schemes | 116 | 7 | 91 | 7 | 11 |
+| Time | 111 | 0 | 90 | 0 | 21 |
+| Execution | 99 | 0 | 98 | 0 | 1 |
+| **Total** | 666 | 17 | 447 | 30 | 172 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 472 |
-| method-free | 171 |
+| FVM | 477 |
+| method-free | 172 |
 
 | Milestone | Status | Theorems |
 |---|---|---:|
@@ -474,7 +474,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p5_20_3` | P5-20.3 | method-free | candidate | The paper's Euler flux on a vector y equals M1's integrated physical flux on the area vector y, for every state. |
 | `CFDLean.JST1.Proofs.p5_20_4` | P5-20.4 | method-free | candidate | The paper's entropy −ρs/(γ−1) and its entropy variables written in M1's primitive variables (ρ, v, p). |
 
-## Schemes (114)
+## Schemes (116)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -592,8 +592,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedEuler.flux_reverse` | E2-F | FVM | accepted | Reversing the area and exchanging Euler traces negates the Rusanov transfer. |
 | `CFDLean.FixedEuler.constant_step` | E2-K | FVM | accepted | Area closure and a compatible realized boundary flux preserve a uniform state. |
 | `CFDLean.FixedEuler.component_balance` | E2-C | FVM | accepted | Each conserved component changes by its realized boundary exchange. |
+| `CFDLean.Burgers.Rusanov.eulerStep_monotoneOn` | E1P-2 | FVM | accepted | The periodic Burgers Forward Euler step preserves order on the shared CFL box. |
+| `CFDLean.Burgers.Rusanov.eulerStep_l1_contraction` | E1P-2 | FVM | accepted | The conservative Burgers Forward Euler step contracts L¹ on the shared CFL box. |
 
-## Time (110)
+## Time (111)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -707,8 +709,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.ScalarAdvection.step_balance` | SA-C | FVM | accepted | The weighted amount changes by minus the timestep times the outward boundary rate. |
 | `CFDLean.ScalarAdvection.step_closed` | SA-C | FVM | accepted | A Forward Euler step on a mesh with empty boundary conserves scalar amount. |
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
+| `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (96)
+## Execution (99)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -808,3 +811,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.Mesh2D.scalar_step_refines` | FGA-U | FVM | accepted | One indexed scalar step represents the fixed-geometry upwind update at every cell. |
 | `CFDLean.Exec.Mesh2D.Euler.flux_refines` | E2-U | FVM | accepted | The executable area-vector Rusanov face agrees with its physical Euler specification. |
 | `CFDLean.Exec.Mesh2D.Euler.euler_step_refines` | E2-U | FVM | accepted | The shared array step realizes one mathematical Euler step at each cell. |
+| `CFDLean.Exec.E1.propagation_bound` | E1P-3 | FVM | accepted | Local per-cell bounds accumulate linearly in weighted L¹ along a box-checked trace. |
+| `CFDLean.Exec.E1.cell_error_le` | E1P-3 | FVM | accepted | The weighted L¹ arithmetic bound divided by positive cell width bounds each cell. |
+| `CFDLean.Exec.E1.checkPropagation_sound` | E1P-4 | FVM | accepted | The returned rational prefix bounds enclose the decoded trace relative to the exact-real discrete trajectory. |
