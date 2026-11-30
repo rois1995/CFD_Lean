@@ -8690,6 +8690,110 @@
       "source": "references/E1P.md"
     },
     {
+      "name": "CFDLean.Exec.E1.SSPRK3.step_words",
+      "id": "E1S-1",
+      "milestone": "E1S",
+      "module": "CFDLean.Exec.E1.SSPRK3",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Accepted stage words equal the five observations of the logical SSPRK3 step.",
+      "source": "references/E1S.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.SSPRK3.local_bound",
+      "id": "E1S-1",
+      "milestone": "E1S",
+      "module": "CFDLean.Exec.E1.SSPRK3",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Three Euler and two affine budgets plus coefficient error enclose the weighted local discrepancy.",
+      "source": "references/E1S.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Rusanov.ssprk3Stages_mem_sharedBox",
+      "id": "E1S-2",
+      "milestone": "E1S",
+      "module": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every exact intermediate Euler and affine stage stays in the shared box.",
+      "source": "references/E1S.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Rusanov.ssprk3Step_mem_sharedBox",
+      "id": "E1S-2",
+      "milestone": "E1S",
+      "module": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The exact SSPRK3 step retains the shared box under the E1P CFL.",
+      "source": "references/E1S.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Rusanov.ssprk3Step_monotoneOn",
+      "id": "E1S-2",
+      "milestone": "E1S",
+      "module": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Positive Shu–Osher weights preserve the Euler ordering under the E1P CFL.",
+      "source": "references/E1S.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Rusanov.ssprk3Step_l1_contraction",
+      "id": "E1S-2",
+      "milestone": "E1S",
+      "module": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The exact SSPRK3 step contracts the L¹ distance on the shared box.",
+      "source": "references/E1S.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.SSPRK3.propagation_bound",
+      "id": "E1S-3",
+      "milestone": "E1S",
+      "module": "CFDLean.Exec.E1.SSPRK3",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Local arithmetic budgets bound every prefix of a variable-timestep SSPRK3 trajectory.",
+      "source": "references/E1S.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.SSPRK3.checkTrace_sound",
+      "id": "E1S-4",
+      "milestone": "E1S",
+      "module": "CFDLean.Exec.E1.SSPRK3",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An accepted trace matches the logical stages and satisfies every returned weighted L¹ and per-cell bound.",
+      "source": "references/E1S.md"
+    },
+    {
       "name": "CFDLean.PeriodicMesh2D.closure",
       "id": "MD-MESH-G",
       "milestone": "MD-MESH",
