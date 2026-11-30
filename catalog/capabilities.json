@@ -469,7 +469,7 @@
       "label": "Fixed-mesh 2D scalar linear traces",
       "parent": "multidimensional",
       "kind": "numerical_method",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": {
         "milestones": [
           "LR"
@@ -477,7 +477,8 @@
       },
       "docs": [
         "references/MD-linear-reconstruction.md",
-        "reviews/LR/Contract_Freeze.md"
+        "reviews/LR/Contract_Freeze.md",
+        "reviews/LR/Acceptance.md"
       ]
     },
     {

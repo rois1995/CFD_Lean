@@ -278,12 +278,12 @@
       <data key="node_status">accepted</data>
     </node>
     <node id="fixed_mesh_linear_traces">
-      <data key="node_docs">["references/MD-linear-reconstruction.md", "reviews/LR/Contract_Freeze.md"]</data>
-      <data key="node_evidence">[{"id": "LR", "paths": ["specifications/MD-linear-reconstruction-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_docs">["references/MD-linear-reconstruction.md", "reviews/LR/Contract_Freeze.md", "reviews/LR/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "LR", "paths": ["specifications/MD-linear-reconstruction-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">numerical_method</data>
       <data key="node_label">Fixed-mesh 2D scalar linear traces</data>
       <data key="node_parent">multidimensional</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="fixed_mesh_fv2d">
       <data key="node_docs">["references/MD-euler-fv2d.md"]</data>

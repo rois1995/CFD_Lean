@@ -62,7 +62,7 @@ flowchart TD
 | Fixed-mesh conservative assembly and update | ✅ Accepted | [MD](../specifications/MD-fixed-mesh-assembly-results.json), [MD-fixed-mesh-assembly.md](../references/MD-fixed-mesh-assembly.md), [Acceptance.md](../reviews/MD/Acceptance.md) |
 | Fixed-mesh scalar upwind advection | ✅ Accepted | [SA](../specifications/MD-scalar-advection-results.json), [MD-scalar-advection.md](../references/MD-scalar-advection.md), [Acceptance.md](../reviews/SA/Acceptance.md) |
 | Fixed geometry and cellwise relabeling | ✅ Accepted | [FG](../specifications/MD-fixed-geometry-results.json), [MD-fixed-geometry.md](../references/MD-fixed-geometry.md) |
-| Fixed-mesh 2D scalar linear traces | 🟡 Implemented / awaiting acceptance | [LR](../specifications/MD-linear-reconstruction-results.json), [MD-linear-reconstruction.md](../references/MD-linear-reconstruction.md), [Contract_Freeze.md](../reviews/LR/Contract_Freeze.md) |
+| Fixed-mesh 2D scalar linear traces | ✅ Accepted | [LR](../specifications/MD-linear-reconstruction-results.json), [MD-linear-reconstruction.md](../references/MD-linear-reconstruction.md), [Contract_Freeze.md](../reviews/LR/Contract_Freeze.md), [Acceptance.md](../reviews/LR/Acceptance.md) |
 | Shared fixed-mesh execution and refinement | ✅ Accepted | [FGA](../specifications/MD-scalar-array-results.json), [E2](../specifications/MD-euler-fv2d-results.json), [MD-euler-fv2d.md](../references/MD-euler-fv2d.md) |
 | Indexed scalar face traversal and exact-real refinement | ✅ Accepted | [FGA](../specifications/MD-scalar-array-results.json), [MD-scalar-array.md](../references/MD-scalar-array.md) |
 | First-order fixed-mesh Euler and fv2d | ✅ Accepted | [E2](../specifications/MD-euler-fv2d-results.json), [MD-euler-fv2d.md](../references/MD-euler-fv2d.md) |

@@ -16,13 +16,12 @@ feed empirical Euler density-wave and smooth Burgers convergence studies.
 The [fixed-mesh 2D scalar linear trace contract](../specifications/MD-linear-reconstruction-proposal.md)
 has an [independent freeze](../reviews/LR/Contract_Freeze.md). The [implementation](../references/MD-linear-reconstruction.md)
 proves the five exact-real claims and checks the four-cell oracle through the production definitions.
-The implementation has merged; independent implementation acceptance is pending.
+The merged implementation has [independent acceptance](../reviews/LR/Acceptance.md).
 
 The [MD-MESH contract](../specifications/MD-periodic-mesh-proposal.md) has an
 [independent freeze](../reviews/MD-MESH/Contract_Freeze.md) for the periodic geometry, indexing and
 arithmetic-polymorphic generator. Freeze the
-[LR seam amendment](../specifications/MD-linear-reconstruction-amendment-1.md) only after recording LR
-acceptance. Limited reconstruction and solver stepping require their own contract.
+[LR seam amendment](../specifications/MD-linear-reconstruction-amendment-1.md) in a separate review after LR acceptance is recorded. Limited reconstruction and solver stepping require their own contract.
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
 first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.
