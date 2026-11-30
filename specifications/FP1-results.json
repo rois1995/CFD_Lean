@@ -1,0 +1,26 @@
+{
+  "scope": "specifications/FP1-binary64-standard-model-proposal.md",
+  "status": "proposed",
+  "results": [
+    {
+      "id": "FP-1a",
+      "claim": "Finite core Float values decode by E1.value to the FloatLib binary64 real value",
+      "declarations": []
+    },
+    {
+      "id": "FP-1b",
+      "claim": "Standard model for + - * / with u = 2^-53, eta = 0 for + -, eta = 2^-1075 for * /",
+      "declarations": []
+    },
+    {
+      "id": "FP-1c",
+      "claim": "Exact result magnitude at most the largest finite binary64 value implies a finite result",
+      "declarations": []
+    },
+    {
+      "id": "FP-1d",
+      "claim": "Negation, abs, order, the kernel max and the literal two are exact on finite inputs",
+      "declarations": []
+    }
+  ]
+}

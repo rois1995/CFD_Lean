@@ -1,0 +1,8 @@
+command: (in fp/) LEAN_NUM_THREADS=2 systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 /usr/bin/time -v lake build CFDLeanFP.Controls
+built modules: 1
+built FloatLib modules: 0
+error lines: 0
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.96
+	Maximum resident set size (kbytes): 824076
+	Exit status: 0
+✔ [5/6] Built CFDLeanFP.Controls (419ms)
