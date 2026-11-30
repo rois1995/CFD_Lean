@@ -1,0 +1,29 @@
+{
+  "scope": "specifications/E1-trajectory-experiment-proposal.md",
+  "status": "experimental-frozen",
+  "review": "reviews/E1/Trajectory_Review.md",
+  "reviewed_revision": "334df7021ac8c10513bb2e05bdcdfd5dc98c37a0",
+  "results": [
+    {
+      "id": "E1T-1",
+      "module": "ReviewCases.E1.Trajectory",
+      "declarations": [
+        "ReviewCases.E1.Trajectory.cast_run"
+      ]
+    },
+    {
+      "id": "E1T-2",
+      "module": "ReviewCases.E1.Trajectory",
+      "declarations": [
+        "ReviewCases.E1.Trajectory.checkTrajectory_sound"
+      ]
+    },
+    {
+      "id": "E1T-3",
+      "declarations": [],
+      "controls": [
+        "benchmarks/E1TrajectoryReplay.lean"
+      ]
+    }
+  ]
+}
