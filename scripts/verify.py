@@ -1139,12 +1139,24 @@ def main(record_raw_types=False):
         ("SA", "MD-scalar-advection", "f32c86233f92f5c4de6b2749a5ff82cb0915e140", ["SA-F", "SA-K", "SA-C"]),
         ("LR", "MD-linear-reconstruction", "2430f5d99417ce8e378eb152066e210acd067ba3",
          ["LR-K", "LR-A", "LR-O", "LR-R", "LR-Z"]),
+        ("MD-MESH", "MD-periodic-mesh", "62b07fde1c85ca88275d63a02a08c9ab3bbfdce5",
+         ["MD-MESH-G", "MD-MESH-I", "MD-MESH-LR", "MD-MESH-X"]),
     ]:
         record = json.loads(read_source(f"specifications/{stem}-results.json"))
         scope = f"specifications/{stem}-proposal.md"
         if record["scope"] != scope or read_source(scope) != git_blob(revision, scope):
             raise ValueError(f"{milestone} scope differs from its pinned proposal revision")
-        if [r["id"] for r in record["results"]] != ids or not all(r["declarations"] for r in record["results"]):
+        results = record["results"]
+        if [r["id"] for r in results] != ids:
+            raise ValueError(f"Unexpected {milestone} result IDs")
+        if milestone == "MD-MESH":
+            if (record["status"] != "frozen" or any(r["declarations"] for r in results)
+                    or [r["id"] for r in results if r.get("status") == "deferred"] != ["MD-MESH-LR"]):
+                raise ValueError("Unexpected MD-MESH implementation or amendment bindings at freeze")
+            oracle = "benchmarks/ReviewCases/periodic_mesh_oracle.py"
+            if read_source(oracle) != git_blob(revision, oracle):
+                raise ValueError("MD-MESH oracle differs from its pinned proposal revision")
+        elif not all(r["declarations"] for r in results):
             raise ValueError(f"Incomplete {milestone} result bindings")
         fv_indices[milestone] = catalog_index(milestone, record)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())

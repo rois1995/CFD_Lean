@@ -18,8 +18,9 @@ has an [independent freeze](../reviews/LR/Contract_Freeze.md). The [implementati
 proves the five exact-real claims and checks the four-cell oracle through the production definitions.
 The implementation has merged; independent implementation acceptance is pending.
 
-The [MD-MESH proposal](../specifications/MD-periodic-mesh-proposal.md) seeks a separate freeze for the
-periodic geometry, indexing and arithmetic-polymorphic generator. Freeze the
+The [MD-MESH contract](../specifications/MD-periodic-mesh-proposal.md) has an
+[independent freeze](../reviews/MD-MESH/Contract_Freeze.md) for the periodic geometry, indexing and
+arithmetic-polymorphic generator. Freeze the
 [LR seam amendment](../specifications/MD-linear-reconstruction-amendment-1.md) only after recording LR
 acceptance. Limited reconstruction and solver stepping require their own contract.
 

@@ -1,6 +1,7 @@
 {
   "scope": "specifications/MD-periodic-mesh-proposal.md",
-  "status": "proposal",
+  "status": "frozen",
+  "freeze_record": "reviews/MD-MESH/Contract_Freeze.md",
   "results": [
     {
       "id": "MD-MESH-G",
