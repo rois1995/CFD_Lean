@@ -26,7 +26,8 @@
       "id": "E1S-3",
       "claim": "Weighted L1 prefix enclosure and per-cell corollary for represented variable timesteps",
       "declarations": [
-        "CFDLean.Exec.E1.SSPRK3.propagation_bound"
+        "CFDLean.Exec.E1.SSPRK3.propagation_bound",
+        "CFDLean.Exec.E1.cell_error_le"
       ]
     },
     {
