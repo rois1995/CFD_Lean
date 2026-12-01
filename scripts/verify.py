@@ -1142,6 +1142,9 @@ def main(record_raw_types=False):
         ("LR-A1", "MD-linear-reconstruction-amendment-1", "MD-linear-reconstruction-amendment-1",
          "1a4f35d6814065b43f9abb711dcab5afc6d08098",
          ["LR-A1-K", "LR-A1-A", "LR-A1-O", "LR-A1-R", "LR-A1-Z", "MD-MESH-LR"]),
+        ("MD-MUSCL", "MD-muscl", "MD-muscl", "309058d8a910e8b0bfa6d3f689256039fed40490",
+         ["MD-MUSCL-F", "MD-MUSCL-B", "MD-MUSCL-Z", "MD-MUSCL-K", "MD-MUSCL-C", "MD-MUSCL-R",
+          "MD-MUSCL-A"]),
         ("MD-MESH", "MD-periodic-mesh", "MD-periodic-mesh", "62b07fde1c85ca88275d63a02a08c9ab3bbfdce5",
          ["MD-MESH-G", "MD-MESH-I", "MD-MESH-LR", "MD-MESH-X"]),
         ("E1P", "E1P-propagation", "E1P", "11bffaf02132192c537312845ee18e22a4675c49",
@@ -1168,6 +1171,18 @@ def main(record_raw_types=False):
             for control in results[-1]["controls"]:
                 if not (ROOT / control).is_file():
                     raise ValueError(f"Missing E1S control: {control}")
+        if milestone == "MD-MUSCL":
+            for control in ("md_muscl_oracle.py", "lr_periodic_seam_oracle.py", "periodic_mesh_oracle.py"):
+                oracle = f"benchmarks/ReviewCases/{control}"
+                if read_source(oracle) != git_blob(revision, oracle):
+                    raise ValueError(f"MD-MUSCL oracle differs from its pinned proposal revision: {oracle}")
+            freeze = "reviews/MD-MUSCL/Contract_Freeze.md"
+            if record["status"] != "frozen" or record.get("freeze_record") != freeze:
+                raise ValueError("Missing MD-MUSCL freeze")
+            read_source(freeze)
+            if any(r["declarations"] for r in results):
+                raise ValueError("MD-MUSCL scope freeze contains implementation bindings")
+            continue
         if milestone == "LR-A1":
             for control in ("periodic_mesh_oracle.py", "lr_periodic_seam_oracle.py"):
                 oracle = f"benchmarks/ReviewCases/{control}"
