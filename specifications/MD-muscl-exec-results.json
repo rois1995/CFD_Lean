@@ -1,0 +1,27 @@
+{
+  "scope": "specifications/MD-muscl-exec-proposal.md",
+  "status": "proposed",
+  "results": [
+    {
+      "id": "MD-MUSCL-X-I",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_muscl_exec_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-MUSCL-X-E",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_muscl_exec_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-MUSCL-X-S",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_muscl_exec_oracle.py"
+      ]
+    }
+  ]
+}
