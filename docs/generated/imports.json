@@ -94,7 +94,7 @@
       "source": "Benchmarks",
       "target": "Schemes",
       "kind": "import",
-      "count": 1
+      "count": 2
     },
     {
       "source": "Discrete",
@@ -226,7 +226,7 @@
       "source": "Library",
       "target": "Schemes",
       "kind": "import",
-      "count": 30
+      "count": 32
     },
     {
       "source": "Library",
@@ -274,7 +274,7 @@
       "source": "Schemes",
       "target": "Discrete",
       "kind": "import",
-      "count": 14
+      "count": 15
     },
     {
       "source": "Schemes",

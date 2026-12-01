@@ -1,55 +1,93 @@
 {
   "scope": "specifications/MD-muscl-proposal.md",
-  "status": "frozen",
+  "status": "implemented",
   "freeze_record": "reviews/MD-MUSCL/Contract_Freeze.md",
   "results": [
     {
       "id": "MD-MUSCL-F",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.ScalarMUSCL.factorAt_range",
+        "CFDLean.PeriodicScalarMUSCL.factor_eq_factorAt"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_muscl_oracle.py"
+        "benchmarks/ReviewCases/md_muscl_oracle.py",
+        "benchmarks/ReviewCases/PeriodicScalarMUSCL.lean"
       ]
     },
     {
       "id": "MD-MUSCL-B",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.ScalarMUSCL.factorAt_bound",
+        "CFDLean.PeriodicScalarMUSCL.trace_bounds"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_muscl_oracle.py"
+        "benchmarks/ReviewCases/md_muscl_oracle.py",
+        "benchmarks/ReviewCases/PeriodicScalarMUSCL.lean"
       ]
     },
     {
       "id": "MD-MUSCL-Z",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.ScalarMUSCL.tracesWithFactor_zero",
+        "CFDLean.ScalarMUSCL.fluxWithFactor_zero",
+        "CFDLean.ScalarMUSCL.residualWithFactor_zero",
+        "CFDLean.ScalarMUSCL.stepWithFactor_zero"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_muscl_oracle.py"
+        "benchmarks/ReviewCases/md_muscl_oracle.py",
+        "benchmarks/ReviewCases/PeriodicScalarMUSCL.lean"
       ]
     },
     {
       "id": "MD-MUSCL-K",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.PeriodicScalarMUSCL.rawGradient_constant",
+        "CFDLean.PeriodicScalarMUSCL.factor_constant",
+        "CFDLean.PeriodicScalarMUSCL.traces_constant",
+        "CFDLean.PeriodicScalarMUSCL.residual_constant",
+        "CFDLean.PeriodicScalarMUSCL.step_constant"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_muscl_oracle.py"
+        "benchmarks/ReviewCases/md_muscl_oracle.py",
+        "benchmarks/ReviewCases/PeriodicScalarMUSCL.lean"
       ]
     },
     {
       "id": "MD-MUSCL-C",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.PeriodicScalarMUSCL.residual_balance",
+        "CFDLean.PeriodicScalarMUSCL.step_balance"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_muscl_oracle.py"
+        "benchmarks/ReviewCases/md_muscl_oracle.py",
+        "benchmarks/ReviewCases/PeriodicScalarMUSCL.lean"
       ]
     },
     {
       "id": "MD-MUSCL-R",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.ScalarMUSCL.factorAt_reindex",
+        "CFDLean.ScalarMUSCL.limited_reindex"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_muscl_oracle.py"
+        "benchmarks/ReviewCases/md_muscl_oracle.py",
+        "benchmarks/ReviewCases/PeriodicScalarMUSCL.lean"
       ]
     },
     {
       "id": "MD-MUSCL-A",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.ScalarMUSCL.factorAt_of_hull",
+        "CFDLean.PeriodicScalarMUSCL.half_incidenceOffset",
+        "CFDLean.PeriodicScalarMUSCL.offsets_in_hull",
+        "CFDLean.PeriodicScalarMUSCL.chart_neighborDisplacement",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient_affine",
+        "CFDLean.PeriodicScalarMUSCL.factor_affine",
+        "CFDLean.PeriodicScalarMUSCL.traces_affine"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_muscl_oracle.py"
+        "benchmarks/ReviewCases/md_muscl_oracle.py",
+        "benchmarks/ReviewCases/PeriodicScalarMUSCL.lean"
       ]
     }
   ]

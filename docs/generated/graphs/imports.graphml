@@ -1196,6 +1196,18 @@
       <data key="node_module">CFDLean.Schemes.FixedMeshEuler</data>
       <data key="node_path">CFDLean/Schemes/FixedMeshEuler.lean</data>
     </node>
+    <node id="CFDLean.Schemes.PeriodicScalarMUSCL">
+      <data key="node_label">CFDLean.Schemes.PeriodicScalarMUSCL</data>
+      <data key="node_layer">Schemes</data>
+      <data key="node_module">CFDLean.Schemes.PeriodicScalarMUSCL</data>
+      <data key="node_path">CFDLean/Schemes/PeriodicScalarMUSCL.lean</data>
+    </node>
+    <node id="CFDLean.Schemes.PeriodicScalarMUSCLAffine">
+      <data key="node_label">CFDLean.Schemes.PeriodicScalarMUSCLAffine</data>
+      <data key="node_layer">Schemes</data>
+      <data key="node_module">CFDLean.Schemes.PeriodicScalarMUSCLAffine</data>
+      <data key="node_path">CFDLean/Schemes/PeriodicScalarMUSCLAffine.lean</data>
+    </node>
     <node id="CFDLean.Schemes.Roe.Flux">
       <data key="node_label">CFDLean.Schemes.Roe.Flux</data>
       <data key="node_layer">Schemes</data>
@@ -1639,6 +1651,12 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.ReviewCases.PeriodicMeshSeam</data>
       <data key="node_path">benchmarks/ReviewCases/PeriodicMeshSeam.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.PeriodicScalarMUSCL">
+      <data key="node_label">benchmarks.ReviewCases.PeriodicScalarMUSCL</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.PeriodicScalarMUSCL</data>
+      <data key="node_path">benchmarks/ReviewCases/PeriodicScalarMUSCL.lean</data>
     </node>
     <node id="benchmarks.ReviewCases.Reconstruction">
       <data key="node_label">benchmarks.ReviewCases.Reconstruction</data>
@@ -3796,6 +3814,21 @@
       <data key="edge_source_layer">Schemes</data>
       <data key="edge_target_layer">Physics</data>
     </edge>
+    <edge source="CFDLean.Schemes.PeriodicScalarMUSCL" target="CFDLean.Discrete.PeriodicMeshSeam">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Schemes</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Schemes.PeriodicScalarMUSCL" target="CFDLean.Schemes.ScalarMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Schemes</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Schemes.PeriodicScalarMUSCLAffine" target="CFDLean.Schemes.PeriodicScalarMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Schemes</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
     <edge source="CFDLean.Schemes.Roe.Flux" target="CFDLean.Physics.Roe.Spectral">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Schemes</data>
@@ -4871,6 +4904,16 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Schemes.PeriodicScalarMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Schemes.PeriodicScalarMUSCLAffine">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Schemes.Roe.Flux">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -5310,6 +5353,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.PeriodicScalarMUSCL" target="CFDLean.Schemes.PeriodicScalarMUSCLAffine">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Schemes</data>
     </edge>
     <edge source="benchmarks.ReviewCases.Reconstruction" target="CFDLean.Discrete.Periodic.Muscl">
       <data key="edge_kind">import</data>

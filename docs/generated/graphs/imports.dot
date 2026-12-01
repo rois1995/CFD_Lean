@@ -197,6 +197,8 @@ digraph {
   "CFDLean.Schemes.Euler.Nonuniform" [label="CFDLean.Schemes.Euler.Nonuniform", layer="Schemes", module="CFDLean.Schemes.Euler.Nonuniform", path="CFDLean/Schemes/Euler/Nonuniform.lean"];
   "CFDLean.Schemes.Euler.NonuniformControls" [label="CFDLean.Schemes.Euler.NonuniformControls", layer="Schemes", module="CFDLean.Schemes.Euler.NonuniformControls", path="CFDLean/Schemes/Euler/NonuniformControls.lean"];
   "CFDLean.Schemes.FixedMeshEuler" [label="CFDLean.Schemes.FixedMeshEuler", layer="Schemes", module="CFDLean.Schemes.FixedMeshEuler", path="CFDLean/Schemes/FixedMeshEuler.lean"];
+  "CFDLean.Schemes.PeriodicScalarMUSCL" [label="CFDLean.Schemes.PeriodicScalarMUSCL", layer="Schemes", module="CFDLean.Schemes.PeriodicScalarMUSCL", path="CFDLean/Schemes/PeriodicScalarMUSCL.lean"];
+  "CFDLean.Schemes.PeriodicScalarMUSCLAffine" [label="CFDLean.Schemes.PeriodicScalarMUSCLAffine", layer="Schemes", module="CFDLean.Schemes.PeriodicScalarMUSCLAffine", path="CFDLean/Schemes/PeriodicScalarMUSCLAffine.lean"];
   "CFDLean.Schemes.Roe.Flux" [label="CFDLean.Schemes.Roe.Flux", layer="Schemes", module="CFDLean.Schemes.Roe.Flux", path="CFDLean/Schemes/Roe/Flux.lean"];
   "CFDLean.Schemes.Scalar.Lipschitz" [label="CFDLean.Schemes.Scalar.Lipschitz", layer="Schemes", module="CFDLean.Schemes.Scalar.Lipschitz", path="CFDLean/Schemes/Scalar/Lipschitz.lean"];
   "CFDLean.Schemes.Scalar.Monotone" [label="CFDLean.Schemes.Scalar.Monotone", layer="Schemes", module="CFDLean.Schemes.Scalar.Monotone", path="CFDLean/Schemes/Scalar/Monotone.lean"];
@@ -271,6 +273,7 @@ digraph {
   "benchmarks.ReviewCases.OrientedTriangles" [label="benchmarks.ReviewCases.OrientedTriangles", layer="Benchmarks", module="benchmarks.ReviewCases.OrientedTriangles", path="benchmarks/ReviewCases/OrientedTriangles.lean"];
   "benchmarks.ReviewCases.PeriodicMesh2D" [label="benchmarks.ReviewCases.PeriodicMesh2D", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMesh2D", path="benchmarks/ReviewCases/PeriodicMesh2D.lean"];
   "benchmarks.ReviewCases.PeriodicMeshSeam" [label="benchmarks.ReviewCases.PeriodicMeshSeam", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMeshSeam", path="benchmarks/ReviewCases/PeriodicMeshSeam.lean"];
+  "benchmarks.ReviewCases.PeriodicScalarMUSCL" [label="benchmarks.ReviewCases.PeriodicScalarMUSCL", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicScalarMUSCL", path="benchmarks/ReviewCases/PeriodicScalarMUSCL.lean"];
   "benchmarks.ReviewCases.Reconstruction" [label="benchmarks.ReviewCases.Reconstruction", layer="Benchmarks", module="benchmarks.ReviewCases.Reconstruction", path="benchmarks/ReviewCases/Reconstruction.lean"];
   "benchmarks.ReviewCases.ScalarAdvection" [label="benchmarks.ReviewCases.ScalarAdvection", layer="Benchmarks", module="benchmarks.ReviewCases.ScalarAdvection", path="benchmarks/ReviewCases/ScalarAdvection.lean"];
   "scripts.FV1DSmoke" [label="scripts.FV1DSmoke", layer="Tooling", module="scripts.FV1DSmoke", path="scripts/FV1DSmoke.lean"];
@@ -701,6 +704,9 @@ digraph {
   "CFDLean.Schemes.Euler.NonuniformControls" -> "CFDLean.Schemes.Euler.Nonuniform" [kind="import", source_layer="Schemes", target_layer="Schemes"];
   "CFDLean.Schemes.FixedMeshEuler" -> "CFDLean.Discrete.FixedGeometry" [kind="import", source_layer="Schemes", target_layer="Discrete"];
   "CFDLean.Schemes.FixedMeshEuler" -> "CFDLean.Physics.Euler.PhysicalFlux" [kind="import", source_layer="Schemes", target_layer="Physics"];
+  "CFDLean.Schemes.PeriodicScalarMUSCL" -> "CFDLean.Discrete.PeriodicMeshSeam" [kind="import", source_layer="Schemes", target_layer="Discrete"];
+  "CFDLean.Schemes.PeriodicScalarMUSCL" -> "CFDLean.Schemes.ScalarMUSCL" [kind="import", source_layer="Schemes", target_layer="Schemes"];
+  "CFDLean.Schemes.PeriodicScalarMUSCLAffine" -> "CFDLean.Schemes.PeriodicScalarMUSCL" [kind="import", source_layer="Schemes", target_layer="Schemes"];
   "CFDLean.Schemes.Roe.Flux" -> "CFDLean.Physics.Roe.Spectral" [kind="import", source_layer="Schemes", target_layer="Physics"];
   "CFDLean.Schemes.Scalar.Lipschitz" -> "CFDLean.Schemes.Scalar.NumericalFlux" [kind="import", source_layer="Schemes", target_layer="Schemes"];
   "CFDLean.Schemes.Scalar.Monotone" -> "CFDLean.Schemes.Scalar.NumericalFlux" [kind="import", source_layer="Schemes", target_layer="Schemes"];
@@ -916,6 +922,8 @@ digraph {
   "CFDLean" -> "CFDLean.Schemes.Euler.FV1DControls" [kind="import", source_layer="Library", target_layer="Schemes"];
   "CFDLean" -> "CFDLean.Schemes.Euler.Nonuniform" [kind="import", source_layer="Library", target_layer="Schemes"];
   "CFDLean" -> "CFDLean.Schemes.Euler.NonuniformControls" [kind="import", source_layer="Library", target_layer="Schemes"];
+  "CFDLean" -> "CFDLean.Schemes.PeriodicScalarMUSCL" [kind="import", source_layer="Library", target_layer="Schemes"];
+  "CFDLean" -> "CFDLean.Schemes.PeriodicScalarMUSCLAffine" [kind="import", source_layer="Library", target_layer="Schemes"];
   "CFDLean" -> "CFDLean.Schemes.Roe.Flux" [kind="import", source_layer="Library", target_layer="Schemes"];
   "CFDLean" -> "CFDLean.Schemes.Scalar.Lipschitz" [kind="import", source_layer="Library", target_layer="Schemes"];
   "CFDLean" -> "CFDLean.Schemes.Scalar.Monotone" [kind="import", source_layer="Library", target_layer="Schemes"];
@@ -1004,6 +1012,7 @@ digraph {
   "benchmarks.ReviewCases.GradedWeno" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.PeriodicMesh2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMeshSeam" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.PeriodicScalarMUSCL" -> "CFDLean.Schemes.PeriodicScalarMUSCLAffine" [kind="import", source_layer="Benchmarks", target_layer="Schemes"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.Muscl" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.MusclReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.Weno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];

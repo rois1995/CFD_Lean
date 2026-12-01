@@ -1387,6 +1387,20 @@
       "path": "CFDLean/Schemes/FixedMeshEuler.lean"
     },
     {
+      "id": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "label": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "layer": "Schemes",
+      "path": "CFDLean/Schemes/PeriodicScalarMUSCL.lean"
+    },
+    {
+      "id": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "label": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "layer": "Schemes",
+      "path": "CFDLean/Schemes/PeriodicScalarMUSCLAffine.lean"
+    },
+    {
       "id": "CFDLean.Schemes.Roe.Flux",
       "label": "CFDLean.Schemes.Roe.Flux",
       "module": "CFDLean.Schemes.Roe.Flux",
@@ -1903,6 +1917,13 @@
       "module": "benchmarks.ReviewCases.PeriodicMeshSeam",
       "layer": "Benchmarks",
       "path": "benchmarks/ReviewCases/PeriodicMeshSeam.lean"
+    },
+    {
+      "id": "benchmarks.ReviewCases.PeriodicScalarMUSCL",
+      "label": "benchmarks.ReviewCases.PeriodicScalarMUSCL",
+      "module": "benchmarks.ReviewCases.PeriodicScalarMUSCL",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/PeriodicScalarMUSCL.lean"
     },
     {
       "id": "benchmarks.ReviewCases.Reconstruction",
@@ -4917,6 +4938,27 @@
       "target_layer": "Physics"
     },
     {
+      "source": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "target": "CFDLean.Discrete.PeriodicMeshSeam",
+      "kind": "import",
+      "source_layer": "Schemes",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "target": "CFDLean.Schemes.ScalarMUSCL",
+      "kind": "import",
+      "source_layer": "Schemes",
+      "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "target": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "kind": "import",
+      "source_layer": "Schemes",
+      "target_layer": "Schemes"
+    },
+    {
       "source": "CFDLean.Schemes.Roe.Flux",
       "target": "CFDLean.Physics.Roe.Spectral",
       "kind": "import",
@@ -6423,6 +6465,20 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Schemes.Roe.Flux",
       "kind": "import",
       "source_layer": "Library",
@@ -7036,6 +7092,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.PeriodicScalarMUSCL",
+      "target": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Schemes"
     },
     {
       "source": "benchmarks.ReviewCases.Reconstruction",

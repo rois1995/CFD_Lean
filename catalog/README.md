@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-709 promised theorems, grouped by layer.
+733 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -66,15 +66,15 @@ that this file equals the generated text. Do not edit by hand.
 | Discrete operators | 142 | 10 | 113 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 93 | 0 | 0 | 0 | 93 |
-| Schemes | 120 | 7 | 95 | 7 | 11 |
+| Schemes | 144 | 7 | 119 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
 | Execution | 106 | 0 | 105 | 0 | 1 |
-| **Total** | 709 | 17 | 490 | 30 | 172 |
+| **Total** | 733 | 17 | 514 | 30 | 172 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 520 |
+| FVM | 544 |
 | method-free | 172 |
 
 | Milestone | Status | Theorems |
@@ -506,7 +506,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p5_20_3` | P5-20.3 | method-free | candidate | The paper's Euler flux on a vector y equals M1's integrated physical flux on the area vector y, for every state. |
 | `CFDLean.JST1.Proofs.p5_20_4` | P5-20.4 | method-free | candidate | The paper's entropy −ρs/(γ−1) and its entropy variables written in M1's primitive variables (ρ, v, p). |
 
-## Schemes (120)
+## Schemes (144)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -630,6 +630,30 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Burgers.Rusanov.ssprk3Step_mem_sharedBox` | E1S-2 | FVM | accepted | The exact SSPRK3 step retains the shared box under the E1P CFL. |
 | `CFDLean.Burgers.Rusanov.ssprk3Step_monotoneOn` | E1S-2 | FVM | accepted | Positive Shu–Osher weights preserve the Euler ordering under the E1P CFL. |
 | `CFDLean.Burgers.Rusanov.ssprk3Step_l1_contraction` | E1S-2 | FVM | accepted | The exact SSPRK3 step contracts the L¹ distance on the shared box. |
+| `CFDLean.ScalarMUSCL.factorAt_range` | MD-MUSCL-F | FVM | pending | The cellwise factor lies between zero and one. |
+| `CFDLean.PeriodicScalarMUSCL.factor_eq_factorAt` | MD-MUSCL-F | FVM | pending | The periodic factor is the generic factor on the four prescribed incidences. |
+| `CFDLean.ScalarMUSCL.factorAt_bound` | MD-MUSCL-B | FVM | pending | Each incident trace lies between the five stencil extrema. |
+| `CFDLean.PeriodicScalarMUSCL.trace_bounds` | MD-MUSCL-B | FVM | pending | Both periodic face slots satisfy their respective cell bounds. |
+| `CFDLean.ScalarMUSCL.tracesWithFactor_zero` | MD-MUSCL-Z | FVM | pending | Zero factors recover the ordered cell means. |
+| `CFDLean.ScalarMUSCL.fluxWithFactor_zero` | MD-MUSCL-Z | FVM | pending | Zero factors recover the first-order oriented transfers. |
+| `CFDLean.ScalarMUSCL.residualWithFactor_zero` | MD-MUSCL-Z | FVM | pending | Zero factors recover the first-order assembled residual. |
+| `CFDLean.ScalarMUSCL.stepWithFactor_zero` | MD-MUSCL-Z | FVM | pending | Zero factors recover the first-order scalar update. |
+| `CFDLean.PeriodicScalarMUSCL.rawGradient_constant` | MD-MUSCL-K | FVM | pending | Constant fields have zero recovered gradients. |
+| `CFDLean.PeriodicScalarMUSCL.factor_constant` | MD-MUSCL-K | FVM | pending | Constant fields have unit limiting factors. |
+| `CFDLean.PeriodicScalarMUSCL.traces_constant` | MD-MUSCL-K | FVM | pending | Constant fields have equal traces at every face. |
+| `CFDLean.PeriodicScalarMUSCL.residual_constant` | MD-MUSCL-K | FVM | pending | The periodic scalar MUSCL residual vanishes on constants. |
+| `CFDLean.PeriodicScalarMUSCL.step_constant` | MD-MUSCL-K | FVM | pending | One Forward Euler update preserves constants. |
+| `CFDLean.PeriodicScalarMUSCL.residual_balance` | MD-MUSCL-C | FVM | pending | The sum of periodic MUSCL residuals is zero. |
+| `CFDLean.PeriodicScalarMUSCL.step_balance` | MD-MUSCL-C | FVM | pending | The periodic MUSCL update preserves the volume-weighted integral. |
+| `CFDLean.ScalarMUSCL.factorAt_reindex` | MD-MUSCL-R | FVM | pending | The local limiter factor is invariant under bijective cell relabeling. |
+| `CFDLean.ScalarMUSCL.limited_reindex` | MD-MUSCL-R | FVM | pending | Recovered stencils, factors, traces, fluxes, residuals and steps commute with relabeling. |
+| `CFDLean.ScalarMUSCL.factorAt_of_hull` | MD-MUSCL-A | FVM | pending | The limiter is inactive when neighbor differences bound the offset hull. |
+| `CFDLean.PeriodicScalarMUSCL.half_incidenceOffset` | MD-MUSCL-A | FVM | pending | Each incident offset is half its signed lifted neighbor displacement. |
+| `CFDLean.PeriodicScalarMUSCL.offsets_in_hull` | MD-MUSCL-A | FVM | pending | Every periodic incidence offset belongs to its neighbor hull. |
+| `CFDLean.PeriodicScalarMUSCL.chart_neighborDisplacement` | MD-MUSCL-A | FVM | pending | Nonwrapping cardinal displacements equal canonical centroid differences. |
+| `CFDLean.PeriodicScalarMUSCL.rawGradient_affine` | MD-MUSCL-A | FVM | pending | Affine samples on a nonwrapping cardinal stencil recover the affine gradient. |
+| `CFDLean.PeriodicScalarMUSCL.factor_affine` | MD-MUSCL-A | FVM | pending | The periodic limiter stays inactive on nonwrapping cardinal affine samples. |
+| `CFDLean.PeriodicScalarMUSCL.traces_affine` | MD-MUSCL-A | FVM | pending | Both chart-local limited traces reproduce the affine midpoint value. |
 
 ## Time (111)
 
