@@ -1429,6 +1429,13 @@
       "path": "CFDLean/Schemes/ScalarAdvectionGeometry.lean"
     },
     {
+      "id": "CFDLean.Schemes.ScalarMUSCL",
+      "label": "CFDLean.Schemes.ScalarMUSCL",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "layer": "Schemes",
+      "path": "CFDLean/Schemes/ScalarMUSCL.lean"
+    },
+    {
       "id": "CFDLean.Time.Controls",
       "label": "CFDLean.Time.Controls",
       "module": "CFDLean.Time.Controls",
@@ -4959,6 +4966,20 @@
       "target_layer": "Schemes"
     },
     {
+      "source": "CFDLean.Schemes.ScalarMUSCL",
+      "target": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "kind": "import",
+      "source_layer": "Schemes",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Schemes.ScalarMUSCL",
+      "target": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "kind": "import",
+      "source_layer": "Schemes",
+      "target_layer": "Schemes"
+    },
+    {
       "source": "CFDLean.Time.Controls",
       "target": "CFDLean.Schemes.Boundary.AssemblyControls",
       "kind": "import",
@@ -6438,6 +6459,13 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Schemes.ScalarMUSCL",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Schemes"

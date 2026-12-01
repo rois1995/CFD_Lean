@@ -1232,6 +1232,12 @@
       <data key="node_module">CFDLean.Schemes.ScalarAdvectionGeometry</data>
       <data key="node_path">CFDLean/Schemes/ScalarAdvectionGeometry.lean</data>
     </node>
+    <node id="CFDLean.Schemes.ScalarMUSCL">
+      <data key="node_label">CFDLean.Schemes.ScalarMUSCL</data>
+      <data key="node_layer">Schemes</data>
+      <data key="node_module">CFDLean.Schemes.ScalarMUSCL</data>
+      <data key="node_path">CFDLean/Schemes/ScalarMUSCL.lean</data>
+    </node>
     <node id="CFDLean.Time.Controls">
       <data key="node_label">CFDLean.Time.Controls</data>
       <data key="node_layer">Time</data>
@@ -3825,6 +3831,16 @@
       <data key="edge_source_layer">Schemes</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
+    <edge source="CFDLean.Schemes.ScalarMUSCL" target="CFDLean.Discrete.FixedMeshReconstructionSeam">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Schemes</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Schemes.ScalarMUSCL" target="CFDLean.Schemes.ScalarAdvectionGeometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Schemes</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
     <edge source="CFDLean.Time.Controls" target="CFDLean.Schemes.Boundary.AssemblyControls">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Time</data>
@@ -4881,6 +4897,11 @@
       <data key="edge_target_layer">Schemes</data>
     </edge>
     <edge source="CFDLean" target="CFDLean.Schemes.ScalarAdvectionGeometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Schemes.ScalarMUSCL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Schemes</data>

@@ -33,6 +33,7 @@ import CFDLean.Discrete.PeriodicMesh2D
 import CFDLean.Discrete.PeriodicMeshSeam
 import CFDLean.Schemes.ScalarAdvection
 import CFDLean.Schemes.ScalarAdvectionGeometry
+import CFDLean.Schemes.ScalarMUSCL
 import CFDLean.Discrete.Periodic.Grid
 import CFDLean.Discrete.Periodic.FiniteVolume
 import CFDLean.Discrete.Periodic.Conservation

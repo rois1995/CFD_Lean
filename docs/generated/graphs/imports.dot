@@ -203,6 +203,7 @@ digraph {
   "CFDLean.Schemes.Scalar.NumericalFlux" [label="CFDLean.Schemes.Scalar.NumericalFlux", layer="Schemes", module="CFDLean.Schemes.Scalar.NumericalFlux", path="CFDLean/Schemes/Scalar/NumericalFlux.lean"];
   "CFDLean.Schemes.ScalarAdvection" [label="CFDLean.Schemes.ScalarAdvection", layer="Schemes", module="CFDLean.Schemes.ScalarAdvection", path="CFDLean/Schemes/ScalarAdvection.lean"];
   "CFDLean.Schemes.ScalarAdvectionGeometry" [label="CFDLean.Schemes.ScalarAdvectionGeometry", layer="Schemes", module="CFDLean.Schemes.ScalarAdvectionGeometry", path="CFDLean/Schemes/ScalarAdvectionGeometry.lean"];
+  "CFDLean.Schemes.ScalarMUSCL" [label="CFDLean.Schemes.ScalarMUSCL", layer="Schemes", module="CFDLean.Schemes.ScalarMUSCL", path="CFDLean/Schemes/ScalarMUSCL.lean"];
   "CFDLean.Time.Controls" [label="CFDLean.Time.Controls", layer="Time", module="CFDLean.Time.Controls", path="CFDLean/Time/Controls.lean"];
   "CFDLean.Time.ExplicitEuler" [label="CFDLean.Time.ExplicitEuler", layer="Time", module="CFDLean.Time.ExplicitEuler", path="CFDLean/Time/ExplicitEuler.lean"];
   "CFDLean.Time.ForwardEuler" [label="CFDLean.Time.ForwardEuler", layer="Time", module="CFDLean.Time.ForwardEuler", path="CFDLean/Time/ForwardEuler.lean"];
@@ -707,6 +708,8 @@ digraph {
   "CFDLean.Schemes.ScalarAdvection" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Schemes", target_layer="Discrete"];
   "CFDLean.Schemes.ScalarAdvectionGeometry" -> "CFDLean.Discrete.FixedGeometry" [kind="import", source_layer="Schemes", target_layer="Discrete"];
   "CFDLean.Schemes.ScalarAdvectionGeometry" -> "CFDLean.Schemes.ScalarAdvection" [kind="import", source_layer="Schemes", target_layer="Schemes"];
+  "CFDLean.Schemes.ScalarMUSCL" -> "CFDLean.Discrete.FixedMeshReconstructionSeam" [kind="import", source_layer="Schemes", target_layer="Discrete"];
+  "CFDLean.Schemes.ScalarMUSCL" -> "CFDLean.Schemes.ScalarAdvectionGeometry" [kind="import", source_layer="Schemes", target_layer="Schemes"];
   "CFDLean.Time.Controls" -> "CFDLean.Schemes.Boundary.AssemblyControls" [kind="import", source_layer="Time", target_layer="Schemes"];
   "CFDLean.Time.Controls" -> "CFDLean.Time.ExplicitEuler" [kind="import", source_layer="Time", target_layer="Time"];
   "CFDLean.Time.ExplicitEuler" -> "CFDLean.Schemes.Boundary.Assembly" [kind="import", source_layer="Time", target_layer="Schemes"];
@@ -919,6 +922,7 @@ digraph {
   "CFDLean" -> "CFDLean.Schemes.Scalar.NumericalFlux" [kind="import", source_layer="Library", target_layer="Schemes"];
   "CFDLean" -> "CFDLean.Schemes.ScalarAdvection" [kind="import", source_layer="Library", target_layer="Schemes"];
   "CFDLean" -> "CFDLean.Schemes.ScalarAdvectionGeometry" [kind="import", source_layer="Library", target_layer="Schemes"];
+  "CFDLean" -> "CFDLean.Schemes.ScalarMUSCL" [kind="import", source_layer="Library", target_layer="Schemes"];
   "CFDLean" -> "CFDLean.Time.Controls" [kind="import", source_layer="Library", target_layer="Time"];
   "CFDLean" -> "CFDLean.Time.ExplicitEuler" [kind="import", source_layer="Library", target_layer="Time"];
   "CFDLean" -> "CFDLean.Time.ForwardEuler" [kind="import", source_layer="Library", target_layer="Time"];
