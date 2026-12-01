@@ -435,6 +435,13 @@
       "path": "CFDLean/Exec/NonuniformTransfer.lean"
     },
     {
+      "id": "CFDLean.Exec.PeriodicMUSCL",
+      "label": "CFDLean.Exec.PeriodicMUSCL",
+      "module": "CFDLean.Exec.PeriodicMUSCL",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/PeriodicMUSCL.lean"
+    },
+    {
       "id": "CFDLean.Exec.PeriodicMesh2D",
       "label": "CFDLean.Exec.PeriodicMesh2D",
       "module": "CFDLean.Exec.PeriodicMesh2D",
@@ -2637,6 +2644,13 @@
     {
       "source": "CFDLean.Exec.NonuniformTransfer",
       "target": "CFDLean.Exec.NonuniformRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicMUSCL",
+      "target": "CFDLean.Exec.PeriodicMeshSeam",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6095,6 +6109,13 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Exec.NonuniformTransfer",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.PeriodicMUSCL",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"
