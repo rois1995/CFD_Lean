@@ -1,6 +1,7 @@
 {
   "scope": "specifications/MD-muscl-exec-proposal.md",
-  "status": "proposed",
+  "status": "frozen",
+  "freeze_record": "reviews/MD-MUSCL-X/Contract_Freeze.md",
   "results": [
     {
       "id": "MD-MUSCL-X-I",
