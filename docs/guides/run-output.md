@@ -72,10 +72,13 @@ CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model burgers 4 2 .2 \
 
 Use a clean build from the stated full commit. The rational supplied to `--e1s-budget`
 is used for all five local comparisons at every step. The implicit uniform first-order
-Burgers path is eligible. Choose an explicit CFL below `0.25` for the conservative
-check. The checker uses the maximum absolute initial cell value as the box radius and
-requires `4 A dt ≤ dx` at the actual represented values and box membership at every
-observed stage. The usual `0.4` timestep policy stays in effect unless a CFL is supplied.
+Burgers path is eligible. Certification requires an explicit CFL of `0.25` or less.
+Choose a value below `0.25` for margin, since the checker applies `4 A dt ≤ dx` to the
+actual represented values. The driver's usual timestep policy defaults to CFL `0.4`.
+
+The driver sets the box radius to `A = max |u0|`, the maximum absolute initial cell
+value. Machine rounding at the extremes can push an observed stage outside `[−A, A]`.
+The checker then rejects trajectory certification and the native output remains available.
 
 The optional versioned `trajectory_certification` object records all stage words,
 three Euler and two affine budgets per step, provenance and the checker result.

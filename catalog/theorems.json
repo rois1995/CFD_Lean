@@ -8666,6 +8666,7 @@
     {
       "name": "CFDLean.Exec.E1.cell_error_le",
       "id": "E1P-3",
+      "also_satisfies": "E1S-3",
       "milestone": "E1P",
       "module": "CFDLean.Exec.E1.Propagation",
       "status": "accepted",

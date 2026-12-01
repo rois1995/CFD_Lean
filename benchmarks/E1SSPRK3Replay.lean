@@ -28,11 +28,14 @@ def main : IO Unit := do
   let check := checkTrace 3 2 u
   unless check 2 kernelCoefficientWords steps == some [0, 57 / 2^53, 57 / 2^52] do
     throw (IO.userError "E1S two-timestep prefix bounds mismatch")
+  unless CFDLean.Exec.E1.Propagation.stateOK 2 3 u &&
+      !CFDLean.Exec.E1.Propagation.stateOK 2 2 u do
+    throw (IO.userError "E1S state check did not distinguish cell counts")
+  let nonfinite : Array Float := #[Float.ofBits 0x7ff8000000000000, 2, 0]
   let rejected : List (String × Option (List Rat)) := [
     ("CFL", check 1 coefficientWords #[observe 3 1 u ⟨1, 1, 1, 1, 1⟩]),
-    ("box", check 1 coefficientWords #[{first with blend := #[3, 1, 0]}]),
-    ("nonfinite stage", check 1 coefficientWords
-      #[{first with third := #[Float.ofBits 0x7ff8000000000000, 1, 0]}]),
+    ("box", checkTrace 3 1.5 u 2 coefficientWords steps),
+    ("nonfinite input", checkTrace 3 2 nonfinite 1 coefficientWords #[observe 3 0.25 nonfinite budgets]),
     ("wrong coefficient word", check 2 (coefficientWords.set! 2 0) steps),
     ("wrong stage word", check 1 coefficientWords #[{first with output := u}]),
     ("step count", check 3 coefficientWords steps),

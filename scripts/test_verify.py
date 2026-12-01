@@ -400,6 +400,17 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify.catalog_index("M2", {"results": [{"id": "M2-J", "stage": "M2a", "declarations": ["A.x", "A.x"]}]})
 
+    def test_e1s_per_cell_keeps_e1p_owner(self):
+        name = verify.E1S_PER_CELL
+        e1p = {name: ("E1P", "E1P-3")}
+        binding = {"id": "E1S-3", "declarations": [name]}
+        self.assertEqual(verify.e1s_catalog_index({"results": [binding]}, e1p), {})
+        for wrong in ({"results": []}, {"results": [dict(binding, id="E1S-4")]}):
+            with self.assertRaises(ValueError):
+                verify.e1s_catalog_index(wrong, e1p)
+        with self.assertRaises(ValueError):
+            verify.e1s_catalog_index({"results": [binding]}, {})
+
     def test_exact_cover_accepted(self):
         self.assertEqual(verify.check_catalog(self.catalog, self.expected, self.rows), 7)
 
@@ -463,7 +474,10 @@ class CatalogTests(unittest.TestCase):
                                 ("MD-MUSCL", "specifications/MD-muscl-results.json")] + [
                                     (m, stem + "-results.json") for m, stem, _ in verify.FV_CONTRACTS] + [
                                     (m, pins["results"]) for m, pins in verify.BURGERS.items()]:
-            expected.update(verify.catalog_index(milestone, json.loads((root / path).read_text())))
+            result_map = json.loads((root / path).read_text())
+            index = (verify.e1s_catalog_index(result_map, expected) if milestone == "E1S"
+                     else verify.catalog_index(milestone, result_map))
+            expected.update(index)
         expected.update(verify.jst1_catalog_index([json.loads((root / path).read_text())
                                                    for path, _ in verify.JST1_RESULTS]))
         catalog = json.loads((root / verify.CATALOG).read_text(encoding="utf-8"))
