@@ -223,6 +223,9 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
    standalone target. CI runs `fv1d --model burgers` against the recorded legacy output. The external reviewer accepted
    the amendment at `6fbbd2a`. [Retirement acceptance](../reviews/FV1D/Driver_Retirement_Acceptance.md)
 
+4. **FV1D-U** — [unified numerical options proposal](../specifications/FV1D-unified-proposal.md) for Burgers and
+   Euler on uniform and graded periodic meshes, awaiting independent freeze.
+
 ## Priority 2 - E1 machine arithmetic strategy
 
 - [x] Draft the [E1P L¹ propagation contract](../specifications/E1P-propagation-proposal.md)
