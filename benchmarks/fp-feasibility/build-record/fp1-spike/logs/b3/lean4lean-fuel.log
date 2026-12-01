@@ -1,0 +1,16 @@
+Transcribed from the terminal (the output was not written to a file). Export: fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite.ndjson.
+lean4lean accepts `--config:<field>=<value>`; the valid fields are etaExpand, inductiveFuel, lazyDelta, recDepth, whnf, whnfEager.
+
+command: lean4lean --config:lazyDelta=1 --import <export>   (probe of the field meaning)
+uncaught exception: at Nat.brecOn.go: (kernel) deterministic timeout
+
+command: lean4lean --config:whnf=1 --import <export>   (probe of the field meaning)
+uncaught exception: at Nat.pow.match_1: (kernel) deterministic timeout
+
+command: lean4lean --config:lazyDelta=100000000 --import <export>, under the memory cap, timeout 600 s
+Command terminated by signal 9
+time 449.89 s peak 16762400 kB      (killed by the 16 GB memory cap)
+
+command: lean4lean --config:whnf=100000000 --import <export>, under the memory cap, timeout 600 s
+uncaught exception: at _private.FloatLib.Floats.ExecFloat.Backends.Compiled.Word.Full.Subtraction.Proof.0.FloatLib.Floats.Formats.BinaryInterchange.Model.NativeBinary64.addComponents_same_equal: (kernel) deterministic timeout
+time 14.13 s peak 141644 kB exit 1

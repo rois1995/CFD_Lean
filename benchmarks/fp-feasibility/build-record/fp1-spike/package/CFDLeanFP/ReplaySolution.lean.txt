@@ -10,6 +10,7 @@ import FloatLib.Floats.Formats.BinaryInterchange.Analysis.StandardModel
 import FloatLib.Floats.Formats.BinaryInterchange.IntervalSemantics.Order
 import CFDLeanFP.Controls
 import CFDLeanFP.Decode
+import CFDLeanFP.SubRoute
 
 /-! Spike solution: each statement proved by the FloatLib declaration or the control. -/
 
@@ -53,5 +54,6 @@ theorem c6_two : type_of% @CFDLeanFP.Controls.c6_two := @CFDLeanFP.Controls.c6_t
 theorem c7_max_signed_zero : type_of% @CFDLeanFP.Controls.c7_max_signed_zero := @CFDLeanFP.Controls.c7_max_signed_zero
 theorem c8_max_distinct : type_of% @CFDLeanFP.Controls.c8_max_distinct := @CFDLeanFP.Controls.c8_max_distinct
 theorem value_eq_match : type_of% @CFDLeanFP.Decode.value_eq_match := @CFDLeanFP.Decode.value_eq_match
+theorem sub_eq_add_neg_route (x y : Float) : x - y = x + -y := CFDLeanFP.SubRoute.float_sub_eq_add_neg x y
 
 end CFDLeanFP.Replay

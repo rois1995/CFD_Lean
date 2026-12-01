@@ -61,3 +61,64 @@ because the kernels run inside the `bwrap` sandbox and their memory is not relia
 log, GNU time prints `exit 0` after the signal; the line is annotated. `nanoda_bin` by hand stopped with a Rust stack
 overflow, also with `RUST_MIN_STACK` raised; through the comparator harness it accepted every set it reached. The export
 names are in `logs/export-names.txt`; the exports themselves (149 MB, 2.3 million lines) are not committed.
+
+## B3 diagnostics: the subtraction lemmas
+
+Logs in `logs/b3/`, scripts in `package/b3/` (`*.sh.txt`, `locate.py.txt`), the route in
+`package/CFDLeanFP/SubRoute.lean.txt`. Same machine and memory cap as above. `progress.txt` lists every run with its end
+time. The exports of the three FloatLib `−` lemmas are `lake env leanexport CFDLeanFP.ReplaySolution -- <name>`
+(`export-*.time`; the one for `ofFloat_sub_of_isFinite` is the export of log `70`).
+
+**B3.1: the other kernels, each alone, on each `−` lemma.**
+
+| Kernel | How run | `ofFloat_sub_of_isFinite` | `abs_toReal_sub_sub_le_unitRoundoffAt` | `isFinite_sub_of_abs_toReal_sub_le_posMaxFinite` |
+| --- | --- | --- | --- | --- |
+| `con-ron` | by hand, export path only, as the harness calls it | accepts, 34 s, 0.49 GB | accepts, 33 s, 0.49 GB | accepts, 38 s, 0.35 GB |
+| `con-leche` | by hand, as above | accepts, 30 s, 0.24 GB | accepts, 25 s, 0.26 GB | accepts, 20 s, 0.21 GB |
+| `nanoda` | by hand, with the harness's own configuration (`num_threads` 4) | stack overflow (abort) after 15 s, 0.89 GB | the same, 19 s, 0.88 GB | the same, 20 s, 0.83 GB |
+| `nanoda` | harness, `external_kernels` with only `nanoda`, no `--paranoid` | stack overflow; harness: "rejected" | the same | the same |
+| `lean4lean` | by hand, `--import`, as the harness calls it | "deterministic timeout" at `addComponents_same_equal` after 87 s, 0.21 GB | the same, 74 s | the same, 16 s |
+| `lean4lean` | harness, `external_kernels` with only `lean4lean` | no verdict in 25 min; stopped by hand | "deterministic timeout"; harness: "rejected" | the same |
+| Lean default | harness, after the kernel above | not finished in 28 min (first run) | not finished in the rest of 7 min | not finished in the rest of 7 min |
+
+For reference, through the same harness set-up `nanoda` and `lean4lean` accept `ofFloat_add_of_isFinite` (61 s and 95 s
+for the whole run). A harness run without `--paranoid` runs the named kernel and then Lean's default kernel; it does not
+stop at a rejection. A "deterministic timeout" is `lean4lean`'s fuel limit; the harness counts any non-zero exit as a
+rejection. `lean4lean-fuel.log`: with `lazyDelta` fuel raised to 10^8, `lean4lean` reached the 16 GB cap after 450 s;
+raising `whnf` fuel changed nothing. The first two harness runs used `timeout` (1800 s, then 420 s); `timeout` did not
+stop the sandboxed kernel, so the later runs use `systemd-run -p RuntimeMaxSec=420`.
+
+**B3.2: the slow declaration.** `lean4lean` names it, and `locate.py` finds it in all three exports:
+`_private.FloatLib.Floats.ExecFloat.Backends.Compiled.Word.Full.Subtraction.Proof.0.FloatLib.Floats.Formats.BinaryInterchange.Model.NativeBinary64.addComponents_same_equal`
+(FloatLib `FloatLib/Floats/ExecFloat/Backends/Compiled/Word/Full/Subtraction/Proof.lean:503`), declaration 9,546 of
+20,908 in the `ofFloat_sub_of_isFinite` export (`b33-routeset-closure.txt` lists the three positions). Probes on that
+export, each with a 20-minute limit (`b32-*.log`):
+
+| Export | `leanchecker-paranoid` | Lean default (`leanchecker`) |
+| --- | --- | --- |
+| prefix up to the declaration, without it (9,545 declarations) | accepts, 18 s, 0.12 GB | accepts, 16 s, 0.19 GB |
+| the same prefix with the declaration | not finished in 20 min, 7.0 GB | not finished in 20 min, 8.9 GB |
+| the full export with only this declaration replaced by an axiom of the same type (`axiomatized-line.txt`) | accepts, 32 s, 0.25 GB | accepts, 25 s, 0.30 GB |
+
+So this one declaration accounts for the whole time. It is a 20-line theorem: two `rw` with FloatLib lemmas that turn
+both operands into dyadic values and their sum into the zero dyadic, closed by `rfl`. The `rfl` must show that rounding
+the zero dyadic (`Internal.roundDyadic`) equals `packExactDifference false 0 (UInt64.ofNat exponent)`, with `exponent` a
+free variable, by definitional unfolding. It is not a `decide` and computes no large number. During the FloatLib build
+the whole 871-line module, kernel check included, took 5.7 s (log `63`); only the replay from the export is slow, in
+every kernel except the two `con-*` kernels. Why the replay unfolds so much more is not determined (the export may lose
+information that steers the elaborator-time check). `leanchecker-paranoid` has the kernel's `Nat` literal extensions (its
+binary contains the `Nat.pow` limit message) but no GMP symbols; Lean's default checker, which shares the normal runtime,
+is just as slow, so missing GMP is not the cause.
+
+**B3.3: routes for `−`.**
+
+- (a) A smaller FloatLib lemma for `−`: none of the three composed `−` lemmas avoids the declaration (all three exports
+  contain it), and FloatLib's model-level `−` lemmas reach it through its compiled-word subtraction proof. No further
+  FloatLib lemma was searched, because (b) works.
+- (b) `x − y = x + (−y)` on core `Float`: `SubRoute.lean.txt` proves `float_sub_eq_add_neg (x y : Float) : x - y = x + -y`
+  for every input, from Lean core definitions and FloatLib's public packing lemmas. It builds in 1.3 s
+  (`b33-subroute-build.log`), with axioms `propext`, `Classical.choice`, `Quot.sound` (`b33-subroute-axioms.log`). The
+  paranoid comparator accepts it with all six kernels in 33 s (`b33-comparator-route.log`), and accepts it together with
+  the `+` and negation lemmas that FP-1b(−) and FP-1c(−) then use, 20,978 declarations, in 184 s
+  (`b33-comparator-routeset.log`). That export contains no declaration from FloatLib's `Word/Full/Subtraction` modules
+  (`b33-routeset-closure.txt`).

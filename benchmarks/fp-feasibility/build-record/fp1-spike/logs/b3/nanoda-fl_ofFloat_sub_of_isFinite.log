@@ -1,0 +1,8 @@
+command: nanoda_bin <scratch>/b3/exp/fl_ofFloat_sub_of_isFinite.nanoda.json
+
+thread 'thread_3' (3945952) has overflowed its stack
+fatal runtime error: stack overflow, aborting
+timeout: il comando monitorato ha eseguito il dump del nucleo
+Command terminated by signal 6
+time 15.21 s peak 889108 kB exit 0
+timeout-exit 134

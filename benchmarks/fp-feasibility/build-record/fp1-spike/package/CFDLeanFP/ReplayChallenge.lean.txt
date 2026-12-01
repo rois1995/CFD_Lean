@@ -54,5 +54,6 @@ theorem c6_two : type_of% @CFDLeanFP.Controls.c6_two := sorry
 theorem c7_max_signed_zero : type_of% @CFDLeanFP.Controls.c7_max_signed_zero := sorry
 theorem c8_max_distinct : type_of% @CFDLeanFP.Controls.c8_max_distinct := sorry
 theorem value_eq_match : type_of% @CFDLeanFP.Decode.value_eq_match := sorry
+theorem sub_eq_add_neg_route (x y : Float) : x - y = x + -y := sorry
 
 end CFDLeanFP.Replay
