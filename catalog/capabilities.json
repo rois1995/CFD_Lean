@@ -525,7 +525,7 @@
       "label": "Periodic scalar MUSCL and local trace bounds",
       "parent": "multidimensional",
       "kind": "numerical_method",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": {
         "milestones": [
           "MD-MUSCL"
@@ -533,7 +533,8 @@
       },
       "docs": [
         "references/MD-muscl.md",
-        "reviews/MD-MUSCL/Contract_Freeze.md"
+        "reviews/MD-MUSCL/Contract_Freeze.md",
+        "reviews/MD-MUSCL/Acceptance.md"
       ]
     },
     {

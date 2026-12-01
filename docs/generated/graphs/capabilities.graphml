@@ -302,12 +302,12 @@
       <data key="node_status">accepted</data>
     </node>
     <node id="periodic_scalar_muscl">
-      <data key="node_docs">["references/MD-muscl.md", "reviews/MD-MUSCL/Contract_Freeze.md"]</data>
-      <data key="node_evidence">[{"id": "MD-MUSCL", "paths": ["specifications/MD-muscl-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_docs">["references/MD-muscl.md", "reviews/MD-MUSCL/Contract_Freeze.md", "reviews/MD-MUSCL/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "MD-MUSCL", "paths": ["specifications/MD-muscl-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">numerical_method</data>
       <data key="node_label">Periodic scalar MUSCL and local trace bounds</data>
       <data key="node_parent">multidimensional</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="fixed_mesh_fv2d">
       <data key="node_docs">["references/MD-euler-fv2d.md"]</data>

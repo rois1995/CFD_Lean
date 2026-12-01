@@ -1,6 +1,6 @@
 {
   "scope": "specifications/MD-muscl-proposal.md",
-  "status": "implemented",
+  "status": "accepted",
   "freeze_record": "reviews/MD-MUSCL/Contract_Freeze.md",
   "results": [
     {
@@ -90,5 +90,6 @@
         "benchmarks/ReviewCases/PeriodicScalarMUSCL.lean"
       ]
     }
-  ]
+  ],
+  "acceptance": "reviews/MD-MUSCL/Acceptance.md"
 }

@@ -9254,7 +9254,7 @@
       "id": "MD-MUSCL-F",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.ScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9267,7 +9267,7 @@
       "id": "MD-MUSCL-F",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9280,7 +9280,7 @@
       "id": "MD-MUSCL-B",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.ScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9293,7 +9293,7 @@
       "id": "MD-MUSCL-B",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9306,7 +9306,7 @@
       "id": "MD-MUSCL-Z",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9319,7 +9319,7 @@
       "id": "MD-MUSCL-Z",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9332,7 +9332,7 @@
       "id": "MD-MUSCL-Z",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9345,7 +9345,7 @@
       "id": "MD-MUSCL-Z",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9358,7 +9358,7 @@
       "id": "MD-MUSCL-K",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9371,7 +9371,7 @@
       "id": "MD-MUSCL-K",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9384,7 +9384,7 @@
       "id": "MD-MUSCL-K",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9397,7 +9397,7 @@
       "id": "MD-MUSCL-K",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9410,7 +9410,7 @@
       "id": "MD-MUSCL-K",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9423,7 +9423,7 @@
       "id": "MD-MUSCL-C",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9436,7 +9436,7 @@
       "id": "MD-MUSCL-C",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9449,7 +9449,7 @@
       "id": "MD-MUSCL-R",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.ScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9462,7 +9462,7 @@
       "id": "MD-MUSCL-R",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9475,7 +9475,7 @@
       "id": "MD-MUSCL-A",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9488,7 +9488,7 @@
       "id": "MD-MUSCL-A",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9501,7 +9501,7 @@
       "id": "MD-MUSCL-A",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9514,7 +9514,7 @@
       "id": "MD-MUSCL-A",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9527,7 +9527,7 @@
       "id": "MD-MUSCL-A",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9540,7 +9540,7 @@
       "id": "MD-MUSCL-A",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -9553,7 +9553,7 @@
       "id": "MD-MUSCL-A",
       "milestone": "MD-MUSCL",
       "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
