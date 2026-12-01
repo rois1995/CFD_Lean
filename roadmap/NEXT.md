@@ -27,8 +27,11 @@ arithmetic-polymorphic generator. The [implementation](../references/MD-periodic
 [implementation](../references/MD-linear-reconstruction-amendment-1.md) has
 [independent acceptance](../reviews/LR/Amendment-1_Acceptance.md).
 The [MD-MUSCL contract](../specifications/MD-muscl-proposal.md) and its exact oracle have an
-[independent freeze](../reviews/MD-MUSCL/Contract_Freeze.md). The exact-real implementation is next.
-MD-MUSCL-X follows the limited reconstruction implementation.
+[independent freeze](../reviews/MD-MUSCL/Contract_Freeze.md). The
+[exact-real implementation](../references/MD-muscl.md) has
+[independent acceptance](../reviews/MD-MUSCL/Acceptance.md). The [MD-MUSCL-X contract](../specifications/MD-muscl-exec-proposal.md)
+and stage oracle have an [independent freeze](../reviews/MD-MUSCL-X/Contract_Freeze.md).
+Next are the indexed kernel and real SSP refinement, followed by the separate native driver review.
 Each requires a separate freeze before implementation.
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use

@@ -9248,6 +9248,318 @@
       ],
       "summary": "Indexed labels, displacements and offsets refine the mathematical stencil over the reals.",
       "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.ScalarMUSCL.factorAt_range",
+      "id": "MD-MUSCL-F",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The cellwise factor lies between zero and one.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.factor_eq_factorAt",
+      "id": "MD-MUSCL-F",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic factor is the generic factor on the four prescribed incidences.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.ScalarMUSCL.factorAt_bound",
+      "id": "MD-MUSCL-B",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each incident trace lies between the five stencil extrema.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.trace_bounds",
+      "id": "MD-MUSCL-B",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both periodic face slots satisfy their respective cell bounds.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.ScalarMUSCL.tracesWithFactor_zero",
+      "id": "MD-MUSCL-Z",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Zero factors recover the ordered cell means.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.ScalarMUSCL.fluxWithFactor_zero",
+      "id": "MD-MUSCL-Z",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Zero factors recover the first-order oriented transfers.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.ScalarMUSCL.residualWithFactor_zero",
+      "id": "MD-MUSCL-Z",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Zero factors recover the first-order assembled residual.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.ScalarMUSCL.stepWithFactor_zero",
+      "id": "MD-MUSCL-Z",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Zero factors recover the first-order scalar update.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.rawGradient_constant",
+      "id": "MD-MUSCL-K",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Constant fields have zero recovered gradients.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.factor_constant",
+      "id": "MD-MUSCL-K",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Constant fields have unit limiting factors.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.traces_constant",
+      "id": "MD-MUSCL-K",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Constant fields have equal traces at every face.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.residual_constant",
+      "id": "MD-MUSCL-K",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic scalar MUSCL residual vanishes on constants.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.step_constant",
+      "id": "MD-MUSCL-K",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "One Forward Euler update preserves constants.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.residual_balance",
+      "id": "MD-MUSCL-C",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The sum of periodic MUSCL residuals is zero.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.step_balance",
+      "id": "MD-MUSCL-C",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic MUSCL update preserves the volume-weighted integral.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.ScalarMUSCL.factorAt_reindex",
+      "id": "MD-MUSCL-R",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The local limiter factor is invariant under bijective cell relabeling.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.ScalarMUSCL.limited_reindex",
+      "id": "MD-MUSCL-R",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Recovered stencils, factors, traces, fluxes, residuals and steps commute with relabeling.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.ScalarMUSCL.factorAt_of_hull",
+      "id": "MD-MUSCL-A",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The limiter is inactive when neighbor differences bound the offset hull.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.half_incidenceOffset",
+      "id": "MD-MUSCL-A",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each incident offset is half its signed lifted neighbor displacement.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.offsets_in_hull",
+      "id": "MD-MUSCL-A",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every periodic incidence offset belongs to its neighbor hull.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.chart_neighborDisplacement",
+      "id": "MD-MUSCL-A",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Nonwrapping cardinal displacements equal canonical centroid differences.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.rawGradient_affine",
+      "id": "MD-MUSCL-A",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Affine samples on a nonwrapping cardinal stencil recover the affine gradient.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.factor_affine",
+      "id": "MD-MUSCL-A",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic limiter stays inactive on nonwrapping cardinal affine samples.",
+      "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.PeriodicScalarMUSCL.traces_affine",
+      "id": "MD-MUSCL-A",
+      "milestone": "MD-MUSCL",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "status": "accepted",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both chart-local limited traces reproduce the affine midpoint value.",
+      "source": "references/MD-muscl.md"
     }
   ]
 }
