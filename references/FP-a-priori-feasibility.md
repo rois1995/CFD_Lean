@@ -45,8 +45,8 @@ No feasibility note, floating-point dependency or standard-model lemma existed o
    Forward Euler map is proved monotone and sum preserving. For MUSCL and both Euler targets no contraction theorem is
    available. The only tool at hand is a Lipschitz bound, which grows exponentially. Euler also lacks quantitative
    positivity.
-3. **Plan.** FP-1 foundation (can start now), FP-2 a priori Burgers Forward Euler (consumes accepted E1P-2/E1P-3, can
-   run in parallel with E1S), FP-3 a priori Burgers SSPRK3 (uses the accepted E1S-2; after FP-2). See [Q5](#q5-recommendation).
+3. **Plan.** FP-1 foundation (can start now), FP-2 a priori Burgers Forward Euler (consumes accepted E1P-2/E1P-3),
+   FP-3 a priori Burgers SSPRK3 (follows FP-2 and uses the accepted E1S). See [Q5](#q5-recommendation).
 
 ## Q1 — Lean core `Float` semantics at the pinned toolchain
 
@@ -488,7 +488,7 @@ is a proposal for those contracts.
 - *Out of scope.* Any kernel-level bound. `sqrt`, `fma` and transcendental functions. The SSPRK3 coefficient words.
 - *Success.* CI builds the FP package or target within the CI time budget. The axiom audit passes. The lemmas are stated over
   `E1.value`.
-- *Depends on.* E1-1 `value_isSome` only. **Can start now, in parallel with E1S.**
+- *Depends on.* E1-1 `value_isSome` only. **Can start now.**
 
 **FP-2 — a priori round-off for first-order Burgers Forward Euler.**
 - *Scope.* For `eulerStepArray` on `Float`: an explicit rational `δ_FE(B, λ)` and the theorem
@@ -505,7 +505,7 @@ is a proposal for those contracts.
 - *Out of scope.* SSPRK2/3, MUSCL, nonuniform grids, Euler, discretization error.
 - *Success.* The theorem needs no checker and no trace.
 - *Depends on.* FP-1, plus accepted **E1P-2** (`eulerStep_monotoneOn`, `eulerStep_l1_contraction`) and **E1P-3**
-  (`propagation_bound`) used as lemmas, and B1 `eulerStep_mem`. **Can run in parallel with E1S.**
+  (`propagation_bound`) used as lemmas, and B1 `eulerStep_mem`. **Can start after FP-1.**
 
 **FP-3 — a priori round-off for first-order Burgers SSPRK3.**
 - *Scope.* The local SSPRK3 budget of 4.2 with a priori `e_j`, `r_j` and the constant term `A·2^-54`. Machine stage
