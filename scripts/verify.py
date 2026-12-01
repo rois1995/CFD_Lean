@@ -725,6 +725,17 @@ def catalog_index(milestone, contract):
     return index
 
 
+E1S_PER_CELL = "CFDLean.Exec.E1.cell_error_le"
+
+
+def e1s_catalog_index(record, e1p_index):
+    """E1S shares the existing E1P per-cell declaration and its raw-type pin."""
+    index = catalog_index("E1S", record)
+    if index.pop(E1S_PER_CELL, None) != ("E1S", "E1S-3") or e1p_index.get(E1S_PER_CELL) != ("E1P", "E1P-3"):
+        raise ValueError("Missing or misplaced shared E1S per-cell result")
+    return index
+
+
 def check_catalog(record, expected, rows):
     """The catalog covers exactly the expected promised theorems, with valid IDs, modules, layers, tags and status."""
     entries = record["theorems"]
@@ -734,7 +745,12 @@ def check_catalog(record, expected, rows):
     for entry in entries:
         name = entry["name"]
         milestone, result_id = expected[name]
-        if set(entry) != set(CATALOG_FIELDS) or any(
+        fields = set(CATALOG_FIELDS)
+        if name == E1S_PER_CELL and (milestone, result_id) == ("E1P", "E1P-3"):
+            fields.add("also_satisfies")
+            if entry.get("also_satisfies") != "E1S-3":
+                raise ValueError("Catalog is missing the shared E1S per-cell result")
+        if set(entry) != fields or any(
                 not isinstance(entry[field], str) or not entry[field].strip()
                 for field in CATALOG_FIELDS if field != "methods"):
             raise ValueError(f"Malformed catalog entry: {name}")
@@ -1212,7 +1228,10 @@ def main(record_raw_types=False):
                 raise ValueError("MD-MESH oracle differs from its pinned proposal revision")
         elif not all(r["declarations"] for r in results):
             raise ValueError(f"Incomplete {milestone} result bindings")
-        fv_indices[milestone] = catalog_index(milestone, record)
+        if milestone == "E1S":
+            fv_indices[milestone] = e1s_catalog_index(record, fv_indices["E1P"])
+        else:
+            fv_indices[milestone] = catalog_index(milestone, record)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
     for milestone, index in [(m, catalog_index(m, r)) for m, r in
                              [("M2", contract), ("M3", m3), ("M4", m4), ("M5", m5), ("MC-N", mcn)] + list(

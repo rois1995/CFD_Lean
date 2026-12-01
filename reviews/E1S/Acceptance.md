@@ -43,3 +43,5 @@ fail their word comparisons. This does not affect the checker soundness result.
 The implementation uses a common CLI budget for the five operations and records
 the full trace inline. The checker rejects machine stages outside the decoded box,
 including a rounded stage that crosses the radius selected from the initial state.
+
+After independent review of [PR #114](https://github.com/rois1995/CFD_Lean/pull/114), E1S-3 also binds the accepted E1P declaration `CFDLean.Exec.E1.cell_error_le` through the catalog's `also_satisfies` field.
