@@ -8961,6 +8961,292 @@
       ],
       "summary": "Over the reals, generated centroids, midpoints and squared scale agree.",
       "source": "references/MD-periodic-mesh.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.gradientOf_zero",
+      "id": "LR-A1-K",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The factored displacement solve returns zero for zero differences.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.gradientAt_constant",
+      "id": "LR-A1-K",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Constant samples recover a zero gradient at any valid stencil.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_constant",
+      "id": "LR-A1-K",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Recovered constant interior traces use only the endpoint stencils.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.boundaryTraceAt_constant",
+      "id": "LR-A1-K",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The recovered constant owner trace uses only the owner stencil.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.chart_displacements",
+      "id": "LR-A1-A",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.PeriodicMeshSeam",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Nonwrapping stencil rows are canonical centroid differences.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.chart_faceOffsets",
+      "id": "LR-A1-A",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.PeriodicMeshSeam",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Chart-local face offsets use the two canonical centroids.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.gradientAt_affine_chart",
+      "id": "LR-A1-A",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.PeriodicMeshSeam",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A nonwrapping stencil recovers the canonical affine gradient.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.affine_chart_traces",
+      "id": "LR-A1-A",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.PeriodicMeshSeam",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both chart-local traces agree with the affine midpoint value.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.traceAt_ownership",
+      "id": "LR-A1-O",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each trace uses its incident cell and supplied offset.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_reverse",
+      "id": "LR-A1-O",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reversing incidence and swapping offsets swaps the ordered traces.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.stencilAt_reindex",
+      "id": "LR-A1-R",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Relabeling preserves both ordered stencil equations and the determinant.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.validStencilAt_reindex",
+      "id": "LR-A1-R",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Relabeling transports the determinant validity certificate.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.gradientAt_reindex",
+      "id": "LR-A1-R",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Relabeling preserves the gradient recovered from the transported stencil.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_reindex",
+      "id": "LR-A1-R",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Relabeling preserves both ordered interior traces.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.boundaryTraceAt_reindex",
+      "id": "LR-A1-R",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Relabeling preserves the outward owner trace.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.evaluateAt_zero",
+      "id": "LR-A1-Z",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A zero gradient gives the cell mean at any offset.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_zero",
+      "id": "LR-A1-Z",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Zero gradients give the ordered pair of incident cell means.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.FixedMesh.Reconstruction.boundaryTraceAt_zero",
+      "id": "LR-A1-Z",
+      "milestone": "LR-A1",
+      "module": "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "status": "accepted",
+      "layer": "Discrete operators",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A zero owner gradient gives the boundary owner's cell mean.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.liftedHead_sub_centroid",
+      "id": "MD-MESH-LR",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMeshSeam",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic lifted head advances by the prescribed displacement.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.displacement_det",
+      "id": "MD-MESH-LR",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMeshSeam",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The east and north displacement determinant is the positive squared spacing.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.PeriodicMesh2D.facePoint_offsets",
+      "id": "MD-MESH-LR",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Discrete.PeriodicMeshSeam",
+      "status": "accepted",
+      "layer": "Geometry",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both incident offsets reach the midpoint in the same lift.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.Periodic.seam_refines",
+      "id": "MD-MESH-LR",
+      "milestone": "MD-MESH",
+      "module": "CFDLean.Exec.PeriodicMeshSeam",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Indexed labels, displacements and offsets refine the mathematical stencil over the reals.",
+      "source": "references/MD-linear-reconstruction-amendment-1.md"
     }
   ]
 }

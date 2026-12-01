@@ -1,0 +1,56 @@
+{
+  "scope": "specifications/MD-muscl-proposal.md",
+  "status": "frozen",
+  "freeze_record": "reviews/MD-MUSCL/Contract_Freeze.md",
+  "results": [
+    {
+      "id": "MD-MUSCL-F",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_muscl_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-MUSCL-B",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_muscl_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-MUSCL-Z",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_muscl_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-MUSCL-K",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_muscl_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-MUSCL-C",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_muscl_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-MUSCL-R",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_muscl_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-MUSCL-A",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_muscl_oracle.py"
+      ]
+    }
+  ]
+}

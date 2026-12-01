@@ -23,8 +23,12 @@ The [MD-MESH contract](../specifications/MD-periodic-mesh-proposal.md) has an
 arithmetic-polymorphic generator. The [implementation](../references/MD-periodic-mesh.md) has
 [independent acceptance](../reviews/MD-MESH/Acceptance.md) for G, I and X.
 [LR seam amendment 1](../specifications/MD-linear-reconstruction-amendment-1.md) has an
-[independent freeze](../reviews/LR/Amendment-1_Contract_Freeze.md). Its exact-real implementation is next.
-MD-MUSCL follows that implementation, and MD-MUSCL-X follows MD-MUSCL.
+[independent freeze](../reviews/LR/Amendment-1_Contract_Freeze.md). The
+[implementation](../references/MD-linear-reconstruction-amendment-1.md) has
+[independent acceptance](../reviews/LR/Amendment-1_Acceptance.md).
+The [MD-MUSCL contract](../specifications/MD-muscl-proposal.md) and its exact oracle have an
+[independent freeze](../reviews/MD-MUSCL/Contract_Freeze.md). The exact-real implementation is next.
+MD-MUSCL-X follows the limited reconstruction implementation.
 Each requires a separate freeze before implementation.
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
