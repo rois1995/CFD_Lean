@@ -105,8 +105,8 @@ both operands into dyadic values and their sum into the zero dyadic, closed by `
 the zero dyadic (`Internal.roundDyadic`) equals `packExactDifference false 0 (UInt64.ofNat exponent)`, with `exponent` a
 free variable, by definitional unfolding. It is not a `decide` and computes no large number. During the FloatLib build
 the whole 871-line module, kernel check included, took 5.7 s (log `63`); only the replay from the export is slow, in
-every kernel except the two `con-*` kernels. Why the replay unfolds so much more is not determined (the export may lose
-information that steers the elaborator-time check). `leanchecker-paranoid` has the kernel's `Nat` literal extensions (its
+every kernel except the two `con-*` kernels. Why the replay unfolds so much more is not determined; the in-build check and the
+export replay can differ in unfolding strategy (reducibility hints, cached definitional-equality results). `leanchecker-paranoid` has the kernel's `Nat` literal extensions (its
 binary contains the `Nat.pow` limit message) but no GMP symbols; Lean's default checker, which shares the normal runtime,
 is just as slow, so missing GMP is not the cause.
 

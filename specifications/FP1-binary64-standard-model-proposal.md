@@ -55,8 +55,8 @@ on the grid, so it is exact. Control C2 checks one such sum. A product or a quot
 | ID | Declarations (FloatLib `7835e85c`) |
 | --- | --- |
 | FP-1a | `Binary.toModel_ofFloat` (`IEEE754/Native/Representation.lean:74`, `rfl`: the import is `Model.ofFloatModel x.toModel`); `Model.toModel_ofFloatModel` (`IEEE754/Native/Model.lean:118`, `rfl`: its unpacked form is `x.toModel.unpack`, the same term `E1.value` reads); `Model.toReal_eq_unpackedToReal_toModel` (`BinaryInterchange/Model/RealSemantics.lean:224`); `Model.unpackedToReal_zero`, `Model.unpackedToReal_finite` (`:142`, `:147`); `Binary.isFinite_ofFloat` (`IEEE754/Native/Roundoff.lean:75`). The remaining step is a case split on `x.toModel.unpack` that matches `unpackedToReal` with the private `unpackedValue` of `E1.value` (see *Route for FP-1a* below). It needs no change to E1. |
-| FP-1b | Step (i), core operation = FloatLib operation: `Binary.ofFloat_add_of_isFinite` (`IEEE754/Native/AddSub.lean:242`), `Binary.ofFloat_mul_of_isFinite`, `Binary.ofFloat_div_of_isFinite` (`IEEE754/Native/MulDiv.lean:574`, `:583`). Step (ii), error: `Model.abs_toReal_add_sub_le_unitRoundoffAt` (`BinaryInterchange/Analysis/StandardModel.lean:456`); `Model.toReal_mul_eq_roundAt` (`BinaryInterchange/Arithmetic/Semantics.lean:234`) and `Model.toReal_div_eq_roundAt` (`BinaryInterchange/Arithmetic/DivisionSemantics.lean:151`), each followed by `Model.abs_roundAt_sub_le_unitRoundoffAt` (`BinaryInterchange/Analysis/StandardModel.lean:338`: `abs (roundAt x − x) ≤ u·abs x + eta`). Constants: `Model.unitRoundoffAt_eq`, `Model.underflowErrorAt_eq` (`:70`, `:76`). Then FP-1a on the three operands. `−`: FP-1b(+) for `x` and `-y`, with FP-1d negation and `sub_eq_add_neg` (*Route for `−`*). |
-| FP-1c | `Model.isFinite_add_of_abs_toReal_add_le_posMaxFinite` (`BinaryInterchange/Arithmetic/Semantics.lean:100`), `Model.isFinite_mul_of_abs_mul_le_posMaxFinite` (`BinaryInterchange/Arithmetic/Semantics.lean:216`), `Model.isFinite_div_of_abs_div_le_posMaxFinite` (`BinaryInterchange/Arithmetic/DivisionSemantics.lean:119`, which also needs `isZero y = false`, given by `b ≠ 0`); `Model.toReal_posMaxFinite_ieee` (`BinaryInterchange/Arithmetic/Finiteness.lean:31`); step (i) lemmas of FP-1b; `Binary.isFinite_ofFloat`. `−`: FP-1c(+) for `x` and `-y`, with FP-1d negation and `sub_eq_add_neg`. |
+| FP-1b | Step (i), core operation = FloatLib operation: `Binary.ofFloat_add_of_isFinite` (`IEEE754/Native/AddSub.lean:242`), `Binary.ofFloat_mul_of_isFinite`, `Binary.ofFloat_div_of_isFinite` (`IEEE754/Native/MulDiv.lean:574`, `:583`). Step (ii), error: `Model.abs_toReal_add_sub_le_unitRoundoffAt` (`BinaryInterchange/Analysis/StandardModel.lean:456`); `Model.toReal_mul_eq_roundAt` (`BinaryInterchange/Arithmetic/Semantics.lean:234`) and `Model.toReal_div_eq_roundAt` (`BinaryInterchange/Arithmetic/DivisionSemantics.lean:151`), each followed by `Model.abs_roundAt_sub_le_unitRoundoffAt` (`BinaryInterchange/Analysis/StandardModel.lean:338`: `abs (roundAt x − x) ≤ u·abs x + eta`). Constants: `Model.unitRoundoffAt_eq`, `Model.underflowErrorAt_eq` (`:70`, `:76`). Then FP-1a on the three operands. `−`: FP-1b(+) for `x` and `-y`, with FP-1d negation and `float_sub_eq_add_neg` (*Route for `−`*). |
+| FP-1c | `Model.isFinite_add_of_abs_toReal_add_le_posMaxFinite` (`BinaryInterchange/Arithmetic/Semantics.lean:100`), `Model.isFinite_mul_of_abs_mul_le_posMaxFinite` (`BinaryInterchange/Arithmetic/Semantics.lean:216`), `Model.isFinite_div_of_abs_div_le_posMaxFinite` (`BinaryInterchange/Arithmetic/DivisionSemantics.lean:119`, which also needs `isZero y = false`, given by `b ≠ 0`); `Model.toReal_posMaxFinite_ieee` (`BinaryInterchange/Arithmetic/Finiteness.lean:31`); step (i) lemmas of FP-1b; `Binary.isFinite_ofFloat`. `−`: FP-1c(+) for `x` and `-y`, with FP-1d negation and `float_sub_eq_add_neg`. |
 | FP-1d | Negation: `Binary.toReal_ofFloat_neg`, `Binary.isFinite_ofFloat_neg` (`IEEE754/Native/Roundoff.lean:170`, `:176`), `Model.toReal_neg` (`BinaryInterchange/Arithmetic/SignedSemantics/Core.lean:737`). Order: `Model.Interval.le_iff_toReal_le_of_isFinite` (`BinaryInterchange/IntervalSemantics/Order.lean:76`) is available, **but FloatLib has no lemma that links core `Float.le` (Lean core `Init/Data/Float/Float.lean:122`, defined by `Float.Model.UnpackedFloat.le`) to FloatLib's `Model.compare`** (searched at `7835e85c`). FP-1 proves `x ≤ y ↔ a ≤ b` for finite `x`, `y` itself, either directly on the unpacked values or through a new link lemma to `Model.compare`. Absolute value: FloatLib has no `Float.abs` bridge either. FP-1 proves it from core `Float.abs = ofModel (toModel.abs)` (`Float.lean:532`) and `Model.ofFloatModel_pack` (`IEEE754/Native/Model.lean:123`). `max` follows from the order lemma by cases. The literal: a closed `decide +kernel` (control C6); `Binary.ofFloat_ofNat` (`IEEE754/Native/Roundoff.lean:194`) is an alternative. |
 
 **Route for FP-1a.** `E1.value x` is `unpackedValue x.toModel.unpack`, and `unpackedValue` is private, with no public
@@ -69,7 +69,8 @@ FP-1 avoids that.
 
 **Route for `−`.** Core `Float` subtraction is its own definition (`Float.Model.UnpackedFloat.sub`, Lean core
 `Init/Data/Float/Model/Unpacked/Operations/Sub.lean:21`), not addition of the negation. FP-1 proves, inside `fp/`,
-`CFDLeanFP.Binary64.sub_eq_add_neg (x y : Float) : x - y = x + -y`, for every input, finite or not. The proof has two
+`CFDLeanFP.Binary64.float_sub_eq_add_neg (x y : Float) : x - y = x + -y`, for every input, finite or not. The `float_` prefix keeps the name apart from
+Mathlib's root `sub_eq_add_neg`, which FP-2 also uses, when the namespace is opened. The proof has two
 parts: `UnpackedFloat.sub spec a b = UnpackedFloat.add spec a b.neg` by cases on `a` and `b` (the two definitions differ
 only by the sign of the second operand), and `unpack (pack v.neg) = (unpack (pack v)).neg` with FloatLib's public
 packing lemmas `Model.unpack_pack_unpack` (`IEEE754/Native/Model/Representation.lean:125`),
@@ -102,7 +103,7 @@ fp/
   CFDLeanFP.lean       umbrella
   CFDLeanFP/Binary64/Constants.lean      u, eta, maxFinite and their FloatLib identities
   CFDLeanFP/Binary64/Decode.lean         FP-1a
-  CFDLeanFP/Binary64/SubAsAddNeg.lean    sub_eq_add_neg on core Float (route for −)
+  CFDLeanFP/Binary64/SubAsAddNeg.lean    float_sub_eq_add_neg on core Float (route for −)
   CFDLeanFP/Binary64/StandardModel.lean  FP-1b and real corollaries
   CFDLeanFP/Binary64/Overflow.lean       FP-1c
   CFDLeanFP/Binary64/Exact.lean          FP-1d
@@ -208,7 +209,7 @@ Consequences:
   above. CI fails on any axiom outside `propext`, `Classical.choice`, `Quot.sound` (this excludes `sorryAx`,
   `Lean.ofReduceBool` from `native_decide`, and `Lean.trustCompiler`). Spike: 30 declarations (29 FloatLib, plus `E1.value_isSome`), all within the three
   axioms (`61-fp1-audit.log`). With the route for `−`, the implementation's list drops the three FloatLib `−` lemmas
-  and adds `sub_eq_add_neg` and the packing lemmas it uses (spike: `b33-subroute-axioms.log`, the same three axioms).
+  and adds `float_sub_eq_add_neg` and the packing lemmas it uses (spike: `b33-subroute-axioms.log`, the same three axioms).
 - **Paranoid comparator.** Replay of the FP-1 statements only. A challenge `fp/Challenges/FP1.lean` states FP-1a–FP-1d
   and C1–C8 with `sorry`, and the configurations in `fp/comparator/` name these theorems (see the matrix above) with the
   three permitted axioms.
@@ -228,7 +229,7 @@ Consequences:
   | each of 23 FloatLib declarations alone | accepts | accepts | accepts | accepts | accepts | accepts | 22–114 s each |
   | `ofFloat_add_of_isFinite`, `ofFloat_div_of_isFinite`, `abs_toReal_add_sub_le_unitRoundoffAt`, each alone | accepts (25–28 s) | accepts (26–30 s) | accepts (4–5 s) | accepts (11–12 s) | accepts (15–16 s) | accepts (20–23 s) | 122–133 s |
   | FloatLib's three `−` lemmas (`ofFloat_sub_of_isFinite`, `abs_toReal_sub_sub_le_unitRoundoffAt`, `isFinite_sub_of_abs_toReal_sub_le_posMaxFinite`), each alone; kernels after the first run by hand or one per harness run (B3.1) | not finished in 45 min (`ofFloat_sub`) or 2 min | "deterministic timeout" (fuel limit) in 16–87 s; harness: rejected | stack overflow in 15–20 s; harness: rejected | accepts (20–30 s) | accepts (33–38 s) | not finished in 7–28 min | — |
-  | `sub_eq_add_neg` route alone (B3.3) | accepts | accepts | accepts | accepts | accepts | accepts | 33 s |
+  | `float_sub_eq_add_neg` route alone (B3.3) | accepts | accepts | accepts | accepts | accepts | accepts | 33 s |
   | the route with the `+` and negation lemmas that FP-1b(−) and FP-1c(−) use (20,978 declarations) | accepts (32 s) | accepts (38 s) | accepts (9 s) | accepts (20 s) | accepts (30 s) | accepts (32 s) | 184 s |
 
   The comparator runs the kernels one after another, so a kernel that does not finish keeps the later ones from
@@ -239,13 +240,15 @@ Consequences:
   Without it, an export checks in 18 s (`leanchecker-paranoid`) and 16 s (Lean default); with it, neither finishes in
   20 minutes (7.0 GB and 8.9 GB); with only it replaced by an axiom, the full export checks in 32 s and 25 s. During the
   FloatLib build the whole module took 5.7 s, so only the replay from the export is slow, and not because of large
-  numbers. `nanoda` and `lean4lean` fail on it too, and the harness reports both as rejections, so the pre-approved
+  numbers. The cause of the slower replay is not determined; the in-build check and the export replay can differ in
+unfolding strategy (reducibility hints, cached definitional-equality results). `nanoda` and `lean4lean` fail on it too, and the harness reports both as rejections, so the pre-approved
   exception below could not cover these lemmas (its condition 2 fails). **Conclusion:** FP-1 does not compose FloatLib's
-  `−` lemmas. It takes `−` through `sub_eq_add_neg` (*Route for `−`*), whose closure has no declaration from FloatLib's
+  `−` lemmas. It takes `−` through `float_sub_eq_add_neg` (*Route for `−`*), whose closure has no declaration from FloatLib's
   compiled-word subtraction and passes all six kernels. With this route the statements-only replay is shown achievable
   for every FP-1 part in the spike: `+`, `−`, `×`, `÷`, the decoder, negation and the controls. The decision rule and
   the exception stay in force for the implementation, which states the remaining FP-1d parts (order, `abs`, `max`) and
-  may hit other declarations.
+  may hit other declarations. Their replay is not yet shown; the FloatLib order and negation lemmas they compose
+  each pass all six kernels alone (log `68`).
 - **Decision rule if a kernel cannot check the closure.** FP-1 acceptance requires a green hosted `fp-comparator`
   run of every configuration in `fp/comparator/`, with all five external kernels and Lean's default kernel. A
   **rejection** by any kernel blocks acceptance, without exception. If a kernel **cannot finish** (crash, time limit,
@@ -262,7 +265,7 @@ Consequences:
     kernel still blocks acceptance.
   - *Declaration set:* only FP-1 obligations whose exported closure contains the slow declaration(s) found by the
     bisection in the spike record (`build-record/fp1-spike/`). The record names them. The spike found one,
-    `NativeBinary64.addComponents_same_equal`, in FloatLib's `−` lemmas; with the `sub_eq_add_neg` route no FP-1
+    `NativeBinary64.addComponents_same_equal`, in FloatLib's `−` lemmas; with the `float_sub_eq_add_neg` route no FP-1
     configuration contains it, so the exception is not expected to be needed.
   - *Conditions, all required:*
     1. the `x − y = x + (−y)` route and any smaller FloatLib route were tried first and are recorded as failing, or as
