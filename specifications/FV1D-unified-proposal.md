@@ -2,7 +2,7 @@
 
 Status: awaiting independent contract freeze.
 
-The owner decision of 2026-12-01 calls for the same reconstruction, time integration and timestep interface for Burgers and Euler. This proposal covers the exact-real periodic finite-volume kernels. It extends the [first-order](FV1D-proposal.md), [graded-array](FV1D-nonuniform-array-proposal.md), [Euler trace](FV1D-euler-traces-proposal.md) and [WENO](FV1D-WENO-reconstruction-proposal.md) scopes.
+The owner decision of 2026-12-01 calls for the same reconstruction, time integration and timestep interface for Burgers and Euler. This proposal covers the exact-real periodic finite-volume kernels. It extends the [first-order](FV1D-proposal.md), [graded-array](FV1D-nonuniform-array-proposal.md), [Euler trace](FV1D-euler-traces-proposal.md) and [WENO](FV1D-WENO-reconstruction-proposal.md) scopes. The [reconstruction variable decision](#reconstruction-variable-decision) records the owner's choice for Euler.
 
 ## Current options and refinement coverage
 
@@ -212,9 +212,10 @@ kernel target. B-F and B-3 already bind the WENO Forward Euler and SSPRK3 operat
 
 Preserve [the pinned types](../evidence/raw-types.json) and all accepted declarations. In particular,
 [`CFDLean.Exec.FV1D.EulerReconstruction`](../CFDLean/Exec/EulerReconstruction.lean) retains its original
-`.minmod` and `.weno` constructors. Define the targets above alongside them. A new reconstruction selector can
-carry first order, MUSCL with an existing `Limiter`, or WENO-JS5 with a regularization parameter. A new time
-selector carries FE, SSPRK2 or SSPRK3 for either model. Use compatibility dispatch to the accepted FE, WENO
+`.minmod` and `.weno` constructors. Define the targets above alongside them. Use a new shared `ReconstructionOption` with cases for first order,
+MUSCL with an existing `Limiter`, and WENO-JS5 with a regularization parameter. Use a new shared `TimeIntegrator`
+with FE, SSPRK2 and SSPRK3. Both model entry points take these same selectors, the implicit-width or
+explicit-width mesh input, and the prescribed `dt`. Use compatibility dispatch to the accepted FE, WENO
 and scalar SSP definitions where their entries exist. Reuse the pinned WENO implementation and exact-real binding
 for both Euler meshes. The compatibility statements for minmod and shared widths keep the old and new entry
 points aligned. Driver flags, parsing and timestepping policy are planned for PR-U1a.
@@ -242,7 +243,7 @@ and constant pressure. The smooth fixed-speed and fallback controls independentl
 selection without requiring square radicands. The constant control evaluates the physical sound speed for a second
 value of `γ`. The prescribed-speed cases use the physical flux with a prescribed Rusanov dissipation coefficient.
 
-## Decision record — Euler reconstruction variables
+## Reconstruction variable decision
 
 On 2026-12-01 the owner chose componentwise conservative variables `(ρ,m,E)` as the starting point for Euler.
 This continues the accepted E-T reconstruction and uses the paired admissibility fallback.
