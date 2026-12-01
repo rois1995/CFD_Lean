@@ -2,7 +2,7 @@
 
 Status: awaiting independent contract freeze.
 
-The owner decision of 2026-12-01 calls for the same reconstruction, time integration and timestep interface for Burgers and Euler. This proposal covers the exact-real periodic finite-volume kernels. It extends the [first-order](FV1D-proposal.md), [graded-array](FV1D-nonuniform-array-proposal.md), [Euler trace](FV1D-euler-traces-proposal.md) and [WENO](FV1D-WENO-reconstruction-proposal.md) scopes. The [reconstruction variable decision](#reconstruction-variable-decision) records the owner's choice for Euler.
+The owner decision of 2026-12-01 calls for the same reconstruction, time integration and timestep interface for Burgers and Euler. This proposal is the record of that owner decision and covers the exact-real periodic finite-volume kernels. It extends the [first-order](FV1D-proposal.md), [graded-array](FV1D-nonuniform-array-proposal.md), [Euler trace](FV1D-euler-traces-proposal.md) and [WENO](FV1D-WENO-reconstruction-proposal.md) scopes. The [reconstruction variable decision](#reconstruction-variable-decision) records the owner's choice for Euler.
 
 ## Current options and refinement coverage
 
@@ -23,16 +23,16 @@ first-order mathematical results. The table uses the bindings for whole array st
 For WENO on the implicit uniform mesh, the accepted call supplies a replicated width array. G-P identifies
 its equal-width WENO trace with the uniform formula. The same replicated-width convention applies to
 reconstructed Euler minmod, where the rescaling factors reduce to one. For strictly explicit widths the WENO
-entries use the accepted graded formula. Proposed IDs are U-L, U-S and U-B.
+entries use the accepted graded formula. U-I applies the entries below to the shared interface.
 
 | Model | Reconstruction | Integrator | Mesh | Exact-real step refinement |
 |---|---|---|---|---|
 | Burgers | First order | FE | Implicit uniform | FVA-B, E0-S |
 | Burgers | First order | FE | Explicit widths | FVNA-F |
 | Burgers | First order | SSPRK2 | Implicit uniform | E0-S |
-| Burgers | First order | SSPRK2 | Explicit widths | U-B |
+| Burgers | First order | SSPRK2 | Explicit widths | U-B1 |
 | Burgers | First order | SSPRK3 | Implicit uniform | E0-S |
-| Burgers | First order | SSPRK3 | Explicit widths | U-B |
+| Burgers | First order | SSPRK3 | Explicit widths | U-B1 |
 | Burgers | MUSCL `none` | FE | Implicit uniform | E0c-S |
 | Burgers | MUSCL `none` | FE | Explicit widths | FVNA-M |
 | Burgers | MUSCL `none` | SSPRK2 | Implicit uniform | E0c-S |
@@ -71,58 +71,58 @@ entries use the accepted graded formula. Proposed IDs are U-L, U-S and U-B.
 | Burgers | MUSCL `vanalbada` | SSPRK3 | Explicit widths | FVNA-M |
 | Burgers | WENO-JS5 | FE | Implicit uniform | B-F + G-P |
 | Burgers | WENO-JS5 | FE | Explicit widths | B-F |
-| Burgers | WENO-JS5 | SSPRK2 | Implicit uniform | U-B |
-| Burgers | WENO-JS5 | SSPRK2 | Explicit widths | U-B |
+| Burgers | WENO-JS5 | SSPRK2 | Implicit uniform | U-B1 |
+| Burgers | WENO-JS5 | SSPRK2 | Explicit widths | U-B1 |
 | Burgers | WENO-JS5 | SSPRK3 | Implicit uniform | B-3 + G-P |
 | Burgers | WENO-JS5 | SSPRK3 | Explicit widths | B-3 |
 | Euler | First order | FE | Implicit uniform | FVA-E |
 | Euler | First order | FE | Explicit widths | FVNA-F |
-| Euler | First order | SSPRK2 | Implicit uniform | U-S |
-| Euler | First order | SSPRK2 | Explicit widths | U-S |
-| Euler | First order | SSPRK3 | Implicit uniform | U-S |
-| Euler | First order | SSPRK3 | Explicit widths | U-S |
-| Euler | MUSCL `none` | FE | Implicit uniform | U-L |
-| Euler | MUSCL `none` | FE | Explicit widths | U-L |
-| Euler | MUSCL `none` | SSPRK2 | Implicit uniform | U-L + U-S |
-| Euler | MUSCL `none` | SSPRK2 | Explicit widths | U-L + U-S |
-| Euler | MUSCL `none` | SSPRK3 | Implicit uniform | U-L + U-S |
-| Euler | MUSCL `none` | SSPRK3 | Explicit widths | U-L + U-S |
+| Euler | First order | SSPRK2 | Implicit uniform | U-S1 |
+| Euler | First order | SSPRK2 | Explicit widths | U-S1 |
+| Euler | First order | SSPRK3 | Implicit uniform | U-S1 |
+| Euler | First order | SSPRK3 | Explicit widths | U-S1 |
+| Euler | MUSCL `none` | FE | Implicit uniform | U-L2 |
+| Euler | MUSCL `none` | FE | Explicit widths | U-L2 |
+| Euler | MUSCL `none` | SSPRK2 | Implicit uniform | U-L2 + U-S1 |
+| Euler | MUSCL `none` | SSPRK2 | Explicit widths | U-L2 + U-S1 |
+| Euler | MUSCL `none` | SSPRK3 | Implicit uniform | U-L2 + U-S1 |
+| Euler | MUSCL `none` | SSPRK3 | Explicit widths | U-L2 + U-S1 |
 | Euler | MUSCL `minmod` | FE | Implicit uniform | E-F |
 | Euler | MUSCL `minmod` | FE | Explicit widths | E-F |
-| Euler | MUSCL `minmod` | SSPRK2 | Implicit uniform | U-S |
-| Euler | MUSCL `minmod` | SSPRK2 | Explicit widths | U-S |
-| Euler | MUSCL `minmod` | SSPRK3 | Implicit uniform | U-S |
-| Euler | MUSCL `minmod` | SSPRK3 | Explicit widths | U-S |
-| Euler | MUSCL `mc` | FE | Implicit uniform | U-L |
-| Euler | MUSCL `mc` | FE | Explicit widths | U-L |
-| Euler | MUSCL `mc` | SSPRK2 | Implicit uniform | U-L + U-S |
-| Euler | MUSCL `mc` | SSPRK2 | Explicit widths | U-L + U-S |
-| Euler | MUSCL `mc` | SSPRK3 | Implicit uniform | U-L + U-S |
-| Euler | MUSCL `mc` | SSPRK3 | Explicit widths | U-L + U-S |
-| Euler | MUSCL `superbee` | FE | Implicit uniform | U-L |
-| Euler | MUSCL `superbee` | FE | Explicit widths | U-L |
-| Euler | MUSCL `superbee` | SSPRK2 | Implicit uniform | U-L + U-S |
-| Euler | MUSCL `superbee` | SSPRK2 | Explicit widths | U-L + U-S |
-| Euler | MUSCL `superbee` | SSPRK3 | Implicit uniform | U-L + U-S |
-| Euler | MUSCL `superbee` | SSPRK3 | Explicit widths | U-L + U-S |
-| Euler | MUSCL `vanleer` | FE | Implicit uniform | U-L |
-| Euler | MUSCL `vanleer` | FE | Explicit widths | U-L |
-| Euler | MUSCL `vanleer` | SSPRK2 | Implicit uniform | U-L + U-S |
-| Euler | MUSCL `vanleer` | SSPRK2 | Explicit widths | U-L + U-S |
-| Euler | MUSCL `vanleer` | SSPRK3 | Implicit uniform | U-L + U-S |
-| Euler | MUSCL `vanleer` | SSPRK3 | Explicit widths | U-L + U-S |
-| Euler | MUSCL `vanalbada` | FE | Implicit uniform | U-L |
-| Euler | MUSCL `vanalbada` | FE | Explicit widths | U-L |
-| Euler | MUSCL `vanalbada` | SSPRK2 | Implicit uniform | U-L + U-S |
-| Euler | MUSCL `vanalbada` | SSPRK2 | Explicit widths | U-L + U-S |
-| Euler | MUSCL `vanalbada` | SSPRK3 | Implicit uniform | U-L + U-S |
-| Euler | MUSCL `vanalbada` | SSPRK3 | Explicit widths | U-L + U-S |
+| Euler | MUSCL `minmod` | SSPRK2 | Implicit uniform | U-S1 |
+| Euler | MUSCL `minmod` | SSPRK2 | Explicit widths | U-S1 |
+| Euler | MUSCL `minmod` | SSPRK3 | Implicit uniform | U-S1 |
+| Euler | MUSCL `minmod` | SSPRK3 | Explicit widths | U-S1 |
+| Euler | MUSCL `mc` | FE | Implicit uniform | U-L2 |
+| Euler | MUSCL `mc` | FE | Explicit widths | U-L2 |
+| Euler | MUSCL `mc` | SSPRK2 | Implicit uniform | U-L2 + U-S1 |
+| Euler | MUSCL `mc` | SSPRK2 | Explicit widths | U-L2 + U-S1 |
+| Euler | MUSCL `mc` | SSPRK3 | Implicit uniform | U-L2 + U-S1 |
+| Euler | MUSCL `mc` | SSPRK3 | Explicit widths | U-L2 + U-S1 |
+| Euler | MUSCL `superbee` | FE | Implicit uniform | U-L2 |
+| Euler | MUSCL `superbee` | FE | Explicit widths | U-L2 |
+| Euler | MUSCL `superbee` | SSPRK2 | Implicit uniform | U-L2 + U-S1 |
+| Euler | MUSCL `superbee` | SSPRK2 | Explicit widths | U-L2 + U-S1 |
+| Euler | MUSCL `superbee` | SSPRK3 | Implicit uniform | U-L2 + U-S1 |
+| Euler | MUSCL `superbee` | SSPRK3 | Explicit widths | U-L2 + U-S1 |
+| Euler | MUSCL `vanleer` | FE | Implicit uniform | U-L2 |
+| Euler | MUSCL `vanleer` | FE | Explicit widths | U-L2 |
+| Euler | MUSCL `vanleer` | SSPRK2 | Implicit uniform | U-L2 + U-S1 |
+| Euler | MUSCL `vanleer` | SSPRK2 | Explicit widths | U-L2 + U-S1 |
+| Euler | MUSCL `vanleer` | SSPRK3 | Implicit uniform | U-L2 + U-S1 |
+| Euler | MUSCL `vanleer` | SSPRK3 | Explicit widths | U-L2 + U-S1 |
+| Euler | MUSCL `vanalbada` | FE | Implicit uniform | U-L2 |
+| Euler | MUSCL `vanalbada` | FE | Explicit widths | U-L2 |
+| Euler | MUSCL `vanalbada` | SSPRK2 | Implicit uniform | U-L2 + U-S1 |
+| Euler | MUSCL `vanalbada` | SSPRK2 | Explicit widths | U-L2 + U-S1 |
+| Euler | MUSCL `vanalbada` | SSPRK3 | Implicit uniform | U-L2 + U-S1 |
+| Euler | MUSCL `vanalbada` | SSPRK3 | Explicit widths | U-L2 + U-S1 |
 | Euler | WENO-JS5 | FE | Implicit uniform | E-F + G-P |
 | Euler | WENO-JS5 | FE | Explicit widths | E-F |
-| Euler | WENO-JS5 | SSPRK2 | Implicit uniform | U-S |
-| Euler | WENO-JS5 | SSPRK2 | Explicit widths | U-S |
-| Euler | WENO-JS5 | SSPRK3 | Implicit uniform | U-S |
-| Euler | WENO-JS5 | SSPRK3 | Explicit widths | U-S |
+| Euler | WENO-JS5 | SSPRK2 | Implicit uniform | U-S1 |
+| Euler | WENO-JS5 | SSPRK2 | Explicit widths | U-S1 |
+| Euler | WENO-JS5 | SSPRK3 | Implicit uniform | U-S1 |
+| Euler | WENO-JS5 | SSPRK3 | Explicit widths | U-S1 |
 
 ## Shared hypotheses and stage convention
 
@@ -151,74 +151,120 @@ SSPRK3, `Y2`. Face `i` takes the right trace of cell `i` and the left trace of c
 flux uses the maximum endpoint speed `|m/ρ| + sqrt(γ p/ρ)` for Euler, or `|u|` for Burgers. The update of cell
 `i` uses that single shared face flux with coefficient `−dt/w[i]` on the outgoing-minus-incoming difference.
 
-## U-L — Euler MUSCL limiter family
+## Binding targets and hypotheses
 
-Proposed executable targets in `CFDLean.Exec.FV1D` are `eulerMusclCell` and `eulerMusclStep`, with exact-real
-targets `realEulerMusclPair` and `realEulerMusclReconstruction` in the same namespace. Use the existing
-[`CFDLean.Exec.Limiter`](../CFDLean/Exec/LimiterKernel.lean) and `limiterSlope` on each conservative component.
-For the owner `i`, write `l=i−1` and `r=i+1`. For each conservative component `v`, compute
-`a = 2w[i](v[i]−v[l])/(w[l]+w[i])`, `b = 2w[i](v[r]−v[i])/(w[i]+w[r])` and
-`s = limiterSlope L a b`. The two raw components are `v[i]−s/2` and `v[i]+s/2` in that order. The existing
-`selectEulerPair` keeps both raw Euler vectors if both pass the strict density and pressure test. If either fails,
-it returns the owner mean twice.
+The rows below use these hypotheses and definitions.
 
-- Over the reals the executable pair equals the mathematical pair componentwise for each index and limiter.
-  The mathematical slope is `L.slopeFn` on the same rescaled differences. The executable Forward Euler step
-  agrees in size and in every component with the oriented mathematical Rusanov update using those pairs.
-  The step conserves all three width-weighted totals. The step refinement uses admissible input means.
-- The executable minmod specialization agrees by definitional equality with the accepted
-  `eulerCell .minmod` if the width arithmetic, `Scalar.minmod` reduction and paired selection use the accepted
-  expression order. Use this expression order in the proposed kernel. The bridge to the independent mathematical
-  reconstruction is a proved equality. The step uses the same `reconstructedStep` with that cell callback,
-  which gives the accepted minmod update.
-- For every limiter, an admissible owner mean suffices for both selected traces of that owner to be admissible.
-  Therefore admissible means throughout an array give admissible oriented face traces. Each limiter returns
-  zero for two zero differences, so both traces and the one-step update preserve an admissible constant state.
-  Pair refinement and the two trace properties use the shared mesh and Euler hypotheses and require no WENO parameter.
+- **Mesh** means the nonempty periodic array and positive aligned widths described above. An implicit width is supplied
+  directly to the uniform kernels and replicated to length `n` for kernels that take width arrays.
+- **Time** means one prescribed real `dt ≥ 0` for the whole step. **Gas** means `γ > 1`.
+- **Regularization** means `ε > 0` for a WENO-JS5 selection. First order and MUSCL have no WENO parameter.
+- **Admissible field** means every mean satisfies the strict M1 test at the given `γ`. **Admissible stage inputs**
+  means `U0` and `Y1` for SSPRK2, and `U0`, `Y1` and `Y2` for SSPRK3. Each such array must be an
+  admissible field. In the stage-local claim the test applies only to the input of the FE evaluation in question.
+- **Weighted totals** are `Σᵢ w[i] q[i][k]` for each Euler component `k` and `Σᵢ w[i] u[i]` for Burgers.
+  The statements use exact-real arithmetic.
 
-## U-S — Euler SSP composition
+### Euler MUSCL and SSP targets
 
-Proposed executable targets in `CFDLean.Exec.FV1D` are `eulerSsprk2Step` and `eulerSsprk3Step` with a
-componentwise array blend of unchanged length. Use the shared `Time.SSP.ssprk2` and `Time.SSP.ssprk3`
-on periodic real Euler fields as the mathematical binding, parameterized by the corresponding exact-real
-Forward Euler operator.
+Add `eulerMusclCell` and `eulerMusclStep` in `CFDLean.Exec.FV1D` with mathematical targets
+`realEulerMusclPair` and `realEulerMusclReconstruction` in the same namespace. The componentwise backward
+and forward slope inputs are exactly the accepted FVNA-M definitions [`CFDLean.Exec.nuBackDiff` and
+`CFDLean.Exec.nuFwdDiff`](../CFDLean/Exec/NonuniformKernel.lean), applied to the array of one conservative
+component at a time. For owner `i` and component `v`, with `l=i−1` and `r=i+1`, they are
+`a = 2w[i](v[i]−v[l])/(w[l]+w[i])` and `b = 2w[i](v[r]−v[i])/(w[i]+w[r])`.
+Apply the existing [`limiterSlope`](../CFDLean/Exec/LimiterKernel.lean) with `L : CFDLean.Exec.Limiter` to
+get `s`. The two raw components are `v[i]−s/2` and `v[i]+s/2` in that order. The mathematical operator
+uses `L.slopeFn` on those inputs. The existing `selectEulerPair` retains both raw Euler vectors when both
+pass the strict density and pressure test and returns two copies of the owner mean otherwise.
 
-- **Refinement.** With the shared hypotheses and all means admissible at every Forward Euler input,
-  the executable results represent the mathematical SSP results in shape and every component. Compose the
-  accepted first-order `stepArray` or `nonuniformStepArray` with the Euler model for implicit or explicit widths,
-  respectively. Use E-F for the accepted reconstructed Euler minmod and WENO Forward Euler steps and U-L for
-  the limiter family. For reconstructed implicit uniform steps supply the replicated `dx` widths.
-- **Totals and constants.** Each evaluated Forward Euler stage, each Shu–Osher blend and the final output
-  have the initial `Σᵢ w[i] ρ[i]`, `Σᵢ w[i] m[i]` and `Σᵢ w[i] E[i]`. With an admissible constant
-  initial field, every stage and the output equal it. Use the shared hypotheses and the refinement hypotheses
-  for the conservation statement. An admissible constant input alone suffices for constant preservation.
-- **Stage traces.** At any Forward Euler input whose means are admissible, both face traces are admissible.
-  First-order traces are the stage means themselves. U-L and E-A supply the paired selection guarantee
-  for reconstructed traces. This statement is local to the current stage and places no requirement on outputs of
-  other stages.
+Write `acceptedEulerReconstructedFE(method)` for the existing call to `reconstructedStep` with the Euler
+model, half coefficient, prescribed timestep, widths, current array and the callback
+`eulerCell method ε valid widths current`. Over the reals the callback uses `positiveState γ`; the
+minmod case ignores `ε`. This notation refers to the accepted call and introduces no new definition.
+To simplify U-L3, use the accepted minmod arithmetic expression order and the same validity predicate in
+the executable definitions.
 
-## U-B — missing Burgers SSP array bindings
+Add `eulerSsprk2Step` and `eulerSsprk3Step` in `CFDLean.Exec.FV1D`, with componentwise array blends.
+Their FE operator is the one in the Euler FE routes below, evaluated afresh at each FE input. The mathematical
+targets are the shared `Time.SSP.ssprk2` and `Time.SSP.ssprk3` applied to the corresponding exact-real
+periodic Euler FE operator. Use FVA-E or FVNA-F for first order, E-F for the accepted minmod and WENO FE
+operators, and U-L2 for the other limiters. U-L3 relates the accepted minmod route to the new limiter family.
 
-Proposed executable targets in `CFDLean.Exec` are `burgersNonuniformSsprk2`, `burgersNonuniformSsprk3`
-and `burgersWenoSsprk2`. Compose the existing `FV1D.nonuniformStepArray FV1D.burgers` or `burgersWenoStep`
-and scalar array blends with the formulas above. Over the reals, the arrays represent the corresponding
-`Time.SSP` step on the same mathematical first-order or graded WENO operator in every cell, preserve
-the width-weighted sum at every stage and preserve constants. Use the shared periodic, width and fixed-timestep
-hypotheses and `ε > 0` for WENO. The implicit uniform WENO entry uses equal-width specialization. The
-first-order explicit-width SSPRK3 driver composition already runs and receives this binding through the new
-kernel target. B-F and B-3 already bind the WENO Forward Euler and SSPRK3 operators, respectively.
+### Burgers SSP targets
+
+Add `burgersNonuniformSsprk2`, `burgersNonuniformSsprk3` and `burgersWenoSsprk2` in `CFDLean.Exec`.
+Compose `FV1D.nonuniformStepArray FV1D.burgers` or `burgersWenoStep` with scalar array blends as specified
+above. The mathematical targets are the corresponding `Time.SSP` compositions of the FVNA-F first-order
+or B-F graded WENO operator. The explicit-width first-order SSPRK3 driver already uses this composition.
+
+## Proposed obligations
+
+Target names in the Euler rows are relative to `CFDLean.Exec.FV1D`; those in the Burgers rows are relative to
+`CFDLean.Exec`. Targets are proposed names. Each joint RK2/RK3 statement applies separately to either order.
+
+| ID | Hypotheses | Statement | Binding targets |
+|---|---|---|---|
+| U-L1 | Mesh, Gas, any limiter and in-range owner. | The executable selected pair equals the mathematical pair for both endpoints and all three components, using the exact-real validity test. | `eulerMusclCell_refines`, for `eulerMusclCell` and `realEulerMusclPair`. |
+| U-L2 | Mesh, Time, Gas, any limiter and an admissible input field. | The executable MUSCL FE step agrees in length and every component with the oriented mathematical Rusanov step. | `eulerMusclStep_refines`, for `eulerMusclStep` and `realEulerMusclReconstruction`. |
+| U-L3 | Common executable arithmetic, array, widths, model and validity arguments; any in-range owner for the pair equality. | `eulerMusclCell .minmod` equals `eulerCell .minmod` pointwise, and `eulerMusclStep .minmod` equals `acceptedEulerReconstructedFE(.minmod)` as an array, for any unused `ε`. Prove both equalities, by definitional equality where possible. | `eulerMusclCell_minmod`, `eulerMusclStep_minmod`. |
+| U-L4 | Mesh, Gas, any limiter, an in-range owner and an admissible mean at that owner. | Both selected MUSCL traces of that owner are admissible. Applying the claim to every owner gives two admissible traces at every oriented face when all means are admissible. | `eulerMusclCell_admissible`, for `eulerMusclCell` and `selectEulerPair`. |
+| U-L5 | Mesh, Gas, any limiter and an admissible constant field. Also Time for the FE statement. | Both selected endpoints equal the constant at each owner and the FE result is the same constant array. | `eulerMusclCell_constant`, `eulerMusclStep_constant`. |
+| U-L6 | Mesh, Time, Gas and any limiter over the reals. | The MUSCL FE step preserves each of the three weighted totals on every real input array of matching length. | `eulerMusclStep_weightedTotals`, for `eulerMusclStep`. |
+| U-S1 | Mesh, Time, Gas, Regularization and admissible stage inputs. | The Euler SSP result represents the selected mathematical SSP operator in length and all three components. | `eulerSsprk2Step_refines`, `eulerSsprk3Step_refines`. |
+| U-S2 | Mesh, Time, Gas and Regularization over the reals. | Each FE output, each Shu–Osher blend and the final output have the initial three weighted totals for every real input array of matching length. | `eulerSsprk2Stages_weightedTotals`, `eulerSsprk3Stages_weightedTotals`. |
+| U-S3 | Mesh, Time, Gas, Regularization and an admissible constant initial field. | Each FE output, each blend and the final output equal the initial constant array. | `eulerSsprk2Stages_constant`, `eulerSsprk3Stages_constant`. |
+| U-S4 | Mesh, Time, Gas and Regularization. The means of the particular FE input under consideration are admissible. | At that FE evaluation every face receives two admissible traces. First order uses the current means, MUSCL uses the paired fallback, and WENO uses the accepted E-A fallback. | `eulerSsprk2Stage_tracesAdmissible`, `eulerSsprk3Stage_tracesAdmissible`. |
+| U-B1 | Mesh, Time and Regularization, for the three proposed Burgers compositions. | Each executable SSP result represents its corresponding periodic mathematical operator in length and at each index. | `burgersNonuniformSsprk2_refines`, `burgersNonuniformSsprk3_refines`, `burgersWenoSsprk2_refines`. |
+| U-B2 | Mesh, Time and Regularization over the reals, for the same three compositions. | Every FE output, blend and final output retains the initial scalar weighted total. | `burgersNonuniformSsprk2Stages_weightedTotal`, `burgersNonuniformSsprk3Stages_weightedTotal`, `burgersWenoSsprk2Stages_weightedTotal`. |
+| U-B3 | Mesh, Time, Regularization and a constant real initial field, for the same three compositions. | Every FE output, blend and final output equals the initial constant array. | `burgersNonuniformSsprk2Stages_constant`, `burgersNonuniformSsprk3Stages_constant`, `burgersWenoSsprk2Stages_constant`. |
+| U-I | Any well-typed selectors and kernel arguments in the common arithmetic backend, for either model. | The unified entry point equals the specific step in the dispatch table for every reconstruction, integrator and mesh. Prove an equation for each selector case by reduction or a dispatch lemma. | `CFDLean.Exec.FV1D.burgersStep_dispatch` and `CFDLean.Exec.FV1D.eulerStep_dispatch`, for `burgersStep` and `eulerStep`. |
+
+For U-L6 and U-S2 conservation uses the same face value in two adjacent updates. The real operations
+in the kernels are total. These statements require neither admissible means nor the refinement hypotheses.
+The coverage matrix is informative. U-I is the dispatch obligation that transfers each matrix entry's
+refinement to the unified call under that refinement's own hypotheses.
 
 ## Type stability and shared interface
 
 Preserve [the pinned types](../evidence/raw-types.json) and all accepted declarations. In particular,
 [`CFDLean.Exec.FV1D.EulerReconstruction`](../CFDLean/Exec/EulerReconstruction.lean) retains its original
-`.minmod` and `.weno` constructors. Define the targets above alongside them. Use a new shared `ReconstructionOption` with cases for first order,
-MUSCL with an existing `Limiter`, and WENO-JS5 with a regularization parameter. Use a new shared `TimeIntegrator`
-with FE, SSPRK2 and SSPRK3. Both model entry points take these same selectors, the implicit-width or
-explicit-width mesh input, and the prescribed `dt`. Use compatibility dispatch to the accepted FE, WENO
-and scalar SSP definitions where their entries exist. Reuse the pinned WENO implementation and exact-real binding
-for both Euler meshes. The compatibility statements for minmod and shared widths keep the old and new entry
-points aligned. Driver flags, parsing and timestepping policy are planned for PR-U1a.
+`.minmod` and `.weno` constructors. Define the new targets alongside the accepted declarations.
+
+In `CFDLean.Exec.FV1D`, propose shared `ReconstructionOption` cases `.firstOrder`, `.muscl L` and
+`.wenoJS5 ε`; shared `TimeIntegrator` cases `.forwardEuler`, `.ssprk2` and `.ssprk3`; and shared
+`MeshOption` cases `.uniform dx` and `.explicit widths`. Both entry points take these same selectors,
+the prescribed `dt` and the model's cell array. The Euler entry point also takes the Euler gas and arithmetic
+arguments needed to build the model and apply the validity test. When a route takes a width array, the implicit
+route passes `Array.replicate U.size dx`. An explicit route passes the supplied array even when its entries all
+happen to be equal. Driver flags, parsing and timestepping policy are planned for PR-U1a.
+
+In the dispatch table, targets prefixed `FV1D.` are in `CFDLean.Exec.FV1D`. The other Burgers targets
+are in `CFDLean.Exec`, and the other Euler targets are in `CFDLean.Exec.FV1D` or are the accepted call
+notation above. Each target receives the same `dt`, data and relevant model and reconstruction parameters.
+The implicit first-order Burgers routes use the E0 array family for all three integrators. The FVA-B
+binding records the shared FV1D one-step operator for the same exact-real first-order scheme.
+
+| Model | Reconstruction | Integrator | Implicit uniform target | Explicit-width target |
+|---|---|---|---|---|
+| Burgers | First order | FE | `eulerStepArray` | `FV1D.nonuniformStepArray FV1D.burgers` |
+| Burgers | First order | SSPRK2 | `ssprk2StepArray` | `burgersNonuniformSsprk2` |
+| Burgers | First order | SSPRK3 | `ssprk3StepArray` | `burgersNonuniformSsprk3` |
+| Burgers | MUSCL, each `L` | FE | `limiterEulerStepArray L` | `nuLimiterEulerStepArray L` |
+| Burgers | MUSCL, each `L` | SSPRK2 | `limiterSsprk2StepArray L` | `nuLimiterSsprk2StepArray L` |
+| Burgers | MUSCL, each `L` | SSPRK3 | `limiterSsprk3StepArray L` | `nuLimiterSsprk3StepArray L` |
+| Burgers | WENO-JS5 | FE | `burgersWenoStep` | `burgersWenoStep` |
+| Burgers | WENO-JS5 | SSPRK2 | `burgersWenoSsprk2` | `burgersWenoSsprk2` |
+| Burgers | WENO-JS5 | SSPRK3 | `burgersWenoSsprk3` | `burgersWenoSsprk3` |
+| Euler | First order | FE | `stepArray` with Euler model | `nonuniformStepArray` with Euler model |
+| Euler | MUSCL minmod | FE | `acceptedEulerReconstructedFE(.minmod)` | `acceptedEulerReconstructedFE(.minmod)` |
+| Euler | MUSCL, each other `L` | FE | `eulerMusclStep L` | `eulerMusclStep L` |
+| Euler | WENO-JS5 | FE | `acceptedEulerReconstructedFE(.weno)` | `acceptedEulerReconstructedFE(.weno)` |
+| Euler | Each reconstruction | SSPRK2 | `eulerSsprk2Step` | `eulerSsprk2Step` |
+| Euler | Each reconstruction | SSPRK3 | `eulerSsprk3Step` | `eulerSsprk3Step` |
+
+The [draft result map](FV1D-unified-results.json) records the obligations and their control. It is ready
+for independent contract review with empty declaration bindings.
 
 ## Exact controls
 
@@ -229,12 +275,15 @@ rational expected outputs.
 
 | Control | Inputs | Expected output |
 |---|---|---|
-| Physical contact (U-L, U-S) | Widths `(320/121, 105/169, 320/121, 105/169)`, `γ=2`, `dt=53760/173641`. Densities `(64/169, 441/121, 64/169, 441/121)`, `m=0`, `E=1/2`. FE and both SSP schemes for first order and every limiter. | All totals `(133570/20449, 0, 66785/20449)`. `Y1=Z2` has density 1 throughout. SSPRK2 ends with alternating densities `(233/338, 281/121)`. SSPRK3 uses alternating `Y2` densities `(361/676, 361/121)` and ends with `(4777/6422, 14417/6897)`. Momentum and energy stay `0` and `1/2`. All stages avoid fallback. |
-| Smooth fixed-speed sweep (U-L, U-S) | Widths `(1, 3/2, 1, 1/2)`, densities `(1, 5/4, 1, 3/4)`, `m=0`, `E=1`, `γ=2`, `dt=1/32`, prescribed face dissipation speed 2. First order and all six limiters with FE and both SSP schemes. | All totals `(17/4, 0, 4)`. Cell 1 density after the first FE evaluation in method order first, none, minmod, mc, superbee, vanleer, vanalbada is `(119/96, 1793/1440, 199/160, 1793/1440, 359/288, 239/192, 677/544)`. All stages avoid fallback. |
-| Fallback through SSPRK3 (U-L, U-S) | Widths `(1, 1, 1, 2)`, means `((1,−3,5),(1,−2,3),(1,−1,3),(1,−1,3))`, `γ=2`, `dt=1/1024`, prescribed dissipation speed 5 and minmod. | Fallback at cell 1 in each of the three FE evaluations. Totals `(5, −8, 17)` throughout. `Y1[1]=(1023/1024,−2045/1024,6143/2048)`. |
-| Pinned minmod trace (U-L) | Unit widths on the first three means of the fallback control, `γ=2`, owner 1. See [FVT lines 11–20](../benchmarks/ReviewCases/EulerTraces.lean#L11-L20) and [reconstructed Euler lines 9–18](../benchmarks/ReviewCases/EulerReconstructedStep.lean#L9-L18). | Raw pressures `(−1/8, 15/8)`. Selected pair `((1,−2,3),(1,−2,3))`. |
-| Constant Euler (U-L, U-S) | Uniform unit widths and explicit widths `(1, 3/2, 1, 1/2)`, every mean `(7,7,16)`, `γ=7/5`, `dt=1/16`, `ε=1`. Both SSP schemes for first order, all limiters and WENO. | Every stage equals the initial field, with totals `(28,28,64)` on each mesh and no fallback. |
-| Scalar first order and WENO (U-B) | Widths `(1, 3/2, 1, 1/2)` and unit widths, data `(0,1/4,0,−1/4)`, `dt=1/16`, `ε=1`. First-order SSPRK2/3 and WENO SSPRK2. | Weighted totals `1/4` and `0`, respectively, at every stage. For graded first-order SSPRK2 the final cell 0 is `47/2359296`. For uniform WENO SSPRK2, `Y1[1]=13101135240449/52528384210400` and cells 1 and 3 of the final field are exact negatives of one another. The oracle prints all final fractions on both meshes. |
+| Physical contact (U-L2, U-L6, U-S1, U-S2, U-I) | Widths `(320/121, 105/169, 320/121, 105/169)`, `γ=2`, `dt=53760/173641`. Densities `(64/169, 441/121, 64/169, 441/121)`, `m=0`, `E=1/2`. FE and both SSP schemes for first order and every limiter. | All totals `(133570/20449, 0, 66785/20449)`. `Y1=Z2` has density 1 throughout. SSPRK2 ends with alternating densities `(233/338, 281/121)`. SSPRK3 uses alternating `Y2` densities `(361/676, 361/121)` and ends with `(4777/6422, 14417/6897)`. Momentum and energy stay `0` and `1/2`. All stages avoid fallback. |
+| Smooth fixed-speed sweep (U-L1, U-L6, U-S2) | Widths `(1, 3/2, 1, 1/2)`, densities `(1, 5/4, 1, 3/4)`, `m=0`, `E=1`, `γ=2`, `dt=1/32`, prescribed face dissipation speed 2. First order and all six limiters with FE and both SSP schemes. | All totals `(17/4, 0, 4)`. Cell 1 density after the first FE evaluation in method order first, none, minmod, mc, superbee, vanleer, vanalbada is `(119/96, 1793/1440, 199/160, 1793/1440, 359/288, 239/192, 677/544)`. All stages avoid fallback. |
+| Fallback through SSPRK3 (U-L4, U-S4) | Widths `(1, 1, 1, 2)`, means `((1,−3,5),(1,−2,3),(1,−1,3),(1,−1,3))`, `γ=2`, `dt=1/1024`, prescribed dissipation speed 5 and minmod. | Fallback at cell 1 in each of the three FE evaluations. Totals `(5, −8, 17)` throughout. `Y1[1]=(1023/1024,−2045/1024,6143/2048)`. |
+| Pinned minmod trace (U-L1, U-L3, U-L4) | Unit widths on the first three means of the fallback control, `γ=2`, owner 1. See [FVT lines 11–20](../benchmarks/ReviewCases/EulerTraces.lean#L11-L20) and [reconstructed Euler lines 9–18](../benchmarks/ReviewCases/EulerReconstructedStep.lean#L9-L18). | Raw pressures `(−1/8, 15/8)`. Selected pair `((1,−2,3),(1,−2,3))`. |
+| Constant Euler (U-L5, U-S3, U-I) | Uniform unit widths and explicit widths `(1, 3/2, 1, 1/2)`, every mean `(7,7,16)`, `γ=7/5`, `dt=1/16`, `ε=1`. Both SSP schemes for first order, all limiters and WENO. | Every stage equals the initial field, with totals `(28,28,64)` on each mesh and no fallback. |
+| Scalar first order and WENO (U-B1, U-B2, U-I) | Widths `(1, 3/2, 1, 1/2)` and unit widths, data `(0,1/4,0,−1/4)`, `dt=1/16`, `ε=1`. First-order SSPRK2/3 and WENO SSPRK2. | Weighted totals `1/4` and `0`, respectively, at every stage. For graded first-order SSPRK2 the final cell 0 is `47/2359296`. For uniform WENO SSPRK2, `Y1[1]=13101135240449/52528384210400` and cells 1 and 3 of the final field are exact negatives of one another. The oracle prints all final fractions on both meshes. |
+| Constant Burgers (U-B3, U-I) | Unit widths and explicit widths `(1, 3/2, 1, 1/2)`, means `(1/4, 1/4, 1/4, 1/4)`, `dt=1/16`, `ε=1`. First-order SSPRK2/3 and WENO SSPRK2. | Every stage equals the initial field and the weighted total is 1 on each mesh. |
+
+The oracle gives numerical checkpoints for representative U-I routes. The dispatch equations themselves bind the unified executable entry points.
 
 The accepted trace controls stop before the flux. For the physical contact, pressure is `1/2` throughout and
 the input densities at every FE evaluation are rational squares, so the exact sound speeds are rational.

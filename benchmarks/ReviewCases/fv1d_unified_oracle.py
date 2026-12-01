@@ -296,6 +296,12 @@ def main():
     y1, _ = advance(uniform, scalar, "weno", Q(1, 16), None, None)
     assert y1[1] == state(Q(13101135240449, 52528384210400))
 
+    scalar_constant = (state(Q(1, 4)),) * 4
+    for mesh in (widths, uniform):
+        for method, order in (("first", 2), ("first", 3), ("weno", 2)):
+            out, _ = run("constant-burgers", mesh, scalar_constant, method, Q(1, 16), None, order)
+            assert out == scalar_constant and totals(mesh, out) == (Q(1),)
+
 
 if __name__ == "__main__":
     main()

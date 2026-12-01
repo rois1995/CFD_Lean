@@ -1,0 +1,104 @@
+{
+  "scope": "specifications/FV1D-unified-proposal.md",
+  "status": "draft",
+  "results": [
+    {
+      "id": "U-L1",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-L2",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-L3",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-L4",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-L5",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-L6",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-S1",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-S2",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-S3",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-S4",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-B1",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-B2",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-B3",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    },
+    {
+      "id": "U-I",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+      ]
+    }
+  ]
+}
