@@ -1160,6 +1160,9 @@ def main(record_raw_types=False):
          ["LR-A1-K", "LR-A1-A", "LR-A1-O", "LR-A1-R", "LR-A1-Z", "MD-MESH-LR"]),
         ("MD-MUSCL-X", "MD-muscl-exec", "MD-muscl-exec", "8585f8006b93be9bacb14a7dce0fbd50daf78127",
          ["MD-MUSCL-X-I", "MD-MUSCL-X-E", "MD-MUSCL-X-S"]),
+        ("FV1D-U", "FV1D-unified", "FV1D-unified", "d7ff84b2575ea8b736b902f651081304f32853ce",
+         ["U-L1", "U-L2", "U-L3", "U-L4", "U-L5", "U-L6", "U-S1", "U-S2", "U-S3", "U-S4",
+          "U-B1", "U-B2", "U-B3", "U-I"]),
         ("MD-MUSCL", "MD-muscl", "MD-muscl", "309058d8a910e8b0bfa6d3f689256039fed40490",
          ["MD-MUSCL-F", "MD-MUSCL-B", "MD-MUSCL-Z", "MD-MUSCL-K", "MD-MUSCL-C", "MD-MUSCL-R",
           "MD-MUSCL-A"]),
@@ -1189,6 +1192,17 @@ def main(record_raw_types=False):
             for control in results[-1]["controls"]:
                 if not (ROOT / control).is_file():
                     raise ValueError(f"Missing E1S control: {control}")
+        if milestone == "FV1D-U":
+            oracle = "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+            if read_source(oracle) != git_blob(revision, oracle):
+                raise ValueError("FV1D-U oracle differs from its pinned proposal revision")
+            freeze = "reviews/FV1D-U/Contract_Freeze.md"
+            if record["status"] != "frozen" or record.get("freeze_record") != freeze:
+                raise ValueError("Missing FV1D-U freeze")
+            read_source(freeze)
+            if any(r["declarations"] or r["controls"] != [oracle] for r in results):
+                raise ValueError("FV1D-U scope freeze requires empty bindings and the reviewed oracle")
+            continue
         if milestone == "MD-MUSCL-X":
             for control in ("md_muscl_exec_oracle.py", "md_muscl_oracle.py", "lr_periodic_seam_oracle.py",
                             "periodic_mesh_oracle.py", "fixed_mesh_linear_oracle.py"):
