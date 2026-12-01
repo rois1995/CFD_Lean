@@ -800,8 +800,24 @@
       "status": "accepted",
       "evidence": [
         {
-          "id": "MD-MESH",
-          "type": "milestones",
+          "id": "MD-MESH-G",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/MD-periodic-mesh-results.json"
+          ]
+        },
+        {
+          "id": "MD-MESH-I",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/MD-periodic-mesh-results.json"
+          ]
+        },
+        {
+          "id": "MD-MESH-X",
+          "type": "result_ids",
           "status": "accepted",
           "paths": [
             "specifications/MD-periodic-mesh-results.json"
@@ -812,6 +828,36 @@
         "references/MD-periodic-mesh.md",
         "reviews/MD-MESH/Contract_Freeze.md",
         "reviews/MD-MESH/Acceptance.md"
+      ]
+    },
+    {
+      "id": "periodic_linear_traces",
+      "label": "Periodic scalar linear traces and stencil refinement",
+      "parent": "multidimensional",
+      "kind": "numerical_method",
+      "status": "accepted",
+      "evidence": [
+        {
+          "id": "LR-A1",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/MD-linear-reconstruction-amendment-1-results.json"
+          ]
+        },
+        {
+          "id": "MD-MESH-LR",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/MD-periodic-mesh-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "references/MD-linear-reconstruction-amendment-1.md",
+        "reviews/LR/Amendment-1_Contract_Freeze.md",
+        "reviews/LR/Amendment-1_Acceptance.md"
       ]
     },
     {
@@ -1141,6 +1187,11 @@
     {
       "source": "multidimensional",
       "target": "periodic_mesh_2d",
+      "kind": "contains"
+    },
+    {
+      "source": "multidimensional",
+      "target": "periodic_linear_traces",
       "kind": "contains"
     },
     {

@@ -32,6 +32,12 @@
       <data key="node_module">CFDLean.Discrete.FixedMeshReconstruction</data>
       <data key="node_path">CFDLean/Discrete/FixedMeshReconstruction.lean</data>
     </node>
+    <node id="CFDLean.Discrete.FixedMeshReconstructionSeam">
+      <data key="node_label">CFDLean.Discrete.FixedMeshReconstructionSeam</data>
+      <data key="node_layer">Discrete</data>
+      <data key="node_module">CFDLean.Discrete.FixedMeshReconstructionSeam</data>
+      <data key="node_path">CFDLean/Discrete/FixedMeshReconstructionSeam.lean</data>
+    </node>
     <node id="CFDLean.Discrete.Galerkin">
       <data key="node_label">CFDLean.Discrete.Galerkin</data>
       <data key="node_layer">Discrete</data>
@@ -163,6 +169,12 @@
       <data key="node_layer">Discrete</data>
       <data key="node_module">CFDLean.Discrete.PeriodicMesh2D</data>
       <data key="node_path">CFDLean/Discrete/PeriodicMesh2D.lean</data>
+    </node>
+    <node id="CFDLean.Discrete.PeriodicMeshSeam">
+      <data key="node_label">CFDLean.Discrete.PeriodicMeshSeam</data>
+      <data key="node_layer">Discrete</data>
+      <data key="node_module">CFDLean.Discrete.PeriodicMeshSeam</data>
+      <data key="node_path">CFDLean/Discrete/PeriodicMeshSeam.lean</data>
     </node>
     <node id="CFDLean.Entropy.PairFlux">
       <data key="node_label">CFDLean.Entropy.PairFlux</data>
@@ -373,6 +385,12 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.PeriodicMesh2D</data>
       <data key="node_path">CFDLean/Exec/PeriodicMesh2D.lean</data>
+    </node>
+    <node id="CFDLean.Exec.PeriodicMeshSeam">
+      <data key="node_label">CFDLean.Exec.PeriodicMeshSeam</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.PeriodicMeshSeam</data>
+      <data key="node_path">CFDLean/Exec/PeriodicMeshSeam.lean</data>
     </node>
     <node id="CFDLean.Exec.RealScalar">
       <data key="node_label">CFDLean.Exec.RealScalar</data>
@@ -1610,6 +1628,12 @@
       <data key="node_module">benchmarks.ReviewCases.PeriodicMesh2D</data>
       <data key="node_path">benchmarks/ReviewCases/PeriodicMesh2D.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.PeriodicMeshSeam">
+      <data key="node_label">benchmarks.ReviewCases.PeriodicMeshSeam</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.PeriodicMeshSeam</data>
+      <data key="node_path">benchmarks/ReviewCases/PeriodicMeshSeam.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.Reconstruction">
       <data key="node_label">benchmarks.ReviewCases.Reconstruction</data>
       <data key="node_layer">Benchmarks</data>
@@ -1662,6 +1686,11 @@
       <data key="edge_target_layer">Discrete</data>
     </edge>
     <edge source="CFDLean.Discrete.FixedMeshReconstruction" target="CFDLean.Discrete.FixedGeometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Discrete</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Discrete.FixedMeshReconstructionSeam" target="CFDLean.Discrete.FixedMeshReconstruction">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Discrete</data>
       <data key="edge_target_layer">Discrete</data>
@@ -1807,6 +1836,16 @@
       <data key="edge_target_layer">Discrete</data>
     </edge>
     <edge source="CFDLean.Discrete.PeriodicMesh2D" target="CFDLean.Discrete.FixedGeometry">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Discrete</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Discrete.PeriodicMeshSeam" target="CFDLean.Discrete.FixedMeshReconstructionSeam">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Discrete</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Discrete.PeriodicMeshSeam" target="CFDLean.Discrete.PeriodicMesh2D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Discrete</data>
       <data key="edge_target_layer">Discrete</data>
@@ -2122,6 +2161,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.PeriodicMesh2D" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.PeriodicMeshSeam" target="CFDLean.Discrete.PeriodicMeshSeam">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Exec.PeriodicMeshSeam" target="CFDLean.Exec.PeriodicMesh2D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -4306,6 +4355,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Discrete</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Discrete.FixedMeshReconstructionSeam">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Discrete.Galerkin">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -4397,6 +4451,11 @@
       <data key="edge_target_layer">Discrete</data>
     </edge>
     <edge source="CFDLean" target="CFDLean.Discrete.PeriodicMesh2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Discrete.PeriodicMeshSeam">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Discrete</data>
@@ -4537,6 +4596,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean" target="CFDLean.Exec.PeriodicMesh2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.PeriodicMeshSeam">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
@@ -5217,6 +5281,11 @@
       <data key="edge_target_layer">Discrete</data>
     </edge>
     <edge source="benchmarks.ReviewCases.PeriodicMesh2D" target="CFDLean.Exec.PeriodicMesh2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.PeriodicMeshSeam" target="CFDLean.Exec.PeriodicMeshSeam">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
