@@ -521,6 +521,23 @@
       ]
     },
     {
+      "id": "periodic_scalar_muscl",
+      "label": "Periodic scalar MUSCL and local trace bounds",
+      "parent": "multidimensional",
+      "kind": "numerical_method",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "MD-MUSCL"
+        ]
+      },
+      "docs": [
+        "references/MD-muscl.md",
+        "reviews/MD-MUSCL/Contract_Freeze.md",
+        "reviews/MD-MUSCL/Acceptance.md"
+      ]
+    },
+    {
       "id": "fixed_mesh_fv2d",
       "label": "Shared fixed-mesh execution and refinement",
       "parent": "multidimensional",

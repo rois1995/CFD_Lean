@@ -405,12 +405,15 @@
     "CFDLean.Schemes.Euler.Nonuniform",
     "CFDLean.Schemes.Euler.NonuniformControls",
     "CFDLean.Schemes.FixedMeshEuler",
+    "CFDLean.Schemes.PeriodicScalarMUSCL",
+    "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
     "CFDLean.Schemes.Roe.Flux",
     "CFDLean.Schemes.Scalar.Lipschitz",
     "CFDLean.Schemes.Scalar.Monotone",
     "CFDLean.Schemes.Scalar.NumericalFlux",
     "CFDLean.Schemes.ScalarAdvection",
     "CFDLean.Schemes.ScalarAdvectionGeometry",
+    "CFDLean.Schemes.ScalarMUSCL",
     "CFDLean.Time.Controls",
     "CFDLean.Time.ExplicitEuler",
     "CFDLean.Time.ForwardEuler",
@@ -447,14 +450,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 6698,
+    "roots": 6782,
     "unsafe_reached": [],
-    "visited": 66621
+    "visited": 66709
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "58b5eb99fccfb7b2871c81c829dc2b660a94ae314965fb75ef40ee97b9027ba4"
+      "sha256": "a63127b2191c8a258d6036748e14a0d6e22d30f2ae05f1844fb224e9decc4c6f"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -1248,6 +1251,14 @@
       "path": "CFDLean/Schemes/FixedMeshEuler.lean",
       "sha256": "02333b3fcdb30d9028ad70c6003d3619a124662f942d254797382ff1d8f1c85a"
     },
+    "CFDLean.Schemes.PeriodicScalarMUSCL": {
+      "path": "CFDLean/Schemes/PeriodicScalarMUSCL.lean",
+      "sha256": "c627675c64eabf07be25f81a5034e5f1d83b7a9f20e69e0cadd6834930488ae3"
+    },
+    "CFDLean.Schemes.PeriodicScalarMUSCLAffine": {
+      "path": "CFDLean/Schemes/PeriodicScalarMUSCLAffine.lean",
+      "sha256": "56274737f26122b1c4293171b248d6b3f70f538cd9ba5bbeb157577e99837c50"
+    },
     "CFDLean.Schemes.Roe.Flux": {
       "path": "CFDLean/Schemes/Roe/Flux.lean",
       "sha256": "17bb3e4b14cb503f24a0594c8a6deb5440897f7176944d74eb27ae3333025f0b"
@@ -1271,6 +1282,10 @@
     "CFDLean.Schemes.ScalarAdvectionGeometry": {
       "path": "CFDLean/Schemes/ScalarAdvectionGeometry.lean",
       "sha256": "74c3bbc3081db7c0e58ff9c7c68742f3ec99cd9c7111881a473cbce80feb9674"
+    },
+    "CFDLean.Schemes.ScalarMUSCL": {
+      "path": "CFDLean/Schemes/ScalarMUSCL.lean",
+      "sha256": "839e8306f50c285f30bc3409861bacc666af1def6d4d57c84bf0b885e183e367"
     },
     "CFDLean.Time.Controls": {
       "path": "CFDLean/Time/Controls.lean",
@@ -127151,6 +127166,814 @@
       "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  MeasureTheory.volume (CFDLean.PeriodicMesh2D.cellSet s k) \u2260 \u22a4 \u2227\n    (MeasureTheory.volume (CFDLean.PeriodicMesh2D.cellSet s k)).toReal =\n        (CFDLean.PeriodicMesh2D.geometry h s).volume k \u2227\n      (CFDLean.PeriodicMesh2D.geometry h s).volume k = CFDLean.PeriodicMesh2D.spacing N ^ 2 \u2227\n        0 < (CFDLean.PeriodicMesh2D.geometry h s).volume k",
       "unsafe": false
     },
+    "CFDLean.PeriodicScalarMUSCL.AffineSamples": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.dot",
+        "CFDLean.PeriodicMesh2D.centroid",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.PeriodicScalarMUSCL.AffineSamples",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 \u211d \u2192 \u211d \u2192 CFDLean.Vector 2 \u2192 (CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.CardinalChart": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Nonwrapping",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.PeriodicScalarMUSCL.CardinalChart",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.chart_neighborDisplacement": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.index_records",
+        "CFDLean.PeriodicScalarMUSCL.CardinalChart",
+        "CFDLean.PeriodicMesh2D.interfaces",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.PeriodicMesh2D.sampleLabels",
+        "_private.CFDLean.Schemes.PeriodicScalarMUSCLAffine.0.CFDLean.PeriodicScalarMUSCL.predecessor_in_chart",
+        "CFDLean.PeriodicMesh2D.Nonwrapping",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.PeriodicMesh2D.displacements",
+        "CFDLean.PeriodicMesh2D.centroid",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicScalarMUSCL.neighborDisplacement",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.PeriodicMesh2D.spacing",
+        "CFDLean.PeriodicMesh2D.faceIndex",
+        "CFDLean.PeriodicMesh2D.chart_displacements"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.PeriodicScalarMUSCL.chart_neighborDisplacement",
+      "raw_type": "\u2200 {N : Nat},\n  LE.le (OfNat.ofNat 2) N \u2192\n    \u2200 (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n      CFDLean.PeriodicScalarMUSCL.CardinalChart k \u2192\n        \u2200 (j : Fin (OfNat.ofNat 4)),\n          Eq (CFDLean.PeriodicScalarMUSCL.neighborDisplacement s k j)\n            (HSub.hSub (CFDLean.PeriodicMesh2D.centroid s (CFDLean.PeriodicScalarMUSCL.incidences s k j).1)\n              (CFDLean.PeriodicMesh2D.centroid s k))",
+      "root": true,
+      "type": "\u2200 {N : \u2115},\n  2 \u2264 N \u2192\n    \u2200 (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n      CFDLean.PeriodicScalarMUSCL.CardinalChart k \u2192\n        \u2200 (j : Fin 4),\n          CFDLean.PeriodicScalarMUSCL.neighborDisplacement s k j =\n            CFDLean.PeriodicMesh2D.centroid s (CFDLean.PeriodicScalarMUSCL.incidences s k j).1 -\n              CFDLean.PeriodicMesh2D.centroid s k",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.factor": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.factor",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 2 \u2264 N \u2192 \u211d \u2192 (CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.factor.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.PeriodicScalarMUSCL.factor.congr_simp",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s s_1 : Real),\n  Eq s s_1 \u2192\n    \u2200 (u u_1 : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n      Eq u u_1 \u2192\n        \u2200 (a a_1 : CFDLean.PeriodicMesh2D.Cell N),\n          Eq a a_1 \u2192 Eq (CFDLean.PeriodicScalarMUSCL.factor h s u a) (CFDLean.PeriodicScalarMUSCL.factor h s_1 u_1 a_1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s s_1 : \u211d),\n  s = s_1 \u2192\n    \u2200 (u u_1 : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n      u = u_1 \u2192\n        \u2200 (a a_1 : CFDLean.PeriodicMesh2D.Cell N),\n          a = a_1 \u2192 CFDLean.PeriodicScalarMUSCL.factor h s u a = CFDLean.PeriodicScalarMUSCL.factor h s_1 u_1 a_1",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.factor.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.factor.eq_1",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n  Eq (CFDLean.PeriodicScalarMUSCL.factor h s u)\n    (CFDLean.ScalarMUSCL.factorAt u (CFDLean.PeriodicScalarMUSCL.rawGradient h s u)\n      (CFDLean.PeriodicScalarMUSCL.incidences s))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n  CFDLean.PeriodicScalarMUSCL.factor h s u =\n    CFDLean.ScalarMUSCL.factorAt u (CFDLean.PeriodicScalarMUSCL.rawGradient h s u)\n      (CFDLean.PeriodicScalarMUSCL.incidences s)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.factor_affine": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicScalarMUSCL.offsets_in_hull",
+        "CFDLean.PeriodicScalarMUSCL.CardinalChart",
+        "CFDLean.ScalarMUSCL.factorAt_of_hull",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient_affine",
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.PeriodicScalarMUSCL.chart_neighborDisplacement",
+        "CFDLean.PeriodicScalarMUSCL.AffineSamples",
+        "CFDLean.dot",
+        "CFDLean.PeriodicMesh2D.centroid",
+        "CFDLean.PeriodicScalarMUSCL.neighborDisplacement",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.PeriodicScalarMUSCL.factor_affine",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s A : Real) (\u03b2 : CFDLean.Vector (OfNat.ofNat 2))\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicScalarMUSCL.CardinalChart k \u2192\n    CFDLean.PeriodicScalarMUSCL.AffineSamples s A \u03b2 u k \u2192\n      Eq (CFDLean.PeriodicScalarMUSCL.factor h s u k) (OfNat.ofNat 1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s A : \u211d) (\u03b2 : CFDLean.Vector 2) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d)\n  (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicScalarMUSCL.CardinalChart k \u2192\n    CFDLean.PeriodicScalarMUSCL.AffineSamples s A \u03b2 u k \u2192 CFDLean.PeriodicScalarMUSCL.factor h s u k = 1",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.factor_constant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.ScalarMUSCL.factorAt_zeroGradient",
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient_constant",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.factor_constant",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s K : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq (CFDLean.PeriodicScalarMUSCL.factor h s (fun x => K) k) (OfNat.ofNat 1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s K : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicScalarMUSCL.factor h s (fun x => K) k = 1",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.factor_eq_factorAt": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.factor_eq_factorAt",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real)\n  (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq (CFDLean.PeriodicScalarMUSCL.factor h s u k)\n    (CFDLean.ScalarMUSCL.factorAt u (CFDLean.PeriodicScalarMUSCL.rawGradient h s u)\n      (CFDLean.PeriodicScalarMUSCL.incidences s) k)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicScalarMUSCL.factor h s u k =\n    CFDLean.ScalarMUSCL.factorAt u (CFDLean.PeriodicScalarMUSCL.rawGradient h s u)\n      (CFDLean.PeriodicScalarMUSCL.incidences s) k",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.flux": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.ScalarMUSCL.fluxWithFactor"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.flux",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 2 \u2264 N \u2192 \u211d \u2192 CFDLean.Vector 2 \u2192 (CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) \u2192 CFDLean.PeriodicMesh2D.Face N \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.half_incidenceOffset": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.PeriodicScalarMUSCL.incidences._proof_1",
+        "CFDLean.PeriodicMesh2D.faceDisplacement",
+        "CFDLean.PeriodicMesh2D.sampleLabels._proof_1",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.PeriodicMesh2D.displacements",
+        "CFDLean.PeriodicScalarMUSCL.neighborDisplacement",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.faceOffsets._proof_1",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.PeriodicScalarMUSCL.half_incidenceOffset",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N) (j : Fin (OfNat.ofNat 4)),\n  Eq (CFDLean.PeriodicScalarMUSCL.incidences s k j).2\n    (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) (CFDLean.PeriodicScalarMUSCL.neighborDisplacement s k j))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N) (j : Fin 4),\n  (CFDLean.PeriodicScalarMUSCL.incidences s k j).2 = (1 / 2) \u2022 CFDLean.PeriodicScalarMUSCL.neighborDisplacement s k j",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.incidences": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.PeriodicScalarMUSCL.incidences._proof_1",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.incidences",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 Fin 4 \u2192 CFDLean.PeriodicMesh2D.Cell N \u00d7 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.incidences._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.incidences._proof_1",
+      "raw_type": "NeZero (HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "NeZero (1 + 1)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.incidences.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.PeriodicScalarMUSCL.incidences._proof_1",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.incidences.eq_1",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq (CFDLean.PeriodicScalarMUSCL.incidences s k)\n    (Matrix.vecCons\n      (Prod.mk (DFunLike.coe (CFDLean.PeriodicMesh2D.neighbor \u27e80, Fin.instOfNat\u27e9) k)\n        (CFDLean.PeriodicMesh2D.faceOffsets s (Prod.mk \u27e80, Fin.instOfNat\u27e9 k)).1)\n      (Matrix.vecCons\n        (Prod.mk (DFunLike.coe (Equiv.symm (CFDLean.PeriodicMesh2D.neighbor \u27e80, Fin.instOfNat\u27e9)) k)\n          (CFDLean.PeriodicMesh2D.faceOffsets s\n              (Prod.mk \u27e80, Fin.instOfNat\u27e9\n                (DFunLike.coe (Equiv.symm (CFDLean.PeriodicMesh2D.neighbor \u27e80, Fin.instOfNat\u27e9)) k))).2)\n        (Matrix.vecCons\n          (Prod.mk (DFunLike.coe (CFDLean.PeriodicMesh2D.neighbor \u27e81, Fin.instOfNat\u27e9) k)\n            (CFDLean.PeriodicMesh2D.faceOffsets s (Prod.mk \u27e81, Fin.instOfNat\u27e9 k)).1)\n          (Matrix.vecCons\n            (Prod.mk (DFunLike.coe (Equiv.symm (CFDLean.PeriodicMesh2D.neighbor \u27e81, Fin.instOfNat\u27e9)) k)\n              (CFDLean.PeriodicMesh2D.faceOffsets s\n                  (Prod.mk \u27e81, Fin.instOfNat\u27e9\n                    (DFunLike.coe (Equiv.symm (CFDLean.PeriodicMesh2D.neighbor \u27e81, Fin.instOfNat\u27e9)) k))).2)\n            Matrix.vecEmpty))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicScalarMUSCL.incidences s k =\n    ![((CFDLean.PeriodicMesh2D.neighbor 0) k, (CFDLean.PeriodicMesh2D.faceOffsets s (0, k)).1),\n      ((Equiv.symm (CFDLean.PeriodicMesh2D.neighbor 0)) k,\n        (CFDLean.PeriodicMesh2D.faceOffsets s (0, (Equiv.symm (CFDLean.PeriodicMesh2D.neighbor 0)) k)).2),\n      ((CFDLean.PeriodicMesh2D.neighbor 1) k, (CFDLean.PeriodicMesh2D.faceOffsets s (1, k)).1),\n      ((Equiv.symm (CFDLean.PeriodicMesh2D.neighbor 1)) k,\n        (CFDLean.PeriodicMesh2D.faceOffsets s (1, (Equiv.symm (CFDLean.PeriodicMesh2D.neighbor 1)) k)).2)]",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.neighborDisplacement": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.displacements",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.PeriodicScalarMUSCL.neighborDisplacement",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 Fin 4 \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.neighborDisplacement.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.displacements",
+        "CFDLean.PeriodicScalarMUSCL.neighborDisplacement",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.PeriodicScalarMUSCL.neighborDisplacement.eq_1",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq (CFDLean.PeriodicScalarMUSCL.neighborDisplacement s k)\n    (Matrix.vecCons (CFDLean.PeriodicMesh2D.displacements s k).1\n      (Matrix.vecCons (Neg.neg (CFDLean.PeriodicMesh2D.displacements s k).1)\n        (Matrix.vecCons (CFDLean.PeriodicMesh2D.displacements s k).2\n          (Matrix.vecCons (Neg.neg (CFDLean.PeriodicMesh2D.displacements s k).2) Matrix.vecEmpty))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicScalarMUSCL.neighborDisplacement s k =\n    ![(CFDLean.PeriodicMesh2D.displacements s k).1, -(CFDLean.PeriodicMesh2D.displacements s k).1,\n      (CFDLean.PeriodicMesh2D.displacements s k).2, -(CFDLean.PeriodicMesh2D.displacements s k).2]",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.offsets_in_hull": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicScalarMUSCL.half_incidenceOffset",
+        "CFDLean.ScalarMUSCL.offsetHull",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.PeriodicScalarMUSCL.neighborDisplacement",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.PeriodicScalarMUSCL.offsets_in_hull",
+      "raw_type": "\u2200 {N : Nat} (s : Real) (k : CFDLean.PeriodicMesh2D.Cell N) (j : Fin (OfNat.ofNat 4)),\n  Membership.mem (CFDLean.ScalarMUSCL.offsetHull (CFDLean.PeriodicScalarMUSCL.neighborDisplacement s k))\n    (CFDLean.PeriodicScalarMUSCL.incidences s k j).2",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (s : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N) (j : Fin 4),\n  (CFDLean.PeriodicScalarMUSCL.incidences s k j).2 \u2208\n    CFDLean.ScalarMUSCL.offsetHull (CFDLean.PeriodicScalarMUSCL.neighborDisplacement s k)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.rawGradient": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.displacement_det_ne",
+        "CFDLean.PeriodicMesh2D.sampleLabels",
+        "CFDLean.FixedMesh.Reconstruction.gradientAt",
+        "CFDLean.PeriodicMesh2D.displacements",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.rawGradient",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 2 \u2264 N \u2192 \u211d \u2192 (CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.rawGradient.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.rawGradient.congr_simp",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s s_1 : Real),\n  Eq s s_1 \u2192\n    \u2200 (u u_1 : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n      Eq u u_1 \u2192\n        \u2200 (k k_1 : CFDLean.PeriodicMesh2D.Cell N),\n          Eq k k_1 \u2192\n            \u2200 (a a_1 : Fin (OfNat.ofNat 2)),\n              Eq a a_1 \u2192\n                Eq (CFDLean.PeriodicScalarMUSCL.rawGradient h s u k a)\n                  (CFDLean.PeriodicScalarMUSCL.rawGradient h s_1 u_1 k_1 a_1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s s_1 : \u211d),\n  s = s_1 \u2192\n    \u2200 (u u_1 : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n      u = u_1 \u2192\n        \u2200 (k k_1 : CFDLean.PeriodicMesh2D.Cell N),\n          k = k_1 \u2192\n            \u2200 (a a_1 : Fin 2),\n              a = a_1 \u2192\n                CFDLean.PeriodicScalarMUSCL.rawGradient h s u k a =\n                  CFDLean.PeriodicScalarMUSCL.rawGradient h s_1 u_1 k_1 a_1",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.rawGradient.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.displacement_det_ne",
+        "CFDLean.PeriodicMesh2D.sampleLabels",
+        "CFDLean.FixedMesh.Reconstruction.gradientAt",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicMesh2D.displacements",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.PeriodicScalarMUSCL.rawGradient.eq_1",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real)\n  (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq (CFDLean.PeriodicScalarMUSCL.rawGradient h s u k)\n    (CFDLean.FixedMesh.Reconstruction.gradientAt CFDLean.PeriodicMesh2D.sampleLabels\n      (CFDLean.PeriodicMesh2D.displacements s) u k \u22ef)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicScalarMUSCL.rawGradient h s u k =\n    CFDLean.FixedMesh.Reconstruction.gradientAt CFDLean.PeriodicMesh2D.sampleLabels\n      (CFDLean.PeriodicMesh2D.displacements s) u k \u22ef",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.rawGradient_affine": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.displacement_det_ne",
+        "CFDLean.PeriodicScalarMUSCL.CardinalChart",
+        "CFDLean.PeriodicMesh2D.sampleLabels",
+        "CFDLean.FixedMesh.Reconstruction.gradientOf",
+        "CFDLean.PeriodicMesh2D.Nonwrapping",
+        "CFDLean.PeriodicMesh2D.gradientAt_affine_chart",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.PeriodicMesh2D.displacements",
+        "CFDLean.PeriodicScalarMUSCL.AffineSamples",
+        "CFDLean.dot",
+        "CFDLean.PeriodicMesh2D.centroid",
+        "CFDLean.FixedMesh.Reconstruction.det",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.PeriodicScalarMUSCL.rawGradient_affine",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s A : Real) (\u03b2 : CFDLean.Vector (OfNat.ofNat 2))\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicScalarMUSCL.CardinalChart k \u2192\n    CFDLean.PeriodicScalarMUSCL.AffineSamples s A \u03b2 u k \u2192 Eq (CFDLean.PeriodicScalarMUSCL.rawGradient h s u k) \u03b2",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s A : \u211d) (\u03b2 : CFDLean.Vector 2) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d)\n  (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicScalarMUSCL.CardinalChart k \u2192\n    CFDLean.PeriodicScalarMUSCL.AffineSamples s A \u03b2 u k \u2192 CFDLean.PeriodicScalarMUSCL.rawGradient h s u k = \u03b2",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.rawGradient_constant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.displacement_det_ne",
+        "CFDLean.PeriodicMesh2D.sampleLabels",
+        "CFDLean.FixedMesh.Reconstruction.gradientAt_constant",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicMesh2D.displacements",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.rawGradient_constant",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s K : Real),\n  Eq (CFDLean.PeriodicScalarMUSCL.rawGradient h s fun x => K) fun x => OfNat.ofNat 0",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s K : \u211d), (CFDLean.PeriodicScalarMUSCL.rawGradient h s fun x => K) = fun x => 0",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.residual": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.ScalarMUSCL.residualWithFactor",
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.residual",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 2 \u2264 N \u2192 \u211d \u2192 CFDLean.Vector 2 \u2192 (CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.residual_balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.closed_balance",
+        "CFDLean.PeriodicScalarMUSCL.residual",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicScalarMUSCL.flux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.residual_balance",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (a : CFDLean.Vector (OfNat.ofNat 2))\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n  Eq (Finset.univ.sum fun k => CFDLean.PeriodicScalarMUSCL.residual h s a u k) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (a : CFDLean.Vector 2) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n  \u2211 k, CFDLean.PeriodicScalarMUSCL.residual h s a u k = 0",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.residual_constant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarAdvection.boundaryFlux",
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.ScalarMUSCL.residualWithFactor",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.PeriodicMesh2D.closure",
+        "CFDLean.PeriodicScalarMUSCL.residual",
+        "CFDLean.ScalarAdvection.flux",
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.PeriodicScalarMUSCL.traces",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicScalarMUSCL.traces_constant",
+        "CFDLean.ScalarAdvection.interiorFlux",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.ScalarAdvection.constant_residual",
+        "CFDLean.ScalarMUSCL.fluxWithFactor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.residual_constant",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (a : CFDLean.Vector (OfNat.ofNat 2)) (K : Real)\n  (k : CFDLean.PeriodicMesh2D.Cell N), Eq (CFDLean.PeriodicScalarMUSCL.residual h s a (fun x => K) k) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (a : CFDLean.Vector 2) (K : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicScalarMUSCL.residual h s a (fun x => K) k = 0",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.step": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.ScalarMUSCL.stepWithFactor",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.step",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 2 \u2264 N \u2192 \u211d \u2192 CFDLean.Vector 2 \u2192 \u211d \u2192 (CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.step_balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicScalarMUSCL.step",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.PeriodicMesh2D.cellSet",
+        "CFDLean.PeriodicMesh2D.volume_geometry",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicScalarMUSCL.flux",
+        "CFDLean.FixedMesh.step_closed",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.step_balance",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (a : CFDLean.Vector (OfNat.ofNat 2)) (dt : Real)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n  Eq\n    (Finset.univ.sum fun k =>\n      HMul.hMul ((CFDLean.PeriodicMesh2D.geometry h s).volume k) (CFDLean.PeriodicScalarMUSCL.step h s a dt u k))\n    (Finset.univ.sum fun k => HMul.hMul ((CFDLean.PeriodicMesh2D.geometry h s).volume k) (u k))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (a : CFDLean.Vector 2) (dt : \u211d) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n  \u2211 k, (CFDLean.PeriodicMesh2D.geometry h s).volume k * CFDLean.PeriodicScalarMUSCL.step h s a dt u k =\n    \u2211 k, (CFDLean.PeriodicMesh2D.geometry h s).volume k * u k",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.step_constant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicScalarMUSCL.step",
+        "CFDLean.PeriodicScalarMUSCL.residual",
+        "CFDLean.PeriodicScalarMUSCL.residual_constant",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.FixedMesh.step_zero_residual"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.step_constant",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (a : CFDLean.Vector (OfNat.ofNat 2)) (dt K : Real)\n  (k : CFDLean.PeriodicMesh2D.Cell N), Eq (CFDLean.PeriodicScalarMUSCL.step h s a dt (fun x => K) k) K",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (a : CFDLean.Vector 2) (dt K : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.PeriodicScalarMUSCL.step h s a dt (fun x => K) k = K",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.trace_bounds": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.ScalarMUSCL.factorAt_bound",
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.ScalarMUSCL.stencilMax",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.PeriodicScalarMUSCL.incidences._proof_1",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.ScalarMUSCL.stencilMin",
+        "CFDLean.FixedMesh.Reconstruction.evaluateAt",
+        "CFDLean.PeriodicScalarMUSCL.traces",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.trace_bounds",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real)\n  (f : CFDLean.PeriodicMesh2D.Face N),\n  have t := CFDLean.PeriodicScalarMUSCL.traces h s u f;\n  have m := (CFDLean.PeriodicMesh2D.geometry h s).interfaces;\n  And\n    (And (LE.le (CFDLean.ScalarMUSCL.stencilMin u (CFDLean.PeriodicScalarMUSCL.incidences s) (m.tail f)) t.1)\n      (LE.le t.1 (CFDLean.ScalarMUSCL.stencilMax u (CFDLean.PeriodicScalarMUSCL.incidences s) (m.tail f))))\n    (And (LE.le (CFDLean.ScalarMUSCL.stencilMin u (CFDLean.PeriodicScalarMUSCL.incidences s) (m.head f)) t.2)\n      (LE.le t.2 (CFDLean.ScalarMUSCL.stencilMax u (CFDLean.PeriodicScalarMUSCL.incidences s) (m.head f))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) (f : CFDLean.PeriodicMesh2D.Face N),\n  have t := CFDLean.PeriodicScalarMUSCL.traces h s u f;\n  have m := (CFDLean.PeriodicMesh2D.geometry h s).interfaces;\n  (CFDLean.ScalarMUSCL.stencilMin u (CFDLean.PeriodicScalarMUSCL.incidences s) (m.tail f) \u2264 t.1 \u2227\n      t.1 \u2264 CFDLean.ScalarMUSCL.stencilMax u (CFDLean.PeriodicScalarMUSCL.incidences s) (m.tail f)) \u2227\n    CFDLean.ScalarMUSCL.stencilMin u (CFDLean.PeriodicScalarMUSCL.incidences s) (m.head f) \u2264 t.2 \u2227\n      t.2 \u2264 CFDLean.ScalarMUSCL.stencilMax u (CFDLean.PeriodicScalarMUSCL.incidences s) (m.head f)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.traces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.traces",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192 2 \u2264 N \u2192 \u211d \u2192 (CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) \u2192 CFDLean.PeriodicMesh2D.Face N \u2192 \u211d \u00d7 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.traces.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.PeriodicScalarMUSCL.traces",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.traces.eq_1",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n  Eq (CFDLean.PeriodicScalarMUSCL.traces h s u)\n    (CFDLean.ScalarMUSCL.tracesWithFactor (CFDLean.PeriodicMesh2D.geometry h s) u\n      (CFDLean.PeriodicScalarMUSCL.rawGradient h s u) (CFDLean.PeriodicScalarMUSCL.factor h s u)\n      (CFDLean.PeriodicMesh2D.faceOffsets s))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n  CFDLean.PeriodicScalarMUSCL.traces h s u =\n    CFDLean.ScalarMUSCL.tracesWithFactor (CFDLean.PeriodicMesh2D.geometry h s) u\n      (CFDLean.PeriodicScalarMUSCL.rawGradient h s u) (CFDLean.PeriodicScalarMUSCL.factor h s u)\n      (CFDLean.PeriodicMesh2D.faceOffsets s)",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.traces_affine": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.PeriodicMesh2D.facePoint",
+        "CFDLean.PeriodicScalarMUSCL.CardinalChart",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.PeriodicMesh2D.ChartLocal",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient_affine",
+        "CFDLean.PeriodicScalarMUSCL.factor_affine",
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.PeriodicMesh2D.Nonwrapping",
+        "CFDLean.PeriodicMesh2D.OffSeam",
+        "CFDLean.FixedMesh.Reconstruction.evaluateAt",
+        "CFDLean.PeriodicScalarMUSCL.traces",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicMesh2D.sampleLabels._proof_1",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.PeriodicScalarMUSCL.AffineSamples",
+        "CFDLean.dot",
+        "CFDLean.PeriodicMesh2D.centroid",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.chart_faceOffsets"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.PeriodicScalarMUSCL.traces_affine",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s A : Real) (\u03b2 : CFDLean.Vector (OfNat.ofNat 2))\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real) (f : CFDLean.PeriodicMesh2D.Face N),\n  CFDLean.PeriodicScalarMUSCL.CardinalChart f.2 \u2192\n    CFDLean.PeriodicScalarMUSCL.CardinalChart (DFunLike.coe (CFDLean.PeriodicMesh2D.neighbor f.1) f.2) \u2192\n      CFDLean.PeriodicScalarMUSCL.AffineSamples s A \u03b2 u f.2 \u2192\n        CFDLean.PeriodicScalarMUSCL.AffineSamples s A \u03b2 u (DFunLike.coe (CFDLean.PeriodicMesh2D.neighbor f.1) f.2) \u2192\n          Eq (CFDLean.PeriodicScalarMUSCL.traces h s u f)\n            (Prod.mk (HAdd.hAdd A (CFDLean.dot \u03b2 (CFDLean.PeriodicMesh2D.facePoint s f)))\n              (HAdd.hAdd A (CFDLean.dot \u03b2 (CFDLean.PeriodicMesh2D.facePoint s f))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s A : \u211d) (\u03b2 : CFDLean.Vector 2) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d)\n  (f : CFDLean.PeriodicMesh2D.Face N),\n  CFDLean.PeriodicScalarMUSCL.CardinalChart f.2 \u2192\n    CFDLean.PeriodicScalarMUSCL.CardinalChart ((CFDLean.PeriodicMesh2D.neighbor f.1) f.2) \u2192\n      CFDLean.PeriodicScalarMUSCL.AffineSamples s A \u03b2 u f.2 \u2192\n        CFDLean.PeriodicScalarMUSCL.AffineSamples s A \u03b2 u ((CFDLean.PeriodicMesh2D.neighbor f.1) f.2) \u2192\n          CFDLean.PeriodicScalarMUSCL.traces h s u f =\n            (A + CFDLean.dot \u03b2 (CFDLean.PeriodicMesh2D.facePoint s f),\n              A + CFDLean.dot \u03b2 (CFDLean.PeriodicMesh2D.facePoint s f))",
+      "unsafe": false
+    },
+    "CFDLean.PeriodicScalarMUSCL.traces_constant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt",
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.PeriodicScalarMUSCL.factor",
+        "CFDLean.PeriodicScalarMUSCL.traces",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient_constant",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_zero"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.PeriodicScalarMUSCL.traces_constant",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s K : Real) (f : CFDLean.PeriodicMesh2D.Face N),\n  Eq (CFDLean.PeriodicScalarMUSCL.traces h s (fun x => K) f) (Prod.mk K K)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s K : \u211d) (f : CFDLean.PeriodicMesh2D.Face N),\n  CFDLean.PeriodicScalarMUSCL.traces h s (fun x => K) f = (K, K)",
+      "unsafe": false
+    },
     "CFDLean.PhysicalJacobian.coordinateFlux": {
       "axioms": [
         "propext",
@@ -140324,6 +141147,25 @@
       "type": "{d : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      {B : Type u_3} \u2192\n        [DecidableEq C] \u2192\n          [Fintype I] \u2192 [Fintype B] \u2192 CFDLean.Vector d \u2192 CFDLean.FixedMesh.Geometry d C I B \u2192 (C \u2192 \u211d) \u2192 (B \u2192 \u211d) \u2192 C \u2192 \u211d",
       "unsafe": false
     },
+    "CFDLean.ScalarAdvection.geometryResidual.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.ScalarAdvection.geometryResidual",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarAdvection.geometryResidual.congr_simp",
+      "raw_type": "\u2200 {d : Nat} {C : Type u_1} {I : Type u_2} {B : Type u_3} {inst : DecidableEq C} [inst_1 : DecidableEq C]\n  [inst_2 : Fintype I] [inst_3 : Fintype B] (v v_1 : CFDLean.Vector d),\n  Eq v v_1 \u2192\n    \u2200 (G G_1 : CFDLean.FixedMesh.Geometry d C I B),\n      Eq G G_1 \u2192\n        \u2200 (U U_1 : C \u2192 Real),\n          Eq U U_1 \u2192\n            \u2200 (g g_1 : B \u2192 Real),\n              Eq g g_1 \u2192\n                \u2200 (a a_1 : C),\n                  Eq a a_1 \u2192\n                    Eq (CFDLean.ScalarAdvection.geometryResidual v G U g a)\n                      (CFDLean.ScalarAdvection.geometryResidual v_1 G_1 U_1 g_1 a_1)",
+      "root": true,
+      "type": "\u2200 {d : \u2115} {C : Type u_1} {I : Type u_2} {B : Type u_3} {inst : DecidableEq C} [inst_1 : DecidableEq C]\n  [inst_2 : Fintype I] [inst_3 : Fintype B] (v v_1 : CFDLean.Vector d),\n  v = v_1 \u2192\n    \u2200 (G G_1 : CFDLean.FixedMesh.Geometry d C I B),\n      G = G_1 \u2192\n        \u2200 (U U_1 : C \u2192 \u211d),\n          U = U_1 \u2192\n            \u2200 (g g_1 : B \u2192 \u211d),\n              g = g_1 \u2192\n                \u2200 (a a_1 : C),\n                  a = a_1 \u2192\n                    CFDLean.ScalarAdvection.geometryResidual v G U g a =\n                      CFDLean.ScalarAdvection.geometryResidual v_1 G_1 U_1 g_1 a_1",
+      "unsafe": false
+    },
     "CFDLean.ScalarAdvection.geometryResidual_reindex": {
       "axioms": [
         "propext",
@@ -140400,6 +141242,28 @@
       "raw_type": "\u2200 {d : Nat} {C : Type u_1} {I : Type u_2} {B : Type u_3} {inst : DecidableEq C} [inst_1 : DecidableEq C]\n  [inst_2 : Fintype I] [inst_3 : Fintype B] (v v_1 : CFDLean.Vector d),\n  Eq v v_1 \u2192\n    \u2200 (G G_1 : CFDLean.FixedMesh.Geometry d C I B),\n      Eq G G_1 \u2192\n        \u2200 (dt dt_1 : Real),\n          Eq dt dt_1 \u2192\n            \u2200 (U U_1 : C \u2192 Real),\n              Eq U U_1 \u2192\n                \u2200 (g g_1 : B \u2192 Real),\n                  Eq g g_1 \u2192\n                    \u2200 (a a_1 : C),\n                      Eq a a_1 \u2192\n                        Eq (CFDLean.ScalarAdvection.geometryStep v G dt U g a)\n                          (CFDLean.ScalarAdvection.geometryStep v_1 G_1 dt_1 U_1 g_1 a_1)",
       "root": true,
       "type": "\u2200 {d : \u2115} {C : Type u_1} {I : Type u_2} {B : Type u_3} {inst : DecidableEq C} [inst_1 : DecidableEq C]\n  [inst_2 : Fintype I] [inst_3 : Fintype B] (v v_1 : CFDLean.Vector d),\n  v = v_1 \u2192\n    \u2200 (G G_1 : CFDLean.FixedMesh.Geometry d C I B),\n      G = G_1 \u2192\n        \u2200 (dt dt_1 : \u211d),\n          dt = dt_1 \u2192\n            \u2200 (U U_1 : C \u2192 \u211d),\n              U = U_1 \u2192\n                \u2200 (g g_1 : B \u2192 \u211d),\n                  g = g_1 \u2192\n                    \u2200 (a a_1 : C),\n                      a = a_1 \u2192\n                        CFDLean.ScalarAdvection.geometryStep v G dt U g a =\n                          CFDLean.ScalarAdvection.geometryStep v_1 G_1 dt_1 U_1 g_1 a_1",
+      "unsafe": false
+    },
+    "CFDLean.ScalarAdvection.geometryStep.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarAdvection.geometryStep",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.ScalarAdvection.geometryResidual",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Geometry.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarAdvection.geometryStep.eq_1",
+      "raw_type": "\u2200 {d : Nat} {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : DecidableEq C] [inst_1 : Fintype I]\n  [inst_2 : Fintype B] (v : CFDLean.Vector d) (G : CFDLean.FixedMesh.Geometry d C I B) (dt : Real) (U : C \u2192 Real)\n  (g : B \u2192 Real),\n  Eq (CFDLean.ScalarAdvection.geometryStep v G dt U g)\n    (CFDLean.FixedMesh.step G.volume dt U (CFDLean.ScalarAdvection.geometryResidual v G U g))",
+      "root": true,
+      "type": "\u2200 {d : \u2115} {C : Type u_1} {I : Type u_2} {B : Type u_3} [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B]\n  (v : CFDLean.Vector d) (G : CFDLean.FixedMesh.Geometry d C I B) (dt : \u211d) (U : C \u2192 \u211d) (g : B \u2192 \u211d),\n  CFDLean.ScalarAdvection.geometryStep v G dt U g =\n    CFDLean.FixedMesh.step G.volume dt U (CFDLean.ScalarAdvection.geometryResidual v G U g)",
       "unsafe": false
     },
     "CFDLean.ScalarAdvection.global_balance": {
@@ -140532,6 +141396,956 @@
       "raw_type": "\u2200 {d : Nat} (v : CFDLean.Vector d) {C : Type u_1} {I : Type u_2} {B : Type u_3} (m : CFDLean.Assembly.Interfaces C I B)\n  (A : I \u2192 CFDLean.Vector d) (T : B \u2192 CFDLean.Vector d) [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B]\n  [inst_3 : Fintype C] (U : C \u2192 Real) (g : B \u2192 Real) [IsEmpty B] (V : C \u2192 Real),\n  (\u2200 (i : C), LT.lt (OfNat.ofNat 0) (V i)) \u2192\n    \u2200 (dt : Real),\n      Eq\n        (Finset.univ.sum fun i =>\n          HMul.hMul (V i) (CFDLean.FixedMesh.step V dt U (CFDLean.ScalarAdvection.residual v m A T U g) i))\n        (Finset.univ.sum fun i => HMul.hMul (V i) (U i))",
       "root": true,
       "type": "\u2200 {d : \u2115} (v : CFDLean.Vector d) {C : Type u_1} {I : Type u_2} {B : Type u_3} (m : CFDLean.Assembly.Interfaces C I B)\n  (A : I \u2192 CFDLean.Vector d) (T : B \u2192 CFDLean.Vector d) [inst : DecidableEq C] [inst_1 : Fintype I] [inst_2 : Fintype B]\n  [inst_3 : Fintype C] (U : C \u2192 \u211d) (g : B \u2192 \u211d) [IsEmpty B] (V : C \u2192 \u211d),\n  (\u2200 (i : C), 0 < V i) \u2192\n    \u2200 (dt : \u211d),\n      \u2211 i, V i * CFDLean.FixedMesh.step V dt U (CFDLean.ScalarAdvection.residual v m A T U g) i = \u2211 i, V i * U i",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.candidate": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.candidate",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 \u211d \u2192 \u211d \u2192 \u211d \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.candidate.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.candidate"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.candidate.eq_1",
+      "raw_type": "\u2200 (lo u hi \u03b4 : Real),\n  Eq (CFDLean.ScalarMUSCL.candidate lo u hi \u03b4)\n    (ite (LT.lt (OfNat.ofNat 0) \u03b4) (min (OfNat.ofNat 1) (HDiv.hDiv (HSub.hSub hi u) \u03b4))\n      (ite (LT.lt \u03b4 (OfNat.ofNat 0)) (min (OfNat.ofNat 1) (HDiv.hDiv (HSub.hSub lo u) \u03b4)) (OfNat.ofNat 1)))",
+      "root": true,
+      "type": "\u2200 (lo u hi \u03b4 : \u211d),\n  CFDLean.ScalarMUSCL.candidate lo u hi \u03b4 =\n    if 0 < \u03b4 then min 1 ((hi - u) / \u03b4) else if \u03b4 < 0 then min 1 ((lo - u) / \u03b4) else 1",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.center_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.stencilMax",
+        "CFDLean.ScalarMUSCL.stencilMin",
+        "CFDLean.ScalarMUSCL.minFour",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.maxFour"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.center_mem",
+      "raw_type": "\u2200 {C : Type u_1} (u : C \u2192 Real) (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2))) (k : C),\n  And (LE.le (CFDLean.ScalarMUSCL.stencilMin u inc k) (u k)) (LE.le (u k) (CFDLean.ScalarMUSCL.stencilMax u inc k))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (u : C \u2192 \u211d) (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) (k : C),\n  CFDLean.ScalarMUSCL.stencilMin u inc k \u2264 u k \u2227 u k \u2264 CFDLean.ScalarMUSCL.stencilMax u inc k",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.factorAt": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.stencilMax",
+        "CFDLean.ScalarMUSCL.stencilMin",
+        "CFDLean.ScalarMUSCL.minFour",
+        "CFDLean.dot",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.candidate"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.factorAt",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192 (C \u2192 \u211d) \u2192 (C \u2192 CFDLean.Vector 2) \u2192 (C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) \u2192 C \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.factorAt.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.ScalarMUSCL.stencilMax",
+        "CFDLean.ScalarMUSCL.stencilMin",
+        "CFDLean.ScalarMUSCL.minFour",
+        "CFDLean.dot",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.candidate"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.factorAt.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2))) (k : C),\n  Eq (CFDLean.ScalarMUSCL.factorAt u g inc k)\n    (CFDLean.ScalarMUSCL.minFour fun j =>\n      CFDLean.ScalarMUSCL.candidate (CFDLean.ScalarMUSCL.stencilMin u inc k) (u k)\n        (CFDLean.ScalarMUSCL.stencilMax u inc k) (CFDLean.dot (g k) (inc k j).2))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) (k : C),\n  CFDLean.ScalarMUSCL.factorAt u g inc k =\n    CFDLean.ScalarMUSCL.minFour fun j =>\n      CFDLean.ScalarMUSCL.candidate (CFDLean.ScalarMUSCL.stencilMin u inc k) (u k)\n        (CFDLean.ScalarMUSCL.stencilMax u inc k) (CFDLean.dot (g k) (inc k j).2)",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.factorAt_bound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.center_mem",
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.ScalarMUSCL.stencilMax",
+        "CFDLean.ScalarMUSCL.candidate.eq_1",
+        "CFDLean.ScalarMUSCL.stencilMin",
+        "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.minFour_le",
+        "CFDLean.dot.eq_1",
+        "CFDLean.FixedMesh.Reconstruction.evaluateAt",
+        "CFDLean.dot",
+        "CFDLean.ScalarMUSCL.factorAt_range",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.candidate"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.factorAt_bound",
+      "raw_type": "\u2200 {C : Type u_1} (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2))) (k : C) (j : Fin (OfNat.ofNat 4)),\n  have t :=\n    CFDLean.FixedMesh.Reconstruction.evaluateAt (u k) (HSMul.hSMul (CFDLean.ScalarMUSCL.factorAt u g inc k) (g k))\n      (inc k j).2;\n  And (LE.le (CFDLean.ScalarMUSCL.stencilMin u inc k) t) (LE.le t (CFDLean.ScalarMUSCL.stencilMax u inc k))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) (k : C) (j : Fin 4),\n  have t :=\n    CFDLean.FixedMesh.Reconstruction.evaluateAt (u k) (CFDLean.ScalarMUSCL.factorAt u g inc k \u2022 g k) (inc k j).2;\n  CFDLean.ScalarMUSCL.stencilMin u inc k \u2264 t \u2227 t \u2264 CFDLean.ScalarMUSCL.stencilMax u inc k",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.factorAt_of_hull": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.center_mem",
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.ScalarMUSCL.stencilMax",
+        "CFDLean.ScalarMUSCL.stencilMin",
+        "CFDLean.ScalarMUSCL.offsetHull",
+        "CFDLean.dot",
+        "CFDLean.ScalarMUSCL.factorAt_one",
+        "CFDLean.ScalarMUSCL.neighbor_mem",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.ScalarMUSCL.factorAt_of_hull",
+      "raw_type": "\u2200 {C : Type u_1} (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2))) (k : C)\n  (D : Fin (OfNat.ofNat 4) \u2192 CFDLean.Vector (OfNat.ofNat 2)),\n  (\u2200 (j : Fin (OfNat.ofNat 4)), Eq (CFDLean.dot (g k) (D j)) (HSub.hSub (u (inc k j).1) (u k))) \u2192\n    (\u2200 (j : Fin (OfNat.ofNat 4)), Membership.mem (CFDLean.ScalarMUSCL.offsetHull D) (inc k j).2) \u2192\n      Eq (CFDLean.ScalarMUSCL.factorAt u g inc k) (OfNat.ofNat 1)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) (k : C)\n  (D : Fin 4 \u2192 CFDLean.Vector 2),\n  (\u2200 (j : Fin 4), CFDLean.dot (g k) (D j) = u (inc k j).1 - u k) \u2192\n    (\u2200 (j : Fin 4), (inc k j).2 \u2208 CFDLean.ScalarMUSCL.offsetHull D) \u2192 CFDLean.ScalarMUSCL.factorAt u g inc k = 1",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.factorAt_one": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.minFour._proof_1",
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.ScalarMUSCL.stencilMax",
+        "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.candidate_one",
+        "CFDLean.ScalarMUSCL.stencilMin",
+        "CFDLean.dot",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.candidate"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.factorAt_one",
+      "raw_type": "\u2200 {C : Type u_1} (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2))) (k : C),\n  (\u2200 (j : Fin (OfNat.ofNat 4)),\n      And (LE.le (HSub.hSub (CFDLean.ScalarMUSCL.stencilMin u inc k) (u k)) (CFDLean.dot (g k) (inc k j).2))\n        (LE.le (CFDLean.dot (g k) (inc k j).2) (HSub.hSub (CFDLean.ScalarMUSCL.stencilMax u inc k) (u k)))) \u2192\n    Eq (CFDLean.ScalarMUSCL.factorAt u g inc k) (OfNat.ofNat 1)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) (k : C),\n  (\u2200 (j : Fin 4),\n      CFDLean.ScalarMUSCL.stencilMin u inc k - u k \u2264 CFDLean.dot (g k) (inc k j).2 \u2227\n        CFDLean.dot (g k) (inc k j).2 \u2264 CFDLean.ScalarMUSCL.stencilMax u inc k - u k) \u2192\n    CFDLean.ScalarMUSCL.factorAt u g inc k = 1",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.factorAt_range": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.center_mem",
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.ScalarMUSCL.stencilMax",
+        "CFDLean.ScalarMUSCL.stencilMin",
+        "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.minFour_le",
+        "CFDLean.ScalarMUSCL.minFour",
+        "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.candidate_range",
+        "CFDLean.dot",
+        "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.le_minFour",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.candidate"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.factorAt_range",
+      "raw_type": "\u2200 {C : Type u_1} (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2))) (k : C),\n  And (LE.le (OfNat.ofNat 0) (CFDLean.ScalarMUSCL.factorAt u g inc k))\n    (LE.le (CFDLean.ScalarMUSCL.factorAt u g inc k) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) (k : C),\n  0 \u2264 CFDLean.ScalarMUSCL.factorAt u g inc k \u2227 CFDLean.ScalarMUSCL.factorAt u g inc k \u2264 1",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.factorAt_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.minFour._proof_1",
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.ScalarMUSCL.reindexInc",
+        "CFDLean.ScalarMUSCL.stencilMax",
+        "CFDLean.ScalarMUSCL.stencilMin",
+        "CFDLean.ScalarMUSCL.minFour",
+        "CFDLean.dot",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.candidate",
+        "CFDLean.ScalarMUSCL.maxFour"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.factorAt_reindex",
+      "raw_type": "\u2200 {C : Type u_1} {C' : Type u_3} (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2))) (c : Equiv C C') (k : C),\n  Eq\n    (CFDLean.ScalarMUSCL.factorAt (Function.comp u (DFunLike.coe c.symm)) (Function.comp g (DFunLike.coe c.symm))\n      (CFDLean.ScalarMUSCL.reindexInc inc c) (DFunLike.coe c k))\n    (CFDLean.ScalarMUSCL.factorAt u g inc k)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {C' : Type u_3} (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2)\n  (c : C \u2243 C') (k : C),\n  CFDLean.ScalarMUSCL.factorAt (u \u2218 \u21d1c.symm) (g \u2218 \u21d1c.symm) (CFDLean.ScalarMUSCL.reindexInc inc c) (c k) =\n    CFDLean.ScalarMUSCL.factorAt u g inc k",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.factorAt_zeroGradient": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.minFour._proof_1",
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.ScalarMUSCL.stencilMax",
+        "CFDLean.ScalarMUSCL.stencilMin",
+        "CFDLean.dot",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.candidate"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.factorAt_zeroGradient",
+      "raw_type": "\u2200 {C : Type u_1} (u : C \u2192 Real) (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2))) (k : C),\n  Eq (CFDLean.ScalarMUSCL.factorAt u (fun x => OfNat.ofNat 0) inc k) (OfNat.ofNat 1)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (u : C \u2192 \u211d) (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) (k : C),\n  CFDLean.ScalarMUSCL.factorAt u (fun x => 0) inc k = 1",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.fluxWithFactor": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.ScalarAdvection.flux",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.fluxWithFactor",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    CFDLean.FixedMesh.Geometry 2 C I (Fin 0) \u2192\n      CFDLean.Vector 2 \u2192 (C \u2192 \u211d) \u2192 (C \u2192 CFDLean.Vector 2) \u2192 (C \u2192 \u211d) \u2192 (I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2) \u2192 I \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.fluxWithFactor.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.ScalarAdvection.flux",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.fluxWithFactor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.fluxWithFactor.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I (Fin (OfNat.ofNat 0)))\n  (a : CFDLean.Vector (OfNat.ofNat 2)) (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (factors : C \u2192 Real)\n  (o : I \u2192 Prod (CFDLean.Vector (OfNat.ofNat 2)) (CFDLean.Vector (OfNat.ofNat 2))) (f : I),\n  Eq (CFDLean.ScalarMUSCL.fluxWithFactor G a u g factors o f)\n    (CFDLean.ScalarAdvection.flux a (G.interiorArea f) (CFDLean.ScalarMUSCL.tracesWithFactor G u g factors o f).1\n      (CFDLean.ScalarMUSCL.tracesWithFactor G u g factors o f).2)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} (G : CFDLean.FixedMesh.Geometry 2 C I (Fin 0)) (a : CFDLean.Vector 2) (u : C \u2192 \u211d)\n  (g : C \u2192 CFDLean.Vector 2) (factors : C \u2192 \u211d) (o : I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2) (f : I),\n  CFDLean.ScalarMUSCL.fluxWithFactor G a u g factors o f =\n    CFDLean.ScalarAdvection.flux a (G.interiorArea f) (CFDLean.ScalarMUSCL.tracesWithFactor G u g factors o f).1\n      (CFDLean.ScalarMUSCL.tracesWithFactor G u g factors o f).2",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.fluxWithFactor_reverse": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.ScalarAdvection.flux_reverse",
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.ScalarAdvection.flux",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.ScalarMUSCL.tracesWithFactor_reverse",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Assembly.Interfaces.reverse",
+        "CFDLean.ScalarMUSCL.fluxWithFactor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.fluxWithFactor_reverse",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I (Fin (OfNat.ofNat 0)))\n  (rev : I \u2192 Prop) [inst : DecidablePred rev] (a : CFDLean.Vector (OfNat.ofNat 2)) (u : C \u2192 Real)\n  (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (factors : C \u2192 Real)\n  (o : I \u2192 Prod (CFDLean.Vector (OfNat.ofNat 2)) (CFDLean.Vector (OfNat.ofNat 2))) (f : I),\n  rev f \u2192\n    have G' :=\n      { interfaces := G.interfaces.reverse rev, volume := G.volume,\n        interiorArea := fun j => ite (rev j) (Neg.neg (G.interiorArea j)) (G.interiorArea j),\n        boundaryArea := G.boundaryArea };\n    have o' := fun j => ite (rev j) (o j).swap (o j);\n    Eq (CFDLean.ScalarMUSCL.fluxWithFactor G' a u g factors o' f)\n      (Neg.neg (CFDLean.ScalarMUSCL.fluxWithFactor G a u g factors o f))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} (G : CFDLean.FixedMesh.Geometry 2 C I (Fin 0)) (rev : I \u2192 Prop)\n  [inst : DecidablePred rev] (a : CFDLean.Vector 2) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (factors : C \u2192 \u211d)\n  (o : I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2) (f : I),\n  rev f \u2192\n    have G' :=\n      { interfaces := G.interfaces.reverse rev, volume := G.volume,\n        interiorArea := fun j => if rev j then -G.interiorArea j else G.interiorArea j,\n        boundaryArea := G.boundaryArea };\n    have o' := fun j => if rev j then (o j).swap else o j;\n    CFDLean.ScalarMUSCL.fluxWithFactor G' a u g factors o' f = -CFDLean.ScalarMUSCL.fluxWithFactor G a u g factors o f",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.fluxWithFactor_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.ScalarAdvection.flux",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.ScalarAdvection.interiorFlux",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.ScalarMUSCL.tracesWithFactor_zero",
+        "CFDLean.ScalarMUSCL.fluxWithFactor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.fluxWithFactor_zero",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I (Fin (OfNat.ofNat 0)))\n  (a : CFDLean.Vector (OfNat.ofNat 2)) (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (o : I \u2192 Prod (CFDLean.Vector (OfNat.ofNat 2)) (CFDLean.Vector (OfNat.ofNat 2))),\n  Eq (CFDLean.ScalarMUSCL.fluxWithFactor G a u g (fun x => OfNat.ofNat 0) o)\n    (CFDLean.ScalarAdvection.interiorFlux a G.interfaces G.interiorArea u)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} (G : CFDLean.FixedMesh.Geometry 2 C I (Fin 0)) (a : CFDLean.Vector 2) (u : C \u2192 \u211d)\n  (g : C \u2192 CFDLean.Vector 2) (o : I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2),\n  CFDLean.ScalarMUSCL.fluxWithFactor G a u g (fun x => 0) o =\n    CFDLean.ScalarAdvection.interiorFlux a G.interfaces G.interiorArea u",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.limited_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt",
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_reindex",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.ScalarMUSCL.residualWithFactor",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.ScalarMUSCL.reindexInc",
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.FixedMesh.Reconstruction.reindexStencil",
+        "CFDLean.FixedMesh.Reconstruction.gradientAt",
+        "CFDLean.ScalarAdvection.flux",
+        "CFDLean.FixedMesh.step_reindex",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.ScalarMUSCL.stepWithFactor",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.FixedMesh.Reconstruction.gradientAt_reindex",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.FixedMesh.Reconstruction.det",
+        "CFDLean.ScalarMUSCL.factorAt_reindex",
+        "CFDLean.FixedMesh.residual_reindex",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.ScalarMUSCL.fluxWithFactor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.limited_reindex",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {C' : Type u_3} {I' : Type u_4} [inst : DecidableEq C] [inst_1 : Fintype I]\n  [inst_2 : DecidableEq C'] [inst_3 : Fintype I']\n  (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I (Fin (OfNat.ofNat 0))),\n  (\u2200 (k : C), LT.lt (OfNat.ofNat 0) (G.volume k)) \u2192\n    \u2200 (labels : C \u2192 Prod C C) (d : C \u2192 Prod (CFDLean.Vector (OfNat.ofNat 2)) (CFDLean.Vector (OfNat.ofNat 2)))\n      (valid : \u2200 (k : C), Ne (CFDLean.FixedMesh.Reconstruction.det (d k).1 (d k).2) (OfNat.ofNat 0))\n      (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2)))\n      (o : I \u2192 Prod (CFDLean.Vector (OfNat.ofNat 2)) (CFDLean.Vector (OfNat.ofNat 2))) (u : C \u2192 Real)\n      (a : CFDLean.Vector (OfNat.ofNat 2)) (dt : Real) (c : Equiv C C') (e : Equiv I I'),\n      have G' := G.reindex c e (Equiv.refl (Fin (OfNat.ofNat 0)));\n      have u' := Function.comp u (DFunLike.coe c.symm);\n      have o' := Function.comp o (DFunLike.coe e.symm);\n      have g := fun k => CFDLean.FixedMesh.Reconstruction.gradientAt labels d u k \u22ef;\n      have g' := fun k =>\n        CFDLean.FixedMesh.Reconstruction.gradientAt (CFDLean.FixedMesh.Reconstruction.reindexStencil labels c)\n          (Function.comp d (DFunLike.coe c.symm)) u' k \u22ef;\n      have \u03c6 := CFDLean.ScalarMUSCL.factorAt u g inc;\n      have \u03c6' := CFDLean.ScalarMUSCL.factorAt u' g' (CFDLean.ScalarMUSCL.reindexInc inc c);\n      And (\u2200 (k : C), Eq (\u03c6' (DFunLike.coe c k)) (\u03c6 k))\n        (And\n          (\u2200 (f : I),\n            Eq (CFDLean.ScalarMUSCL.tracesWithFactor G' u' g' \u03c6' o' (DFunLike.coe e f))\n              (CFDLean.ScalarMUSCL.tracesWithFactor G u g \u03c6 o f))\n          (And\n            (\u2200 (f : I),\n              Eq (CFDLean.ScalarMUSCL.fluxWithFactor G' a u' g' \u03c6' o' (DFunLike.coe e f))\n                (CFDLean.ScalarMUSCL.fluxWithFactor G a u g \u03c6 o f))\n            (And\n              (\u2200 (k : C),\n                Eq (CFDLean.ScalarMUSCL.residualWithFactor G' a u' g' \u03c6' o' (DFunLike.coe c k))\n                  (CFDLean.ScalarMUSCL.residualWithFactor G a u g \u03c6 o k))\n              (\u2200 (k : C),\n                Eq (CFDLean.ScalarMUSCL.stepWithFactor G' a dt u' g' \u03c6' o' (DFunLike.coe c k))\n                  (CFDLean.ScalarMUSCL.stepWithFactor G a dt u g \u03c6 o k)))))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {C' : Type u_3} {I' : Type u_4} [inst : DecidableEq C] [inst_1 : Fintype I]\n  [inst_2 : DecidableEq C'] [inst_3 : Fintype I'] (G : CFDLean.FixedMesh.Geometry 2 C I (Fin 0)),\n  (\u2200 (k : C), 0 < G.volume k) \u2192\n    \u2200 (labels : C \u2192 C \u00d7 C) (d : C \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2)\n      (valid : \u2200 (k : C), CFDLean.FixedMesh.Reconstruction.det (d k).1 (d k).2 \u2260 0)\n      (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) (o : I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2) (u : C \u2192 \u211d)\n      (a : CFDLean.Vector 2) (dt : \u211d) (c : C \u2243 C') (e : I \u2243 I'),\n      have G' := G.reindex c e (Equiv.refl (Fin 0));\n      have u' := u \u2218 \u21d1c.symm;\n      have o' := o \u2218 \u21d1e.symm;\n      have g := fun k => CFDLean.FixedMesh.Reconstruction.gradientAt labels d u k \u22ef;\n      have g' := fun k =>\n        CFDLean.FixedMesh.Reconstruction.gradientAt (CFDLean.FixedMesh.Reconstruction.reindexStencil labels c)\n          (d \u2218 \u21d1c.symm) u' k \u22ef;\n      have \u03c6 := CFDLean.ScalarMUSCL.factorAt u g inc;\n      have \u03c6' := CFDLean.ScalarMUSCL.factorAt u' g' (CFDLean.ScalarMUSCL.reindexInc inc c);\n      (\u2200 (k : C), \u03c6' (c k) = \u03c6 k) \u2227\n        (\u2200 (f : I),\n            CFDLean.ScalarMUSCL.tracesWithFactor G' u' g' \u03c6' o' (e f) =\n              CFDLean.ScalarMUSCL.tracesWithFactor G u g \u03c6 o f) \u2227\n          (\u2200 (f : I),\n              CFDLean.ScalarMUSCL.fluxWithFactor G' a u' g' \u03c6' o' (e f) =\n                CFDLean.ScalarMUSCL.fluxWithFactor G a u g \u03c6 o f) \u2227\n            (\u2200 (k : C),\n                CFDLean.ScalarMUSCL.residualWithFactor G' a u' g' \u03c6' o' (c k) =\n                  CFDLean.ScalarMUSCL.residualWithFactor G a u g \u03c6 o k) \u2227\n              \u2200 (k : C),\n                CFDLean.ScalarMUSCL.stepWithFactor G' a dt u' g' \u03c6' o' (c k) =\n                  CFDLean.ScalarMUSCL.stepWithFactor G a dt u g \u03c6 o k",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.maxFour": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.minFour._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.maxFour",
+      "raw_type": null,
+      "root": true,
+      "type": "(Fin 4 \u2192 \u211d) \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.maxFour.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.minFour._proof_1",
+        "CFDLean.ScalarMUSCL.maxFour"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.maxFour.eq_1",
+      "raw_type": "\u2200 (v : Fin (OfNat.ofNat 4) \u2192 Real),\n  Eq (CFDLean.ScalarMUSCL.maxFour v)\n    (max (max (v \u27e80, Fin.instOfNat\u27e9) (v \u27e81, Fin.instOfNat\u27e9)) (max (v \u27e82, Fin.instOfNat\u27e9) (v \u27e83, Fin.instOfNat\u27e9)))",
+      "root": true,
+      "type": "\u2200 (v : Fin 4 \u2192 \u211d), CFDLean.ScalarMUSCL.maxFour v = max (max (v 0) (v 1)) (max (v 2) (v 3))",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.minFour": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.minFour._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.minFour",
+      "raw_type": null,
+      "root": true,
+      "type": "(Fin 4 \u2192 \u211d) \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.minFour._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.minFour._proof_1",
+      "raw_type": "NeZero (HAdd.hAdd (OfNat.ofNat 3) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "NeZero (3 + 1)",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.minFour.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.minFour._proof_1",
+        "CFDLean.ScalarMUSCL.minFour"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.minFour.eq_1",
+      "raw_type": "\u2200 (v : Fin (OfNat.ofNat 4) \u2192 Real),\n  Eq (CFDLean.ScalarMUSCL.minFour v)\n    (min (min (v \u27e80, Fin.instOfNat\u27e9) (v \u27e81, Fin.instOfNat\u27e9)) (min (v \u27e82, Fin.instOfNat\u27e9) (v \u27e83, Fin.instOfNat\u27e9)))",
+      "root": true,
+      "type": "\u2200 (v : Fin 4 \u2192 \u211d), CFDLean.ScalarMUSCL.minFour v = min (min (v 0) (v 1)) (min (v 2) (v 3))",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.neighbor_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.stencilMax",
+        "CFDLean.ScalarMUSCL.stencilMin",
+        "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.minFour_le",
+        "CFDLean.ScalarMUSCL.minFour",
+        "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.le_maxFour",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.maxFour"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.neighbor_mem",
+      "raw_type": "\u2200 {C : Type u_1} (u : C \u2192 Real) (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2))) (k : C)\n  (j : Fin (OfNat.ofNat 4)),\n  And (LE.le (CFDLean.ScalarMUSCL.stencilMin u inc k) (u (inc k j).1))\n    (LE.le (u (inc k j).1) (CFDLean.ScalarMUSCL.stencilMax u inc k))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (u : C \u2192 \u211d) (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) (k : C) (j : Fin 4),\n  CFDLean.ScalarMUSCL.stencilMin u inc k \u2264 u (inc k j).1 \u2227 u (inc k j).1 \u2264 CFDLean.ScalarMUSCL.stencilMax u inc k",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.offsetHull": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.ScalarMUSCL.offsetHull",
+      "raw_type": null,
+      "root": true,
+      "type": "(Fin 4 \u2192 CFDLean.Vector 2) \u2192 Set (CFDLean.Vector 2)",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.offsetHull._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.ScalarMUSCL.offsetHull._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.ScalarMUSCL.offsetHull._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.ScalarMUSCL.offsetHull._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.ScalarMUSCL.offsetHull._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "CFDLean.ScalarMUSCL.offsetHull._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.ScalarMUSCL.reindexInc": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.reindexInc",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192 {C' : Type u_3} \u2192 (C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) \u2192 C \u2243 C' \u2192 C' \u2192 Fin 4 \u2192 C' \u00d7 CFDLean.Vector 2",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.reindexInc._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.reindexInc._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.ScalarMUSCL.reindexInc.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.reindexInc",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.reindexInc.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} {C' : Type u_3} (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2)))\n  (c : Equiv C C') (k : C') (j : Fin (OfNat.ofNat 4)),\n  Eq (CFDLean.ScalarMUSCL.reindexInc inc c k j)\n    (Prod.mk (DFunLike.coe c (inc (DFunLike.coe c.symm k) j).1) (inc (DFunLike.coe c.symm k) j).2)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {C' : Type u_3} (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) (c : C \u2243 C') (k : C') (j : Fin 4),\n  CFDLean.ScalarMUSCL.reindexInc inc c k j = (c (inc (c.symm k) j).1, (inc (c.symm k) j).2)",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.residualWithFactor": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.fluxWithFactor"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.residualWithFactor",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    [DecidableEq C] \u2192\n      [Fintype I] \u2192\n        CFDLean.FixedMesh.Geometry 2 C I (Fin 0) \u2192\n          CFDLean.Vector 2 \u2192\n            (C \u2192 \u211d) \u2192 (C \u2192 CFDLean.Vector 2) \u2192 (C \u2192 \u211d) \u2192 (I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2) \u2192 C \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.residualWithFactor.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.residualWithFactor",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.residualWithFactor.congr_simp",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} {inst : DecidableEq C} [inst_1 : DecidableEq C] [inst_2 : Fintype I]\n  (G G_1 : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I (Fin (OfNat.ofNat 0))),\n  Eq G G_1 \u2192\n    \u2200 (a a_1 : CFDLean.Vector (OfNat.ofNat 2)),\n      Eq a a_1 \u2192\n        \u2200 (u u_1 : C \u2192 Real),\n          Eq u u_1 \u2192\n            \u2200 (g g_1 : C \u2192 CFDLean.Vector (OfNat.ofNat 2)),\n              Eq g g_1 \u2192\n                \u2200 (factors factors_1 : C \u2192 Real),\n                  Eq factors factors_1 \u2192\n                    \u2200 (o o_1 : I \u2192 Prod (CFDLean.Vector (OfNat.ofNat 2)) (CFDLean.Vector (OfNat.ofNat 2))),\n                      Eq o o_1 \u2192\n                        \u2200 (a_2 a_3 : C),\n                          Eq a_2 a_3 \u2192\n                            Eq (CFDLean.ScalarMUSCL.residualWithFactor G a u g factors o a_2)\n                              (CFDLean.ScalarMUSCL.residualWithFactor G_1 a_1 u_1 g_1 factors_1 o_1 a_3)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} {inst : DecidableEq C} [inst_1 : DecidableEq C] [inst_2 : Fintype I]\n  (G G_1 : CFDLean.FixedMesh.Geometry 2 C I (Fin 0)),\n  G = G_1 \u2192\n    \u2200 (a a_1 : CFDLean.Vector 2),\n      a = a_1 \u2192\n        \u2200 (u u_1 : C \u2192 \u211d),\n          u = u_1 \u2192\n            \u2200 (g g_1 : C \u2192 CFDLean.Vector 2),\n              g = g_1 \u2192\n                \u2200 (factors factors_1 : C \u2192 \u211d),\n                  factors = factors_1 \u2192\n                    \u2200 (o o_1 : I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2),\n                      o = o_1 \u2192\n                        \u2200 (a_2 a_3 : C),\n                          a_2 = a_3 \u2192\n                            CFDLean.ScalarMUSCL.residualWithFactor G a u g factors o a_2 =\n                              CFDLean.ScalarMUSCL.residualWithFactor G_1 a_1 u_1 g_1 factors_1 o_1 a_3",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.residualWithFactor_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarAdvection.boundaryFlux",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.ScalarMUSCL.residualWithFactor",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.ScalarMUSCL.fluxWithFactor_zero",
+        "CFDLean.ScalarAdvection.residual",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.ScalarAdvection.geometryResidual",
+        "CFDLean.ScalarAdvection.interiorFlux",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.fluxWithFactor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.residualWithFactor_zero",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I (Fin (OfNat.ofNat 0))) (a : CFDLean.Vector (OfNat.ofNat 2))\n  (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (o : I \u2192 Prod (CFDLean.Vector (OfNat.ofNat 2)) (CFDLean.Vector (OfNat.ofNat 2))),\n  Eq (CFDLean.ScalarMUSCL.residualWithFactor G a u g (fun x => OfNat.ofNat 0) o)\n    (CFDLean.ScalarAdvection.geometryResidual a G u Fin.elim0)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (G : CFDLean.FixedMesh.Geometry 2 C I (Fin 0)) (a : CFDLean.Vector 2) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2)\n  (o : I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2),\n  CFDLean.ScalarMUSCL.residualWithFactor G a u g (fun x => 0) o =\n    CFDLean.ScalarAdvection.geometryResidual a G u Fin.elim0",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.stencilMax": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.maxFour"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.stencilMax",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192 (C \u2192 \u211d) \u2192 (C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) \u2192 C \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.stencilMax._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.stencilMax._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.ScalarMUSCL.stencilMax.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.stencilMax",
+        "CFDLean.Vector",
+        "CFDLean.ScalarMUSCL.maxFour"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.stencilMax.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} (u : C \u2192 Real) (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2))) (k : C),\n  Eq (CFDLean.ScalarMUSCL.stencilMax u inc k) (max (u k) (CFDLean.ScalarMUSCL.maxFour fun j => u (inc k j).1))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (u : C \u2192 \u211d) (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) (k : C),\n  CFDLean.ScalarMUSCL.stencilMax u inc k = max (u k) (CFDLean.ScalarMUSCL.maxFour fun j => u (inc k j).1)",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.stencilMin": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.minFour",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.stencilMin",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192 (C \u2192 \u211d) \u2192 (C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) \u2192 C \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.stencilMin._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.stencilMin._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.ScalarMUSCL.stencilMin._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.stencilMin._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.ScalarMUSCL.stencilMin.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.stencilMin",
+        "CFDLean.ScalarMUSCL.minFour",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.stencilMin.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} (u : C \u2192 Real) (inc : C \u2192 Fin (OfNat.ofNat 4) \u2192 Prod C (CFDLean.Vector (OfNat.ofNat 2))) (k : C),\n  Eq (CFDLean.ScalarMUSCL.stencilMin u inc k) (min (u k) (CFDLean.ScalarMUSCL.minFour fun j => u (inc k j).1))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} (u : C \u2192 \u211d) (inc : C \u2192 Fin 4 \u2192 C \u00d7 CFDLean.Vector 2) (k : C),\n  CFDLean.ScalarMUSCL.stencilMin u inc k = min (u k) (CFDLean.ScalarMUSCL.minFour fun j => u (inc k j).1)",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.stepWithFactor": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.residualWithFactor",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Geometry.volume"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.stepWithFactor",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    [DecidableEq C] \u2192\n      [Fintype I] \u2192\n        CFDLean.FixedMesh.Geometry 2 C I (Fin 0) \u2192\n          CFDLean.Vector 2 \u2192\n            \u211d \u2192 (C \u2192 \u211d) \u2192 (C \u2192 CFDLean.Vector 2) \u2192 (C \u2192 \u211d) \u2192 (I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2) \u2192 C \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.stepWithFactor.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.residualWithFactor",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.ScalarMUSCL.stepWithFactor",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Geometry.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.stepWithFactor.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I (Fin (OfNat.ofNat 0))) (a : CFDLean.Vector (OfNat.ofNat 2))\n  (dt : Real) (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (factors : C \u2192 Real)\n  (o : I \u2192 Prod (CFDLean.Vector (OfNat.ofNat 2)) (CFDLean.Vector (OfNat.ofNat 2))),\n  Eq (CFDLean.ScalarMUSCL.stepWithFactor G a dt u g factors o)\n    (CFDLean.FixedMesh.step G.volume dt u (CFDLean.ScalarMUSCL.residualWithFactor G a u g factors o))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (G : CFDLean.FixedMesh.Geometry 2 C I (Fin 0)) (a : CFDLean.Vector 2) (dt : \u211d) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2)\n  (factors : C \u2192 \u211d) (o : I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2),\n  CFDLean.ScalarMUSCL.stepWithFactor G a dt u g factors o =\n    CFDLean.FixedMesh.step G.volume dt u (CFDLean.ScalarMUSCL.residualWithFactor G a u g factors o)",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.stepWithFactor_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.residualWithFactor",
+        "CFDLean.ScalarAdvection.geometryStep",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.ScalarMUSCL.stepWithFactor",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.ScalarAdvection.geometryResidual",
+        "CFDLean.ScalarMUSCL.residualWithFactor_zero",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Geometry.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.stepWithFactor_zero",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I (Fin (OfNat.ofNat 0))) (a : CFDLean.Vector (OfNat.ofNat 2))\n  (dt : Real) (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (o : I \u2192 Prod (CFDLean.Vector (OfNat.ofNat 2)) (CFDLean.Vector (OfNat.ofNat 2))),\n  Eq (CFDLean.ScalarMUSCL.stepWithFactor G a dt u g (fun x => OfNat.ofNat 0) o)\n    (CFDLean.ScalarAdvection.geometryStep a G dt u Fin.elim0)",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (G : CFDLean.FixedMesh.Geometry 2 C I (Fin 0)) (a : CFDLean.Vector 2) (dt : \u211d) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2)\n  (o : I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2),\n  CFDLean.ScalarMUSCL.stepWithFactor G a dt u g (fun x => 0) o = CFDLean.ScalarAdvection.geometryStep a G dt u Fin.elim0",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.tracesWithFactor": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.tracesWithFactor",
+      "raw_type": null,
+      "root": true,
+      "type": "{C : Type u_1} \u2192\n  {I : Type u_2} \u2192\n    CFDLean.FixedMesh.Geometry 2 C I (Fin 0) \u2192\n      (C \u2192 \u211d) \u2192 (C \u2192 CFDLean.Vector 2) \u2192 (C \u2192 \u211d) \u2192 (I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2) \u2192 I \u2192 \u211d \u00d7 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.tracesWithFactor._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.tracesWithFactor._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.ScalarMUSCL.tracesWithFactor._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.tracesWithFactor._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.ScalarMUSCL.tracesWithFactor.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.tracesWithFactor.eq_1",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I (Fin (OfNat.ofNat 0)))\n  (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2)) (factors : C \u2192 Real)\n  (o : I \u2192 Prod (CFDLean.Vector (OfNat.ofNat 2)) (CFDLean.Vector (OfNat.ofNat 2))) (f : I),\n  Eq (CFDLean.ScalarMUSCL.tracesWithFactor G u g factors o f)\n    (CFDLean.FixedMesh.Reconstruction.interiorTracesAt G.interfaces u (fun k => HSMul.hSMul (factors k) (g k)) f (o f))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} (G : CFDLean.FixedMesh.Geometry 2 C I (Fin 0)) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2)\n  (factors : C \u2192 \u211d) (o : I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2) (f : I),\n  CFDLean.ScalarMUSCL.tracesWithFactor G u g factors o f =\n    CFDLean.FixedMesh.Reconstruction.interiorTracesAt G.interfaces u (fun k => factors k \u2022 g k) f (o f)",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.tracesWithFactor_reverse": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.mk",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_reverse",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Vector",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Assembly.Interfaces.reverse"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.tracesWithFactor_reverse",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I (Fin (OfNat.ofNat 0)))\n  (rev : I \u2192 Prop) [inst : DecidablePred rev] (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (factors : C \u2192 Real) (o : I \u2192 Prod (CFDLean.Vector (OfNat.ofNat 2)) (CFDLean.Vector (OfNat.ofNat 2))) (f : I),\n  rev f \u2192\n    have G' :=\n      { interfaces := G.interfaces.reverse rev, volume := G.volume,\n        interiorArea := fun j => ite (rev j) (Neg.neg (G.interiorArea j)) (G.interiorArea j),\n        boundaryArea := G.boundaryArea };\n    have o' := fun j => ite (rev j) (o j).swap (o j);\n    Eq (CFDLean.ScalarMUSCL.tracesWithFactor G' u g factors o' f)\n      (CFDLean.ScalarMUSCL.tracesWithFactor G u g factors o f).swap",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} (G : CFDLean.FixedMesh.Geometry 2 C I (Fin 0)) (rev : I \u2192 Prop)\n  [inst : DecidablePred rev] (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2) (factors : C \u2192 \u211d)\n  (o : I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2) (f : I),\n  rev f \u2192\n    have G' :=\n      { interfaces := G.interfaces.reverse rev, volume := G.volume,\n        interiorArea := fun j => if rev j then -G.interiorArea j else G.interiorArea j,\n        boundaryArea := G.boundaryArea };\n    have o' := fun j => if rev j then (o j).swap else o j;\n    CFDLean.ScalarMUSCL.tracesWithFactor G' u g factors o' f =\n      (CFDLean.ScalarMUSCL.tracesWithFactor G u g factors o f).swap",
+      "unsafe": false
+    },
+    "CFDLean.ScalarMUSCL.tracesWithFactor_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_zero"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "name": "CFDLean.ScalarMUSCL.tracesWithFactor_zero",
+      "raw_type": "\u2200 {C : Type u_1} {I : Type u_2} (G : CFDLean.FixedMesh.Geometry (OfNat.ofNat 2) C I (Fin (OfNat.ofNat 0)))\n  (u : C \u2192 Real) (g : C \u2192 CFDLean.Vector (OfNat.ofNat 2))\n  (o : I \u2192 Prod (CFDLean.Vector (OfNat.ofNat 2)) (CFDLean.Vector (OfNat.ofNat 2))) (f : I),\n  Eq (CFDLean.ScalarMUSCL.tracesWithFactor G u g (fun x => OfNat.ofNat 0) o f)\n    (Prod.mk (u (G.interfaces.tail f)) (u (G.interfaces.head f)))",
+      "root": true,
+      "type": "\u2200 {C : Type u_1} {I : Type u_2} (G : CFDLean.FixedMesh.Geometry 2 C I (Fin 0)) (u : C \u2192 \u211d) (g : C \u2192 CFDLean.Vector 2)\n  (o : I \u2192 CFDLean.Vector 2 \u00d7 CFDLean.Vector 2) (f : I),\n  CFDLean.ScalarMUSCL.tracesWithFactor G u g (fun x => 0) o f = (u (G.interfaces.tail f), u (G.interfaces.head f))",
       "unsafe": false
     },
     "CFDLean.Time.Controls.all_wall_boundary_zero": {
@@ -157002,6 +158816,50 @@
       "type": null,
       "unsafe": null
     },
+    "ClosureOperator.mk\u2082._at_.ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2.spec_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.mk\u2082._at_.ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2.spec_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "ClosureOperator.mk\u2082._at_.ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2.spec_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.mk\u2082._at_.ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2.spec_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "ClosureOperator.mk\u2082._at_.ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2.spec_3._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.mk\u2082._at_.ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2.spec_3._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "ClosureOperator.mk\u2082._at_.ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2.spec_3._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.mk\u2082._at_.ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2.spec_3._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.JST1.Spec.hullT.spec_0.spec_0": {
       "axioms": [],
       "direct": [],
@@ -157057,6 +158915,61 @@
       "type": null,
       "unsafe": null
     },
+    "ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.JST1.Spec.hullT.spec_0.spec_0.spec_2": {
       "axioms": [],
       "direct": [],
@@ -157096,6 +159009,50 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Papers.JST1.Spec.Item21",
       "name": "ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.JST1.Spec.hullT.spec_0.spec_0.spec_2._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "ClosureOperator.ofPred._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_2._redArg._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -170728,6 +172685,51 @@
       "type": "\u2200 (\u03b3 : \u211d) (u : CFDLean.FixedEuler.State \u211d) (s : \u211d) (a : CFDLean.Vector 2),\n  CFDLean.FixedEuler.physical \u03b3 u (s \u2022 a) = (RingHom.id \u211d) s \u2022 CFDLean.FixedEuler.physical \u03b3 u a",
       "unsafe": false
     },
+    "_private.CFDLean.Schemes.PeriodicScalarMUSCLAffine.0.CFDLean.PeriodicScalarMUSCL.predecessor_in_chart": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Schemes.PeriodicScalarMUSCLAffine.0.CFDLean.PeriodicScalarMUSCL.predecessor_in_chart._proof_1_1",
+        "_private.CFDLean.Schemes.PeriodicScalarMUSCLAffine.0.CFDLean.PeriodicScalarMUSCL.predecessor_in_chart._proof_1_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "_private.CFDLean.Schemes.PeriodicScalarMUSCLAffine.0.CFDLean.PeriodicScalarMUSCL.predecessor_in_chart",
+      "raw_type": "\u2200 {N : Nat},\n  LE.le (OfNat.ofNat 2) N \u2192\n    \u2200 (x y : Fin N),\n      LE.le (OfNat.ofNat 1) x.val \u2192\n        Eq x.val (HMod.hMod (HAdd.hAdd y.val (OfNat.ofNat 1)) N) \u2192 LE.le y.val (HSub.hSub N (OfNat.ofNat 2))",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u2200 (x y : Fin N), 1 \u2264 \u2191x \u2192 \u2191x = (\u2191y + 1) % N \u2192 \u2191y \u2264 N - 2",
+      "unsafe": false
+    },
+    "_private.CFDLean.Schemes.PeriodicScalarMUSCLAffine.0.CFDLean.PeriodicScalarMUSCL.predecessor_in_chart._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "_private.CFDLean.Schemes.PeriodicScalarMUSCLAffine.0.CFDLean.PeriodicScalarMUSCL.predecessor_in_chart._proof_1_1",
+      "raw_type": "\u2200 {N : Nat},\n  LE.le (OfNat.ofNat 2) N \u2192\n    \u2200 (x y : Fin N),\n      LT.lt y.val N \u2192 LT.lt (HSub.hSub N (OfNat.ofNat 2)) y.val \u2192 Not (Eq (HAdd.hAdd y.val (OfNat.ofNat 1)) N) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u2200 (x y : Fin N), \u2191y < N \u2192 N - 2 < \u2191y \u2192 \u00ac\u2191y + 1 = N \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Schemes.PeriodicScalarMUSCLAffine.0.CFDLean.PeriodicScalarMUSCL.predecessor_in_chart._proof_1_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "_private.CFDLean.Schemes.PeriodicScalarMUSCLAffine.0.CFDLean.PeriodicScalarMUSCL.predecessor_in_chart._proof_1_2",
+      "raw_type": "\u2200 {N : Nat} (x : Fin N), LE.le (OfNat.ofNat 1) x.val \u2192 Eq x.val (OfNat.ofNat 0) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (x : Fin N), 1 \u2264 \u2191x \u2192 \u2191x = 0 \u2192 False",
+      "unsafe": false
+    },
     "_private.CFDLean.Schemes.ScalarAdvection.0.CFDLean.ScalarAdvection.physicalTransfer": {
       "axioms": [
         "propext",
@@ -170790,6 +172792,122 @@
       "raw_type": "\u2200 {d : Nat} (v : CFDLean.Vector d) (k r : Real) (a : CFDLean.Vector d),\n  Eq (HMul.hMul (dotProduct v (HSMul.hSMul r a)) k) (HMul.hMul r (HMul.hMul (dotProduct v a) k))",
       "root": true,
       "type": "\u2200 {d : \u2115} (v : CFDLean.Vector d) (k r : \u211d) (a : CFDLean.Vector d), v \u2b1d\u1d65 r \u2022 a * k = r * (v \u2b1d\u1d65 a * k)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.candidate_one": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.candidate"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.candidate_one",
+      "raw_type": "\u2200 {lo u hi \u03b4 : Real},\n  LE.le (HSub.hSub lo u) \u03b4 \u2192 LE.le \u03b4 (HSub.hSub hi u) \u2192 Eq (CFDLean.ScalarMUSCL.candidate lo u hi \u03b4) (OfNat.ofNat 1)",
+      "root": true,
+      "type": "\u2200 {lo u hi \u03b4 : \u211d}, lo - u \u2264 \u03b4 \u2192 \u03b4 \u2264 hi - u \u2192 CFDLean.ScalarMUSCL.candidate lo u hi \u03b4 = 1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.candidate_range": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.candidate"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.candidate_range",
+      "raw_type": "\u2200 {lo u hi : Real},\n  LE.le lo u \u2192\n    LE.le u hi \u2192\n      \u2200 (\u03b4 : Real),\n        And (LE.le (OfNat.ofNat 0) (CFDLean.ScalarMUSCL.candidate lo u hi \u03b4))\n          (LE.le (CFDLean.ScalarMUSCL.candidate lo u hi \u03b4) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "\u2200 {lo u hi : \u211d},\n  lo \u2264 u \u2192 u \u2264 hi \u2192 \u2200 (\u03b4 : \u211d), 0 \u2264 CFDLean.ScalarMUSCL.candidate lo u hi \u03b4 \u2227 CFDLean.ScalarMUSCL.candidate lo u hi \u03b4 \u2264 1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.le_maxFour": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.le_maxFour._simp_1_2",
+        "CFDLean.ScalarMUSCL.minFour._proof_1",
+        "CFDLean.ScalarMUSCL.maxFour"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.le_maxFour",
+      "raw_type": "\u2200 (v : Fin (OfNat.ofNat 4) \u2192 Real) (j : Fin (OfNat.ofNat 4)), LE.le (v j) (CFDLean.ScalarMUSCL.maxFour v)",
+      "root": true,
+      "type": "\u2200 (v : Fin 4 \u2192 \u211d) (j : Fin 4), v j \u2264 CFDLean.ScalarMUSCL.maxFour v",
+      "unsafe": false
+    },
+    "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.le_maxFour._simp_1_2": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.le_maxFour._simp_1_2",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b c : \u03b1}, Eq (LE.le c (max a b)) (Or (LE.le c a) (LE.le c b))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b c : \u03b1}, (c \u2264 max a b) = (c \u2264 a \u2228 c \u2264 b)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.le_minFour": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.minFour._proof_1",
+        "CFDLean.ScalarMUSCL.minFour"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.le_minFour",
+      "raw_type": "\u2200 {a : Real} {v : Fin (OfNat.ofNat 4) \u2192 Real},\n  (\u2200 (j : Fin (OfNat.ofNat 4)), LE.le a (v j)) \u2192 LE.le a (CFDLean.ScalarMUSCL.minFour v)",
+      "root": true,
+      "type": "\u2200 {a : \u211d} {v : Fin 4 \u2192 \u211d}, (\u2200 (j : Fin 4), a \u2264 v j) \u2192 a \u2264 CFDLean.ScalarMUSCL.minFour v",
+      "unsafe": false
+    },
+    "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.minFour_le": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.ScalarMUSCL.minFour._proof_1",
+        "CFDLean.ScalarMUSCL.minFour",
+        "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.minFour_le._simp_1_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.minFour_le",
+      "raw_type": "\u2200 (v : Fin (OfNat.ofNat 4) \u2192 Real) (j : Fin (OfNat.ofNat 4)), LE.le (CFDLean.ScalarMUSCL.minFour v) (v j)",
+      "root": true,
+      "type": "\u2200 (v : Fin 4 \u2192 \u211d) (j : Fin 4), CFDLean.ScalarMUSCL.minFour v \u2264 v j",
+      "unsafe": false
+    },
+    "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.minFour_le._simp_1_2": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Schemes.ScalarMUSCL",
+      "name": "_private.CFDLean.Schemes.ScalarMUSCL.0.CFDLean.ScalarMUSCL.minFour_le._simp_1_2",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b c : \u03b1}, Eq (LE.le (min a b) c) (Or (LE.le a c) (LE.le b c))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b c : \u03b1}, (min a b \u2264 c) = (a \u2264 c \u2228 b \u2264 c)",
       "unsafe": false
     },
     "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.Mesh2D.decode?.spec_2": {
@@ -171947,6 +174065,17 @@
       "type": null,
       "unsafe": null
     },
+    "convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "dotProduct._at_.Matrix.mulVec._at_.CFDLean.JST1.Mixed.Cell.X.spec_0.spec_0": {
       "axioms": [],
       "direct": [],
@@ -172068,6 +174197,50 @@
       "type": null,
       "unsafe": null
     },
+    "iInf._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "iInf._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "iInf._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "iInf._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "iInf._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_1._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "iInf._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_1._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "iInf._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_1._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Schemes.PeriodicScalarMUSCLAffine",
+      "name": "iInf._at_.ClosureOperator.ofCompletePred._at_.convexHull._at_.CFDLean.ScalarMUSCL.offsetHull.spec_0.spec_0.spec_1._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "npowRec._at_.CFDLean.squareSum.spec_0": {
       "axioms": [],
       "direct": [],
@@ -172161,7 +174334,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 709,
+  "catalog_entries": 733,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -172765,5 +174938,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 709
+  "raw_types_checked": 733
 }
