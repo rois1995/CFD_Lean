@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "description": "Periodic Burgers sine wave, the fv1d default initial condition",
+  "model": { "name": "burgers" },
+  "constants": [ { "name": "a", "value": "0.5" } ],
+  "mesh": { "cells": 8, "grading": { "kind": "uniform" } },
+  "initial_condition": { "sampling": { "kind": "center" }, "u": "a + sin(2*pi*x)" },
+  "scheme": { "reconstruction": "muscl", "limiter": "minmod" },
+  "time": { "integrator": "ssprk3", "cfl": 0.4, "final_time": 0.1 },
+  "output": { "snapshot_every": 10 }
+}
