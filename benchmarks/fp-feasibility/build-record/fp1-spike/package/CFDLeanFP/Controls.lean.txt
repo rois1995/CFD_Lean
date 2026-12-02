@@ -1,0 +1,50 @@
+import CFDLean.Exec.E1.Binary64
+
+/-! FP-1 control candidates. Each is one small closed `decide +kernel` check on core `Float` and the
+accepted decoder `CFDLean.Exec.E1.value`. No FloatLib import is needed. -/
+namespace CFDLeanFP.Controls
+open CFDLean.Exec.E1
+
+-- C1: 0.1 + 0.2 rounds to the word 0x3FD3333333333334 (RNE), not to 0.3 = 0x3FD3333333333333.
+theorem c1_point_one_add_point_two :
+    (Float.ofBits 0x3FB999999999999A + Float.ofBits 0x3FC999999999999A).toBits = 0x3FD3333333333334 := by
+  decide +kernel
+
+-- C2: subnormal addition is exact (the eta = 0 case): 2^-1074 + 2^-1074 = 2^-1073.
+theorem c2_subnormal_add_exact :
+    value (Float.ofBits 1 + Float.ofBits 1) = some ((2 : Rat) ^ (-1073 : Int)) := by
+  decide +kernel
+
+-- C3: subnormal product needs eta. (3*2^-1074) * 0.5 = 1.5*2^-1074 rounds (ties to even) to 2*2^-1074.
+-- Error 2^-1075 = eta; relative error 1/3 > u.
+theorem c3_subnormal_mul :
+    value (Float.ofBits 3 * Float.ofBits 0x3FE0000000000000) = some ((2 : Rat) ^ (-1073 : Int)) := by
+  decide +kernel
+
+-- C4: subnormal quotient needs eta. (3*2^-1074) / 2 rounds to 2*2^-1074 as well.
+theorem c4_subnormal_div :
+    value (Float.ofBits 3 / Float.ofBits 0x4000000000000000) = some ((2 : Rat) ^ (-1073 : Int)) := by
+  decide +kernel
+
+-- C5 (negative): 2^1023 + 2^1023 = 2^1024 exceeds the largest finite value and gives +infinity.
+theorem c5_overflow_add :
+    (Float.ofBits 0x7FE0000000000000 + Float.ofBits 0x7FE0000000000000).isFinite = false := by
+  decide +kernel
+
+-- C6: the kernel literal 2 decodes to 2.
+theorem c6_two : value (2 : Float) = some 2 := by
+  decide +kernel
+
+-- C7: the kernel max on signed zeros: if -0 ≤ +0 then +0. Both decode to 0.
+theorem c7_max_signed_zero :
+    value (if Float.ofBits 0x8000000000000000 ≤ Float.ofBits 0 then Float.ofBits 0
+           else Float.ofBits 0x8000000000000000) = some 0 := by
+  decide +kernel
+
+-- C8: the kernel max with `a ≤ b` false and distinct values: 2 ≤ 1 is false, so the result is 2.
+theorem c8_max_distinct :
+    value (if Float.ofBits 0x4000000000000000 ≤ Float.ofBits 0x3FF0000000000000 then Float.ofBits 0x3FF0000000000000
+           else Float.ofBits 0x4000000000000000) = some 2 := by
+  decide +kernel
+
+end CFDLeanFP.Controls

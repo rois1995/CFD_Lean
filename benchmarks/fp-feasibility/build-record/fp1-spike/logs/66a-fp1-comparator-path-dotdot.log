@@ -1,0 +1,10 @@
+command: (in fp/, lakefile with path = "..") LEAN_NUM_THREADS=2 systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 /usr/bin/time -v lake comparator --paranoid --config FP1Replay.comparator.json
+error: cfdlean: configuration file not found: <scratch>/fpspike/cfd/lakefile.toml
+error: Child exited with 1
+Resolving dependencies
+Command exited with non-zero status 1
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.51
+	Exit status: 1
+note: the sandbox covers /tmp (and /home) with an empty tmpfs and binds back only the project directory fp/,
+      so the parent repository required by path ".." is not visible. An earlier attempt with .lake/packages entries
+      as symbolic links failed the same way ("floatlib: materializing new dependency ... file already exists").

@@ -22,7 +22,9 @@ cited theorem is proven but the combination is not. **[pending]** marks a claim 
 not yet settled. **[reported]** marks a statement taken from a third party that we did not check.
 
 Inspected revisions: `develop` at `1035376b8328332c9c8f9d7922934cc2a45f2fec` (also the head of release PR #106),
-E1S proposal PR #105 at `58b8d4afd78207787faa1662235fc4bf74b39e75`, Lean `v4.36.0`
+the accepted E1S on `develop` at `8c92604d0da6b446d91f627bb990c78cfd9f3e15`
+([E1S proposal](../specifications/E1S-ssprk3-proposal.md), [scope freeze](../reviews/E1S/Contract_Freeze.md),
+[acceptance](../reviews/E1S/Acceptance.md); the proposal text is identical to the PR #105 head `58b8d4a` that the first version of this study read), Lean `v4.36.0`
 (`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`, as pinned by `lean-toolchain` and [E1](E1.md)), Mathlib
 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 
@@ -43,8 +45,8 @@ No feasibility note, floating-point dependency or standard-model lemma existed o
    Forward Euler map is proved monotone and sum preserving. For MUSCL and both Euler targets no contraction theorem is
    available. The only tool at hand is a Lipschitz bound, which grows exponentially. Euler also lacks quantitative
    positivity.
-3. **Plan.** FP-1 foundation (can start now), FP-2 a priori Burgers Forward Euler (consumes accepted E1P-2/E1P-3, can
-   run in parallel with E1S), FP-3 a priori Burgers SSPRK3 (must wait for accepted E1S-2). See [Q5](#q5-recommendation).
+3. **Plan.** FP-1 foundation (can start now), FP-2 a priori Burgers Forward Euler (consumes accepted E1P-2/E1P-3),
+   FP-3 a priori Burgers SSPRK3 (follows FP-2 and uses the accepted E1S). See [Q5](#q5-recommendation).
 
 ## Q1 — Lean core `Float` semantics at the pinned toolchain
 
@@ -214,8 +216,9 @@ lines for `+ − × ÷` and more for `sqrt` **[estimate]**, compared with the 17
 
 Write `H` for the exact-real step and `Ĥ` for the binary64 step decoded to reals. **Reference trajectory.** `H` uses
 the decoded `dt` and `dx` words (and, in 2D, the decoded geometry), and the exact constants `1/2`, `3/4`, `1/4`, `1/3`
-and `2/3`. The reference is `V_0 = decode(U_0)`, `V_{k+1} = H(V_k)`. This is the E1P reference and the E1S reference
-at PR #105 head `58b8d4a` (`S_k = Time.SSP.ssprk3 H_k` with exact coefficients). The `A·2^-54` term of SSPRK3 accounts
+and `2/3`. The reference is `V_0 = decode(U_0)`, `V_{k+1} = H(V_k)`. This is the E1P reference and the reference of the
+[frozen E1S scope](../specifications/E1S-ssprk3-proposal.md#inputs-and-reference-trajectory)
+(`S_k = Time.SSP.ssprk3 H_k` with exact coefficients). The `A·2^-54` term of SSPRK3 accounts
 for the difference between the decoded words of `1/3`, `2/3` and the exact coefficients. An a priori theorem has three
 parts.
 
@@ -275,12 +278,13 @@ the idealized budget. Both are about 100 to 1000 times above the measured error,
 linearly. This pessimism is acceptable. The a priori
 result needs no trace, no checker run and no run-specific evidence.
 
-### 4.2 Burgers SSPRK3 (the default `fv1d` path) — **feasible (linear bound), after E1S-2**
+### 4.2 Burgers SSPRK3 (the default `fv1d` path) — **feasible (linear bound), uses accepted E1S-2**
 
 **Operation inventory** **[inspected]**: three `eulerStepArray` calls and two `axpby` calls
 (`fun p q => a*p + b*q`) with `threeQuarters = 0.75`, `quarter = 0.25`, `third = 1/3` and `twoThirds = 2/3`.
 `3/4` and `1/4` are exact words. `1/3` and `2/3` round to `3fd5555555555555` and `3fe5555555555555`, with errors
-`−1/(3·2^54)` and `−1/(3·2^53)` (as recorded by the E1S proposal at PR #105 head `58b8d4a`).
+`−1/(3·2^54)` and `−1/(3·2^53)` (as recorded by the [frozen E1S scope](../specifications/E1S-ssprk3-proposal.md#local-machine-step-contract); the
+[scope freeze](../reviews/E1S/Contract_Freeze.md#review-clarifications) derives the per-cell contribution `A·2^-54`).
 
 **Local bound** **[estimate]**. Reuse the E1S local combination with a priori budgets instead of checked ones:
 `b = (2/3)·((e₁+e₂)/4 + r₂ + e₃) + r₃ + B·2^-54`. Here `e_j = δ_FE(B_stage,λ)`. The term `r₂ ≤ u·(0.75B + B)` comes
@@ -293,9 +297,9 @@ B2 `ssprk3Step_iterate_stable` **[proven]** keeps them in the box. The machine s
 `Y₁ ∈ B+δ`, `Y₂ ∈ B+2δ`, `Z ∈ B+2δ+r₂`, `Y₃ ∈ B+3δ+r₂`. So one step enlarges the box by at most a few `δ`. The CFL
 condition is imposed on `B_n` plus one stage enlargement.
 
-**Propagation** **[proven ingredients]** for E1P-1; **[pending]** for E1S-2. The convex-combination argument is the E1S-2 claim: exact SSPRK3
-is order preserving and sum preserving on the box, so E1P-1 gives L¹ contraction. That claim is **proposed, not yet
-frozen** (PR #105). An a priori SSPRK3 theorem must consume the accepted E1S-2. It must not reprove it. The a priori
+**Propagation** **[proven ingredients]** for E1P-1 and E1S-2. The convex-combination argument is the E1S-2 claim: exact SSPRK3
+is order preserving and sum preserving on the box, so E1P-1 gives L¹ contraction. That claim is **accepted**: `ssprk3Step_monotoneOn`, `ssprk3Step_mem_sharedBox` and `ssprk3Step_l1_contraction` in
+`CFDLean.Burgers.Rusanov` ([E1S results](../specifications/E1S-results.json), [acceptance](../reviews/E1S/Acceptance.md)). An a priori SSPRK3 theorem must consume the accepted E1S-2. It must not reprove it. The a priori
 work adds only the a priori `e_j`, `r_j` and the stage box.
 
 **Bound and comparison** **[estimate]** (empirical):
@@ -441,7 +445,7 @@ missing, and no contraction theorem is available. Use the dyadic-interval backen
 | Target | Verdict | Main reason |
 | --- | --- | --- |
 | 1. Burgers FE, 1D periodic | **feasible, linear bound** [estimate] | E1P-1..3 reused unchanged; local bound ~`6u·A` |
-| 2. Burgers SSPRK3, 1D periodic | **feasible, linear bound** | needs accepted E1S-2; adds `A·2^-54` constant term |
+| 2. Burgers SSPRK3, 1D periodic | **feasible, linear bound** | uses accepted E1S-2; adds `A·2^-54` constant term |
 | 3. Burgers MUSCL + limiter | **not useful** | no contraction theorem available; Lipschitz bound useless after ~20–35 steps |
 | 4. FV1D Euler | **not useful now** | no contraction theorem available, no quantitative positivity, `sqrt` and `1/ρ` near vacuum |
 | 5. 2D Burgers on MD-MESH | **conditional estimate**: linear if the 2D FE map is proved monotone and sum preserving | kernel not written; 2D contraction unproved; geometry exact only for power-of-two `N` and dyadic `s` |
@@ -484,7 +488,7 @@ is a proposal for those contracts.
 - *Out of scope.* Any kernel-level bound. `sqrt`, `fma` and transcendental functions. The SSPRK3 coefficient words.
 - *Success.* CI builds the FP package or target within the CI time budget. The axiom audit passes. The lemmas are stated over
   `E1.value`.
-- *Depends on.* E1-1 `value_isSome` only. **Can start now, in parallel with E1S.**
+- *Depends on.* E1-1 `value_isSome` only. **Can start now.**
 
 **FP-2 — a priori round-off for first-order Burgers Forward Euler.**
 - *Scope.* For `eulerStepArray` on `Float`: an explicit rational `δ_FE(B, λ)` and the theorem
@@ -501,7 +505,7 @@ is a proposal for those contracts.
 - *Out of scope.* SSPRK2/3, MUSCL, nonuniform grids, Euler, discretization error.
 - *Success.* The theorem needs no checker and no trace.
 - *Depends on.* FP-1, plus accepted **E1P-2** (`eulerStep_monotoneOn`, `eulerStep_l1_contraction`) and **E1P-3**
-  (`propagation_bound`) used as lemmas, and B1 `eulerStep_mem`. **Can run in parallel with E1S.**
+  (`propagation_bound`) used as lemmas, and B1 `eulerStep_mem`. **Can start after FP-1.**
 
 **FP-3 — a priori round-off for first-order Burgers SSPRK3.**
 - *Scope.* The local SSPRK3 budget of 4.2 with a priori `e_j`, `r_j` and the constant term `A·2^-54`. Machine stage
@@ -511,8 +515,9 @@ is a proposal for those contracts.
 - *Controls.* The same oracle on SSPRK3. A control that the default `fv1d` CFL `0.4` is outside the hypothesis.
 - *Out of scope.* As FP-2.
 - *Depends on.* FP-1, FP-2 (local Forward Euler bound) and accepted **E1S-2** (exact SSPRK3 order and sum
-  preservation and contraction) and the E1S-1 coefficient-word facts, cited by declaration once frozen. **Must wait
-  for E1S acceptance.** It must not duplicate E1S-1 or E1S-2.
+  preservation and contraction) and the accepted E1S-1 declarations `CFDLean.Exec.E1.SSPRK3.step_words` (stage words) and `local_bound` (local
+  budget with the coefficient term `A·2^-54`), cited by name (E1S-2 as in 4.2; [result map](../specifications/E1S-results.json)). **E1S is accepted, so FP-3
+  waits only for FP-2.** It must not duplicate E1S-1 or E1S-2.
 
 **Later (not in the first three).** FP-4: a 2D Burgers a priori bound, once a 2D Burgers kernel exists (see 4.5). The
 first 2D binary64 certificate should be the cheaper E1-style a posteriori extension.
@@ -523,7 +528,7 @@ first 2D binary64 certificate should be the cheaper E1-style a posteriori extens
 | --- | --- | --- |
 | FP-1 | yes | — |
 | FP-2a, FP-2b | yes, after FP-1 | E1P (accepted) |
-| FP-3 | no | E1S-2 acceptance |
+| FP-3 | yes, after FP-2 | E1S (accepted) |
 
 ### Top risks, ranked **[opinion]**
 
@@ -587,5 +592,12 @@ These works are cited from their published records **[reported]**. We did not re
   plus a stability property of the exact map. The difference is the stability tool. We use order preservation and L¹
   contraction of a nonlinear monotone scheme (E1P-2, E1S-2), not the linear stability of a linear problem. Their
   underflow and overflow tests correspond to our finiteness side conditions.
-- Gorard–Hakim (2025), as requested in review: a web search on 2026-11-30 found no matching publication. It is not
-  cited until a reference is supplied.
+- J. Gorard, A. Hakim. *Shock with Confidence: Formal Proofs of Correctness for Hyperbolic Partial Differential
+  Equation Solvers.* arXiv:2503.13877, March 2025 **[reported]**. A pipeline written in Racket generates C code for a
+  hyperbolic solver and proves properties of it (L² stability, flux conservation, physical validity) with a
+  custom-built theorem prover that, per the abstract, respects the algebraic structure of floating-point arithmetic.
+  CFD_Lean instead proves scheme properties in the Lean kernel and states binary64 round-off as explicit enclosures
+  against an exact-real reference trajectory.
+- *Synthesizing Sound and Precise Abstract Transformers for Nonlinear Hyperbolic PDE Solvers* (OOPSLA 2025) would
+  relate to the dyadic-interval direction. On 2026-11-30 we found no primary record (no DOI page, no preprint) that we
+  could open, so it is not cited.

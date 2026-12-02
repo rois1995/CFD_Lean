@@ -1,0 +1,2 @@
+command: lake env leanexport CFDLeanFP.ReplaySolution -- CFDLeanFP.Replay.fl_ofFloat_sub_of_isFinite > sub.ndjson (2,276,168 lines); timeout 600 leanchecker-paranoid --from-export sub.ndjson
+result: no output within 600 s, ended by timeout (leanchecker-paranoid prints no per-declaration progress in export mode)

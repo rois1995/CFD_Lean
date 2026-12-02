@@ -1,0 +1,13 @@
+import CFDLean.Exec.E1.Binary64
+import FloatLib.Floats.Formats.IEEE754.Native.AddSub
+
+/-! Packaging spike: one CFDLean module and one FloatLib module in one environment. -/
+namespace CFDLeanFP.Spike
+
+#check @CFDLean.Exec.E1.value
+#check @CFDLean.Exec.E1.value_isSome
+#check @FloatLib.Floats.ExecFloat.Binary.ofFloat_add_of_isFinite
+
+theorem value_one : CFDLean.Exec.E1.value 1.0 = some 1 := by decide +kernel
+
+end CFDLeanFP.Spike

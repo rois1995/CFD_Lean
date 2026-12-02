@@ -1,0 +1,12 @@
+warning: CFDLeanFP/ReplayChallenge.lean:48:8: declaration uses `sorry`
+warning: CFDLeanFP/ReplayChallenge.lean:49:8: declaration uses `sorry`
+warning: CFDLeanFP/ReplayChallenge.lean:50:8: declaration uses `sorry`
+warning: CFDLeanFP/ReplayChallenge.lean:51:8: declaration uses `sorry`
+warning: CFDLeanFP/ReplayChallenge.lean:52:8: declaration uses `sorry`
+warning: CFDLeanFP/ReplayChallenge.lean:53:8: declaration uses `sorry`
+warning: CFDLeanFP/ReplayChallenge.lean:54:8: declaration uses `sorry`
+warning: CFDLeanFP/ReplayChallenge.lean:55:8: declaration uses `sorry`
+warning: CFDLeanFP/ReplayChallenge.lean:56:8: declaration uses `sorry`
+warning: CFDLeanFP/ReplayChallenge.lean:57:8: declaration uses `sorry`
+Build completed successfully (5113 jobs).
+time 7.04 s peak 3092700 kB exit 0

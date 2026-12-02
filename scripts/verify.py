@@ -1172,6 +1172,8 @@ def main(record_raw_types=False):
          ["E1P-1", "E1P-2", "E1P-3", "E1P-4"]),
         ("E1S", "E1S-ssprk3", "E1S", "712c37dcf9f7299c0417cdd97303fa48121e6d2d",
          ["E1S-1", "E1S-2", "E1S-3", "E1S-4"]),
+        ("FP-1", "FP1-binary64-standard-model", "FP1", "f4189f7c9bac3723235934942a00aed3821f778f",
+         ["FP-1a", "FP-1b", "FP-1c", "FP-1d"]),
     ]:
         record = json.loads(read_source(f"specifications/{results_stem}-results.json"))
         scope_name = stem if milestone == "LR-A1" else f"{stem}-proposal"
@@ -1216,6 +1218,14 @@ def main(record_raw_types=False):
             if any(r["controls"] != ([oracle, amendment_control] if r["id"] == "U-L3" else [oracle])
                    for r in results):
                 raise ValueError("FV1D-U scope freeze requires the reviewed controls")
+            continue
+        if milestone == "FP-1":
+            freeze = "reviews/FP1/Contract_Freeze.md"
+            if record["status"] != "frozen" or record.get("freeze_record") != freeze:
+                raise ValueError("Missing FP-1 freeze")
+            read_source(freeze)
+            if any(r["declarations"] for r in results):
+                raise ValueError("FP-1 scope freeze contains implementation bindings")
             continue
         if milestone == "MD-MUSCL-X":
             for control in ("md_muscl_exec_oracle.py", "md_muscl_oracle.py", "lr_periodic_seam_oracle.py",

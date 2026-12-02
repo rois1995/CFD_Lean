@@ -1,0 +1,4 @@
+command: leanchecker --silent --from-export prefix-with.ndjson (timeout 1200 s)
+Command terminated by signal 15
+time 1200.58 s peak 8854264 kB exit 0
+timeout-exit 143

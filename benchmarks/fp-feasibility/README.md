@@ -33,6 +33,8 @@ Each diff carries the same notice in its header, as Apache-2.0 section 4(b) asks
 - `logs/`: verbatim output of the four `checks/` files and of the sketch, and a `.summary.log` for each build. A
   summary keeps the command, the count and first lines of `error:` messages, and the `/usr/bin/time -v` exit status,
   wall time and peak memory. Scratch paths are replaced by `<scratch>`.
+  The logs name the scratch copies of the committed files: `<scratch>/axioms/X.lean` is `checks/X.lean.txt` and
+  `<scratch>/sketch/AddRNE.lean` is `../AddRNE.lean.txt`.
 
 Every build ran with
 `LEAN_NUM_THREADS=2 systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 /usr/bin/time -v`.
