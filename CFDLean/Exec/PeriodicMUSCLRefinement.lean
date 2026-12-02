@@ -43,6 +43,21 @@ def refStep (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : CFDLean.Vector 2) (dt : �
     (u : PeriodicMesh2D.Cell N → ℝ) : PeriodicMesh2D.Cell N → ℝ :=
   FixedMesh.step (PeriodicMesh2D.geometry h s).volume dt u (refResidual mode h s a u)
 
+theorem refTraces_first (h : 2 ≤ N) (s : ℝ) (u : PeriodicMesh2D.Cell N → ℝ)
+    (f : PeriodicMesh2D.Face N) :
+    let G := PeriodicMesh2D.geometry h s
+    refTraces .first h s u f = (u (G.interfaces.tail f), u (G.interfaces.head f)) :=
+  ScalarMUSCL.tracesWithFactor_zero _ _ _ _ _
+
+theorem refFlux_first (h : 2 ≤ N) (s : ℝ) (a : CFDLean.Vector 2) (u : PeriodicMesh2D.Cell N → ℝ) :
+    let G := PeriodicMesh2D.geometry h s
+    refFlux .first h s a u = ScalarAdvection.interiorFlux a G.interfaces G.interiorArea u :=
+  ScalarMUSCL.fluxWithFactor_zero _ _ _ _ _
+
+theorem refResidual_first (h : 2 ≤ N) (s : ℝ) (a : CFDLean.Vector 2) (u : PeriodicMesh2D.Cell N → ℝ) :
+    refResidual .first h s a u = ScalarAdvection.geometryResidual a (PeriodicMesh2D.geometry h s) u Fin.elim0 :=
+  ScalarMUSCL.residualWithFactor_zero _ _ _ _ _
+
 theorem refStep_first (h : 2 ≤ N) (s : ℝ) (a : CFDLean.Vector 2) (dt : ℝ)
     (u : PeriodicMesh2D.Cell N → ℝ) :
     refStep .first h s a dt u = ScalarAdvection.geometryStep a (PeriodicMesh2D.geometry h s) dt u Fin.elim0 :=
@@ -177,7 +192,7 @@ theorem traces_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N *
   cases mode with
   | first =>
     simp only [traces, Fin.getElem_fin, Vector.getElem_ofFn, own, nbr]
-    exact (ScalarMUSCL.tracesWithFactor_zero G (read u) _ _ f).symm
+    exact (refTraces_first h s (read u) f).symm
   | musclNone =>
     simp only [traces, Fin.getElem_fin, Vector.getElem_ofFn, own, nbr, dotPair_real, scalePair_real,
       ot, oh, gradReading, refTraces, ScalarMUSCL.tracesWithFactor, interiorTracesAt,
