@@ -15,6 +15,7 @@ from convergence import resolutions, scheme_signature
 from run_data import Run, finite
 
 
+FAMILIES = (("cartesian", 0), ("sheared", 0.5))
 MODES = (("first", "none"), ("muscl", "none"), ("muscl", "bj"))
 
 
@@ -23,7 +24,7 @@ def study(directory, solver, sizes, revision):
     directory.mkdir(parents=True)
     env = os.environ | ({"CFDLEAN_REVISION": revision} if revision else {})
     results, runs = [], []
-    for family, shear in (("cartesian", 0), ("sheared", 0.5)):
+    for family, shear in FAMILIES:
         for recon, limiter in MODES:
             previous = signature = None
             for n in sizes:
