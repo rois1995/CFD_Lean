@@ -1,0 +1,72 @@
+command: lake comparator --paranoid --config b3-routeset.comparator.json (timeout 1800 s)
+{"challenge_module": "CFDLeanFP.ReplayChallenge", "solution_module": "CFDLeanFP.ReplaySolution", "theorem_names": ["CFDLeanFP.Replay.sub_eq_add_neg_route", "CFDLeanFP.Replay.fl_ofFloat_add_of_isFinite", "CFDLeanFP.Replay.fl_abs_toReal_add_sub_le_unitRoundoffAt", "CFDLeanFP.Replay.fl_isFinite_add_of_abs_toReal_add_le_posMaxFinite", "CFDLeanFP.Replay.fl_toReal_ofFloat_neg", "CFDLeanFP.Replay.fl_isFinite_ofFloat_neg"], "definition_names": [], "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]}
++1s Resolving dependencies
++1s Building CFDLeanFP.ReplayChallenge
++3s ℹ [5104/5107] Replayed CFDLeanFP.Decode
++3s info: CFDLeanFP/Decode.lean:19:0: 'CFDLeanFP.Decode.value_eq_match' depends on axioms: [propext, Classical.choice, Quot.sound]
++3s ⚠ [5106/5107] Replayed CFDLeanFP.ReplayChallenge
++3s warning: CFDLeanFP/ReplayChallenge.lean:19:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:20:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:21:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:22:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:23:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:24:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:25:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:26:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:27:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:28:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:29:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:30:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:31:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:32:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:33:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:34:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:35:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:36:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:37:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:38:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:39:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:40:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:41:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:42:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:43:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:44:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:45:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:46:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:47:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:48:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:49:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:50:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:51:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:52:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:53:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:54:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:55:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:56:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:57:8: declaration uses `sorry`
++3s Build completed successfully (5107 jobs).
++7s Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, CFDLeanFP.Replay.sub_eq_add_neg_route, CFDLeanFP.Replay.fl_ofFloat_add_of_isFinite, CFDLeanFP.Replay.fl_abs_toReal_add_sub_le_unitRoundoffAt, CFDLeanFP.Replay.fl_isFinite_add_of_abs_toReal_add_le_posMaxFinite, CFDLeanFP.Replay.fl_toReal_ofFloat_neg, CFDLeanFP.Replay.fl_isFinite_ofFloat_neg, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from CFDLeanFP.ReplayChallenge
++7s Building CFDLeanFP.ReplaySolution
++9s ℹ [5104/5109] Replayed CFDLeanFP.Decode
++9s info: CFDLeanFP/Decode.lean:19:0: 'CFDLeanFP.Decode.value_eq_match' depends on axioms: [propext, Classical.choice, Quot.sound]
++9s Build completed successfully (5109 jobs).
++23s Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, CFDLeanFP.Replay.sub_eq_add_neg_route, CFDLeanFP.Replay.fl_ofFloat_add_of_isFinite, CFDLeanFP.Replay.fl_abs_toReal_add_sub_le_unitRoundoffAt, CFDLeanFP.Replay.fl_isFinite_add_of_abs_toReal_add_le_posMaxFinite, CFDLeanFP.Replay.fl_toReal_ofFloat_neg, CFDLeanFP.Replay.fl_isFinite_ofFloat_neg, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from CFDLeanFP.ReplaySolution
++23s Running Lean paranoid kernel on solution
++55s Lean paranoid kernel accepts the solution
++55s Running lean4lean kernel on solution
++93s checked 20977 declarations
++93s lean4lean kernel accepts the solution
++93s Running nanoda kernel on solution
++102s nanoda kernel accepts the solution
++102s Running con-leche kernel on solution
++102s con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
++122s con-leche: accepted 20976 declarations (--verified)
++122s con-leche kernel accepts the solution
++122s Running con-ron kernel on solution
++123s con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
++152s con-ron: accepted 20976 declarations (--verified)
++152s con-ron kernel accepts the solution
++152s Running Lean default kernel on solution
++184s Lean default kernel accepts the solution
++184s Your solution is okay!
+time 184.04 s peak 352140 kB exit 0

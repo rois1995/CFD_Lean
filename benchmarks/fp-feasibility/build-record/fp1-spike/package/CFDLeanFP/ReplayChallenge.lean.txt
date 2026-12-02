@@ -1,0 +1,59 @@
+import CFDLean.Exec.E1.Binary64
+import FloatLib.Floats.Formats.IEEE754.Native.AddSub
+import FloatLib.Floats.Formats.IEEE754.Native.MulDiv
+import FloatLib.Floats.Formats.IEEE754.Native.Roundoff
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Semantics
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.DivisionSemantics
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Finiteness
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.SignedSemantics.Subtraction
+import FloatLib.Floats.Formats.BinaryInterchange.Analysis.StandardModel
+import FloatLib.Floats.Formats.BinaryInterchange.IntervalSemantics.Order
+import CFDLeanFP.Controls
+import CFDLeanFP.Decode
+
+/-! Spike challenge: the FP-1 audit set and controls, each with `sorry`. -/
+set_option warningAsError false
+
+namespace CFDLeanFP.Replay
+
+theorem fl_toModel_ofFloat : type_of% @FloatLib.Floats.ExecFloat.Binary.toModel_ofFloat := sorry
+theorem fl_isFinite_ofFloat : type_of% @FloatLib.Floats.ExecFloat.Binary.isFinite_ofFloat := sorry
+theorem fl_toModel_ofFloatModel : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.toModel_ofFloatModel := sorry
+theorem fl_toReal_eq_unpackedToReal_toModel : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_eq_unpackedToReal_toModel := sorry
+theorem fl_unpackedToReal_zero : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.unpackedToReal_zero := sorry
+theorem fl_unpackedToReal_finite : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.unpackedToReal_finite := sorry
+theorem fl_ofFloat_add_of_isFinite : type_of% @FloatLib.Floats.ExecFloat.Binary.ofFloat_add_of_isFinite := sorry
+theorem fl_ofFloat_sub_of_isFinite : type_of% @FloatLib.Floats.ExecFloat.Binary.ofFloat_sub_of_isFinite := sorry
+theorem fl_ofFloat_mul_of_isFinite : type_of% @FloatLib.Floats.ExecFloat.Binary.ofFloat_mul_of_isFinite := sorry
+theorem fl_ofFloat_div_of_isFinite : type_of% @FloatLib.Floats.ExecFloat.Binary.ofFloat_div_of_isFinite := sorry
+theorem fl_abs_toReal_add_sub_le_unitRoundoffAt : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.abs_toReal_add_sub_le_unitRoundoffAt := sorry
+theorem fl_abs_toReal_sub_sub_le_unitRoundoffAt : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.abs_toReal_sub_sub_le_unitRoundoffAt := sorry
+theorem fl_toReal_mul_eq_roundAt : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_mul_eq_roundAt := sorry
+theorem fl_toReal_div_eq_roundAt : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_div_eq_roundAt := sorry
+theorem fl_abs_roundAt_sub_le_unitRoundoffAt : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.abs_roundAt_sub_le_unitRoundoffAt := sorry
+theorem fl_unitRoundoffAt_eq : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.unitRoundoffAt_eq := sorry
+theorem fl_underflowErrorAt_eq : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.underflowErrorAt_eq := sorry
+theorem fl_isFinite_add_of_abs_toReal_add_le_posMaxFinite : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_add_of_abs_toReal_add_le_posMaxFinite := sorry
+theorem fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_sub_of_abs_toReal_sub_le_posMaxFinite := sorry
+theorem fl_isFinite_mul_of_abs_mul_le_posMaxFinite : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_mul_of_abs_mul_le_posMaxFinite := sorry
+theorem fl_isFinite_div_of_abs_div_le_posMaxFinite : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_div_of_abs_div_le_posMaxFinite := sorry
+theorem fl_toReal_posMaxFinite_ieee : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_posMaxFinite_ieee := sorry
+theorem fl_toReal_ofFloat_neg : type_of% @FloatLib.Floats.ExecFloat.Binary.toReal_ofFloat_neg := sorry
+theorem fl_isFinite_ofFloat_neg : type_of% @FloatLib.Floats.ExecFloat.Binary.isFinite_ofFloat_neg := sorry
+theorem fl_toReal_neg : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_neg := sorry
+theorem fl_le_iff_toReal_le_of_isFinite : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.Interval.le_iff_toReal_le_of_isFinite := sorry
+theorem fl_ofFloatModel_pack : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.ofFloatModel_pack := sorry
+theorem fl_genericFormat_add_of_abs_lt_minNormalAt : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.genericFormat_add_of_abs_lt_minNormalAt := sorry
+theorem fl_ofFloat_ofNat : type_of% @FloatLib.Floats.ExecFloat.Binary.ofFloat_ofNat := sorry
+theorem c1_point_one_add_point_two : type_of% @CFDLeanFP.Controls.c1_point_one_add_point_two := sorry
+theorem c2_subnormal_add_exact : type_of% @CFDLeanFP.Controls.c2_subnormal_add_exact := sorry
+theorem c3_subnormal_mul : type_of% @CFDLeanFP.Controls.c3_subnormal_mul := sorry
+theorem c4_subnormal_div : type_of% @CFDLeanFP.Controls.c4_subnormal_div := sorry
+theorem c5_overflow_add : type_of% @CFDLeanFP.Controls.c5_overflow_add := sorry
+theorem c6_two : type_of% @CFDLeanFP.Controls.c6_two := sorry
+theorem c7_max_signed_zero : type_of% @CFDLeanFP.Controls.c7_max_signed_zero := sorry
+theorem c8_max_distinct : type_of% @CFDLeanFP.Controls.c8_max_distinct := sorry
+theorem value_eq_match : type_of% @CFDLeanFP.Decode.value_eq_match := sorry
+theorem sub_eq_add_neg_route (x y : Float) : x - y = x + -y := sorry
+
+end CFDLeanFP.Replay

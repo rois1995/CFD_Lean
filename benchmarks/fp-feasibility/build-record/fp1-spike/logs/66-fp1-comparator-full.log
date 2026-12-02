@@ -1,0 +1,9 @@
+command: (in fp/, staged lakefile) LEAN_NUM_THREADS=2 systemd-run ... /usr/bin/time -v lake comparator --paranoid --config FP1Replay.comparator.json
+note: 29 FloatLib declarations + C1-C7 in one configuration. The run was in the first kernel (leanchecker-paranoid) from 19:49 local time, the last log write, and had ended by SIGTERM (exit 143) when checked at 20:32. This study did not send the signal. The machine was shared with another heavy job.
+Resolving dependencies
+Building CFDLeanFP.ReplayChallenge
+⚠ [5104/5105] Replayed CFDLeanFP.ReplayChallenge
+Build completed successfully (5105 jobs).
+Building CFDLeanFP.ReplaySolution
+Build completed successfully (5105 jobs).
+Running Lean paranoid kernel on solution

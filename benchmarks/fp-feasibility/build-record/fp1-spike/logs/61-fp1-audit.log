@@ -1,0 +1,73 @@
+command: (in fp/) LEAN_NUM_THREADS=2 systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 /usr/bin/time -v lake build CFDLeanFP.Audit
+ℹ [5102/5103] Built CFDLeanFP.Audit (2.4s)
+info: CFDLeanFP/Audit.lean:24:0: 'FloatLib.Floats.ExecFloat.Binary.toModel_ofFloat' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CFDLeanFP/Audit.lean:25:0: 'FloatLib.Floats.ExecFloat.Binary.isFinite_ofFloat' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CFDLeanFP/Audit.lean:26:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.toModel_ofFloatModel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:27:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_eq_unpackedToReal_toModel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:28:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.unpackedToReal_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:29:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.unpackedToReal_finite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:31:0: 'FloatLib.Floats.ExecFloat.Binary.ofFloat_add_of_isFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CFDLeanFP/Audit.lean:32:0: 'FloatLib.Floats.ExecFloat.Binary.ofFloat_sub_of_isFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CFDLeanFP/Audit.lean:33:0: 'FloatLib.Floats.ExecFloat.Binary.ofFloat_mul_of_isFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CFDLeanFP/Audit.lean:34:0: 'FloatLib.Floats.ExecFloat.Binary.ofFloat_div_of_isFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CFDLeanFP/Audit.lean:35:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.abs_toReal_add_sub_le_unitRoundoffAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:36:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.abs_toReal_sub_sub_le_unitRoundoffAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:37:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_mul_eq_roundAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:38:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_div_eq_roundAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:39:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.abs_roundAt_sub_le_unitRoundoffAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:40:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.unitRoundoffAt_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:41:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.underflowErrorAt_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:43:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_add_of_abs_toReal_add_le_posMaxFinite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:44:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_sub_of_abs_toReal_sub_le_posMaxFinite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:45:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_mul_of_abs_mul_le_posMaxFinite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:46:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_div_of_abs_div_le_posMaxFinite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:47:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_posMaxFinite_ieee' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:49:0: 'FloatLib.Floats.ExecFloat.Binary.toReal_ofFloat_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CFDLeanFP/Audit.lean:50:0: 'FloatLib.Floats.ExecFloat.Binary.isFinite_ofFloat_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CFDLeanFP/Audit.lean:51:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CFDLeanFP/Audit.lean:52:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.Interval.le_iff_toReal_le_of_isFinite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:53:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.ofFloatModel_pack' depends on axioms: [propext, Quot.sound]
+info: CFDLeanFP/Audit.lean:55:0: 'FloatLib.Floats.Formats.BinaryInterchange.Model.genericFormat_add_of_abs_lt_minNormalAt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: CFDLeanFP/Audit.lean:56:0: 'FloatLib.Floats.ExecFloat.Binary.ofFloat_ofNat' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CFDLeanFP/Audit.lean:58:0: 'CFDLean.Exec.E1.value_isSome' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (5103 jobs).
+	Command being timed: "~/.elan/bin/lake build CFDLeanFP.Audit"
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.59
+	Maximum resident set size (kbytes): 3117612
+	Exit status: 0

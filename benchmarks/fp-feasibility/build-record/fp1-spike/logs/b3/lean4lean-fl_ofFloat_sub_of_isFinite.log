@@ -1,0 +1,6 @@
+command: lean4lean --import <scratch>/b3/exp/fl_ofFloat_sub_of_isFinite.ndjson
+[anonymous]:thmDecl _private.FloatLib.Floats.ExecFloat.Backends.Compiled.Generic.ProductRound.Proof.0.FloatLib.Floats.Formats.BinaryInterchange.Model.FiniteProductRound.round_normalized_sum._proof_1_7: lean4lean took 2425
+uncaught exception: at _private.FloatLib.Floats.ExecFloat.Backends.Compiled.Word.Full.Subtraction.Proof.0.FloatLib.Floats.Formats.BinaryInterchange.Model.NativeBinary64.addComponents_same_equal: (kernel) deterministic timeout
+Command exited with non-zero status 1
+time 87.28 s peak 214184 kB exit 1
+timeout-exit 1

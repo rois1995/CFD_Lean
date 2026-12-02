@@ -1,0 +1,5 @@
+command: con-ron <scratch>/b3/exp/fl_ofFloat_sub_of_isFinite.ndjson
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 20904 declarations (--verified)
+time 34.18 s peak 493224 kB exit 0
+timeout-exit 0

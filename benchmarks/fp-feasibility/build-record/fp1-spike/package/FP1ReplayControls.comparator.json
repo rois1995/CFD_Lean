@@ -1,0 +1,21 @@
+{
+  "challenge_module": "CFDLeanFP.ReplayChallenge",
+  "solution_module": "CFDLeanFP.ReplaySolution",
+  "theorem_names": [
+    "CFDLeanFP.Replay.c1_point_one_add_point_two",
+    "CFDLeanFP.Replay.c2_subnormal_add_exact",
+    "CFDLeanFP.Replay.c3_subnormal_mul",
+    "CFDLeanFP.Replay.c4_subnormal_div",
+    "CFDLeanFP.Replay.c5_overflow_add",
+    "CFDLeanFP.Replay.c6_two",
+    "CFDLeanFP.Replay.c7_max_signed_zero",
+    "CFDLeanFP.Replay.c8_max_distinct",
+    "CFDLeanFP.Replay.value_eq_match"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

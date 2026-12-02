@@ -1,0 +1,10 @@
+20978 declarations
+== fl_ofFloat_sub_of_isFinite
+20908 declarations
+9546 line 1010823 thm _private.FloatLib.Floats.ExecFloat.Backends.Compiled.Word.Full.Subtraction.Proof.0.FloatLib.Floats.Formats.BinaryInterchange.Model.NativeBinary64.addComponents_same_equal
+== fl_abs_toReal_sub_sub_le_unitRoundoffAt
+20042 declarations
+10549 line 1208166 thm _private.FloatLib.Floats.ExecFloat.Backends.Compiled.Word.Full.Subtraction.Proof.0.FloatLib.Floats.Formats.BinaryInterchange.Model.NativeBinary64.addComponents_same_equal
+== fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite
+11389 declarations
+10176 line 1076870 thm _private.FloatLib.Floats.ExecFloat.Backends.Compiled.Word.Full.Subtraction.Proof.0.FloatLib.Floats.Formats.BinaryInterchange.Model.NativeBinary64.addComponents_same_equal

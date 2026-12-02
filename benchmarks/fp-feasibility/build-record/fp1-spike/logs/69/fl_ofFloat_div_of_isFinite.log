@@ -1,0 +1,61 @@
++1s Resolving dependencies
++1s Building CFDLeanFP.ReplayChallenge
++3s ⚠ [5104/5105] Replayed CFDLeanFP.ReplayChallenge
++3s warning: CFDLeanFP/ReplayChallenge.lean:18:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:19:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:20:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:21:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:22:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:23:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:24:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:25:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:26:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:27:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:28:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:29:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:30:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:31:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:32:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:33:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:34:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:35:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:36:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:37:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:38:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:39:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:40:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:41:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:42:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:43:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:44:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:45:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:46:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:47:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:48:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:49:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:50:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:51:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:52:8: declaration uses `sorry`
++3s warning: CFDLeanFP/ReplayChallenge.lean:53:8: declaration uses `sorry`
++3s Build completed successfully (5105 jobs).
++7s Building CFDLeanFP.ReplaySolution
++8s Build completed successfully (5105 jobs).
++20s Running Lean paranoid kernel on solution
++46s Lean paranoid kernel accepts the solution
++46s Running lean4lean kernel on solution
++72s checked 20704 declarations
++72s lean4lean kernel accepts the solution
++72s Running nanoda kernel on solution
++76s nanoda kernel accepts the solution
++76s Running con-leche kernel on solution
++77s con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
++88s con-leche: accepted 20703 declarations (--verified)
++88s con-leche kernel accepts the solution
++88s Running con-ron kernel on solution
++89s con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
++104s con-ron: accepted 20703 declarations (--verified)
++104s con-ron kernel accepts the solution
++104s Running Lean default kernel on solution
++124s Lean default kernel accepts the solution
++124s Your solution is okay!
++124s time 123.46 s peak 345660 kB exit 0

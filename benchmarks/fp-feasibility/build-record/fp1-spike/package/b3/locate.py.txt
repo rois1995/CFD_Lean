@@ -1,0 +1,18 @@
+import json, sys
+src = sys.argv[1]; targets = sys.argv[2:]
+names = {0: ''}; decls = []
+def nm(n): return names.get(n, '?')
+with open(src) as f:
+    for i, line in enumerate(f):
+        if line.startswith('{"in"'):
+            o = json.loads(line); n = o['in']
+            if 'str' in o: p = o['str']; base = nm(p['pre']); names[n] = (base + '.' if base else '') + p['str']
+            else: p = o['num']; base = nm(p['pre']); names[n] = (base + '.' if base else '') + str(p['i'])
+        elif line.startswith(('{"thm"', '{"def"', '{"opaque"', '{"axiom"', '{"inductive"', '{"quot"')):
+            o = json.loads(line); k = next(iter(o)); d = o[k]
+            name = nm(d['name']) if isinstance(d, dict) and 'name' in d else k
+            if k == 'inductive' and isinstance(d, dict) and 'types' in d: name = ','.join(nm(t['name']) for t in d['types'])
+            decls.append((i, k, name))
+print(len(decls), 'declarations')
+for j, (i, k, name) in enumerate(decls):
+    if any(t in name for t in targets): print(j, 'line', i + 1, k, name)
