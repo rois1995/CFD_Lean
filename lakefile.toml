@@ -66,6 +66,11 @@ name = "e1SSPRK3Replay"
 srcDir = "benchmarks"
 root = "E1SSPRK3Replay"
 
+[[lean_exe]]
+name = "e1LimiterReplay"
+srcDir = "benchmarks"
+root = "E1LimiterReplay"
+
 # User-defined case files: trusted driver code outside the proofs (docs/guides/case-files.md). It depends only on Lean
 # core and no `CFDLean` module.
 [[lean_lib]]

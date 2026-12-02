@@ -1210,8 +1210,6 @@ def main(record_raw_types=False):
         if milestone == "E1M":
             freeze = "reviews/E1M/Contract_Freeze.md"
             reviewed = json.loads(git_blob(revision, "specifications/E1M-results.json"))
-            if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
-                raise ValueError("E1M freeze must preserve the reviewed result map with empty bindings")
             read_source(freeze)
             oracle = reviewed["proposal_oracle"]
             if read_source(oracle) != git_blob(revision, oracle):
@@ -1219,6 +1217,22 @@ def main(record_raw_types=False):
             for path, digest in (reviewed["kernel_source_sha256"] | reviewed["e1_source_sha256"]).items():
                 if hashlib.sha256(read_source(path)).hexdigest() != digest:
                     raise ValueError(f"E1M source differs from its pinned revision: {path}")
+            if record["status"] == "frozen":
+                if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                    raise ValueError("E1M freeze must preserve the reviewed result map with empty bindings")
+                continue
+            replay = "benchmarks/E1LimiterReplay.lean"
+            executed = [
+                reviewed["results"][0] | {"declarations": [
+                    "CFDLean.Exec.E1.E1M.cast_isPos", "CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray"]},
+                reviewed["results"][1] | {"declarations": ["CFDLean.Exec.E1.E1M.checkLimiterStep_sound"]},
+                reviewed["results"][2] | {"controls": [replay]},
+            ]
+            del executed[-1]["planned_controls"]
+            if record != (reviewed | {"status": "implemented", "freeze_record": freeze, "results": executed}):
+                raise ValueError("Incomplete E1M implementation bindings or changed frozen scope")
+            read_source(replay)
+            fv_indices[milestone] = catalog_index(milestone, record)
             continue
         if milestone == "FP-1":
             freeze = "reviews/FP1/Contract_Freeze.md"
@@ -1341,6 +1355,8 @@ def main(record_raw_types=False):
                                      "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean", "FV2Main.lean", RAW_TYPES]]
     files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
                                           "reviews/E1M/Contract_Freeze.md"))
+    if "E1M" in fv_indices:
+        files.append(ROOT / "benchmarks/E1LimiterReplay.lean")
     for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)

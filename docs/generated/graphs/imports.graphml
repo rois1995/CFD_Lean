@@ -230,6 +230,18 @@
       <data key="node_module">CFDLean.Exec.E1.ExactStep</data>
       <data key="node_path">CFDLean/Exec/E1/ExactStep.lean</data>
     </node>
+    <node id="CFDLean.Exec.E1.Limiter">
+      <data key="node_label">CFDLean.Exec.E1.Limiter</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.Limiter</data>
+      <data key="node_path">CFDLean/Exec/E1/Limiter.lean</data>
+    </node>
+    <node id="CFDLean.Exec.E1.LimiterChecker">
+      <data key="node_label">CFDLean.Exec.E1.LimiterChecker</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.LimiterChecker</data>
+      <data key="node_path">CFDLean/Exec/E1/LimiterChecker.lean</data>
+    </node>
     <node id="CFDLean.Exec.E1.Propagation">
       <data key="node_label">CFDLean.Exec.E1.Propagation</data>
       <data key="node_layer">Exec</data>
@@ -1598,6 +1610,12 @@
       <data key="node_module">StatementChecks</data>
       <data key="node_path">StatementChecks.lean</data>
     </node>
+    <node id="benchmarks.E1LimiterReplay">
+      <data key="node_label">benchmarks.E1LimiterReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.E1LimiterReplay</data>
+      <data key="node_path">benchmarks/E1LimiterReplay.lean</data>
+    </node>
     <node id="benchmarks.E1NativeReplay">
       <data key="node_label">benchmarks.E1NativeReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -1991,6 +2009,26 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.E1.ExactStep" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.Limiter" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.Limiter" target="CFDLean.Exec.RealScalarSign">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.LimiterChecker" target="CFDLean.Exec.E1.Limiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.LimiterChecker" target="CFDLean.Exec.E1.Propagation">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -4640,6 +4678,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.E1.LimiterChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.E1.Propagation">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -5419,6 +5462,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Library</data>
+    </edge>
+    <edge source="benchmarks.E1LimiterReplay" target="CFDLean.Exec.E1.LimiterChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1NativeReplay" target="CFDLean.Exec.Kernel">
       <data key="edge_kind">import</data>

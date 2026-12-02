@@ -8691,6 +8691,45 @@
       "source": "references/E1P.md"
     },
     {
+      "name": "CFDLean.Exec.E1.E1M.cast_isPos",
+      "id": "E1M-1",
+      "milestone": "E1M",
+      "module": "CFDLean.Exec.E1.Limiter",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The rational strict sign test agrees with the real test on the cast argument.",
+      "source": "references/E1M.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray",
+      "id": "E1M-1",
+      "milestone": "E1M",
+      "module": "CFDLean.Exec.E1.Limiter",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Casting the rational limiter step gives the pinned real step on the cast inputs.",
+      "source": "references/E1M.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.E1M.checkLimiterStep_sound",
+      "id": "E1M-2",
+      "milestone": "E1M",
+      "module": "CFDLean.Exec.E1.LimiterChecker",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An accepted observation matches the Float step and its decoded cells satisfy the requested real budget.",
+      "source": "references/E1M.md"
+    },
+    {
       "name": "CFDLean.Exec.E1.SSPRK3.step_words",
       "id": "E1S-1",
       "milestone": "E1S",

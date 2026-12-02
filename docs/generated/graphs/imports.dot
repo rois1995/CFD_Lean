@@ -36,6 +36,8 @@ digraph {
   "CFDLean.Exec.E1.Binary64" [label="CFDLean.Exec.E1.Binary64", layer="Exec", module="CFDLean.Exec.E1.Binary64", path="CFDLean/Exec/E1/Binary64.lean"];
   "CFDLean.Exec.E1.Budget" [label="CFDLean.Exec.E1.Budget", layer="Exec", module="CFDLean.Exec.E1.Budget", path="CFDLean/Exec/E1/Budget.lean"];
   "CFDLean.Exec.E1.ExactStep" [label="CFDLean.Exec.E1.ExactStep", layer="Exec", module="CFDLean.Exec.E1.ExactStep", path="CFDLean/Exec/E1/ExactStep.lean"];
+  "CFDLean.Exec.E1.Limiter" [label="CFDLean.Exec.E1.Limiter", layer="Exec", module="CFDLean.Exec.E1.Limiter", path="CFDLean/Exec/E1/Limiter.lean"];
+  "CFDLean.Exec.E1.LimiterChecker" [label="CFDLean.Exec.E1.LimiterChecker", layer="Exec", module="CFDLean.Exec.E1.LimiterChecker", path="CFDLean/Exec/E1/LimiterChecker.lean"];
   "CFDLean.Exec.E1.Propagation" [label="CFDLean.Exec.E1.Propagation", layer="Exec", module="CFDLean.Exec.E1.Propagation", path="CFDLean/Exec/E1/Propagation.lean"];
   "CFDLean.Exec.E1.PropagationChecker" [label="CFDLean.Exec.E1.PropagationChecker", layer="Exec", module="CFDLean.Exec.E1.PropagationChecker", path="CFDLean/Exec/E1/PropagationChecker.lean"];
   "CFDLean.Exec.E1.SSPRK3" [label="CFDLean.Exec.E1.SSPRK3", layer="Exec", module="CFDLean.Exec.E1.SSPRK3", path="CFDLean/Exec/E1/SSPRK3.lean"];
@@ -264,6 +266,7 @@ digraph {
   "KernelAudit" [label="KernelAudit", layer="Verification", module="KernelAudit", path="KernelAudit.lean"];
   "RunOutput" [label="RunOutput", layer="Entry points", module="RunOutput", path="RunOutput.lean"];
   "StatementChecks" [label="StatementChecks", layer="Verification", module="StatementChecks", path="StatementChecks.lean"];
+  "benchmarks.E1LimiterReplay" [label="benchmarks.E1LimiterReplay", layer="Benchmarks", module="benchmarks.E1LimiterReplay", path="benchmarks/E1LimiterReplay.lean"];
   "benchmarks.E1NativeReplay" [label="benchmarks.E1NativeReplay", layer="Benchmarks", module="benchmarks.E1NativeReplay", path="benchmarks/E1NativeReplay.lean"];
   "benchmarks.E1PropagationReplay" [label="benchmarks.E1PropagationReplay", layer="Benchmarks", module="benchmarks.E1PropagationReplay", path="benchmarks/E1PropagationReplay.lean"];
   "benchmarks.E1SSPRK3Replay" [label="benchmarks.E1SSPRK3Replay", layer="Benchmarks", module="benchmarks.E1SSPRK3Replay", path="benchmarks/E1SSPRK3Replay.lean"];
@@ -338,6 +341,10 @@ digraph {
   "CFDLean.Exec.E1.Budget" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Budget" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.ExactStep" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.Limiter" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.Limiter" -> "CFDLean.Exec.RealScalarSign" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.LimiterChecker" -> "CFDLean.Exec.E1.Limiter" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.LimiterChecker" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Propagation" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Propagation" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Propagation" -> "CFDLean.Schemes.Burgers.RusanovContraction" [kind="import", source_layer="Exec", target_layer="Schemes"];
@@ -867,6 +874,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.E1.LimiterChecker" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.SSPRK3" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.Euler2DRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1023,6 +1031,7 @@ digraph {
   "KernelAudit" -> "Integrity" [kind="import", source_layer="Verification", target_layer="Verification"];
   "RunOutput" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "StatementChecks" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
+  "benchmarks.E1LimiterReplay" -> "CFDLean.Exec.E1.LimiterChecker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1NativeReplay" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1PropagationReplay" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SSPRK3Replay" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
