@@ -146,6 +146,11 @@ def check():
         assert not expected_acceptance(limiter, dx, dt, (), (), Q(0))
         assert not expected_acceptance(limiter, dx, dt, u, observed, -ROUNDED_BUDGET)
         assert expected_acceptance(limiter, dx, dt, (1.0,), (1.0,), Q(0))
+        pair = (1.0, 2.0)
+        pair_output = native_step(limiter, 1.0, dt, pair)
+        assert words(pair_output) == ("3ff2000000000000", "3ffe000000000000")
+        assert exact_step(limiter, 1.0, dt, pair) == (Q(9, 8), Q(15, 8))
+        assert expected_acceptance(limiter, 1.0, dt, pair, pair_output, Q(0))
         zero_output = native_step(limiter, dx, -0.0, (-0.0,))
         assert expected_acceptance(limiter, dx, -0.0, (-0.0,), zero_output, Q(0))
         flipped_zero = -zero_output[0]

@@ -7,11 +7,11 @@ supplies exact fixture values.
 
 ## Kernel pin and scope
 
-The candidate base and kernel snapshot is develop revision `afa398913c04022eb816566533ada8e40fc6c930`,
+The kernel snapshot is develop revision `afa398913c04022eb816566533ada8e40fc6c930`,
 using Lean v4.36.0. The most recent edit of `LimiterKernel.lean` in that snapshot is
-`1ce201a79c84c83853e3bc586df54e16103a7769`. The result map records source digests.
-At freeze, pin the reviewed proposal, result map and oracle by their reviewed Git revision and hashes,
-and verify that the kernel and dependencies still match the snapshot.
+`1ce201a79c84c83853e3bc586df54e16103a7769`. The result map records hashes for the kernel sources and the E1 dependencies
+`Binary64.lean`, `ExactStep.lean`, `Budget.lean` and `Propagation.lean`. At freeze, record those pins and the
+reviewed revision and hashes of the proposal, result map and oracle. Verify the pinned sources against the snapshot.
 
 The target is `CFDLean.Exec.limiterEulerStepArray` on a uniform periodic array with the six E0c slopes
 `none` (unlimited central slope), `minmod`, `mc`, `superbee`, `vanLeer` and clipped `vanAlbada`.
@@ -24,10 +24,9 @@ Reuse `limiterEulerStepArray_refines` to identify the real array reference with 
 [Burgers human sign-off](../reviews/Burgers-Implementation/Human_Signoff_2026-11-30.md)
 
 The uniform Burgers `fv1d --limiter` path at this snapshot uses `limiterSsprk3StepArray`, whose Euler stages
-call the target. FV1D-U is developing `UnifiedMUSCL.lean` separately. A driver switch leaves the certificate
-tied to the pinned E0c definitions. Recheck the driver routing at freeze and record any switch. Driver attachment
-would need a separately reviewed binding to the actual emitted step, kernel identity and existing evidence format.
-Driver integration, SSPRK composition, initialization, timestep selection, graded meshes, WENO, Euler, 2D and
+call the target. If FV1D-U replaces the `--limiter` route before E1M acceptance, record that the certificate
+applies only to the pinned E0c step. Driver integration, SSPRK composition, initialization, timestep selection,
+graded meshes, WENO, Euler, 2D and
 PDE or discretization error are outside this scope. [Current driver](../FVMain.lean) ·
 [FV1D-U freeze](../reviews/FV1D-U/Contract_Freeze.md)
 
@@ -47,11 +46,11 @@ any nonzero discrepancy. There is no CFL or additional limiter-domain check. The
 comparison. The guarded denominators are nonzero in exact arithmetic and degenerate cases take the zero branch.
 The checker rejects nonfinite inputs and final outputs. Its claim concerns final cell values.
 
-Reuse the E1 rational `Scalar`, flux cast and pointwise budget comparison. The E1 flux cast and comparison
-are currently private. Share those existing pieces and the comparison soundness proof through a minimal extraction
-in E1, with the current E1 entry points, theorem types and behavior preserved. Keep the limiter rational sign
-instance, limiter cast proof and checker in new E1 modules. Reuse the E1P word injectivity lemma where a word
-binding needs transport. [Rational execution](../CFDLean/Exec/E1/ExactStep.lean) ·
+Import the accepted E1 decoder and rational `Scalar` directly and reuse the E1P word injectivity lemma.
+Keep the accepted E1 sources byte-identical to their verifier pins. In the new E1M modules, prove the rational
+Rusanov flux cast by unfolding the existing flux, and restate the private E1 pointwise comparison and its
+soundness for E1M's observation and rational reference. Put the rational sign instance, limiter stencil cast
+and checker in those same E1M modules. [Rational execution](../CFDLean/Exec/E1/ExactStep.lean) ·
 [Word binding](../CFDLean/Exec/E1/Propagation.lean)
 
 The parameterized soundness theorem says that acceptance gives the finite decodings, domain and word binding above
@@ -65,14 +64,14 @@ and correspondence of the observed run with the pinned executable.
 
 | Operation in the pinned stencil | Exact execution and correspondence |
 | --- | --- |
-| Periodic indices, differences `a = u[i] - u[prev]` and `b = u[next] - u[i]` | Same index functions and rational subtraction. Prove the casts at the reconstructed periodic stencil, including singleton and wrap. |
+| Periodic indices, differences `a = u[i] - u[prev]` and `b = u[next] - u[i]` | Same index functions and rational subtraction. Prove the casts at the reconstructed periodic stencil, including singleton, coincident neighbors and wrap. |
 | Addition, subtraction, negation, multiplication, constants `0` and `2` | Existing rational arithmetic and cast identities. |
 | `abs`, `max` | Existing rational `Scalar` and order-preserving cast. This includes the Rusanov speed. |
 | `min`, `minmod`, `maxmodSame` | Same definitions using addition, negation and `max`. Add derived cast lemmas for the limiter compositions. |
 | Division by two and the factor two in slopes, traces and flux | Exact rational evaluation and cast. These constants also have exact binary64 representations. |
 | Strict `ScalarSign.isPos (a*b)` in van Leer and van Albada | New rational sign instance `decide (0 < x)`. Show its Boolean equality with the real instance after casting the rational product. |
 | Van Leer `2*(a*b)/(a+b)` and clipped van Albada `(a*b)*(a+b)/(a*a+b*b)` | Existing rational division and cast with a new guarded expression case for each formula. When `a*b > 0`, both slopes have the same strict sign, so their sum and sum of squares are nonzero. When `a*b ≤ 0`, both exact backends return zero. |
-| Burgers flux and Rusanov flux on the reconstructed traces, face difference, division by `dx`, multiply by `dt`, add center | Reuse the existing flux cast and show the lifted trace and step casts. Division uses positive decoded `dx`. |
+| Burgers flux and Rusanov flux on the reconstructed traces, face difference, division by `dx`, multiply by `dt`, add center | Use the flux cast proved by unfolding and lift it through the reconstructed traces and step. The checker requires positive decoded `dx`. |
 
 ### Branch differences
 
@@ -84,13 +83,23 @@ with an in-budget effect is admissible. No branch flags are read from the observ
 reference branch. The proof uses the rational-to-real branch agreement and the observed-to-logical Float word
 agreement separately. It therefore applies even when the Float and exact branch outcomes differ.
 
+## Proposed obligations
+
+| ID | Claim |
+| --- | --- |
+| E1M-1 | For every `L : Limiter`, rational `dx` and `dt`, and nonempty rational array `u`, casting the rational `limiterEulerStepArray L dx dt u` pointwise to ℝ gives the real evaluation on the cast parameters and cells. The new `ScalarSign ℚ` instance agrees with the real instance after casting. Together with `limiterEulerStepArray_refines`, this identifies the exact E0c step. |
+| E1M-2 | Implement the fail-closed one-step checker above. Acceptance gives finite decoded parameters and cells, `dx > 0`, `dt ≥ 0`, a nonempty input, equal sizes, `b ≥ 0`, and a word-for-word binding of `W` to the recomputed Float step. For every cell `i`, the decoded observation satisfies `abs(w[i] − H_L(u)[i]) ≤ b` in ℝ. This holds even when Float and exact branches differ. |
+| E1M-3 | Run the exact rational and native replay, acceptance and rejection cases, and smoke timings specified below for E1M. This is a control obligation with no theorem, as in E1-4. |
+
 ## Controls and implementation evidence
 
 - For each limiter, use `dx = 3`, `dt = 1/16`, `[-2,-1,1,4,0,-3/2]` and budget `2^-49`.
   Check the six exact rational cells and the six native words pinned in the independent oracle. Require acceptance
   at that budget and rejection at zero. The six output patterns distinguish the limiter selections. A singleton
-  `[1]` at the same parameters accepts at zero. Exercise signed-zero decoding and rejection of the opposite
-  observed zero word.
+  `[1]` at the same parameters accepts at zero. For every limiter, also replay `[1,2]` at `dx = 1` and
+  `dt = 1/16`, where each cell has `prev = next`. Pin exact cells `[9/8,15/8]` and output words
+  `3ff2000000000000`, `3ffe000000000000` and require zero-budget acceptance. Exercise signed-zero decoding
+  and rejection of the opposite observed zero word.
 - For van Leer and van Albada, use `h = 2^-540`, state `[0,h,2h,0]`, `dx = h` and `dt = 1/16`.
   At cell 1, the Float product of equal positive differences is zero and the exact product is `h² > 0`.
   The Float slope is zero and the exact slope is `h`. The native output is the input word for word. The
@@ -111,6 +120,9 @@ CI, any comparator run, independent implementation review and scientific accepta
 [Accepted native control](../benchmarks/E1NativeReplay.lean) · [Repository milestone workflow](../CONTRIBUTING.md#milestone-workflow)
 
 ## Propagation options for E1I
+
+Options A, B and C and the recommendation are informative. Record their exclusion from the E1M freeze
+in the freeze record. E1I requires its own proposal and independent freeze.
 
 E1P/E1S use order preservation and sum preservation to contract the distance between two states. A TVD
 bound controls the variation of one state. For example, with minmod, `dx=1`, `dt=1/64`,
