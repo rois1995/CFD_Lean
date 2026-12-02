@@ -69,7 +69,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
-                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted"}
+                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "E1M": "pending", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
