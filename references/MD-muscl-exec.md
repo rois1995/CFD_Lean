@@ -25,5 +25,7 @@ kernel for all three reconstructions and time integrators. It compares with the
 factors at the first Euler stage and the SSPRK3 blend. The exact outputs and invariants use rational
 arithmetic. The [result map](../specifications/MD-muscl-exec-results.json) binds the ℝ refinements.
 
-This implementation concerns the kernel. The periodic `fv2d` route, native regression and empirical
-study have a separate implementation review under the same freeze.
+MD-MUSCL-X is complete. The [periodic `fv2d` driver and native regression](../docs/guides/run-output.md#periodic-scalar-advection-in-fv2d)
+have [independent implementation acceptance](../reviews/MD-MUSCL-X/Driver_Acceptance.md)
+under the same freeze. The [resolution study](../reviews/MD-MUSCL-X/Driver_Study.md)
+records empirical binary64 errors against closed-form transported cell averages.
