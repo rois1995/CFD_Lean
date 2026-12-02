@@ -386,6 +386,12 @@
       <data key="node_module">CFDLean.Exec.PeriodicMUSCL</data>
       <data key="node_path">CFDLean/Exec/PeriodicMUSCL.lean</data>
     </node>
+    <node id="CFDLean.Exec.PeriodicMUSCLRefinement">
+      <data key="node_label">CFDLean.Exec.PeriodicMUSCLRefinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.PeriodicMUSCLRefinement</data>
+      <data key="node_path">CFDLean/Exec/PeriodicMUSCLRefinement.lean</data>
+    </node>
     <node id="CFDLean.Exec.PeriodicMesh2D">
       <data key="node_label">CFDLean.Exec.PeriodicMesh2D</data>
       <data key="node_layer">Exec</data>
@@ -1646,6 +1652,12 @@
       <data key="node_module">benchmarks.ReviewCases.OrientedTriangles</data>
       <data key="node_path">benchmarks/ReviewCases/OrientedTriangles.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.PeriodicMUSCL">
+      <data key="node_label">benchmarks.ReviewCases.PeriodicMUSCL</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.PeriodicMUSCL</data>
+      <data key="node_path">benchmarks/ReviewCases/PeriodicMUSCL.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.PeriodicMesh2D">
       <data key="node_label">benchmarks.ReviewCases.PeriodicMesh2D</data>
       <data key="node_layer">Benchmarks</data>
@@ -2184,6 +2196,21 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.PeriodicMUSCLRefinement" target="CFDLean.Exec.PeriodicMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.PeriodicMUSCLRefinement" target="CFDLean.Schemes.PeriodicScalarMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.PeriodicMUSCLRefinement" target="CFDLean.Time.SSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Time</data>
     </edge>
     <edge source="CFDLean.Exec.PeriodicMesh2D" target="CFDLean.Discrete.PeriodicMesh2D">
       <data key="edge_kind">import</data>
@@ -4660,6 +4687,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.PeriodicMUSCLRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.PeriodicMesh2D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -5359,6 +5391,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.PeriodicMUSCL" target="CFDLean.Exec.PeriodicMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.PeriodicMesh2D" target="CFDLean.Exec.PeriodicMesh2D">
       <data key="edge_kind">import</data>

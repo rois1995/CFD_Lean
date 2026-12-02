@@ -1,0 +1,20 @@
+# Indexed periodic scalar MUSCL and SSP
+
+The [independent freeze](../reviews/MD-MUSCL-X/Contract_Freeze.md) covers the indexed
+first-order, unlimited MUSCL and Barth–Jespersen limited MUSCL modes.
+The exact-real kernel and refinement await independent implementation acceptance.
+
+| Claim | Proof route |
+| --- | --- |
+| MD-MUSCL-X-I | Interpret the indexed labels and offsets using MD-MESH and LR-A1. The raw solve reduces to the LR-A1 Cramer formula. The two comparison branches and the zero case then agree with the accepted cellwise factor. |
+| MD-MUSCL-X-E | Use the generated endpoints and incident offsets to read both trace slots. Reuse upwind and scatter refinement, then transport the residual by the cell and face equivalences. The volume update agrees entrywise with the mode's exact-real step. |
+| MD-MUSCL-X-S | Reading the componentwise blends commutes with the Shu–Osher coefficients. The exact Euler equality applies at each new stage input. The existing SSP fixed-point and linear functional results preserve constants and scalar amount. |
+
+The [Lean rational replay](../benchmarks/ReviewCases/PeriodicMUSCL.lean) exercises the actual indexed
+kernel for all three reconstructions and time integrators. It compares with the
+[independent oracle](../benchmarks/ReviewCases/md_muscl_exec_oracle.py), including the changed limited
+factors at the first Euler stage and the SSPRK3 blend. The exact outputs and invariants use rational
+arithmetic. The [result map](../specifications/MD-muscl-exec-results.json) binds the ℝ refinements.
+
+This implementation concerns the kernel. The periodic `fv2d` route, native regression and empirical
+study have a separate implementation review under the same freeze.

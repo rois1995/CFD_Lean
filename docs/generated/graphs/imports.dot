@@ -62,6 +62,7 @@ digraph {
   "CFDLean.Exec.NonuniformRefinement" [label="CFDLean.Exec.NonuniformRefinement", layer="Exec", module="CFDLean.Exec.NonuniformRefinement", path="CFDLean/Exec/NonuniformRefinement.lean"];
   "CFDLean.Exec.NonuniformTransfer" [label="CFDLean.Exec.NonuniformTransfer", layer="Exec", module="CFDLean.Exec.NonuniformTransfer", path="CFDLean/Exec/NonuniformTransfer.lean"];
   "CFDLean.Exec.PeriodicMUSCL" [label="CFDLean.Exec.PeriodicMUSCL", layer="Exec", module="CFDLean.Exec.PeriodicMUSCL", path="CFDLean/Exec/PeriodicMUSCL.lean"];
+  "CFDLean.Exec.PeriodicMUSCLRefinement" [label="CFDLean.Exec.PeriodicMUSCLRefinement", layer="Exec", module="CFDLean.Exec.PeriodicMUSCLRefinement", path="CFDLean/Exec/PeriodicMUSCLRefinement.lean"];
   "CFDLean.Exec.PeriodicMesh2D" [label="CFDLean.Exec.PeriodicMesh2D", layer="Exec", module="CFDLean.Exec.PeriodicMesh2D", path="CFDLean/Exec/PeriodicMesh2D.lean"];
   "CFDLean.Exec.PeriodicMeshSeam" [label="CFDLean.Exec.PeriodicMeshSeam", layer="Exec", module="CFDLean.Exec.PeriodicMeshSeam", path="CFDLean/Exec/PeriodicMeshSeam.lean"];
   "CFDLean.Exec.RealScalar" [label="CFDLean.Exec.RealScalar", layer="Exec", module="CFDLean.Exec.RealScalar", path="CFDLean/Exec/RealScalar.lean"];
@@ -272,6 +273,7 @@ digraph {
   "benchmarks.ReviewCases.FixedMeshReconstruction" [label="benchmarks.ReviewCases.FixedMeshReconstruction", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshReconstruction", path="benchmarks/ReviewCases/FixedMeshReconstruction.lean"];
   "benchmarks.ReviewCases.GradedWeno" [label="benchmarks.ReviewCases.GradedWeno", layer="Benchmarks", module="benchmarks.ReviewCases.GradedWeno", path="benchmarks/ReviewCases/GradedWeno.lean"];
   "benchmarks.ReviewCases.OrientedTriangles" [label="benchmarks.ReviewCases.OrientedTriangles", layer="Benchmarks", module="benchmarks.ReviewCases.OrientedTriangles", path="benchmarks/ReviewCases/OrientedTriangles.lean"];
+  "benchmarks.ReviewCases.PeriodicMUSCL" [label="benchmarks.ReviewCases.PeriodicMUSCL", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMUSCL", path="benchmarks/ReviewCases/PeriodicMUSCL.lean"];
   "benchmarks.ReviewCases.PeriodicMesh2D" [label="benchmarks.ReviewCases.PeriodicMesh2D", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMesh2D", path="benchmarks/ReviewCases/PeriodicMesh2D.lean"];
   "benchmarks.ReviewCases.PeriodicMeshSeam" [label="benchmarks.ReviewCases.PeriodicMeshSeam", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMeshSeam", path="benchmarks/ReviewCases/PeriodicMeshSeam.lean"];
   "benchmarks.ReviewCases.PeriodicScalarMUSCL" [label="benchmarks.ReviewCases.PeriodicScalarMUSCL", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicScalarMUSCL", path="benchmarks/ReviewCases/PeriodicScalarMUSCL.lean"];
@@ -378,6 +380,9 @@ digraph {
   "CFDLean.Exec.NonuniformRefinement" -> "CFDLean.Schemes.Euler.Nonuniform" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.NonuniformTransfer" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicMUSCL" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.PeriodicMUSCLRefinement" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.PeriodicMUSCLRefinement" -> "CFDLean.Schemes.PeriodicScalarMUSCL" [kind="import", source_layer="Exec", target_layer="Schemes"];
+  "CFDLean.Exec.PeriodicMUSCLRefinement" -> "CFDLean.Time.SSP" [kind="import", source_layer="Exec", target_layer="Time"];
   "CFDLean.Exec.PeriodicMesh2D" -> "CFDLean.Discrete.PeriodicMesh2D" [kind="import", source_layer="Exec", target_layer="Discrete"];
   "CFDLean.Exec.PeriodicMesh2D" -> "CFDLean.Exec.FixedMeshRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicMesh2D" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -873,6 +878,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.NonuniformTransfer" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.PeriodicMUSCLRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1013,6 +1019,7 @@ digraph {
   "benchmarks.ReviewCases.FixedMeshAssembly" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.FixedMeshReconstruction" -> "CFDLean.Discrete.FixedMeshReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.GradedWeno" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
+  "benchmarks.ReviewCases.PeriodicMUSCL" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMesh2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMeshSeam" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicScalarMUSCL" -> "CFDLean.Schemes.PeriodicScalarMUSCLAffine" [kind="import", source_layer="Benchmarks", target_layer="Schemes"];

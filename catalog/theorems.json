@@ -9560,6 +9560,188 @@
       ],
       "summary": "Both chart-local limited traces reproduce the affine midpoint value.",
       "source": "references/MD-muscl.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.incidences_refine",
+      "id": "MD-MUSCL-X-I",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Indexed opposite labels and offsets agree with the four exact incidences.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients_refine",
+      "id": "MD-MUSCL-X-I",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed stencil solve agrees with the exact LR-A1 gradient.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors_refine",
+      "id": "MD-MUSCL-X-I",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Stage-local indexed limiter factors agree with the exact limiter.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_first",
+      "id": "MD-MUSCL-X-E",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The first-order reference is the accepted scalar geometry step.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_musclNone",
+      "id": "MD-MUSCL-X-E",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The unlimited reference uses the accepted factor-one step.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_musclBJ",
+      "id": "MD-MUSCL-X-E",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The limited reference is the accepted periodic scalar MUSCL step.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine",
+      "id": "MD-MUSCL-X-E",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The ordered indexed trace pair equals the mode's real reference.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers_refine",
+      "id": "MD-MUSCL-X-E",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "One upwind transfer per indexed face equals the mathematical flux.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine",
+      "id": "MD-MUSCL-X-E",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Indexed scatter agrees with the exact conservative residual.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler_refine",
+      "id": "MD-MUSCL-X-E",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each indexed Forward Euler update agrees with its real reference.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_refine",
+      "id": "MD-MUSCL-X-S",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reading the indexed SSPRK2 result gives the existing real SSPRK2 map.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_refine",
+      "id": "MD-MUSCL-X-S",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reading the indexed SSPRK3 result gives the existing real SSPRK3 map.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_invariants",
+      "id": "MD-MUSCL-X-S",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The exact-real indexed SSPRK2 map preserves constants and scalar amount.",
+      "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_invariants",
+      "id": "MD-MUSCL-X-S",
+      "milestone": "MD-MUSCL-X",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The exact-real indexed SSPRK3 map preserves constants and scalar amount.",
+      "source": "references/MD-muscl-exec.md"
     }
   ]
 }

@@ -1,27 +1,47 @@
 {
   "scope": "specifications/MD-muscl-exec-proposal.md",
-  "status": "frozen",
+  "status": "implemented",
   "freeze_record": "reviews/MD-MUSCL-X/Contract_Freeze.md",
   "results": [
     {
       "id": "MD-MUSCL-X-I",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.incidences_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors_refine"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_muscl_exec_oracle.py"
+        "benchmarks/ReviewCases/md_muscl_exec_oracle.py",
+        "benchmarks/ReviewCases/PeriodicMUSCL.lean"
       ]
     },
     {
       "id": "MD-MUSCL-X-E",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_first",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_musclNone",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_musclBJ",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler_refine"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_muscl_exec_oracle.py"
+        "benchmarks/ReviewCases/md_muscl_exec_oracle.py",
+        "benchmarks/ReviewCases/PeriodicMUSCL.lean"
       ]
     },
     {
       "id": "MD-MUSCL-X-S",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_invariants",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_invariants"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_muscl_exec_oracle.py"
+        "benchmarks/ReviewCases/md_muscl_exec_oracle.py",
+        "benchmarks/ReviewCases/PeriodicMUSCL.lean"
       ]
     }
   ]
