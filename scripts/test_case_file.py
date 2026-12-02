@@ -459,6 +459,35 @@ class SchemaTests(unittest.TestCase):
         code, out = run(text)
         self.assertEqual(out["sha256"], hashlib.sha256(text.encode()).hexdigest())
 
+    def test_sha256_vectors(self):
+        import hashlib
+        messages = [b"", b"abc", b"a" * 55, b"a" * 56, b"a" * 63, b"a" * 64, b"a" * 65, b"a" * 119, b"a" * 120,
+                    b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq", bytes(range(256)) * 9]
+        known = {b"": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                 b"abc": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}
+        for message in messages:
+            with self.subTest(size=len(message)):
+                with tempfile.NamedTemporaryFile("wb", delete=False) as handle:
+                    handle.write(message)
+                try:
+                    result = subprocess.run([CASECHECK, "--sha256", handle.name], capture_output=True, text=True)
+                finally:
+                    os.unlink(handle.name)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip(), hashlib.sha256(message).hexdigest())
+                if message in known:
+                    self.assertEqual(result.stdout.strip(), known[message])
+
+    def test_resource_limits(self):
+        self.assertIn("$.mesh.cells: must be at most 10000000", run(burgers(cells=10 ** 9))[1])
+        self.assertIn("$.mesh.cells: must be an integer >= 1", run(json.dumps(burgers()).replace(
+            '"cells": 4', '"cells": 1e-99999'))[1])
+        self.assertIn("--cells must be at most 10000000", run(burgers(), "--cells", "1000000000")[1])
+        self.assertIn("$.initial_condition.sampling: cells × points per cell = 160000000 exceeds 100000000", run(burgers(
+            cells=10 ** 7, sampling={"kind": "composite", "subcells": 2, "points": 8}))[1])
+        self.assertIn("$.initial_condition.sampling.subcells: must be at most 100000000", run(burgers(
+            sampling={"kind": "composite", "subcells": 10 ** 9, "points": 1}))[1])
+
     def test_unknown_keys_at_every_level(self):
         base = euler(exact_solution={"sampling": {"kind": "center"}, "density": "1", "velocity": "0",
                                      "pressure": "1"},
@@ -580,9 +609,25 @@ class MeshTests(unittest.TestCase):
                 dx = 1 / n
                 self.assertEqual(out["widths"], [word(dx)] * n)
                 self.assertEqual(out["centers"], [word((i + 0.5) * dx) for i in range(n)])
-                if n == 200:
-                    legacy = [word(0.5 + math.sin(4 * math.acos(0) * (i + 0.5) * dx)) for i in range(n)]
-                    self.assertEqual(len(legacy), len(out["initial_condition"]["state"]))
+
+    def test_legacy_burgers_initial_state_distance(self):
+        """Measure the distance between the case expression `0.5 + sin(2*pi*x)`, `x = (i + 0.5) * dx`, and the legacy
+        fv1d state `0.5 + sin(tau * (i + 0.5) * dx)`, `tau = 4 * acos(0)`. The two round the sine argument in a
+        different order. At N = 200 the measured maximum is 224 ulp (8.33e-16 absolute) in 48 of 200 cells; the large
+        ulp counts are in cells where the state is small. PR-B's regression tolerance relies on these bounds."""
+        n = 200
+        dx = 1 / n
+        code, out = run(burgers(u="0.5 + sin(2*pi*x)", cells=n))
+        self.assertEqual(code, 0, out)
+        case = [v for (v,) in state(out)]
+        self.assertEqual(case, [0.5 + math.sin(2 * PI * ((i + 0.5) * dx)) for i in range(n)])
+        legacy = [0.5 + math.sin(4 * math.acos(0) * (i + 0.5) * dx) for i in range(n)]
+        distance = [ulps(a, b) for a, b in zip(case, legacy)]
+        absolute = max(abs(a - b) for a, b in zip(case, legacy))
+        print(f"\nlegacy Burgers state at N = {n}: max {max(distance)} ulp, max {absolute:.3e} absolute, "
+              f"{sum(d > 0 for d in distance)} cells differ")
+        self.assertLessEqual(max(distance), 256)
+        self.assertLessEqual(absolute, 1e-15)
 
     def test_geometric(self):
         for n, r in [(8, 1.05), (50, 0.97), (200, 1.01), (3, 4.0)]:

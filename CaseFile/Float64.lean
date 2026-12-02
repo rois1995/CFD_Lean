@@ -52,6 +52,9 @@ def ofJsonNumber (n : Lean.JsonNumber) : Float :=
 
 /-- The exact integer value of a JSON number, if it has one. -/
 def jsonNumberInt? (n : Lean.JsonNumber) : Option Int :=
+  if n.mantissa == 0 then some 0 else
+  -- A nonzero multiple of `10^e` has more than `e` digits; this also avoids computing a huge power.
+  if n.exponent ≥ (toString n.mantissa.natAbs).length then none else
   let d := (10 : Int) ^ n.exponent
   if n.mantissa % d = 0 then some (n.mantissa / d) else none
 

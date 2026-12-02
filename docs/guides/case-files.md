@@ -24,7 +24,8 @@ state words and exclude initialization, so case files do not change them. The li
 
 `caseCheck FILE [--cells N] [--time T]`
 
-- `--cells N` overrides `mesh.cells` (N ≥ 1).
+- `--cells N` overrides `mesh.cells` (1 ≤ N ≤ 10^7).
+- `caseCheck --sha256 FILE` prints only the SHA-256 of the file bytes (for tests of the hash).
 - `--time T` is the exact-solution time. It is required when the case has an `exact_solution`. `T` is an expression
   without variables, for example `0.125` or `1/8`, with a finite value ≥ 0.
 
@@ -110,7 +111,7 @@ value of a duplicated key.
 | `description` | no | string |
 | `model` | yes | `{"name": "burgers"}` or `{"name": "euler", "gamma": G}` with finite `G > 1` |
 | `constants` | no | array of `{"name": N, "value": E}`, evaluated in order; names are identifiers, not reserved, not duplicated; values must be finite |
-| `mesh.cells` | yes | integer ≥ 1 |
+| `mesh.cells` | yes | integer from 1 to 10^7 |
 | `mesh.grading` | yes | see [grading](#grading) |
 | `initial_condition` | yes | `sampling` and the model fields |
 | `exact_solution` | no | `sampling` and the model fields; expressions may use `t` |
@@ -122,6 +123,10 @@ value of a duplicated key.
 | `time.policy` | no | `fixed` (default) or `adaptive` |
 | `time.final_time`, `time.steps` | exactly one | `final_time` finite > 0; `steps` integer ≥ 1 and only with `fixed` |
 | `output.snapshot_every` | no | integer ≥ 1 |
+
+Resource limits stop a typo from exhausting memory: at most 10^7 cells, at most 10^8 `subcells`, and for each
+condition at most 10^8 quadrature points in total (cells × points per cell, where `center` has 1 point, `gauss` n and
+`composite` m × n).
 
 The model fields are `u` for Burgers and `density`, `velocity`, `pressure` (primitive variables) for Euler. A field of
 the other model is an error. `sampling` is required for both conditions and has no default.
@@ -145,6 +150,10 @@ The limiter names map to the Lean constructors `.none`, `.minmod`, `.mc`, `.supe
   "output": { "snapshot_every": 10 }
 }
 ```
+
+The uniform widths and centers equal those of `fv1d`, but this initial state is not bitwise equal to the legacy
+`fv1d` state `0.5 + sin(tau * (i + 0.5) * dx)`, which rounds the sine argument in a different order. At N = 200 the
+largest difference is 224 ulp (8.3e-16 absolute), in 48 of 200 cells; the test measures it.
 
 A periodic exact solution can use `floor`, for example the linear advection profile
 `sin(2*pi*(x - 2*t - floor(x - 2*t)))`.
@@ -207,7 +216,8 @@ with the Gauss-Legendre nodes `ξ_k` in increasing order.
 
 The nodes and weights for n = 1..8 are hard-coded in `CaseFile/Sample.lean` as 17-significant-digit decimals. They
 were computed by Newton iteration on the Legendre polynomials in 60-digit decimal arithmetic, and the test recomputes
-them.
+them. Each binary64 value is the correctly rounded value of its 17-digit decimal, which can be 1 ulp away from the
+correctly rounded true node or weight.
 
 Euler conditions give primitive variables `(ρ, u, p)` at every quadrature point. Every point must have `ρ > 0` and
 `p > 0`. Each point is converted to the conservative state `(ρ, ρ * u, p / (γ − 1) + 0.5 * ρ * u * u)`, and the

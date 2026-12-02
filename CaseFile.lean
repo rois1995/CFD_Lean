@@ -31,6 +31,13 @@ structure Resolved where
 def resolve (c : Case) (cells : Option Nat := none) (time : Option Float := none) : Except String Resolved := do
   let n := cells.getD c.cells
   if n == 0 then throw "cells must be at least 1"
+  if n > maxCells then throw s!"cells must be at most {maxCells}"
+  let budget (path : String) (s : Sampling) : Except String Unit :=
+    if n * s.pointsPerCell > maxPoints then
+      throw s!"{path}: cells × points per cell = {n * s.pointsPerCell} exceeds {maxPoints}"
+    else pure ()
+  budget "$.initial_condition.sampling" c.initial.sampling
+  if let some e := c.exact then budget "$.exact_solution.sampling" e.sampling
   let consts := c.constants.map (·.value)
   let mesh ← resolveMesh n consts c.grading
   let initial ← sample "$.initial_condition" c.model consts mesh c.initial 0

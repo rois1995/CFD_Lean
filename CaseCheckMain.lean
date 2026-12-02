@@ -3,18 +3,20 @@ import CaseFile
 /-!
 `caseCheck FILE [--cells N] [--time T]` loads a case file, resolves it and prints one compact JSON object. Binary64
 values are printed as decimal strings of their unsigned 64-bit words. Exit code 1 means invalid input. This executable
-exists for tests and debugging; it is trusted driver code outside the proofs.
+exists for tests and debugging; it is trusted driver code outside the proofs. `caseCheck --sha256 FILE` prints only the
+SHA-256 of the file bytes, for tests of the hash.
 -/
 open Lean CaseFile
 
-private def usage : String := "usage: caseCheck FILE [--cells N] [--time T]"
+private def usage : String := "usage: caseCheck FILE [--cells N] [--time T]\n   or: caseCheck --sha256 FILE"
 
 private def parseArgs : List String → Option String → Option Nat → Option Float →
     Except String (String × Option Nat × Option Float)
   | [], some f, n, t => .ok (f, n, t)
   | [], none, _, _ => .error usage
   | "--cells" :: v :: rest, f, none, t => match v.toNat? with
-    | some (n+1) => parseArgs rest f (some (n+1)) t
+    | some (n+1) => if n + 1 > maxCells then .error s!"--cells must be at most {maxCells}"
+        else parseArgs rest f (some (n+1)) t
     | _ => .error "--cells needs an integer >= 1"
   | "--time" :: v :: rest, f, n, none => match Expr.parse (.constants #[]) v with
     | .ok e =>
@@ -26,6 +28,10 @@ private def parseArgs : List String → Option String → Option Nat → Option 
 
 def main (args : List String) : IO UInt32 := do
   let fail (msg : String) : IO UInt32 := do IO.eprintln s!"caseCheck: {msg}"; return 1
+  if let ["--sha256", file] := args then
+    let bytes ← try IO.FS.readBinFile file catch e => return ← fail s!"cannot read {file}: {e}"
+    IO.println (Sha256.hash bytes)
+    return 0
   match parseArgs args none none none with
   | .error e => fail e
   | .ok (file, cells, time) =>

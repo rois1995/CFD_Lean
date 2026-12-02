@@ -76,6 +76,18 @@ structure Case where
   time : Time
   snapshotEvery : Option Nat
 
+/-- Upper limit on the number of cells, so that a typo fails cleanly instead of exhausting memory. -/
+def maxCells : Nat := 10 ^ 7
+
+/-- Upper limit on `cells × quadrature points per cell` for one condition. -/
+def maxPoints : Nat := 10 ^ 8
+
+/-- Quadrature points per cell of a sampling rule. -/
+def Sampling.pointsPerCell : Sampling → Nat
+  | .center => 1
+  | .gauss n => n
+  | .composite m n => m * n
+
 def limiters : List String := ["none", "minmod", "mc", "superbee", "vanleer", "vanalbada"]
 def integrators : List String := ["fe", "ssprk2", "ssprk3"]
 
@@ -217,7 +229,9 @@ def decodeSampling (path : String) (j : Json) : D Sampling := do
     return .gauss (← points o)
   | _ =>
     let o ← obj path j ["kind", "subcells", "points"]
-    return .composite (← natAtLeast (o.at "subcells") 1 (← o.req "subcells")) (← points o)
+    let m ← natAtLeast (o.at "subcells") 1 (← o.req "subcells")
+    if m > maxPoints then err (o.at "subcells") s!"must be at most {maxPoints}"
+    return .composite m (← points o)
 
 def decodeCondition (path : String) (model : Model) (scope : Expr.Scope) (j : Json) : D Condition := do
   let burgersKeys := ["u"]
@@ -287,6 +301,7 @@ def decode (text : String) : D Case := do
   let names := constants.map (·.name)
   let mesh ← obj (o.at "mesh") (← o.req "mesh") ["cells", "grading"]
   let cells ← natAtLeast (mesh.at "cells") 1 (← mesh.req "cells")
+  if cells > maxCells then err (mesh.at "cells") s!"must be at most {maxCells}"
   let grading ← decodeGrading names (← mesh.req "grading")
   let initial ← decodeCondition (o.at "initial_condition") model (.initial names) (← o.req "initial_condition")
   let exact ← (o.get? "exact_solution").mapM (decodeCondition (o.at "exact_solution") model (.exact names))
