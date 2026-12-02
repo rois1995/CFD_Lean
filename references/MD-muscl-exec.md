@@ -2,7 +2,10 @@
 
 The [independent freeze](../reviews/MD-MUSCL-X/Contract_Freeze.md) covers the indexed
 first-order, unlimited MUSCL and Barth–Jespersen limited MUSCL modes.
-The exact-real kernel and refinement await independent implementation acceptance.
+The exact-real kernel and refinement have
+[independent implementation acceptance](../reviews/MD-MUSCL-X/Acceptance.md).
+The refinements apply to arbitrary real states, velocity and timestep without an
+admissibility or CFL hypothesis.
 
 | Claim | Proof route |
 | --- | --- |

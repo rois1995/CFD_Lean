@@ -9566,7 +9566,7 @@
       "id": "MD-MUSCL-X-I",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9579,7 +9579,7 @@
       "id": "MD-MUSCL-X-I",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9592,7 +9592,7 @@
       "id": "MD-MUSCL-X-I",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9605,7 +9605,7 @@
       "id": "MD-MUSCL-X-E",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9618,7 +9618,7 @@
       "id": "MD-MUSCL-X-E",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9631,7 +9631,7 @@
       "id": "MD-MUSCL-X-E",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9644,7 +9644,7 @@
       "id": "MD-MUSCL-X-E",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9657,7 +9657,7 @@
       "id": "MD-MUSCL-X-E",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9670,7 +9670,7 @@
       "id": "MD-MUSCL-X-E",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9683,7 +9683,7 @@
       "id": "MD-MUSCL-X-E",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9696,7 +9696,7 @@
       "id": "MD-MUSCL-X-S",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9709,7 +9709,7 @@
       "id": "MD-MUSCL-X-S",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9722,7 +9722,7 @@
       "id": "MD-MUSCL-X-S",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9735,7 +9735,7 @@
       "id": "MD-MUSCL-X-S",
       "milestone": "MD-MUSCL-X",
       "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

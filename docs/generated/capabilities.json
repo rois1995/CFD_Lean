@@ -887,12 +887,12 @@
       "label": "Indexed periodic scalar MUSCL and SSP refinement",
       "parent": "multidimensional",
       "kind": "execution",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "MD-MUSCL-X",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/MD-muscl-exec-results.json"
           ]
@@ -900,7 +900,8 @@
       ],
       "docs": [
         "references/MD-muscl-exec.md",
-        "reviews/MD-MUSCL-X/Contract_Freeze.md"
+        "reviews/MD-MUSCL-X/Contract_Freeze.md",
+        "reviews/MD-MUSCL-X/Acceptance.md"
       ]
     },
     {
