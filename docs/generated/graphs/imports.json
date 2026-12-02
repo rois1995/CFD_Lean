@@ -512,6 +512,13 @@
       "path": "CFDLean/Exec/UnifiedMUSCLRefinement.lean"
     },
     {
+      "id": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "label": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "module": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/UnifiedMUSCLSpec.lean"
+    },
+    {
       "id": "CFDLean.Exec.WenoRefinement",
       "label": "CFDLean.Exec.WenoRefinement",
       "module": "CFDLean.Exec.WenoRefinement",
@@ -1674,6 +1681,20 @@
       "path": "CFDLean/Verification/FV1DNonuniformVerify.lean"
     },
     {
+      "id": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "label": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "module": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/FV1DUnifiedChallenge.lean"
+    },
+    {
+      "id": "CFDLean.Verification.FV1DUnifiedVerify",
+      "label": "CFDLean.Verification.FV1DUnifiedVerify",
+      "module": "CFDLean.Verification.FV1DUnifiedVerify",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/FV1DUnifiedVerify.lean"
+    },
+    {
       "id": "CFDLean.Verification.JST1Verify",
       "label": "CFDLean.Verification.JST1Verify",
       "module": "CFDLean.Verification.JST1Verify",
@@ -1819,6 +1840,13 @@
       "module": "Challenges.FV1DNonuniformArray",
       "layer": "Verification",
       "path": "Challenges/FV1DNonuniformArray.lean"
+    },
+    {
+      "id": "Challenges.FV1DUnified",
+      "label": "Challenges.FV1DUnified",
+      "module": "Challenges.FV1DUnified",
+      "layer": "Verification",
+      "path": "Challenges/FV1DUnified.lean"
     },
     {
       "id": "Challenges.JST1",
@@ -2860,6 +2888,13 @@
     },
     {
       "source": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "target": "CFDLean.Exec.NonuniformTransfer",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedBurgersRefinement",
       "target": "CFDLean.Exec.UnifiedMUSCL",
       "kind": "import",
       "source_layer": "Exec",
@@ -2881,14 +2916,21 @@
     },
     {
       "source": "CFDLean.Exec.UnifiedMUSCLRefinement",
-      "target": "CFDLean.Exec.EulerReconstructionRefinement",
+      "target": "CFDLean.Exec.UnifiedMUSCL",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.UnifiedMUSCLRefinement",
-      "target": "CFDLean.Exec.UnifiedMUSCL",
+      "target": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "target": "CFDLean.Exec.EulerReconstructionRefinement",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -5491,6 +5533,41 @@
       "target_layer": "Verification"
     },
     {
+      "source": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "target": "CFDLean.Exec.UnifiedMUSCL",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "target": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FV1DUnifiedVerify",
+      "target": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FV1DUnifiedVerify",
+      "target": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FV1DUnifiedVerify",
+      "target": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "CFDLean.Verification.JST1Verify",
       "target": "CFDLean.Papers.JST1.Proofs.Addendum2",
       "kind": "import",
@@ -6907,6 +6984,13 @@
     {
       "source": "Challenges.FV1DNonuniformArray",
       "target": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "Challenges.FV1DUnified",
+      "target": "CFDLean.Verification.FV1DUnifiedChallenge",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"
