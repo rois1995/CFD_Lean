@@ -48,6 +48,7 @@ digraph {
   "CFDLean.Exec.FV1D" [label="CFDLean.Exec.FV1D", layer="Exec", module="CFDLean.Exec.FV1D", path="CFDLean/Exec/FV1D.lean"];
   "CFDLean.Exec.FV1DControls" [label="CFDLean.Exec.FV1DControls", layer="Exec", module="CFDLean.Exec.FV1DControls", path="CFDLean/Exec/FV1DControls.lean"];
   "CFDLean.Exec.FV1DRefinement" [label="CFDLean.Exec.FV1DRefinement", layer="Exec", module="CFDLean.Exec.FV1DRefinement", path="CFDLean/Exec/FV1DRefinement.lean"];
+  "CFDLean.Exec.FV1DUnifiedSSP" [label="CFDLean.Exec.FV1DUnifiedSSP", layer="Exec", module="CFDLean.Exec.FV1DUnifiedSSP", path="CFDLean/Exec/FV1DUnifiedSSP.lean"];
   "CFDLean.Exec.FixedMesh" [label="CFDLean.Exec.FixedMesh", layer="Exec", module="CFDLean.Exec.FixedMesh", path="CFDLean/Exec/FixedMesh.lean"];
   "CFDLean.Exec.FixedMeshFixtures" [label="CFDLean.Exec.FixedMeshFixtures", layer="Exec", module="CFDLean.Exec.FixedMeshFixtures", path="CFDLean/Exec/FixedMeshFixtures.lean"];
   "CFDLean.Exec.FixedMeshRefinement" [label="CFDLean.Exec.FixedMeshRefinement", layer="Exec", module="CFDLean.Exec.FixedMeshRefinement", path="CFDLean/Exec/FixedMeshRefinement.lean"];
@@ -282,8 +283,10 @@ digraph {
   "benchmarks.ReviewCases.E1.Trajectory" [label="benchmarks.ReviewCases.E1.Trajectory", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Trajectory", path="benchmarks/ReviewCases/E1/Trajectory.lean"];
   "benchmarks.ReviewCases.EulerReconstructedStep" [label="benchmarks.ReviewCases.EulerReconstructedStep", layer="Benchmarks", module="benchmarks.ReviewCases.EulerReconstructedStep", path="benchmarks/ReviewCases/EulerReconstructedStep.lean"];
   "benchmarks.ReviewCases.EulerTraces" [label="benchmarks.ReviewCases.EulerTraces", layer="Benchmarks", module="benchmarks.ReviewCases.EulerTraces", path="benchmarks/ReviewCases/EulerTraces.lean"];
+  "benchmarks.ReviewCases.FV1DUnified" [label="benchmarks.ReviewCases.FV1DUnified", layer="Benchmarks", module="benchmarks.ReviewCases.FV1DUnified", path="benchmarks/ReviewCases/FV1DUnified.lean"];
   "benchmarks.ReviewCases.FV1DUnifiedAmendment1" [label="benchmarks.ReviewCases.FV1DUnifiedAmendment1", layer="Benchmarks", module="benchmarks.ReviewCases.FV1DUnifiedAmendment1", path="benchmarks/ReviewCases/FV1DUnifiedAmendment1.lean"];
   "benchmarks.ReviewCases.FV1DUnifiedMinmod" [label="benchmarks.ReviewCases.FV1DUnifiedMinmod", layer="Benchmarks", module="benchmarks.ReviewCases.FV1DUnifiedMinmod", path="benchmarks/ReviewCases/FV1DUnifiedMinmod.lean"];
+  "benchmarks.ReviewCases.FV1DUnifiedPhysical" [label="benchmarks.ReviewCases.FV1DUnifiedPhysical", layer="Benchmarks", module="benchmarks.ReviewCases.FV1DUnifiedPhysical", path="benchmarks/ReviewCases/FV1DUnifiedPhysical.lean"];
   "benchmarks.ReviewCases.FixedEulerControl" [label="benchmarks.ReviewCases.FixedEulerControl", layer="Benchmarks", module="benchmarks.ReviewCases.FixedEulerControl", path="benchmarks/ReviewCases/FixedEulerControl.lean"];
   "benchmarks.ReviewCases.FixedMeshArray" [label="benchmarks.ReviewCases.FixedMeshArray", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshArray", path="benchmarks/ReviewCases/FixedMeshArray.lean"];
   "benchmarks.ReviewCases.FixedMeshAssembly" [label="benchmarks.ReviewCases.FixedMeshAssembly", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshAssembly", path="benchmarks/ReviewCases/FixedMeshAssembly.lean"];
@@ -372,6 +375,7 @@ digraph {
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Schemes.Burgers.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Schemes.Euler.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
+  "CFDLean.Exec.FV1DUnifiedSSP" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FixedMeshFixtures" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FixedMeshRefinement" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FixedMeshRefinement" -> "CFDLean.Schemes.ScalarAdvectionGeometry" [kind="import", source_layer="Exec", target_layer="Schemes"];
@@ -894,6 +898,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.EulerReconstructionRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV1DControls" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FixedMeshRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1060,8 +1065,11 @@ digraph {
   "benchmarks.ReviewCases.EulerReconstructedStep" -> "CFDLean.Exec.EulerReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.EulerReconstructedStep" -> "Driver" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.EulerTraces" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.FV1DUnified" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.FV1DUnified" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FV1DUnifiedAmendment1" -> "CFDLean.Exec.EulerReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FV1DUnifiedMinmod" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.FV1DUnifiedPhysical" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FixedEulerControl" -> "CFDLean.Exec.Euler2DRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FixedMeshArray" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FixedMeshAssembly" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
