@@ -1,7 +1,7 @@
 {
   "scope": "specifications/E1M-limiter-proposal.md",
   "scope_sha256": "a991cf1979de2402ad84c15c4fa6bfd8dbe32e62d54701477456f17ba935de7c",
-  "status": "frozen",
+  "status": "accepted",
   "kernel_revision": "afa398913c04022eb816566533ada8e40fc6c930",
   "kernel": "CFDLean.Exec.limiterEulerStepArray",
   "toolchain": "leanprover/lean4:v4.36.0",
@@ -19,18 +19,23 @@
     {
       "id": "E1M-1",
       "claim": "Rational E0c Forward Euler execution casts to the exact-real periodic kernel for all six limiters",
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.E1.E1M.cast_isPos",
+        "CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray"
+      ]
     },
     {
       "id": "E1M-2",
       "claim": "A fail-closed one-step checker binds observed words and proves the real per-cell budget, including across machine/exact branch differences",
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.E1.E1M.checkLimiterStep_sound"
+      ]
     },
     {
       "id": "E1M-3",
       "claim": "Native and exact replay for every limiter, underflow sign flips, rejection and acceptance controls, and checker-cost observations",
       "declarations": [],
-      "planned_controls": [
+      "controls": [
         "benchmarks/E1LimiterReplay.lean"
       ]
     }
@@ -46,5 +51,6 @@
     "CFDLean/Exec/E1/Budget.lean": "5b42798dca6ff14d3d31b9f9bf7d727825fe116081707c805eb9626063402691",
     "CFDLean/Exec/E1/Propagation.lean": "d11d62a92dbff70bce08acaf8c75f686ad73020f6d48b71d303a569228c5c836"
   },
-  "freeze_record": "reviews/E1M/Contract_Freeze.md"
+  "freeze_record": "reviews/E1M/Contract_Freeze.md",
+  "acceptance": "reviews/E1M/Acceptance.md"
 }
