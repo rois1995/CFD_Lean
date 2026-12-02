@@ -61,6 +61,8 @@ digraph {
   "CFDLean.Exec.NonuniformKernelSmoke" [label="CFDLean.Exec.NonuniformKernelSmoke", layer="Exec", module="CFDLean.Exec.NonuniformKernelSmoke", path="CFDLean/Exec/NonuniformKernelSmoke.lean"];
   "CFDLean.Exec.NonuniformRefinement" [label="CFDLean.Exec.NonuniformRefinement", layer="Exec", module="CFDLean.Exec.NonuniformRefinement", path="CFDLean/Exec/NonuniformRefinement.lean"];
   "CFDLean.Exec.NonuniformTransfer" [label="CFDLean.Exec.NonuniformTransfer", layer="Exec", module="CFDLean.Exec.NonuniformTransfer", path="CFDLean/Exec/NonuniformTransfer.lean"];
+  "CFDLean.Exec.PeriodicMUSCL" [label="CFDLean.Exec.PeriodicMUSCL", layer="Exec", module="CFDLean.Exec.PeriodicMUSCL", path="CFDLean/Exec/PeriodicMUSCL.lean"];
+  "CFDLean.Exec.PeriodicMUSCLRefinement" [label="CFDLean.Exec.PeriodicMUSCLRefinement", layer="Exec", module="CFDLean.Exec.PeriodicMUSCLRefinement", path="CFDLean/Exec/PeriodicMUSCLRefinement.lean"];
   "CFDLean.Exec.PeriodicMesh2D" [label="CFDLean.Exec.PeriodicMesh2D", layer="Exec", module="CFDLean.Exec.PeriodicMesh2D", path="CFDLean/Exec/PeriodicMesh2D.lean"];
   "CFDLean.Exec.PeriodicMeshSeam" [label="CFDLean.Exec.PeriodicMeshSeam", layer="Exec", module="CFDLean.Exec.PeriodicMeshSeam", path="CFDLean/Exec/PeriodicMeshSeam.lean"];
   "CFDLean.Exec.RealScalar" [label="CFDLean.Exec.RealScalar", layer="Exec", module="CFDLean.Exec.RealScalar", path="CFDLean/Exec/RealScalar.lean"];
@@ -236,6 +238,14 @@ digraph {
   "CFDLean.Verification.FV1DNonuniformVerify" [label="CFDLean.Verification.FV1DNonuniformVerify", layer="Verification", module="CFDLean.Verification.FV1DNonuniformVerify", path="CFDLean/Verification/FV1DNonuniformVerify.lean"];
   "CFDLean.Verification.JST1Verify" [label="CFDLean.Verification.JST1Verify", layer="Verification", module="CFDLean.Verification.JST1Verify", path="CFDLean/Verification/JST1Verify.lean"];
   "CFDLean" [label="CFDLean", layer="Library", module="CFDLean", path="CFDLean.lean"];
+  "CaseCheckMain" [label="CaseCheckMain", layer="Entry points", module="CaseCheckMain", path="CaseCheckMain.lean"];
+  "CaseFile.Expr" [label="CaseFile.Expr", layer="Entry points", module="CaseFile.Expr", path="CaseFile/Expr.lean"];
+  "CaseFile.Float64" [label="CaseFile.Float64", layer="Entry points", module="CaseFile.Float64", path="CaseFile/Float64.lean"];
+  "CaseFile.Mesh" [label="CaseFile.Mesh", layer="Entry points", module="CaseFile.Mesh", path="CaseFile/Mesh.lean"];
+  "CaseFile.Sample" [label="CaseFile.Sample", layer="Entry points", module="CaseFile.Sample", path="CaseFile/Sample.lean"];
+  "CaseFile.Schema" [label="CaseFile.Schema", layer="Entry points", module="CaseFile.Schema", path="CaseFile/Schema.lean"];
+  "CaseFile.Sha256" [label="CaseFile.Sha256", layer="Entry points", module="CaseFile.Sha256", path="CaseFile/Sha256.lean"];
+  "CaseFile" [label="CaseFile", layer="Entry points", module="CaseFile", path="CaseFile.lean"];
   "Challenges.BurgersB0" [label="Challenges.BurgersB0", layer="Verification", module="Challenges.BurgersB0", path="Challenges/BurgersB0.lean"];
   "Challenges.BurgersB1" [label="Challenges.BurgersB1", layer="Verification", module="Challenges.BurgersB1", path="Challenges/BurgersB1.lean"];
   "Challenges.BurgersB2" [label="Challenges.BurgersB2", layer="Verification", module="Challenges.BurgersB2", path="Challenges/BurgersB2.lean"];
@@ -272,6 +282,7 @@ digraph {
   "benchmarks.ReviewCases.FixedMeshReconstruction" [label="benchmarks.ReviewCases.FixedMeshReconstruction", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshReconstruction", path="benchmarks/ReviewCases/FixedMeshReconstruction.lean"];
   "benchmarks.ReviewCases.GradedWeno" [label="benchmarks.ReviewCases.GradedWeno", layer="Benchmarks", module="benchmarks.ReviewCases.GradedWeno", path="benchmarks/ReviewCases/GradedWeno.lean"];
   "benchmarks.ReviewCases.OrientedTriangles" [label="benchmarks.ReviewCases.OrientedTriangles", layer="Benchmarks", module="benchmarks.ReviewCases.OrientedTriangles", path="benchmarks/ReviewCases/OrientedTriangles.lean"];
+  "benchmarks.ReviewCases.PeriodicMUSCL" [label="benchmarks.ReviewCases.PeriodicMUSCL", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMUSCL", path="benchmarks/ReviewCases/PeriodicMUSCL.lean"];
   "benchmarks.ReviewCases.PeriodicMesh2D" [label="benchmarks.ReviewCases.PeriodicMesh2D", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMesh2D", path="benchmarks/ReviewCases/PeriodicMesh2D.lean"];
   "benchmarks.ReviewCases.PeriodicMeshSeam" [label="benchmarks.ReviewCases.PeriodicMeshSeam", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMeshSeam", path="benchmarks/ReviewCases/PeriodicMeshSeam.lean"];
   "benchmarks.ReviewCases.PeriodicScalarMUSCL" [label="benchmarks.ReviewCases.PeriodicScalarMUSCL", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicScalarMUSCL", path="benchmarks/ReviewCases/PeriodicScalarMUSCL.lean"];
@@ -377,6 +388,10 @@ digraph {
   "CFDLean.Exec.NonuniformRefinement" -> "CFDLean.Schemes.Burgers.Nonuniform" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.NonuniformRefinement" -> "CFDLean.Schemes.Euler.Nonuniform" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.NonuniformTransfer" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.PeriodicMUSCL" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.PeriodicMUSCLRefinement" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.PeriodicMUSCLRefinement" -> "CFDLean.Schemes.PeriodicScalarMUSCL" [kind="import", source_layer="Exec", target_layer="Schemes"];
+  "CFDLean.Exec.PeriodicMUSCLRefinement" -> "CFDLean.Time.SSP" [kind="import", source_layer="Exec", target_layer="Time"];
   "CFDLean.Exec.PeriodicMesh2D" -> "CFDLean.Discrete.PeriodicMesh2D" [kind="import", source_layer="Exec", target_layer="Discrete"];
   "CFDLean.Exec.PeriodicMesh2D" -> "CFDLean.Exec.FixedMeshRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicMesh2D" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -872,6 +887,8 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.NonuniformKernelSmoke" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.NonuniformTransfer" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.PeriodicMUSCLRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -938,6 +955,17 @@ digraph {
   "CFDLean" -> "CFDLean.Time.ExplicitEuler" [kind="import", source_layer="Library", target_layer="Time"];
   "CFDLean" -> "CFDLean.Time.ForwardEuler" [kind="import", source_layer="Library", target_layer="Time"];
   "CFDLean" -> "CFDLean.Time.SSP" [kind="import", source_layer="Library", target_layer="Time"];
+  "CaseCheckMain" -> "CaseFile" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile.Expr" -> "CaseFile.Float64" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile.Mesh" -> "CaseFile.Schema" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile.Sample" -> "CaseFile.Mesh" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile.Schema" -> "CaseFile.Expr" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile" -> "CaseFile.Expr" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile" -> "CaseFile.Float64" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile" -> "CaseFile.Mesh" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile" -> "CaseFile.Sample" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile" -> "CaseFile.Schema" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile" -> "CaseFile.Sha256" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "Challenges.BurgersB0" -> "CFDLean.Verification.BurgersB0Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.BurgersB1" -> "CFDLean.Verification.BurgersB1Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.BurgersB2" -> "CFDLean.Verification.BurgersB2Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
@@ -1013,6 +1041,7 @@ digraph {
   "benchmarks.ReviewCases.FixedMeshAssembly" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.FixedMeshReconstruction" -> "CFDLean.Discrete.FixedMeshReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.GradedWeno" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
+  "benchmarks.ReviewCases.PeriodicMUSCL" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMesh2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMeshSeam" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicScalarMUSCL" -> "CFDLean.Schemes.PeriodicScalarMUSCLAffine" [kind="import", source_layer="Benchmarks", target_layer="Schemes"];

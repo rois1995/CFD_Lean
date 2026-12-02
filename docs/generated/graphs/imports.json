@@ -435,6 +435,20 @@
       "path": "CFDLean/Exec/NonuniformTransfer.lean"
     },
     {
+      "id": "CFDLean.Exec.PeriodicMUSCL",
+      "label": "CFDLean.Exec.PeriodicMUSCL",
+      "module": "CFDLean.Exec.PeriodicMUSCL",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/PeriodicMUSCL.lean"
+    },
+    {
+      "id": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "label": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/PeriodicMUSCLRefinement.lean"
+    },
+    {
       "id": "CFDLean.Exec.PeriodicMesh2D",
       "label": "CFDLean.Exec.PeriodicMesh2D",
       "module": "CFDLean.Exec.PeriodicMesh2D",
@@ -1660,6 +1674,62 @@
       "path": "CFDLean.lean"
     },
     {
+      "id": "CaseCheckMain",
+      "label": "CaseCheckMain",
+      "module": "CaseCheckMain",
+      "layer": "Entry points",
+      "path": "CaseCheckMain.lean"
+    },
+    {
+      "id": "CaseFile.Expr",
+      "label": "CaseFile.Expr",
+      "module": "CaseFile.Expr",
+      "layer": "Entry points",
+      "path": "CaseFile/Expr.lean"
+    },
+    {
+      "id": "CaseFile.Float64",
+      "label": "CaseFile.Float64",
+      "module": "CaseFile.Float64",
+      "layer": "Entry points",
+      "path": "CaseFile/Float64.lean"
+    },
+    {
+      "id": "CaseFile.Mesh",
+      "label": "CaseFile.Mesh",
+      "module": "CaseFile.Mesh",
+      "layer": "Entry points",
+      "path": "CaseFile/Mesh.lean"
+    },
+    {
+      "id": "CaseFile.Sample",
+      "label": "CaseFile.Sample",
+      "module": "CaseFile.Sample",
+      "layer": "Entry points",
+      "path": "CaseFile/Sample.lean"
+    },
+    {
+      "id": "CaseFile.Schema",
+      "label": "CaseFile.Schema",
+      "module": "CaseFile.Schema",
+      "layer": "Entry points",
+      "path": "CaseFile/Schema.lean"
+    },
+    {
+      "id": "CaseFile.Sha256",
+      "label": "CaseFile.Sha256",
+      "module": "CaseFile.Sha256",
+      "layer": "Entry points",
+      "path": "CaseFile/Sha256.lean"
+    },
+    {
+      "id": "CaseFile",
+      "label": "CaseFile",
+      "module": "CaseFile",
+      "layer": "Entry points",
+      "path": "CaseFile.lean"
+    },
+    {
       "id": "Challenges.BurgersB0",
       "label": "Challenges.BurgersB0",
       "module": "Challenges.BurgersB0",
@@ -1910,6 +1980,13 @@
       "module": "benchmarks.ReviewCases.OrientedTriangles",
       "layer": "Benchmarks",
       "path": "benchmarks/ReviewCases/OrientedTriangles.lean"
+    },
+    {
+      "id": "benchmarks.ReviewCases.PeriodicMUSCL",
+      "label": "benchmarks.ReviewCases.PeriodicMUSCL",
+      "module": "benchmarks.ReviewCases.PeriodicMUSCL",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/PeriodicMUSCL.lean"
     },
     {
       "id": "benchmarks.ReviewCases.PeriodicMesh2D",
@@ -2647,6 +2724,34 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicMUSCL",
+      "target": "CFDLean.Exec.PeriodicMeshSeam",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "target": "CFDLean.Exec.PeriodicMUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "target": "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "target": "CFDLean.Time.SSP",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Time"
     },
     {
       "source": "CFDLean.Exec.PeriodicMesh2D",
@@ -6115,6 +6220,20 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.PeriodicMUSCL",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.PeriodicMesh2D",
       "kind": "import",
       "source_layer": "Library",
@@ -6574,6 +6693,83 @@
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Time"
+    },
+    {
+      "source": "CaseCheckMain",
+      "target": "CaseFile",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile.Expr",
+      "target": "CaseFile.Float64",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile.Mesh",
+      "target": "CaseFile.Schema",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile.Sample",
+      "target": "CaseFile.Mesh",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile.Schema",
+      "target": "CaseFile.Expr",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile",
+      "target": "CaseFile.Expr",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile",
+      "target": "CaseFile.Float64",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile",
+      "target": "CaseFile.Mesh",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile",
+      "target": "CaseFile.Sample",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile",
+      "target": "CaseFile.Schema",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile",
+      "target": "CaseFile.Sha256",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
     },
     {
       "source": "Challenges.BurgersB0",
@@ -7099,6 +7295,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Discrete"
+    },
+    {
+      "source": "benchmarks.ReviewCases.PeriodicMUSCL",
+      "target": "CFDLean.Exec.PeriodicMUSCL",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.PeriodicMesh2D",

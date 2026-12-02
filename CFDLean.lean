@@ -122,5 +122,7 @@ import CFDLean.Papers.JST1
 import CFDLean.Exec.FixedMeshRefinement
 import CFDLean.Exec.PeriodicMesh2D
 import CFDLean.Exec.PeriodicMeshSeam
+import CFDLean.Exec.PeriodicMUSCL
+import CFDLean.Exec.PeriodicMUSCLRefinement
 import CFDLean.Exec.FixedMeshFixtures
 import CFDLean.Exec.Euler2DRefinement

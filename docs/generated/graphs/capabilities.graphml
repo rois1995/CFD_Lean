@@ -309,6 +309,14 @@
       <data key="node_parent">multidimensional</data>
       <data key="node_status">accepted</data>
     </node>
+    <node id="indexed_periodic_scalar_muscl">
+      <data key="node_docs">["references/MD-muscl-exec.md", "reviews/MD-MUSCL-X/Contract_Freeze.md", "reviews/MD-MUSCL-X/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "MD-MUSCL-X", "paths": ["specifications/MD-muscl-exec-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_kind">execution</data>
+      <data key="node_label">Indexed periodic scalar MUSCL and SSP refinement</data>
+      <data key="node_parent">multidimensional</data>
+      <data key="node_status">accepted</data>
+    </node>
     <node id="fixed_mesh_fv2d">
       <data key="node_docs">["references/MD-euler-fv2d.md"]</data>
       <data key="node_evidence">[{"id": "FGA", "paths": ["specifications/MD-scalar-array-results.json"], "status": "accepted", "type": "milestones"}, {"id": "E2", "paths": ["specifications/MD-euler-fv2d-results.json"], "status": "accepted", "type": "milestones"}]</data>
@@ -492,6 +500,9 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="multidimensional" target="periodic_scalar_muscl">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="multidimensional" target="indexed_periodic_scalar_muscl">
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="multidimensional" target="fixed_mesh_fv2d">

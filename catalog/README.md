@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-733 promised theorems, grouped by layer.
+747 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -71,13 +71,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 144 | 7 | 119 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 106 | 0 | 105 | 0 | 1 |
-| **Total** | 733 | 17 | 514 | 30 | 172 |
+| Execution | 120 | 0 | 119 | 0 | 1 |
+| **Total** | 747 | 17 | 528 | 30 | 172 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 544 |
+| FVM | 558 |
 | method-free | 172 |
 
 | Milestone | Status | Theorems |
@@ -774,7 +774,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (106)
+## Execution (120)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -884,3 +884,17 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.Mesh2D.Periodic.geometry_refines` | MD-MESH-X | FVM | accepted | Over the reals, the generated indexed mesh fields agree after relabeling. |
 | `CFDLean.Exec.Mesh2D.Periodic.points_refine` | MD-MESH-X | FVM | accepted | Over the reals, generated centroids, midpoints and squared scale agree. |
 | `CFDLean.Exec.Mesh2D.Periodic.seam_refines` | MD-MESH-LR | FVM | accepted | Indexed labels, displacements and offsets refine the mathematical stencil over the reals. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.incidences_refine` | MD-MUSCL-X-I | FVM | accepted | Indexed opposite labels and offsets agree with the four exact incidences. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients_refine` | MD-MUSCL-X-I | FVM | accepted | The indexed stencil solve agrees with the exact LR-A1 gradient. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors_refine` | MD-MUSCL-X-I | FVM | accepted | Stage-local indexed limiter factors agree with the exact limiter. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_first` | MD-MUSCL-X-E | FVM | accepted | The first-order reference is the accepted scalar geometry step. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_musclNone` | MD-MUSCL-X-E | FVM | accepted | The unlimited reference uses the accepted factor-one step. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_musclBJ` | MD-MUSCL-X-E | FVM | accepted | The limited reference is the accepted periodic scalar MUSCL step. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine` | MD-MUSCL-X-E | FVM | accepted | The ordered indexed trace pair equals the mode's real reference. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers_refine` | MD-MUSCL-X-E | FVM | accepted | One upwind transfer per indexed face equals the mathematical flux. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine` | MD-MUSCL-X-E | FVM | accepted | Indexed scatter agrees with the exact conservative residual. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler_refine` | MD-MUSCL-X-E | FVM | accepted | Each indexed Forward Euler update agrees with its real reference. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_refine` | MD-MUSCL-X-S | FVM | accepted | Reading the indexed SSPRK2 result gives the existing real SSPRK2 map. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_refine` | MD-MUSCL-X-S | FVM | accepted | Reading the indexed SSPRK3 result gives the existing real SSPRK3 map. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_invariants` | MD-MUSCL-X-S | FVM | accepted | The exact-real indexed SSPRK2 map preserves constants and scalar amount. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_invariants` | MD-MUSCL-X-S | FVM | accepted | The exact-real indexed SSPRK3 map preserves constants and scalar amount. |
