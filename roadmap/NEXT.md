@@ -32,8 +32,11 @@ The [MD-MUSCL contract](../specifications/MD-muscl-proposal.md) and its exact or
 [independent acceptance](../reviews/MD-MUSCL/Acceptance.md). The [MD-MUSCL-X contract](../specifications/MD-muscl-exec-proposal.md)
 and stage oracle have an [independent freeze](../reviews/MD-MUSCL-X/Contract_Freeze.md).
 The [indexed kernel and real SSP refinement](../references/MD-muscl-exec.md) have
-[independent acceptance](../reviews/MD-MUSCL-X/Acceptance.md). The periodic driver, native
-regression and convergence study follow under the same freeze in a separate implementation review.
+[independent acceptance](../reviews/MD-MUSCL-X/Acceptance.md).
+
+- [x] MD-MUSCL-X is complete. The periodic `fv2d` driver, native regression and
+  [empirical study](../reviews/MD-MUSCL-X/Driver_Study.md) have
+  [independent driver acceptance](../reviews/MD-MUSCL-X/Driver_Acceptance.md).
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
 first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.
@@ -233,6 +236,7 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
    Euler on uniform and graded periodic meshes has an
    [independent freeze](../reviews/FV1D-U/Contract_Freeze.md). Next are the Lean kernels, proofs and ReviewCases
    replay. PR-U1b enables the new Euler combinations in the driver after PR-U1a merges.
+   [Amendment 1 freeze](../reviews/FV1D-U/Amendment-1_Freeze.md) aligns widths for both U-L3 equalities.
 
 ## Priority 2 - E1 machine arithmetic strategy
 
