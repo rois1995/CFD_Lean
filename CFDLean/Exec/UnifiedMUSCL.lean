@@ -1,5 +1,8 @@
 import CFDLean.Exec.EulerReconstruction
 
+/-! Executable Euler MUSCL and Burgers SSP kernels for the frozen FV1D-U
+contract. The Euler step uses the physical Euler model fixed by the freeze. -/
+
 namespace CFDLean.Exec
 
 open Scalar
@@ -56,6 +59,25 @@ def eulerMusclStep [OfNat α 1] (L : Limiter) (γ : α) (sqrt : α → α)
   let energy := eulerColumn u 2
   reconstructedStep (euler 1 two γ Scalar.abs sqrt Scalar.max) half dt w u
     (eulerMusclFromColumns L valid w u density momentum energy)
+
+/-- The cell formula in terms of the public scalar differences and paired fallback. -/
+theorem eulerMusclCell_eq (L : Limiter) (valid : EulerState α → Bool) (w : Array α)
+    (u : Array (EulerState α)) (i : Fin u.size) :
+    eulerMusclCell L valid w u i =
+      let pair (k : Fin 3) : α × α :=
+        let v := u.map (fun q => q k)
+        let j : Fin v.size := Fin.cast Array.size_map.symm i
+        let halfSlope := limiterSlope L (nuBackDiff w v j) (nuFwdDiff w v j) / two
+        (v[j] - halfSlope, v[j] + halfSlope)
+      selectEulerPair valid u[i] (triple (pair 0).1 (pair 1).1 (pair 2).1)
+        (triple (pair 0).2 (pair 1).2 (pair 2).2) := rfl
+
+/-- The prepared columns implement the same cell callback used by the public step formula. -/
+theorem eulerMusclStep_eq_reconstructedStep [OfNat α 1] (L : Limiter) (γ : α) (sqrt : α → α)
+    (valid : EulerState α → Bool) (dt : α) (w : Array α) (u : Array (EulerState α)) :
+    eulerMusclStep L γ sqrt valid dt w u =
+      reconstructedStep (euler 1 two γ Scalar.abs sqrt Scalar.max) half dt w u
+        (eulerMusclCell L valid w u) := rfl
 
 end FV1D
 end CFDLean.Exec
