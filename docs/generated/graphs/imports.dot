@@ -71,6 +71,10 @@ digraph {
   "CFDLean.Exec.RealScalarSign" [label="CFDLean.Exec.RealScalarSign", layer="Exec", module="CFDLean.Exec.RealScalarSign", path="CFDLean/Exec/RealScalarSign.lean"];
   "CFDLean.Exec.ReconstructedKernel" [label="CFDLean.Exec.ReconstructedKernel", layer="Exec", module="CFDLean.Exec.ReconstructedKernel", path="CFDLean/Exec/ReconstructedKernel.lean"];
   "CFDLean.Exec.Refinement" [label="CFDLean.Exec.Refinement", layer="Exec", module="CFDLean.Exec.Refinement", path="CFDLean/Exec/Refinement.lean"];
+  "CFDLean.Exec.UnifiedBurgersRefinement" [label="CFDLean.Exec.UnifiedBurgersRefinement", layer="Exec", module="CFDLean.Exec.UnifiedBurgersRefinement", path="CFDLean/Exec/UnifiedBurgersRefinement.lean"];
+  "CFDLean.Exec.UnifiedMUSCL" [label="CFDLean.Exec.UnifiedMUSCL", layer="Exec", module="CFDLean.Exec.UnifiedMUSCL", path="CFDLean/Exec/UnifiedMUSCL.lean"];
+  "CFDLean.Exec.UnifiedMUSCLRefinement" [label="CFDLean.Exec.UnifiedMUSCLRefinement", layer="Exec", module="CFDLean.Exec.UnifiedMUSCLRefinement", path="CFDLean/Exec/UnifiedMUSCLRefinement.lean"];
+  "CFDLean.Exec.UnifiedMUSCLSpec" [label="CFDLean.Exec.UnifiedMUSCLSpec", layer="Exec", module="CFDLean.Exec.UnifiedMUSCLSpec", path="CFDLean/Exec/UnifiedMUSCLSpec.lean"];
   "CFDLean.Exec.WenoRefinement" [label="CFDLean.Exec.WenoRefinement", layer="Exec", module="CFDLean.Exec.WenoRefinement", path="CFDLean/Exec/WenoRefinement.lean"];
   "CFDLean.Foundations.Basic" [label="CFDLean.Foundations.Basic", layer="Foundations", module="CFDLean.Foundations.Basic", path="CFDLean/Foundations/Basic.lean"];
   "CFDLean.Foundations.Coordinates" [label="CFDLean.Foundations.Coordinates", layer="Foundations", module="CFDLean.Foundations.Coordinates", path="CFDLean/Foundations/Coordinates.lean"];
@@ -237,6 +241,8 @@ digraph {
   "CFDLean.Verification.FV1DNonuniformArrayVerify" [label="CFDLean.Verification.FV1DNonuniformArrayVerify", layer="Verification", module="CFDLean.Verification.FV1DNonuniformArrayVerify", path="CFDLean/Verification/FV1DNonuniformArrayVerify.lean"];
   "CFDLean.Verification.FV1DNonuniformChallenge" [label="CFDLean.Verification.FV1DNonuniformChallenge", layer="Verification", module="CFDLean.Verification.FV1DNonuniformChallenge", path="CFDLean/Verification/FV1DNonuniformChallenge.lean"];
   "CFDLean.Verification.FV1DNonuniformVerify" [label="CFDLean.Verification.FV1DNonuniformVerify", layer="Verification", module="CFDLean.Verification.FV1DNonuniformVerify", path="CFDLean/Verification/FV1DNonuniformVerify.lean"];
+  "CFDLean.Verification.FV1DUnifiedChallenge" [label="CFDLean.Verification.FV1DUnifiedChallenge", layer="Verification", module="CFDLean.Verification.FV1DUnifiedChallenge", path="CFDLean/Verification/FV1DUnifiedChallenge.lean"];
+  "CFDLean.Verification.FV1DUnifiedVerify" [label="CFDLean.Verification.FV1DUnifiedVerify", layer="Verification", module="CFDLean.Verification.FV1DUnifiedVerify", path="CFDLean/Verification/FV1DUnifiedVerify.lean"];
   "CFDLean.Verification.JST1Verify" [label="CFDLean.Verification.JST1Verify", layer="Verification", module="CFDLean.Verification.JST1Verify", path="CFDLean/Verification/JST1Verify.lean"];
   "CFDLean" [label="CFDLean", layer="Library", module="CFDLean", path="CFDLean.lean"];
   "CaseCheckMain" [label="CaseCheckMain", layer="Entry points", module="CaseCheckMain", path="CaseCheckMain.lean"];
@@ -258,6 +264,7 @@ digraph {
   "Challenges.BurgersE0c" [label="Challenges.BurgersE0c", layer="Verification", module="Challenges.BurgersE0c", path="Challenges/BurgersE0c.lean"];
   "Challenges.FV1DNonuniform" [label="Challenges.FV1DNonuniform", layer="Verification", module="Challenges.FV1DNonuniform", path="Challenges/FV1DNonuniform.lean"];
   "Challenges.FV1DNonuniformArray" [label="Challenges.FV1DNonuniformArray", layer="Verification", module="Challenges.FV1DNonuniformArray", path="Challenges/FV1DNonuniformArray.lean"];
+  "Challenges.FV1DUnified" [label="Challenges.FV1DUnified", layer="Verification", module="Challenges.FV1DUnified", path="Challenges/FV1DUnified.lean"];
   "Challenges.JST1" [label="Challenges.JST1", layer="Verification", module="Challenges.JST1", path="Challenges/JST1.lean"];
   "Driver" [label="Driver", layer="Entry points", module="Driver", path="Driver.lean"];
   "FV2Main" [label="FV2Main", layer="Entry points", module="FV2Main", path="FV2Main.lean"];
@@ -279,6 +286,7 @@ digraph {
   "benchmarks.ReviewCases.EulerReconstructedStep" [label="benchmarks.ReviewCases.EulerReconstructedStep", layer="Benchmarks", module="benchmarks.ReviewCases.EulerReconstructedStep", path="benchmarks/ReviewCases/EulerReconstructedStep.lean"];
   "benchmarks.ReviewCases.EulerTraces" [label="benchmarks.ReviewCases.EulerTraces", layer="Benchmarks", module="benchmarks.ReviewCases.EulerTraces", path="benchmarks/ReviewCases/EulerTraces.lean"];
   "benchmarks.ReviewCases.FV1DUnifiedAmendment1" [label="benchmarks.ReviewCases.FV1DUnifiedAmendment1", layer="Benchmarks", module="benchmarks.ReviewCases.FV1DUnifiedAmendment1", path="benchmarks/ReviewCases/FV1DUnifiedAmendment1.lean"];
+  "benchmarks.ReviewCases.FV1DUnifiedMinmod" [label="benchmarks.ReviewCases.FV1DUnifiedMinmod", layer="Benchmarks", module="benchmarks.ReviewCases.FV1DUnifiedMinmod", path="benchmarks/ReviewCases/FV1DUnifiedMinmod.lean"];
   "benchmarks.ReviewCases.FixedEulerControl" [label="benchmarks.ReviewCases.FixedEulerControl", layer="Benchmarks", module="benchmarks.ReviewCases.FixedEulerControl", path="benchmarks/ReviewCases/FixedEulerControl.lean"];
   "benchmarks.ReviewCases.FixedMeshArray" [label="benchmarks.ReviewCases.FixedMeshArray", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshArray", path="benchmarks/ReviewCases/FixedMeshArray.lean"];
   "benchmarks.ReviewCases.FixedMeshAssembly" [label="benchmarks.ReviewCases.FixedMeshAssembly", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshAssembly", path="benchmarks/ReviewCases/FixedMeshAssembly.lean"];
@@ -411,6 +419,13 @@ digraph {
   "CFDLean.Exec.ReconstructedKernel" -> "CFDLean.Exec.NonuniformKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.Refinement" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.Refinement" -> "CFDLean.Schemes.Burgers.RusanovSSP" [kind="import", source_layer="Exec", target_layer="Schemes"];
+  "CFDLean.Exec.UnifiedBurgersRefinement" -> "CFDLean.Exec.NonuniformTransfer" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.UnifiedBurgersRefinement" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.UnifiedBurgersRefinement" -> "CFDLean.Exec.WenoRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.UnifiedMUSCL" -> "CFDLean.Exec.EulerReconstruction" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.UnifiedMUSCLRefinement" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.UnifiedMUSCLRefinement" -> "CFDLean.Exec.UnifiedMUSCLSpec" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.UnifiedMUSCLSpec" -> "CFDLean.Exec.EulerReconstructionRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.WenoRefinement" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Exec", target_layer="Discrete"];
   "CFDLean.Exec.WenoRefinement" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.WenoRefinement" -> "CFDLean.Exec.ReconstructedKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -782,6 +797,11 @@ digraph {
   "CFDLean.Verification.FV1DNonuniformArrayVerify" -> "CFDLean.Verification.FV1DNonuniformArrayChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.FV1DNonuniformVerify" -> "CFDLean.Schemes.Burgers.NonuniformControls" [kind="import", source_layer="Verification", target_layer="Schemes"];
   "CFDLean.Verification.FV1DNonuniformVerify" -> "CFDLean.Verification.FV1DNonuniformChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "CFDLean.Verification.FV1DUnifiedChallenge" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.FV1DUnifiedChallenge" -> "CFDLean.Exec.UnifiedMUSCLSpec" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Exec.UnifiedBurgersRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Exec.UnifiedMUSCLRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Verification.FV1DUnifiedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Proofs.Addendum2" [kind="import", source_layer="Verification", target_layer="Papers"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Proofs.Addendum2Wall" [kind="import", source_layer="Verification", target_layer="Papers"];
   "CFDLean.Verification.JST1Verify" -> "CFDLean.Papers.JST1.Proofs.Closure" [kind="import", source_layer="Verification", target_layer="Papers"];
@@ -901,6 +921,9 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.RealScalarSign" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.UnifiedBurgersRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.UnifiedMUSCLRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.WenoRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Foundations.Basic" [kind="import", source_layer="Library", target_layer="Foundations"];
   "CFDLean" -> "CFDLean.Foundations.Coordinates" [kind="import", source_layer="Library", target_layer="Foundations"];
@@ -983,6 +1006,7 @@ digraph {
   "Challenges.BurgersE0c" -> "CFDLean.Verification.BurgersE0cChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.FV1DNonuniform" -> "CFDLean.Verification.FV1DNonuniformChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.FV1DNonuniformArray" -> "CFDLean.Verification.FV1DNonuniformArrayChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "Challenges.FV1DUnified" -> "CFDLean.Verification.FV1DUnifiedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Addendum2" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item1" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item10" [kind="import", source_layer="Verification", target_layer="Papers"];
@@ -1029,6 +1053,7 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.BurgersE0cVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DNonuniformArrayVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DNonuniformVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.FV1DUnifiedVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.JST1Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "Integrity" [kind="import", source_layer="Verification", target_layer="Verification"];
   "RunOutput" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
@@ -1045,6 +1070,7 @@ digraph {
   "benchmarks.ReviewCases.EulerReconstructedStep" -> "Driver" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.EulerTraces" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FV1DUnifiedAmendment1" -> "CFDLean.Exec.EulerReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.FV1DUnifiedMinmod" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FixedEulerControl" -> "CFDLean.Exec.Euler2DRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FixedMeshArray" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.FixedMeshAssembly" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];

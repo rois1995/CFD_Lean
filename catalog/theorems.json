@@ -9781,6 +9781,227 @@
       ],
       "summary": "The exact-real indexed SSPRK3 map preserves constants and scalar amount.",
       "source": "references/MD-muscl-exec.md"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerMusclCell_refines",
+      "id": "U-L1",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Selected Euler MUSCL traces agree with the exact-real pair.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerMusclStep_refines",
+      "id": "U-L2",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Euler MUSCL step represents the oriented mathematical update.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerMusclCell_minmod",
+      "id": "U-L3",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedMUSCL",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Aligned widths give the accepted minmod endpoints.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerMusclStep_minmod",
+      "id": "U-L3",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedMUSCL",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Aligned widths give the accepted minmod Forward Euler array.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerMusclCell_admissible",
+      "id": "U-L4",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both selected MUSCL endpoints are admissible for an admissible owner.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerMusclCell_constant",
+      "id": "U-L5",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both selected MUSCL endpoints preserve an admissible constant.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerMusclStep_constant",
+      "id": "U-L5",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Euler MUSCL Forward Euler array preserves an admissible constant.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerMusclStep_weightedTotals",
+      "id": "U-L6",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Euler MUSCL step preserves each of the three exact weighted totals.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.burgersNonuniformSsprk2_refines",
+      "id": "U-B1",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Graded first-order Burgers SSPRK2 represents its exact-real composition.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.burgersNonuniformSsprk3_refines",
+      "id": "U-B1",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Graded first-order Burgers SSPRK3 represents its exact-real composition.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.burgersWenoSsprk2_refines",
+      "id": "U-B1",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Graded WENO Burgers SSPRK2 represents its exact-real composition.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.burgersNonuniformSsprk2Stages_weightedTotal",
+      "id": "U-B2",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every graded first-order Burgers SSPRK2 stage preserves the weighted total.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.burgersNonuniformSsprk3Stages_weightedTotal",
+      "id": "U-B2",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every graded first-order Burgers SSPRK3 stage preserves the weighted total.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.burgersWenoSsprk2Stages_weightedTotal",
+      "id": "U-B2",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every graded WENO Burgers SSPRK2 stage preserves the weighted total.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.burgersNonuniformSsprk2Stages_constant",
+      "id": "U-B3",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every graded first-order Burgers SSPRK2 stage preserves constants.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.burgersNonuniformSsprk3Stages_constant",
+      "id": "U-B3",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every graded first-order Burgers SSPRK3 stage preserves constants.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.burgersWenoSsprk2Stages_constant",
+      "id": "U-B3",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every graded WENO Burgers SSPRK2 stage preserves constants.",
+      "source": "specifications/FV1D-unified-results.json"
     }
   ]
 }

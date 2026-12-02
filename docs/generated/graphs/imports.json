@@ -505,6 +505,34 @@
       "path": "CFDLean/Exec/Refinement.lean"
     },
     {
+      "id": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "label": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "module": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/UnifiedBurgersRefinement.lean"
+    },
+    {
+      "id": "CFDLean.Exec.UnifiedMUSCL",
+      "label": "CFDLean.Exec.UnifiedMUSCL",
+      "module": "CFDLean.Exec.UnifiedMUSCL",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/UnifiedMUSCL.lean"
+    },
+    {
+      "id": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "label": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/UnifiedMUSCLRefinement.lean"
+    },
+    {
+      "id": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "label": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "module": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/UnifiedMUSCLSpec.lean"
+    },
+    {
       "id": "CFDLean.Exec.WenoRefinement",
       "label": "CFDLean.Exec.WenoRefinement",
       "module": "CFDLean.Exec.WenoRefinement",
@@ -1667,6 +1695,20 @@
       "path": "CFDLean/Verification/FV1DNonuniformVerify.lean"
     },
     {
+      "id": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "label": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "module": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/FV1DUnifiedChallenge.lean"
+    },
+    {
+      "id": "CFDLean.Verification.FV1DUnifiedVerify",
+      "label": "CFDLean.Verification.FV1DUnifiedVerify",
+      "module": "CFDLean.Verification.FV1DUnifiedVerify",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/FV1DUnifiedVerify.lean"
+    },
+    {
       "id": "CFDLean.Verification.JST1Verify",
       "label": "CFDLean.Verification.JST1Verify",
       "module": "CFDLean.Verification.JST1Verify",
@@ -1814,6 +1856,13 @@
       "path": "Challenges/FV1DNonuniformArray.lean"
     },
     {
+      "id": "Challenges.FV1DUnified",
+      "label": "Challenges.FV1DUnified",
+      "module": "Challenges.FV1DUnified",
+      "layer": "Verification",
+      "path": "Challenges/FV1DUnified.lean"
+    },
+    {
       "id": "Challenges.JST1",
       "label": "Challenges.JST1",
       "module": "Challenges.JST1",
@@ -1959,6 +2008,13 @@
       "module": "benchmarks.ReviewCases.FV1DUnifiedAmendment1",
       "layer": "Benchmarks",
       "path": "benchmarks/ReviewCases/FV1DUnifiedAmendment1.lean"
+    },
+    {
+      "id": "benchmarks.ReviewCases.FV1DUnifiedMinmod",
+      "label": "benchmarks.ReviewCases.FV1DUnifiedMinmod",
+      "module": "benchmarks.ReviewCases.FV1DUnifiedMinmod",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/FV1DUnifiedMinmod.lean"
     },
     {
       "id": "benchmarks.ReviewCases.FixedEulerControl",
@@ -2885,6 +2941,55 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "target": "CFDLean.Exec.NonuniformTransfer",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "target": "CFDLean.Exec.UnifiedMUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "target": "CFDLean.Exec.WenoRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedMUSCL",
+      "target": "CFDLean.Exec.EulerReconstruction",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "target": "CFDLean.Exec.UnifiedMUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "target": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "target": "CFDLean.Exec.EulerReconstructionRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.WenoRefinement",
@@ -5484,6 +5589,41 @@
       "target_layer": "Verification"
     },
     {
+      "source": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "target": "CFDLean.Exec.UnifiedMUSCL",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "target": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FV1DUnifiedVerify",
+      "target": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FV1DUnifiedVerify",
+      "target": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FV1DUnifiedVerify",
+      "target": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "CFDLean.Verification.JST1Verify",
       "target": "CFDLean.Papers.JST1.Proofs.Addendum2",
       "kind": "import",
@@ -6318,6 +6458,27 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.UnifiedMUSCL",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.WenoRefinement",
       "kind": "import",
       "source_layer": "Library",
@@ -6891,6 +7052,13 @@
       "target_layer": "Verification"
     },
     {
+      "source": "Challenges.FV1DUnified",
+      "target": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "Challenges.JST1",
       "target": "CFDLean.Papers.JST1.Spec.Addendum2",
       "kind": "import",
@@ -7214,6 +7382,13 @@
     },
     {
       "source": "KernelAudit",
+      "target": "CFDLean.Verification.FV1DUnifiedVerify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
       "target": "CFDLean.Verification.JST1Verify",
       "kind": "import",
       "source_layer": "Verification",
@@ -7320,6 +7495,13 @@
     {
       "source": "benchmarks.ReviewCases.FV1DUnifiedAmendment1",
       "target": "CFDLean.Exec.EulerReconstruction",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.FV1DUnifiedMinmod",
+      "target": "CFDLean.Exec.UnifiedMUSCL",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

@@ -54,15 +54,16 @@ private def checkFixture (L : Limiter) (exact : Array Rat) (words : Array UInt64
   let overflowInput : Array Float := #[Float.ofBits 0x7fefffffffffffff, 0]
   let overflow := limiterEulerStepArray L dx 0 overflowInput
   verify "nonfinite kernel output" (!overflow.all Float.isFinite && !check dx 0 overflowInput overflow budget)
+  let nanInput := input.set! 0 nan
   let rejected := [
     ("zero budget on a rounded step", check dx dt input output 0),
     ("short output", check dx dt input (output.extract 0 (output.size - 1)) budget),
     ("infinite output", check dx dt input (output.set! 0 inf) budget),
     ("wrong finite word", check dx dt input (output.set! 0 0) budget),
     ("NaN parameter", check nan dt input output budget),
-    ("NaN input", check dx dt (input.set! 0 nan) output budget),
-    ("zero width", check 0 dt input output budget),
-    ("negative timestep", check dx (-dt) input output budget),
+    ("NaN input", check dx dt nanInput (limiterEulerStepArray L dx dt nanInput) budget),
+    ("zero width", check 0 dt input (limiterEulerStepArray L 0 dt input) budget),
+    ("negative timestep", check 1 (-dt) #[1, 2] (limiterEulerStepArray L (1 : Float) (-dt) #[1, 2]) 0),
     ("empty state", check dx dt #[] #[] 0),
     ("negative budget", check dx dt input output (-budget)),
     ("opposite zero word", check dx negativeZero #[negativeZero] #[-zero[0]!] 0)]

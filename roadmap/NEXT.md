@@ -234,8 +234,9 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
 
 4. **FV1D-U** — [unified numerical options proposal](../specifications/FV1D-unified-proposal.md) for Burgers and
    Euler on uniform and graded periodic meshes has an
-   [independent freeze](../reviews/FV1D-U/Contract_Freeze.md). Next are the Lean kernels, proofs and ReviewCases
-   replay. PR-U1b enables the new Euler combinations in the driver after PR-U1a merges.
+   [independent freeze](../reviews/FV1D-U/Contract_Freeze.md). [U1L-1](../references/FV1D-unified.md) implements Euler MUSCL
+   and Burgers SSP and awaits independent review. U1L-2 follows with Euler SSP, shared dispatch and ReviewCases replay. PR-U1b enables
+   the new Euler combinations in the driver after PR-U1a merges.
    [Amendment 1 freeze](../reviews/FV1D-U/Amendment-1_Freeze.md) aligns widths for both U-L3 equalities.
 
 ## Priority 2 - E1 machine arithmetic strategy

@@ -114,4 +114,10 @@ theorem eulerReconstructedStep_refines (method : EulerReconstruction) (γ : ℝ)
     CFDLean.FV1D.Reconstruction.step, CFDLean.FV1D.Nonuniform.update, realEulerReconstruction]
   rfl
 
+/-- The real executable face is the oriented mathematical Euler Rusanov face. -/
+theorem eulerFace_real (γ : ℝ) :
+    face (euler 1 2 γ abs Real.sqrt max) (1/2) =
+      CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ) :=
+  face_real_euler γ
+
 end CFDLean.Exec.FV1D

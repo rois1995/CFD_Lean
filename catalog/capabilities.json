@@ -660,6 +660,31 @@
       "docs": [
         "specifications/JST1/README.md"
       ]
+    },
+    {
+      "id": "unified_1d_muscl_burgers_ssp",
+      "label": "Euler MUSCL and Burgers SSP array refinement",
+      "parent": "execution",
+      "kind": "execution",
+      "status": "implemented",
+      "evidence": {
+        "result_ids": [
+          "U-L1",
+          "U-L2",
+          "U-L3",
+          "U-L4",
+          "U-L5",
+          "U-L6",
+          "U-B1",
+          "U-B2",
+          "U-B3"
+        ]
+      },
+      "docs": [
+        "references/FV1D-unified.md",
+        "reviews/FV1D-U/Contract_Freeze.md",
+        "reviews/FV1D-U/Amendment-1_Freeze.md"
+      ]
     }
   ]
 }

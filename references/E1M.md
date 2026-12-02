@@ -4,6 +4,9 @@ The [independent scope freeze](../reviews/E1M/Contract_Freeze.md) covers a singl
 of the uniform periodic E0c kernel. The [result map](../specifications/E1M-results.json) binds the
 implementation results. Independent implementation acceptance is pending.
 
+To instantiate the rational limiter step downstream, use
+`open scoped CFDLean.Exec.E1 CFDLean.Exec.E1.E1M` for the rational `Scalar` and `ScalarSign` instances.
+
 | Result | Proof or control |
 | --- | --- |
 | E1M-1 | [Limiter](../CFDLean/Exec/E1/Limiter.lean) proves agreement of the strict sign test and commutation of the exact rational step with the real cast. Apply the accepted `limiterEulerStepArray_refines` to identify the real array step with E0c. |
