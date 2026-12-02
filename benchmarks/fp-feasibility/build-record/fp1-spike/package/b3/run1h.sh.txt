@@ -1,0 +1,18 @@
+#!/bin/bash
+# B3.1 (harness): one external kernel per run, without --paranoid, so no other kernel runs before it.
+S=<scratch>
+FP=$S/fpspike/cfd/fp; B=$S/b3; cd $FP; export LEAN_NUM_THREADS=2
+for L in fl_ofFloat_sub_of_isFinite fl_abs_toReal_sub_sub_le_unitRoundoffAt fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite fl_ofFloat_add_of_isFinite; do
+ for K in nanoda lean4lean; do
+  [ -s $B/logs/harness-$K-$L.log ] && continue
+  if [ $K = nanoda ]; then X='"external_kernels": {"nanoda": ["nanoda_bin"]}'; else X='"external_kernels": {"lean4lean": ["lean4lean", "--import"]}'; fi
+  printf '{"challenge_module": "CFDLeanFP.ReplayChallenge", "solution_module": "CFDLeanFP.ReplaySolution", "theorem_names": ["CFDLeanFP.Replay.%s"], "definition_names": [], "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"], %s}\n' $L "$X" > $FP/b3-$K.comparator.json
+  LOG=$B/logs/harness-$K-$L.log
+  { echo "command: lake comparator --config b3-$K.comparator.json (no --paranoid)"; cat $FP/b3-$K.comparator.json; } > $LOG
+  start=$(date +%s)
+  /usr/bin/time -f "time %e s peak %M kB exit %x" -a -o $LOG systemd-run --user --scope -q -p RuntimeMaxSec=420 -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 lake comparator --config b3-$K.comparator.json 2>&1 | while IFS= read -r line; do echo "+$(( $(date +%s) - start ))s $line"; done >> $LOG
+  echo "end $(date -Is) harness $K $L: $(grep -E 'kernel (accepts|rejected)|Error' $LOG | tr '\n' ' ') $(tail -1 $LOG)" >> $B/logs/progress.txt
+ done
+done
+rm -f $FP/b3-*.comparator.json
+echo DONE-H >> $B/logs/progress.txt

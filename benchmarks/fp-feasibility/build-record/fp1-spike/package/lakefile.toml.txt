@@ -1,0 +1,19 @@
+name = "cfdlean_fp"
+version = "0.1.0"
+defaultTargets = ["CFDLeanFP"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "cfdlean"
+path = ".lake/cfdlean-src"
+
+[[require]]
+name = "floatlib"
+git = "https://github.com/lean-dojo/FloatLib.git"
+rev = "7835e85cafd3cc9af7ebfe194fa36c51f5e7a97c"
+
+[[lean_lib]]
+name = "CFDLeanFP"

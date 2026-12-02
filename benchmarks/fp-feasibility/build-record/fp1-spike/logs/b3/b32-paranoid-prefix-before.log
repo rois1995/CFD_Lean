@@ -1,0 +1,3 @@
+command: leanchecker-paranoid --silent --from-export prefix-before.ndjson (timeout 1200 s)
+time 17.95 s peak 120336 kB exit 0
+timeout-exit 0

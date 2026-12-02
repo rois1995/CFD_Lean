@@ -1,0 +1,7 @@
+command: (in fp/) LEAN_NUM_THREADS=2 systemd-run ... /usr/bin/time -v lake build CFDLeanFP.Controls CFDLeanFP.Decode
+✔ [5/8] Built CFDLeanFP.Controls (284ms)
+ℹ [7/8] Built CFDLeanFP.Decode (242ms)
+info: CFDLeanFP/Decode.lean:19:0: 'CFDLeanFP.Decode.value_eq_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.40
+	Maximum resident set size (kbytes): 829592
+	Exit status: 0
