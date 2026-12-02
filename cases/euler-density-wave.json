@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "description": "Euler density wave advected at speed 2, gamma 2, the fv1d Euler case",
+  "model": { "name": "euler", "gamma": 2 },
+  "mesh": { "cells": 8, "grading": { "kind": "geometric", "ratio": 1.05 } },
+  "initial_condition": {
+    "sampling": { "kind": "gauss", "points": 5 },
+    "density": "1 + sin(2*pi*x)/8", "velocity": "2", "pressure": "1"
+  },
+  "exact_solution": {
+    "sampling": { "kind": "gauss", "points": 5 },
+    "density": "1 + sin(2*pi*(x - 2*t))/8", "velocity": "2", "pressure": "1"
+  },
+  "scheme": { "reconstruction": "weno-js5" },
+  "time": { "integrator": "ssprk3", "cfl": 0.4, "policy": "adaptive", "final_time": 0.125 }
+}

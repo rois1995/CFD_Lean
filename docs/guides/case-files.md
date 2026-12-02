@@ -1,0 +1,245 @@
+# Case files
+
+A case file describes a 1D simulation case in JSON: the model, constants, mesh, initial condition, optional exact
+solution, scheme and time settings. The `CaseFile` library decodes and checks it, resolves the mesh and samples the
+states. `caseCheck` prints the result for tests and debugging.
+
+```sh
+lake build caseCheck
+.lake/build/bin/caseCheck cases/burgers-sine.json
+.lake/build/bin/caseCheck cases/euler-density-wave.json --cells 64 --time 0.125
+```
+
+`fv1d --case FILE` arrives in a later PR (PR-B of the stack A → U1a → B). This version only decodes, resolves and
+samples. The driver decides whether a `scheme` and `time` combination can run.
+
+## Trust boundary
+
+The library is trusted driver code outside the proofs, like the `Float.sin` initialization of `fv1d`. It produces
+binary64 inputs: widths, the initial state and the reference state. The E1 and E1S certificates start from the initial
+state words and exclude initialization, so case files do not change them. The library imports only Lean core
+(`Lean.Data.Json`) and no `CFDLean` module. There are no proofs about the parser or the evaluator.
+
+## caseCheck
+
+`caseCheck FILE [--cells N] [--time T]`
+
+- `--cells N` overrides `mesh.cells` (1 ≤ N ≤ 10^7).
+- `caseCheck --sha256 FILE` prints only the SHA-256 of the file bytes (for tests of the hash).
+- `--time T` is the exact-solution time. It is required when the case has an `exact_solution`. `T` is an expression
+  without variables, for example `0.125` or `1/8`, with a finite value ≥ 0.
+
+The output is one compact JSON object. Every binary64 value is a decimal string of its unsigned 64-bit word
+(`*_word` keys, `widths`, `centers` and the states).
+
+| Key | Content |
+| --- | --- |
+| `schema_version`, `description`, `model`, `constants` | Resolved configuration. Constants keep their source and add `value_word`. |
+| `mesh` | `cells`, `grading`, `domain` and `seam_ratio_word` (`widths[N-1] / widths[0]`). |
+| `widths`, `centers` | One word per cell, in cell order. |
+| `initial_condition` | `sampling` (kind, parameters, `values` = `point-samples` or `quadrature-averages`, `rule`), `fields`, `components` and `state`. |
+| `exact_solution` | The same keys plus `time_word`, or null without an exact solution. |
+| `scheme`, `time`, `output` | Decoded settings. |
+| `sha256` | SHA-256 of the raw file bytes. |
+
+`state` has one array per cell with the conservative components (`u` for Burgers; `density`, `momentum`, `energy` for
+Euler). The exit code is 0 on success and 1 for invalid input. The message on standard error names the JSON path of the
+offending field, for example `caseCheck: $.mesh.grading.ratio: must be greater than zero`.
+
+## Expressions
+
+Expressions are JSON strings. They have two static types, number and boolean. Every syntax, name and type error is
+reported when the file is loaded, with the character offset (0-based, in code points) and the expected token.
+
+```ebnf
+expr   = "if" expr "then" expr "else" expr | or ;
+or     = and { "or" and } ;
+and    = not { "and" not } ;
+not    = "not" not | cmp ;
+cmp    = sum [ ( "<" | "<=" | ">" | ">=" | "==" | "!=" ) sum ] ;
+sum    = term { ( "+" | "-" ) term } ;
+term   = unary { ( "*" | "/" ) unary } ;
+unary  = ( "-" | "+" ) unary | power ;
+power  = atom [ "^" unary ] ;
+atom   = number | name | name "(" expr { "," expr } ")" | "(" expr ")" ;
+number = digits [ "." digits ] [ exponent ] | "." digits [ exponent ] ;
+exponent = ( "e" | "E" ) [ "+" | "-" ] digits ;
+name   = ( letter | "_" ) { letter | digit | "_" } ;
+```
+
+- `^` is right-associative and binds tighter than unary minus: `-x^2 = -(x^2)`, `2^3^2 = 2^9`, `2^-1 = 0.5`.
+- Comparisons are non-associative: `a < b < c` is an error.
+- `if` is only allowed where `expr` is: at the top, in parentheses or as a function argument (`1 + (if … else …)`).
+- `if` needs a boolean condition and numeric branches. Comparisons take numbers and return booleans. `and`, `or` and
+  `not` take booleans. The whole expression must be a number. There are no boolean literals.
+- Number literals are converted with correct rounding (round to nearest, ties to even) from their exact decimal value.
+  Literals have no sign; `-` is the unary operator. `1.` and `1e` are malformed, and a letter, digit or `.` directly
+  after a number is an error (`2pi`).
+- Functions: `sin cos tan exp log sqrt abs tanh floor` take one argument; `min max` take two. `log` is the natural
+  logarithm. `min(a, b) = if a <= b then a else b` and `max(a, b) = if a <= b then b else a`.
+- `pi` is the binary64 value nearest π, `3.141592653589793115997963…` (word `4614256656552045848`).
+- `^` is C `pow` (`Float.pow`) for every exponent, so the result is deterministic for a given C library. A negative
+  base with a non-integer exponent gives NaN.
+- `+ - * /`, comparisons, `abs`, `floor`, `sqrt`, `min` and `max` are IEEE 754 binary64 operations. The other functions
+  call the platform C library.
+- Division by zero and domain errors give non-finite values. Sampling and mesh resolution reject them with the cell and
+  field (see below).
+- There are no user functions, loops, recursion or string operations, so evaluation always terminates.
+
+### Names
+
+| Name | Where it is available |
+| --- | --- |
+| `x` | Initial-condition and exact-solution fields. Not in a grading map or in constants. |
+| `t` | Exact-solution fields only. |
+| `xi` | A grading map only. |
+| `y` | Reserved for 2D. Always an error in 1D. |
+| Constants | Everywhere after their definition (a constant sees only earlier constants and `pi`). |
+
+Reserved words cannot name a constant: `if then else and or not`, the function names, `pi`, `x`, `y`, `t` and `xi`.
+
+## Schema version 1
+
+The domain is always the periodic unit interval `[0, 1]`. Unknown keys are errors at every level. Expressions are JSON
+strings and numeric parameters are JSON numbers. JSON numbers are converted to binary64 with correct rounding from
+their exact decimal value. Integers must have an exact integer value (`200`, `2e2`). Lean's JSON parser keeps the last
+value of a duplicated key.
+
+| Key | Required | Rule |
+| --- | --- | --- |
+| `schema_version` | yes | `1` |
+| `description` | no | string |
+| `model` | yes | `{"name": "burgers"}` or `{"name": "euler", "gamma": G}` with finite `G > 1` |
+| `constants` | no | array of `{"name": N, "value": E}`, evaluated in order; names are identifiers, not reserved, not duplicated; values must be finite |
+| `mesh.cells` | yes | integer from 1 to 10^7 |
+| `mesh.grading` | yes | see [grading](#grading) |
+| `initial_condition` | yes | `sampling` and the model fields |
+| `exact_solution` | no | `sampling` and the model fields; expressions may use `t` |
+| `scheme.reconstruction` | yes | `first-order`, `muscl` or `weno-js5` |
+| `scheme.limiter` | with `muscl` only, required | `none`, `minmod`, `mc`, `superbee`, `vanleer`, `vanalbada` |
+| `scheme.weno_epsilon` | with `weno-js5` only | finite, > 0, default `1e-6` |
+| `time.integrator` | yes | `fe`, `ssprk2` or `ssprk3` |
+| `time.cfl` | yes | finite, > 0 |
+| `time.policy` | no | `fixed` (default) or `adaptive` |
+| `time.final_time`, `time.steps` | exactly one | `final_time` finite > 0; `steps` integer ≥ 1 and only with `fixed` |
+| `output.snapshot_every` | no | integer ≥ 1 |
+
+Resource limits stop a typo from exhausting memory: at most 10^7 cells, at most 10^8 `subcells`, and for each
+condition at most 10^8 quadrature points in total (cells × points per cell, where `center` has 1 point, `gauss` n and
+`composite` m × n).
+
+The model fields are `u` for Burgers and `density`, `velocity`, `pressure` (primitive variables) for Euler. A field of
+the other model is an error. `sampling` is required for both conditions and has no default.
+
+The limiter names map to the Lean constructors `.none`, `.minmod`, `.mc`, `.superbee`, `.vanLeer` and `.vanAlbada`.
+
+### Burgers example
+
+[`cases/burgers-sine.json`](../../cases/burgers-sine.json):
+
+```json
+{
+  "schema_version": 1,
+  "description": "Periodic Burgers sine wave, the fv1d default initial condition",
+  "model": { "name": "burgers" },
+  "constants": [ { "name": "a", "value": "0.5" } ],
+  "mesh": { "cells": 8, "grading": { "kind": "uniform" } },
+  "initial_condition": { "sampling": { "kind": "center" }, "u": "a + sin(2*pi*x)" },
+  "scheme": { "reconstruction": "muscl", "limiter": "minmod" },
+  "time": { "integrator": "ssprk3", "cfl": 0.4, "final_time": 0.1 },
+  "output": { "snapshot_every": 10 }
+}
+```
+
+The uniform widths and centers equal those of `fv1d`, but this initial state is not bitwise equal to the legacy
+`fv1d` state `0.5 + sin(tau * (i + 0.5) * dx)`, which rounds the sine argument in a different order. At N = 200 the
+largest difference is 224 ulp (8.3e-16 absolute), in 48 of 200 cells; the test measures it.
+
+A periodic exact solution can use `floor`, for example the linear advection profile
+`sin(2*pi*(x - 2*t - floor(x - 2*t)))`.
+
+### Euler example
+
+[`cases/euler-density-wave.json`](../../cases/euler-density-wave.json):
+
+```json
+{
+  "schema_version": 1,
+  "description": "Euler density wave advected at speed 2, gamma 2, the fv1d Euler case",
+  "model": { "name": "euler", "gamma": 2 },
+  "mesh": { "cells": 8, "grading": { "kind": "geometric", "ratio": 1.05 } },
+  "initial_condition": {
+    "sampling": { "kind": "gauss", "points": 5 },
+    "density": "1 + sin(2*pi*x)/8", "velocity": "2", "pressure": "1"
+  },
+  "exact_solution": {
+    "sampling": { "kind": "gauss", "points": 5 },
+    "density": "1 + sin(2*pi*(x - 2*t))/8", "velocity": "2", "pressure": "1"
+  },
+  "scheme": { "reconstruction": "weno-js5" },
+  "time": { "integrator": "ssprk3", "cfl": 0.4, "policy": "adaptive", "final_time": 0.125 }
+}
+```
+
+## Grading
+
+`N` is `mesh.cells` or the `--cells` override. Every grading produces finite, positive widths with
+`|Σ widths − 1| ≤ 1e-12`. The sum is `Array.sum`, as in the legacy `--widths` check. The seam ratio
+`widths[N−1] / widths[0]` is reported in the resolved metadata.
+
+| Kind | Parameters | Rule |
+| --- | --- | --- |
+| `uniform` | none | `dx = 1 / N` for every cell and centers `(i + 0.5) * dx`. These are the expressions of `runBurgers` in `FVMain.lean`, so widths and centers equal the implicit uniform mesh of `fv1d` bit for bit. |
+| `geometric` | `ratio` r, finite > 0 | `S_0 = 0`, `S_{k+1} = S_k + r^k` (with `r^k` by repeated multiplication), nodes `x_k = S_k / S_N`, `x_N = 1`. So `widths[i] ∝ r^i`. `r = 1` uses the uniform rule. A series that overflows is an error. |
+| `widths` | `values`, array of N numbers | The given widths with the legacy `--widths` checks (finite, positive, `|Σ − 1| ≤ 1e-12`), and the sequential centers of the legacy `centers` function (`left + w / 2`, then `left := left + w`). |
+| `map` | `expression` g in `xi` | Nodes `g(i / N)` for `i = 0..N`, with `i / N` computed as `i.toFloat / N.toFloat`. Every value must be finite, `|g(0)| ≤ 1e-12` and `|g(1) − 1| ≤ 1e-12`. Then `x_0 = 0` and `x_N = 1` exactly, and the nodes must be strictly increasing. |
+
+For `geometric` and `map`, `widths[i] = x_{i+1} − x_i` and centers are `x_i + widths[i] / 2`.
+
+The domain is periodic, so cell `N−1` is next to cell 0. A geometric grading has a seam ratio of about `r^(N−1)`: a
+mild ratio over many cells gives a large width jump at the seam (for `r = 1.01` and `N = 200`, about 7.2). Check
+`seam_ratio_word` before using such a mesh, or use a `map` whose derivative is periodic.
+
+## Sampling
+
+Cell `i` has center `c` and width `h` from the resolved mesh. Sums are accumulated from zero in the order written,
+with the Gauss-Legendre nodes `ξ_k` in increasing order.
+
+| Kind | Parameters | Value |
+| --- | --- | --- |
+| `center` | none | Point sample `f(c)`. |
+| `gauss` | `points` n, 1..8 | `(Σ_k w_k f(c + (h / 2) * ξ_k)) / 2` |
+| `composite` | `subcells` m ≥ 1, `points` n, 1..8 | `s = h / m`, `c_j = (c − h / 2) + (j + 0.5) * s`, value `(Σ_j Σ_k w_k f(c_j + (s / 2) * ξ_k)) / (2 * m)` |
+
+`gauss` with one point equals `center`. Use `composite` for discontinuous data. The `values` metadata is
+`point-samples` for `center` and `quadrature-averages` otherwise, and `rule` names the rule.
+
+The nodes and weights for n = 1..8 are hard-coded in `CaseFile/Sample.lean` as 17-significant-digit decimals. They
+were computed by Newton iteration on the Legendre polynomials in 60-digit decimal arithmetic, and the test recomputes
+them. Each binary64 value is the correctly rounded value of its 17-digit decimal, which can be 1 ulp away from the
+correctly rounded true node or weight.
+
+Euler conditions give primitive variables `(ρ, u, p)` at every quadrature point. Every point must have `ρ > 0` and
+`p > 0`. Each point is converted to the conservative state `(ρ, ρ * u, p / (γ − 1) + 0.5 * ρ * u * u)`, and the
+conservative components are averaged. The averaged state must be finite with `ρ > 0` and
+`p = (γ − 1) * (E − 0.5 * m * m / ρ) > 0`.
+
+The exact solution uses the same rules at the requested time `t`. Its expressions see `x` and `t`.
+
+## Errors
+
+Invalid input stops the load with one message. The message starts with the JSON path, for example:
+
+- `$.constants[1].name: duplicate constant 'a'`
+- `$.initial_condition.u: offset 4: y is reserved for 2D cases and is not available in 1D`
+- `$.time.steps: steps is only allowed with the fixed policy`
+- `$.mesh.grading.expression: nodes must be strictly increasing (node 3)`
+- `$.initial_condition.u: non-finite value at cell 1, the cell center (x = 0.375000)`
+- `$.initial_condition.pressure: pressure must be positive at cell 2, Gauss point 1 (x = 0.625000)`
+
+## Tests
+
+`python3 scripts/test_case_file.py -v` runs `caseCheck` (build it first). It covers the parser, an independent Python
+evaluator of the same grammar, the schema, the meshes against the legacy formulas and `fv1d --widths`, the
+Gauss-Legendre table, polynomial exactness, composite convergence on a step, Euler admissibility errors and the
+density wave of `fv1d`.
