@@ -168,3 +168,4 @@ Saved cell polygons are the canonical lifts of the periodic mesh. The run includ
 uses those averages to compute volume-weighted L¹ and L∞ errors and observed orders
 within each mesh and method family. The rates are empirical binary64 measurements.
 [Benchmark and exact-real contract](../../specifications/MD-muscl-exec-proposal.md)
+[Recorded 24-run study](../../reviews/MD-MUSCL-X/Driver_Study.md)
