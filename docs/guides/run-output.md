@@ -144,3 +144,27 @@ cap to reach the same target time with the original fixed-timestep policy.
 These are empirical convergence measurements from native binary64 runs. They are separate from a formal
 convergence theorem. Forward Euler in the Euler driver can limit the observed rate even with higher-order
 spatial reconstruction.
+
+## Periodic scalar advection in fv2d
+
+```sh
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv2d --model scalar --mesh sheared --n 32 \
+  --shear 0.5 --recon muscl --limiter bj --time ssprk3 --output runs/sheared --snapshot-every 20
+python3 tools/export_vtk.py runs/sheared
+python3 tools/periodic_convergence.py runs/periodic-study --revision "$(git rev-parse HEAD)"
+```
+
+The periodic routes require `--n N` with `N ≥ 2`. Cartesian geometry uses zero shear.
+The sheared route requires a finite signed decimal `--shear S`. The defaults are
+`--recon first --limiter none --time fe --final-time 0.5 --cfl 0.25`.
+Choose `--recon muscl` for unlimited linear reconstruction or add `--limiter bj` for
+Barth–Jespersen limiting. The supported time choices are `fe`, `ssprk2`, and `ssprk3`.
+Use a positive decimal final time and a CFL input in `(0, 1]`.
+
+The solver uses velocity `(1, −1)` and the step cap `C q / (|1 + S| + 1)` for `q = 1/N`.
+It clips the step to the remaining time and gives all SSP stages that same step.
+Saved cell polygons are the canonical lifts of the periodic mesh. The run includes
+`reference.csv` with the transported closed-form cell averages. The convergence script
+uses those averages to compute volume-weighted L¹ and L∞ errors and observed orders
+within each mesh and method family. The rates are empirical binary64 measurements.
+[Benchmark and exact-real contract](../../specifications/MD-muscl-exec-proposal.md)

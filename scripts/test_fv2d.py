@@ -1,5 +1,8 @@
 """Native regressions for the fixed-mesh fixture and periodic scalar routes."""
+from contextlib import redirect_stdout
 import hashlib
+import io
+import json
 import math
 import subprocess
 import sys
@@ -11,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / ".lake/build/bin/fv2d"
 sys.path.insert(0, str(ROOT / "tools"))
+from periodic_convergence import study
 from run_data import Run
 
 
@@ -109,6 +113,23 @@ class PeriodicDriver(unittest.TestCase):
                         self.assertAlmostEqual(row["u"], u, places=14)
                         self.assertAlmostEqual(float(run.mesh[i]["x"]), x + shear * y, places=14)
                         self.assertTrue(math.isfinite(final.state[i]["u"]))
+
+    def test_periodic_study(self):
+        with tempfile.TemporaryDirectory() as temp, redirect_stdout(io.StringIO()):
+            path = Path(temp) / "study"
+            study(path, BINARY, [2, 4], "test-revision")
+            data = json.loads((path / "convergence.json").read_text())
+            self.assertTrue((path / "convergence.csv").is_file())
+            self.assertEqual(len(data["results"]), 12)
+            self.assertEqual(data["solver_sha256"], hashlib.sha256(BINARY.read_bytes()).hexdigest())
+            self.assertEqual({run["revision"] for run in data["runs"]}, {"test-revision"})
+            for first, second in zip(data["results"][::2], data["results"][1::2]):
+                self.assertEqual(first["time"], 0.5)
+                self.assertEqual(second["time"], 0.5)
+                for norm in ("l1", "linf"):
+                    self.assertIsNone(first[f"order_{norm}"])
+                    self.assertAlmostEqual(second[f"order_{norm}"],
+                                           math.log2(first[norm] / second[norm]))
 
     def test_reject_invalid_periodic_inputs(self):
         cart = ["--model", "scalar", "--mesh", "cartesian"]
