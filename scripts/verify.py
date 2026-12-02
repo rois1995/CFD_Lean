@@ -1200,8 +1200,22 @@ def main(record_raw_types=False):
             if record["status"] != "frozen" or record.get("freeze_record") != freeze:
                 raise ValueError("Missing FV1D-U freeze")
             read_source(freeze)
-            if any(r["declarations"] or r["controls"] != [oracle] for r in results):
-                raise ValueError("FV1D-U scope freeze requires empty bindings and the reviewed oracle")
+            amendment_revision = "1b37aef4f5c910229b61c3df75801369e9686869"
+            amendment = "specifications/FV1D-unified-amendment-1.md"
+            amendment_control = "benchmarks/ReviewCases/FV1DUnifiedAmendment1.lean"
+            amendment_freeze = "reviews/FV1D-U/Amendment-1_Freeze.md"
+            u_l3 = next(r for r in results if r["id"] == "U-L3")
+            if u_l3.get("amendment") != amendment_freeze:
+                raise ValueError("Missing FV1D-U U-L3 amendment freeze")
+            read_source(amendment_freeze)
+            for path in (amendment, amendment_control):
+                if read_source(path) != git_blob(amendment_revision, path):
+                    raise ValueError(f"FV1D-U amendment input differs from its reviewed revision: {path}")
+            if any(r["declarations"] for r in results):
+                raise ValueError("FV1D-U scope freeze requires empty bindings")
+            if any(r["controls"] != ([oracle, amendment_control] if r["id"] == "U-L3" else [oracle])
+                   for r in results):
+                raise ValueError("FV1D-U scope freeze requires the reviewed controls")
             continue
         if milestone == "MD-MUSCL-X":
             for control in ("md_muscl_exec_oracle.py", "md_muscl_oracle.py", "lr_periodic_seam_oracle.py",
