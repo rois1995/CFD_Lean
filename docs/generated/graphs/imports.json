@@ -477,6 +477,13 @@
       "path": "CFDLean/Exec/Refinement.lean"
     },
     {
+      "id": "CFDLean.Exec.UnifiedMUSCL",
+      "label": "CFDLean.Exec.UnifiedMUSCL",
+      "module": "CFDLean.Exec.UnifiedMUSCL",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/UnifiedMUSCL.lean"
+    },
+    {
       "id": "CFDLean.Exec.WenoRefinement",
       "label": "CFDLean.Exec.WenoRefinement",
       "module": "CFDLean.Exec.WenoRefinement",
@@ -2724,6 +2731,13 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedMUSCL",
+      "target": "CFDLean.Exec.EulerReconstruction",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.WenoRefinement",
@@ -6130,6 +6144,13 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Exec.Refinement",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.UnifiedMUSCL",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"

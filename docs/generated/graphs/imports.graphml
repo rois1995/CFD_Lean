@@ -416,6 +416,12 @@
       <data key="node_module">CFDLean.Exec.Refinement</data>
       <data key="node_path">CFDLean/Exec/Refinement.lean</data>
     </node>
+    <node id="CFDLean.Exec.UnifiedMUSCL">
+      <data key="node_label">CFDLean.Exec.UnifiedMUSCL</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.UnifiedMUSCL</data>
+      <data key="node_path">CFDLean/Exec/UnifiedMUSCL.lean</data>
+    </node>
     <node id="CFDLean.Exec.WenoRefinement">
       <data key="node_label">CFDLean.Exec.WenoRefinement</data>
       <data key="node_layer">Exec</data>
@@ -2233,6 +2239,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.UnifiedMUSCL" target="CFDLean.Exec.EulerReconstruction">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.WenoRefinement" target="CFDLean.Discrete.Periodic.GradedWeno">
       <data key="edge_kind">import</data>
@@ -4665,6 +4676,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean" target="CFDLean.Exec.Refinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.UnifiedMUSCL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
