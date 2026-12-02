@@ -86,7 +86,7 @@ private def periodicFlags : List String → List (String × String) →
     Except String (List (String × String))
   | [], seen => .ok seen
   | key :: value :: rest, seen =>
-    if !["--n", "--shear", "--recon", "--limiter", "--time", "--final-time", "--cfl"].contains key then
+    if !(["--n", "--shear", "--recon", "--limiter", "--time", "--final-time", "--cfl"].contains key) then
       .error s!"unknown periodic option {key}"
     else if (seen.lookup key).isSome then .error s!"specify {key} only once"
     else periodicFlags rest ((key, value) :: seen)

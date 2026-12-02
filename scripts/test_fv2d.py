@@ -114,6 +114,19 @@ class PeriodicDriver(unittest.TestCase):
                         self.assertAlmostEqual(float(run.mesh[i]["x"]), x + shear * y, places=14)
                         self.assertTrue(math.isfinite(final.state[i]["u"]))
 
+    def test_first_order_periodic_step(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "run"
+            subprocess.run([BINARY, "--model", "scalar", "--mesh", "cartesian", "--n", "4",
+                            "--final-time", ".01", "--output", path], check=True, capture_output=True)
+            run = Run(path)
+            self.assertEqual(run.manifest["steps"], 1)
+            initial, final = run.snapshot(0).state, run.snapshot(1).state
+            for i, state in initial.items():
+                west, north = 4 * (i // 4) + (i % 4 - 1) % 4, (i + 4) % 16
+                expected = state["u"] - 0.04 * (2 * state["u"] - initial[west]["u"] - initial[north]["u"])
+                self.assertAlmostEqual(final[i]["u"], expected, places=14)
+
     def test_periodic_study(self):
         with tempfile.TemporaryDirectory() as temp, redirect_stdout(io.StringIO()):
             path = Path(temp) / "study"
