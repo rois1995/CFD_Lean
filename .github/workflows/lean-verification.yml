@@ -86,6 +86,8 @@ jobs:
         run: |
           ~/.elan/bin/lake build --wfail fv1d fv2d
           python3 scripts/test_fv1d.py -v
+          ~/.elan/bin/lake build --wfail caseCheck
+          python3 scripts/test_case_file.py -v
           python3 scripts/test_fv2d.py -v
           python3 scripts/test_run_output.py -v
           python3 -m unittest discover -s tools -v
@@ -105,7 +107,9 @@ jobs:
           python3 benchmarks/ReviewCases/periodic_mesh_oracle.py
           python3 benchmarks/ReviewCases/lr_periodic_seam_oracle.py
           python3 benchmarks/ReviewCases/md_muscl_oracle.py
+          python3 benchmarks/ReviewCases/md_muscl_exec_oracle.py
           python3 benchmarks/ReviewCases/e1s_ssprk3_oracle.py
+          python3 benchmarks/ReviewCases/fv1d_unified_oracle.py
           sha256sum .lake/build/bin/e1SSPRK3Replay
           .lake/build/bin/e1SSPRK3Replay
       - name: Build Burgers modules

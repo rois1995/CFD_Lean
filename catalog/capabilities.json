@@ -521,6 +521,40 @@
       ]
     },
     {
+      "id": "periodic_scalar_muscl",
+      "label": "Periodic scalar MUSCL and local trace bounds",
+      "parent": "multidimensional",
+      "kind": "numerical_method",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "MD-MUSCL"
+        ]
+      },
+      "docs": [
+        "references/MD-muscl.md",
+        "reviews/MD-MUSCL/Contract_Freeze.md",
+        "reviews/MD-MUSCL/Acceptance.md"
+      ]
+    },
+    {
+      "id": "indexed_periodic_scalar_muscl",
+      "label": "Indexed periodic scalar MUSCL and SSP refinement",
+      "parent": "multidimensional",
+      "kind": "execution",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "MD-MUSCL-X"
+        ]
+      },
+      "docs": [
+        "references/MD-muscl-exec.md",
+        "reviews/MD-MUSCL-X/Contract_Freeze.md",
+        "reviews/MD-MUSCL-X/Acceptance.md"
+      ]
+    },
+    {
       "id": "fixed_mesh_fv2d",
       "label": "Shared fixed-mesh execution and refinement",
       "parent": "multidimensional",

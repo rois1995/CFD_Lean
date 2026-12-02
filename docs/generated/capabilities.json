@@ -861,6 +861,50 @@
       ]
     },
     {
+      "id": "periodic_scalar_muscl",
+      "label": "Periodic scalar MUSCL and local trace bounds",
+      "parent": "multidimensional",
+      "kind": "numerical_method",
+      "status": "accepted",
+      "evidence": [
+        {
+          "id": "MD-MUSCL",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/MD-muscl-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "references/MD-muscl.md",
+        "reviews/MD-MUSCL/Contract_Freeze.md",
+        "reviews/MD-MUSCL/Acceptance.md"
+      ]
+    },
+    {
+      "id": "indexed_periodic_scalar_muscl",
+      "label": "Indexed periodic scalar MUSCL and SSP refinement",
+      "parent": "multidimensional",
+      "kind": "execution",
+      "status": "accepted",
+      "evidence": [
+        {
+          "id": "MD-MUSCL-X",
+          "type": "milestones",
+          "status": "accepted",
+          "paths": [
+            "specifications/MD-muscl-exec-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "references/MD-muscl-exec.md",
+        "reviews/MD-MUSCL-X/Contract_Freeze.md",
+        "reviews/MD-MUSCL-X/Acceptance.md"
+      ]
+    },
+    {
       "id": "fixed_mesh_fv2d",
       "label": "Shared fixed-mesh execution and refinement",
       "parent": "multidimensional",
@@ -1192,6 +1236,16 @@
     {
       "source": "multidimensional",
       "target": "periodic_linear_traces",
+      "kind": "contains"
+    },
+    {
+      "source": "multidimensional",
+      "target": "periodic_scalar_muscl",
+      "kind": "contains"
+    },
+    {
+      "source": "multidimensional",
+      "target": "indexed_periodic_scalar_muscl",
       "kind": "contains"
     },
     {

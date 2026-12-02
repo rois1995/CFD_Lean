@@ -27,9 +27,13 @@ arithmetic-polymorphic generator. The [implementation](../references/MD-periodic
 [implementation](../references/MD-linear-reconstruction-amendment-1.md) has
 [independent acceptance](../reviews/LR/Amendment-1_Acceptance.md).
 The [MD-MUSCL contract](../specifications/MD-muscl-proposal.md) and its exact oracle have an
-[independent freeze](../reviews/MD-MUSCL/Contract_Freeze.md). The exact-real implementation is next.
-MD-MUSCL-X follows the limited reconstruction implementation.
-Each requires a separate freeze before implementation.
+[independent freeze](../reviews/MD-MUSCL/Contract_Freeze.md). The
+[exact-real implementation](../references/MD-muscl.md) has
+[independent acceptance](../reviews/MD-MUSCL/Acceptance.md). The [MD-MUSCL-X contract](../specifications/MD-muscl-exec-proposal.md)
+and stage oracle have an [independent freeze](../reviews/MD-MUSCL-X/Contract_Freeze.md).
+The [indexed kernel and real SSP refinement](../references/MD-muscl-exec.md) have
+[independent acceptance](../reviews/MD-MUSCL-X/Acceptance.md). The periodic driver, native
+regression and convergence study follow under the same freeze in a separate implementation review.
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
 first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.
@@ -223,6 +227,11 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
    standalone target. CI runs `fv1d --model burgers` against the recorded legacy output. The external reviewer accepted
    the amendment at `6fbbd2a`. [Retirement acceptance](../reviews/FV1D/Driver_Retirement_Acceptance.md)
 
+4. **FV1D-U** — [unified numerical options proposal](../specifications/FV1D-unified-proposal.md) for Burgers and
+   Euler on uniform and graded periodic meshes has an
+   [independent freeze](../reviews/FV1D-U/Contract_Freeze.md). Next are the Lean kernels, proofs and ReviewCases
+   replay. PR-U1b enables the new Euler combinations in the driver after PR-U1a merges.
+
 ## Priority 2 - E1 machine arithmetic strategy
 
 - [x] Draft the [E1P L¹ propagation contract](../specifications/E1P-propagation-proposal.md)
@@ -274,6 +283,8 @@ mathematics.
    hashes.
 3. Keep diagnostics separate from solution-field output.
 4. Plan checkpoint/restart metadata so a restarted run can retain provenance.
+5. User-defined case files: JSON cases with expressions, mesh grading and sampling ([guide](../docs/guides/case-files.md)).
+   PR-A adds the `CaseFile` library and `caseCheck`; PR-B (pending) wires it into `fv1d --case`.
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be
 designed so later certification can attach to it.
