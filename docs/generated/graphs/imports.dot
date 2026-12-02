@@ -1044,6 +1044,7 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.BurgersE0cVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DNonuniformArrayVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DNonuniformVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.FV1DUnifiedVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.JST1Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "Integrity" [kind="import", source_layer="Verification", target_layer="Verification"];
   "RunOutput" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
