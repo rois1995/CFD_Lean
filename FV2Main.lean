@@ -141,8 +141,9 @@ private def periodicRun (fixture : String) (o : PeriodicOptions) (dump : Bool)
     if !cap.isFinite || cap ≤ 0 then throw (IO.userError "invalid periodic timestep")
     let corner := fun i j : Nat => (i.toFloat * q + o.shear * (j.toFloat * q), j.toFloat * q)
     let cells := Array.ofFn fun i : Fin (n * n) =>
-      let ix := i.val % n
-      let iy := i.val / n
+      let (row, column) := (CFDLean.PeriodicMesh2D.cellIndex n).symm i
+      let ix := column.val
+      let iy := row.val
       let (x, y) := grid.centers[i]
       ({ x, y, measure := mesh.volume[i], vertices :=
         [corner ix iy, corner (ix + 1) iy, corner (ix + 1) (iy + 1), corner ix (iy + 1)] } : RunOutput.Cell)
@@ -157,8 +158,9 @@ private def periodicRun (fixture : String) (o : PeriodicOptions) (dump : Bool)
     let pi : Float := 3.141592653589793
     let sinc := Float.sin (pi * q) / (pi * q)
     let mean := fun t => Vector.ofFn fun i : Fin (n * n) =>
-      let xi := ((i.val % n).toFloat + 0.5) * q
-      let eta := ((i.val / n).toFloat + 0.5) * q
+      let (row, column) := (CFDLean.PeriodicMesh2D.cellIndex n).symm i
+      let xi := (column.val.toFloat + 0.5) * q
+      let eta := (row.val.toFloat + 0.5) * q
       1 + sinc * Float.sin (2 * pi * (xi - speedX * t)) +
         (sinc / 2) * Float.cos (2 * pi * (eta + t))
     let initial := mean 0

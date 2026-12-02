@@ -149,6 +149,7 @@ class PeriodicDriver(unittest.TestCase):
         shear = ["--model", "scalar", "--mesh", "sheared"]
         invalid = [
             cart, cart + ["--n", "1"], cart + ["--n", "2", "--n", "3"],
+            cart + ["--n", "2", "--cfl"], cart + ["--n", "2", "--unknown", "1"],
             cart + ["--n", "2", "--shear", "0"],
             cart + ["--n", "2", "--limiter", "bj"],
             cart + ["--n", "2", "--recon", "weno"],
@@ -157,6 +158,8 @@ class PeriodicDriver(unittest.TestCase):
             cart + ["--n", "2", "--cfl", "inf"], cart + ["--n", "2", "--final-time", "-1"],
             shear + ["--n", "2"], shear + ["--n", "2", "--shear", "nan"],
             shear + ["--n", "2", "--shear", "1" + "0" * 200],
+            # Both inputs and the geometry are finite, but the step cap underflows.
+            shear + ["--n", "2", "--shear", "1" + "0" * 100, "--cfl", "." + "0" * 299 + "1"],
             ["--model", "euler", "--mesh", "cartesian", "--n", "2"],
         ]
         for args in invalid:
