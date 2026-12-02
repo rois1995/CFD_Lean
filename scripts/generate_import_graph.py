@@ -5,7 +5,7 @@ from graph_docs import GENERATED, NOTICE, ROOT, export_links, exports, json_text
 
 MATHEMATICAL = ("Foundations", "Physics", "Geometry", "Discrete", "Entropy", "Schemes", "Time")
 LAYERS = (*MATHEMATICAL, "Exec", "Papers", "Verification")
-SOURCE_DIRS = ("CFDLean", "Challenges", "benchmarks", "scripts")
+SOURCE_DIRS = ("CFDLean", "CaseFile", "Challenges", "benchmarks", "scripts")
 TOKEN = re.compile(r"--|/-|-/|(?:[\w'₀-₉]+|«[^»]+»)(?:\.(?:[\w'₀-₉]+|«[^»]+»))*|[^\s]")
 
 

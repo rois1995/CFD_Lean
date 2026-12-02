@@ -31,8 +31,9 @@ The [MD-MUSCL contract](../specifications/MD-muscl-proposal.md) and its exact or
 [exact-real implementation](../references/MD-muscl.md) has
 [independent acceptance](../reviews/MD-MUSCL/Acceptance.md). The [MD-MUSCL-X contract](../specifications/MD-muscl-exec-proposal.md)
 and stage oracle have an [independent freeze](../reviews/MD-MUSCL-X/Contract_Freeze.md).
-Next are the indexed kernel and real SSP refinement, followed by the separate native driver review.
-Each requires a separate freeze before implementation.
+The [indexed kernel and real SSP refinement](../references/MD-muscl-exec.md) have
+[independent acceptance](../reviews/MD-MUSCL-X/Acceptance.md). The periodic driver, native
+regression and convergence study follow under the same freeze in a separate implementation review.
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
 first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.
@@ -283,6 +284,8 @@ mathematics.
    hashes.
 3. Keep diagnostics separate from solution-field output.
 4. Plan checkpoint/restart metadata so a restarted run can retain provenance.
+5. User-defined case files: JSON cases with expressions, mesh grading and sampling ([guide](../docs/guides/case-files.md)).
+   PR-A adds the `CaseFile` library and `caseCheck`; PR-B (pending) wires it into `fv1d --case`.
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be
 designed so later certification can attach to it.
