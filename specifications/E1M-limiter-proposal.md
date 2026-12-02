@@ -47,10 +47,10 @@ comparison. The guarded denominators are nonzero in exact arithmetic and degener
 The checker rejects nonfinite inputs and final outputs. Its claim concerns final cell values.
 
 Import the accepted E1 decoder and rational `Scalar` directly and reuse the E1P word injectivity lemma.
-Keep the accepted E1 sources byte-identical to their verifier pins. In the new E1M modules, prove the rational
-Rusanov flux cast by unfolding the existing flux, and restate the private E1 pointwise comparison and its
-soundness for E1M's observation and rational reference. Put the rational sign instance, limiter stencil cast
-and checker in those same E1M modules. [Rational execution](../CFDLean/Exec/E1/ExactStep.lean) ·
+Keep the accepted E1 sources byte-identical to their verifier pins. In the new E1M modules, prove a public
+rational Rusanov flux cast by unfolding the existing flux. Restate the private E1 pointwise comparison and its
+soundness as public E1M declarations for the observation and rational reference. Put the rational sign instance,
+limiter stencil cast and checker in those same E1M modules. [Rational execution](../CFDLean/Exec/E1/ExactStep.lean) ·
 [Word binding](../CFDLean/Exec/E1/Propagation.lean)
 
 The parameterized soundness theorem says that acceptance gives the finite decodings, domain and word binding above
