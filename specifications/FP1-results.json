@@ -1,6 +1,7 @@
 {
   "scope": "specifications/FP1-binary64-standard-model-proposal.md",
-  "status": "proposed",
+  "status": "frozen",
+  "freeze_record": "reviews/FP1/Contract_Freeze.md",
   "results": [
     {
       "id": "FP-1a",

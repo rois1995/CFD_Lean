@@ -42,7 +42,8 @@ first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform
 The [a priori binary64 feasibility study](../references/FP-a-priori-feasibility.md) compares floating-point
 foundations and proposes an a priori track (FP-1 to FP-3) beside the a posteriori E1P/E1S route. It is a study,
 not a contract.
-The [FP-1 proposal](../specifications/FP1-binary64-standard-model-proposal.md) (binary64 standard model through FloatLib) awaits independent freeze review.
+The [FP-1 proposal](../specifications/FP1-binary64-standard-model-proposal.md) (binary64 standard model through FloatLib) has an
+[independent freeze](../reviews/FP1/Contract_Freeze.md). Next is the `fp/` package with the FP-1a–d proofs, controls and comparator replay.
 
 The trusted Burgers statements B0 through E0c have an independent
 [scientific assessment](../reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md) (PASS) and
