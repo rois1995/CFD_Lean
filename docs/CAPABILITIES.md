@@ -75,6 +75,7 @@ flowchart TD
 | MPI | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |
 | GPU | ⬜ Planned | [FUTURE.md](../roadmap/FUTURE.md) |
 | JST paper 1 formalization | 🧪 Proposal or scientific review | [JST1](../specifications/JST1/P1-results.json), [README.md](../specifications/JST1/README.md) |
+| Euler MUSCL and Burgers SSP array refinement | 🟡 Implemented / awaiting acceptance | [U-L1](../specifications/FV1D-unified-results.json), [U-L2](../specifications/FV1D-unified-results.json), [U-L3](../specifications/FV1D-unified-results.json), [U-L4](../specifications/FV1D-unified-results.json), [U-L5](../specifications/FV1D-unified-results.json), [U-L6](../specifications/FV1D-unified-results.json), [U-B1](../specifications/FV1D-unified-results.json), [U-B2](../specifications/FV1D-unified-results.json), [U-B3](../specifications/FV1D-unified-results.json), [FV1D-unified.md](../references/FV1D-unified.md), [Contract_Freeze.md](../reviews/FV1D-U/Contract_Freeze.md), [Amendment-1_Freeze.md](../reviews/FV1D-U/Amendment-1_Freeze.md) |
 
 ## Next architectural steps
 

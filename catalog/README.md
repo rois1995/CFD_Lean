@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-747 promised theorems, grouped by layer.
+764 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -71,13 +71,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 144 | 7 | 119 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 120 | 0 | 119 | 0 | 1 |
-| **Total** | 747 | 17 | 528 | 30 | 172 |
+| Execution | 137 | 0 | 136 | 0 | 1 |
+| **Total** | 764 | 17 | 545 | 30 | 172 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 558 |
+| FVM | 575 |
 | method-free | 172 |
 
 | Milestone | Status | Theorems |
@@ -111,6 +111,7 @@ that this file equals the generated text. Do not edit by hand.
 | FG | accepted | 2 |
 | FGA | accepted | 4 |
 | E2 | accepted | 6 |
+| FV1D-U | pending | 17 |
 
 ## Foundations (12)
 
@@ -774,7 +775,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (120)
+## Execution (137)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -898,3 +899,20 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_refine` | MD-MUSCL-X-S | FVM | accepted | Reading the indexed SSPRK3 result gives the existing real SSPRK3 map. |
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_invariants` | MD-MUSCL-X-S | FVM | accepted | The exact-real indexed SSPRK2 map preserves constants and scalar amount. |
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_invariants` | MD-MUSCL-X-S | FVM | accepted | The exact-real indexed SSPRK3 map preserves constants and scalar amount. |
+| `CFDLean.Exec.FV1D.eulerMusclCell_refines` | U-L1 | FVM | pending | Selected Euler MUSCL traces agree with the exact-real pair. |
+| `CFDLean.Exec.FV1D.eulerMusclStep_refines` | U-L2 | FVM | pending | The Euler MUSCL step represents the oriented mathematical update. |
+| `CFDLean.Exec.FV1D.eulerMusclCell_minmod` | U-L3 | FVM | pending | Aligned widths give the accepted minmod endpoints. |
+| `CFDLean.Exec.FV1D.eulerMusclStep_minmod` | U-L3 | FVM | pending | Aligned widths give the accepted minmod Forward Euler array. |
+| `CFDLean.Exec.FV1D.eulerMusclCell_admissible` | U-L4 | FVM | pending | Both selected MUSCL endpoints are admissible for an admissible owner. |
+| `CFDLean.Exec.FV1D.eulerMusclCell_constant` | U-L5 | FVM | pending | Both selected MUSCL endpoints preserve an admissible constant. |
+| `CFDLean.Exec.FV1D.eulerMusclStep_constant` | U-L5 | FVM | pending | The Euler MUSCL Forward Euler array preserves an admissible constant. |
+| `CFDLean.Exec.FV1D.eulerMusclStep_weightedTotals` | U-L6 | FVM | pending | The Euler MUSCL step preserves each of the three exact weighted totals. |
+| `CFDLean.Exec.burgersNonuniformSsprk2_refines` | U-B1 | FVM | pending | Graded first-order Burgers SSPRK2 represents its exact-real composition. |
+| `CFDLean.Exec.burgersNonuniformSsprk3_refines` | U-B1 | FVM | pending | Graded first-order Burgers SSPRK3 represents its exact-real composition. |
+| `CFDLean.Exec.burgersWenoSsprk2_refines` | U-B1 | FVM | pending | Graded WENO Burgers SSPRK2 represents its exact-real composition. |
+| `CFDLean.Exec.burgersNonuniformSsprk2Stages_weightedTotal` | U-B2 | FVM | pending | Every graded first-order Burgers SSPRK2 stage preserves the weighted total. |
+| `CFDLean.Exec.burgersNonuniformSsprk3Stages_weightedTotal` | U-B2 | FVM | pending | Every graded first-order Burgers SSPRK3 stage preserves the weighted total. |
+| `CFDLean.Exec.burgersWenoSsprk2Stages_weightedTotal` | U-B2 | FVM | pending | Every graded WENO Burgers SSPRK2 stage preserves the weighted total. |
+| `CFDLean.Exec.burgersNonuniformSsprk2Stages_constant` | U-B3 | FVM | pending | Every graded first-order Burgers SSPRK2 stage preserves constants. |
+| `CFDLean.Exec.burgersNonuniformSsprk3Stages_constant` | U-B3 | FVM | pending | Every graded first-order Burgers SSPRK3 stage preserves constants. |
+| `CFDLean.Exec.burgersWenoSsprk2Stages_constant` | U-B3 | FVM | pending | Every graded WENO Burgers SSPRK2 stage preserves constants. |
