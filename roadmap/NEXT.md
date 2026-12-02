@@ -27,8 +27,11 @@ arithmetic-polymorphic generator. The [implementation](../references/MD-periodic
 [implementation](../references/MD-linear-reconstruction-amendment-1.md) has
 [independent acceptance](../reviews/LR/Amendment-1_Acceptance.md).
 The [MD-MUSCL contract](../specifications/MD-muscl-proposal.md) and its exact oracle have an
-[independent freeze](../reviews/MD-MUSCL/Contract_Freeze.md). The exact-real implementation is next.
-MD-MUSCL-X follows the limited reconstruction implementation.
+[independent freeze](../reviews/MD-MUSCL/Contract_Freeze.md). The
+[exact-real implementation](../references/MD-muscl.md) has
+[independent acceptance](../reviews/MD-MUSCL/Acceptance.md). The [MD-MUSCL-X contract](../specifications/MD-muscl-exec-proposal.md)
+and stage oracle have an [independent freeze](../reviews/MD-MUSCL-X/Contract_Freeze.md).
+Next are the indexed kernel and real SSP refinement, followed by the separate native driver review.
 Each requires a separate freeze before implementation.
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
@@ -223,6 +226,11 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
 3. [x] **Retire `burgers1d`** — the [driver amendment](../specifications/FV1D-driver-amendment.md) removes the
    standalone target. CI runs `fv1d --model burgers` against the recorded legacy output. The external reviewer accepted
    the amendment at `6fbbd2a`. [Retirement acceptance](../reviews/FV1D/Driver_Retirement_Acceptance.md)
+
+4. **FV1D-U** — [unified numerical options proposal](../specifications/FV1D-unified-proposal.md) for Burgers and
+   Euler on uniform and graded periodic meshes has an
+   [independent freeze](../reviews/FV1D-U/Contract_Freeze.md). Next are the Lean kernels, proofs and ReviewCases
+   replay. PR-U1b enables the new Euler combinations in the driver after PR-U1a merges.
 
 ## Priority 2 - E1 machine arithmetic strategy
 
