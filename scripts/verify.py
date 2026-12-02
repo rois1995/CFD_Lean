@@ -1173,6 +1173,8 @@ def main(record_raw_types=False):
          ["E1P-1", "E1P-2", "E1P-3", "E1P-4"]),
         ("E1S", "E1S-ssprk3", "E1S", "712c37dcf9f7299c0417cdd97303fa48121e6d2d",
          ["E1S-1", "E1S-2", "E1S-3", "E1S-4"]),
+        ("E1M", "E1M-limiter", "E1M", "8b5dee59343479c6f548db53d366d210071b3dd3",
+         ["E1M-1", "E1M-2", "E1M-3"]),
         ("FP-1", "FP1-binary64-standard-model", "FP1", "f4189f7c9bac3723235934942a00aed3821f778f",
          ["FP-1a", "FP-1b", "FP-1c", "FP-1d"]),
     ]:
@@ -1222,6 +1224,19 @@ def main(record_raw_types=False):
             if any(bool(r["declarations"]) != r["id"].startswith(("U-L", "U-B")) for r in results):
                 raise ValueError("FV1D-U U1L-1 requires bindings for U-L and U-B")
             fv_indices[milestone] = catalog_index(milestone, record)
+            continue
+        if milestone == "E1M":
+            freeze = "reviews/E1M/Contract_Freeze.md"
+            reviewed = json.loads(git_blob(revision, "specifications/E1M-results.json"))
+            if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                raise ValueError("E1M freeze must preserve the reviewed result map with empty bindings")
+            read_source(freeze)
+            oracle = reviewed["proposal_oracle"]
+            if read_source(oracle) != git_blob(revision, oracle):
+                raise ValueError("E1M oracle differs from its pinned proposal revision")
+            for path, digest in (reviewed["kernel_source_sha256"] | reviewed["e1_source_sha256"]).items():
+                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                    raise ValueError(f"E1M source differs from its pinned revision: {path}")
             continue
         if milestone == "FP-1":
             freeze = "reviews/FP1/Contract_Freeze.md"
@@ -1342,7 +1357,8 @@ def main(record_raw_types=False):
     files = [ROOT / name for name in [".gitignore", "README.md", "lean-toolchain", "lakefile.toml",
                                      "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
                                      "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean", "FV2Main.lean", RAW_TYPES]]
-    files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md"))
+    files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
+                                          "reviews/E1M/Contract_Freeze.md"))
     for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)
