@@ -91,6 +91,20 @@ jobs:
           python3 scripts/test_fv2d.py -v
           python3 scripts/test_run_output.py -v
           python3 -m unittest discover -s tools -v
+      - name: Record the periodic scalar convergence sweep
+        if: github.event.pull_request.number == 121
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 tools/periodic_convergence.py periodic-study --revision "$CANDIDATE_SHA"
+      - name: Upload periodic scalar study
+        if: github.event.pull_request.number == 121
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: periodic-scalar-study
+          path: |
+            periodic-study/convergence.csv
+            periodic-study/convergence.json
+          if-no-files-found: error
       - name: Check proposed arithmetic and finite-volume controls
         if: steps.docs.outputs.only != 'true'
         run: |
