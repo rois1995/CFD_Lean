@@ -1954,6 +1954,13 @@
       "path": "benchmarks/ReviewCases/EulerTraces.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.FV1DUnifiedMinmod",
+      "label": "benchmarks.ReviewCases.FV1DUnifiedMinmod",
+      "module": "benchmarks.ReviewCases.FV1DUnifiedMinmod",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/FV1DUnifiedMinmod.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.FixedEulerControl",
       "label": "benchmarks.ReviewCases.FixedEulerControl",
       "module": "benchmarks.ReviewCases.FixedEulerControl",
@@ -7313,6 +7320,13 @@
     {
       "source": "benchmarks.ReviewCases.EulerTraces",
       "target": "CFDLean.Exec.EulerTraces",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.FV1DUnifiedMinmod",
+      "target": "CFDLean.Exec.UnifiedMUSCL",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

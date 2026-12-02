@@ -79,5 +79,39 @@ theorem eulerMusclStep_eq_reconstructedStep [OfNat α 1] (L : Limiter) (γ : α)
       reconstructedStep (euler 1 two γ Scalar.abs sqrt Scalar.max) half dt w u
         (eulerMusclCell L valid w u) := rfl
 
+/-- U-L3. Aligned width lookups give the accepted minmod pair for every arithmetic and unused ε. -/
+theorem eulerMusclCell_minmod [∀ n, OfNat α n] (ε : α) (valid : EulerState α → Bool)
+    (w : Array α) (u : Array (EulerState α)) (hw : w.size = u.size) (i : Fin u.size) :
+    eulerMusclCell .minmod valid w u i = eulerCell .minmod ε valid w u i := by
+  let pair (k : Fin 3) : α × α :=
+    let v := u.map (fun q => q k)
+    let j : Fin v.size := Fin.cast Array.size_map.symm i
+    let s := limiterSlope .minmod (nuBackDiff w v j) (nuFwdDiff w v j) / two
+    (v[j] - s, v[j] + s)
+  have component (k : Fin 3) : pair k = eulerComponent .minmod ε w u i k := by
+    simp [pair, eulerComponent, limiterSlope, nuBackDiff, nuFwdDiff, prevIdx, nextIdx,
+      widthAt, Array.getD, hw, pred_mod_lt i, succ_mod_lt i, Fin.getElem_fin]
+    exact ⟨rfl, rfl⟩
+  rw [eulerMusclCell_eq]
+  change selectEulerPair valid u[i] (triple (pair 0).1 (pair 1).1 (pair 2).1)
+      (triple (pair 0).2 (pair 1).2 (pair 2).2) = _
+  rw [component 0, component 1, component 2]
+  rfl
+
+/-- U-L3. With one width per state, the complete Euler MUSCL minmod array equals the accepted step. -/
+theorem eulerMusclStep_minmod [∀ n, OfNat α n] (γ ε : α) (sqrt : α → α)
+    (valid : EulerState α → Bool) (dt : α) (w : Array α) (u : Array (EulerState α))
+    (hw : w.size = u.size) :
+    eulerMusclStep .minmod γ sqrt valid dt w u =
+      reconstructedStep (euler 1 two γ Scalar.abs sqrt Scalar.max) half dt w u
+        (eulerCell .minmod ε valid w u) := by
+  rw [eulerMusclStep_eq_reconstructedStep, funext (eulerMusclCell_minmod ε valid w u hw)]
+  unfold reconstructedStep
+  apply congrArg Array.ofFn
+  funext i
+  have hi : i.val < w.size := hw.symm ▸ i.isLt
+  simp [widthAt, Array.getD, hi]
+
+
 end FV1D
 end CFDLean.Exec
