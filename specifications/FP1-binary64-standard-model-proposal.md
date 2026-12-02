@@ -266,7 +266,8 @@ unfolding strategy (reducibility hints, cached definitional-equality results). `
   - *Declaration set:* only FP-1 obligations whose exported closure contains the slow declaration(s) found by the
     bisection in the spike record (`build-record/fp1-spike/`). The record names them. The spike found one,
     `NativeBinary64.addComponents_same_equal`, in FloatLib's `−` lemmas; with the `float_sub_eq_add_neg` route no FP-1
-    configuration contains it, so the exception is not expected to be needed.
+    configuration contains it, so the exception is not expected to be needed. The slow declaration is reported upstream as
+    [lean-dojo/FloatLib#4](https://github.com/lean-dojo/FloatLib/issues/4).
   - *Conditions, all required:*
     1. the `x − y = x + (−y)` route and any smaller FloatLib route were tried first and are recorded as failing, or as
        not avoiding the slow declaration;

@@ -109,6 +109,7 @@ every kernel except the two `con-*` kernels. Why the replay unfolds so much more
 export replay can differ in unfolding strategy (reducibility hints, cached definitional-equality results). `leanchecker-paranoid` has the kernel's `Nat` literal extensions (its
 binary contains the `Nat.pow` limit message) but no GMP symbols; Lean's default checker, which shares the normal runtime,
 is just as slow, so missing GMP is not the cause.
+Upstream issue: [lean-dojo/FloatLib#4](https://github.com/lean-dojo/FloatLib/issues/4), filed on 2026-12-02.
 
 **B3.3: routes for `−`.**
 
