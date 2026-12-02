@@ -68,6 +68,6 @@ theorem checkLimiterStep_sound {L : Limiter} {dx dt : Float} {old observed : Arr
         obtain ⟨q, hq, error⟩ := cells j
         refine ⟨q, (ref[j] : ℝ), hq, ?_, error⟩
         rw [← cast_limiterEulerStepArray]
-        simp [ref, j, getElem?_pos]
+        simp [ref, j]
 
 end CFDLean.Exec.E1.E1M
