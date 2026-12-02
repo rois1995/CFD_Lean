@@ -491,11 +491,25 @@
       "path": "CFDLean/Exec/Refinement.lean"
     },
     {
+      "id": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "label": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "module": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/UnifiedBurgersRefinement.lean"
+    },
+    {
       "id": "CFDLean.Exec.UnifiedMUSCL",
       "label": "CFDLean.Exec.UnifiedMUSCL",
       "module": "CFDLean.Exec.UnifiedMUSCL",
       "layer": "Exec",
       "path": "CFDLean/Exec/UnifiedMUSCL.lean"
+    },
+    {
+      "id": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "label": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/UnifiedMUSCLRefinement.lean"
     },
     {
       "id": "CFDLean.Exec.WenoRefinement",
@@ -2838,8 +2852,36 @@
       "target_layer": "Schemes"
     },
     {
+      "source": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "target": "CFDLean.Exec.UnifiedMUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "target": "CFDLean.Exec.WenoRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.UnifiedMUSCL",
       "target": "CFDLean.Exec.EulerReconstruction",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "target": "CFDLean.Exec.EulerReconstructionRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "target": "CFDLean.Exec.UnifiedMUSCL",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6269,7 +6311,21 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.UnifiedMUSCL",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.UnifiedMUSCLRefinement",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"

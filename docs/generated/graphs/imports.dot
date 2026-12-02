@@ -69,7 +69,9 @@ digraph {
   "CFDLean.Exec.RealScalarSign" [label="CFDLean.Exec.RealScalarSign", layer="Exec", module="CFDLean.Exec.RealScalarSign", path="CFDLean/Exec/RealScalarSign.lean"];
   "CFDLean.Exec.ReconstructedKernel" [label="CFDLean.Exec.ReconstructedKernel", layer="Exec", module="CFDLean.Exec.ReconstructedKernel", path="CFDLean/Exec/ReconstructedKernel.lean"];
   "CFDLean.Exec.Refinement" [label="CFDLean.Exec.Refinement", layer="Exec", module="CFDLean.Exec.Refinement", path="CFDLean/Exec/Refinement.lean"];
+  "CFDLean.Exec.UnifiedBurgersRefinement" [label="CFDLean.Exec.UnifiedBurgersRefinement", layer="Exec", module="CFDLean.Exec.UnifiedBurgersRefinement", path="CFDLean/Exec/UnifiedBurgersRefinement.lean"];
   "CFDLean.Exec.UnifiedMUSCL" [label="CFDLean.Exec.UnifiedMUSCL", layer="Exec", module="CFDLean.Exec.UnifiedMUSCL", path="CFDLean/Exec/UnifiedMUSCL.lean"];
+  "CFDLean.Exec.UnifiedMUSCLRefinement" [label="CFDLean.Exec.UnifiedMUSCLRefinement", layer="Exec", module="CFDLean.Exec.UnifiedMUSCLRefinement", path="CFDLean/Exec/UnifiedMUSCLRefinement.lean"];
   "CFDLean.Exec.WenoRefinement" [label="CFDLean.Exec.WenoRefinement", layer="Exec", module="CFDLean.Exec.WenoRefinement", path="CFDLean/Exec/WenoRefinement.lean"];
   "CFDLean.Foundations.Basic" [label="CFDLean.Foundations.Basic", layer="Foundations", module="CFDLean.Foundations.Basic", path="CFDLean/Foundations/Basic.lean"];
   "CFDLean.Foundations.Coordinates" [label="CFDLean.Foundations.Coordinates", layer="Foundations", module="CFDLean.Foundations.Coordinates", path="CFDLean/Foundations/Coordinates.lean"];
@@ -404,7 +406,11 @@ digraph {
   "CFDLean.Exec.ReconstructedKernel" -> "CFDLean.Exec.NonuniformKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.Refinement" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.Refinement" -> "CFDLean.Schemes.Burgers.RusanovSSP" [kind="import", source_layer="Exec", target_layer="Schemes"];
+  "CFDLean.Exec.UnifiedBurgersRefinement" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.UnifiedBurgersRefinement" -> "CFDLean.Exec.WenoRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.UnifiedMUSCL" -> "CFDLean.Exec.EulerReconstruction" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.UnifiedMUSCLRefinement" -> "CFDLean.Exec.EulerReconstructionRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.UnifiedMUSCLRefinement" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.WenoRefinement" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Exec", target_layer="Discrete"];
   "CFDLean.Exec.WenoRefinement" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.WenoRefinement" -> "CFDLean.Exec.ReconstructedKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -894,7 +900,9 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.RealScalarSign" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.UnifiedBurgersRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.UnifiedMUSCLRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.WenoRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Foundations.Basic" [kind="import", source_layer="Library", target_layer="Foundations"];
   "CFDLean" -> "CFDLean.Foundations.Coordinates" [kind="import", source_layer="Library", target_layer="Foundations"];
