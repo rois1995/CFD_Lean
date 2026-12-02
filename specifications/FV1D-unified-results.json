@@ -20,8 +20,10 @@
     {
       "id": "U-L3",
       "declarations": [],
+      "amendment": "reviews/FV1D-U/Amendment-1_Freeze.md",
       "controls": [
-        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py",
+        "benchmarks/ReviewCases/FV1DUnifiedAmendment1.lean"
       ]
     },
     {

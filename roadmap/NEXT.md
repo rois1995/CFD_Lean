@@ -232,6 +232,7 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
    [independent freeze](../reviews/FV1D-U/Contract_Freeze.md). U1L-1 develops the Euler MUSCL and Burgers SSP
    kernels and proofs. U1L-2 follows with Euler SSP, shared dispatch and ReviewCases replay. PR-U1b enables
    the new Euler combinations in the driver after PR-U1a merges.
+   [Amendment 1 freeze](../reviews/FV1D-U/Amendment-1_Freeze.md) aligns widths for both U-L3 equalities.
 
 ## Priority 2 - E1 machine arithmetic strategy
 
