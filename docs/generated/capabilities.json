@@ -1050,6 +1050,92 @@
       "docs": [
         "specifications/JST1/README.md"
       ]
+    },
+    {
+      "id": "unified_1d_muscl_burgers_ssp",
+      "label": "Euler MUSCL and Burgers SSP array refinement",
+      "parent": "execution",
+      "kind": "execution",
+      "status": "implemented",
+      "evidence": [
+        {
+          "id": "U-L1",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-L2",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-L3",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-L4",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-L5",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-L6",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-B1",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-B2",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-B3",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "references/FV1D-unified.md",
+        "reviews/FV1D-U/Contract_Freeze.md",
+        "reviews/FV1D-U/Amendment-1_Freeze.md"
+      ]
     }
   ],
   "edges": [
@@ -1291,6 +1377,11 @@
     {
       "source": "verification",
       "target": "jst1",
+      "kind": "contains"
+    },
+    {
+      "source": "execution",
+      "target": "unified_1d_muscl_burgers_ssp",
       "kind": "contains"
     }
   ]

@@ -114,6 +114,9 @@ import CFDLean.Exec.NonuniformRefinement
 import CFDLean.Exec.NonuniformTransfer
 import CFDLean.Exec.WenoRefinement
 import CFDLean.Exec.EulerReconstructionRefinement
+import CFDLean.Exec.UnifiedMUSCL
+import CFDLean.Exec.UnifiedMUSCLRefinement
+import CFDLean.Exec.UnifiedBurgersRefinement
 import CFDLean.Exec.NonuniformControls
 
 import CFDLean.Papers.JST1

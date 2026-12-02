@@ -6,6 +6,7 @@
 | [E0b](../../references/Burgers-E0b.md) | [MusclKernel](MusclKernel.lean), minmod MUSCL | [MusclRefinement](MusclRefinement.lean) |
 | [E0c](../../references/Burgers-E0c.md) | [LimiterKernel](LimiterKernel.lean), selectable MUSCL limiter | [LimiterRefinement](LimiterRefinement.lean) |
 | [FVNA](../../references/FV1D-nonuniform-array.md) | [NonuniformKernel](NonuniformKernel.lean), one width per cell: first order and MUSCL with a limiter | [NonuniformRefinement](NonuniformRefinement.lean), [NonuniformTransfer](NonuniformTransfer.lean) |
+| [FV1D-U U1L-1](../../references/FV1D-unified.md) | [UnifiedMUSCL](UnifiedMUSCL.lean), Euler MUSCL and Burgers SSP | [Euler MUSCL](UnifiedMUSCLRefinement.lean), [Burgers SSP](UnifiedBurgersRefinement.lean). Independent review pending. |
 
 [RealScalar](RealScalar.lean) and [RealScalarSign](RealScalarSign.lean) instantiate the arithmetic interfaces over `ℝ`.
 The refinement proofs connect arrays using those instances to the periodic schemes and transfer the stated guarantees.

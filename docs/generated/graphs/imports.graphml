@@ -428,6 +428,30 @@
       <data key="node_module">CFDLean.Exec.Refinement</data>
       <data key="node_path">CFDLean/Exec/Refinement.lean</data>
     </node>
+    <node id="CFDLean.Exec.UnifiedBurgersRefinement">
+      <data key="node_label">CFDLean.Exec.UnifiedBurgersRefinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.UnifiedBurgersRefinement</data>
+      <data key="node_path">CFDLean/Exec/UnifiedBurgersRefinement.lean</data>
+    </node>
+    <node id="CFDLean.Exec.UnifiedMUSCL">
+      <data key="node_label">CFDLean.Exec.UnifiedMUSCL</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.UnifiedMUSCL</data>
+      <data key="node_path">CFDLean/Exec/UnifiedMUSCL.lean</data>
+    </node>
+    <node id="CFDLean.Exec.UnifiedMUSCLRefinement">
+      <data key="node_label">CFDLean.Exec.UnifiedMUSCLRefinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.UnifiedMUSCLRefinement</data>
+      <data key="node_path">CFDLean/Exec/UnifiedMUSCLRefinement.lean</data>
+    </node>
+    <node id="CFDLean.Exec.UnifiedMUSCLSpec">
+      <data key="node_label">CFDLean.Exec.UnifiedMUSCLSpec</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.UnifiedMUSCLSpec</data>
+      <data key="node_path">CFDLean/Exec/UnifiedMUSCLSpec.lean</data>
+    </node>
     <node id="CFDLean.Exec.WenoRefinement">
       <data key="node_label">CFDLean.Exec.WenoRefinement</data>
       <data key="node_layer">Exec</data>
@@ -1424,6 +1448,18 @@
       <data key="node_module">CFDLean.Verification.FV1DNonuniformVerify</data>
       <data key="node_path">CFDLean/Verification/FV1DNonuniformVerify.lean</data>
     </node>
+    <node id="CFDLean.Verification.FV1DUnifiedChallenge">
+      <data key="node_label">CFDLean.Verification.FV1DUnifiedChallenge</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.FV1DUnifiedChallenge</data>
+      <data key="node_path">CFDLean/Verification/FV1DUnifiedChallenge.lean</data>
+    </node>
+    <node id="CFDLean.Verification.FV1DUnifiedVerify">
+      <data key="node_label">CFDLean.Verification.FV1DUnifiedVerify</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.FV1DUnifiedVerify</data>
+      <data key="node_path">CFDLean/Verification/FV1DUnifiedVerify.lean</data>
+    </node>
     <node id="CFDLean.Verification.JST1Verify">
       <data key="node_label">CFDLean.Verification.JST1Verify</data>
       <data key="node_layer">Verification</data>
@@ -1550,6 +1586,12 @@
       <data key="node_module">Challenges.FV1DNonuniformArray</data>
       <data key="node_path">Challenges/FV1DNonuniformArray.lean</data>
     </node>
+    <node id="Challenges.FV1DUnified">
+      <data key="node_label">Challenges.FV1DUnified</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">Challenges.FV1DUnified</data>
+      <data key="node_path">Challenges/FV1DUnified.lean</data>
+    </node>
     <node id="Challenges.JST1">
       <data key="node_label">Challenges.JST1</data>
       <data key="node_layer">Verification</data>
@@ -1669,6 +1711,12 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.ReviewCases.FV1DUnifiedAmendment1</data>
       <data key="node_path">benchmarks/ReviewCases/FV1DUnifiedAmendment1.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.FV1DUnifiedMinmod">
+      <data key="node_label">benchmarks.ReviewCases.FV1DUnifiedMinmod</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.FV1DUnifiedMinmod</data>
+      <data key="node_path">benchmarks/ReviewCases/FV1DUnifiedMinmod.lean</data>
     </node>
     <node id="benchmarks.ReviewCases.FixedEulerControl">
       <data key="node_label">benchmarks.ReviewCases.FixedEulerControl</data>
@@ -2325,6 +2373,41 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.UnifiedBurgersRefinement" target="CFDLean.Exec.NonuniformTransfer">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.UnifiedBurgersRefinement" target="CFDLean.Exec.UnifiedMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.UnifiedBurgersRefinement" target="CFDLean.Exec.WenoRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.UnifiedMUSCL" target="CFDLean.Exec.EulerReconstruction">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.UnifiedMUSCLRefinement" target="CFDLean.Exec.UnifiedMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.UnifiedMUSCLRefinement" target="CFDLean.Exec.UnifiedMUSCLSpec">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.UnifiedMUSCLSpec" target="CFDLean.Exec.EulerReconstructionRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.WenoRefinement" target="CFDLean.Discrete.Periodic.GradedWeno">
       <data key="edge_kind">import</data>
@@ -4181,6 +4264,31 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
+    <edge source="CFDLean.Verification.FV1DUnifiedChallenge" target="CFDLean.Exec.UnifiedMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.FV1DUnifiedChallenge" target="CFDLean.Exec.UnifiedMUSCLSpec">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.FV1DUnifiedVerify" target="CFDLean.Exec.UnifiedBurgersRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.FV1DUnifiedVerify" target="CFDLean.Exec.UnifiedMUSCLRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.FV1DUnifiedVerify" target="CFDLean.Verification.FV1DUnifiedChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="CFDLean.Verification.JST1Verify" target="CFDLean.Papers.JST1.Proofs.Addendum2">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -4771,6 +4879,21 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.UnifiedBurgersRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.UnifiedMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.UnifiedMUSCLRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.WenoRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -5181,6 +5304,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
+    <edge source="Challenges.FV1DUnified" target="CFDLean.Verification.FV1DUnifiedChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="Challenges.JST1" target="CFDLean.Papers.JST1.Spec.Addendum2">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -5411,6 +5539,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.FV1DUnifiedVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.JST1Verify">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -5482,6 +5615,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.FV1DUnifiedAmendment1" target="CFDLean.Exec.EulerReconstruction">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.FV1DUnifiedMinmod" target="CFDLean.Exec.UnifiedMUSCL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

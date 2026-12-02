@@ -69,7 +69,8 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
-                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted"}
+                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
+                  "FV1D-U": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -254,7 +255,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "a9d06a2bca63393226b71f4be71c3fa84cf9e635b8a8024e8855cad697039f80"
+RAW_TYPES_SHA256 = "bf2236df1a9f69b414de6c4b6ec255b58e6c29c3010d63c37443e1a315ec8fbb"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1215,11 +1216,14 @@ def main(record_raw_types=False):
             for path in (amendment, amendment_control):
                 if read_source(path) != git_blob(amendment_revision, path):
                     raise ValueError(f"FV1D-U amendment input differs from its reviewed revision: {path}")
-            if any(r["declarations"] for r in results):
-                raise ValueError("FV1D-U scope freeze requires empty bindings")
-            if any(r["controls"] != ([oracle, amendment_control] if r["id"] == "U-L3" else [oracle])
+            kernel_replay = "benchmarks/ReviewCases/FV1DUnifiedMinmod.lean"
+            read_source(kernel_replay)
+            if any(r["controls"] != ([oracle, amendment_control, kernel_replay] if r["id"] == "U-L3" else [oracle])
                    for r in results):
-                raise ValueError("FV1D-U scope freeze requires the reviewed controls")
+                raise ValueError("FV1D-U requires the reviewed controls and the minmod kernel replay")
+            if any(bool(r["declarations"]) != r["id"].startswith(("U-L", "U-B")) for r in results):
+                raise ValueError("FV1D-U U1L-1 requires bindings for U-L and U-B")
+            fv_indices[milestone] = catalog_index(milestone, record)
             continue
         if milestone == "E1M":
             freeze = "reviews/E1M/Contract_Freeze.md"

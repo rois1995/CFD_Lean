@@ -388,6 +388,14 @@
       <data key="node_parent">verification</data>
       <data key="node_status">review</data>
     </node>
+    <node id="unified_1d_muscl_burgers_ssp">
+      <data key="node_docs">["references/FV1D-unified.md", "reviews/FV1D-U/Contract_Freeze.md", "reviews/FV1D-U/Amendment-1_Freeze.md"]</data>
+      <data key="node_evidence">[{"id": "U-L1", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-L2", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-L3", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-L4", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-L5", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-L6", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-B1", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-B2", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-B3", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}]</data>
+      <data key="node_kind">execution</data>
+      <data key="node_label">Euler MUSCL and Burgers SSP array refinement</data>
+      <data key="node_parent">execution</data>
+      <data key="node_status">implemented</data>
+    </node>
     <edge source="cfd_lean" target="physics">
       <data key="edge_kind">contains</data>
     </edge>
@@ -530,6 +538,9 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="verification" target="jst1">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="execution" target="unified_1d_muscl_burgers_ssp">
       <data key="edge_kind">contains</data>
     </edge>
   </graph>
