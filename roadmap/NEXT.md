@@ -31,8 +31,9 @@ The [MD-MUSCL contract](../specifications/MD-muscl-proposal.md) and its exact or
 [exact-real implementation](../references/MD-muscl.md) has
 [independent acceptance](../reviews/MD-MUSCL/Acceptance.md). The [MD-MUSCL-X contract](../specifications/MD-muscl-exec-proposal.md)
 and stage oracle have an [independent freeze](../reviews/MD-MUSCL-X/Contract_Freeze.md).
-Next are the indexed kernel and real SSP refinement, followed by the separate native driver review.
-Each requires a separate freeze before implementation.
+The [indexed kernel and real SSP refinement](../references/MD-muscl-exec.md) have
+[independent acceptance](../reviews/MD-MUSCL-X/Acceptance.md). The periodic driver, native
+regression and convergence study follow under the same freeze in a separate implementation review.
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
 first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.

@@ -69,7 +69,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
-                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted"}
+                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -254,7 +254,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "7cae48c3ee8c9380756763870a83fac5f94a9783023cd8b1ee12c3b095a739d7"
+RAW_TYPES_SHA256 = "a9d06a2bca63393226b71f4be71c3fa84cf9e635b8a8024e8855cad697039f80"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1210,12 +1210,14 @@ def main(record_raw_types=False):
                 if read_source(oracle) != git_blob(revision, oracle):
                     raise ValueError(f"MD-MUSCL-X oracle differs from its pinned proposal revision: {oracle}")
             freeze = "reviews/MD-MUSCL-X/Contract_Freeze.md"
-            if record["status"] != "frozen" or record.get("freeze_record") != freeze:
-                raise ValueError("Missing MD-MUSCL-X freeze")
+            acceptance = "reviews/MD-MUSCL-X/Acceptance.md"
+            if (record["status"] != "accepted" or record.get("freeze_record") != freeze
+                    or record.get("acceptance") != acceptance):
+                raise ValueError("Missing MD-MUSCL-X freeze or implementation acceptance")
             read_source(freeze)
-            if any(r["declarations"] for r in results):
-                raise ValueError("MD-MUSCL-X scope freeze contains implementation bindings")
-            continue
+            read_source(acceptance)
+            if not all(r["declarations"] for r in results):
+                raise ValueError("Incomplete MD-MUSCL-X implementation bindings")
         if milestone == "MD-MUSCL":
             for control in ("md_muscl_oracle.py", "lr_periodic_seam_oracle.py", "periodic_mesh_oracle.py"):
                 oracle = f"benchmarks/ReviewCases/{control}"
