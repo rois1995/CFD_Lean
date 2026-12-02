@@ -396,6 +396,14 @@
       <data key="node_parent">execution</data>
       <data key="node_status">implemented</data>
     </node>
+    <node id="unified_1d_euler_ssp_dispatch">
+      <data key="node_docs">["references/FV1D-unified.md", "reviews/FV1D-U/Contract_Freeze.md"]</data>
+      <data key="node_evidence">[{"id": "U-S1", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-S2", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-S3", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-S4", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-I", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}]</data>
+      <data key="node_kind">execution</data>
+      <data key="node_label">Euler SSP refinement and shared 1D dispatch</data>
+      <data key="node_parent">execution</data>
+      <data key="node_status">implemented</data>
+    </node>
     <edge source="cfd_lean" target="physics">
       <data key="edge_kind">contains</data>
     </edge>
@@ -541,6 +549,9 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="execution" target="unified_1d_muscl_burgers_ssp">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="execution" target="unified_1d_euler_ssp_dispatch">
       <data key="edge_kind">contains</data>
     </edge>
   </graph>

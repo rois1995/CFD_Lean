@@ -125,10 +125,11 @@ private def scalarConstant (mesh : MeshOption ℚ) : Bool :=
 
 #guard testMeshes.all scalarConstant
 
--- Uniform and explicit dispatch agree over ℚ on a nonconstant equal-width MUSCL field.
+-- A nonconstant MUSCL field also exercises both mesh branches of Burgers dispatch.
 #guard
   let u : Array ℚ := #[0, 1/4, 0, -1/4]
-  burgersStep (.muscl .mc) .ssprk3 (.uniform 1) (1/16) u ==
-    burgersStep (.muscl .mc) .ssprk3 (.explicit #[1, 1, 1, 1]) (1/16) u
+  burgersStep (.muscl .mc) .ssprk3 (.uniform 1) (1/16) u == limiterSsprk3StepArray .mc 1 (1/16) u &&
+    burgersStep (.muscl .mc) .ssprk3 (.explicit graded) (1/16) u ==
+      nuLimiterSsprk3StepArray .mc (1/16) graded u
 
 end ReviewCases.FV1DUnified

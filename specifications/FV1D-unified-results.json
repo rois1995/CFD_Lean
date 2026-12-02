@@ -64,30 +64,48 @@
     },
     {
       "id": "U-S1",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.FV1D.eulerSsprk2Step_refines",
+        "CFDLean.Exec.FV1D.eulerSsprk3Step_refines"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py",
+        "benchmarks/ReviewCases/FV1DUnified.lean",
+        "benchmarks/ReviewCases/FV1DUnifiedPhysical.lean",
+        "benchmarks/ReviewCases/fv1d_unified_physical_reference.py"
       ]
     },
     {
       "id": "U-S2",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.FV1D.eulerSsprk2Stages_weightedTotals",
+        "CFDLean.Exec.FV1D.eulerSsprk3Stages_weightedTotals"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py",
+        "benchmarks/ReviewCases/FV1DUnified.lean"
       ]
     },
     {
       "id": "U-S3",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.FV1D.eulerSsprk2Stages_constant",
+        "CFDLean.Exec.FV1D.eulerSsprk3Stages_constant"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py",
+        "benchmarks/ReviewCases/FV1DUnified.lean"
       ]
     },
     {
       "id": "U-S4",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.FV1D.eulerSsprk2Stage_tracesAdmissible",
+        "CFDLean.Exec.FV1D.eulerSsprk3Stage_tracesAdmissible"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py",
+        "benchmarks/ReviewCases/FV1DUnified.lean"
       ]
     },
     {
@@ -125,9 +143,15 @@
     },
     {
       "id": "U-I",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.FV1D.burgersStep_dispatch",
+        "CFDLean.Exec.FV1D.eulerStep_dispatch"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+        "benchmarks/ReviewCases/fv1d_unified_oracle.py",
+        "benchmarks/ReviewCases/FV1DUnified.lean",
+        "benchmarks/ReviewCases/FV1DUnifiedPhysical.lean",
+        "benchmarks/ReviewCases/fv1d_unified_physical_reference.py"
       ]
     }
   ]

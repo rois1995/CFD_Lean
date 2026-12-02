@@ -28,6 +28,15 @@ def MeshOption.toWidths {α : Type} (mesh : MeshOption α) (n : Nat) : Array α 
 
 variable {α : Type} [Scalar α] [ScalarSign α] [∀ n, OfNat α n]
 
+/-- The selected pair at an owner, in its left/right order. -/
+def eulerSelectedPair (reconstruction : ReconstructionOption α) (valid : EulerState α → Bool)
+    (w : Array α) (u : Array (EulerState α)) (i : Fin u.size) : EulerState α × EulerState α :=
+  match reconstruction with
+  | .firstOrder => (u[i], u[i])
+  | .muscl .minmod => eulerCell .minmod 0 valid w u i
+  | .muscl L => eulerMusclCell L valid w u i
+  | .wenoJS5 ε => eulerCell .weno ε valid w u i
+
 /-- The selected Euler Forward Euler route, with the accepted minmod and WENO callbacks. -/
 def eulerForwardEuler (reconstruction : ReconstructionOption α) (mesh : MeshOption α)
     (γ : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)
@@ -39,18 +48,9 @@ def eulerForwardEuler (reconstruction : ReconstructionOption α) (mesh : MeshOpt
     match mesh with
     | .uniform dx => stepArray model half dx dt u
     | .explicit widths => nonuniformStepArray model half dt widths u
-  | .muscl .minmod => reconstructedStep model half dt w u (eulerCell .minmod 0 valid w u)
+  | .muscl .minmod => reconstructedStep model half dt w u (eulerSelectedPair (.muscl .minmod) valid w u)
   | .muscl L => eulerMusclStep L γ sqrt valid dt w u
-  | .wenoJS5 ε => reconstructedStep model half dt w u (eulerCell .weno ε valid w u)
-
-/-- The selected pair at an owner, in its left/right order. -/
-def eulerSelectedPair (reconstruction : ReconstructionOption α) (valid : EulerState α → Bool)
-    (w : Array α) (u : Array (EulerState α)) (i : Fin u.size) : EulerState α × EulerState α :=
-  match reconstruction with
-  | .firstOrder => (u[i], u[i])
-  | .muscl .minmod => eulerCell .minmod 0 valid w u i
-  | .muscl L => eulerMusclCell L valid w u i
-  | .wenoJS5 ε => eulerCell .weno ε valid w u i
+  | .wenoJS5 ε => reconstructedStep model half dt w u (eulerSelectedPair (.wenoJS5 ε) valid w u)
 
 @[simp] theorem eulerForwardEuler_size (reconstruction : ReconstructionOption α) (mesh : MeshOption α)
     (γ : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)

@@ -49,6 +49,8 @@ digraph {
   "CFDLean.Exec.FV1DControls" [label="CFDLean.Exec.FV1DControls", layer="Exec", module="CFDLean.Exec.FV1DControls", path="CFDLean/Exec/FV1DControls.lean"];
   "CFDLean.Exec.FV1DRefinement" [label="CFDLean.Exec.FV1DRefinement", layer="Exec", module="CFDLean.Exec.FV1DRefinement", path="CFDLean/Exec/FV1DRefinement.lean"];
   "CFDLean.Exec.FV1DUnifiedSSP" [label="CFDLean.Exec.FV1DUnifiedSSP", layer="Exec", module="CFDLean.Exec.FV1DUnifiedSSP", path="CFDLean/Exec/FV1DUnifiedSSP.lean"];
+  "CFDLean.Exec.FV1DUnifiedSSPRefinement" [label="CFDLean.Exec.FV1DUnifiedSSPRefinement", layer="Exec", module="CFDLean.Exec.FV1DUnifiedSSPRefinement", path="CFDLean/Exec/FV1DUnifiedSSPRefinement.lean"];
+  "CFDLean.Exec.FV1DUnifiedSSPSpec" [label="CFDLean.Exec.FV1DUnifiedSSPSpec", layer="Exec", module="CFDLean.Exec.FV1DUnifiedSSPSpec", path="CFDLean/Exec/FV1DUnifiedSSPSpec.lean"];
   "CFDLean.Exec.FixedMesh" [label="CFDLean.Exec.FixedMesh", layer="Exec", module="CFDLean.Exec.FixedMesh", path="CFDLean/Exec/FixedMesh.lean"];
   "CFDLean.Exec.FixedMeshFixtures" [label="CFDLean.Exec.FixedMeshFixtures", layer="Exec", module="CFDLean.Exec.FixedMeshFixtures", path="CFDLean/Exec/FixedMeshFixtures.lean"];
   "CFDLean.Exec.FixedMeshRefinement" [label="CFDLean.Exec.FixedMeshRefinement", layer="Exec", module="CFDLean.Exec.FixedMeshRefinement", path="CFDLean/Exec/FixedMeshRefinement.lean"];
@@ -376,6 +378,10 @@ digraph {
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Schemes.Burgers.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Schemes.Euler.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.FV1DUnifiedSSP" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV1DUnifiedSSPRefinement" -> "CFDLean.Exec.FV1DUnifiedSSPSpec" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV1DUnifiedSSPRefinement" -> "CFDLean.Exec.UnifiedMUSCLRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV1DUnifiedSSPSpec" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV1DUnifiedSSPSpec" -> "CFDLean.Exec.UnifiedMUSCLSpec" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FixedMeshFixtures" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FixedMeshRefinement" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FixedMeshRefinement" -> "CFDLean.Schemes.ScalarAdvectionGeometry" [kind="import", source_layer="Exec", target_layer="Schemes"];
@@ -794,8 +800,10 @@ digraph {
   "CFDLean.Verification.FV1DNonuniformArrayVerify" -> "CFDLean.Verification.FV1DNonuniformArrayChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.FV1DNonuniformVerify" -> "CFDLean.Schemes.Burgers.NonuniformControls" [kind="import", source_layer="Verification", target_layer="Schemes"];
   "CFDLean.Verification.FV1DNonuniformVerify" -> "CFDLean.Verification.FV1DNonuniformChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "CFDLean.Verification.FV1DUnifiedChallenge" -> "CFDLean.Exec.FV1DUnifiedSSPSpec" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DUnifiedChallenge" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DUnifiedChallenge" -> "CFDLean.Exec.UnifiedMUSCLSpec" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Exec.FV1DUnifiedSSPRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Exec.UnifiedBurgersRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Exec.UnifiedMUSCLRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DUnifiedVerify" -> "CFDLean.Verification.FV1DUnifiedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
@@ -899,6 +907,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV1DControls" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.FV1DUnifiedSSPRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FixedMeshRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Library", target_layer="Exec"];

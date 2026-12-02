@@ -1217,12 +1217,28 @@ def main(record_raw_types=False):
                 if read_source(path) != git_blob(amendment_revision, path):
                     raise ValueError(f"FV1D-U amendment input differs from its reviewed revision: {path}")
             kernel_replay = "benchmarks/ReviewCases/FV1DUnifiedMinmod.lean"
-            read_source(kernel_replay)
-            if any(r["controls"] != ([oracle, amendment_control, kernel_replay] if r["id"] == "U-L3" else [oracle])
-                   for r in results):
-                raise ValueError("FV1D-U requires the reviewed controls and the minmod kernel replay")
-            if any(bool(r["declarations"]) != r["id"].startswith(("U-L", "U-B")) for r in results):
-                raise ValueError("FV1D-U U1L-1 requires bindings for U-L and U-B")
+            full_replay = "benchmarks/ReviewCases/FV1DUnified.lean"
+            native_replay = "benchmarks/ReviewCases/FV1DUnifiedPhysical.lean"
+            native_reference = "benchmarks/ReviewCases/fv1d_unified_physical_reference.py"
+            for path in (kernel_replay, full_replay, native_replay, native_reference):
+                read_source(path)
+            u1l1_revision = "f530dad5b34964e0dc021f8803da2e59490a8d86"
+            acceptance = "reviews/FV1D-U/U1L-1_Acceptance.md"
+            if u1l1_revision.encode() not in read_source(acceptance):
+                raise ValueError("Missing the reviewed U1L-1 revision in its acceptance")
+            reviewed = json.loads(git_blob(u1l1_revision, "specifications/FV1D-unified-results.json"))
+            reviewed_rows = {r["id"]: r for r in reviewed["results"] if r["declarations"]}
+            for r in results:
+                result_id = r["id"]
+                if result_id in reviewed_rows:
+                    if r != reviewed_rows[result_id]:
+                        raise ValueError(f"{result_id} differs from its accepted U1L-1 binding")
+                    continue
+                controls = [oracle, full_replay]
+                if result_id in ("U-S1", "U-I"):
+                    controls += [native_replay, native_reference]
+                if not r["declarations"] or r["controls"] != controls:
+                    raise ValueError(f"{result_id} requires U1L-2 bindings and replay controls")
             fv_indices[milestone] = catalog_index(milestone, record)
             continue
         if milestone == "E1M":

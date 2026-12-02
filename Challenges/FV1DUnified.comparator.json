@@ -5,7 +5,9 @@
     "CFDLean.Verification.FV1DUnifiedVerify.euler_muscl_step_refines",
     "CFDLean.Verification.FV1DUnifiedVerify.burgers_graded_rk2_refines",
     "CFDLean.Verification.FV1DUnifiedVerify.burgers_graded_rk3_refines",
-    "CFDLean.Verification.FV1DUnifiedVerify.burgers_weno_rk2_refines"
+    "CFDLean.Verification.FV1DUnifiedVerify.burgers_weno_rk2_refines",
+    "CFDLean.Verification.FV1DUnifiedVerify.euler_rk2_refines",
+    "CFDLean.Verification.FV1DUnifiedVerify.euler_rk3_refines"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-764 promised theorems, grouped by layer.
+774 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -71,13 +71,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 144 | 7 | 119 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 137 | 0 | 136 | 0 | 1 |
-| **Total** | 764 | 17 | 545 | 30 | 172 |
+| Execution | 147 | 0 | 146 | 0 | 1 |
+| **Total** | 774 | 17 | 555 | 30 | 172 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 575 |
+| FVM | 585 |
 | method-free | 172 |
 
 | Milestone | Status | Theorems |
@@ -111,7 +111,7 @@ that this file equals the generated text. Do not edit by hand.
 | FG | accepted | 2 |
 | FGA | accepted | 4 |
 | E2 | accepted | 6 |
-| FV1D-U | pending | 17 |
+| FV1D-U | pending | 27 |
 
 ## Foundations (12)
 
@@ -775,7 +775,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (137)
+## Execution (147)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -916,3 +916,13 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.burgersNonuniformSsprk2Stages_constant` | U-B3 | FVM | pending | Every graded first-order Burgers SSPRK2 stage preserves constants. |
 | `CFDLean.Exec.burgersNonuniformSsprk3Stages_constant` | U-B3 | FVM | pending | Every graded first-order Burgers SSPRK3 stage preserves constants. |
 | `CFDLean.Exec.burgersWenoSsprk2Stages_constant` | U-B3 | FVM | pending | Every graded WENO Burgers SSPRK2 stage preserves constants. |
+| `CFDLean.Exec.FV1D.eulerSsprk2Step_refines` | U-S1 | FVM | pending | Euler SSPRK2 stores the selected exact-real FE composition. |
+| `CFDLean.Exec.FV1D.eulerSsprk3Step_refines` | U-S1 | FVM | pending | Euler SSPRK3 stores the selected exact-real FE composition. |
+| `CFDLean.Exec.FV1D.eulerSsprk2Stages_weightedTotals` | U-S2 | FVM | pending | Every Euler SSPRK2 FE output and blend preserves the exact weighted totals. |
+| `CFDLean.Exec.FV1D.eulerSsprk3Stages_weightedTotals` | U-S2 | FVM | pending | Every Euler SSPRK3 FE output and blend preserves the exact weighted totals. |
+| `CFDLean.Exec.FV1D.eulerSsprk2Stages_constant` | U-S3 | FVM | pending | Every Euler SSPRK2 FE output and blend preserves an admissible constant. |
+| `CFDLean.Exec.FV1D.eulerSsprk3Stages_constant` | U-S3 | FVM | pending | Every Euler SSPRK3 FE output and blend preserves an admissible constant. |
+| `CFDLean.Exec.FV1D.eulerSsprk2Stage_tracesAdmissible` | U-S4 | FVM | pending | The selected faces are admissible at an admissible Euler SSPRK2 FE input. |
+| `CFDLean.Exec.FV1D.eulerSsprk3Stage_tracesAdmissible` | U-S4 | FVM | pending | The selected faces are admissible at an admissible Euler SSPRK3 FE input. |
+| `CFDLean.Exec.FV1D.burgersStep_dispatch` | U-I | FVM | pending | The shared selectors dispatch Burgers to the frozen array kernels. |
+| `CFDLean.Exec.FV1D.eulerStep_dispatch` | U-I | FVM | pending | The shared selectors dispatch Euler to the frozen array kernels. |

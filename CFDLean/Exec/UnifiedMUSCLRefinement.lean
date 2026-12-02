@@ -58,6 +58,9 @@ private theorem eulerMusclStep_real (L : Limiter) (γ dt : ℝ) (hg : 1 < γ) (w
     hf, CFDLean.FV1D.Reconstruction.step, CFDLean.FV1D.Nonuniform.update, realEulerMusclReconstruction]
   rfl
 
+/-- The Euler MUSCL forward evaluation is exact even when the real input is inadmissible. -/
+alias eulerMusclStep_real_eq := eulerMusclStep_real
+
 /-- U-L2. The Euler MUSCL update represents the exact-real step in length and every component. -/
 theorem eulerMusclStep_refines (L : Limiter) (γ dt : ℝ) (hg : 1 < γ) (_hdt : 0 ≤ dt)
     (w : Array ℝ) (u : Array (EulerState ℝ)) (_hn : 0 < u.size)
@@ -85,6 +88,9 @@ private theorem realEulerMusclPair_const {I : Type} (L : Limiter) (m : Mesh1D I)
       CFDLean.Scalar.FiniteVolume.limitedSlope]
   simp [realEulerMusclPair, CFDLean.FV1D.Nonuniform.slope, CFDLean.FV1D.Nonuniform.backDiff,
     CFDLean.FV1D.Nonuniform.fwdDiff, hs, selectEulerPair]
+
+/-- The selected exact MUSCL pair agrees on a constant field. -/
+alias realEulerMusclPair_constant := realEulerMusclPair_const
 
 /-- U-L5. The selected left and right MUSCL traces preserve an admissible constant. -/
 theorem eulerMusclCell_constant (L : Limiter) (γ : ℝ) (hg : 1 < γ) (w : Array ℝ)
@@ -126,6 +132,9 @@ private theorem eulerWeightedTotals_ofFn {n : Nat} (w : Array ℝ) (U : Fin n �
   intro i
   simp [finCongr, Fin.getElem_fin]
   rfl
+
+/-- A stored Euler field has the weighted totals of its finite-indexed representation. -/
+alias eulerWeightedTotals_eq_ofFn := eulerWeightedTotals_ofFn
 
 /-- U-L6. The same oriented flux occurs in both adjacent updates, preserving each weighted total. -/
 theorem eulerMusclStep_weightedTotals (L : Limiter) (γ dt : ℝ) (hg : 1 < γ) (_hdt : 0 ≤ dt)

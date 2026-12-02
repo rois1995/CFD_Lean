@@ -1136,6 +1136,59 @@
         "reviews/FV1D-U/Contract_Freeze.md",
         "reviews/FV1D-U/Amendment-1_Freeze.md"
       ]
+    },
+    {
+      "id": "unified_1d_euler_ssp_dispatch",
+      "label": "Euler SSP refinement and shared 1D dispatch",
+      "parent": "execution",
+      "kind": "execution",
+      "status": "implemented",
+      "evidence": [
+        {
+          "id": "U-S1",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-S2",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-S3",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-S4",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-I",
+          "type": "result_ids",
+          "status": "pending",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "references/FV1D-unified.md",
+        "reviews/FV1D-U/Contract_Freeze.md"
+      ]
     }
   ],
   "edges": [
@@ -1382,6 +1435,11 @@
     {
       "source": "execution",
       "target": "unified_1d_muscl_burgers_ssp",
+      "kind": "contains"
+    },
+    {
+      "source": "execution",
+      "target": "unified_1d_euler_ssp_dispatch",
       "kind": "contains"
     }
   ]
