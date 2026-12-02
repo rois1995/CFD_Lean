@@ -2,7 +2,7 @@
 
 The [independent scope freeze](../reviews/E1M/Contract_Freeze.md) covers a single Forward Euler step
 of the uniform periodic E0c kernel. The [result map](../specifications/E1M-results.json) binds the
-implementation results. Independent implementation acceptance is pending.
+implementation results. The [independent review](../reviews/E1M/Acceptance.md) accepted E1M-1 through E1M-3.
 
 To instantiate the rational limiter step downstream, use
 `open scoped CFDLean.Exec.E1 CFDLean.Exec.E1.E1M` for the rational `Scalar` and `ScalarSign` instances.

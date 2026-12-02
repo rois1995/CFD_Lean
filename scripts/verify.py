@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "pending", "E1M": "pending"}
+                  "FV1D-U": "pending", "E1M": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -255,7 +255,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "bf2236df1a9f69b414de6c4b6ec255b58e6c29c3010d63c37443e1a315ec8fbb"
+RAW_TYPES_SHA256 = "3fded214e726e03d8f0ee9227336b573221b90b6199661517fffe6878729c28e"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1247,9 +1247,12 @@ def main(record_raw_types=False):
                 reviewed["results"][2] | {"controls": [replay]},
             ]
             del executed[-1]["planned_controls"]
-            if record != (reviewed | {"status": "implemented", "freeze_record": freeze, "results": executed}):
+            acceptance = "reviews/E1M/Acceptance.md"
+            if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
+                                     "acceptance": acceptance, "results": executed}):
                 raise ValueError("Incomplete E1M implementation bindings or changed frozen scope")
             read_source(replay)
+            read_source(acceptance)
             fv_indices[milestone] = catalog_index(milestone, record)
             continue
         if milestone == "FP-1":
@@ -1374,7 +1377,7 @@ def main(record_raw_types=False):
     files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
                                           "reviews/E1M/Contract_Freeze.md"))
     if "E1M" in fv_indices:
-        files.append(ROOT / "benchmarks/E1LimiterReplay.lean")
+        files.extend(ROOT / path for path in ("benchmarks/E1LimiterReplay.lean", "reviews/E1M/Acceptance.md"))
     for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)

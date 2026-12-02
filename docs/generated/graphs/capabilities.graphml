@@ -222,6 +222,14 @@
       <data key="node_parent">machine_arithmetic</data>
       <data key="node_status">accepted</data>
     </node>
+    <node id="e1m">
+      <data key="node_docs">["references/E1M.md", "reviews/E1M/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "E1M", "paths": ["specifications/E1M-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_kind">certificate</data>
+      <data key="node_label">E1M one-step binary64 certificate for uniform Burgers MUSCL</data>
+      <data key="node_parent">machine_arithmetic</data>
+      <data key="node_status">accepted</data>
+    </node>
     <node id="multidimensional">
       <data key="node_docs">[]</data>
       <data key="node_evidence">[]</data>
@@ -475,6 +483,9 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="machine_arithmetic" target="e1">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="machine_arithmetic" target="e1m">
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="cfd_lean" target="multidimensional">
