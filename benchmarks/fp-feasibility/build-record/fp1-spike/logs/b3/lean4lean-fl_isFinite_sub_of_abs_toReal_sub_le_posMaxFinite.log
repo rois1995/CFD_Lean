@@ -1,0 +1,5 @@
+command: lean4lean --import <scratch>/b3/exp/fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite.ndjson
+uncaught exception: at _private.FloatLib.Floats.ExecFloat.Backends.Compiled.Word.Full.Subtraction.Proof.0.FloatLib.Floats.Formats.BinaryInterchange.Model.NativeBinary64.addComponents_same_equal: (kernel) deterministic timeout
+Command exited with non-zero status 1
+time 15.80 s peak 134356 kB exit 1
+timeout-exit 1

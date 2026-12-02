@@ -1,0 +1,58 @@
+import CFDLean.Exec.E1.Binary64
+import FloatLib.Floats.Formats.IEEE754.Native.AddSub
+import FloatLib.Floats.Formats.IEEE754.Native.MulDiv
+import FloatLib.Floats.Formats.IEEE754.Native.Roundoff
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Semantics
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.DivisionSemantics
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Finiteness
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.SignedSemantics.Subtraction
+import FloatLib.Floats.Formats.BinaryInterchange.Analysis.StandardModel
+import FloatLib.Floats.Formats.BinaryInterchange.IntervalSemantics.Order
+
+/-! FP-1 packaging spike: the FloatLib declarations the FP-1 proposal composes, with their axioms.
+The FP-1 axiom audit allows only `propext`, `Classical.choice` and `Quot.sound`. -/
+
+open FloatLib.Floats.Formats.BinaryInterchange
+
+-- binary64 constants
+example : Model.unitRoundoffAt FloatFormat.binary64 = (2 : ℝ) ^ (-53 : ℤ) := by
+  rw [Model.unitRoundoffAt_eq]; rfl
+example : Model.underflowErrorAt FloatFormat.binary64 = (2 : ℝ) ^ (-1075 : ℤ) := by
+  rw [Model.underflowErrorAt_eq]; rfl
+
+-- FP-1a decoder agreement
+#print axioms FloatLib.Floats.ExecFloat.Binary.toModel_ofFloat
+#print axioms FloatLib.Floats.ExecFloat.Binary.isFinite_ofFloat
+#print axioms Model.toModel_ofFloatModel
+#print axioms Model.toReal_eq_unpackedToReal_toModel
+#print axioms Model.unpackedToReal_zero
+#print axioms Model.unpackedToReal_finite
+-- FP-1b standard model, step (i) and step (ii)
+#print axioms FloatLib.Floats.ExecFloat.Binary.ofFloat_add_of_isFinite
+#print axioms FloatLib.Floats.ExecFloat.Binary.ofFloat_sub_of_isFinite
+#print axioms FloatLib.Floats.ExecFloat.Binary.ofFloat_mul_of_isFinite
+#print axioms FloatLib.Floats.ExecFloat.Binary.ofFloat_div_of_isFinite
+#print axioms Model.abs_toReal_add_sub_le_unitRoundoffAt
+#print axioms Model.abs_toReal_sub_sub_le_unitRoundoffAt
+#print axioms Model.toReal_mul_eq_roundAt
+#print axioms Model.toReal_div_eq_roundAt
+#print axioms Model.abs_roundAt_sub_le_unitRoundoffAt
+#print axioms Model.unitRoundoffAt_eq
+#print axioms Model.underflowErrorAt_eq
+-- FP-1c no overflow
+#print axioms Model.isFinite_add_of_abs_toReal_add_le_posMaxFinite
+#print axioms Model.isFinite_sub_of_abs_toReal_sub_le_posMaxFinite
+#print axioms Model.isFinite_mul_of_abs_mul_le_posMaxFinite
+#print axioms Model.isFinite_div_of_abs_div_le_posMaxFinite
+#print axioms Model.toReal_posMaxFinite_ieee
+-- FP-1d exact operations
+#print axioms FloatLib.Floats.ExecFloat.Binary.toReal_ofFloat_neg
+#print axioms FloatLib.Floats.ExecFloat.Binary.isFinite_ofFloat_neg
+#print axioms Model.toReal_neg
+#print axioms Model.Interval.le_iff_toReal_le_of_isFinite
+#print axioms Model.ofFloatModel_pack
+-- eta = 0 for + and -: exact sums below the normal range
+#print axioms Model.genericFormat_add_of_abs_lt_minNormalAt
+#print axioms FloatLib.Floats.ExecFloat.Binary.ofFloat_ofNat
+-- accepted E1 decoder
+#print axioms CFDLean.Exec.E1.value_isSome

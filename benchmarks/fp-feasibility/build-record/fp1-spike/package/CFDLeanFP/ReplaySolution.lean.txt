@@ -1,0 +1,59 @@
+import CFDLean.Exec.E1.Binary64
+import FloatLib.Floats.Formats.IEEE754.Native.AddSub
+import FloatLib.Floats.Formats.IEEE754.Native.MulDiv
+import FloatLib.Floats.Formats.IEEE754.Native.Roundoff
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Semantics
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.DivisionSemantics
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.Finiteness
+import FloatLib.Floats.Formats.BinaryInterchange.Arithmetic.SignedSemantics.Subtraction
+import FloatLib.Floats.Formats.BinaryInterchange.Analysis.StandardModel
+import FloatLib.Floats.Formats.BinaryInterchange.IntervalSemantics.Order
+import CFDLeanFP.Controls
+import CFDLeanFP.Decode
+import CFDLeanFP.SubRoute
+
+/-! Spike solution: each statement proved by the FloatLib declaration or the control. -/
+
+namespace CFDLeanFP.Replay
+
+theorem fl_toModel_ofFloat : type_of% @FloatLib.Floats.ExecFloat.Binary.toModel_ofFloat := @FloatLib.Floats.ExecFloat.Binary.toModel_ofFloat
+theorem fl_isFinite_ofFloat : type_of% @FloatLib.Floats.ExecFloat.Binary.isFinite_ofFloat := @FloatLib.Floats.ExecFloat.Binary.isFinite_ofFloat
+theorem fl_toModel_ofFloatModel : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.toModel_ofFloatModel := @FloatLib.Floats.Formats.BinaryInterchange.Model.toModel_ofFloatModel
+theorem fl_toReal_eq_unpackedToReal_toModel : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_eq_unpackedToReal_toModel := @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_eq_unpackedToReal_toModel
+theorem fl_unpackedToReal_zero : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.unpackedToReal_zero := @FloatLib.Floats.Formats.BinaryInterchange.Model.unpackedToReal_zero
+theorem fl_unpackedToReal_finite : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.unpackedToReal_finite := @FloatLib.Floats.Formats.BinaryInterchange.Model.unpackedToReal_finite
+theorem fl_ofFloat_add_of_isFinite : type_of% @FloatLib.Floats.ExecFloat.Binary.ofFloat_add_of_isFinite := @FloatLib.Floats.ExecFloat.Binary.ofFloat_add_of_isFinite
+theorem fl_ofFloat_sub_of_isFinite : type_of% @FloatLib.Floats.ExecFloat.Binary.ofFloat_sub_of_isFinite := @FloatLib.Floats.ExecFloat.Binary.ofFloat_sub_of_isFinite
+theorem fl_ofFloat_mul_of_isFinite : type_of% @FloatLib.Floats.ExecFloat.Binary.ofFloat_mul_of_isFinite := @FloatLib.Floats.ExecFloat.Binary.ofFloat_mul_of_isFinite
+theorem fl_ofFloat_div_of_isFinite : type_of% @FloatLib.Floats.ExecFloat.Binary.ofFloat_div_of_isFinite := @FloatLib.Floats.ExecFloat.Binary.ofFloat_div_of_isFinite
+theorem fl_abs_toReal_add_sub_le_unitRoundoffAt : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.abs_toReal_add_sub_le_unitRoundoffAt := @FloatLib.Floats.Formats.BinaryInterchange.Model.abs_toReal_add_sub_le_unitRoundoffAt
+theorem fl_abs_toReal_sub_sub_le_unitRoundoffAt : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.abs_toReal_sub_sub_le_unitRoundoffAt := @FloatLib.Floats.Formats.BinaryInterchange.Model.abs_toReal_sub_sub_le_unitRoundoffAt
+theorem fl_toReal_mul_eq_roundAt : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_mul_eq_roundAt := @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_mul_eq_roundAt
+theorem fl_toReal_div_eq_roundAt : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_div_eq_roundAt := @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_div_eq_roundAt
+theorem fl_abs_roundAt_sub_le_unitRoundoffAt : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.abs_roundAt_sub_le_unitRoundoffAt := @FloatLib.Floats.Formats.BinaryInterchange.Model.abs_roundAt_sub_le_unitRoundoffAt
+theorem fl_unitRoundoffAt_eq : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.unitRoundoffAt_eq := @FloatLib.Floats.Formats.BinaryInterchange.Model.unitRoundoffAt_eq
+theorem fl_underflowErrorAt_eq : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.underflowErrorAt_eq := @FloatLib.Floats.Formats.BinaryInterchange.Model.underflowErrorAt_eq
+theorem fl_isFinite_add_of_abs_toReal_add_le_posMaxFinite : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_add_of_abs_toReal_add_le_posMaxFinite := @FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_add_of_abs_toReal_add_le_posMaxFinite
+theorem fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_sub_of_abs_toReal_sub_le_posMaxFinite := @FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_sub_of_abs_toReal_sub_le_posMaxFinite
+theorem fl_isFinite_mul_of_abs_mul_le_posMaxFinite : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_mul_of_abs_mul_le_posMaxFinite := @FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_mul_of_abs_mul_le_posMaxFinite
+theorem fl_isFinite_div_of_abs_div_le_posMaxFinite : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_div_of_abs_div_le_posMaxFinite := @FloatLib.Floats.Formats.BinaryInterchange.Model.isFinite_div_of_abs_div_le_posMaxFinite
+theorem fl_toReal_posMaxFinite_ieee : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_posMaxFinite_ieee := @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_posMaxFinite_ieee
+theorem fl_toReal_ofFloat_neg : type_of% @FloatLib.Floats.ExecFloat.Binary.toReal_ofFloat_neg := @FloatLib.Floats.ExecFloat.Binary.toReal_ofFloat_neg
+theorem fl_isFinite_ofFloat_neg : type_of% @FloatLib.Floats.ExecFloat.Binary.isFinite_ofFloat_neg := @FloatLib.Floats.ExecFloat.Binary.isFinite_ofFloat_neg
+theorem fl_toReal_neg : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_neg := @FloatLib.Floats.Formats.BinaryInterchange.Model.toReal_neg
+theorem fl_le_iff_toReal_le_of_isFinite : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.Interval.le_iff_toReal_le_of_isFinite := @FloatLib.Floats.Formats.BinaryInterchange.Model.Interval.le_iff_toReal_le_of_isFinite
+theorem fl_ofFloatModel_pack : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.ofFloatModel_pack := @FloatLib.Floats.Formats.BinaryInterchange.Model.ofFloatModel_pack
+theorem fl_genericFormat_add_of_abs_lt_minNormalAt : type_of% @FloatLib.Floats.Formats.BinaryInterchange.Model.genericFormat_add_of_abs_lt_minNormalAt := @FloatLib.Floats.Formats.BinaryInterchange.Model.genericFormat_add_of_abs_lt_minNormalAt
+theorem fl_ofFloat_ofNat : type_of% @FloatLib.Floats.ExecFloat.Binary.ofFloat_ofNat := @FloatLib.Floats.ExecFloat.Binary.ofFloat_ofNat
+theorem c1_point_one_add_point_two : type_of% @CFDLeanFP.Controls.c1_point_one_add_point_two := @CFDLeanFP.Controls.c1_point_one_add_point_two
+theorem c2_subnormal_add_exact : type_of% @CFDLeanFP.Controls.c2_subnormal_add_exact := @CFDLeanFP.Controls.c2_subnormal_add_exact
+theorem c3_subnormal_mul : type_of% @CFDLeanFP.Controls.c3_subnormal_mul := @CFDLeanFP.Controls.c3_subnormal_mul
+theorem c4_subnormal_div : type_of% @CFDLeanFP.Controls.c4_subnormal_div := @CFDLeanFP.Controls.c4_subnormal_div
+theorem c5_overflow_add : type_of% @CFDLeanFP.Controls.c5_overflow_add := @CFDLeanFP.Controls.c5_overflow_add
+theorem c6_two : type_of% @CFDLeanFP.Controls.c6_two := @CFDLeanFP.Controls.c6_two
+theorem c7_max_signed_zero : type_of% @CFDLeanFP.Controls.c7_max_signed_zero := @CFDLeanFP.Controls.c7_max_signed_zero
+theorem c8_max_distinct : type_of% @CFDLeanFP.Controls.c8_max_distinct := @CFDLeanFP.Controls.c8_max_distinct
+theorem value_eq_match : type_of% @CFDLeanFP.Decode.value_eq_match := @CFDLeanFP.Decode.value_eq_match
+theorem sub_eq_add_neg_route (x y : Float) : x - y = x + -y := CFDLeanFP.SubRoute.float_sub_eq_add_neg x y
+
+end CFDLeanFP.Replay

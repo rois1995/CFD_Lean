@@ -1,0 +1,8 @@
+command: nanoda_bin <scratch>/b3/exp/fl_abs_toReal_sub_sub_le_unitRoundoffAt.nanoda.json
+
+thread 'thread_1' (3946806) has overflowed its stack
+fatal runtime error: stack overflow, aborting
+timeout: il comando monitorato ha eseguito il dump del nucleo
+Command terminated by signal 6
+time 19.31 s peak 876912 kB exit 0
+timeout-exit 134

@@ -1,0 +1,7 @@
+command: (in fp/, FloatLib build directory removed first) LEAN_NUM_THREADS=2 systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 /usr/bin/time -v lake build CFDLeanFP
+built modules: 453
+built FloatLib modules: 453
+error lines: 0
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 11:34.23
+	Maximum resident set size (kbytes): 1762124
+	Exit status: 0

@@ -1,0 +1,5 @@
+command: con-leche <scratch>/b3/exp/fl_abs_toReal_sub_sub_le_unitRoundoffAt.ndjson
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 20038 declarations (--verified)
+time 24.65 s peak 255932 kB exit 0
+timeout-exit 0

@@ -1,0 +1,24 @@
+#!/bin/bash
+# B3.2: isolate the slow declaration for leanchecker-paranoid by export prefixes and by axiomatizing it.
+S=<scratch>
+B=$S/b3; T=$HOME/.elan/toolchains/leanprover--lean4---v4.36.0/bin; E=$B/exp/fl_ofFloat_sub_of_isFinite.ndjson
+CAP="systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19"
+L=1010823   # line of the thm addComponents_same_equal (decl #9546 of 20908)
+head -n $((L-1)) $E > $B/exp/prefix-before.ndjson
+head -n $L $E > $B/exp/prefix-with.ndjson
+awk -v L=$L 'NR==L { match($0, /"name":[0-9]+/); n=substr($0,RSTART,RLENGTH); match($0, /"type":[0-9]+/); t=substr($0,RSTART,RLENGTH); print "{\"axiom\":{\"isUnsafe\":false,\"levelParams\":[]," n "," t "}}"; next } { print }' $E > $B/exp/full-axiomatized.ndjson
+sed -n ${L}p $B/exp/full-axiomatized.ndjson > $B/logs/axiomatized-line.txt
+run() { # name checker file timeout
+  LOG=$B/logs/b32-$1.log
+  echo "command: $2 --silent --from-export $(basename $3) (timeout $4 s)" > $LOG
+  /usr/bin/time -f "time %e s peak %M kB exit %x" -a -o $LOG systemd-run --user --scope -q -p RuntimeMaxSec=$4 -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 $T/$2 --silent --from-export $3 >> $LOG 2>&1
+  echo "timeout-exit $?" >> $LOG
+  echo "end $(date -Is) b32 $1: $(tail -2 $LOG | tr '\n' ' ')" >> $B/logs/progress.txt
+}
+run paranoid-prefix-before leanchecker-paranoid $B/exp/prefix-before.ndjson 1200
+run default-prefix-before leanchecker $B/exp/prefix-before.ndjson 1200
+run default-prefix-with leanchecker $B/exp/prefix-with.ndjson 1200
+run paranoid-full-axiomatized leanchecker-paranoid $B/exp/full-axiomatized.ndjson 1200
+run default-full-axiomatized leanchecker $B/exp/full-axiomatized.ndjson 1200
+run paranoid-prefix-with leanchecker-paranoid $B/exp/prefix-with.ndjson 1200
+echo DONE-2 >> $B/logs/progress.txt
