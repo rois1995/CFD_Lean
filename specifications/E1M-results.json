@@ -1,0 +1,43 @@
+{
+  "scope": "specifications/E1M-limiter-proposal.md",
+  "scope_sha256": "7d103baaa9e04e4e1d6011837a5838477f9e4f84329920154d4625c3ce32a5e7",
+  "status": "proposed",
+  "kernel_revision": "afa398913c04022eb816566533ada8e40fc6c930",
+  "kernel": "CFDLean.Exec.limiterEulerStepArray",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "kernel_source_sha256": {
+    "CFDLean/Exec/Kernel.lean": "5a01cf45d28ff448ef4a9e823d5c9c6ebb23819ebea49045139b953b90b692ac",
+    "CFDLean/Exec/MusclKernel.lean": "adf7819d7da436a969a52c76443f61b2661691da03f2d8dd7086f8aa9acac380",
+    "CFDLean/Exec/LimiterKernel.lean": "ca3223409971be33a593ed31d8e28f64a55e74a083711393ed96db7c9bf32e50",
+    "CFDLean/Exec/LimiterRefinement.lean": "33570793580a9bc61bd13b992a7d665fc5cefb6aa53fd81d9e02ad2d16910e03",
+    "CFDLean/Exec/RealScalar.lean": "1ffa874a796385474f160a5508233bf91d48a356d655477beacb78e9ca5ad17c",
+    "CFDLean/Exec/RealScalarSign.lean": "d0959ddb8e4b4cda2b31b5cc1947ae3bbea5cfb7450ad8f0d12334497d43a6e2"
+  },
+  "proposal_oracle": "benchmarks/ReviewCases/e1m_limiter_oracle.py",
+  "proposal_oracle_sha256": "ca83adba9c9ddb5d0ccc6703f9817e3a74df594950ad2d54a8a11c0eed279ae6",
+  "results": [
+    {
+      "id": "E1M-1",
+      "claim": "Rational E0c Forward Euler execution casts to the exact-real periodic kernel for all six limiters",
+      "declarations": []
+    },
+    {
+      "id": "E1M-2",
+      "claim": "A fail-closed one-step checker binds observed words and proves the real per-cell budget, including across machine/exact branch differences",
+      "declarations": []
+    },
+    {
+      "id": "E1M-3",
+      "claim": "Native and exact replay for every limiter, underflow sign flips, rejection and acceptance controls, and checker-cost observations",
+      "declarations": [],
+      "planned_controls": [
+        "benchmarks/E1LimiterReplay.lean"
+      ]
+    }
+  ],
+  "propagation": {
+    "status": "proposal-only",
+    "deferred_milestone": "E1I",
+    "recommended_option": "verified dyadic interval trajectory enclosure"
+  }
+}
