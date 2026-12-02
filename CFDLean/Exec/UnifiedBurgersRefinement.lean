@@ -7,7 +7,7 @@ noncomputable section
 namespace CFDLean.Exec
 
 open Periodic
-open FV1D (samples)
+open _root_.CFDLean.Exec.FV1D (samples axpby_samples)
 
 variable {n : ℕ} [NeZero n]
 
@@ -17,7 +17,9 @@ theorem burgersNonuniformSsprk2_refines (w : Array ℝ) (hw : w.size = n)
     (u : ZMod n → ℝ) (old : Array ℝ) (hu : old = samples u) :
     burgersNonuniformSsprk2 dt w old =
       samples (Time.SSP.ssprk2 (Burgers.Nonuniform.firstOrderStep (meshOf w hw hp) dt) u) := by
-  rw [burgersNonuniformSsprk2, burgers_nonuniform_refines dt w hw hp u old hu,
+  have half : (Scalar.half : ℝ) = 1 / 2 := rfl
+  simp only [burgersNonuniformSsprk2, half]
+  rw [burgers_nonuniform_refines dt w hw hp u old hu,
     burgers_nonuniform_refines dt w hw hp _ _ rfl, hu, axpby_samples]
   rfl
 
@@ -27,7 +29,9 @@ theorem burgersNonuniformSsprk3_refines (w : Array ℝ) (hw : w.size = n)
     (u : ZMod n → ℝ) (old : Array ℝ) (hu : old = samples u) :
     burgersNonuniformSsprk3 dt w old =
       samples (Time.SSP.ssprk3 (Burgers.Nonuniform.firstOrderStep (meshOf w hw hp) dt) u) := by
-  rw [burgersNonuniformSsprk3, burgers_nonuniform_refines dt w hw hp u old hu,
+  have half : (Scalar.half : ℝ) = 1 / 2 := rfl
+  simp only [burgersNonuniformSsprk3, half]
+  rw [burgers_nonuniform_refines dt w hw hp u old hu,
     burgers_nonuniform_refines dt w hw hp _ _ rfl, hu, axpby_samples,
     burgers_nonuniform_refines dt w hw hp _ _ rfl, axpby_samples]
   rfl
@@ -50,6 +54,7 @@ private theorem wenoStage_represents (w : Array ℝ) (hw : w.size = n)
   simpa only [getElem?_pos (burgersWenoStep ε.val dt w u) i.val hi, Option.getD_some] using
     burgersWenoStep_refines ε dt w u hw hp i
 
+omit [NeZero n] in
 /-- U-B1. The graded WENO SSPRK2 kernel represents the B-F composition. -/
 theorem burgersWenoSsprk2_refines (_hn : 0 < n) (w : Array ℝ) (hw : w.size = n)
     (hp : ∀ i : Fin w.size, 0 < w[i]) (ε : {x : ℝ // 0 < x}) (dt : ℝ) (_hdt : 0 ≤ dt)
