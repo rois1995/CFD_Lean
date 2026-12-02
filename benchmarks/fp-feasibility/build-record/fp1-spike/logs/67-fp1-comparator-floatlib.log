@@ -1,0 +1,16 @@
+note: 29 FloatLib declarations in one configuration, timeout 900 s
+Resolving dependencies
+Building CFDLeanFP.ReplayChallenge
+⚠ [5104/5105] Replayed CFDLeanFP.ReplayChallenge
+Build completed successfully (5105 jobs).
+Building CFDLeanFP.ReplaySolution
+Build completed successfully (5105 jobs).
+Running Lean paranoid kernel on solution
+Command exited with non-zero status 124
+	Command being timed: "timeout 900 ~/.elan/bin/lake comparator --paranoid --config FP1ReplayFloatLib.comparator.json"
+	User time (seconds): 11.97
+	System time (seconds): 0.57
+	Percent of CPU this job got: 1%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 15:00.00
+	Maximum resident set size (kbytes): 432060
+	Exit status: 124

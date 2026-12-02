@@ -1,0 +1,55 @@
+command: lake comparator --config b3-lean4lean.comparator.json (no --paranoid)
+{"challenge_module": "CFDLeanFP.ReplayChallenge", "solution_module": "CFDLeanFP.ReplaySolution", "theorem_names": ["CFDLeanFP.Replay.fl_ofFloat_sub_of_isFinite"], "definition_names": [], "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"], "external_kernels": {"lean4lean": ["lean4lean", "--import"]}}
++1s Resolving dependencies
++1s Building CFDLeanFP.ReplayChallenge
++4s ℹ [5104/5107] Replayed CFDLeanFP.Decode
++4s info: CFDLeanFP/Decode.lean:19:0: 'CFDLeanFP.Decode.value_eq_match' depends on axioms: [propext, Classical.choice, Quot.sound]
++4s ⚠ [5106/5107] Replayed CFDLeanFP.ReplayChallenge
++4s warning: CFDLeanFP/ReplayChallenge.lean:19:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:20:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:21:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:22:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:23:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:24:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:25:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:26:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:27:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:28:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:29:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:30:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:31:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:32:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:33:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:34:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:35:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:36:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:37:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:38:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:39:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:40:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:41:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:42:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:43:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:44:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:45:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:46:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:47:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:48:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:49:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:50:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:51:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:52:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:53:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:54:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:55:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:56:8: declaration uses `sorry`
++4s warning: CFDLeanFP/ReplayChallenge.lean:57:8: declaration uses `sorry`
++4s Build completed successfully (5107 jobs).
++10s Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, CFDLeanFP.Replay.fl_ofFloat_sub_of_isFinite, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from CFDLeanFP.ReplayChallenge
++10s Building CFDLeanFP.ReplaySolution
++13s ℹ [5104/5109] Replayed CFDLeanFP.Decode
++13s info: CFDLeanFP/Decode.lean:19:0: 'CFDLeanFP.Decode.value_eq_match' depends on axioms: [propext, Classical.choice, Quot.sound]
++13s Build completed successfully (5109 jobs).
++31s Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, CFDLeanFP.Replay.fl_ofFloat_sub_of_isFinite, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from CFDLeanFP.ReplaySolution
++31s Running lean4lean kernel on solution
+note: stopped by hand at 11:07:47, about 25 min after lean4lean started (11:07:39); 'timeout 420' did not stop the sandboxed kernel

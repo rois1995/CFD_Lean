@@ -1,0 +1,3 @@
+command: leanchecker-paranoid --silent --from-export full-axiomatized.ndjson (timeout 1200 s)
+time 31.87 s peak 249876 kB exit 0
+timeout-exit 0

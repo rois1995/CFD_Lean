@@ -1,0 +1,45 @@
+export fl_abs_toReal_sub_sub_le_unitRoundoffAt
+export fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite
+start 2026-12-01T10:13:55+01:00 con-ron fl_ofFloat_sub_of_isFinite
+end 2026-12-01T10:14:29+01:00 con-ron fl_ofFloat_sub_of_isFinite: time 34.18 s peak 493224 kB exit 0 timeout-exit 0
+start 2026-12-01T10:14:29+01:00 con-ron fl_abs_toReal_sub_sub_le_unitRoundoffAt
+end 2026-12-01T10:15:02+01:00 con-ron fl_abs_toReal_sub_sub_le_unitRoundoffAt: time 32.56 s peak 493492 kB exit 0 timeout-exit 0
+start 2026-12-01T10:15:02+01:00 con-ron fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite
+end 2026-12-01T10:15:40+01:00 con-ron fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite: time 38.30 s peak 349540 kB exit 0 timeout-exit 0
+start 2026-12-01T10:15:40+01:00 con-leche fl_ofFloat_sub_of_isFinite
+end 2026-12-01T10:16:11+01:00 con-leche fl_ofFloat_sub_of_isFinite: time 30.28 s peak 244824 kB exit 0 timeout-exit 0
+start 2026-12-01T10:16:11+01:00 con-leche fl_abs_toReal_sub_sub_le_unitRoundoffAt
+end 2026-12-01T10:16:35+01:00 con-leche fl_abs_toReal_sub_sub_le_unitRoundoffAt: time 24.65 s peak 255932 kB exit 0 timeout-exit 0
+start 2026-12-01T10:16:35+01:00 con-leche fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite
+end 2026-12-01T10:16:55+01:00 con-leche fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite: time 19.59 s peak 212420 kB exit 0 timeout-exit 0
+start 2026-12-01T10:16:55+01:00 nanoda fl_ofFloat_sub_of_isFinite
+end 2026-12-01T10:17:10+01:00 nanoda fl_ofFloat_sub_of_isFinite: time 15.21 s peak 889108 kB exit 0 timeout-exit 134
+start 2026-12-01T10:17:10+01:00 nanoda fl_abs_toReal_sub_sub_le_unitRoundoffAt
+end 2026-12-01T10:17:29+01:00 nanoda fl_abs_toReal_sub_sub_le_unitRoundoffAt: time 19.31 s peak 876912 kB exit 0 timeout-exit 134
+start 2026-12-01T10:17:29+01:00 nanoda fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite
+end 2026-12-01T10:17:50+01:00 nanoda fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite: time 20.35 s peak 828664 kB exit 0 timeout-exit 134
+start 2026-12-01T10:17:50+01:00 lean4lean fl_ofFloat_sub_of_isFinite
+end 2026-12-01T10:19:17+01:00 lean4lean fl_ofFloat_sub_of_isFinite: time 87.28 s peak 214184 kB exit 1 timeout-exit 1
+start 2026-12-01T10:19:17+01:00 lean4lean fl_abs_toReal_sub_sub_le_unitRoundoffAt
+end 2026-12-01T10:20:31+01:00 lean4lean fl_abs_toReal_sub_sub_le_unitRoundoffAt: time 73.87 s peak 205664 kB exit 1 timeout-exit 1
+start 2026-12-01T10:20:31+01:00 lean4lean fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite
+end 2026-12-01T10:20:47+01:00 lean4lean fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite: time 15.80 s peak 134356 kB exit 1 timeout-exit 1
+DONE
+end 2026-12-01T11:00:22+01:00 harness nanoda fl_ofFloat_sub_of_isFinite: +85s nanoda kernel rejected the solution  time 1800.01 s peak 349744 kB exit 124
+end 2026-12-01T11:03:01+01:00 b33 route: 6 accepts; time 32.53 s peak 133140 kB exit 0
+end 2026-12-01T11:06:05+01:00 b33 routeset: 6 accepts; time 184.04 s peak 352140 kB exit 0
+DONE-3
+end 2026-12-01T11:15:01+01:00 harness nanoda fl_abs_toReal_sub_sub_le_unitRoundoffAt: +39s nanoda kernel rejected the solution  time 420.17 s peak 321796 kB exit 0
+end 2026-12-01T11:22:01+01:00 harness lean4lean fl_abs_toReal_sub_sub_le_unitRoundoffAt: +59s lean4lean kernel rejected the solution  time 420.10 s peak 321608 kB exit 0
+end 2026-12-01T11:29:02+01:00 harness nanoda fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite: +25s nanoda kernel rejected the solution  time 420.17 s peak 243556 kB exit 0
+end 2026-12-01T11:36:02+01:00 harness lean4lean fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite: +35s lean4lean kernel rejected the solution  time 420.12 s peak 243616 kB exit 0
+end 2026-12-01T11:37:03+01:00 harness nanoda fl_ofFloat_add_of_isFinite: +37s nanoda kernel accepts the solution +61s Lean default kernel accepts the solution  time 60.63 s peak 343996 kB exit 0
+end 2026-12-01T11:38:38+01:00 harness lean4lean fl_ofFloat_add_of_isFinite: +66s lean4lean kernel accepts the solution +95s Lean default kernel accepts the solution  time 95.33 s peak 343672 kB exit 0
+DONE-H
+end 2026-12-01T11:38:56+01:00 b32 paranoid-prefix-before: time 17.95 s peak 120336 kB exit 0 timeout-exit 0
+end 2026-12-01T11:39:12+01:00 b32 default-prefix-before: time 15.57 s peak 194740 kB exit 0 timeout-exit 0
+end 2026-12-01T11:59:13+01:00 b32 default-prefix-with: time 1200.58 s peak 8854264 kB exit 0 timeout-exit 143
+end 2026-12-01T11:59:44+01:00 b32 paranoid-full-axiomatized: time 31.87 s peak 249876 kB exit 0 timeout-exit 0
+end 2026-12-01T12:00:09+01:00 b32 default-full-axiomatized: time 24.69 s peak 295192 kB exit 0 timeout-exit 0
+end 2026-12-01T12:20:10+01:00 b32 paranoid-prefix-with: time 1200.81 s peak 7008324 kB exit 0 timeout-exit 143
+DONE-2

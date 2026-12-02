@@ -1,0 +1,1 @@
+{"challenge_module": "CFDLeanFP.ReplayChallenge", "solution_module": "CFDLeanFP.ReplaySolution", "theorem_names": ["CFDLeanFP.Replay.sub_eq_add_neg_route"], "definition_names": [], "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]}

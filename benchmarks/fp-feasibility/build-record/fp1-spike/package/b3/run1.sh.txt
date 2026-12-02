@@ -1,0 +1,35 @@
+#!/bin/bash
+# B3.1: remaining kernels on the three subtraction lemmas, each alone, outside the harness.
+S=<scratch>
+B=$S/b3; FP=$S/fpspike/cfd/fp; T=$HOME/.elan/toolchains/leanprover--lean4---v4.36.0/bin
+CAP="systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19"
+export LEAN_NUM_THREADS=2
+LEMMAS="fl_ofFloat_sub_of_isFinite fl_abs_toReal_sub_sub_le_unitRoundoffAt fl_isFinite_sub_of_abs_toReal_sub_le_posMaxFinite"
+cd $FP
+for L in $LEMMAS; do
+  E=$B/exp/$L.ndjson
+  if [ ! -s $E ]; then
+    echo "export $L" >> $B/logs/progress.txt
+    /usr/bin/time -f "time %e s peak %M kB exit %x" -o $B/logs/export-$L.time $CAP lake env leanexport CFDLeanFP.ReplaySolution -- CFDLeanFP.Replay.$L > $E
+    wc -l < $E >> $B/logs/export-$L.time
+  fi
+  # harness's own nanoda-like configuration, verbatim fields
+  printf '{"use_stdin":false,"export_file_path":"%s","permitted_axioms":["propext","Quot.sound","Classical.choice"],"unpermitted_axiom_hard_error":false,"num_threads":4,"nat_extension":true,"string_extension":true}' $E > $B/exp/$L.nanoda.json
+done
+for K in con-ron con-leche nanoda lean4lean; do
+  for L in $LEMMAS; do
+    E=$B/exp/$L.ndjson
+    case $K in
+      nanoda) CMD="$T/nanoda_bin $B/exp/$L.nanoda.json";;
+      lean4lean) CMD="$T/lean4lean --import $E";;
+      *) CMD="$T/$K $E";;
+    esac
+    LOG=$B/logs/$K-$L.log
+    echo "command: $CMD" | sed "s|$S|<scratch>|g; s|$HOME/.elan/toolchains/leanprover--lean4---v4.36.0/bin/||g" > $LOG
+    echo "start $(date -Is) $K $L" >> $B/logs/progress.txt
+    /usr/bin/time -f "time %e s peak %M kB exit %x" -a -o $LOG timeout 1800 $CAP $CMD >> $LOG 2>&1
+    echo "timeout-exit $?" >> $LOG
+    echo "end $(date -Is) $K $L: $(tail -2 $LOG | tr '\n' ' ')" >> $B/logs/progress.txt
+  done
+done
+echo DONE >> $B/logs/progress.txt
