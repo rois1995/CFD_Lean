@@ -64,7 +64,7 @@ where
   split : List String → Except String (List String × List (String × String))
     | [] => pure ([], [])
     | flag :: value :: rest => do
-      if flag == "--widths" || flag == "--limiter" then
+      if flag == "--model" || flag == "--widths" || flag == "--limiter" then
         let (kept, flags) ← split rest
         return (flag :: value :: kept, flags)
       if numericalFlag flag then

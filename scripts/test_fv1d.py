@@ -172,6 +172,14 @@ class DriverTests(unittest.TestCase):
                 self.assertEqual(subprocess.run([BIN/"fv1d", *args], capture_output=True).returncode, 1)
 
 
+    def test_unified_cli_options_before_model(self):
+        for model in ("burgers", "euler"):
+            self.assertEqual(
+                output("--steps", "1", "--cfl", ".2", "--model", model, "8"),
+                output("--model", model, "8", "--steps", "1", "--cfl", ".2"),
+            )
+
+
     def test_unified_cli_rejects_bad_options(self):
         for model in ("burgers", "euler"):
             for args in (

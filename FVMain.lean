@@ -428,12 +428,12 @@ def main (args : List String) : IO UInt32 := do
   let (args, output) ← match RunOutput.parse args with
     | .ok result => pure result
     | .error e => return ← bad e
-  let "--model" :: model :: rest := args | return ← bad "select a model"
-  if model != "burgers" && model != "euler" then return ← bad s!"unknown model '{model}'"
-  let (spatialArgs, numerical) ← match splitOptions rest with
+  let (spatialArgs, numerical) ← match splitOptions args with
     | .ok value => pure value
     | .error e => return ← bad e
-  let opts ← match parseArgs spatialArgs {} with
+  let "--model" :: model :: rest := spatialArgs | return ← bad "select a model"
+  if model != "burgers" && model != "euler" then return ← bad s!"unknown model '{model}'"
+  let opts ← match parseArgs rest {} with
     | .ok value => pure value
     | .error e => return ← bad e
   let pos := opts.pos

@@ -5740,7 +5740,7 @@
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="benchmarks.FV1DDriverStageReplay" target="FV1DDriverStages">
+    <edge source="benchmarks.FV1DDriverStageReplay" target="FV1DUnifiedDriver">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Entry points</data>
