@@ -293,8 +293,11 @@ mathematics.
    hashes.
 3. Keep diagnostics separate from solution-field output.
 4. Plan checkpoint/restart metadata so a restarted run can retain provenance.
-5. User-defined case files: JSON cases with expressions, mesh grading and sampling ([guide](../docs/guides/case-files.md)).
-   PR-A adds the `CaseFile` library and `caseCheck`. PR-B adds `fv1d --case` on top of PR-U1a.
+5. Done: user-defined case files. JSON cases with expressions, mesh grading, sampling, γ and an optional exact
+   solution run with `fv1d --case` ([guide](../docs/guides/case-files.md)). What follows:
+   - legacy CLI retirement amendment (next);
+   - PR-C: `tools/convergence.py --case`;
+   - PR-D: 2D cases after MD-MUSCL-X.
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be
 designed so later certification can attach to it.

@@ -24,6 +24,13 @@ minmod until the planned legacy CLI retirement after PR-B. Both unified models
 also accept `--weno` with `ε = 1e-6`, or first order by default. `--widths CSV`
 supplies one positive width per cell on the unit interval.
 
+`--cfl` and `--final-time` accept `d`, `d.`, `d.f` or `.f` with an optional exponent (`1e-3`, `2.5E-1`). The value is
+correctly rounded to binary64 (round to nearest, ties to even). A run may plan or take at most 10^9 time steps: a fixed
+policy that needs more fails at planning time, and an adaptive run fails when its step counter passes the limit.
+
+`fv1d --case FILE` takes the same settings from a [case file](case-files.md): `time.integrator`, `time.cfl`,
+`time.policy` and `final_time` or `steps`. The same timestep rules, stage checks and step limit apply.
+
 Let `h` be the minimum width and `s(v)` the maximum over faces of the Rusanov
 dissipation speed used by the flux on the selected traces of the field `v`.
 Both models evaluate `s` at each FE input, including the step start and

@@ -2,16 +2,65 @@
 
 A case file describes a 1D simulation case in JSON: the model, constants, mesh, initial condition, optional exact
 solution, scheme and time settings. The `CaseFile` library decodes and checks it, resolves the mesh and samples the
-states. `caseCheck` prints the result for tests and debugging.
+states. `fv1d --case` runs it. `caseCheck` prints the resolved case for tests and debugging.
 
 ```sh
-lake build caseCheck
-.lake/build/bin/caseCheck cases/burgers-sine.json
+lake build fv1d caseCheck
+.lake/build/bin/fv1d --case cases/burgers-sine.json --output runs/sine
+.lake/build/bin/fv1d --case cases/euler-density-wave.json --cells 160 --output runs/wave --snapshot-every 10
 .lake/build/bin/caseCheck cases/euler-density-wave.json --cells 64 --time 0.125
 ```
 
-`fv1d --case FILE` arrives in a later PR (PR-B of the stack A → U1a → B). This version only decodes, resolves and
-samples. The driver decides whether a `scheme` and `time` combination can run.
+## Running a case
+
+```text
+fv1d --case FILE [--cells N] [--dump] [--output DIR] [--snapshot-every K] [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]
+```
+
+- The case file is the only source of numerical settings. `--model`, `--integrator`, `--cfl`, `--timestep`,
+  `--final-time`, `--steps`, `--muscl`, `--limiter`, `--weno`, `--widths` and positional arguments are errors with
+  `--case`.
+- `--cells N` overrides `mesh.cells`. With `widths` grading it must equal the number of values.
+- `--snapshot-every K` overrides `output.snapshot_every`. The output directory comes only from `--output`.
+- The case is loaded and fully checked before the output directory is created: schema, mesh, sampling of the initial
+  condition and of the exact solution at `t = 0`, Euler admissibility at every point and cell mean, finiteness and
+  resource limits. Invalid input exits with code 1 and the `CaseFile` message, and writes nothing.
+- The run uses the unified interface ([time integrators](time-integrator.md)) and the accepted `burgersStep` and
+  `eulerStep` dispatch with the same stage checks. Uniform grading runs on the uniform mesh `dx = 1 / N`, so E1/E1S
+  eligibility is unchanged (Burgers, first order, SSPRK3, uniform grading, fixed policy). Every other grading runs on
+  explicit widths.
+- Euler runs use γ from the case in the flux, the wave speeds, the stage checks and admissibility (pressure
+  `(γ − 1) * (E − m * m / (2 * ρ))`). The manifest records it in `parameters.gamma`.
+- With an `exact_solution`, the driver samples it at the actual final time with its own sampling, writes
+  `reference.csv` and prints `L1 errors = …` (one value per component, `Σ widths[i] * |q_i − ref_i|`).
+- The [run format](run-output.md) records the case in the manifest object `case`.
+
+### Stop rules and exit codes
+
+The stage CFL check stops a run when an FE input is faster than the speed that chose `dt`
+([timestep rules](time-integrator.md#choose-a-timestep-in-fv1d)):
+
+- The fixed policies choose `dt` once from the initial speed. They stop as soon as any later speed is larger, so they
+  suit problems whose wave speeds do not grow.
+- SSPRK2 and SSPRK3 also check their intermediate stages against the step start. Shocks, rarefactions and unlimited
+  MUSCL overshoots make a stage faster at once, so these runs can stop at step 1 for every CFL, even with the adaptive
+  policy.
+- Forward Euler with the adaptive policy checks only the step start, where `dt` is chosen, so it does not stop for
+  growing speeds. Use it for shock problems and for unlimited MUSCL on discontinuous data.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | The run completed and, with `--output`, wrote `run.json`. |
+| 1 | Invalid command line or invalid case: schema, expressions, mesh, sampling, admissibility, resource limits, or an exact solution that is not finite at `t = 0` or at the planned final time. Nothing is written. |
+| 2 | The run plan failed (zero initial speed with `steps`, more than 10^9 steps, invalid initial speed), which also writes nothing, or the run stopped (stage CFL stop, inadmissible state), which keeps the snapshots written so far and no `run.json`. |
+
+| Example | What it shows | Command |
+| --- | --- | --- |
+| [`burgers-sine.json`](../../cases/burgers-sine.json) | Regression against the built-in Burgers run | `fv1d --case cases/burgers-sine.json` |
+| [`euler-density-wave.json`](../../cases/euler-density-wave.json) | Regression against the built-in Euler run, exact solution | `fv1d --case cases/euler-density-wave.json` |
+| [`burgers-square-wave.json`](../../cases/burgers-square-wave.json) | `if` data, `composite` sampling, `map` grading, MUSCL without a limiter | `fv1d --case cases/burgers-square-wave.json` |
+| [`euler-periodic-shock-tube.json`](../../cases/euler-periodic-shock-tube.json) | γ = 1.4, two discontinuities, MUSCL van Leer, SSPRK3, fixed policy; an artificial hot spot keeps the stage checks passing | `fv1d --case cases/euler-periodic-shock-tube.json` (100 cells, about 25 s) |
+| [`euler-shock-tube-adaptive.json`](../../cases/euler-shock-tube-adaptive.json) | Plain shock tube, γ = 1.4, MUSCL van Leer, FE with the adaptive policy | `fv1d --case cases/euler-shock-tube-adaptive.json` |
 
 ## Trust boundary
 
@@ -116,7 +165,7 @@ value of a duplicated key.
 | `initial_condition` | yes | `sampling` and the model fields |
 | `exact_solution` | no | `sampling` and the model fields; expressions may use `t` |
 | `scheme.reconstruction` | yes | `first-order`, `muscl` or `weno-js5` |
-| `scheme.limiter` | with `muscl` only, required | `none`, `minmod`, `mc`, `superbee`, `vanleer`, `vanalbada` |
+| `scheme.limiter` | with `muscl` only, optional, default `none` (unlimited) | `none`, `minmod`, `mc`, `superbee`, `vanleer`, `vanalbada` |
 | `scheme.weno_epsilon` | with `weno-js5` only | finite, > 0, default `1e-6` |
 | `time.integrator` | yes | `fe`, `ssprk2` or `ssprk3` |
 | `time.cfl` | yes | finite, > 0 |
@@ -131,7 +180,9 @@ condition at most 10^8 quadrature points in total (cells × points per cell, whe
 The model fields are `u` for Burgers and `density`, `velocity`, `pressure` (primitive variables) for Euler. A field of
 the other model is an error. `sampling` is required for both conditions and has no default.
 
-The limiter names map to the Lean constructors `.none`, `.minmod`, `.mc`, `.superbee`, `.vanLeer` and `.vanAlbada`.
+A missing limiter means unlimited MUSCL, as `--muscl` in the unified interface. This only accepts files that version 1
+rejected before, so `schema_version` stays 1. The limiter names map to the Lean constructors `.none`, `.minmod`,
+`.mc`, `.superbee`, `.vanLeer` and `.vanAlbada`.
 
 ### Burgers example
 
@@ -140,18 +191,16 @@ The limiter names map to the Lean constructors `.none`, `.minmod`, `.mc`, `.supe
 ```json
 {
   "schema_version": 1,
-  "description": "Periodic Burgers sine wave, the fv1d default initial condition",
+  "description": "Regression: the built-in Burgers sine wave, 200 cells, first order, SSPRK3, 200 fixed steps at CFL 0.4. Compare with fv1d --model burgers 200 --steps 200 --cfl .4.",
   "model": { "name": "burgers" },
-  "constants": [ { "name": "a", "value": "0.5" } ],
-  "mesh": { "cells": 8, "grading": { "kind": "uniform" } },
-  "initial_condition": { "sampling": { "kind": "center" }, "u": "a + sin(2*pi*x)" },
-  "scheme": { "reconstruction": "muscl", "limiter": "minmod" },
-  "time": { "integrator": "ssprk3", "cfl": 0.4, "final_time": 0.1 },
-  "output": { "snapshot_every": 10 }
+  "mesh": { "cells": 200, "grading": { "kind": "uniform" } },
+  "initial_condition": { "sampling": { "kind": "center" }, "u": "0.5 + sin(2*pi*x)" },
+  "scheme": { "reconstruction": "first-order" },
+  "time": { "integrator": "ssprk3", "cfl": 0.4, "policy": "fixed", "steps": 200 }
 }
 ```
 
-The uniform widths and centers equal those of `fv1d`, but this initial state is not bitwise equal to the legacy
+The uniform widths and centers equal those of `fv1d`, but this initial state is not bitwise equal to the built-in
 `fv1d` state `0.5 + sin(tau * (i + 0.5) * dx)`, which rounds the sine argument in a different order. At N = 200 the
 largest difference is 224 ulp (8.3e-16 absolute), in 48 of 200 cells; the test measures it.
 
@@ -165,19 +214,19 @@ A periodic exact solution can use `floor`, for example the linear advection prof
 ```json
 {
   "schema_version": 1,
-  "description": "Euler density wave advected at speed 2, gamma 2, the fv1d Euler case",
+  "description": "Regression: the built-in Euler density wave (gamma 2, speed 2), 80 cells, first order, FE, adaptive CFL 0.4 to t = 0.125. Compare with fv1d --model euler 80 --integrator fe --timestep adaptive --cfl .4 --final-time .125.",
   "model": { "name": "euler", "gamma": 2 },
-  "mesh": { "cells": 8, "grading": { "kind": "geometric", "ratio": 1.05 } },
+  "mesh": { "cells": 80, "grading": { "kind": "uniform" } },
   "initial_condition": {
     "sampling": { "kind": "gauss", "points": 5 },
-    "density": "1 + sin(2*pi*x)/8", "velocity": "2", "pressure": "1"
+    "density": "1 + (pi/8)*sin(2*pi*x)", "velocity": "2", "pressure": "1"
   },
   "exact_solution": {
     "sampling": { "kind": "gauss", "points": 5 },
-    "density": "1 + sin(2*pi*(x - 2*t))/8", "velocity": "2", "pressure": "1"
+    "density": "1 + (pi/8)*sin(2*pi*(x - 2*t))", "velocity": "2", "pressure": "1"
   },
-  "scheme": { "reconstruction": "weno-js5" },
-  "time": { "integrator": "ssprk3", "cfl": 0.4, "policy": "adaptive", "final_time": 0.125 }
+  "scheme": { "reconstruction": "first-order" },
+  "time": { "integrator": "fe", "cfl": 0.4, "policy": "adaptive", "final_time": 0.125 }
 }
 ```
 

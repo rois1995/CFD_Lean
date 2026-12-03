@@ -91,6 +91,7 @@ jobs:
           python3 scripts/test_fv1d.py -v
           ~/.elan/bin/lake build --wfail caseCheck
           python3 scripts/test_case_file.py -v
+          python3 scripts/test_case_runs.py -v
           python3 scripts/test_fv2d.py -v
           python3 scripts/test_run_output.py -v
           python3 -m unittest discover -s tools -v

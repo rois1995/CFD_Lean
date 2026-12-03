@@ -84,6 +84,11 @@ using the legacy positional interface keep their existing numerics and output.
 Bare `--muscl` selects the unlimited limiter in unified mode for both models.
 Use `--limiter NAME` with or without `--muscl` to select that limiter explicitly.
 Legacy Euler `--muscl` uses minmod until the legacy CLI is retired after PR-B.
+`--cfl` and `--final-time` are correctly rounded, and a run takes at most 10^9 steps.
+
+`fv1d --case FILE [--cells N] [--dump]` runs a [case file](../../docs/guides/case-files.md) through the same unified
+path: the case sets the initial condition, mesh grading, scheme, time settings and γ, and may give an exact solution
+for `reference.csv` and L1 errors. Uniform grading keeps the implicit uniform mesh and the E1/E1S eligibility.
 
 Unified updates call `burgersStep` or `eulerStep`. For stage checks the driver evaluates
 the intermediate FE inputs with the same operators and coefficients, then calls the
