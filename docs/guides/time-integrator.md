@@ -55,6 +55,7 @@ and `NU ≤ NUMAX`. The stage check stops at `dt * s(v) > NUMAX * h * (1 + 1e-12
 accounts for binary64 roundoff. Diagnostics record the effective CFL, and the driver warns once on completion
 if any FE input exceeded the planning CFL beyond that allowance and stayed at or below `NUMAX`.
 Set `--cfl-max` equal to `--cfl` to restore the previous strict stop.
+A planning CFL above 1 is the only compatibility exception for previously completed runs and requires an explicit threshold at least as large.
 
 The default of 1 follows the first-order Rusanov FE limits in exact arithmetic. The monotone Burgers flux and
 the interface condition `dt * a_i ≤ dx` give the [B1 TVD result](../../specifications/Burgers-B1.md#frozen-decisions).
