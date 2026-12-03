@@ -253,11 +253,25 @@
       "path": "CFDLean/Exec/E1/Budget.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.DyadicInterval",
+      "label": "CFDLean.Exec.E1.DyadicInterval",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/DyadicInterval.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.ExactStep",
       "label": "CFDLean.Exec.E1.ExactStep",
       "module": "CFDLean.Exec.E1.ExactStep",
       "layer": "Exec",
       "path": "CFDLean/Exec/E1/ExactStep.lean"
+    },
+    {
+      "id": "CFDLean.Exec.E1.IntervalKernel",
+      "label": "CFDLean.Exec.E1.IntervalKernel",
+      "module": "CFDLean.Exec.E1.IntervalKernel",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/IntervalKernel.lean"
     },
     {
       "id": "CFDLean.Exec.E1.Limiter",
@@ -2510,6 +2524,27 @@
     },
     {
       "source": "CFDLean.Exec.E1.ExactStep",
+      "target": "CFDLean.Exec.RealScalar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalKernel",
+      "target": "CFDLean.Exec.E1.DyadicInterval",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalKernel",
+      "target": "CFDLean.Exec.LimiterKernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalKernel",
       "target": "CFDLean.Exec.RealScalar",
       "kind": "import",
       "source_layer": "Exec",
@@ -6375,6 +6410,13 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.E1.IntervalKernel",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"
