@@ -74,14 +74,22 @@ private theorem max_fits {x y : Eval p} {a b : ℝ} (hx : x.Fits a) (hy : y.Fits
 private theorem constant_fits (p : Nat) (q : ℚ) : (constant p q).Fits (q : ℝ) :=
   round_encloses p le_rfl le_rfl
 
+private theorem zero_fits (p : Nat) : (0 : Eval p).Fits (0 : ℝ) := by
+  change (constant p 0).Fits (0 : ℝ)
+  simpa only [Rat.cast_zero] using constant_fits p 0
+
+private theorem two_fits (p : Nat) : (Scalar.two : Eval p).Fits (Scalar.two : ℝ) := by
+  change (constant p 2).Fits (2 : ℝ)
+  simpa only [Rat.cast_ofNat] using constant_fits p 2
+
 theorem scalar_min_encloses {x y : Eval p} {a b : ℝ} (hx : x.Fits a) (hy : y.Fits b) :
     (Scalar.min x y).Fits (Scalar.min a b) :=
   neg_fits (max_fits (neg_fits hx) (neg_fits hy))
 
 theorem maxmodSame_encloses {x y : Eval p} {a b : ℝ} (hx : x.Fits a) (hy : y.Fits b) :
     (Scalar.maxmodSame x y).Fits (Scalar.maxmodSame a b) := by
-  have zero : (0 : Eval p).Fits 0 := by simpa using constant_fits p 0
-  exact add_fits (max_fits zero (max_fits hx hy)) (scalar_min_encloses zero (scalar_min_encloses hx hy))
+  exact add_fits (max_fits (zero_fits p) (max_fits hx hy))
+    (scalar_min_encloses (zero_fits p) (scalar_min_encloses hx hy))
 
 structure ArrayRel (r : α → β → Prop) (xs : Array α) (ys : Array β) : Prop where
   size_eq : xs.size = ys.size
@@ -92,11 +100,11 @@ abbrev EvalArray (xs : Array (Eval p)) (ys : Array ℝ) : Prop := ArrayRel Eval.
 
 private theorem flux_fits {x : Eval p} {a : ℝ} (hx : x.Fits a) :
     (Scalar.burgersFlux x).Fits (Scalar.burgersFlux a) :=
-  div_fits (mul_fits hx hx) (by simpa using constant_fits p 2)
+  div_fits (mul_fits hx hx) (two_fits p)
 
 private theorem face_fits {x y : Eval p} {a b : ℝ} (hx : x.Fits a) (hy : y.Fits b) :
     (Scalar.rusanov x y).Fits (Scalar.rusanov a b) := by
-  have two : (Scalar.two : Eval p).Fits 2 := by simpa using constant_fits p 2
+  have two := two_fits p
   exact sub_fits (div_fits (add_fits (flux_fits hx) (flux_fits hy)) two)
     (mul_fits (div_fits (max_fits (abs_fits hx) (abs_fits hy)) two) (sub_fits hy hx))
 
@@ -113,7 +121,7 @@ private theorem euler_fits {dx dt : Eval p} {a b : ℝ} {xs : Array (Eval p)} {y
     (by rw [hs]; exact succ_mod_lt ⟨i, iy⟩)
   have left := hu.cell ((i+xs.size-1) % xs.size) (pred_mod_lt ⟨i, ix⟩)
     (by rw [hs]; exact pred_mod_lt ⟨i, iy⟩)
-  simpa only [eulerStepArray, Array.getElem_ofFn, hs] using
+  simpa only [eulerStepArray, Array.getElem_ofFn, Fin.getElem_fin, hs] using
     add_fits center (mul_fits ht (div_fits (neg_fits (sub_fits (face_fits center right) (face_fits left center))) hx))
 
 private theorem blend_fits {a b : Eval p} {c d : ℝ} {xs ys : Array (Eval p)} {us vs : Array ℝ}
@@ -129,13 +137,17 @@ private theorem ssprk3_fits {dx dt : Eval p} {a b : ℝ} {xs : Array (Eval p)} {
     (hx : dx.Fits a) (ht : dt.Fits b) (hu : EvalArray xs ys) :
     EvalArray (ssprk3StepArray dx dt xs) (ssprk3StepArray a b ys) := by
   have h₁ : (Scalar.third : Eval p).Fits (Scalar.third : ℝ) := by
-    simpa [instScalarReal] using constant_fits p (1/3)
+    change (constant p (1/3)).Fits (1/3 : ℝ)
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using constant_fits p (1/3)
   have h₂ : (Scalar.twoThirds : Eval p).Fits (Scalar.twoThirds : ℝ) := by
-    simpa [instScalarReal] using constant_fits p (2/3)
+    change (constant p (2/3)).Fits (2/3 : ℝ)
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using constant_fits p (2/3)
   have h₃ : (Scalar.threeQuarters : Eval p).Fits (Scalar.threeQuarters : ℝ) := by
-    simpa [instScalarReal] using constant_fits p (3/4)
+    change (constant p (3/4)).Fits (3/4 : ℝ)
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using constant_fits p (3/4)
   have h₄ : (Scalar.quarter : Eval p).Fits (Scalar.quarter : ℝ) := by
-    simpa [instScalarReal] using constant_fits p (1/4)
+    change (constant p (1/4)).Fits (1/4 : ℝ)
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using constant_fits p (1/4)
   exact blend_fits h₁ h₂ hu (euler_fits hx ht (blend_fits h₃ h₄ hu (euler_fits hx ht (euler_fits hx ht hu))))
 
 /-- Success requires a finite enclosure for every cell; no consumed error can survive a primitive. -/
@@ -145,7 +157,7 @@ private theorem list_mapM_sound {f : α → Except ε β} {xs : List α} {ys : L
     (h : xs.mapM f = .ok ys) :
     ys.length = xs.length ∧ ∀ i (hx : i < xs.length) (hy : i < ys.length), f xs[i] = .ok ys[i] := by
   induction xs generalizing ys with
-  | nil => simp_all
+  | nil => simp_all [pure, Except.pure]
   | cons x xs ih =>
     cases he : f x with
     | error e => simp [List.mapM_cons, he, bind, Except.bind] at h
@@ -168,7 +180,7 @@ theorem mapM_sound {f : α → Except ε β} {xs : Array α} {ys : Array β}
     rfl
   obtain ⟨hs, hc⟩ := list_mapM_sound hlist
   refine ⟨by simpa using hs.symm, fun i hx hy => ?_⟩
-  simpa using hc i (by simpa using hx) (by simpa using hy)
+  exact hc i (by simpa using hx) (by simpa using hy)
 
 theorem collect_sound {xs : Array (Eval p)} {ys : Array ℝ} {out : Array Dyadic}
     (hf : EvalArray xs ys) (h : collect xs = .ok out) : Enclosed out ys := by

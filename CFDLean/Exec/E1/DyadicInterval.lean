@@ -1,3 +1,4 @@
+import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Rat.Floor
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Algebra.Order.Field.Basic
@@ -42,8 +43,10 @@ def Encloses (x : Result) (v : ℝ) : Prop :=
   | .error _ => True
   | .ok i => i.Contains v
 
+@[irreducible] private def endpointCap : ℚ := ((1 : Nat) <<< 1024 : Nat)
+
 private def checked (i : Dyadic) : Result :=
-  if |i.lo| ≤ 2 ^ (1024 : Nat) ∧ |i.hi| ≤ 2 ^ (1024 : Nat) then .ok i else .error .endpointLimit
+  if |i.lo| ≤ endpointCap ∧ |i.hi| ≤ endpointCap then .ok i else .error .endpointLimit
 
 private theorem checked_sound {i : Dyadic} {v : ℝ} (h : i.Contains v) : Encloses (checked i) v := by
   unfold checked
@@ -90,7 +93,11 @@ theorem singleton_endpoints {q : ℚ} {i : Dyadic} (h : singleton q = .ok i) : i
   split at h
   next eq =>
     unfold checked at h
-    split at h <;> simp_all [Dyadic.lo, Dyadic.hi]
+    split at h
+    · injection h with h
+      subst i
+      exact ⟨eq, eq⟩
+    · contradiction
   · contradiction
 
 private def roundCorners (p : Nat) (ac ad bc bd : ℚ) : Result :=
@@ -134,9 +141,9 @@ theorem absolute_encloses (p : Nat) {x : Dyadic} {a : ℝ} (ha : x.Contains a) :
   unfold absolute
   apply round_encloses
   · split
-    · simpa using abs_nonneg a
+    · simp [abs_nonneg]
     · rename_i h
-      push_neg at h
+      push Not at h
       simp only [Rat.cast_min, Rat.cast_abs]
       by_cases hl : x.lo ≤ 0
       · have hh : (x.hi : ℝ) < 0 := by exact_mod_cast h hl
@@ -216,28 +223,26 @@ theorem compareLE_sound {x y : Dyadic} {a b : ℝ} (ha : x.Contains a) (hb : y.C
     | .yes => a ≤ b
     | .no => ¬a ≤ b
     | .undecided => True := by
-  unfold compareLE
-  split
-  · rename_i h
+  by_cases h : x.hi ≤ y.lo
+  · simp [compareLE, h]
     exact ha.2.trans ((Rat.cast_le.mpr h).trans hb.1)
-  · split
-    · rename_i h
-      exact not_le.mpr (hb.2.trans_lt ((Rat.cast_lt.mpr h).trans_le ha.1))
-    · trivial
+  · by_cases h' : y.hi < x.lo
+    · simp [compareLE, h, h']
+      exact hb.2.trans_lt ((Rat.cast_lt.mpr h').trans_le ha.1)
+    · simp [compareLE, h, h']
 
 theorem compareLT_sound {x y : Dyadic} {a b : ℝ} (ha : x.Contains a) (hb : y.Contains b) :
     match compareLT x y with
     | .yes => a < b
     | .no => ¬a < b
     | .undecided => True := by
-  unfold compareLT
-  split
-  · rename_i h
+  by_cases h : x.hi < y.lo
+  · simp [compareLT, h]
     exact ha.2.trans_lt ((Rat.cast_lt.mpr h).trans_le hb.1)
-  · split
-    · rename_i h
-      exact not_lt.mpr (hb.2.trans ((Rat.cast_le.mpr h).trans ha.1))
-    · trivial
+  · by_cases h' : y.hi ≤ x.lo
+    · simp [compareLT, h, h']
+      exact hb.2.trans ((Rat.cast_le.mpr h').trans ha.1)
+    · simp [compareLT, h, h']
 
 theorem positive_sound {x : Dyadic} {a : ℝ} (ha : x.Contains a) :
     match positive x with

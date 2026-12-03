@@ -10132,6 +10132,266 @@
       ],
       "summary": "The shared selectors dispatch Euler to the frozen array kernels.",
       "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.round_encloses",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Outward rounding preserves enclosure.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.singleton_encloses",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The finite represented dyadic input lies in its singleton.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.singleton_endpoints",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "A successful singleton has both endpoints equal to the represented value.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.add_encloses",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Endpoint addition encloses the real sum.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.sub_encloses",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Opposite-endpoint subtraction encloses the real difference.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.neg_encloses",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Reversed negated endpoints enclose the real negation.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.mul_encloses",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The four endpoint products enclose the real product.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.div_encloses",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The four endpoint quotients enclose the real quotient on successful guarded division.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.divisor_ne_zero",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The division guard excludes zero from the entire real divisor interval.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.absolute_encloses",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The absolute value hull encloses every represented absolute value.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.maximum_encloses",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The total maximum hull encloses the real maximum.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.compareLE_sound",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Determined non-strict comparisons agree with every represented real pair.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.compareLT_sound",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Determined strict comparisons agree with every represented real pair.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.positive_sound",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The determined strict sign agrees with every represented real argument.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.scalar_min_encloses",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.IntervalKernel",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The composed minimum encloses the real scalar minimum.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.maxmodSame_encloses",
+      "id": "E1I-B-1",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.IntervalKernel",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The existing comparison-free maxmodSame expression preserves inclusion.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.euler_encloses",
+      "id": "E1I-B-2",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.IntervalKernel",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful interval forward Euler evaluation encloses the pinned real array step.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.ssprk3_encloses",
+      "id": "E1I-B-2",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.IntervalKernel",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful interval SSPRK3 evaluation encloses the pinned real array step.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.check_sound",
+      "id": "E1I-B-3",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The generic checker binds the observed words and encloses the exact trajectory at every prefix.",
+      "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.checkBurgers_sound",
+      "id": "E1I-B-3",
+      "milestone": "E1I-B",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executable Burgers trace checker satisfies the generic prefix enclosure and word binding.",
+      "source": "references/E1I-B.md"
     }
   ]
 }

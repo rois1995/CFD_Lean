@@ -242,6 +242,12 @@
       <data key="node_module">CFDLean.Exec.E1.IntervalKernel</data>
       <data key="node_path">CFDLean/Exec/E1/IntervalKernel.lean</data>
     </node>
+    <node id="CFDLean.Exec.E1.IntervalTrajectory">
+      <data key="node_label">CFDLean.Exec.E1.IntervalTrajectory</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.IntervalTrajectory</data>
+      <data key="node_path">CFDLean/Exec/E1/IntervalTrajectory.lean</data>
+    </node>
     <node id="CFDLean.Exec.E1.Limiter">
       <data key="node_label">CFDLean.Exec.E1.Limiter</data>
       <data key="node_layer">Exec</data>
@@ -1694,6 +1700,12 @@
       <data key="node_module">StatementChecks</data>
       <data key="node_path">StatementChecks.lean</data>
     </node>
+    <node id="benchmarks.E1IntervalReplay">
+      <data key="node_label">benchmarks.E1IntervalReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.E1IntervalReplay</data>
+      <data key="node_path">benchmarks/E1IntervalReplay.lean</data>
+    </node>
     <node id="benchmarks.E1LimiterReplay">
       <data key="node_label">benchmarks.E1LimiterReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -2138,6 +2150,21 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.E1.IntervalKernel" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.IntervalTrajectory" target="CFDLean.Exec.E1.IntervalKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.IntervalTrajectory" target="CFDLean.Exec.E1.Propagation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.IntervalTrajectory" target="CFDLean.Exec.E1.SSPRK3Checker">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -4902,7 +4929,7 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean" target="CFDLean.Exec.E1.IntervalKernel">
+    <edge source="CFDLean" target="CFDLean.Exec.E1.IntervalTrajectory">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
@@ -5756,6 +5783,16 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Library</data>
+    </edge>
+    <edge source="benchmarks.E1IntervalReplay" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.E1IntervalReplay" target="CFDLean.Exec.E1.IntervalTrajectory">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1LimiterReplay" target="CFDLean.Exec.E1.LimiterChecker">
       <data key="edge_kind">import</data>
