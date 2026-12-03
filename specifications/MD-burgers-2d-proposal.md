@@ -108,7 +108,8 @@ final-time clipping, finite outputs and rejection of invalid options.
   the accepted edge scale `q√(1+s²)` within each family and method.
 - **Empirical shock-forming run.** Use `s = 1/2`, `N = 64`, MUSCL with Barth–Jespersen, SSPRK3,
   `C = 1/4` and `T = 3/4` to pass the first crossing time. Record saved frames before and after the
-  crossing and export them using the existing plotting and VTK tooling. Treat the results qualitatively.
+  crossing. Use the [existing VTK exporter](../tools/export_vtk.py) for the selected snapshots and render
+  the saved cell data as 2D frames. Treat the results qualitatively.
   Only use smooth characteristic reference data before the crossing.
 
 Record enough inputs, commands and revision provenance to reproduce both studies. PDE convergence,
