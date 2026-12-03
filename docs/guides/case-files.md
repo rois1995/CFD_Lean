@@ -40,7 +40,7 @@ fv1d --case FILE [--cells N] [--dump] [--output DIR] [--snapshot-every K] [--e1-
 | [`burgers-sine.json`](../../cases/burgers-sine.json) | Regression against the built-in Burgers run | `fv1d --case cases/burgers-sine.json` |
 | [`euler-density-wave.json`](../../cases/euler-density-wave.json) | Regression against the built-in Euler run, exact solution | `fv1d --case cases/euler-density-wave.json` |
 | [`burgers-square-wave.json`](../../cases/burgers-square-wave.json) | `if` data, `composite` sampling, `map` grading, MUSCL without a limiter | `fv1d --case cases/burgers-square-wave.json` |
-| [`euler-periodic-shock-tube.json`](../../cases/euler-periodic-shock-tube.json) | γ = 1.4, two discontinuities, MUSCL van Leer, SSPRK3 | `fv1d --case cases/euler-periodic-shock-tube.json` |
+| [`euler-periodic-shock-tube.json`](../../cases/euler-periodic-shock-tube.json) | γ = 1.4, two discontinuities, MUSCL van Leer, SSPRK3 | `fv1d --case cases/euler-periodic-shock-tube.json` (100 cells, about 25 s) |
 
 ## Trust boundary
 
@@ -199,11 +199,11 @@ A periodic exact solution can use `floor`, for example the linear advection prof
   "mesh": { "cells": 80, "grading": { "kind": "uniform" } },
   "initial_condition": {
     "sampling": { "kind": "gauss", "points": 5 },
-    "density": "1 + sin(2*pi*x)/8", "velocity": "2", "pressure": "1"
+    "density": "1 + (pi/8)*sin(2*pi*x)", "velocity": "2", "pressure": "1"
   },
   "exact_solution": {
     "sampling": { "kind": "gauss", "points": 5 },
-    "density": "1 + sin(2*pi*(x - 2*t))/8", "velocity": "2", "pressure": "1"
+    "density": "1 + (pi/8)*sin(2*pi*(x - 2*t))", "velocity": "2", "pressure": "1"
   },
   "scheme": { "reconstruction": "first-order" },
   "time": { "integrator": "fe", "cfl": 0.4, "policy": "adaptive", "final_time": 0.125 }

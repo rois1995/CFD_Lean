@@ -5,11 +5,11 @@
   "mesh": { "cells": 80, "grading": { "kind": "uniform" } },
   "initial_condition": {
     "sampling": { "kind": "gauss", "points": 5 },
-    "density": "1 + sin(2*pi*x)/8", "velocity": "2", "pressure": "1"
+    "density": "1 + (pi/8)*sin(2*pi*x)", "velocity": "2", "pressure": "1"
   },
   "exact_solution": {
     "sampling": { "kind": "gauss", "points": 5 },
-    "density": "1 + sin(2*pi*(x - 2*t))/8", "velocity": "2", "pressure": "1"
+    "density": "1 + (pi/8)*sin(2*pi*(x - 2*t))", "velocity": "2", "pressure": "1"
   },
   "scheme": { "reconstruction": "first-order" },
   "time": { "integrator": "fe", "cfl": 0.4, "policy": "adaptive", "final_time": 0.125 }
