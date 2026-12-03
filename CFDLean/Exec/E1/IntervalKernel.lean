@@ -6,6 +6,8 @@ namespace CFDLean.Exec.E1.Interval
 
 open CFDLean.Exec
 
+variable {p : Nat} {α β ε : Type*}
+
 /-- Fallible scalar evaluation with a common precision for every rounded primitive. -/
 structure Eval (p : Nat) where
   result : Result

@@ -14,10 +14,10 @@ private def accepted (claim : Except Rejection (List Summary)) : IO (List Summar
   | .ok summary => pure summary
   | .error e => throw (IO.userError s!"unexpected rejection: {repr e}")
 
-private def rejected (claim : Except Rejection (List Summary)) (reason : Failure) (prefix : Nat) : IO Unit := do
+private def rejected (claim : Except Rejection (List Summary)) (reason : Failure) (stepIndex : Nat) : IO Unit := do
   match claim with
-  | .ok _ => throw (IO.userError s!"expected rejection at prefix {prefix}")
-  | .error e => require (e.reason == reason && e.prefix == prefix) s!"unexpected rejection: {repr e}"
+  | .ok _ => throw (IO.userError s!"expected rejection at prefix {stepIndex}")
+  | .error e => require (e.reason == reason && e.step == stepIndex) s!"unexpected rejection: {repr e}"
 
 private def observe (method : Method) (dx : Float) (initial : Array Float)
     (timesteps : Array Float) : Array Step := Id.run do
@@ -101,7 +101,7 @@ private def short (method : Method) : IO Unit := do
 private def controls : IO Unit := do
   short .forwardEuler
   short .ssprk3
-  let near : Array Float := #[Float.ofBits (942 * 2^52), 0]
+  let near : Array Float := #[Float.ofBits 0x3ae0000000000000, 0]
   require (value near[0]! == some (1/2^81)) "near-sonic input word differs"
   let _ ← accepted (checkBurgers .forwardEuler 80 1 limits 1 near (observe .forwardEuler 1 near #[0.125]))
   let plateau : Array Float := #[0.3, 0.3, 0.3, 0.3, 0.3, 0.7]
