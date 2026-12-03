@@ -104,6 +104,7 @@ def Resolved.toJson (r : Resolved) : Json :=
     ("exact_solution", exact),
     ("scheme", scheme),
     ("time", Json.mkObj [("integrator", Lean.toJson c.time.integrator), ("cfl_word", w c.time.cfl),
+      ("cfl_max_word", w c.time.cflMax),
       ("policy", Lean.toJson c.time.policy), stop]),
     ("output", Json.mkObj [("snapshot_every", Lean.toJson c.snapshotEvery)])]
 

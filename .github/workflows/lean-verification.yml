@@ -154,6 +154,7 @@ jobs:
         run: |
           ./.lake/build/bin/fv1d --model burgers 200 --steps 200 --cfl 0.4
           ~/.elan/bin/lake env lean --run scripts/FV1DSmoke.lean
+          ./.lake/build/bin/fv1d --model burgers 200 --steps 200 --cfl 0.12 --muscl
           ./.lake/build/bin/fv1d --model burgers 200 --final-time .08 --cfl 0.12 --muscl
           ./.lake/build/bin/fv1d --model burgers 200 --steps 200 --cfl 0.12 --limiter vanleer
           ./.lake/build/bin/fv1d --model burgers 200 --steps 200 --cfl 0.15 --limiter minmod

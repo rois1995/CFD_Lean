@@ -1,7 +1,7 @@
 {
   "scope": "specifications/E1I-B-interval-proposal.md",
   "scope_sha256": "15c70ad16d374d540610cf3c2c8ab17052fb6e6ef60aa874e6605204cd391040",
-  "status": "proposed",
+  "status": "frozen",
   "kernel_revision": "e15de8b9f8281032fd24206ff04305270f847b8e",
   "kernels": [
     "CFDLean.Exec.eulerStepArray",
@@ -52,5 +52,6 @@
         "benchmarks/ReviewCases/e1i_burgers_oracle.py"
       ]
     }
-  ]
+  ],
+  "freeze_record": "reviews/E1I-B/Contract_Freeze.md"
 }

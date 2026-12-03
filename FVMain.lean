@@ -9,7 +9,7 @@ open CFDLean.Exec.FV1D (burgersStep eulerStep eulerForwardEuler eulerBlend)
 
 private def usageFV : String :=
   "usage: fv1d --model burgers|euler [N] (--final-time T | --steps K) [--integrator fe|ssprk2|ssprk3]\n\
-          [--cfl NU] [--timestep fixed|adaptive] [--weno | --muscl | --limiter NAME] [--widths CSV] [--dump]\n\
+          [--cfl NU] [--cfl-max NUMAX] [--timestep fixed|adaptive] [--weno | --muscl | --limiter NAME] [--widths CSV] [--dump]\n\
    or:    fv1d --case FILE [--cells N] [--dump]\n\
    output: --output DIRECTORY [--snapshot-every STEPS] [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]"
 
@@ -217,7 +217,8 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
   let target := options.schedule.target.elim Json.null RunOutput.number
   let writer ← output1d output args modelName spatial (integratorName options.integrator) limiter
     w xs setup.meshKind columns (rows initial) options.cfl options.schedule.name
-    (setup.modelParameters ++ [("cfl", RunOutput.number options.cfl), ("final_time", target), ("steps_planned", toJson plan.count),
+    (setup.modelParameters ++ [("cfl", RunOutput.number options.cfl),
+      ("cfl_max", RunOutput.number options.cflMax), ("final_time", target), ("steps_planned", toJson plan.count),
       ("reconstruction", toJson spatial), ("limiter", toJson limiter),
       ("weno_epsilon", epsilon.elim Json.null RunOutput.number)])
     ([("exact_real_refinement", toJson (refinementIds model r options.integrator mesh))] ++ setup.extra)
@@ -230,7 +231,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
       writer.sample saved.number saved.time saved.dt (rows saved.output)
         (some options.cfl) (some saved.cfl) saved.final
       writer.diagnostics.flush
-  let (steps, time, final) ← match result with
+  let (steps, time, final, summary) ← match result with
     | .ok values => pure values
     | .error msg =>
       IO.eprintln s!"fv1d: {msg}"
@@ -242,7 +243,12 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
       return 2
   if let some writer := writer then
     let (e1, e1s) ← certificates.finish steps
-    writer.finish steps time exact e1 e1s
+    let runSummary := Json.mkObj [("max_stage_cfl", RunOutput.number summary.maximum),
+      ("stage_cfl_above_planned", toJson summary.abovePlanned)]
+    { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] }.finish steps time exact e1 e1s
+  if summary.abovePlanned > 0 then
+    IO.eprintln (s!"fv1d: warning: stage CFL exceeded the planned {sci options.cfl} " ++
+      s!"at {summary.abovePlanned} FE inputs (max {sci summary.maximum}, cfl-max {sci options.cflMax})")
   let scheme := limiter.elim spatial (fun name => s!"muscl({name})")
   IO.println s!"{modelName} Rusanov / {scheme} / {integratorName options.integrator}  N = {w.size}  steps = {steps}  time = {sci time}"
   if let (true, some ref) := (setup.errors, exact) then
@@ -323,7 +329,7 @@ words, the widths and the reference come from. Every step goes through `burgersS
 
 /-- Options other than `--case`, `--cells` and `--dump` that a case run rejects. -/
 private def caseConflicts : List String :=
-  ["--model", "--integrator", "--cfl", "--timestep", "--final-time", "--steps", "--muscl", "--limiter", "--weno",
+  ["--model", "--integrator", "--cfl", "--cfl-max", "--timestep", "--final-time", "--steps", "--muscl", "--limiter", "--weno",
    "--widths"]
 
 private def parseCaseArgs : List String → Option String → Option Nat → Bool →
@@ -368,7 +374,7 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
     | .steps k, _ => .fixedSteps k
     | .finalTime t, "adaptive" => .adaptive t
     | .finalTime t, _ => .fixedTime t
-  let options : NumericalOptions := ⟨c.time.cfl, integrator, schedule⟩
+  let options : NumericalOptions := ⟨c.time.cfl, c.time.cflMax, integrator, schedule⟩
   let dx := 1 / n.toFloat
   let (mesh, grading) : FV1D.MeshOption Float × String := match c.grading with
     | .uniform => (.uniform dx, "uniform")

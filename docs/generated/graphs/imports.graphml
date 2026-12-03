@@ -5585,7 +5585,7 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="FV1DUnifiedDriver" target="CaseFile.Float64">
+    <edge source="FV1DUnifiedDriver" target="CaseFile.Schema">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>

@@ -1175,6 +1175,8 @@ def main(record_raw_types=False):
          ["E1S-1", "E1S-2", "E1S-3", "E1S-4"]),
         ("E1M", "E1M-limiter", "E1M", "8b5dee59343479c6f548db53d366d210071b3dd3",
          ["E1M-1", "E1M-2", "E1M-3"]),
+        ("E1I-B", "E1I-B-interval", "E1I-B", "6a624a64c19bc6834c6426ead27ae59a2c4d20b0",
+         ["E1I-B-1", "E1I-B-2", "E1I-B-3", "E1I-B-4"]),
         ("FP-1", "FP1-binary64-standard-model", "FP1", "f4189f7c9bac3723235934942a00aed3821f778f",
          ["FP-1a", "FP-1b", "FP-1c", "FP-1d"]),
     ]:
@@ -1253,6 +1255,21 @@ def main(record_raw_types=False):
             read_source(replay)
             read_source(acceptance)
             fv_indices[milestone] = catalog_index(milestone, record)
+            continue
+        if milestone == "E1I-B":
+            freeze = "reviews/E1I-B/Contract_Freeze.md"
+            reviewed = json.loads(git_blob(revision, "specifications/E1I-B-results.json"))
+            if revision.encode() not in read_source(freeze):
+                raise ValueError("E1I-B freeze lacks its reviewed revision")
+            oracle = reviewed["proposal_oracle"]
+            if read_source(oracle) != git_blob(revision, oracle):
+                raise ValueError("E1I-B oracle differs from its pinned proposal revision")
+            pinned_sources = reviewed["kernel_source_sha256"] | reviewed["comparison_and_decoder_source_sha256"]
+            for path, digest in pinned_sources.items():
+                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                    raise ValueError(f"E1I-B source differs from its pinned revision: {path}")
+            if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                raise ValueError("E1I-B freeze must preserve the reviewed result map with empty bindings")
             continue
         if milestone == "FP-1":
             # FP-1 builds in the separate package fp/ (FP verification workflow), so its declarations are not in the
@@ -1394,7 +1411,7 @@ def main(record_raw_types=False):
                                      "benchmarks/FV1DDriverStageReplay.lean", "benchmarks/fv1d/burgers-uniform.txt",
                                      "benchmarks/fv1d/burgers-uniform-unified.txt", RAW_TYPES]]
     files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
-                                          "reviews/E1M/Contract_Freeze.md"))
+                                          "reviews/E1M/Contract_Freeze.md", "reviews/E1I-B/Contract_Freeze.md"))
     if "FV1D-U" in fv_indices:
         files.extend(ROOT / path for path in fv1d_u_evidence)
     if "E1M" in fv_indices:
