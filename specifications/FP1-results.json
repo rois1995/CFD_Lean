@@ -1,27 +1,99 @@
 {
   "scope": "specifications/FP1-binary64-standard-model-proposal.md",
-  "status": "frozen",
+  "status": "accepted",
   "freeze_record": "reviews/FP1/Contract_Freeze.md",
+  "acceptance": "reviews/FP1/Acceptance.md",
   "results": [
     {
       "id": "FP-1a",
       "claim": "Finite core Float values decode by E1.value to the FloatLib binary64 real value",
-      "declarations": []
+      "declarations": [
+        "CFDLeanFP.Binary64.value_toReal_ofFloat"
+      ],
+      "comparator": [
+        "fp/comparator/FP1a.json"
+      ]
     },
     {
       "id": "FP-1b",
       "claim": "Standard model for + - * / with u = 2^-53, eta = 0 for + -, eta = 2^-1075 for * /",
-      "declarations": []
+      "declarations": [
+        "CFDLeanFP.Binary64.add_error",
+        "CFDLeanFP.Binary64.sub_error",
+        "CFDLeanFP.Binary64.mul_error",
+        "CFDLeanFP.Binary64.div_error",
+        "CFDLeanFP.Binary64.add_error_real",
+        "CFDLeanFP.Binary64.sub_error_real",
+        "CFDLeanFP.Binary64.mul_error_real",
+        "CFDLeanFP.Binary64.div_error_real"
+      ],
+      "comparator": [
+        "fp/comparator/FP1b-add.json",
+        "fp/comparator/FP1b-sub.json",
+        "fp/comparator/FP1b-mul.json",
+        "fp/comparator/FP1b-div.json"
+      ]
     },
     {
       "id": "FP-1c",
       "claim": "Exact result magnitude at most the largest finite binary64 value implies a finite result",
-      "declarations": []
+      "declarations": [
+        "CFDLeanFP.Binary64.add_isFinite",
+        "CFDLeanFP.Binary64.sub_isFinite",
+        "CFDLeanFP.Binary64.mul_isFinite",
+        "CFDLeanFP.Binary64.div_isFinite",
+        "CFDLeanFP.Binary64.add_isFinite_real",
+        "CFDLeanFP.Binary64.sub_isFinite_real",
+        "CFDLeanFP.Binary64.mul_isFinite_real",
+        "CFDLeanFP.Binary64.div_isFinite_real"
+      ],
+      "comparator": [
+        "fp/comparator/FP1c-add.json",
+        "fp/comparator/FP1c-sub.json",
+        "fp/comparator/FP1c-mul.json",
+        "fp/comparator/FP1c-div.json"
+      ]
     },
     {
       "id": "FP-1d",
       "claim": "Negation, abs, order, the kernel max and the literal two are exact on finite inputs",
-      "declarations": []
+      "declarations": [
+        "CFDLeanFP.Binary64.value_neg",
+        "CFDLeanFP.Binary64.value_abs",
+        "CFDLeanFP.Binary64.le_iff",
+        "CFDLeanFP.Binary64.value_max",
+        "CFDLeanFP.Binary64.value_two",
+        "CFDLeanFP.Binary64.value_neg_real",
+        "CFDLeanFP.Binary64.value_abs_real",
+        "CFDLeanFP.Binary64.le_iff_real",
+        "CFDLeanFP.Binary64.value_max_real",
+        "CFDLeanFP.Binary64.value_two_real"
+      ],
+      "comparator": [
+        "fp/comparator/FP1d.json"
+      ]
     }
-  ]
+  ],
+  "constants": [
+    "CFDLeanFP.Binary64.u",
+    "CFDLeanFP.Binary64.eta",
+    "CFDLeanFP.Binary64.maxFinite"
+  ],
+  "controls": {
+    "module": "fp/CFDLeanFP/Binary64/Controls.lean",
+    "comparator": "fp/comparator/controls.json",
+    "theorems": [
+      "CFDLeanFP.Binary64.c1_point_one_add_point_two",
+      "CFDLeanFP.Binary64.c2_subnormal_add_exact",
+      "CFDLeanFP.Binary64.c3_subnormal_mul",
+      "CFDLeanFP.Binary64.c4_subnormal_div",
+      "CFDLeanFP.Binary64.c5_overflow_add",
+      "CFDLeanFP.Binary64.c6_two",
+      "CFDLeanFP.Binary64.c7_max_signed_zero",
+      "CFDLeanFP.Binary64.c8_max_distinct",
+      "CFDLeanFP.Binary64.c3_mul_error_instance",
+      "CFDLeanFP.Binary64.c4_div_error_instance",
+      "CFDLeanFP.Binary64.c5_add_isFinite_instance"
+    ]
+  }
 }

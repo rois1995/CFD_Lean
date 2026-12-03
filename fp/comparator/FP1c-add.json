@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenges.FP1",
+  "solution_module": "CFDLeanFP",
+  "theorem_names": [
+    "CFDLeanFP.Binary64.add_isFinite",
+    "CFDLeanFP.Binary64.add_isFinite_real"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Check `lake env lean Audit.lean` output: every audited declaration uses only the three standard axioms, and every
+declaration bound in specifications/FP1-results.json (and every control) is audited and named in its comparator
+configurations, which name nothing else."""
+import json
+import pathlib
+import re
+import sys
+
+ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+
+
+def main(path, audit="Audit.lean"):
+    expected = len(re.findall(r"^#print axioms ", open(audit).read(), re.M))
+    text = open(path).read()
+    if re.search(r"^\S+:\d+:\d+: error", text, re.M):
+        sys.exit("Audit.lean did not elaborate")
+    seen = 0
+    # Lean wraps long axiom lists over several lines; join each bracketed list first.
+    text = re.sub(r"\[([^\]]*)\]", lambda m: "[" + " ".join(m.group(1).split()) + "]", text)
+    for line in text.splitlines():
+        m = re.match(r"'(\S+)' depends on axioms: \[(.*)\]", line)
+        if m:
+            seen += 1
+            bad = {a.strip() for a in m.group(2).split(",")} - ALLOWED
+            if bad:
+                sys.exit(f"{m.group(1)} uses axioms outside the allowed set: {sorted(bad)}")
+        elif re.match(r"'(\S+)' does not depend on any axioms", line):
+            seen += 1
+    if seen != expected:
+        sys.exit(f"Audit printed {seen} axiom lines, expected {expected}")
+    print(f"Axiom audit: {seen} declarations, all within {sorted(ALLOWED)}")
+    check_bindings(set(re.findall(r"^'(\S+)' (?:depends|does not depend)", text, re.M)))
+
+
+def check_bindings(audited):
+    root = pathlib.Path(__file__).resolve().parent.parent
+    record = json.loads((root / "specifications" / "FP1-results.json").read_text())
+    groups = [(r["id"], r["declarations"], r["comparator"]) for r in record["results"]]
+    groups.append(("controls", record["controls"]["theorems"], [record["controls"]["comparator"]]))
+    named = set()
+    for config in sorted((root / "fp" / "comparator").glob("*.json")):
+        named |= set(json.loads(config.read_text())["theorem_names"])
+    bound = set()
+    for result_id, declarations, configs in groups:
+        in_configs = set()
+        for config in configs:
+            in_configs |= set(json.loads((root / config).read_text())["theorem_names"])
+        for name in declarations:
+            if name not in audited:
+                sys.exit(f"{result_id}: {name} is not in the axiom audit")
+            if name not in in_configs:
+                sys.exit(f"{result_id}: {name} is not named in {configs}")
+        bound |= set(declarations)
+    if named != bound:
+        sys.exit(f"Comparator configurations and bindings differ: {sorted(named ^ bound)}")
+    print(f"Bindings: {len(bound)} declarations audited and replayed by {len(list((root / 'fp' / 'comparator').glob('*.json')))} configurations")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

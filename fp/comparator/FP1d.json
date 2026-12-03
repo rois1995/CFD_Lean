@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenges.FP1",
+  "solution_module": "CFDLeanFP",
+  "theorem_names": [
+    "CFDLeanFP.Binary64.value_neg",
+    "CFDLeanFP.Binary64.value_abs",
+    "CFDLeanFP.Binary64.le_iff",
+    "CFDLeanFP.Binary64.value_max",
+    "CFDLeanFP.Binary64.value_two",
+    "CFDLeanFP.Binary64.value_neg_real",
+    "CFDLeanFP.Binary64.value_abs_real",
+    "CFDLeanFP.Binary64.le_iff_real",
+    "CFDLeanFP.Binary64.value_max_real",
+    "CFDLeanFP.Binary64.value_two_real"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
