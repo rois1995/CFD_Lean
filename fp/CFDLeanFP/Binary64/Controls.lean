@@ -53,7 +53,7 @@ theorem c8_max_distinct :
 /-! ### C3–C5 as instances of FP-1b and FP-1c -/
 
 theorem c3_operands : value (Float.ofBits 3) = some (3 * (2 : ℚ) ^ (-1074 : ℤ)) := by decide +kernel
-theorem c3_half : value (Float.ofBits 0x3FE0000000000000) = some (1 / 2) := by decide +kernel
+theorem c3_half : value (Float.ofBits 0x3FE0000000000000) = some ((2 : ℚ) ^ (-1 : ℤ)) := by decide +kernel
 theorem c4_two : value (Float.ofBits 0x4000000000000000) = some 2 := by decide +kernel
 theorem c5_operand : value (Float.ofBits 0x7FE0000000000000) = some ((2 : ℚ) ^ 1023) := by decide +kernel
 
@@ -74,17 +74,17 @@ theorem u_mul_lt {t : ℚ} (ht : 0 < t) : u * (3 * t) < t := by
 /-- C3 against FP-1b (`×`): the bound holds, the error is exactly `eta`, and `eta` is needed (`u·|a·b|` alone is
 smaller than the error). -/
 theorem c3_mul_error_instance :
-    |(2 : ℚ) ^ (-1073 : ℤ) - 3 * (2 : ℚ) ^ (-1074 : ℤ) * (1 / 2)| ≤
-        u * |3 * (2 : ℚ) ^ (-1074 : ℤ) * (1 / 2)| + eta ∧
-      |(2 : ℚ) ^ (-1073 : ℤ) - 3 * (2 : ℚ) ^ (-1074 : ℤ) * (1 / 2)| = eta ∧
-      u * |3 * (2 : ℚ) ^ (-1074 : ℤ) * (1 / 2)| < |(2 : ℚ) ^ (-1073 : ℤ) - 3 * (2 : ℚ) ^ (-1074 : ℤ) * (1 / 2)| := by
+    |(2 : ℚ) ^ (-1073 : ℤ) - 3 * (2 : ℚ) ^ (-1074 : ℤ) * (2 : ℚ) ^ (-1 : ℤ)| ≤
+        u * |3 * (2 : ℚ) ^ (-1074 : ℤ) * (2 : ℚ) ^ (-1 : ℤ)| + eta ∧
+      |(2 : ℚ) ^ (-1073 : ℤ) - 3 * (2 : ℚ) ^ (-1074 : ℤ) * (2 : ℚ) ^ (-1 : ℤ)| = eta ∧
+      u * |3 * (2 : ℚ) ^ (-1074 : ℤ) * (2 : ℚ) ^ (-1 : ℤ)| < |(2 : ℚ) ^ (-1073 : ℤ) - 3 * (2 : ℚ) ^ (-1074 : ℤ) * (2 : ℚ) ^ (-1 : ℤ)| := by
   refine ⟨mul_error c3_operands c3_half c3_subnormal_mul, ?_, ?_⟩ <;>
     have ht : (0 : ℚ) < 2 ^ (-1075 : ℤ) := zpow_pos (by norm_num) _ <;>
     rw [zpow_1073, zpow_1074]
-  · rw [eta_eq, show 4 * (2 : ℚ) ^ (-1075 : ℤ) - 3 * (2 * 2 ^ (-1075 : ℤ)) * (1 / 2) = 2 ^ (-1075 : ℤ) by ring,
+  · rw [eta_eq, show 4 * (2 : ℚ) ^ (-1075 : ℤ) - 3 * (2 * 2 ^ (-1075 : ℤ)) * (2 : ℚ) ^ (-1 : ℤ) = 2 ^ (-1075 : ℤ) by ring,
       abs_of_pos ht]
-  · rw [show 4 * (2 : ℚ) ^ (-1075 : ℤ) - 3 * (2 * 2 ^ (-1075 : ℤ)) * (1 / 2) = 2 ^ (-1075 : ℤ) by ring,
-      show 3 * (2 * (2 : ℚ) ^ (-1075 : ℤ)) * (1 / 2) = 3 * 2 ^ (-1075 : ℤ) by ring,
+  · rw [show 4 * (2 : ℚ) ^ (-1075 : ℤ) - 3 * (2 * 2 ^ (-1075 : ℤ)) * (2 : ℚ) ^ (-1 : ℤ) = 2 ^ (-1075 : ℤ) by ring,
+      show 3 * (2 * (2 : ℚ) ^ (-1075 : ℤ)) * (2 : ℚ) ^ (-1 : ℤ) = 3 * 2 ^ (-1075 : ℤ) by ring,
       abs_of_pos ht, abs_of_pos (by positivity)]
     exact u_mul_lt ht
 
