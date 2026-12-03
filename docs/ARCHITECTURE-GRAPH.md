@@ -3,7 +3,7 @@
 
 An arrow points from the importing layer to the layer it depends on. Layer edges summarize direct imports between distinct layers.
 
-The module graph contains 304 modules and 785 direct imports from the library, entry points, verification, benchmarks and tooling. The generator checks that the mathematical layers have no direct imports from Exec.
+The module graph contains 309 modules and 797 direct imports from the library, entry points, verification, benchmarks and tooling. The generator checks that the mathematical layers have no direct imports from Exec.
 
 [Architecture guide](../ARCHITECTURE.md) · [GRAPHML](generated/graphs/imports.graphml) · [DOT](generated/graphs/imports.dot) · [JSON](generated/graphs/imports.json) · [Layer data](generated/imports.json) · [Mermaid source](generated/imports.mmd)
 
@@ -78,7 +78,7 @@ flowchart TD
 | --- | --- | ---: |
 | Benchmarks | Discrete | 6 |
 | Benchmarks | Entry points | 1 |
-| Benchmarks | Exec | 17 |
+| Benchmarks | Exec | 20 |
 | Benchmarks | Schemes | 2 |
 | Discrete | Geometry | 1 |
 | Discrete | Schemes | 4 |
@@ -97,7 +97,7 @@ flowchart TD
 | Geometry | Schemes | 1 |
 | Library | Discrete | 24 |
 | Library | Entropy | 6 |
-| Library | Exec | 33 |
+| Library | Exec | 35 |
 | Library | Foundations | 3 |
 | Library | Geometry | 11 |
 | Library | Papers | 1 |
@@ -119,7 +119,7 @@ flowchart TD
 | Tooling | Library | 2 |
 | Tooling | Verification | 1 |
 | Verification | Entropy | 1 |
-| Verification | Exec | 25 |
+| Verification | Exec | 27 |
 | Verification | Library | 2 |
 | Verification | Papers | 86 |
 | Verification | Schemes | 6 |

@@ -314,6 +314,24 @@
       <data key="node_module">CFDLean.Exec.FV1DRefinement</data>
       <data key="node_path">CFDLean/Exec/FV1DRefinement.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV1DUnifiedSSP">
+      <data key="node_label">CFDLean.Exec.FV1DUnifiedSSP</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV1DUnifiedSSP</data>
+      <data key="node_path">CFDLean/Exec/FV1DUnifiedSSP.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV1DUnifiedSSPRefinement">
+      <data key="node_label">CFDLean.Exec.FV1DUnifiedSSPRefinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV1DUnifiedSSPRefinement</data>
+      <data key="node_path">CFDLean/Exec/FV1DUnifiedSSPRefinement.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV1DUnifiedSSPSpec">
+      <data key="node_label">CFDLean.Exec.FV1DUnifiedSSPSpec</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV1DUnifiedSSPSpec</data>
+      <data key="node_path">CFDLean/Exec/FV1DUnifiedSSPSpec.lean</data>
+    </node>
     <node id="CFDLean.Exec.FixedMesh">
       <data key="node_label">CFDLean.Exec.FixedMesh</data>
       <data key="node_layer">Exec</data>
@@ -1724,6 +1742,12 @@
       <data key="node_module">benchmarks.ReviewCases.EulerTraces</data>
       <data key="node_path">benchmarks/ReviewCases/EulerTraces.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.FV1DUnified">
+      <data key="node_label">benchmarks.ReviewCases.FV1DUnified</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.FV1DUnified</data>
+      <data key="node_path">benchmarks/ReviewCases/FV1DUnified.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.FV1DUnifiedAmendment1">
       <data key="node_label">benchmarks.ReviewCases.FV1DUnifiedAmendment1</data>
       <data key="node_layer">Benchmarks</data>
@@ -1735,6 +1759,12 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.ReviewCases.FV1DUnifiedMinmod</data>
       <data key="node_path">benchmarks/ReviewCases/FV1DUnifiedMinmod.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.FV1DUnifiedPhysical">
+      <data key="node_label">benchmarks.ReviewCases.FV1DUnifiedPhysical</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.FV1DUnifiedPhysical</data>
+      <data key="node_path">benchmarks/ReviewCases/FV1DUnifiedPhysical.lean</data>
     </node>
     <node id="benchmarks.ReviewCases.FixedEulerControl">
       <data key="node_label">benchmarks.ReviewCases.FixedEulerControl</data>
@@ -2211,6 +2241,31 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV1DUnifiedSSP" target="CFDLean.Exec.UnifiedMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV1DUnifiedSSPRefinement" target="CFDLean.Exec.FV1DUnifiedSSPSpec">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV1DUnifiedSSPRefinement" target="CFDLean.Exec.UnifiedMUSCLRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV1DUnifiedSSPSpec" target="CFDLean.Exec.FV1DUnifiedSSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV1DUnifiedSSPSpec" target="CFDLean.Exec.UnifiedMUSCLSpec">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FixedMeshFixtures" target="CFDLean.Exec.FixedMesh">
       <data key="edge_kind">import</data>
@@ -4302,12 +4357,22 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
+    <edge source="CFDLean.Verification.FV1DUnifiedChallenge" target="CFDLean.Exec.FV1DUnifiedSSPSpec">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Verification.FV1DUnifiedChallenge" target="CFDLean.Exec.UnifiedMUSCL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Verification.FV1DUnifiedChallenge" target="CFDLean.Exec.UnifiedMUSCLSpec">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.FV1DUnifiedVerify" target="CFDLean.Exec.FV1DUnifiedSSPRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -4823,6 +4888,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean" target="CFDLean.Exec.FV1DControls">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV1DUnifiedSSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV1DUnifiedSSPRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
@@ -5662,12 +5737,27 @@
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="benchmarks.ReviewCases.FV1DUnified" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.FV1DUnified" target="CFDLean.Exec.FV1DUnifiedSSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="benchmarks.ReviewCases.FV1DUnifiedAmendment1" target="CFDLean.Exec.EulerReconstruction">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.FV1DUnifiedMinmod" target="CFDLean.Exec.UnifiedMUSCL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.FV1DUnifiedPhysical" target="CFDLean.Exec.FV1DUnifiedSSP">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

@@ -118,6 +118,8 @@ import CFDLean.Exec.EulerReconstructionRefinement
 import CFDLean.Exec.UnifiedMUSCL
 import CFDLean.Exec.UnifiedMUSCLRefinement
 import CFDLean.Exec.UnifiedBurgersRefinement
+import CFDLean.Exec.FV1DUnifiedSSP
+import CFDLean.Exec.FV1DUnifiedSSPRefinement
 import CFDLean.Exec.NonuniformControls
 
 import CFDLean.Papers.JST1

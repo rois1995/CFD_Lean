@@ -682,7 +682,7 @@
       "label": "Euler MUSCL and Burgers SSP array refinement",
       "parent": "execution",
       "kind": "execution",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": {
         "result_ids": [
           "U-L1",
@@ -698,8 +698,30 @@
       },
       "docs": [
         "references/FV1D-unified.md",
+        "reviews/FV1D-U/Acceptance.md",
         "reviews/FV1D-U/Contract_Freeze.md",
         "reviews/FV1D-U/Amendment-1_Freeze.md"
+      ]
+    },
+    {
+      "id": "unified_1d_euler_ssp_dispatch",
+      "label": "Euler SSP refinement and shared 1D dispatch",
+      "parent": "execution",
+      "kind": "execution",
+      "status": "accepted",
+      "evidence": {
+        "result_ids": [
+          "U-S1",
+          "U-S2",
+          "U-S3",
+          "U-S4",
+          "U-I"
+        ]
+      },
+      "docs": [
+        "references/FV1D-unified.md",
+        "reviews/FV1D-U/Acceptance.md",
+        "reviews/FV1D-U/Contract_Freeze.md"
       ]
     }
   ]

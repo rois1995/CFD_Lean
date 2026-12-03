@@ -1077,12 +1077,12 @@
       "label": "Euler MUSCL and Burgers SSP array refinement",
       "parent": "execution",
       "kind": "execution",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "U-L1",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-unified-results.json"
           ]
@@ -1090,7 +1090,7 @@
         {
           "id": "U-L2",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-unified-results.json"
           ]
@@ -1098,7 +1098,7 @@
         {
           "id": "U-L3",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-unified-results.json"
           ]
@@ -1106,7 +1106,7 @@
         {
           "id": "U-L4",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-unified-results.json"
           ]
@@ -1114,7 +1114,7 @@
         {
           "id": "U-L5",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-unified-results.json"
           ]
@@ -1122,7 +1122,7 @@
         {
           "id": "U-L6",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-unified-results.json"
           ]
@@ -1130,7 +1130,7 @@
         {
           "id": "U-B1",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-unified-results.json"
           ]
@@ -1138,7 +1138,7 @@
         {
           "id": "U-B2",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-unified-results.json"
           ]
@@ -1146,7 +1146,7 @@
         {
           "id": "U-B3",
           "type": "result_ids",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/FV1D-unified-results.json"
           ]
@@ -1154,8 +1154,63 @@
       ],
       "docs": [
         "references/FV1D-unified.md",
+        "reviews/FV1D-U/Acceptance.md",
         "reviews/FV1D-U/Contract_Freeze.md",
         "reviews/FV1D-U/Amendment-1_Freeze.md"
+      ]
+    },
+    {
+      "id": "unified_1d_euler_ssp_dispatch",
+      "label": "Euler SSP refinement and shared 1D dispatch",
+      "parent": "execution",
+      "kind": "execution",
+      "status": "accepted",
+      "evidence": [
+        {
+          "id": "U-S1",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-S2",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-S3",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-S4",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        },
+        {
+          "id": "U-I",
+          "type": "result_ids",
+          "status": "accepted",
+          "paths": [
+            "specifications/FV1D-unified-results.json"
+          ]
+        }
+      ],
+      "docs": [
+        "references/FV1D-unified.md",
+        "reviews/FV1D-U/Acceptance.md",
+        "reviews/FV1D-U/Contract_Freeze.md"
       ]
     }
   ],
@@ -1408,6 +1463,11 @@
     {
       "source": "execution",
       "target": "unified_1d_muscl_burgers_ssp",
+      "kind": "contains"
+    },
+    {
+      "source": "execution",
+      "target": "unified_1d_euler_ssp_dispatch",
       "kind": "contains"
     }
   ]
