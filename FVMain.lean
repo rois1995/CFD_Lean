@@ -1,5 +1,4 @@
 import RunOutput
-import CFDLean.Exec.EulerReconstruction
 import CFDLean.Exec.E1.SSPRK3Checker
 import FV1DUnifiedDriver
 import CaseFile
@@ -9,13 +8,10 @@ open FV1DDriver
 open CFDLean.Exec.FV1D (burgersStep eulerStep eulerForwardEuler eulerBlend)
 
 private def usageFV : String :=
-  "output options: --output DIRECTORY [--snapshot-every STEPS] [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]\nusage: fv1d --model burgers [N] [steps] [cfl] [--weno | --muscl | --limiter NAME] [--widths CSV] [--dump]\n\
-   or:    fv1d --model euler [N] [--muscl | --weno] [--widths CSV] [--dump]\n\
-   or:    fv1d --model burgers|euler N (--final-time T | --steps K) [--integrator fe|ssprk2|ssprk3]\n\
+  "usage: fv1d --model burgers|euler [N] (--final-time T | --steps K) [--integrator fe|ssprk2|ssprk3]\n\
           [--cfl NU] [--timestep fixed|adaptive] [--weno | --muscl | --limiter NAME] [--widths CSV] [--dump]\n\
-   Unified --muscl is unlimited for both models. --limiter NAME selects NAME with or without --muscl.\n\
-   Legacy Euler --muscl uses minmod. Legacy CLI retirement is planned after PR-B.\n\
-   or:    fv1d --case FILE [--cells N] [--dump]   (all numerical settings come from the case file)"
+   or:    fv1d --case FILE [--cells N] [--dump]\n\
+   output: --output DIRECTORY [--snapshot-every STEPS] [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]"
 
 private def parseWidths (n : Nat) (csv : String) : Except String (Array Float) := do
   let some ws := (csv.splitOn ",").mapM parseFloat? | throw "widths must be unsigned decimals"
@@ -135,87 +131,6 @@ private def burgersInitial (n : Nat) (dx : Float) (widths : Option (Array Float)
     | none => Array.ofFn fun i : Fin n => 0.5 + Float.sin (tau * (i.val.toFloat + 0.5) * dx)
     | some w => (centers w).map fun x => 0.5 + Float.sin (tau * x)
 
-private def runBurgers (n steps : Nat) (cfl : Float) (opts : Opts) (widths : Option (Array Float))
-    (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
-  let muscl := opts.limiter.orElse fun _ => if opts.muscl then some Limiter.none else none
-  let dx := 1 / n.toFloat
-  let u0 := burgersInitial n dx widths
-  let minWidth := widths.elim dx minArray
-  let radius := max (Float.abs (maxArray u0)) (Float.abs (minArray u0))
-  let dt := cfl * minWidth / radius
-  let spacing := if widths.isSome then "min width" else "dx"
-  let scheme := if opts.weno then "WENO-JS5" else schemeName muscl
-  IO.println s!"N = {n}  steps = {steps}  cfl = {cfl}  {spacing} = {sci minWidth}  dt = {sci dt}  scheme = {scheme}"
-  let reportState (label : String) (v : Array Float) := match widths with
-    | none => report label dx v
-    | some w => IO.println s!"{label}: integral = {sci (integral w v)}  min = {sci (minArray v)}  \
-        max = {sci (maxArray v)}  TV = {sci (totalVariationArray v)}"
-  let note := if opts.weno || widths.isSome then "" else " " ++ uniformNote muscl cfl
-  IO.println s!"note: Float arithmetic is not verified.{note}"
-  reportState "initial" u0
-  let step := if opts.weno then burgersWenoSsprk3 1e-6 dt (widths.getD (Array.replicate n dx)) else match widths, muscl with
-    | none, none => ssprk3StepArray dx dt
-    | none, some l => limiterSsprk3StepArray l dx dt
-    | some w, some l => nuLimiterSsprk3StepArray l dt w
-    | some w, none =>
-      let e := FV1D.nonuniformStepArray FV1D.burgers 0.5 dt w
-      fun u => axpby Scalar.third u Scalar.twoThirds
-        (e (axpby Scalar.threeQuarters u Scalar.quarter (e (e u))))
-  let w := widths.getD (Array.replicate n dx)
-  let xs := match widths with
-    | some _ => centers w
-    | none => Array.ofFn fun i : Fin n => (i.val.toFloat + 0.5) * dx
-  let spatial := if opts.weno then "weno-js5" else if muscl.isSome then "muscl" else "first-order"
-  let rows := Array.map (fun q : Float => [q])
-  let inScope := spatial == "first-order" && widths.isNone && steps > 0
-  let request := if inScope then output.bind (·.e1Budget) else none
-  let trajectoryRequest := if inScope then output.bind (·.e1sBudget) else none
-  let revision ← request.mapM (fun _ => e1Revision "--e1-budget")
-  let trajectoryRevision ← trajectoryRequest.mapM (fun _ => e1Revision "--e1s-budget")
-  let writer ← output1d output args "burgers" spatial "ssprk3" (muscl.map limiterName)
-    w xs (meshKindOf widths) ["u"] (rows u0) cfl "fixed-from-initial-max-speed"
-    ([("initial_condition", toJson "0.5 + sin(2*pi*x) sampled at cell centers")] ++
-      if opts.weno then [("weno_epsilon", RunOutput.number 1e-6)] else [])
-  let u ← match writer with
-    | none => pure (run step steps u0)
-    | some writer => do
-      writer.sample 0 0 0 (rows u0) (some cfl) none
-      let mut u := u0
-      let mut e1 := if inScope then RunOutput.e1Status "ordinary-native" "no-budget-requested"
-        else RunOutput.e1Status "out-of-scope" "requires-a-uniform-first-order-burgers-stage"
-      let mut recorded := #[]
-      for i in [:steps] do
-        match trajectoryRequest, i, request, revision with
-        | some b, _, _, _ =>
-          let s := E1.SSPRK3.observe dx dt u ⟨b, b, b, b, b⟩
-          if let (0, some budget, some rev) := (i, request, revision) then
-            e1 ← e1Stage budget rev dx dt u s.first
-          recorded := recorded.push s
-          u := s.output
-        | none, 0, some budget, some revision =>
-          let first := eulerStepArray dx dt u
-          e1 ← e1Stage budget revision dx dt u first
-          -- Substitute the observed first stage into the existing Shu–Osher expression.
-          u := axpby Scalar.third u Scalar.twoThirds
-            (eulerStepArray dx dt (axpby Scalar.threeQuarters u Scalar.quarter (eulerStepArray dx dt first)))
-        | _, _, _, _ => u := step u
-        writer.sample (i+1) ((i+1).toFloat * dt) dt (rows u) (some cfl) (some cfl) (i+1 == steps)
-      let e1s ← match trajectoryRevision with
-        | some rev => e1sTrace rev dx radius u0 steps recorded
-        | none => pure (RunOutput.e1Status "out-of-scope" "requires-uniform-first-order-burgers-ssprk3")
-      writer.finish steps (steps.toFloat * dt) (e1 := e1) (e1s := e1s)
-      pure u
-  reportState "final  " u
-  match widths with
-  | none => IO.println s!"sum drift (final - initial) * dx = {sci ((sumArray u - sumArray u0) * dx)}"
-  | some w => IO.println s!"integral drift = {sci (integral w u - integral w u0)}"
-  if opts.dump then
-    for v in u do IO.println (sci v)
-  if u.any (fun v => !v.isFinite) then
-    IO.eprintln "fv1d: non-finite final Burgers state"
-    return 2
-  return 0
-
 private abbrev State := FV1D.EulerState Float
 
 /-- Exact mean of the translated density wave, using the sine product form of the cosine difference. -/
@@ -225,90 +140,11 @@ private def densityWave (w xs : Array Float) (t : Float) : Array State :=
     let rho := 1 + Float.sin (2 * pi * (x - 2 * t)) * (Float.sin (pi * width) / width) / 8
     FV1D.triple rho (2 * rho) (1 + 2 * rho)) w xs
 
-private def components (u : State) : String := s!"{sci (u 0)} {sci (u 1)} {sci (u 2)}"
-
-/-- Finite state with positive density and positive pressure for the ratio of specific heats `γ`. -/
 private def admissibleWith (γ : Float) (q : State) : Bool :=
   let p := FV1D.pressure 1 2 γ q
   (q 0).isFinite && (q 1).isFinite && (q 2).isFinite && q 0 > 0 && p.isFinite && p > 0
 
 /-- The built-in Euler cases use `γ = 2`. -/
-private def admissible (q : State) : Bool := admissibleWith 2 q
-
-private def runEuler (n : Nat) (widths : Option (Array Float)) (scheme : Option FV1D.EulerReconstruction)
-    (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
-  let dx := 1 / n.toFloat
-  let w := widths.getD (Array.replicate n dx)
-  let xs := centers w
-  let model := FV1D.euler (1 : Float) 2 2 Float.abs Float.sqrt max
-  let minWidth := minArray w
-  let finish := 0.125
-  let store (q : State) : Vector Float 3 := #v[q 0, q 1, q 2]
-  let mut cells := (densityWave w xs 0).map store
-  let states (v : Array (Vector Float 3)) : Array State := v.map fun q k => q[k]
-  let totals (v : Array State) : State := fun k => integral w (v.map (· k))
-  IO.println s!"initial integrals = {components (totals (states cells))}"
-  let rows := Array.map (fun q : State => [q 0, q 1, q 2])
-  let spatial := match scheme with
-    | none => "first-order"
-    | some .minmod => "muscl"
-    | some .weno => "weno-js5"
-  let limiter := if spatial == "muscl" then some "minmod" else none
-  let writer ← output1d output args "euler" spatial "forward-euler" limiter w xs (meshKindOf widths)
-    ["density","x_momentum_density","total_energy_density"] (rows (states cells)) 0.4
-    (if scheme.isSome then "adaptive-max-reconstructed-face-speed-clipped" else "adaptive-max-cell-speed-clipped")
-    ([("gamma", toJson (2 : Nat)), ("benchmark", toJson "euler-density-wave"),
-      ("target_time", RunOutput.number finish)] ++
-      if spatial == "weno-js5" then [("weno_epsilon", RunOutput.number 1e-6)] else [])
-  if let some writer := writer then
-    writer.sample 0 0 0 (rows (states cells)) (some 0.4) none
-  let mut t := 0.0
-  let mut steps := 0
-  while t < finish do
-    let u := states cells
-    let (dt?, advance, speed) : Option Float × (Float → Array State) × Float := match scheme with
-      | none =>
-        let step := match widths with
-          | none => fun dt => FV1D.stepArray model 0.5 dx dt u
-          | some ws => fun dt => FV1D.nonuniformStepArray model 0.5 dt ws u
-        let speed := u.foldl (fun a q => max a (model.speed q q)) 0
-        (some (min (finish - t) (0.4 * minWidth / speed)), step, speed)
-      | some method =>
-        let endpoints := Vector.ofFn (FV1D.eulerCell method 1e-6 admissible w u)
-        let speeds := Array.ofFn fun i : Fin u.size => model.speed endpoints[i].2 endpoints[nextIdx i].1
-        (reconstructedEulerDt? (finish - t) minWidth speeds,
-          (fun dt => reconstructedStep model 0.5 dt w u (fun i => endpoints[i])),
-          if writer.isSome then maxArray speeds else 0)
-    let some dt := dt? | do
-      IO.eprintln "fv1d: invalid reconstructed Euler face speed"
-      return 2
-    if !dt.isFinite || t + dt <= t then
-      IO.eprintln "fv1d: Euler timestep cannot advance time"
-      return 2
-    -- Evaluate the three components now so later steps do not repeatedly evaluate old states.
-    cells := (advance dt).map store
-    if cells.any (fun q => !admissible (fun k => q[k])) then
-      IO.eprintln "fv1d: Euler step produced a non-finite or inadmissible state"
-      return 2
-    t := t + dt
-    steps := steps + 1
-    if let some writer := writer then
-      writer.sample steps t dt (rows (states cells)) (some 0.4) (some (dt * speed / minWidth)) (t >= finish)
-  let u := states cells
-  let exact := densityWave w xs t
-  if let some writer := writer then writer.finish steps t (some (rows exact))
-  let errors : State := fun k => integral w (Array.zipWith (fun q ref => Float.abs (q k - ref k)) u exact)
-  let reconstruction := match scheme with
-    | none => ""
-    | some .minmod => " / MUSCL-minmod"
-    | some .weno => " / WENO-JS5"
-  IO.println s!"Euler Rusanov{reconstruction} / Forward Euler  N = {n}  steps = {steps}  time = {sci t}"
-  IO.println s!"final integrals = {components (totals u)}"
-  IO.println s!"L1 errors = {components errors}"
-  if dump then
-    for q in u do IO.println (components q)
-  return 0
-
 private def certificatesOutOfScope : List (String × Json) :=
   RunOutput.e1Status "out-of-scope" "requires-uniform-first-order-burgers-ssprk3"
 
@@ -438,7 +274,10 @@ private def eulerPhysics (r : FV1D.ReconstructionOption Float) (integrator : FV1
 private def burgersEligible (r : FV1D.ReconstructionOption Float) (options : NumericalOptions)
     (mesh : FV1D.MeshOption Float) : Bool :=
   match r, options.integrator, mesh with
-  | .firstOrder, .ssprk3, .uniform _ => options.schedule.isFixed
+  | .firstOrder, .ssprk3, .uniform _ =>
+    match options.schedule with
+    | .fixedSteps 0 => false
+    | s => s.isFixed
   | _, _, _ => false
 
 private def eulerColumns : List String := ["density","x_momentum_density","total_energy_density"]
@@ -631,7 +470,7 @@ def main (args : List String) : IO UInt32 := do
     | .ok result => pure result
     | .error e => return ← bad e
   if args.contains "--case" then return ← caseMain rawArgs args output
-  let (spatialArgs, numerical) ← match splitOptions args with
+  let (spatialArgs, flags) ← match splitOptions args with
     | .ok value => pure value
     | .error e => return ← bad e
   let "--model" :: model :: rest := spatialArgs | return ← bad "select a model"
@@ -640,8 +479,8 @@ def main (args : List String) : IO UInt32 := do
     | .ok value => pure value
     | .error e => return ← bad e
   let pos := opts.pos
-  if numerical.isSome && pos.length != 1 then
-    return ← bad "unified mode takes exactly one positional argument N"
+  if pos.length > 1 then
+    return ← bad "positional steps/cfl were retired; use --steps K --cfl NU"
   let some n := pos[0]?.elim (some (if model == "burgers" then 200 else 4)) String.toNat?
     | return ← bad "N must be a positive integer"
   if n == 0 then return ← bad "N must be positive"
@@ -649,17 +488,7 @@ def main (args : List String) : IO UInt32 := do
     | .ok value => pure value
     | .error e => return ← bad e
   if opts.weno && (opts.muscl || opts.limiter.isSome) then return ← bad "choose WENO or MUSCL with a limiter"
-  if let some numerical := numerical then
-    return ← runUnified (if model == "burgers" then .burgers else .euler) n widths
-      opts numerical output args
-  if model == "euler" then
-    if opts.limiter.any (· != .minmod) then return ← bad "Euler MUSCL supports the minmod limiter"
-    let scheme := if opts.weno then some FV1D.EulerReconstruction.weno
-      else if opts.muscl || opts.limiter.isSome then some .minmod else none
-    if pos.length > 1 then return ← bad "Euler takes only the cell count"
-    return ← runEuler n widths scheme opts.dump output args
-  if pos.length > 3 then return ← bad "too many Burgers arguments"
-  let some steps := pos[1]?.elim (some 200) String.toNat? | return ← bad "steps must be a nonnegative integer"
-  let some cfl := pos[2]?.elim (some 0.4) parseFloat? | return ← bad "cfl must be an unsigned decimal"
-  if !cfl.isFinite then return ← bad "cfl must be finite"
-  runBurgers n steps cfl opts widths output args
+  let numerical ← match parseNumericalOptions flags with
+    | .ok value => pure value
+    | .error e => return ← bad e
+  runUnified (if model == "burgers" then .burgers else .euler) n widths opts numerical output args

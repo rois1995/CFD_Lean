@@ -38,10 +38,23 @@ def integratorName : TimeIntegrator → String
 private def numericalFlag (s : String) : Bool :=
   ["--integrator", "--cfl", "--timestep", "--final-time", "--steps"].contains s
 
-/-- Separate the new flags while leaving legacy arguments in their original order. -/
-def splitOptions (args : List String) : Except String (List String × Option NumericalOptions) := do
-  let (rest, flags) ← split args
-  if flags.isEmpty then return (rest, none)
+/-- Extract numerical flags while retaining the order of the remaining arguments. -/
+def splitOptions : List String → Except String (List String × List (String × String))
+  | [] => pure ([], [])
+  | flag :: value :: rest => do
+    if flag == "--model" || flag == "--widths" || flag == "--limiter" then
+      let (kept, flags) ← splitOptions rest
+      return (flag :: value :: kept, flags)
+    if numericalFlag flag then
+      if value.startsWith "--" then throw s!"{flag} needs a value"
+      let (kept, flags) ← splitOptions rest
+      if (flags.lookup flag).isSome then throw s!"specify {flag} only once"
+      return (kept, (flag, value) :: flags)
+    let (kept, flags) ← splitOptions (value :: rest)
+    return (flag :: kept, flags)
+  | [flag] => if numericalFlag flag then throw s!"{flag} needs a value" else pure ([flag], [])
+
+def parseNumericalOptions (flags : List (String × String)) : Except String NumericalOptions := do
   let integrator ← match flags.lookup "--integrator" with
     | none | some "ssprk3" => pure TimeIntegrator.ssprk3
     | some "fe" => pure .forwardEuler
@@ -57,25 +70,13 @@ def splitOptions (args : List String) : Except String (List String × Option Num
     | none, some k =>
       if policy == "adaptive" then throw "--steps requires --timestep fixed"
       else match k.toNat? with
-        | some (n+1) => pure (.fixedSteps (n+1))
-        | _ => throw "--steps must be a positive integer"
-    | _, _ => throw "unified mode requires exactly one of --final-time and --steps"
-  return (rest, some ⟨cfl, integrator, schedule⟩)
+        | some n => pure (.fixedSteps n)
+        | _ => throw "--steps must be a nonnegative integer"
+    | none, none =>
+      throw "specify --steps or --final-time; for example: fv1d --model burgers 200 --steps 200 --cfl 0.4"
+    | some _, some _ => throw "unified mode requires exactly one of --final-time and --steps"
+  return ⟨cfl, integrator, schedule⟩
 where
-  split : List String → Except String (List String × List (String × String))
-    | [] => pure ([], [])
-    | flag :: value :: rest => do
-      if flag == "--model" || flag == "--widths" || flag == "--limiter" then
-        let (kept, flags) ← split rest
-        return (flag :: value :: kept, flags)
-      if numericalFlag flag then
-        if value.startsWith "--" then throw s!"{flag} needs a value"
-        let (kept, flags) ← split rest
-        if (flags.lookup flag).isSome then throw s!"specify {flag} only once"
-        return (kept, (flag, value) :: flags)
-      let (kept, flags) ← split (value :: rest)
-      return (flag :: kept, flags)
-    | [flag] => if numericalFlag flag then throw s!"{flag} needs a value" else pure ([flag], [])
   positive (flag value : String) : Except String Float := do
     let invalid := s!"{flag} must be finite and positive"
     -- Correctly rounded decimal or scientific notation (CaseFile.Float64).
@@ -182,6 +183,7 @@ structure Plan where
 
 def planRun {S : Type} (options : NumericalOptions) (h : Float) (physics : Physics S)
     (u : Array S) : Except String Plan := do
+  if let .fixedSteps 0 := options.schedule then return ⟨some 0, none⟩
   let (speed, _) ← checkedRadius physics 0 "initial" u
   let limit := options.cfl * h
   if !limit.isFinite || limit <= 0 then throw "CFL times minimum width must be finite and positive"
@@ -226,6 +228,7 @@ structure SavedStep (S : Type) where
 def evolve {S : Type} (physics : Physics S) (options : NumericalOptions) (plan : Plan)
     (h : Float) (initial : Array S) (save : SavedStep S → IO Unit) :
     IO (Except String (Nat × Float × Array S)) := do
+  if plan.count == some 0 then return .ok (0, 0, initial)
   let target := options.schedule.target
   let mut t := 0.0
   let mut u := initial
