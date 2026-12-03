@@ -138,6 +138,12 @@ class CaseRunTests(unittest.TestCase):
         self.assert_rejected("--cells must be at most 10000000", "--cells", "100000000", case=burgers_case())
         self.assert_rejected("$.exact_solution.u: non-finite value", case=burgers_case(
             exact_solution={"sampling": {"kind": "center"}, "u": "log(x - 0.5)"}))
+        # Finite at t = 0 but not at the planned final time: rejected before any output, for both kinds of schedule.
+        exact = {"sampling": {"kind": "center"}, "u": "log(0.06 - t)"}
+        self.assert_rejected("at the planned final time", case=burgers_case(
+            exact_solution=exact, time={"integrator": "ssprk3", "cfl": 0.4, "final_time": 0.1}))
+        self.assert_rejected("at the planned final time", case=burgers_case(
+            exact_solution=exact, time={"integrator": "ssprk3", "cfl": 0.4, "steps": 1000}))
 
     def test_step_cap(self):
         self.assert_rejected("more than 1000000000 time steps", case=burgers_case(
@@ -293,7 +299,8 @@ class CaseRunTests(unittest.TestCase):
 
     def test_examples_run_small(self):
         for path, cells in [("burgers-sine.json", 16), ("euler-density-wave.json", 16),
-                            ("burgers-square-wave.json", 16), ("euler-periodic-shock-tube.json", 50)]:
+                            ("burgers-square-wave.json", 16), ("euler-periodic-shock-tube.json", 50),
+                            ("euler-shock-tube-adaptive.json", 50)]:
             with self.subTest(case=path):
                 directory, manifest, _ = self.run_case(CASES / path, "--cells", str(cells), name=path, every=1000)
                 self.assertEqual(manifest["mesh"]["cells"], cells)

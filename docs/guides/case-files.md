@@ -35,12 +35,32 @@ fv1d --case FILE [--cells N] [--dump] [--output DIR] [--snapshot-every K] [--e1-
   `reference.csv` and prints `L1 errors = …` (one value per component, `Σ widths[i] * |q_i − ref_i|`).
 - The [run format](run-output.md) records the case in the manifest object `case`.
 
+### Stop rules and exit codes
+
+The stage CFL check stops a run when an FE input is faster than the speed that chose `dt`
+([timestep rules](time-integrator.md#choose-a-timestep-in-fv1d)):
+
+- The fixed policies choose `dt` once from the initial speed. They stop as soon as any later speed is larger, so they
+  suit problems whose wave speeds do not grow.
+- SSPRK2 and SSPRK3 also check their intermediate stages against the step start. Shocks, rarefactions and unlimited
+  MUSCL overshoots make a stage faster at once, so these runs can stop at step 1 for every CFL, even with the adaptive
+  policy.
+- Forward Euler with the adaptive policy checks only the step start, where `dt` is chosen, so it does not stop for
+  growing speeds. Use it for shock problems and for unlimited MUSCL on discontinuous data.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | The run completed and, with `--output`, wrote `run.json`. |
+| 1 | Invalid command line or invalid case: schema, expressions, mesh, sampling, admissibility, resource limits, or an exact solution that is not finite at `t = 0` or at the planned final time. Nothing is written. |
+| 2 | The run plan failed (zero initial speed with `steps`, more than 10^9 steps, invalid initial speed), which also writes nothing, or the run stopped (stage CFL stop, inadmissible state), which keeps the snapshots written so far and no `run.json`. |
+
 | Example | What it shows | Command |
 | --- | --- | --- |
 | [`burgers-sine.json`](../../cases/burgers-sine.json) | Regression against the built-in Burgers run | `fv1d --case cases/burgers-sine.json` |
 | [`euler-density-wave.json`](../../cases/euler-density-wave.json) | Regression against the built-in Euler run, exact solution | `fv1d --case cases/euler-density-wave.json` |
 | [`burgers-square-wave.json`](../../cases/burgers-square-wave.json) | `if` data, `composite` sampling, `map` grading, MUSCL without a limiter | `fv1d --case cases/burgers-square-wave.json` |
-| [`euler-periodic-shock-tube.json`](../../cases/euler-periodic-shock-tube.json) | γ = 1.4, two discontinuities, MUSCL van Leer, SSPRK3 | `fv1d --case cases/euler-periodic-shock-tube.json` (100 cells, about 25 s) |
+| [`euler-periodic-shock-tube.json`](../../cases/euler-periodic-shock-tube.json) | γ = 1.4, two discontinuities, MUSCL van Leer, SSPRK3, fixed policy; an artificial hot spot keeps the stage checks passing | `fv1d --case cases/euler-periodic-shock-tube.json` (100 cells, about 25 s) |
+| [`euler-shock-tube-adaptive.json`](../../cases/euler-shock-tube-adaptive.json) | Plain shock tube, γ = 1.4, MUSCL van Leer, FE with the adaptive policy | `fv1d --case cases/euler-shock-tube-adaptive.json` |
 
 ## Trust boundary
 

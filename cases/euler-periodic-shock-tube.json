@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Periodic shock tube, gamma 1.4: a high-pressure slab on [0.25, 0.75] with two discontinuities, MUSCL van Leer, SSPRK3, fixed timestep. A smooth hot spot (low density, same pressure) at x = 0 sets the fastest initial wave speed. The waves from the slab stay slower until t = 0.05, so the stage CFL checks of the fixed policy pass.",
+  "description": "Periodic shock tube, gamma 1.4: a high-pressure slab on [0.25, 0.75] with two discontinuities, MUSCL van Leer, SSPRK3, fixed timestep. The smooth hot spot at x = 0 (lower density, same pressure) is artificial: it carries the fastest initial wave speed so that the waves from the slab stay slower until t = 0.05 and the stage CFL checks pass. Without it this run stops at step 1 for every CFL. For a plain shock tube, see euler-shock-tube-adaptive.json.",
   "model": {
     "name": "euler",
     "gamma": 1.4

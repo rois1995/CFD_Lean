@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "description": "Periodic shock tube, gamma 1.4, two discontinuities, MUSCL van Leer, forward Euler with the adaptive policy, CFL 0.4 to t = 0.05. Forward Euler checks only the step start, where the adaptive dt is chosen, so growing wave speeds never stop the run. SSPRK2/3 would stop at step 1, stage 2, for every CFL (see the guide).",
+  "model": {
+    "name": "euler",
+    "gamma": 1.4
+  },
+  "mesh": {
+    "cells": 100,
+    "grading": {
+      "kind": "uniform"
+    }
+  },
+  "initial_condition": {
+    "sampling": {
+      "kind": "composite",
+      "subcells": 4,
+      "points": 2
+    },
+    "density": "if x > 0.25 and x < 0.75 then 1 else 0.125",
+    "velocity": "0",
+    "pressure": "if x > 0.25 and x < 0.75 then 1 else 0.1"
+  },
+  "scheme": {
+    "reconstruction": "muscl",
+    "limiter": "vanleer"
+  },
+  "time": {
+    "integrator": "fe",
+    "cfl": 0.4,
+    "policy": "adaptive",
+    "final_time": 0.05
+  }
+}

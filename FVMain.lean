@@ -363,6 +363,14 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     | .error msg =>
       IO.eprintln s!"fv1d: {msg}"
       return 2
+  -- The final time is known once the run is planned: check the reference there before creating any output.
+  let plannedFinal := match options.schedule, plan.dt with
+    | .fixedSteps k, some dt => k.toFloat * dt
+    | .fixedTime t, _ | .adaptive t, _ => t
+    | .fixedSteps _, none => 0
+  if let .error msg := reference plannedFinal then
+    IO.eprintln s!"fv1d: {msg} (at the planned final time {sci plannedFinal})"
+    return 1
   let (spatial, limiter, epsilon) := match r with
     | .firstOrder => ("first-order", none, none)
     | .muscl l => ("muscl", some (limiterName l), none)
