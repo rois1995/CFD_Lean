@@ -321,7 +321,9 @@ private def burgersCertificates (eligible : Bool) (output : Option RunOutput.Opt
       if let some observed := record then
         trace.modify (·.push observed)
       if let (1, some budget, some rev) := (saved.number, request, revision) then
-        let first := record.elim (burgersStep .firstOrder .forwardEuler (.uniform dx) saved.dt saved.input) (·.first)
+        let first := match record with
+          | some observed => observed.first
+          | none => burgersStep .firstOrder .forwardEuler (.uniform dx) saved.dt saved.input
         stage.set (← e1Stage budget rev dx saved.dt saved.input first)
     finish := fun steps => do
       let complete ← match trajectoryRevision with
@@ -398,7 +400,9 @@ private def runUnified (model : FV1DDriver.Model) (n : Nat) (widths : Option (Ar
     let eligible := match r, options.integrator, mesh with
       | .firstOrder, .ssprk3, .uniform _ => options.schedule.isFixed
       | _, _, _ => false
-    let radius := (burgersRadius r mesh initial).toOption.map Prod.fst |>.getD 0
+    let radius := if eligible && (output.bind (·.e1sBudget)).isSome then
+      (burgersRadius r mesh initial).toOption.map Prod.fst |>.getD 0
+      else 0
     let certificates ← burgersCertificates eligible output dx radius initial
     let physics : Physics Float := ⟨Float.isFinite, "non-finite Burgers state", burgersRadius r mesh,
       burgersStageFE r mesh n, axpby, burgersStep r options.integrator mesh⟩
@@ -408,9 +412,10 @@ private def runUnified (model : FV1DDriver.Model) (n : Nat) (widths : Option (Ar
     let xs := centers w
     let rows (q : State) := [q 0, q 1, q 2]
     let step (dt : Float) (u : Array State) :=
-      -- Force the components to avoid carrying lazy closures across saved timesteps.
-      (eulerStep r options.integrator mesh 2 Float.sqrt admissible dt u).map fun q =>
-        FV1D.triple (q 0) (q 1) (q 2)
+      -- As in legacy Euler, store the three values before converting back to a callable state.
+      let cells := (eulerStep r options.integrator mesh 2 Float.sqrt admissible dt u).map
+        (fun q : State => (#v[q 0, q 1, q 2] : Vector Float 3))
+      cells.map fun q k => q[k]
     let physics : Physics State := ⟨admissible, "inadmissible Euler state", eulerRadius r mesh admissible,
       eulerForwardEuler r mesh 2 Float.sqrt admissible, eulerBlend, step⟩
     driveUnified model physics (densityWave w xs 0) ["density","x_momentum_density","total_energy_density"]

@@ -82,8 +82,8 @@ where
       | [a, b] => do
         let x ← parseFloat? a
         let e ← (if b.startsWith "+" then (b.drop 1).toString else b).toInt?
-        let scale := (10 : Float) ^ e.natAbs.toFloat
-        return if e < 0 then x / scale else x * scale
+        let exponent := if e < 0 then -e.natAbs.toFloat else e.natAbs.toFloat
+        return x * (10 : Float) ^ exponent
       | _ => none
     let some x := number? | throw invalid
     if !x.isFinite || x <= 0 then throw invalid

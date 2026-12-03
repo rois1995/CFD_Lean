@@ -57,7 +57,7 @@ def rows(path):
 class RunOutputTests(unittest.TestCase):
     def invoke(self, executable, args, path=None, every=2, revision="regression"):
         output = [] if path is None else ["--output", str(path), "--snapshot-every", str(every)]
-        return subprocess.run([BIN / executable, *args, *output], text=True, capture_output=True,
+        return subprocess.run([BIN / executable, *args, *output], text=True, capture_output=True, timeout=30,
                               env={**os.environ, "CFDLEAN_REVISION": revision})
 
     def test_deterministic_burgers_and_legacy_stdout(self):
@@ -100,7 +100,7 @@ class RunOutputTests(unittest.TestCase):
             for i, (model, method, integrator, mesh) in enumerate(matrix):
                 with self.subTest(model=model, method=method, integrator=integrator, mesh=mesh):
                     directory = Path(tmp) / str(i)
-                    end = ".065" if model == "burgers" else ".013"
+                    end = ".033" if model == "burgers" else ".013"
                     flags = [*RECONSTRUCTIONS[method], *MESHES[mesh]]
                     run = self.invoke("fv1d", ["--model", model, "8", "--integrator", INTEGRATORS[integrator],
                                       "--final-time", end, "--cfl", ".2", *flags], directory, every=1)
@@ -119,7 +119,12 @@ class RunOutputTests(unittest.TestCase):
                     self.assertEqual(manifest["final_time"], float(end))
                     self.assertEqual(params["steps_planned"], manifest["steps"])
                     self.assertGreaterEqual(manifest["steps"], 2)
+                    expected_cert = "ordinary-native" if (model, method, integrator, mesh) == (
+                        "burgers", "First order", "SSPRK3", "Implicit uniform",
+                    ) else "out-of-scope"
+                    self.assertEqual(manifest["certification"]["status"], expected_cert)
                     history = rows(directory / "diagnostics.csv")[1:]
+                    self.assertEqual(float(history[-1]["time"]), float(end))
                     self.assertEqual({row["dt"] for row in history}, {history[-1]["dt"]})
                     self.assertTrue(all(0 <= float(row["cfl_used"]) <= .2 * (1 + 1e-12) for row in history))
                     for snapshot in (directory / "snapshots").glob("*.csv"):
@@ -132,6 +137,40 @@ class RunOutputTests(unittest.TestCase):
                                 self.assertGreater(energy - momentum * momentum / (2 * rho), 0)
                     for key in manifest["components"]:
                         self.assertTrue(all(abs(float(row[f"drift_{key}"])) <= 2e-12 for row in history))
+
+
+    def test_unified_burgers_ssprk3_parity(self):
+        parity_meshes = ([], ["--widths", ".1875,.1875,.25,.1875,.1875"])
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for i, (method, mesh) in enumerate(product(RECONSTRUCTIONS, parity_meshes)):
+                with self.subTest(method=method, mesh=mesh):
+                    legacy, unified = root / f"l{i}", root / f"u{i}"
+                    prefix = ["--model", "burgers", "5"]
+                    flags = [*RECONSTRUCTIONS[method], *mesh]
+                    first = self.invoke("fv1d", [*prefix, "3", ".12", *flags], legacy, every=1)
+                    second = self.invoke("fv1d", [*prefix, "--integrator", "ssprk3", "--timestep", "fixed",
+                                                  "--steps", "3", "--cfl", ".12", *flags], unified, every=1)
+                    self.assertEqual(first.returncode, 0, first.stderr)
+                    self.assertEqual(second.returncode, 0, second.stderr)
+                    legacy_dt = rows(legacy / "diagnostics.csv")[1]["dt"]
+                    unified_dt = rows(unified / "diagnostics.csv")[1]["dt"]
+                    if method in ("MUSCL none", "WENO-JS5"):
+                        # The legacy dt uses mean speeds. These faces change the maximum on this fixture.
+                        self.assertNotEqual(legacy_dt, unified_dt)
+                        self.assertAlmostEqual(float(legacy_dt), float(unified_dt), delta=.0016)
+                        get_u = lambda d: [float(row["u"]) for row in rows(d / "snapshots/solution_000003.csv")]
+                        for a, b in zip(get_u(legacy), get_u(unified), strict=True):
+                            self.assertAlmostEqual(a, b, delta=.022)
+                    else:
+                        self.assertEqual(legacy_dt, unified_dt)
+                        expected = [(p.name, p.read_bytes()) for p in sorted((legacy / "snapshots").glob("*.csv"))]
+                        actual = [(p.name, p.read_bytes()) for p in sorted((unified / "snapshots").glob("*.csv"))]
+                        self.assertEqual(actual, expected)
+                    manifest = json.loads((unified / "run.json").read_text())
+                    self.assertEqual(manifest["timestep_policy"], "fixed-steps")
+                    self.assertEqual(manifest["parameters"]["steps_planned"], 3)
+                    self.assertIsNone(manifest["parameters"]["final_time"])
 
     def test_unified_euler_fe_parity_and_adaptive_clip(self):
         with TemporaryDirectory() as tmp:
@@ -157,6 +196,35 @@ class RunOutputTests(unittest.TestCase):
                     manifest = json.loads((unified / "run.json").read_text())
                     self.assertEqual(manifest["timestep_policy"], "adaptive-clipped")
                     self.assertIsNone(manifest["parameters"]["steps_planned"])
+
+
+    def test_unified_stops_without_completion_manifest(self):
+        cases = [
+            (["--model", "burgers", "8", "--limiter", "none", "--steps", "6", "--cfl", ".8"],
+             1, "stage 2", "CFL stop", True),
+            (["--model", "burgers", "8", "--limiter", "none", "--timestep", "adaptive",
+              "--final-time", ".2", "--cfl", ".4"], "stage 2", "CFL stop", True),
+            (["--model", "burgers", "8", "--integrator", "fe", "--limiter", "superbee",
+              "--final-time", ".065", "--cfl", ".2", *MESHES["Explicit widths"]],
+             7, "stage 1", "CFL stop", True),
+            (["--model", "euler", "8", "--integrator", "ssprk2", "--steps", "1", "--cfl", "100"],
+             1, "stage 2", "inadmissible Euler state", False),
+            (["--model", "euler", "8", "--integrator", "fe", "--steps", "1", "--cfl", "100"],
+             1, "stage final", "inadmissible Euler state", False),
+        ]
+        with TemporaryDirectory() as tmp:
+            for i, (args, step, stage, message, cfl) in enumerate(cases):
+                with self.subTest(args=args):
+                    directory = Path(tmp) / str(i)
+                    result = self.invoke("fv1d", args, directory)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertRegex(result.stderr, rf"step {step} {stage} cell [0-7]: {message}")
+                    if cfl:
+                        self.assertIn("nu_eff=", result.stderr)
+                        self.assertIn("NU=", result.stderr)
+                    self.assertFalse((directory / "run.json").exists())
+                    self.assertEqual([int(row["step"]) for row in rows(directory / "diagnostics.csv")], list(range(step)))
+                    self.assertTrue((directory / "snapshots/solution_000000.csv").is_file())
 
     def test_unified_e1s_parity(self):
         with TemporaryDirectory() as tmp:

@@ -33,6 +33,10 @@ using the selected traces of the field `v`.
   and clip it to the remaining time. Use the remaining time when the speed is
   zero. Each policy with a target records exactly that target at completion.
 
+Legacy Burgers chooses its fixed timestep from the means. Unified Burgers uses the
+reconstructed face speeds, which can change the timestep for the same CFL input
+even when both modes call the same update kernel.
+
 Every FE input is checked, including the intermediate SSP inputs. A CFL
 stop occurs when `dt * s(v) > NU * h * (1 + 1e-12)`. The small allowance
 accounts for binary64 roundoff at the threshold. Euler also checks finite
