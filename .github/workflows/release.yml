@@ -21,3 +21,5 @@ jobs:
   fp:
     name: FP verification
     uses: ./.github/workflows/fp-verification.yml
+    with:
+      release: true

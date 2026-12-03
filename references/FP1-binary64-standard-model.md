@@ -14,6 +14,10 @@ FP-1b, FP-1c, FP-1d and the constants `u`, `eta`, `maxFinite` are stated over co
 `CFDLean.Exec.E1.value` and `ℚ`. Each real corollary (suffix `_real`) casts the rational form to `ℝ` and is bound
 under the same result ID (binding rule 1). FloatLib definitions occur only in FP-1a (binding rule 2).
 
+The three constants are trusted definitions. The challenge imports them from the solution module
+`Binary64/Constants.lean`, so the comparator does not check them. They are reviewed by hand against the proposal, and
+`evidence/SHA256SUMS` hashes the module.
+
 | ID | Declarations | Proof route |
 | --- | --- | --- |
 | FP-1a | `value_toReal_ofFloat` | `value_eq_match` restates the body of `E1.value` by unfolding, with no change to E1. `Binary.toModel_ofFloat` (`IEEE754/Native/Representation.lean:74`, `7835e85c`) and `Model.toModel_ofFloatModel` (`IEEE754/Native/Model.lean:118`, `7835e85c`) reduce the import to `x.toModel.unpack`; `Model.toReal_eq_unpackedToReal_toModel` (`BinaryInterchange/Model/RealSemantics.lean:224`, `7835e85c`) and a case split on the unpacked value close it. |

@@ -7,7 +7,8 @@ name: FP verification
 # - fp-comparator (its own limit): the statements-only paranoid replay, one matrix entry per configuration in
 #   fp/comparator/, with Lean's default kernel and the five external kernels.
 # A PR that touches the fp-build paths runs fp-build; fp-comparator runs on a PR only when it touches the comparator
-# paths below. Both run on push to develop, on demand, and in release verification (workflow_call).
+# paths below. Both run on push to develop, on demand, and in release verification (workflow_call with release: true),
+# where fp-comparator always runs, whatever the release changes.
 
 on:
   pull_request:
@@ -25,10 +26,18 @@ on:
     branches: [develop]
   workflow_dispatch:
   workflow_call:
+    inputs:
+      release:
+        description: Release verification. fp-comparator always runs.
+        type: boolean
+        default: false
 
+# A new PR commit cancels the run of the older commit. A push to develop gets its own group per commit, so a later
+# merge never cancels the drift check of an earlier one. github.workflow is the caller's name in a called workflow,
+# so the release run and a direct PR run of this workflow never share a group.
 concurrency:
-  group: fp-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
-  cancel-in-progress: true
+  group: fp-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -51,8 +60,9 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.base_ref }}
+          RELEASE: ${{ inputs.release }}
         run: |
-          if [ "$EVENT" != pull_request ]; then echo "comparator=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$RELEASE" = true ] || [ "$EVENT" != pull_request ]; then echo "comparator=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           changed=$(git diff --name-only "origin/$BASE...HEAD")
           if grep -qE '^(fp/lean-toolchain|fp/lakefile\.toml|fp/lake-manifest\.json|fp/Challenges/|fp/comparator/|fp/CFDLeanFP/Binary64/|CFDLean/Exec/E1/Binary64\.lean|CFDLean/Exec/Kernel\.lean)' <<< "$changed"; then
             echo "comparator=true" >> "$GITHUB_OUTPUT"
