@@ -197,10 +197,11 @@ same time. Fixed `widths` grading fixes the cell count and cannot be swept. `--s
   grading and resolutions that double, for example `16,32,64`. Each pair of fine cells is averaged using
   their widths and compared with its coarse cell. The row at `N` measures the difference between `N` and
   `2N`. The order on the next row is `log2(e_N / e_2N)`. The finest run supplies the reference for the
-  last comparison. These differences measure self-convergence.
+  last comparison. Two levels give a single self-convergence difference. An order requires three or more levels.
 
 The table reports L1 (width-weighted mean absolute difference), L2 (width-weighted root mean square), Linf
-(largest absolute cell difference), and L1 order for each component. `convergence.csv` and `convergence.json`
+(largest absolute cell difference), and L1 order for each component. The table's `N` is the run's resolution in
+exact mode and the coarse resolution of each pair in self mode. `convergence.csv` and `convergence.json`
 also report L2 and Linf orders. An unavailable order is blank in CSV and null in JSON.
 
 Case runs are saved in `N<N>` directories. The report records the case path, SHA-256, embedded JSON, reference

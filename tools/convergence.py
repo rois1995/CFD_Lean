@@ -339,7 +339,9 @@ def main():
     models = ("euler", "burgers")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--model", choices=models, help="transitional built-in model, to be replaced by case files in amendment 3")
-    source.add_argument("--case", metavar="FILE", help="JSON case file")
+    source.add_argument("--case", metavar="FILE",
+                        help="JSON case file. Bare euler and burgers are deprecated model aliases. "
+                             "Use ./euler or ./burgers for a file with one of those names.")
     parser.add_argument("--reference", choices=("exact", "self"), help="case reference (defaults to exact if available, otherwise self)")
     parser.add_argument("--method", choices=METHODS, help="transitional built-in method (default: first-order)")
     parser.add_argument("--resolutions", type=resolutions, default="20,40,80,160")
@@ -377,6 +379,8 @@ def main():
         parser.exit(2, message if message.endswith("\n") else message + "\n")
     if mode == "self":
         print("Self-convergence: differences between successive levels after restriction to the coarse mesh.")
+        if len(args.resolutions) == 2:
+            print("Two levels give one difference. Use at least three doubling levels to estimate an order.")
     print(f"{'N':>6}  {'component':<22} {'L1':>12} {'L2':>12} {'Linf':>12} {'L1 order':>9}")
     for r in rows:
         order = "–" if r["order_l1"] is None else f"{r['order_l1']:.3f}"

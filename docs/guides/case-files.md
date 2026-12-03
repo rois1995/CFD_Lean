@@ -76,7 +76,9 @@ python3 tools/convergence.py runs/shock-order --case cases/euler-shock-tube-adap
 
 Use a case with `time.final_time` and a grading that supports different cell counts. Exact mode uses
 the declared `exact_solution` on each mesh. Self mode uses successive fine and coarse solutions and requires
-uniform or map grading and doubling resolutions. The tool defaults to exact mode when a reference is
+uniform or map grading and doubling resolutions. Self mode needs at least three levels to estimate an order.
+Use an explicit path such as `./euler` for a file named `euler` or `./burgers` for a file named `burgers`.
+The bare names still select the deprecated built-in benchmarks. The tool defaults to exact mode when a reference is
 declared and to self mode otherwise. The result is an empirical binary64 measurement.
 [Norms, orders and report files](run-output.md#convergence-study-of-your-own-case)
 

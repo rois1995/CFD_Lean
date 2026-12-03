@@ -190,9 +190,12 @@ class ConvergenceTests(unittest.TestCase):
             directory = root / "study"
             result = self.case_study(directory, source, sizes="27,54")
             self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Two levels give one difference.", result.stdout)
             self.assertIn("Note: stage CFL exceeded the planning CFL", result.stdout.splitlines()[-1])
             report = json.loads((directory / "convergence.json").read_text())
             self.assertGreater(report["runs"][0]["run_summary"]["stage_cfl_above_planned"], 0)
+            self.assertEqual(len(report["results"]), 1)
+            self.assertIsNone(report["results"][0]["order_l1"])
 
             strict = self.smooth_case(root / "strict.json", {"kind": "uniform"}, "none",
                                       policy="adaptive", final_time=.04, cfl_max=.12)
