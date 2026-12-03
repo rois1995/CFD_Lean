@@ -298,6 +298,7 @@ mathematics.
 5. Done: user-defined case files. JSON cases with expressions, mesh grading, sampling, γ and an optional exact
    solution run with `fv1d --case` ([guide](../docs/guides/case-files.md)). What follows:
    - legacy CLI retirement is done ([independent acceptance](../reviews/FV1D/Legacy_CLI_Retirement_Acceptance.md));
+   - PR-T: separate the [planning CFL and stage stop threshold](../docs/guides/time-integrator.md#stage-stop-threshold),
    - next, PR-C: `tools/convergence.py --case`;
    - PR-D: 2D cases after MD-MUSCL-X.
 

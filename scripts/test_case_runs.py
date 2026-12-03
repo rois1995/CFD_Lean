@@ -109,7 +109,7 @@ class CaseRunTests(unittest.TestCase):
     # ---------------------------------------------------------------------------------------------------------------
     def test_cli_conflicts(self):
         case = self.write(burgers_case())
-        for extra in [["--model", "burgers"], ["--integrator", "fe"], ["--cfl", ".2"], ["--timestep", "fixed"],
+        for extra in [["--model", "burgers"], ["--integrator", "fe"], ["--cfl", ".2"], ["--cfl-max", "1"], ["--timestep", "fixed"],
                       ["--final-time", ".1"], ["--steps", "2"], ["--muscl"], ["--limiter", "minmod"], ["--weno"],
                       ["--widths", ".5,.5"]]:
             with self.subTest(extra=extra):
@@ -154,6 +154,26 @@ class CaseRunTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("the run needs more than 1000000000 time steps (step limit)", result.stderr)
 
+    def test_case_cfl_max_controls_stage_stop(self):
+        time = {"integrator": "ssprk3", "cfl": .12, "steps": 13}
+        case = burgers_case(cells=27, scheme={"reconstruction": "muscl"}, time=time)
+        path = self.write(case)
+        result = fv1d("--case", path, "--output", self.root / "default")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        manifest = json.loads((self.root / "default/run.json").read_text())
+        self.assertEqual(manifest["steps"], 13)
+        self.assertEqual(manifest["parameters"]["cfl_max"], 1)
+        self.assertGreater(manifest["run_summary"]["stage_cfl_above_planned"], 0)
+        self.assertIn("stage CFL exceeded", result.stderr)
+
+        path = self.write({**case, "time": {**time, "cfl_max": .12}})
+        strict = fv1d("--case", path, "--output", self.root / "strict")
+        self.assertEqual(strict.returncode, 2, strict.stderr)
+        self.assertIn("step 1 stage 2", strict.stderr)
+        self.assertFalse((self.root / "strict/run.json").exists())
+        self.assert_rejected("$.time.cfl_max: must be greater than or equal to $.time.cfl",
+                             case={**case, "time": {**time, "cfl_max": .1}})
+
     def test_flag_rounding(self):
         for text in [".2", "0.4", "1e-3", "2.5E-1", "0.1e1"]:
             with self.subTest(cfl=text):
@@ -161,6 +181,9 @@ class CaseRunTests(unittest.TestCase):
                                                    name=f"cfl{text}")
                 self.assertEqual(word(manifest["cfl_limit"]), word(float(text)))
                 self.assertEqual(word(manifest["parameters"]["cfl"]), word(float(text)))
+                _, manifest = self.run_cli("--model", "burgers", "4", "--steps", "1", "--cfl", text,
+                                             "--cfl-max", text, name=f"max{text}")
+                self.assertEqual(word(manifest["parameters"]["cfl_max"]), word(float(text)))
                 directory, manifest = self.run_cli("--model", "burgers", "4", "--final-time", text, "--cfl", ".2",
                                                    name=f"time{text}")
                 self.assertEqual(word(manifest["parameters"]["final_time"]), word(float(text)))
