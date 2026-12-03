@@ -697,7 +697,7 @@ class MeshTests(unittest.TestCase):
                 if FV1D.exists() and all(w >= 0 for w in ws):
                     csv = ",".join(repr(w) if "e" not in repr(w) else f"{w:.13f}" for w in ws)
                     n = "10" if len(ws) == 10 else "3"
-                    result = subprocess.run([str(FV1D), "--model", "burgers", n, "1", "0.1", "--widths", csv],
+                    result = subprocess.run([str(FV1D), "--model", "burgers", n, "--steps", "1", "--cfl", "0.1", "--widths", csv],
                                             capture_output=True, text=True)
                     self.assertEqual(result.returncode == 0, code == 0, (csv, result.stderr))
 

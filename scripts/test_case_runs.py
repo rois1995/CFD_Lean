@@ -285,8 +285,8 @@ class CaseRunTests(unittest.TestCase):
                 case = burgers_case(cells=cells, time={"integrator": "ssprk3", "cfl": cfl, "policy": "fixed",
                                                        "steps": steps})
                 _, cm, _ = self.run_case(case, *budget, name=f"case{cfl}", revision="a" * 40)
-                _, bm = self.run_cli("--model", "burgers", str(cells), str(steps), str(cfl), *budget,
-                                     name=f"legacy{cfl}", revision="a" * 40)
+                _, bm = self.run_cli("--model", "burgers", str(cells), "--steps", str(steps), "--cfl", str(cfl), *budget,
+                                     name=f"built-in{cfl}", revision="a" * 40)
                 for key in ("certification", "trajectory_certification"):
                     if cfl == 0.12 and key == "trajectory_certification":
                         continue  # E1S requires CFL <= 0.25 at the represented values; both runs are compared at 0.2.

@@ -8,6 +8,7 @@ import math
 import os
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 import time
 
 from run_data import Run, finite
@@ -46,12 +47,29 @@ def burgers_mean(left, right, t):
 
 def command(solver, case, n, method, target, cfl_cap, directory):
     args = [str(solver), "--model", case, str(n)]
-    if case == "burgers":
+    if case == "euler":
+        args += ["--integrator", "fe", "--timestep", "adaptive", "--cfl", ".4", "--final-time", ".125"]
+    else:
         speed = max(abs(burgers_initial((i + 0.5) / n)) for i in range(n))
         steps = max(1, math.ceil(target * n * speed / cfl_cap))
-        # The driver fixes dt from the initial speed. Choose its existing CFL input for a common final time.
-        cfl = target * n * speed / steps
-        args += [str(steps), f"{cfl:.17f}"]
+        if method == "weno-js5":
+            # Use the driver's own face speed to reach the same target with the historical step count.
+            with TemporaryDirectory() as tmp:
+                probe = Path(tmp) / "probe"
+                result = subprocess.run([*args, "--integrator", "fe", "--steps", "1",
+                                         "--cfl", ".12", "--weno", "--output", str(probe)],
+                                        text=True, capture_output=True)
+                if result.returncode:
+                    raise ValueError(f"N={n}: WENO timestep probe exited {result.returncode}: {result.stderr.strip()}")
+                with (probe / "diagnostics.csv").open(newline="") as stream:
+                    history = list(csv.DictReader(stream))
+                probe_dt = finite(history[1]["dt"])
+            # Put T/dt0 inside (K-1, K), leaving slack for the stage checks and rounding.
+            cfl = .12 * (target / (steps - .5)) / probe_dt
+            args += ["--final-time", str(target), "--timestep", "fixed", "--cfl", str(cfl)]
+        else:
+            cfl = target * n * speed / steps
+            args += ["--steps", str(steps), "--cfl", f"{cfl:.17f}"]
     return args + METHODS[method] + ["--output", str(directory), "--snapshot-every", "1000000000"]
 
 
@@ -101,8 +119,9 @@ def measurements(run, expected, final, elapsed):
 def scheme_signature(run):
     m = run.manifest
     general = tuple(m[key] for key in ("flux", "reconstruction", "limiter", "time_integrator",
-                                       "timestep_policy", "arithmetic_backend", "revision", "parameters"))
-    return general + (run.components, m["cfl_limit"] if m["model"] == "euler" else None)
+                                       "timestep_policy", "arithmetic_backend", "revision"))
+    parameters = {k: v for k, v in m["parameters"].items() if k not in ("cfl", "steps_planned")}
+    return general + (parameters, run.components, m["cfl_limit"] if m["model"] == "euler" else None)
 
 
 def study(directory, solver, case, method, sizes, target, cfl_cap, revision):

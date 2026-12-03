@@ -119,7 +119,10 @@ def replay(model, widths, method):
             cells = advance(widths, cells, method, dt)
             t += dt
     else:
-        dt = .12*min(widths)/max(map(speed, cells))
+        fastest = max(map(speed, cells))
+        if method == "weno":
+            fastest = max(speed(q) for i in range(len(cells)) for q in endpoints(widths, cells, method, i))
+        dt = .12*min(widths)/fastest
         for _ in range(2):
             first = advance(widths, cells, method, dt)
             twice = advance(widths, first, method, dt)

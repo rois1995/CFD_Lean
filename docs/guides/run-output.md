@@ -1,7 +1,7 @@
 # Saved finite-volume runs
 
 ```sh
-CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model euler 80 --weno \
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model euler 80 --integrator fe --timestep adaptive --final-time .125 --weno \
   --output runs/wave --snapshot-every 10
 lake exe fv2d --model euler --mesh triangles --output runs/triangles
 ```
@@ -26,10 +26,8 @@ always written. Diagnostics are written at every step.
   energy density. The 1D Euler density-wave runs also include `reference.csv` with the same schema and the
   driver's analytic cell-average reference at the final recorded time.
 - `diagnostics.csv` records timestep and CFL information alongside the volume-weighted integrals, drift from the
-  initial integrals and component extrema. In unified `fv1d` runs, `cfl_used` is the maximum of
-  `dt * s(v) / h` over the step's FE inputs. Legacy Burgers records the CFL used to choose its
-  fixed timestep, and legacy Euler reports the realized step CFL from the cell or reconstructed
-  face speed. An empty value indicates an unavailable diagnostic.
+  initial integrals and component extrema. In `fv1d`, `cfl_used` is the maximum of
+  `dt * s(v) / h` over the step's FE inputs. An empty value indicates an unavailable diagnostic.
   The 2D final row also gives the realized outward boundary rate for each component.
 
 CSV numeric values use decimal output suitable for round-tripping finite binary64 values, with signed zeros
@@ -43,7 +41,7 @@ mathematical and refinement layers. Native output and its diagnostics are binary
 ## Unified `fv1d` manifests
 
 The [unified timestep interface](time-integrator.md#choose-a-timestep-in-fv1d) uses the same
-format version. `time_integrator` is `forward-euler`, `ssprk2` or `ssprk3`, and
+format version as the [driver amendment](../../specifications/FV1D-driver-amendment-2.md) describes. `time_integrator` is `forward-euler`, `ssprk2` or `ssprk3`, and
 `timestep_policy` is `fixed-to-final-time`, `fixed-steps` or `adaptive-clipped`.
 The `parameters` object records `cfl`, the target `final_time` (null for fixed steps),
 `steps_planned` (null for adaptive), `reconstruction`, `limiter` and `weno_epsilon`.
@@ -92,7 +90,7 @@ exact mean. A case file changes only where the initial words come from. The time
 ## E1 evidence for the first Burgers stage
 
 ```sh
-CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model burgers 4 2 .12 \
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model burgers 4 --steps 2 --cfl .12 \
   --output runs/burgers-e1 --e1-budget 1/1000000000000
 ```
 
@@ -119,7 +117,7 @@ outside E1. [E1 contract and proof map](../../references/E1.md)
 ## E1S evidence for the Burgers SSPRK3 trajectory
 
 ```sh
-CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model burgers 4 2 .2 \
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model burgers 4 --steps 2 --cfl .2 \
   --output runs/burgers-e1s --e1s-budget 1/1000000000000
 ```
 
@@ -154,7 +152,7 @@ only where the initial words come from.
 python3 tools/plot_run.py runs/wave --time 0 --time 0.125 --variable density
 python3 tools/plot_run.py runs/wave --frames runs/wave-frames --variable pressure
 python3 tools/plot_run.py runs/wave --diagnostic drift_density
-lake exe fv1d --model euler 160 --weno --output runs/wave-fine --snapshot-every 10
+lake exe fv1d --model euler 160 --integrator fe --timestep adaptive --final-time .125 --weno --output runs/wave-fine --snapshot-every 10
 python3 tools/plot_run.py runs/wave --compare runs/wave-fine --variable velocity --save comparison.svg
 python3 tools/export_vtk.py runs/triangles --save triangles.vtk
 ```
@@ -192,8 +190,12 @@ The Euler experiment uses the driver's existing analytic density-wave cell avera
 of 0.125. The Burgers reference uses the smooth characteristic map `x = a + t u0(a)`, with
 `u0(a) = 0.5 + sin(2πa)`, before the first shock at `1/(2π)`. It integrates the reference over
 each cell using the primitive of `u0(a) (1 + t u0'(a))`. Measured Burgers errors include the driver's
-existing midpoint initialization error. The runner chooses a step count and an input CFL below the requested
-cap to reach the same target time with the original fixed-timestep policy.
+existing midpoint initialization error. The requested cap determines the Burgers step count using the initial mean
+speed. First order and minmod pass that count and the corresponding CFL to the fixed-step driver. WENO measures its
+initial face-speed timestep in a one-step FE probe, then uses a fixed final time with a face-based CFL input that
+preserves the step count. The WENO stage checks use this face-based input. Correctly rounded CFL parsing and WENO's
+exact final-time schedule can change the last bits of timestep and error values. Saved manifests record the actual
+arguments and policies.
 
 These are empirical convergence measurements from native binary64 runs. They are separate from a formal
 convergence theorem. Forward Euler in the Euler driver can limit the observed rate even with higher-order
