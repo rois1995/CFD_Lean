@@ -270,6 +270,8 @@ digraph {
   "Challenges.FV1DUnified" [label="Challenges.FV1DUnified", layer="Verification", module="Challenges.FV1DUnified", path="Challenges/FV1DUnified.lean"];
   "Challenges.JST1" [label="Challenges.JST1", layer="Verification", module="Challenges.JST1", path="Challenges/JST1.lean"];
   "Driver" [label="Driver", layer="Entry points", module="Driver", path="Driver.lean"];
+  "FV1DDriverStages" [label="FV1DDriverStages", layer="Entry points", module="FV1DDriverStages", path="FV1DDriverStages.lean"];
+  "FV1DUnifiedDriver" [label="FV1DUnifiedDriver", layer="Entry points", module="FV1DUnifiedDriver", path="FV1DUnifiedDriver.lean"];
   "FV2Main" [label="FV2Main", layer="Entry points", module="FV2Main", path="FV2Main.lean"];
   "FVMain" [label="FVMain", layer="Entry points", module="FVMain", path="FVMain.lean"];
   "Integrity" [label="Integrity", layer="Verification", module="Integrity", path="Integrity.lean"];
@@ -281,6 +283,7 @@ digraph {
   "benchmarks.E1PropagationReplay" [label="benchmarks.E1PropagationReplay", layer="Benchmarks", module="benchmarks.E1PropagationReplay", path="benchmarks/E1PropagationReplay.lean"];
   "benchmarks.E1SSPRK3Replay" [label="benchmarks.E1SSPRK3Replay", layer="Benchmarks", module="benchmarks.E1SSPRK3Replay", path="benchmarks/E1SSPRK3Replay.lean"];
   "benchmarks.E1TrajectoryReplay" [label="benchmarks.E1TrajectoryReplay", layer="Benchmarks", module="benchmarks.E1TrajectoryReplay", path="benchmarks/E1TrajectoryReplay.lean"];
+  "benchmarks.FV1DDriverStageReplay" [label="benchmarks.FV1DDriverStageReplay", layer="Benchmarks", module="benchmarks.FV1DDriverStageReplay", path="benchmarks/FV1DDriverStageReplay.lean"];
   "benchmarks.ReviewCases.E1.Binary64" [label="benchmarks.ReviewCases.E1.Binary64", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Binary64", path="benchmarks/ReviewCases/E1/Binary64.lean"];
   "benchmarks.ReviewCases.E1.Budget" [label="benchmarks.ReviewCases.E1.Budget", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Budget", path="benchmarks/ReviewCases/E1/Budget.lean"];
   "benchmarks.ReviewCases.E1.Controls" [label="benchmarks.ReviewCases.E1.Controls", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Controls", path="benchmarks/ReviewCases/E1/Controls.lean"];
@@ -1048,12 +1051,16 @@ digraph {
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item8" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item9" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Driver" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV1DDriverStages" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV1DUnifiedDriver" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "FV1DUnifiedDriver" -> "FV1DDriverStages" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.EulerReconstruction" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FVMain" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "Integrity" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
   "KernelAudit" -> "CFDLean.Verification.BurgersB0Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
@@ -1076,6 +1083,7 @@ digraph {
   "benchmarks.E1NativeReplay" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1PropagationReplay" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SSPRK3Replay" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.FV1DDriverStageReplay" -> "FV1DUnifiedDriver" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.E1.Binary64" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.Budget" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.ExactStep" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

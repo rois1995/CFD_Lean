@@ -1634,6 +1634,18 @@
       <data key="node_module">Driver</data>
       <data key="node_path">Driver.lean</data>
     </node>
+    <node id="FV1DDriverStages">
+      <data key="node_label">FV1DDriverStages</data>
+      <data key="node_layer">Entry points</data>
+      <data key="node_module">FV1DDriverStages</data>
+      <data key="node_path">FV1DDriverStages.lean</data>
+    </node>
+    <node id="FV1DUnifiedDriver">
+      <data key="node_label">FV1DUnifiedDriver</data>
+      <data key="node_layer">Entry points</data>
+      <data key="node_module">FV1DUnifiedDriver</data>
+      <data key="node_path">FV1DUnifiedDriver.lean</data>
+    </node>
     <node id="FV2Main">
       <data key="node_label">FV2Main</data>
       <data key="node_layer">Entry points</data>
@@ -1699,6 +1711,12 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.E1TrajectoryReplay</data>
       <data key="node_path">benchmarks/E1TrajectoryReplay.lean</data>
+    </node>
+    <node id="benchmarks.FV1DDriverStageReplay">
+      <data key="node_label">benchmarks.FV1DDriverStageReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.FV1DDriverStageReplay</data>
+      <data key="node_path">benchmarks/FV1DDriverStageReplay.lean</data>
     </node>
     <node id="benchmarks.ReviewCases.E1.Binary64">
       <data key="node_label">benchmarks.ReviewCases.E1.Binary64</data>
@@ -5562,6 +5580,21 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="FV1DDriverStages" target="CFDLean.Exec.FV1DUnifiedSSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="FV1DUnifiedDriver" target="Driver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="FV1DUnifiedDriver" target="FV1DDriverStages">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
     <edge source="FV2Main" target="CFDLean.Exec.Euler2D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
@@ -5591,6 +5624,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="FVMain" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="FVMain" target="RunOutput">
       <data key="edge_kind">import</data>
@@ -5701,6 +5739,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.FV1DDriverStageReplay" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="benchmarks.ReviewCases.E1.Binary64" target="CFDLean.Exec.E1.Binary64">
       <data key="edge_kind">import</data>

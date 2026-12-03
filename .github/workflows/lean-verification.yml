@@ -84,7 +84,10 @@ jobs:
       - name: Check the native fv1d and fv2d drivers and reference fixtures
         if: steps.docs.outputs.only != 'true'
         run: |
-          ~/.elan/bin/lake build --wfail fv1d fv2d
+          ~/.elan/bin/lake build --wfail fv1d fv2d fv1dStageReplay
+          ./.lake/build/bin/fv1dStageReplay
+          ./.lake/build/bin/fv1d --model burgers 8 --steps 2 --cfl .2
+          ./.lake/build/bin/fv1d --model euler 8 --integrator ssprk3 --limiter vanleer --final-time .02
           python3 scripts/test_fv1d.py -v
           ~/.elan/bin/lake build --wfail caseCheck
           python3 scripts/test_case_file.py -v

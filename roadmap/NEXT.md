@@ -235,8 +235,8 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
 4. **FV1D-U** — the [Lean implementation](../references/FV1D-unified.md) of all fourteen claims has
    [independent acceptance](../reviews/FV1D-U/Acceptance.md). The [original freeze](../reviews/FV1D-U/Contract_Freeze.md)
    and the [U-L3 width-alignment amendment](../reviews/FV1D-U/Amendment-1_Freeze.md) govern the claims.
-   PR-U1a introduces the unified `fv1d` driver interface. PR-U1b follows it and enables Euler SSPRK2/3 and
-   non-minmod limiters, the U-B1 Burgers routes, and shared dispatch through `burgersStep` and `eulerStep`.
+   [PR-U1a](https://github.com/rois1995/CFD_Lean/pull/127) exposes all 96 combinations in `fv1d` through the
+   accepted `burgersStep` and `eulerStep` dispatch. It includes the combinations originally planned for PR-U1b.
 
 ## Priority 2 - E1 machine arithmetic strategy
 
@@ -294,7 +294,7 @@ mathematics.
 3. Keep diagnostics separate from solution-field output.
 4. Plan checkpoint/restart metadata so a restarted run can retain provenance.
 5. User-defined case files: JSON cases with expressions, mesh grading and sampling ([guide](../docs/guides/case-files.md)).
-   PR-A adds the `CaseFile` library and `caseCheck`; PR-B (pending) wires it into `fv1d --case`.
+   PR-A adds the `CaseFile` library and `caseCheck`. PR-B adds `fv1d --case` on top of PR-U1a.
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be
 designed so later certification can attach to it.
