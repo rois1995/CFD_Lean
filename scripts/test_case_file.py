@@ -560,6 +560,15 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(out["scheme"]["weno_epsilon_word"], word(1e-6))
         self.assertEqual(out["time"]["policy"], "fixed")
         self.assertEqual(out["time"]["cfl_word"], word(0.4))
+        self.assertEqual(out["time"]["cfl_max_word"], word(1.0))
+        code, out = run(self.mutated(base, ["time", "cfl_max"], .4000000000000001))
+        self.assertEqual((code, out["time"]["cfl_max_word"]), (0, word(.4000000000000001)))
+        for value in (0, -1):
+            self.rejects(self.mutated(base, ["time", "cfl_max"], value), "$.time.cfl_max: must be greater than zero")
+        self.rejects(self.mutated(base, ["time", "cfl_max"], .2),
+                     "$.time.cfl_max: must be greater than or equal to $.time.cfl")
+        self.rejects(json.dumps(self.mutated(base, ["time", "cfl_max"], 12345)).replace("12345", "1e999"),
+                     "$.time.cfl_max: number is out of the binary64 range")
         for integrator in ["fe", "ssprk2", "ssprk3"]:
             self.assertEqual(run(self.mutated(base, ["time", "integrator"], integrator))[0], 0)
         self.rejects(self.mutated(base, ["time", "integrator"], "rk4"), "$.time.integrator: must be one of")

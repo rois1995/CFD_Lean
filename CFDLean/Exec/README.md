@@ -32,6 +32,7 @@ Burgers and Euler accept the same eight reconstruction choices (first order, six
 three integrators (FE, SSPRK2 and SSPRK3), and two periodic mesh choices (uniform and explicit widths).
 Select exactly one of `--steps` or `--final-time`. The defaults are SSPRK3, fixed timesteps, CFL 0.4,
 and 200 Burgers cells or four Euler cells. Use `--steps 0 --dump` to print the initial state.
+`--cfl-max` sets the stage stop threshold, which defaults to 1, and `--cfl` sets the planning CFL.
 Bare `--muscl` selects unlimited reconstruction for both models. Use `--limiter minmod` for the E0b scheme.
 [Time settings](../../docs/guides/time-integrator.md#choose-a-timestep-in-fv1d) ·
 [Driver amendment 2](../../specifications/FV1D-driver-amendment-2.md)

@@ -247,7 +247,8 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
       ("stage_cfl_above_planned", toJson summary.abovePlanned)]
     { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] }.finish steps time exact e1 e1s
   if summary.abovePlanned > 0 then
-    IO.eprintln s!"fv1d: warning: stage CFL exceeded the planned {sci options.cfl} at {summary.abovePlanned} FE inputs (max       {sci summary.maximum}, cfl-max {sci options.cflMax})"
+    IO.eprintln (s!"fv1d: warning: stage CFL exceeded the planned {sci options.cfl} " ++
+      s!"at {summary.abovePlanned} FE inputs (max {sci summary.maximum}, cfl-max {sci options.cflMax})")
   let scheme := limiter.elim spatial (fun name => s!"muscl({name})")
   IO.println s!"{modelName} Rusanov / {scheme} / {integratorName options.integrator}  N = {w.size}  steps = {steps}  time = {sci time}"
   if let (true, some ref) := (setup.errors, exact) then

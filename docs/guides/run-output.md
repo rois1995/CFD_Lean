@@ -43,10 +43,16 @@ mathematical and refinement layers. Native output and its diagnostics are binary
 The [unified timestep interface](time-integrator.md#choose-a-timestep-in-fv1d) uses the same
 format version as the [driver amendment](../../specifications/FV1D-driver-amendment-2.md) describes. `time_integrator` is `forward-euler`, `ssprk2` or `ssprk3`, and
 `timestep_policy` is `fixed-to-final-time`, `fixed-steps` or `adaptive-clipped`.
-The `parameters` object records `cfl`, the target `final_time` (null for fixed steps),
+The `parameters` object records the planning CFL `cfl`, the stage stop threshold `cfl_max`, the target `final_time` (null for fixed steps),
 `steps_planned` (null for adaptive), `reconstruction`, `limiter` and `weno_epsilon`.
 Fields for an unused limiter or WENO regularization are null. The top-level `final_time`
-records the actual completed time.
+records the actual completed time. The existing `cfl_limit` manifest and CSV fields retain the planning CFL.
+
+- `run_summary.max_stage_cfl` is the maximum effective CFL over all FE inputs in the completed run.
+- `run_summary.stage_cfl_above_planned` counts FE inputs with `NU * (1 + 1e-12) < nu_eff ≤ NUMAX`.
+
+Both fields are zero for an initial-state run. When the count is positive, the driver writes one stderr warning at
+completion, with or without `--output`. The stdout format and `diagnostics.csv` columns stay the same.
 
 `exact_real_refinement` names the accepted results from the
 [FV1D-U coverage table](../../specifications/FV1D-unified-proposal.md), including `U-I`

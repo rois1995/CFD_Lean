@@ -21,7 +21,7 @@ Case files use the same numerical driver as the built-in model invocations.
 fv1d --case FILE [--cells N] [--dump] [--output DIR] [--snapshot-every K] [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]
 ```
 
-- The case file is the only source of numerical settings. `--model`, `--integrator`, `--cfl`, `--timestep`,
+- The case file is the only source of numerical settings. `--model`, `--integrator`, `--cfl`, `--cfl-max`, `--timestep`,
   `--final-time`, `--steps`, `--muscl`, `--limiter`, `--weno`, `--widths` and positional arguments are errors with
   `--case`.
 - `--cells N` overrides `mesh.cells`. With `widths` grading it must equal the number of values.
@@ -41,16 +41,14 @@ fv1d --case FILE [--cells N] [--dump] [--output DIR] [--snapshot-every K] [--e1-
 
 ### Stop rules and exit codes
 
-The stage CFL check stops a run when an FE input is faster than the speed that chose `dt`
-([timestep rules](time-integrator.md#choose-a-timestep-in-fv1d)):
+The driver uses `time.cfl` to plan timesteps. It applies `time.cfl_max` at every FE input, including intermediate
+SSP stages. Fixed policies plan from the initial wave speed, and the adaptive policy recalculates the timestep
+from each step's starting field. [Timestep rules](time-integrator.md#choose-a-timestep-in-fv1d)
 
-- The fixed policies choose `dt` once from the initial speed. They stop as soon as any later speed is larger, so they
-  suit problems whose wave speeds do not grow.
-- SSPRK2 and SSPRK3 also check their intermediate stages against the step start. Shocks, rarefactions and unlimited
-  MUSCL overshoots make a stage faster at once, so these runs can stop at step 1 for every CFL, even with the adaptive
-  policy.
-- Forward Euler with the adaptive policy checks only the step start, where `dt` is chosen, so it does not stop for
-  growing speeds. Use it for shock problems and for unlimited MUSCL on discontinuous data.
+Schema version 1 now accepts `time.cfl_max`. Existing files use the default stop threshold of 1, so a run that
+previously hit the planning CFL stop may complete. Completed runs with valid CFL settings preserve their timesteps,
+states, numerical diagnostics and stdout. Set `time.cfl_max` equal to `time.cfl` to restore the strict stop. A
+planning CFL above 1 requires an explicit threshold at least as large as that CFL.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -92,7 +90,7 @@ The output is one compact JSON object. Every binary64 value is a decimal string 
 | `widths`, `centers` | One word per cell, in cell order. |
 | `initial_condition` | `sampling` (kind, parameters, `values` = `point-samples` or `quadrature-averages`, `rule`), `fields`, `components` and `state`. |
 | `exact_solution` | The same keys plus `time_word`, or null without an exact solution. |
-| `scheme`, `time`, `output` | Decoded settings. |
+| `scheme`, `time`, `output` | Decoded settings. The `time` object includes `cfl_word` and `cfl_max_word`. |
 | `sha256` | SHA-256 of the raw file bytes. |
 
 `state` has one array per cell with the conservative components (`u` for Burgers; `density`, `momentum`, `energy` for
@@ -172,7 +170,8 @@ value of a duplicated key.
 | `scheme.limiter` | with `muscl` only, optional, default `none` (unlimited) | `none`, `minmod`, `mc`, `superbee`, `vanleer`, `vanalbada` |
 | `scheme.weno_epsilon` | with `weno-js5` only | finite, > 0, default `1e-6` |
 | `time.integrator` | yes | `fe`, `ssprk2` or `ssprk3` |
-| `time.cfl` | yes | finite, > 0 |
+| `time.cfl` | yes | Finite positive planning CFL |
+| `time.cfl_max` | no | Finite positive stage stop threshold, at least `time.cfl`. Defaults to 1. |
 | `time.policy` | no | `fixed` (default) or `adaptive` |
 | `time.final_time`, `time.steps` | exactly one | `final_time` finite > 0; `steps` integer ≥ 1 and only with `fixed` |
 | `output.snapshot_every` | no | integer ≥ 1 |
