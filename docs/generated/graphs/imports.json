@@ -1905,6 +1905,13 @@
       "path": "FV1DDriverStages.lean"
     },
     {
+      "id": "FV1DUnifiedDriver",
+      "label": "FV1DUnifiedDriver",
+      "module": "FV1DUnifiedDriver",
+      "layer": "Entry points",
+      "path": "FV1DUnifiedDriver.lean"
+    },
+    {
       "id": "FV2Main",
       "label": "FV2Main",
       "module": "FV2Main",
@@ -1980,6 +1987,13 @@
       "module": "benchmarks.E1TrajectoryReplay",
       "layer": "Benchmarks",
       "path": "benchmarks/E1TrajectoryReplay.lean"
+    },
+    {
+      "id": "benchmarks.FV1DDriverStageReplay",
+      "label": "benchmarks.FV1DDriverStageReplay",
+      "module": "benchmarks.FV1DDriverStageReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/FV1DDriverStageReplay.lean"
     },
     {
       "id": "benchmarks.ReviewCases.E1.Binary64",
@@ -7360,6 +7374,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "FV1DUnifiedDriver",
+      "target": "Driver",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "FV1DUnifiedDriver",
+      "target": "FV1DDriverStages",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
       "source": "FV2Main",
       "target": "CFDLean.Exec.Euler2D",
       "kind": "import",
@@ -7403,7 +7431,7 @@
     },
     {
       "source": "FVMain",
-      "target": "FV1DDriverStages",
+      "target": "FV1DUnifiedDriver",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Entry points"
@@ -7561,6 +7589,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.FV1DDriverStageReplay",
+      "target": "FV1DDriverStages",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
     },
     {
       "source": "benchmarks.ReviewCases.E1.Binary64",

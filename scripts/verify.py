@@ -1372,7 +1372,9 @@ def main(record_raw_types=False):
             raise ValueError(f"Dependency revision or tracked source mismatch: {package['name']}")
     files = [ROOT / name for name in [".gitignore", "README.md", "lean-toolchain", "lakefile.toml",
                                      "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
-                                     "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean", "FV2Main.lean", RAW_TYPES]]
+                                     "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean",
+                                     "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FV2Main.lean",
+                                     "benchmarks/FV1DDriverStageReplay.lean", RAW_TYPES]]
     files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
                                           "reviews/E1M/Contract_Freeze.md"))
     if "FV1D-U" in fv_indices:

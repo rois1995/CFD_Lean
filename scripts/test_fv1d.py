@@ -172,5 +172,25 @@ class DriverTests(unittest.TestCase):
                 self.assertEqual(subprocess.run([BIN/"fv1d", *args], capture_output=True).returncode, 1)
 
 
+    def test_unified_cli_rejects_bad_options(self):
+        for model in ("burgers", "euler"):
+            for args in (
+                ["--steps", "0"], ["--steps", "1.5"], ["--steps", "-1"],
+                ["--cfl", "0", "--steps", "1"], ["--cfl", "inf", "--steps", "1"],
+                ["--cfl", "1e400", "--steps", "1"], ["--final-time", "nan"],
+                ["--final-time", "0"], ["--timestep", "adaptive"],
+                ["--timestep", "adaptive", "--steps", "1"],
+                ["--final-time", ".1", "--steps", "1"], ["--cfl", ".2"],
+                ["--integrator", "rk4", "--steps", "1"], ["--timestep", "other", "--steps", "1"],
+                ["--steps"], ["--cfl", "--steps", "1"], ["--steps", "1", "--steps", "2"],
+                ["1", ".2", "--steps", "1"], ["--weno", "--muscl", "--steps", "1"],
+            ):
+                with self.subTest(model=model, args=args):
+                    result = subprocess.run([BIN / "fv1d", "--model", model, "8", *args],
+                                            capture_output=True, timeout=5)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertFalse(result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

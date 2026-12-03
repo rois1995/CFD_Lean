@@ -32,9 +32,16 @@ theorem eulerStages_eq (r : ReconstructionOption Float) (s : TimeIntegrator)
       eulerBlend u) () = eulerStep r s mesh γ sqrt valid dt u := by
   cases s <;> rfl
 
+/-- WENO SSP constructs the uniform width array once at the beginning of a step. -/
+def burgersStageFE (r : ReconstructionOption Float) (mesh : MeshOption Float) (n : Nat)
+    (dt : Float) : Array Float → Array Float :=
+  match r with
+  | .wenoJS5 _ => burgersStep r .forwardEuler (.explicit (mesh.toWidths n)) dt
+  | _ => burgersStep r .forwardEuler mesh dt
+
 theorem burgersStages_eq (r : ReconstructionOption Float) (s : TimeIntegrator)
     (mesh : MeshOption Float) (dt : Float) (u : Array Float) :
-    (stages (m := Id) s (fun _ _ => pure ()) (burgersStep r .forwardEuler mesh dt)
+    (stages (m := Id) s (fun _ _ => pure ()) (burgersStageFE r mesh u.size dt)
       axpby u) () = burgersStep r s mesh dt u := by
   cases r <;> cases s <;> cases mesh <;> rfl
 

@@ -25,9 +25,10 @@ always written. Diagnostics are written at every step.
   energy density. The 1D Euler density-wave runs also include `reference.csv` with the same schema and the
   driver's analytic cell-average reference at the final recorded time.
 - `diagnostics.csv` records timestep and CFL information alongside the volume-weighted integrals, drift from the
-  initial integrals and component extrema. `cfl_used` measures the Burgers step against the initial maximum speed
-  used to choose its fixed timestep. Euler reports the step against the cell or reconstructed face speed used for
-  that step. An empty value indicates an unavailable diagnostic.
+  initial integrals and component extrema. In unified `fv1d` runs, `cfl_used` is the maximum of
+  `dt * s(v) / h` over the step's FE inputs. Legacy Burgers records the CFL used to choose its
+  fixed timestep, and legacy Euler reports the realized step CFL from the cell or reconstructed
+  face speed. An empty value indicates an unavailable diagnostic.
   The 2D final row also gives the realized outward boundary rate for each component.
 
 CSV numeric values use decimal output suitable for round-tripping finite binary64 values, with signed zeros
@@ -36,6 +37,27 @@ partial files in its directory. Use the manifest as the completion marker.
 
 The files describe native `Float` runs. Exact-real refinement theorems and their assumptions live in the
 mathematical and refinement layers. Native output and its diagnostics are binary64 observations.
+
+
+## Unified `fv1d` manifests
+
+The [unified timestep interface](time-integrator.md#choose-a-timestep-in-fv1d) uses the same
+format version. `time_integrator` is `forward-euler`, `ssprk2` or `ssprk3`, and
+`timestep_policy` is `fixed-to-final-time`, `fixed-steps` or `adaptive-clipped`.
+The `parameters` object records `cfl`, the target `final_time` (null for fixed steps),
+`steps_planned` (null for adaptive), `reconstruction`, `limiter` and `weno_epsilon`.
+Fields for an unused limiter or WENO regularization are null. The top-level `final_time`
+records the actual completed time.
+
+`exact_real_refinement` names the accepted results from the
+[FV1D-U coverage table](../../specifications/FV1D-unified-proposal.md), including `U-I`
+for dispatch. Those IDs identify the applicable exact-real theorems under their stated
+hypotheses. Native diagnostics remain empirical binary64 observations.
+
+A stage CFL or Euler admissibility stop preserves the diagnostics and snapshots
+already written and leaves the directory without a completion manifest. Positive-step
+unified runs are eligible for the existing E1 and E1S checkers only for fixed,
+implicit-uniform, first-order Burgers SSPRK3. Either fixed policy is eligible.
 
 ## E1 evidence for the first Burgers stage
 
