@@ -8,6 +8,7 @@ import math
 import os
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import time
 
@@ -182,20 +183,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="new study directory")
     parser.add_argument("--solver", type=Path, default=Path(".lake/build/bin/fv1d"))
-    parser.add_argument("--case", choices=("euler", "burgers"), default="euler")
+    models = ("euler", "burgers")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--model", choices=models, help="transitional built-in model, to be replaced by case files in amendment 3")
+    source.add_argument("--case", help="deprecated built-in alias for euler or burgers")
     parser.add_argument("--method", choices=METHODS, default="first-order")
     parser.add_argument("--resolutions", type=resolutions, default="20,40,80,160")
     parser.add_argument("--time", type=finite, help="Burgers target time only (default: 0.04)")
     parser.add_argument("--cfl", type=finite, default=0.12, help="Burgers CFL cap (default: 0.12)")
     parser.add_argument("--revision", help="revision used to build the solver, if known")
     args = parser.parse_args()
-    if args.case == "euler" and args.time is not None:
+    model = args.model or args.case or "euler"
+    if args.case is not None:
+        if model not in models:
+            parser.error("--case requires a built-in model in this version")
+        print(f"convergence: --case {model} is deprecated; use --model {model}", file=sys.stderr)
+    if model == "euler" and args.time is not None:
         parser.error("the built-in Euler density-wave driver fixes final time at 0.125")
-    target = 0.125 if args.case == "euler" else (0.04 if args.time is None else args.time)
-    if args.case == "burgers" and (not 0 < target < 1/math.tau or not 0 < args.cfl <= 0.5):
+    target = 0.125 if model == "euler" else (0.04 if args.time is None else args.time)
+    if model == "burgers" and (not 0 < target < 1/math.tau or not 0 < args.cfl <= 0.5):
         parser.error("Burgers needs a pre-shock time in (0, 1/(2*pi)) and a CFL cap in (0, 0.5]")
     try:
-        rows = study(args.directory.resolve(), args.solver.resolve(), args.case, args.method,
+        rows = study(args.directory.resolve(), args.solver.resolve(), model, args.method,
                      args.resolutions, target, args.cfl, args.revision)
     except (OSError, ValueError, KeyError, TypeError, OverflowError) as error:
         parser.exit(2, f"convergence: {error}\n")

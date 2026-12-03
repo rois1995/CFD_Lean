@@ -19,7 +19,7 @@ SOLVER = TOOLS.parent / ".lake/build/bin/fv1d"
 class ConvergenceTests(unittest.TestCase):
     def study(self, root, case, *args):
         return subprocess.run([sys.executable, TOOLS / "convergence.py", root,
-                               "--solver", SOLVER, "--case", case, "--resolutions", "8,16",
+                               "--solver", SOLVER, "--model", case, "--resolutions", "8,16",
                                "--revision", "ci-fixture", *args], capture_output=True, text=True)
 
     def test_density_wave_reuses_cell_reference(self):

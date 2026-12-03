@@ -179,9 +179,9 @@ With the simulation and temporal SVG sequence above, run a resolution sweep usin
 
 ```sh
 lake build fv1d
-python3 tools/convergence.py runs/wave-study --case euler --method weno-js5 \
+python3 tools/convergence.py runs/wave-study --model euler --method weno-js5 \
   --resolutions 20,40,80,160 --revision "$(git rev-parse HEAD)"
-python3 tools/convergence.py runs/burgers-study --case burgers --method muscl \
+python3 tools/convergence.py runs/burgers-study --model burgers --method muscl \
   --resolutions 20,40,80,160 --time 0.04 --cfl 0.12
 ```
 
