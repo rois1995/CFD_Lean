@@ -52,29 +52,29 @@ private def exactBoxes (initial : Array ℚ) : IO (Array Interval.Dyadic) :=
 private def short (method : Method) : IO Unit := do
   let initial : Array Float := #[1, 2, 0]
   let dx : Float := 3
-  let ts : Array Float := if method == .forwardEuler then #[0.25, 0.25, 0.25] else #[0.25, 0.125]
+  let ts : Array Float := if method == Method.forwardEuler then #[0.25, 0.25, 0.25] else #[0.25, 0.125]
   let observed := observe method dx initial ts
-  let expected := if method == .forwardEuler then feWords else sspWords
+  let expected := if method == Method.forwardEuler then feWords else sspWords
   require (observed.map (fun s => s.output.map Float.toBits) == expected) "short replay words differ"
   let summaries ← accepted (checkBurgers method 80 ts.size limits dx initial observed)
   let budget : ℚ := 1/2^52
   let independent := match method with
     | .forwardEuler =>
-      checkPropagation dx 0.25 2 (#[initial] ++ observed.map (·.output)) (Array.replicate ts.size budget)
+      checkPropagation dx 0.25 2 (#[initial] ++ observed.map Step.output) (Array.replicate ts.size budget)
     | .ssprk3 =>
-      let stageTrace := observed.mapIdx fun i s =>
+      let stageTrace := observed.mapIdx fun i (s : Step) =>
         SSPRK3.observe dx s.dt (if i = 0 then initial else observed[i-1]!.output)
           ⟨budget, budget, budget, budget, budget⟩
       SSPRK3.checkTrace dx 2 initial ts.size SSPRK3.coefficientWords stageTrace
   let some l1 := independent | throw (IO.userError "independent propagation check rejected")
-  let expectedL1 : List ℚ := if method == .forwardEuler then [0, 9/2^52, 18/2^52, 27/2^52]
+  let expectedL1 : List ℚ := if method == Method.forwardEuler then [0, 9/2^52, 18/2^52, 27/2^52]
       else [0, 57/2^53, 57/2^52]
   require (l1 == expectedL1 && summaries.length == ts.size + 1) "short prefix summaries differ"
   let adapter := burgersAdapter method 80 dx 3
   let mut exactState ← stateValues initial
   let mut box ← exactBoxes exactState
   for k in [:observed.size] do
-    let s := observed[k]
+    let some s := observed[k]? | throw (IO.userError "missing observed step")
     let some dt := value s.dt | throw (IO.userError "unexpected nonfinite timestep")
     exactState := method.step (3 : ℚ) dt exactState
     let .ok next := adapter.enclose dt box | throw (IO.userError "exact overlap control rejected")
@@ -84,7 +84,7 @@ private def short (method : Method) : IO Unit := do
     let mut maxError : ℚ := 0
     let mut maxWidth : ℚ := 0
     for i in [:next.size] do
-      let x := next[i]
+      let some x := next[i]? | throw (IO.userError "missing cell enclosure")
       let q := exactState[i]!
       let w := words[i]!
       let b := cellBound w x
@@ -94,7 +94,7 @@ private def short (method : Method) : IO Unit := do
       maxWidth := max maxWidth (x.hi-x.lo)
     let some summary := summaries[k+1]? | throw (IO.userError "missing interval summary")
     let some bound := l1[k+1]? | throw (IO.userError "missing comparison summary")
-    require (summary == ⟨maxWidth, maxError⟩) "checker summary differs from replayed interval"
+    require (summary == (⟨maxWidth, maxError⟩ : Summary)) "checker summary differs from replayed interval"
     IO.println s!"{repr method} prefix={k+1} width={maxWidth} interval_cell={maxError} interval_L1={weighted} comparison_L1={bound} comparison_cell={bound/3}"
     box := next
 
@@ -109,9 +109,9 @@ private def controls : IO Unit := do
     let observed := observe method 3 plateau (Array.replicate 3 0.25)
     let reports ← accepted (checkBurgers method 80 3 limits 3 plateau observed)
     let maximum := reports.foldl (fun w s => max w s.width) 0
-    require (maximum == (if method == .forwardEuler then 6 else 22) / 2^80) "plateau width differs"
+    require (maximum == (if method == Method.forwardEuler then 6 else 22) / 2^80) "plateau width differs"
     let box ← exactBoxes (← stateValues plateau)
-    if method == .forwardEuler then
+    if method == Method.forwardEuler then
       let .ok first := (burgersAdapter method 80 3 3).enclose (1/4) box
         | throw (IO.userError "plateau interval step failed")
       let some l := first[2]? | throw (IO.userError "missing first plateau cell")
