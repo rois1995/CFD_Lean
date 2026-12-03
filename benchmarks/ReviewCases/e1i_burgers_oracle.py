@@ -45,12 +45,8 @@ class Dyadic:
         lo = 0 if self.lo <= 0 <= self.hi else min(abs(self.lo), abs(self.hi))
         return self.round(lo, max(abs(self.lo), abs(self.hi)))
 
-    def speed_max(self, other):
-        if self.hi <= other.lo:
-            return self.round(other.lo, other.hi)
-        if other.hi < self.lo:
-            return self.round(self.lo, self.hi)
-        raise Rejected("undecided-branch")
+    def max_hull(self, other):
+        return self.round(max(self.lo, other.lo), max(self.hi, other.hi))
 
 
 EXACT_COEFFS = (Q(3, 4), Q(1, 4), Q(1, 3), Q(2, 3))
@@ -71,7 +67,7 @@ def hull_step(dx, dt, state, ssprk3):
 
     def face(left, right):
         mean = (left * left / two + right * right / two) / two
-        return mean - abs(left).speed_max(abs(right)) / two * (right - left)
+        return mean - abs(left).max_hull(abs(right)) / two * (right - left)
 
     def euler(old):
         faces = [face(a, b) for a, b in zip(old, old[1:] + old[:1], strict=True)]
@@ -114,6 +110,7 @@ def enclosure(dx, timesteps, initial, outputs, ssprk3, p, width_limit, error_lim
         return Dyadic(Q(x), Q(x), scale)
 
     state = list(map(singleton, initial))
+    reports = []
     for k, (dt, output, stages) in enumerate(zip(
             timesteps, outputs, native_trace(dx, timesteps, initial, ssprk3), strict=True), 1):
         if not all(map(isfinite, output)):
@@ -130,7 +127,8 @@ def enclosure(dx, timesteps, initial, outputs, ssprk3, p, width_limit, error_lim
             raise Rejected("width-budget", k)
         if bound > error_limit:
             raise Rejected("error-budget", k)
-        yield state, width, bound
+        reports.append((state, width, bound))
+    return reports
 
 
 def short_control(ssprk3):
@@ -180,7 +178,7 @@ def short_control(ssprk3):
 
 def expect_rejection(reason, prefix, *args):
     try:
-        list(enclosure(*args))
+        enclosure(*args)
     except Rejected as failure:
         assert failure.args == (reason, prefix), failure.args
         return
@@ -192,17 +190,27 @@ def check():
     short_control(True)
     initial = [2.0**-81, 0.0]
     outputs = [step(1.0, 0.125, initial)]
-    expect_rejection("undecided-branch", 1, 1.0, [0.125], initial, outputs, False, 80, Q(1), Q(1))
-    assert len(list(enclosure(1.0, [0.125], initial, outputs, False, 96, Q(1), Q(1)))) == 1
+    near_sonic = enclosure(1.0, [0.125], initial, outputs, False, 80, Q(1, 2**60), Q(1, 2**50))
+    assert len(near_sonic) == 1
+    for ssprk3 in (False, True):
+        initial, dt = [0.3] * 5 + [0.7], [0.25] * 3
+        outputs = [stages[-1] for stages in native_trace(3.0, dt, initial, ssprk3)]
+        reports = enclosure(3.0, dt, initial, outputs, ssprk3, 80, Q(1, 2**60), Q(1, 2**50))
+        assert len(reports) == 3 and reports[0][1] > 0
+        if not ssprk3:
+            left, right = reports[0][0][2:4]
+            assert left.lo == right.lo < left.hi == right.hi
+        print(f"{'SSPRK3' if ssprk3 else 'FE'} plateau accepted at p=80 for 3 steps; "
+              f"max_width={max(width for _, width, _ in reports)}")
     singleton = [-0.0]
     zero = step(1.0, 0.0, singleton)
     assert words(zero) == ("8000000000000000",)
-    assert len(list(enclosure(1.0, [0.0], singleton, [zero], False, 80, Q(0), Q(0)))) == 1
+    assert len(enclosure(1.0, [0.0], singleton, [zero], False, 80, Q(0), Q(0))) == 1
     expect_rejection("word-binding", 1, 1.0, [0.0], singleton, [[0.0]], False, 80, Q(0), Q(0))
 
     initial, dt = [0.5, 0.75, 0.625], [0.125] * 3
     outputs = [stages[-1] for stages in native_trace(3.0, dt, initial, False)]
-    reports = list(enclosure(3.0, dt, initial, outputs, False, 64, Q(1), Q(1)))
+    reports = enclosure(3.0, dt, initial, outputs, False, 64, Q(1), Q(1))
     widths = [width for _, width, _ in reports]
     assert widths[0] == Q(1, 2**64) and widths[1] > widths[0]
     expect_rejection("width-budget", 2, 3.0, dt, initial, outputs, False, 64, widths[0], Q(1))

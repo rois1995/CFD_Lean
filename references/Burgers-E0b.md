@@ -11,17 +11,16 @@ instance and every B0--B4, E0, Euler M1--M5 source are unchanged.
 
 ## Run it
 
-The [driver amendment](../specifications/FV1D-driver-amendment.md) gives the current executable mapping.
+The [driver amendment](../specifications/FV1D-driver-amendment-2.md) gives the current executable mapping.
 
 ```bash
-lake exe fv1d --model burgers 200 200 0.15 --limiter minmod     # MUSCL-minmod with SSPRK3
-lake exe fv1d --model burgers 200 200 0.4              # first order, as in E0
+lake exe fv1d --model burgers 200 --steps 200 --cfl .15 --limiter minmod  # MUSCL-minmod with SSPRK3
+lake exe fv1d --model burgers 200 --steps 200 --cfl .4                 # first order, as in E0
 ```
 
 Since E0c the limiter is chosen with `--limiter NAME`, and `--muscl` alone is the unlimited scheme; at the time of E0b
-`--muscl` meant minmod. The output below is the E0b format; the numbers are the same with `--limiter minmod`.
-The first output line names the scheme. The note line gives the proved hypothesis for real arithmetic: `cfl <= 0.5`
-for the first-order scheme, `cfl <= 1/6` for MUSCL. Exit codes: 0 normal, 1 bad arguments, 2 non-finite result.
+`--muscl` meant minmod. The historical E0b output includes the real-arithmetic hypotheses `cfl <= 0.5`
+for first order and `cfl <= 1/6` for MUSCL-minmod.
 
 ## Module map
 

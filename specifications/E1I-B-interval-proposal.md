@@ -58,21 +58,19 @@ Use tri-state `x ≤ y` (true when `x.hi ≤ y.lo`, false when `y.hi < x.lo`) an
 with exact singleton zero. The remaining cases are undecided. Prove that a determined result equals
 the predicate on every pair of represented real values.
 
-The first-order adapter uses a checked maximum at the Rusanov speed site. Check
-`abs(left) ≤ abs(right)` on the same outward-rounded absolute values supplied by the kernel, select the
-right operand for true and the left for false, then round the selected interval. An undecided comparison
-rejects, even though the total max hull can enclose it. A singleton tie is true. The real correspondence
-uses `max l r = if l ≤ r then r else l`. The two sides of each face and every FE call in SSPRK3
-go through this same operation. The audit makes no claim about agreement between the native branch and
-the exact branch. Native word binding handles the machine execution independently.
+The interval carrier uses the total maximum hull for `Scalar.max` at each Rusanov speed evaluation.
+Monotonicity in both arguments gives
+`max(L.lo, R.lo) ≤ max(l, r) ≤ max(L.hi, R.hi)` for `l ∈ L` and `r ∈ R`, including overlapping
+and identical intervals. Outward rounding preserves that inclusion. This lemma covers both faces of
+each update and all three FE stages. Native word binding checks the machine execution independently.
 
 Use a precision-indexed interval evaluation carrier with an absorbing error for failed primitives.
 Instantiate the existing `Scalar` kernels using this carrier. Arithmetic propagates either failed operand,
 even when the other operand is zero. Scan every result for failures. The pinned first-order kernel
 consumes both fluxes, and SSPRK3 consumes the results of all three Euler stages and both blends. The
 correspondence proof must account for each of those uses. A successful result implies that every
-evaluated branch and division feeding it was valid. A separate total maximum operation remains available
-for the primitive inclusion theorems and comparison-free `maxmodSame` composition.
+evaluated division feeding it was valid. The same maximum hull serves the comparison-free
+`maxmodSame` composition.
 E1I-M will need its own audit for the Boolean `ScalarSign.isPos` sites. This draft binds no MUSCL stencil.
 
 Require `1 ≤ N ≤ 4096`, `1 ≤ K ≤ 256`, `N·K ≤ 262144`, and exactly `K` supplied step records.
@@ -109,7 +107,7 @@ all enclosures in the returned result.
 | ID | Proposed obligation |
 | --- | --- |
 | E1I-B-1 | Prove outward rounding and inclusion for each primitive above, the exclusion-of-zero division precondition, and soundness of both determined results of each comparison. |
-| E1I-B-2 | Prove the first-order interval FE and SSPRK3 instances refine the pinned real kernels pointwise upon success, including the complete speed selector audit and propagation of failed arithmetic. |
+| E1I-B-2 | Prove the first-order interval FE and SSPRK3 instances refine the pinned real kernels pointwise upon success, using total maximum inclusion for the Rusanov speeds and propagating failed arithmetic. |
 | E1I-B-3 | Prove successful checking binds the supplied trace to the pinned logical Float transitions and proves `Vₖ[i] ∈ Iₖ[i]` and `abs(decode(Uₖ[i]) − Vₖ[i]) ≤ Bₖ[i]` at every prefix and cell. Both reported maxima satisfy their requested limits. Specialize the generic theorem to the executable Burgers entry point. |
 | E1I-B-4 | Run the exact, native, negative, comparison and empirical cost controls below. |
 
@@ -126,9 +124,13 @@ word recovery, and faithful build provenance.
   `checkPropagation` or `SSPRK3.checkTrace` on those same words with their published `2^-52` local
   budgets. Report the interval maximum cell bound and the weighted sum of its cell bounds alongside
   the returned E1P/E1S weighted L¹ bounds and their per-cell corollaries. Reuse the E1S stage words.
-- In the one-step FE case `U₀=[2^-81,0]`, `dx=1`, `dt=1/8`, require a near-sonic rejection at
-  `p=80` because `abs(2^-81)` rounds to `[0,2^-80]` and the oriented speed comparison against zero
-  is undecided. The same trace accepts at `p=96` with both budgets one. Exercise an exact singleton tie.
+  Record this fixture comparison as empirical in the implementation acceptance record.
+- With `p=80`, width budget `2^-60` and error budget `2^-50`, require acceptance of the near-sonic
+  one-step FE case `U₀=[2^-81,0]`, `dx=1`, `dt=1/8`, where the two speed intervals overlap.
+  With the same precision and budgets, require three accepted steps for both FE and SSPRK3 on
+  the represented words of `U₀=[0.3,0.3,0.3,0.3,0.3,0.7]`, `dx=3`, `dt=1/4`. Check that the first
+  FE update produces identical non-singleton enclosures at adjacent interior cells. Keep the singleton
+  speed tie using `U₀=[-0.0]`, `dx=1`, `dt=0` with both budgets zero.
 - With FE `U₀=[1/2,3/4,5/8]`, `dx=3`, three steps at `dt=1/8` and `p=64`, require
   acceptance with width and error budgets one. Tighten width to `2^-64` and require rejection at
   prefix two, after the first prefix reaches the cap. A zero error budget rejects at prefix one

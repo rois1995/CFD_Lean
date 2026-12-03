@@ -1,6 +1,6 @@
 {
   "scope": "specifications/E1I-B-interval-proposal.md",
-  "scope_sha256": "c3e0d6982c000c34ed76cb0a8ca4203456132f3a22729eb0b39b837aa4deb5ec",
+  "scope_sha256": "15c70ad16d374d540610cf3c2c8ab17052fb6e6ef60aa874e6605204cd391040",
   "status": "proposed",
   "kernel_revision": "e15de8b9f8281032fd24206ff04305270f847b8e",
   "kernels": [
@@ -27,7 +27,7 @@
     "benchmarks/ReviewCases/e1s_ssprk3_oracle.py": "876ebcb5e342180ebb34bdd2b9977e31352c2d653d0a12a4943177bd0b750b3b"
   },
   "proposal_oracle": "benchmarks/ReviewCases/e1i_burgers_oracle.py",
-  "proposal_oracle_sha256": "767398a0b64e6ffdba61fd10c2f7dca5009a71bd489792e53e24e02a07d8ce32",
+  "proposal_oracle_sha256": "e64a9f9778a00c2ffae51551db9cd84b0f28509075166d1e3b360ecfb5756843",
   "results": [
     {
       "id": "E1I-B-1",
@@ -36,7 +36,7 @@
     },
     {
       "id": "E1I-B-2",
-      "claim": "Successful first-order periodic Burgers interval FE and SSPRK3 steps enclose the pinned real kernels and cover all Rusanov speed comparisons",
+      "claim": "Successful first-order periodic Burgers interval FE and SSPRK3 steps enclose the pinned real kernels using the total maximum hull for Rusanov speeds and propagate failed arithmetic",
       "declarations": []
     },
     {
