@@ -22,12 +22,12 @@ private def rejected (claim : Except Rejection (List Summary)) (reason : Failure
 private def observe (method : Method) (dx : Float) (initial : Array Float)
     (timesteps : Array Float) : Array Step := Id.run do
   let mut old := initial
-  let mut trace := #[]
+  let mut observed := #[]
   for dt in timesteps do
     let next := method.step dx dt old
-    trace := trace.push ⟨dt, next⟩
+    observed := observed.push ⟨dt, next⟩
     old := next
-  return trace
+  return observed
 
 private def feWords : Array (Array UInt64) := #[
   #[0x3feeaaaaaaaaaaab, 0x3ffc555555555555, 0x3fd1555555555555],
@@ -42,10 +42,10 @@ private def limits : Limits := ⟨1/2^60, 1/2^50⟩
 private def stateValues (state : Array Float) : IO (Array ℚ) :=
   match state.mapM value with
   | some qs => pure qs
-  | none => throw (IO.userError "unexpected nonfinite trace")
+  | none => throw (IO.userError "unexpected nonfinite state")
 
-private def exactBoxes (initial : Array ℚ) : IO (Array Dyadic) :=
-  match initial.mapM singleton with
+private def exactBoxes (initial : Array ℚ) : IO (Array Interval.Dyadic) :=
+  match initial.mapM Interval.singleton with
   | .ok box => pure box
   | .error e => throw (IO.userError s!"unexpected singleton failure: {repr e}")
 
@@ -53,17 +53,17 @@ private def short (method : Method) : IO Unit := do
   let initial : Array Float := #[1, 2, 0]
   let dx : Float := 3
   let ts : Array Float := if method == .forwardEuler then #[0.25, 0.25, 0.25] else #[0.25, 0.125]
-  let trace := observe method dx initial ts
+  let observed := observe method dx initial ts
   let expected := if method == .forwardEuler then feWords else sspWords
-  require (trace.map (fun s => s.output.map Float.toBits) == expected) "short replay words differ"
-  let summaries ← accepted (checkBurgers method 80 ts.size limits dx initial trace)
+  require (observed.map (fun s => s.output.map Float.toBits) == expected) "short replay words differ"
+  let summaries ← accepted (checkBurgers method 80 ts.size limits dx initial observed)
   let budget : ℚ := 1/2^52
   let independent := match method with
     | .forwardEuler =>
-      checkPropagation dx 0.25 2 (#[initial] ++ trace.map (·.output)) (Array.replicate ts.size budget)
+      checkPropagation dx 0.25 2 (#[initial] ++ observed.map (·.output)) (Array.replicate ts.size budget)
     | .ssprk3 =>
-      let stageTrace := trace.mapIdx fun i s =>
-        SSPRK3.observe dx s.dt (if i = 0 then initial else trace[i-1]!.output)
+      let stageTrace := observed.mapIdx fun i s =>
+        SSPRK3.observe dx s.dt (if i = 0 then initial else observed[i-1]!.output)
           ⟨budget, budget, budget, budget, budget⟩
       SSPRK3.checkTrace dx 2 initial ts.size SSPRK3.coefficientWords stageTrace
   let some l1 := independent | throw (IO.userError "independent propagation check rejected")
@@ -73,8 +73,8 @@ private def short (method : Method) : IO Unit := do
   let adapter := burgersAdapter method 80 dx 3
   let mut exactState ← stateValues initial
   let mut box ← exactBoxes exactState
-  for k in [:trace.size] do
-    let s := trace[k]
+  for k in [:observed.size] do
+    let s := observed[k]
     let some dt := value s.dt | throw (IO.userError "unexpected nonfinite timestep")
     exactState := method.step (3 : ℚ) dt exactState
     let .ok next := adapter.enclose dt box | throw (IO.userError "exact overlap control rejected")
@@ -106,8 +106,8 @@ private def controls : IO Unit := do
   let _ ← accepted (checkBurgers .forwardEuler 80 1 limits 1 near (observe .forwardEuler 1 near #[0.125]))
   let plateau : Array Float := #[0.3, 0.3, 0.3, 0.3, 0.3, 0.7]
   for method in #[Method.forwardEuler, .ssprk3] do
-    let trace := observe method 3 plateau (Array.replicate 3 0.25)
-    let reports ← accepted (checkBurgers method 80 3 limits 3 plateau trace)
+    let observed := observe method 3 plateau (Array.replicate 3 0.25)
+    let reports ← accepted (checkBurgers method 80 3 limits 3 plateau observed)
     let maximum := reports.foldl (fun w s => max w s.width) 0
     require (maximum == (if method == .forwardEuler then 6 else 22) / 2^80) "plateau width differs"
     let box ← exactBoxes (← stateValues plateau)
@@ -119,17 +119,17 @@ private def controls : IO Unit := do
       require (decide (l.lo = r.lo ∧ r.lo < l.hi ∧ l.hi = r.hi)) "plateau no longer tests coincident intervals"
     IO.println s!"{repr method} plateau max_width={maximum}"
   let zero := #[Float.ofBits 0x8000000000000000]
-  let trace := observe .forwardEuler 1 zero #[0]
-  require (trace[0]!.output[0]!.toBits == 0x8000000000000000) "singleton tie word differs"
-  let _ ← accepted (checkBurgers .forwardEuler 80 1 ⟨0, 0⟩ 1 zero trace)
+  let observed := observe .forwardEuler 1 zero #[0]
+  require (observed[0]!.output[0]!.toBits == 0x8000000000000000) "singleton tie word differs"
+  let _ ← accepted (checkBurgers .forwardEuler 80 1 ⟨0, 0⟩ 1 zero observed)
   rejected (checkBurgers .forwardEuler 80 1 ⟨0, 0⟩ 1 zero #[⟨0, #[0]⟩]) .wordBinding 1
   let initial : Array Float := #[0.5, 0.75, 0.625]
-  let trace := observe .forwardEuler 3 initial (Array.replicate 3 0.125)
-  let _ ← accepted (checkBurgers .forwardEuler 64 3 ⟨1, 1⟩ 3 initial trace)
-  rejected (checkBurgers .forwardEuler 64 3 ⟨1/2^64, 1⟩ 3 initial trace) .widthBudget 2
-  rejected (checkBurgers .forwardEuler 64 3 ⟨1, 0⟩ 3 initial trace) .errorBudget 1
+  let observed := observe .forwardEuler 3 initial (Array.replicate 3 0.125)
+  let _ ← accepted (checkBurgers .forwardEuler 64 3 ⟨1, 1⟩ 3 initial observed)
+  rejected (checkBurgers .forwardEuler 64 3 ⟨1/2^64, 1⟩ 3 initial observed) .widthBudget 2
+  rejected (checkBurgers .forwardEuler 64 3 ⟨1, 0⟩ 3 initial observed) .errorBudget 1
   let invalid := Float.ofBits 0x7ff0000000000000
-  let one := trace[0]!
+  let one := observed[0]!
   rejected (checkBurgers .forwardEuler 64 1 ⟨1, 1⟩ invalid initial #[one]) .nonfinite 0
   rejected (checkBurgers .forwardEuler 64 1 ⟨1, 1⟩ 3 initial
     #[{one with output := one.output.set! 0 invalid}]) .nonfinite 1
@@ -149,16 +149,16 @@ private def controls : IO Unit := do
   | .error .undefinedDivision, .error .endpointLimit => pure ()
   | _, _ => throw (IO.userError "absorbing arithmetic errors were lost")
 
-private def measure : IO Unit := do
+private def measureCosts : IO Unit := do
   for (n, count) in #[(64, 8), (512, 16), (4096, 8)] do
     let initial := Array.ofFn fun i : Fin n => 0.5 + ((17*i.val % 127).toFloat / 256)
     let dx := 1 / n.toFloat
     let ts := Array.replicate count (0.125 / n.toFloat)
     for method in #[Method.forwardEuler, .ssprk3] do
-      let trace := observe method dx initial ts
+      let observed := observe method dx initial ts
       for p in #[64, 80] do
         let start ← IO.monoNanosNow
-        let reports ← accepted (checkBurgers method p count ⟨1/2^40, 1/2^40⟩ dx initial trace)
+        let reports ← accepted (checkBurgers method p count ⟨1/2^40, 1/2^40⟩ dx initial observed)
         let elapsed := (← IO.monoNanosNow) - start
         let width := reports.foldl (fun w s => max w s.width) 0
         let bound := reports.foldl (fun w s => max w s.error) 0
@@ -167,4 +167,4 @@ private def measure : IO Unit := do
 
 def main (args : List String) : IO Unit := do
   controls
-  if args.contains "--measure" then measure
+  if args.contains "--measure" then measureCosts

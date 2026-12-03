@@ -250,7 +250,7 @@ inductive Method where
   | forwardEuler | ssprk3
   deriving DecidableEq, Repr
 
-def Method.step [Scalar α] (method : Method) (dx dt : α) (old : Array α) : Array α :=
+def Method.step {σ : Type} [Scalar σ] (method : Method) (dx dt : σ) (old : Array σ) : Array σ :=
   match method with
   | .forwardEuler => eulerStepArray dx dt old
   | .ssprk3 => ssprk3StepArray dx dt old
@@ -323,7 +323,7 @@ theorem checkBurgers_sound {method : Method} {p count : Nat} {limits : Limits} {
     · simp [hdx, h, bind, Except.bind] at accepted
     by_cases hc : method = .ssprk3 ∧ E1.SSPRK3.kernelCoefficientWords ≠ E1.SSPRK3.coefficientWords
     · simp [hdx, h, hc, bind, Except.bind] at accepted
-    simp [hdx, h, hc, bind, Except.bind, pure, Except.pure] at accepted
+    simp [hdx, h, hc, bind, Except.bind] at accepted
     exact ⟨x, decode_sound hdx, lt_of_not_ge h, check_sound (burgersAdapter_sound method p dx x) accepted⟩
 
 end CFDLean.Exec.E1.Interval
