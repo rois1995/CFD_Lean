@@ -47,7 +47,8 @@ foundations and proposes an a priori track (FP-1 to FP-3) beside the a posterior
 not a contract.
 The [FP-1 proposal](../specifications/FP1-binary64-standard-model-proposal.md) (binary64 standard model through FloatLib) has an
 [independent freeze](../reviews/FP1/Contract_Freeze.md). The [`fp/` package](../references/FP1-binary64-standard-model.md) proves
-FP-1a–FP-1d with controls and the statements-only comparator replay; it awaits independent implementation acceptance.
+FP-1a–FP-1d with controls and the statements-only comparator replay. It has
+[independent implementation acceptance](../reviews/FP1/Acceptance.md).
 
 The trusted Burgers statements B0 through E0c have an independent
 [scientific assessment](../reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md) (PASS) and

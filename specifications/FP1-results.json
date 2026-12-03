@@ -1,7 +1,8 @@
 {
   "scope": "specifications/FP1-binary64-standard-model-proposal.md",
-  "status": "implemented",
+  "status": "accepted",
   "freeze_record": "reviews/FP1/Contract_Freeze.md",
+  "acceptance": "reviews/FP1/Acceptance.md",
   "results": [
     {
       "id": "FP-1a",

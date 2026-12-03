@@ -5,8 +5,8 @@ The [independent freeze](../reviews/FP1/Contract_Freeze.md) covers FP-1a–FP-1d
 package [`fp/`](../fp/CFDLeanFP.lean), library `CFDLeanFP`, namespace `CFDLeanFP.Binary64`. It composes
 [FloatLib](https://github.com/lean-dojo/FloatLib) at `7835e85cafd3cc9af7ebfe194fa36c51f5e7a97c` (MIT). FloatLib
 file:line references below are relative to `FloatLib/Floats/Formats/` at `7835e85c`.
-The [result map](../specifications/FP1-results.json) binds the declarations. Independent implementation acceptance
-is pending.
+The [result map](../specifications/FP1-results.json) binds the declarations. The [independent implementation
+acceptance](../reviews/FP1/Acceptance.md) is recorded.
 
 ## Downstream interface
 

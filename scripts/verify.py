@@ -1260,9 +1260,12 @@ def main(record_raw_types=False):
             # axiom audit and the comparator configurations; here each binding must be declared in the fp/ sources
             # and stated in the comparator challenge.
             freeze = "reviews/FP1/Contract_Freeze.md"
-            if record["status"] != "implemented" or record.get("freeze_record") != freeze:
-                raise ValueError("Missing FP-1 implementation or freeze record")
+            acceptance = "reviews/FP1/Acceptance.md"
+            if (record["status"] != "accepted" or record.get("freeze_record") != freeze
+                    or record.get("acceptance") != acceptance):
+                raise ValueError("Missing FP-1 acceptance or freeze record")
             read_source(freeze)
+            read_source(acceptance)
             fp_sources = "".join(read_source(str(path.relative_to(ROOT))).decode()
                                  for path in sorted((ROOT / "fp/CFDLeanFP/Binary64").glob("*.lean")))
             fp_challenge = read_source("fp/Challenges/FP1.lean").decode()
@@ -1400,6 +1403,7 @@ def main(record_raw_types=False):
                      if path.is_file() and "__pycache__" not in path.parts)
     # FP-1 package sources and pins (the staged copy and builds under fp/.lake are not sources).
     files.extend(ROOT / "fp" / name for name in ["lakefile.toml", "lean-toolchain", "lake-manifest.json"])
+    files.append(ROOT / "reviews/FP1/Acceptance.md")
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)
     (evidence / "SHA256SUMS").write_text("".join(
         f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(ROOT)}\n"
