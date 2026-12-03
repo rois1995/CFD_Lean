@@ -1,0 +1,206 @@
+name: FP verification
+
+# FP-1 (specifications/FP1-binary64-standard-model-proposal.md, frozen in reviews/FP1/Contract_Freeze.md).
+# Two jobs, never part of Integration CI and never a required check for PRs outside the FP paths:
+# - fp-build (40 minutes): stage the repository into fp/, check the toolchain and the manifest pins, build FloatLib
+#   (cached) and CFDLeanFP with Lean's default kernel, run the axiom audit. The controls C1-C8 build with CFDLeanFP.
+# - fp-comparator (its own limit): the statements-only paranoid replay, one matrix entry per configuration in
+#   fp/comparator/, with Lean's default kernel and the five external kernels.
+# A PR that touches the fp-build paths runs fp-build; fp-comparator runs on a PR only when it touches the comparator
+# paths below. Both run on push to develop, on demand, and in release verification (workflow_call with release: true),
+# where fp-comparator always runs, whatever the release changes.
+
+on:
+  pull_request:
+    branches: [develop, 'proposal/**', 'feat/**']
+    paths:
+      - 'fp/**'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'CFDLean/Exec/E1/Binary64.lean'
+      - 'CFDLean/Exec/Kernel.lean'
+      - 'specifications/FP1-*'
+      - '.github/workflows/fp-verification.yml'
+  push:
+    branches: [develop]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        description: Release verification. fp-comparator always runs.
+        type: boolean
+        default: false
+
+# A new PR commit cancels the run of the older commit. A push to develop gets its own group per commit, so a later
+# merge never cancels the drift check of an earlier one. github.workflow is the caller's name in a called workflow,
+# so the release run and a direct PR run of this workflow never share a group.
+concurrency:
+  group: fp-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  fp-build:
+    name: fp-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      comparator: ${{ steps.scope.outputs.comparator }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Decide whether the comparator runs
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          if [ "$RELEASE" = true ] || [ "$EVENT" != pull_request ]; then echo "comparator=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          changed=$(git diff --name-only "origin/$BASE...HEAD")
+          if grep -qE '^(fp/lean-toolchain|fp/lakefile\.toml|fp/lake-manifest\.json|fp/Challenges/|fp/comparator/|fp/CFDLeanFP/Binary64/|CFDLean/Exec/E1/Binary64\.lean|CFDLean/Exec/Kernel\.lean)' <<< "$changed"; then
+            echo "comparator=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "comparator=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Stage the repository at HEAD into fp/
+        run: ./fp/stage.sh
+      - name: Check that fp/lean-toolchain equals the root toolchain
+        run: cmp lean-toolchain fp/lean-toolchain
+      # The runner has 7.6 GB and no swap; a cold FloatLib build runs several Lean processes at once.
+      - name: Add swap space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile /swapfile
+          sudo fallocate -l 16G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+      - name: Install pinned Lean and the Mathlib cache in fp/
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+          lake-package-directory: fp
+      - name: Check the manifest pins (FloatLib by full SHA, one shared Mathlib pin)
+        run: python3 fp/check_manifest.py
+      # FloatLib has no downloaded build cache: it is built from source here, so Lean's kernel checks every FloatLib
+      # proof FP-1 uses. The cache only keeps that build between runs of the same pins.
+      - name: Restore the FloatLib build cache
+        id: floatlib-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: fp/.lake/packages/floatlib/.lake/build
+          key: fp-floatlib-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('fp/lean-toolchain', 'fp/lake-manifest.json') }}
+      - name: Build FloatLib, CFDLeanFP (FP-1a-d and controls C1-C8) and the comparator challenge
+        working-directory: fp
+        env:
+          CACHE_HIT: ${{ steps.floatlib-cache.outputs.cache-hit }}
+        run: |
+          start=$(date +%s)
+          ~/.elan/bin/lake build --wfail CFDLeanFP
+          ~/.elan/bin/lake build Challenges.FP1
+          end=$(date +%s)
+          kind=cold; [ "$CACHE_HIT" = true ] && kind=warm
+          echo "fp-build $kind build (FloatLib cache hit: ${CACHE_HIT:-false}): $((end - start)) s" | tee build-time.txt
+      - name: Axiom audit
+        working-directory: fp
+        run: |
+          ~/.elan/bin/lake env lean Audit.lean 2>&1 | tee audit.log
+          python3 check_audit.py audit.log | tee -a audit.log
+      - name: Upload the build time and the audit
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fp-build
+          path: |
+            fp/build-time.txt
+            fp/audit.log
+          if-no-files-found: warn
+
+  fp-comparator:
+    name: fp-comparator (${{ matrix.config }})
+    needs: fp-build
+    if: needs.fp-build.outputs.comparator == 'true'
+    runs-on: ubuntu-latest
+    # The decision rule of the frozen contract may raise this limit, at most to 360 minutes.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Stage the repository at HEAD into fp/
+        run: ./fp/stage.sh
+      - name: Add swap space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile /swapfile
+          sudo fallocate -l 16G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+      - name: Install pinned Lean and the Mathlib cache in fp/
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+          lake-package-directory: fp
+      - name: Restore the FloatLib build cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: fp/.lake/packages/floatlib/.lake/build
+          key: fp-floatlib-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('fp/lean-toolchain', 'fp/lake-manifest.json') }}
+          fail-on-cache-miss: true
+      - name: Build the challenge and the solution
+        working-directory: fp
+        run: |
+          ~/.elan/bin/lake build --wfail CFDLeanFP
+          ~/.elan/bin/lake build Challenges.FP1
+      - name: Install bubblewrap sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      # Per-kernel time: each log line carries a timestamp. Per-kernel peak memory: a sampler records the largest
+      # resident set of every process each second, by command name, outside the sandbox.
+      - name: Paranoid comparator (Lean's kernel and five external kernels)
+        working-directory: fp
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: |
+          python3 sample_memory.py > "memory-$CONFIG.txt" &
+          sampler=$!
+          set -o pipefail
+          status=0
+          ~/.elan/bin/lake comparator --paranoid --config "comparator/$CONFIG.json" 2>&1 \
+            | while IFS= read -r line; do printf '%s %s\n' "$(date -u +%H:%M:%S)" "$line"; done \
+            | tee "comparator-$CONFIG.log" || status=$?
+          kill -INT "$sampler"; wait "$sampler" || true
+          cat "memory-$CONFIG.txt"
+          exit $status
+      - name: Upload the comparator log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fp-comparator-${{ matrix.config }}
+          path: |
+            fp/comparator-${{ matrix.config }}.log
+            fp/memory-${{ matrix.config }}.txt
+          if-no-files-found: warn

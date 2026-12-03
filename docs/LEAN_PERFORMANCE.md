@@ -89,6 +89,9 @@ independent modules in parallel (the JST1 P8 proofs, on their own branch, use `I
 - `congr` on a sum over a big index type can recurse very deeply; use `refine congrArg (fun z => …) ?_`.
 - `decide` needs one decidable instance for the whole statement; very large statements can fail instance search.
   Split them into several lemmas.
+- `norm_num` and `ring` do not evaluate a power with an exponent above 256 (`exponentiation.threshold`). For
+  constants such as `2^1074`, rewrite them through one small unit instead (`2^-1074 = 2·2^-1075` by `zpow_add_one₀`)
+  and prove the remaining linear fact in that unit (FP-1 `Controls.lean`).
 
 ## 9. Keep each closed check small for the external kernels
 
@@ -121,6 +124,17 @@ Rules:
   equality `tetsOf RefCell.hex = hexTL` by `decide +kernel` let the chunk lemmas run on fixed data. This alone
   saves little (13 %); it is what makes the chunking possible.
 - `rfl` lemmas that tie a check to its fast form (rule 2) are cheap in the external kernels too.
+- **Write no Mathlib division in a `decide +kernel` statement over `ℚ`.** `nanoda` must unfold Mathlib's field
+  structure on `ℚ` to evaluate `1 / 2`, and does not finish. Measured on FP-1 (2026-12-03): the control
+  `value (Float.ofBits 0x3FE0000000000000) = some (1 / 2)` ran more than 56 min in `nanoda` on CI (the other five
+  kernels accepted in under a minute); the same check with `some ((2 : ℚ) ^ (-1 : ℤ))` takes 7 s, and the whole
+  controls challenge went from a time-out to 181 s. Write a dyadic constant as a power of two, or as an integer
+  times a power of two, in a computed statement. Division in a statement proved by an ordinary proof is fine.
+- **A short proof can still be slow in export replay.** FloatLib's private `NativeBinary64.addComponents_same_equal`
+  (a `rw` chain closed by `rfl`) checks in seconds during the build, but no external kernel finishes it from the
+  export, so FP-1 avoids FloatLib's subtraction lemmas
+  ([spike record](../benchmarks/fp-feasibility/build-record/fp1-spike/README.md)). When a dependency lemma times out
+  in the comparator, bisect the exported set one declaration at a time and route around it.
 
 How to measure, locally, in minutes:
 
