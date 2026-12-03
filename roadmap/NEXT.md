@@ -256,7 +256,9 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
 - [x] Draft the [E1I-B interval backend and first-order Burgers trajectory proposal](../specifications/E1I-B-interval-proposal.md)
   and its independent numerical controls.
 - [x] Record the [independent E1I-B scope freeze](../reviews/E1I-B/Contract_Freeze.md).
-- [ ] Implement the verified E1I-B backend and first-order checker, then record independent acceptance.
+- [x] Implement the [E1I-B interval backend and first-order checker](../references/E1I-B.md)
+  and replay the compiled controls.
+- [ ] Record independent E1I-B implementation acceptance.
 - [ ] Propose and independently freeze E1I for limited MUSCL propagation using
   [verified dyadic interval enclosures](../specifications/E1M-limiter-proposal.md#propagation-options-for-e1i).
 
@@ -303,7 +305,8 @@ mathematics.
    solution run with `fv1d --case` ([guide](../docs/guides/case-files.md)). What follows:
    - legacy CLI retirement is done ([independent acceptance](../reviews/FV1D/Legacy_CLI_Retirement_Acceptance.md));
    - PR-T: separate the [planning CFL and stage stop threshold](../docs/guides/time-integrator.md#stage-stop-threshold),
-   - next, PR-C: `tools/convergence.py --case`;
+   - PR-C delivers [case-file convergence studies](../docs/guides/run-output.md#convergence-study-of-your-own-case).
+   - Amendment 3 is next and makes `fv1d` case-file only.
    - PR-D: 2D cases after MD-MUSCL-X.
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be

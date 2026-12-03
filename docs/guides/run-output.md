@@ -173,24 +173,57 @@ Euler plots derive velocity, transverse velocity, speed or pressure from the sav
 manifest γ. Open the legacy ASCII VTK file in a VTK-compatible viewer. The exporter uses saved polygons and
 writes the conservative components as cell data.
 
-## Run a convergence study
+## Convergence study of your own case
 
-With the simulation and temporal SVG sequence above, run a resolution sweep using the same executable.
+Build the solver and its case validator, then sweep a JSON case over multiple resolutions.
+
+```sh
+lake build fv1d caseCheck
+python3 tools/convergence.py runs/wave-exact --case cases/euler-density-wave.json \
+  --reference exact --resolutions 16,32,64 --revision "$(git rev-parse HEAD)"
+python3 tools/convergence.py runs/shock-self --case cases/euler-shock-tube-adaptive.json \
+  --reference self --resolutions 16,32,64
+```
+
+The study takes every numerical setting from the case. Use `time.final_time` so every resolution reaches the
+same time. Fixed `widths` grading fixes the cell count and cannot be swept. `--solver PATH` uses the
+`caseCheck` executable beside that solver. The validator checks the case at the first resolution, and
+`fv1d` validates each run independently.
+
+- `exact` is the default when the case declares an `exact_solution`. Each final snapshot is compared with its
+  own `reference.csv`, using the case's declared sampling. Uniform, map and geometric meshes are supported.
+  The observed order is `log(E_coarse / E_fine) / log(h_coarse / h_fine)`, where `h` is the largest cell width.
+- `self` is the default without an exact solution and is available for cases with one. Use uniform or map
+  grading and resolutions that double, for example `16,32,64`. Each pair of fine cells is averaged using
+  their widths and compared with its coarse cell. The row at `N` measures the difference between `N` and
+  `2N`. The order on the next row is `log2(e_N / e_2N)`. The finest run supplies the reference for the
+  last comparison. Two levels give a single self-convergence difference. An order requires three or more levels.
+
+The table reports L1 (width-weighted mean absolute difference), L2 (width-weighted root mean square), Linf
+(largest absolute cell difference), and L1 order for each component. The table's `N` is the run's resolution in
+exact mode and the coarse resolution of each pair in self mode. `convergence.csv` and `convergence.json`
+also report L2 and Linf orders. An unavailable order is blank in CSV and null in JSON.
+
+Case runs are saved in `N<N>` directories. The report records the case path, SHA-256, embedded JSON, reference
+mode, solver hash, and each resolution's argv, revision, `cfl_max` and stage CFL summary. A solver stop ends
+the study at that resolution and prints the driver error. If a completed run exceeded its planning CFL, the
+table is followed by a note pointing to the stage summaries.
+
+These orders are empirical binary64 measurements. A convergence theorem requires separate hypotheses and a proof.
+
+### Transitional built-in studies
+
+Use `--model euler|burgers` for the built-in benchmarks. Amendment 3 will replace this mode with case files.
+For one release, the exact values `--case euler` and `--case burgers` still select these benchmarks and print
+a deprecation message. To use a case file literally named `euler` or `burgers`, give a path such as `./euler`.
 
 ```sh
 lake build fv1d
-python3 tools/convergence.py runs/wave-study --case euler --method weno-js5 \
+python3 tools/convergence.py runs/wave-study --model euler --method weno-js5 \
   --resolutions 20,40,80,160 --revision "$(git rev-parse HEAD)"
-python3 tools/convergence.py runs/burgers-study --case burgers --method muscl \
+python3 tools/convergence.py runs/burgers-study --model burgers --method muscl \
   --resolutions 20,40,80,160 --time 0.04 --cfl 0.12
 ```
-
-The study prints a table and writes `convergence.csv` and `convergence.json`. Each resolution has a complete
-run directory. The JSON includes exact argument vectors, optional source revisions, the solver executable
-SHA-256 and informational wall-clock runtimes. The order between two resolutions is
-`log(E_coarse / E_fine) / log(h_coarse / h_fine)`. An unavailable order is blank in CSV and null in JSON.
-L1 is the volume-weighted mean absolute error, L2 is the volume-weighted root-mean-square error, and Linf is
-the largest absolute cell-mean error. All three use the final snapshot. Mesh scale is the largest cell width.
 
 The Euler experiment uses the driver's existing analytic density-wave cell averages at its fixed final time
 of 0.125. The Burgers reference uses the smooth characteristic map `x = a + t u0(a)`, with
