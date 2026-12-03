@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "pending", "E1M": "accepted"}
+                  "FV1D-U": "accepted", "E1M": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -255,7 +255,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "3fded214e726e03d8f0ee9227336b573221b90b6199661517fffe6878729c28e"
+RAW_TYPES_SHA256 = "a42332a13d9d9ae1964658f03164de9034da5ad1be4f8014de499944d231b51d"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1201,28 +1201,27 @@ def main(record_raw_types=False):
             oracle = "benchmarks/ReviewCases/fv1d_unified_oracle.py"
             if read_source(oracle) != git_blob(revision, oracle):
                 raise ValueError("FV1D-U oracle differs from its pinned proposal revision")
-            freeze = "reviews/FV1D-U/Contract_Freeze.md"
-            if record["status"] != "frozen" or record.get("freeze_record") != freeze:
-                raise ValueError("Missing FV1D-U freeze")
-            read_source(freeze)
-            amendment_revision = "1b37aef4f5c910229b61c3df75801369e9686869"
-            amendment = "specifications/FV1D-unified-amendment-1.md"
-            amendment_control = "benchmarks/ReviewCases/FV1DUnifiedAmendment1.lean"
-            amendment_freeze = "reviews/FV1D-U/Amendment-1_Freeze.md"
-            u_l3 = next(r for r in results if r["id"] == "U-L3")
-            if u_l3.get("amendment") != amendment_freeze:
-                raise ValueError("Missing FV1D-U U-L3 amendment freeze")
-            read_source(amendment_freeze)
-            for path in (amendment, amendment_control):
-                if read_source(path) != git_blob(amendment_revision, path):
-                    raise ValueError(f"FV1D-U amendment input differs from its reviewed revision: {path}")
-            kernel_replay = "benchmarks/ReviewCases/FV1DUnifiedMinmod.lean"
-            read_source(kernel_replay)
-            if any(r["controls"] != ([oracle, amendment_control, kernel_replay] if r["id"] == "U-L3" else [oracle])
-                   for r in results):
-                raise ValueError("FV1D-U requires the reviewed controls and the minmod kernel replay")
-            if any(bool(r["declarations"]) != r["id"].startswith(("U-L", "U-B")) for r in results):
-                raise ValueError("FV1D-U U1L-1 requires bindings for U-L and U-B")
+            reviewed_revision = "1ea778cf1c032f6fd29352cb6f1d9cb2a3f5d1cc"
+            reviewed = json.loads(git_blob(reviewed_revision, "specifications/FV1D-unified-results.json"))
+            acceptance = "reviews/FV1D-U/Acceptance.md"
+            if record != (reviewed | {"status": "accepted", "acceptance": acceptance}):
+                raise ValueError("FV1D-U scope differs from its accepted implementation")
+            if reviewed_revision.encode() not in read_source(acceptance):
+                raise ValueError("FV1D-U acceptance lacks its reviewed implementation revision")
+            pinned_sources = {
+                "reviews/FV1D-U/Contract_Freeze.md": "79977bfa747c9d91d134db73947ccc2bd1ee1de9",
+                "reviews/FV1D-U/Amendment-1_Freeze.md": "4fc36f37f653a914206f5f2147e2b52380a84bd6",
+                "reviews/FV1D-U/U1L-1_Acceptance.md": "68f8ef7453d646105546a320ea01b188205b703c",
+                "specifications/FV1D-unified-amendment-1.md": "1b37aef4f5c910229b61c3df75801369e9686869",
+                "benchmarks/ReviewCases/FV1DUnifiedAmendment1.lean": "1b37aef4f5c910229b61c3df75801369e9686869",
+            }
+            for path, source_revision in pinned_sources.items():
+                if read_source(path) != git_blob(source_revision, path):
+                    raise ValueError(f"FV1D-U source differs from its reviewed revision: {path}")
+            controls = {path for result in results for path in result["controls"]}
+            for path in controls:
+                read_source(path)
+            fv1d_u_evidence = controls | pinned_sources.keys() | {acceptance}
             fv_indices[milestone] = catalog_index(milestone, record)
             continue
         if milestone == "E1M":
@@ -1390,6 +1389,8 @@ def main(record_raw_types=False):
                                      "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean", "FV2Main.lean", RAW_TYPES]]
     files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
                                           "reviews/E1M/Contract_Freeze.md"))
+    if "FV1D-U" in fv_indices:
+        files.extend(ROOT / path for path in fv1d_u_evidence)
     if "E1M" in fv_indices:
         files.extend(ROOT / path for path in ("benchmarks/E1LimiterReplay.lean", "reviews/E1M/Acceptance.md"))
     for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
@@ -1400,7 +1401,7 @@ def main(record_raw_types=False):
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)
     (evidence / "SHA256SUMS").write_text("".join(
         f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(ROOT)}\n"
-        for path in sorted(files)))
+        for path in sorted(set(files))))
     (evidence / "verification.json").write_text(json.dumps({
         "lean": subprocess.check_output(["lean", "--version"], text=True).strip(),
         "stage": m5["current_stage"], "m4_stage": m4["current_stage"], "m3_stage": m3["current_stage"], "m2_stage": contract["current_stage"], "promised_theorems": promised,

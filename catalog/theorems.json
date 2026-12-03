@@ -9787,7 +9787,7 @@
       "id": "U-L1",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9800,7 +9800,7 @@
       "id": "U-L2",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9813,7 +9813,7 @@
       "id": "U-L3",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9826,7 +9826,7 @@
       "id": "U-L3",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedMUSCL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9839,7 +9839,7 @@
       "id": "U-L4",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9852,7 +9852,7 @@
       "id": "U-L5",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9865,7 +9865,7 @@
       "id": "U-L5",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9878,7 +9878,7 @@
       "id": "U-L6",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedMUSCLRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9891,7 +9891,7 @@
       "id": "U-B1",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9904,7 +9904,7 @@
       "id": "U-B1",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9917,7 +9917,7 @@
       "id": "U-B1",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9930,7 +9930,7 @@
       "id": "U-B2",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9943,7 +9943,7 @@
       "id": "U-B2",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9956,7 +9956,7 @@
       "id": "U-B2",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9969,7 +9969,7 @@
       "id": "U-B3",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9982,7 +9982,7 @@
       "id": "U-B3",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -9995,12 +9995,142 @@
       "id": "U-B3",
       "milestone": "FV1D-U",
       "module": "CFDLean.Exec.UnifiedBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
       ],
       "summary": "Every graded WENO Burgers SSPRK2 stage preserves constants.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerSsprk2Step_refines",
+      "id": "U-S1",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Euler SSPRK2 stores the selected exact-real FE composition.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerSsprk3Step_refines",
+      "id": "U-S1",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Euler SSPRK3 stores the selected exact-real FE composition.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerSsprk2Stages_weightedTotals",
+      "id": "U-S2",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every Euler SSPRK2 FE output and blend preserves the exact weighted totals.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerSsprk3Stages_weightedTotals",
+      "id": "U-S2",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every Euler SSPRK3 FE output and blend preserves the exact weighted totals.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerSsprk2Stages_constant",
+      "id": "U-S3",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every Euler SSPRK2 FE output and blend preserves an admissible constant.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerSsprk3Stages_constant",
+      "id": "U-S3",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every Euler SSPRK3 FE output and blend preserves an admissible constant.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerSsprk2Stage_tracesAdmissible",
+      "id": "U-S4",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected faces are admissible at an admissible Euler SSPRK2 FE input.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerSsprk3Stage_tracesAdmissible",
+      "id": "U-S4",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected faces are admissible at an admissible Euler SSPRK3 FE input.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.burgersStep_dispatch",
+      "id": "U-I",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.FV1DUnifiedSSP",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared selectors dispatch Burgers to the frozen array kernels.",
+      "source": "specifications/FV1D-unified-results.json"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.eulerStep_dispatch",
+      "id": "U-I",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Exec.FV1DUnifiedSSP",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared selectors dispatch Euler to the frozen array kernels.",
       "source": "specifications/FV1D-unified-results.json"
     }
   ]

@@ -1,5 +1,6 @@
 import CFDLean.Exec.UnifiedMUSCL
 import CFDLean.Exec.UnifiedMUSCLSpec
+import CFDLean.Exec.FV1DUnifiedSSPSpec
 
 /-! Independent FV1D-U refinement statements for the Euler MUSCL and Burgers SSP array kernels. -/
 
@@ -9,7 +10,8 @@ namespace CFDLean.Verification.FV1DUnifiedChallenge
 open CFDLean.Periodic
 open CFDLean.Exec
 open CFDLean.Exec.FV1D (EulerState eulerMusclStep positiveState realEulerMusclReconstruction
-  unifiedArrayMesh samples)
+  unifiedArrayMesh samples ReconstructionOption MeshOption EulerFieldAdmissible eulerForwardEuler
+  eulerBlend eulerSsprk2Step eulerSsprk3Step realEulerForwardEuler)
 
 abbrev EulerMusclStepRefines : Prop :=
   ∀ (L : Limiter) (γ dt : ℝ) (_hg : 1 < γ) (_hdt : 0 ≤ dt)
@@ -43,5 +45,28 @@ abbrev BurgersWenoRk2Refines : Prop :=
     Represents (burgersWenoSsprk2 ε.val dt w u) (Time.SSP.ssprk2
       ((CFDLean.FV1D.Reconstruction.gradedWeno mesh ε).step
         (Exec.FV1D.face Exec.FV1D.burgers Scalar.half) dt) v)
+
+abbrev EulerSsprk2Refines : Prop :=
+  ∀ {n : Nat} (r : ReconstructionOption ℝ) (mesh : MeshOption ℝ)
+    (γ dt : ℝ) (_hg : 1 < γ) (_hdt : 0 ≤ dt) (hε : r.Regularized)
+    (_hn : 0 < n) (hm : mesh.WellFormed n) (U : Fin n → EulerState ℝ)
+    (_h₀ : EulerFieldAdmissible γ (Array.ofFn U))
+    (_h₁ : EulerFieldAdmissible γ (eulerForwardEuler r mesh γ Real.sqrt (positiveState γ) dt (Array.ofFn U))),
+    eulerSsprk2Step r mesh γ Real.sqrt (positiveState γ) dt (Array.ofFn U) =
+      Array.ofFn (Time.SSP.ssprk2 (realEulerForwardEuler r hε
+        (unifiedArrayMesh (mesh.toWidths n) hm.1 hm.2) γ dt) U)
+
+abbrev EulerSsprk3Refines : Prop :=
+  ∀ {n : Nat} (r : ReconstructionOption ℝ) (mesh : MeshOption ℝ)
+    (γ dt : ℝ) (_hg : 1 < γ) (_hdt : 0 ≤ dt) (hε : r.Regularized)
+    (_hn : 0 < n) (hm : mesh.WellFormed n) (U : Fin n → EulerState ℝ)
+    (_h₀ : EulerFieldAdmissible γ (Array.ofFn U))
+    (_h₁ : EulerFieldAdmissible γ (eulerForwardEuler r mesh γ Real.sqrt (positiveState γ) dt (Array.ofFn U)))
+    (_h₂ : let u := Array.ofFn U
+      let E := eulerForwardEuler r mesh γ Real.sqrt (positiveState γ) dt
+      EulerFieldAdmissible γ (eulerBlend Scalar.threeQuarters u Scalar.quarter (E (E u)))),
+    eulerSsprk3Step r mesh γ Real.sqrt (positiveState γ) dt (Array.ofFn U) =
+      Array.ofFn (Time.SSP.ssprk3 (realEulerForwardEuler r hε
+        (unifiedArrayMesh (mesh.toWidths n) hm.1 hm.2) γ dt) U)
 
 end CFDLean.Verification.FV1DUnifiedChallenge

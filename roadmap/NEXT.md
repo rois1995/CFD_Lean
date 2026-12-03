@@ -233,12 +233,11 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
    standalone target. CI runs `fv1d --model burgers` against the recorded legacy output. The external reviewer accepted
    the amendment at `6fbbd2a`. [Retirement acceptance](../reviews/FV1D/Driver_Retirement_Acceptance.md)
 
-4. **FV1D-U** — [unified numerical options proposal](../specifications/FV1D-unified-proposal.md) for Burgers and
-   Euler on uniform and graded periodic meshes has an
-   [independent freeze](../reviews/FV1D-U/Contract_Freeze.md). [U1L-1](../references/FV1D-unified.md) implements Euler MUSCL
-   and Burgers SSP and awaits independent review. U1L-2 follows with Euler SSP, shared dispatch and ReviewCases replay. PR-U1b enables
-   the new Euler combinations in the driver after PR-U1a merges.
-   [Amendment 1 freeze](../reviews/FV1D-U/Amendment-1_Freeze.md) aligns widths for both U-L3 equalities.
+4. **FV1D-U** — the [Lean implementation](../references/FV1D-unified.md) of all fourteen claims has
+   [independent acceptance](../reviews/FV1D-U/Acceptance.md). The [original freeze](../reviews/FV1D-U/Contract_Freeze.md)
+   and the [U-L3 width-alignment amendment](../reviews/FV1D-U/Amendment-1_Freeze.md) govern the claims.
+   PR-U1a introduces the unified `fv1d` driver interface. PR-U1b follows it and enables Euler SSPRK2/3 and
+   non-minmod limiters, the U-B1 Burgers routes, and shared dispatch through `burgersStep` and `eulerStep`.
 
 ## Priority 2 - E1 machine arithmetic strategy
 

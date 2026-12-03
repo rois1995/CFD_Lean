@@ -358,6 +358,27 @@
       "path": "CFDLean/Exec/FV1DRefinement.lean"
     },
     {
+      "id": "CFDLean.Exec.FV1DUnifiedSSP",
+      "label": "CFDLean.Exec.FV1DUnifiedSSP",
+      "module": "CFDLean.Exec.FV1DUnifiedSSP",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV1DUnifiedSSP.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "label": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "module": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV1DUnifiedSSPSpec",
+      "label": "CFDLean.Exec.FV1DUnifiedSSPSpec",
+      "module": "CFDLean.Exec.FV1DUnifiedSSPSpec",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV1DUnifiedSSPSpec.lean"
+    },
+    {
       "id": "CFDLean.Exec.FixedMesh",
       "label": "CFDLean.Exec.FixedMesh",
       "module": "CFDLean.Exec.FixedMesh",
@@ -2003,6 +2024,13 @@
       "path": "benchmarks/ReviewCases/EulerTraces.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.FV1DUnified",
+      "label": "benchmarks.ReviewCases.FV1DUnified",
+      "module": "benchmarks.ReviewCases.FV1DUnified",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/FV1DUnified.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.FV1DUnifiedAmendment1",
       "label": "benchmarks.ReviewCases.FV1DUnifiedAmendment1",
       "module": "benchmarks.ReviewCases.FV1DUnifiedAmendment1",
@@ -2015,6 +2043,13 @@
       "module": "benchmarks.ReviewCases.FV1DUnifiedMinmod",
       "layer": "Benchmarks",
       "path": "benchmarks/ReviewCases/FV1DUnifiedMinmod.lean"
+    },
+    {
+      "id": "benchmarks.ReviewCases.FV1DUnifiedPhysical",
+      "label": "benchmarks.ReviewCases.FV1DUnifiedPhysical",
+      "module": "benchmarks.ReviewCases.FV1DUnifiedPhysical",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/FV1DUnifiedPhysical.lean"
     },
     {
       "id": "benchmarks.ReviewCases.FixedEulerControl",
@@ -2661,6 +2696,41 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Exec.FV1DUnifiedSSP",
+      "target": "CFDLean.Exec.UnifiedMUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "target": "CFDLean.Exec.FV1DUnifiedSSPSpec",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
+      "target": "CFDLean.Exec.UnifiedMUSCLRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV1DUnifiedSSPSpec",
+      "target": "CFDLean.Exec.FV1DUnifiedSSP",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV1DUnifiedSSPSpec",
+      "target": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FixedMeshFixtures",
@@ -5590,6 +5660,13 @@
     },
     {
       "source": "CFDLean.Verification.FV1DUnifiedChallenge",
+      "target": "CFDLean.Exec.FV1DUnifiedSSPSpec",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FV1DUnifiedChallenge",
       "target": "CFDLean.Exec.UnifiedMUSCL",
       "kind": "import",
       "source_layer": "Verification",
@@ -5598,6 +5675,13 @@
     {
       "source": "CFDLean.Verification.FV1DUnifiedChallenge",
       "target": "CFDLean.Exec.UnifiedMUSCLSpec",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.FV1DUnifiedVerify",
+      "target": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
@@ -6319,6 +6403,20 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Exec.FV1DControls",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.FV1DUnifiedSSP",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.FV1DUnifiedSSPRefinement",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"
@@ -7493,6 +7591,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "benchmarks.ReviewCases.FV1DUnified",
+      "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.FV1DUnified",
+      "target": "CFDLean.Exec.FV1DUnifiedSSP",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
       "source": "benchmarks.ReviewCases.FV1DUnifiedAmendment1",
       "target": "CFDLean.Exec.EulerReconstruction",
       "kind": "import",
@@ -7502,6 +7614,13 @@
     {
       "source": "benchmarks.ReviewCases.FV1DUnifiedMinmod",
       "target": "CFDLean.Exec.UnifiedMUSCL",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.FV1DUnifiedPhysical",
+      "target": "CFDLean.Exec.FV1DUnifiedSSP",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
