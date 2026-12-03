@@ -299,8 +299,8 @@ mathematics.
    solution run with `fv1d --case` ([guide](../docs/guides/case-files.md)). What follows:
    - legacy CLI retirement is done ([independent acceptance](../reviews/FV1D/Legacy_CLI_Retirement_Acceptance.md));
    - PR-T: separate the [planning CFL and stage stop threshold](../docs/guides/time-integrator.md#stage-stop-threshold),
-   - PR-C: [case-file convergence studies](../docs/guides/run-output.md#convergence-study-of-your-own-case) are available;
-   - next, amendment 3: make `fv1d` case-file only;
+   - PR-C delivers [case-file convergence studies](../docs/guides/run-output.md#convergence-study-of-your-own-case).
+   - Amendment 3 is next and makes `fv1d` case-file only.
    - PR-D: 2D cases after MD-MUSCL-X.
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be

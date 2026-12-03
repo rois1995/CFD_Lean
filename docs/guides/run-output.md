@@ -196,7 +196,7 @@ same time. Fixed `widths` grading fixes the cell count and cannot be swept. `--s
 - `self` is the default without an exact solution and is available for cases with one. Use uniform or map
   grading and resolutions that double, for example `16,32,64`. Each pair of fine cells is averaged using
   their widths and compared with its coarse cell. The row at `N` measures the difference between `N` and
-  `2N`; the order on the next row is `log2(e_N / e_2N)`. The finest run supplies the reference for the
+  `2N`. The order on the next row is `log2(e_N / e_2N)`. The finest run supplies the reference for the
   last comparison. These differences measure self-convergence.
 
 The table reports L1 (width-weighted mean absolute difference), L2 (width-weighted root mean square), Linf

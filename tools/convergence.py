@@ -166,8 +166,8 @@ def study(directory, solver, case, method, sizes, target, cfl_cap, revision):
     return rows
 
 
-def add_orders(rows, previous, measurements, ratio=None):
-    for row in measurements:
+def add_orders(rows, previous, values, ratio=None):
+    for row in values:
         coarse = previous.get(row["component"])
         refinement = (ratio or coarse["mesh_scale"] / row["mesh_scale"]) if coarse else 0
         for norm in NORMS:
@@ -193,7 +193,7 @@ def case_settings(solver, case, sizes, mode):
     digest = hashlib.sha256(case.read_bytes()).hexdigest()
     checker = solver.with_name("caseCheck")
     if not checker.is_file():
-        raise ValueError(f"missing {checker}; build caseCheck alongside fv1d")
+        raise ValueError(f"missing {checker}. Build caseCheck alongside fv1d.")
     # fv1d also samples any declared exact solution at time zero when loading the case.
     result = subprocess.run([checker, case, "--cells", str(sizes[0]), "--time", "0"],
                             text=True, capture_output=True)
@@ -209,14 +209,14 @@ def case_settings(solver, case, sizes, mode):
     if grading == "widths":
         raise ValueError(fixed_widths)
     if "steps" in resolved["time"]:
-        raise ValueError("case convergence requires time.final_time; time.steps changes the final time with resolution")
+        raise ValueError("case convergence requires time.final_time because time.steps changes the final time with resolution")
     has_exact = resolved["exact_solution"] is not None
     mode = mode or ("exact" if has_exact else "self")
     if mode == "exact" and not has_exact:
         raise ValueError("--reference exact requires an exact_solution in the case file")
     if mode == "self":
         if grading not in ("uniform", "map"):
-            raise ValueError(f"self reference requires uniform or map grading; {grading} meshes are not nested")
+            raise ValueError(f"self reference requires uniform or map grading because {grading} meshes are not nested")
         if any(fine != 2 * coarse for coarse, fine in zip(sizes, sizes[1:])):
             raise ValueError("self reference requires resolutions that double at each level")
     return resolved, mode
@@ -353,7 +353,7 @@ def main():
         directory, solver = args.directory.resolve(), args.solver.resolve()
         if args.case is not None and args.case not in models:
             if any(option is not None for option in (args.method, args.time, args.cfl)):
-                parser.error("--method, --time and --cfl are built-in options; put numerical settings in the case file")
+                parser.error("--method, --time and --cfl are built-in options. Put numerical settings in the case file.")
             summary = study_case(directory, solver, Path(args.case).resolve(), args.resolutions,
                                  args.reference, args.revision)
             rows, mode = summary["results"], summary["reference_mode"]
@@ -363,7 +363,7 @@ def main():
                 parser.error("--reference requires --case FILE")
             model = args.model or args.case or "euler"
             if args.case is not None:
-                print(f"convergence: --case {model} is deprecated; use --model {model}", file=sys.stderr)
+                print(f"convergence: --case {model} is deprecated. Use --model {model}.", file=sys.stderr)
             if model == "euler" and args.time is not None:
                 parser.error("the built-in Euler density-wave driver fixes final time at 0.125")
             target = 0.125 if model == "euler" else (0.04 if args.time is None else args.time)
