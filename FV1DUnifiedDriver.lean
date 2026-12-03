@@ -183,7 +183,9 @@ structure Plan where
 
 def planRun {S : Type} (options : NumericalOptions) (h : Float) (physics : Physics S)
     (u : Array S) : Except String Plan := do
-  if let .fixedSteps 0 := options.schedule then return ⟨some 0, none⟩
+  if let .fixedSteps 0 := options.schedule then
+    checkState physics 0 "initial" u
+    return ⟨some 0, none⟩
   let (speed, _) ← checkedRadius physics 0 "initial" u
   let limit := options.cfl * h
   if !limit.isFinite || limit <= 0 then throw "CFL times minimum width must be finite and positive"

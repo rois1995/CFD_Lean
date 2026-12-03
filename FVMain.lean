@@ -144,7 +144,6 @@ private def admissibleWith (γ : Float) (q : State) : Bool :=
   let p := FV1D.pressure 1 2 γ q
   (q 0).isFinite && (q 1).isFinite && (q 2).isFinite && q 0 > 0 && p.isFinite && p > 0
 
-/-- The built-in Euler cases use `γ = 2`. -/
 private def certificatesOutOfScope : List (String × Json) :=
   RunOutput.e1Status "out-of-scope" "requires-uniform-first-order-burgers-ssprk3"
 
