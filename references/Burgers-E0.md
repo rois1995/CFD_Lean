@@ -9,17 +9,17 @@ E0 adds new modules only. No B0--B4, accepted Euler M1--M4 or M5 source is modif
 
 ## Run it
 
-The [driver amendment](../specifications/FV1D-driver-amendment.md) gives the current executable mapping.
+The [driver amendment](../specifications/FV1D-driver-amendment-2.md) gives the current executable mapping.
 
 ```bash
-lake exe fv1d --model burgers                 # N = 200, steps = 200, cfl = 0.4
-lake exe fv1d --model burgers 400 1000 0.5    # N, steps, cfl
-lake exe fv1d --model burgers 50 100 0.4 --dump
+lake exe fv1d --model burgers 200 --steps 200 --cfl .4
+lake exe fv1d --model burgers 400 --steps 1000 --cfl .5
+lake exe fv1d --model burgers 50 --steps 100 --cfl .4 --dump
 ```
 
-The program prints `N`, `steps`, `dt`, and for the initial and final state `sum · dx`, minimum, maximum and total
-variation. It runs the kernel with `Float`. The theorems are about the same kernel with real numbers.
-Exit codes: 0 normal, 1 bad arguments, 2 the final state has a NaN or an infinity.
+The program prints the completed step count and time. Use `--output` to save
+[diagnostics](../docs/guides/run-output.md). It runs the kernel with `Float`.
+The theorems are about the same kernel with real numbers.
 
 ## Module map
 
