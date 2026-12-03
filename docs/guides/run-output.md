@@ -15,7 +15,8 @@ always written. Diagnostics are written at every step.
 
 - `run.json` marks a completed run. It records the executable, model, flux, reconstruction, limiter, time integrator,
   timestep policy, parameters, mesh, component names, snapshot cadence and time range. The arguments include inline
-  inputs such as custom widths. This version of the drivers consumes no external input files. Set
+  inputs such as custom widths. `fv1d --case FILE` reads a case file and records it in the `case` object
+  ([case files](#case-files)). Set
   `CFDLEAN_REVISION` to the revision used to build the executable when known. Otherwise `revision` is null.
 - `mesh.csv` lists zero-based stable cell IDs in solver order, centroid coordinates `x,y`, and cell `measure`.
   The 1D interval is centered at `x` and has length `measure`. The optional `vertices` column contains ordered
@@ -59,6 +60,35 @@ already written and leaves the directory without a completion manifest. Positive
 unified runs are eligible for the existing E1 and E1S checkers only for fixed,
 implicit-uniform, first-order Burgers SSPRK3. Either fixed policy is eligible.
 
+## Case files
+
+```sh
+lake exe fv1d --case cases/euler-density-wave.json --cells 160 --output runs/wave --snapshot-every 10
+```
+
+`fv1d --case FILE` runs a [case file](case-files.md) through the unified interface. Its manifest adds a top-level
+`case` object, and the run format stays version 1:
+
+- `schema_version` (1), `path` as given on the command line, `sha256` of the raw file bytes and `content`, the parsed
+  JSON of the file.
+- `overrides`: `cells` and `snapshot_every` from the command line, or null.
+- `resolved`: `cells`, `grading` (`uniform`, `geometric`, `widths` or `map`), `seam_ratio`, `initial_sampling`,
+  `exact_sampling` (null without an exact solution), `widths_words_sha256` and `initial_state_words_sha256`.
+
+The two word hashes are SHA-256 digests of compact JSON arrays (no whitespace) of decimal strings of unsigned binary64
+words. The widths are in cell order. The initial state is in component-major order: every cell of the first component,
+then every cell of the next (`initial_state_word_order`). Both can be recomputed from `mesh.csv` and snapshot step 0,
+whose decimals round-trip to the same words.
+
+`parameters.initial_condition` holds the field expressions, the sampling and the constants as strings, plus `gamma`
+for Euler. `parameters.gamma` records γ for Euler. `mesh.kind` is `uniform` for uniform grading and `case-<grading>`
+otherwise. With an exact solution, the run writes `reference.csv`, sampled at the actual final time.
+
+Trust boundary: expression evaluation, mesh resolution and sampling are trusted driver code outside the proofs, like
+the built-in sine initialization. A `gauss` or `composite` sample is a quadrature approximation of the cell mean, not an
+exact mean. A case file changes only where the initial words come from. The time steps go through the accepted
+`burgersStep` and `eulerStep` dispatch with the usual stage checks.
+
 ## E1 evidence for the first Burgers stage
 
 ```sh
@@ -82,7 +112,8 @@ For replay, interpret the input, output, `dx` and `dt` word strings as unsigned 
 integers and recover their binary64 values. The input hash covers the compact JSON array of input
 word strings, with no whitespace or trailing newline. Evaluate the pinned E1 checker with the
 recorded rational budget. Initialization, timestep selection, the other stages, SSPRK3 composition,
-driver operations and the trajectory are outside the recorded bound. Discretization error is
+driver operations and the trajectory are outside the recorded bound. With `--case`, initialization is a case file
+evaluated by trusted driver code, so only the source of the input words changes. Discretization error is
 outside E1. [E1 contract and proof map](../../references/E1.md)
 
 ## E1S evidence for the Burgers SSPRK3 trajectory
@@ -113,7 +144,8 @@ The reference trajectory uses exact-real SSPRK3 at the recorded represented time
 and starts from the recorded represented initial state. Native interpretation assumes
 faithful compiled kernel and checker execution, faithful binary64 word recovery,
 and accurate claimed build provenance. Initialization, timestep selection, driver
-logic, diagnostics and discretization error are outside the bound.
+logic, diagnostics and discretization error are outside the bound. A case file changes
+only where the initial words come from.
 [E1S proof map](../../references/E1S.md)
 
 ## Plot snapshots, compare runs and export polygons

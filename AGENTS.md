@@ -40,4 +40,5 @@ Start with [current status](roadmap/CURRENT.md) and [next work](roadmap/NEXT.md)
   backends. Require a backend-specific refinement or error theorem before attributing exact-real guarantees to a
   machine run. See the [arithmetic principle](roadmap/PRINCIPLES.md#18-arithmetic-precision-belongs-to-the-execution-backend).
 - Build new `fv1d` features on the [unified numerical interface](docs/guides/time-integrator.md#choose-a-timestep-in-fv1d).
-  PR-B adds `--case` on that interface. Preserve the legacy positional CLI until its contract retirement after PR-B.
+  `fv1d --case FILE` ([case files](docs/guides/case-files.md)) runs on that interface. Preserve the legacy positional
+  CLI until its contract retirement amendment.

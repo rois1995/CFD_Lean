@@ -58,4 +58,24 @@ def jsonNumberInt? (n : Lean.JsonNumber) : Option Int :=
   let d := (10 : Int) ^ n.exponent
   if n.mantissa % d = 0 then some (n.mantissa / d) else none
 
+private def digitValue (ds : List Char) : Nat := ds.foldl (fun acc c => 10 * acc + (c.toNat - '0'.toNat)) 0
+
+/-- Parse an unsigned command-line number `d`, `d.`, `d.f` or `.f`, optionally followed by `e` or `E`, an optional
+sign and exponent digits. The value is correctly rounded (round to nearest, ties to even). -/
+def parseUnsigned? (s : String) : Option Float := do
+  let cs := s.toList
+  let (mant, ex) := match cs.findIdx? (fun c => c == 'e' || c == 'E') with
+    | some i => (cs.take i, some (cs.drop (i + 1)))
+    | none => (cs, none)
+  let (ip, fp) ← match mant.findIdx? (· == '.') with
+    | some i => some (mant.take i, mant.drop (i + 1))
+    | none => some (mant, [])
+  guard (!(ip.isEmpty && fp.isEmpty) && ip.all Char.isDigit && fp.all Char.isDigit)
+  let e : Int ← match ex with
+    | none => some 0
+    | some ('-' :: ds) => if !ds.isEmpty && ds.all Char.isDigit then some (-(digitValue ds : Int)) else none
+    | some ('+' :: ds) | some ds => if !ds.isEmpty && ds.all Char.isDigit then some (digitValue ds) else none
+  -- Exponents beyond these bounds only move the value further into overflow or underflow.
+  return ofDecimal (digitValue (ip ++ fp)) (max (min e 100000) (-100000) - fp.length)
+
 end CaseFile
