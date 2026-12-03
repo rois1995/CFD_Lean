@@ -253,6 +253,10 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
 - [x] Record the [independent E1M scope freeze](../reviews/E1M/Contract_Freeze.md).
 - [x] Implement the [E1M uniform limiter one-step certificate](../references/E1M.md).
 - [x] Record [independent E1M implementation acceptance](../reviews/E1M/Acceptance.md).
+- [x] Draft the [E1I-B interval backend and first-order Burgers trajectory proposal](../specifications/E1I-B-interval-proposal.md)
+  and its independent numerical controls.
+- [x] Record the [independent E1I-B scope freeze](../reviews/E1I-B/Contract_Freeze.md).
+- [ ] Implement the verified E1I-B backend and first-order checker, then record independent acceptance.
 - [ ] Propose and independently freeze E1I for limited MUSCL propagation using
   [verified dyadic interval enclosures](../specifications/E1M-limiter-proposal.md#propagation-options-for-e1i).
 
