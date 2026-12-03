@@ -1,7 +1,7 @@
 """Compare native Euler FV1D-U output against an 80-digit Decimal reference.
 
-The WENO endpoint fit uses the frozen oracle's independent exact-rational
-moment solver on the Decimal stage data. Pressure, sound speed, the flux,
+The WENO comparison is independent of Lean and shares the frozen oracle's
+exact-rational endpoint fitter. Pressure, sound speed, the flux,
 Forward Euler updates and the Shu–Osher blends use Decimal.
 """
 

@@ -397,20 +397,20 @@
       <data key="node_status">review</data>
     </node>
     <node id="unified_1d_muscl_burgers_ssp">
-      <data key="node_docs">["references/FV1D-unified.md", "reviews/FV1D-U/Contract_Freeze.md", "reviews/FV1D-U/Amendment-1_Freeze.md"]</data>
-      <data key="node_evidence">[{"id": "U-L1", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-L2", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-L3", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-L4", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-L5", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-L6", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-B1", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-B2", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-B3", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}]</data>
+      <data key="node_docs">["references/FV1D-unified.md", "reviews/FV1D-U/Acceptance.md", "reviews/FV1D-U/Contract_Freeze.md", "reviews/FV1D-U/Amendment-1_Freeze.md"]</data>
+      <data key="node_evidence">[{"id": "U-L1", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-L2", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-L3", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-L4", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-L5", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-L6", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-B1", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-B2", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-B3", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}]</data>
       <data key="node_kind">execution</data>
       <data key="node_label">Euler MUSCL and Burgers SSP array refinement</data>
       <data key="node_parent">execution</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="unified_1d_euler_ssp_dispatch">
-      <data key="node_docs">["references/FV1D-unified.md", "reviews/FV1D-U/Contract_Freeze.md"]</data>
-      <data key="node_evidence">[{"id": "U-S1", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-S2", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-S3", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-S4", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}, {"id": "U-I", "paths": ["specifications/FV1D-unified-results.json"], "status": "pending", "type": "result_ids"}]</data>
+      <data key="node_docs">["references/FV1D-unified.md", "reviews/FV1D-U/Acceptance.md", "reviews/FV1D-U/Contract_Freeze.md"]</data>
+      <data key="node_evidence">[{"id": "U-S1", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-S2", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-S3", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-S4", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-I", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}]</data>
       <data key="node_kind">execution</data>
       <data key="node_label">Euler SSP refinement and shared 1D dispatch</data>
       <data key="node_parent">execution</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <edge source="cfd_lean" target="physics">
       <data key="edge_kind">contains</data>

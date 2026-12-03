@@ -1,7 +1,8 @@
 {
   "scope": "specifications/FV1D-unified-proposal.md",
-  "status": "frozen",
+  "status": "accepted",
   "freeze_record": "reviews/FV1D-U/Contract_Freeze.md",
+  "acceptance": "reviews/FV1D-U/Acceptance.md",
   "results": [
     {
       "id": "U-L1",

@@ -1,8 +1,8 @@
 # FV1D-U unified numerical options implementation
 
-[U1L-1](../reviews/FV1D-U/U1L-1_Acceptance.md) received independent implementation acceptance.
-U1L-2 implements Euler SSP, the shared dispatch and the exact and native replays. The
-FV1D-U milestone is awaiting independent implementation review of U1L-2.
+[Independent implementation acceptance](../reviews/FV1D-U/Acceptance.md) covers all fourteen claims.
+[U1L-1](../reviews/FV1D-U/U1L-1_Acceptance.md) implements Euler MUSCL and Burgers SSP.
+U1L-2 implements Euler SSP, shared dispatch, and the exact and native replays.
 
 [Contract](../specifications/FV1D-unified-proposal.md) · [Freeze](../reviews/FV1D-U/Contract_Freeze.md) ·
 [U-L3 amendment freeze](../reviews/FV1D-U/Amendment-1_Freeze.md) · [Result bindings](../specifications/FV1D-unified-results.json)
@@ -18,7 +18,7 @@ FV1D-U milestone is awaiting independent implementation review of U1L-2.
 | U-B1 | [The three SSP refinement theorems](../CFDLean/Exec/UnifiedBurgersRefinement.lean) compose the FVNA-F and B-F Forward Euler correspondences with the accepted array blend over the Shu–Osher forms in `Time.SSP`. |
 | U-B2 | [The three weighted-total theorems](../CFDLean/Exec/UnifiedBurgersRefinement.lean) apply FVNA-T or U-C to each Forward Euler stage. The weighted sum is linear and each blend has coefficients summing to one. |
 | U-B3 | [The three constant-stage theorems](../CFDLean/Exec/UnifiedBurgersRefinement.lean) use cancellation of identical fluxes, G-P for graded WENO traces, and the same blend coefficient identities. |
-| U-S1 | [`eulerSsprk2Step_refines` and `eulerSsprk3Step_refines`](../CFDLean/Exec/FV1DUnifiedSSPRefinement.lean) identify each executable FE route with its finite-indexed exact-real operator. The first-order formula is the FVA-E/FVNA-F oriented update, with replicated widths on a uniform mesh. Accepted minmod and WENO use E-F. Other limiters reuse the equality underlying U-L2. Componentwise blends then transfer the `Time.SSP` compositions. |
+| U-S1 | [`eulerSsprk2Step_refines` and `eulerSsprk3Step_refines`](../CFDLean/Exec/FV1DUnifiedSSPRefinement.lean) identify each executable FE route with its finite-indexed exact-real operator. The first-order formula is the FVA-E/FVNA-F oriented update, with replicated widths on a uniform mesh. Accepted minmod and WENO use E-F. Other limiters reuse the equality underlying U-L2. The executable minmod route uses `ε = 0` and the real target uses `ε = 1`. Minmod ignores `ε` definitionally. Componentwise blends then transfer the `Time.SSP` compositions. |
 | U-S2 | [The weighted stage theorems](../CFDLean/Exec/FV1DUnifiedSSPRefinement.lean) apply the first-order or reconstructed conservative update at every FE evaluation. Linearity and the Shu–Osher coefficients preserve all three totals at every blend. |
 | U-S3 | [The constant stage theorems](../CFDLean/Exec/FV1DUnifiedSSPRefinement.lean) use first-order cancellation, constant MUSCL traces and G-P graded WENO constant traces. Every blend has coefficients summing to one. |
 | U-S4 | [The stage trace theorems](../CFDLean/Exec/FV1DUnifiedSSPRefinement.lean) use the paired selection rule behind U-L4 and E-A for the two owners of each face. First order reads the two current means. Each theorem assumes admissibility of the particular FE input it describes. |
