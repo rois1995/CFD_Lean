@@ -63,7 +63,7 @@ Burgers accepts `--weno` on either mesh. Each SSPRK3 stage reconstructs both per
 the cell widths using scalar WENO-JS5 with regularization `1e-6`, then evaluates one Rusanov flux per face.
 
 
-Euler accepts `--muscl` (componentwise minmod) or `--weno` on either mesh, for example
+Legacy Euler accepts `--muscl` (componentwise minmod) or `--weno` on either mesh, for example
 `lake exe fv1d --model euler 6 --widths .1,.15,.2,.25,.2,.1 --weno --dump`.
 WENO uses separate nonlinear weights for density, momentum and total energy. If either reconstructed
 endpoint has nonfinite components or nonpositive density or pressure, both endpoints of that cell revert
@@ -72,3 +72,43 @@ the face fallback establish no general positivity theorem for time stepping.
 
 For fewer than five distinct cells WENO wraps and reuses periodic entries. This defines a repeated-stencil
 update, including the singleton case, without a distinct-stencil fifth-order accuracy claim.
+
+
+## Unified `fv1d` driver
+
+Burgers and Euler accept the same eight reconstruction choices (first order, six MUSCL
+limiters and WENO-JS5), three integrators (FE, SSPRK2 and SSPRK3), and two periodic mesh
+choices (implicit uniform and explicit widths). Any of `--integrator`, `--cfl`,
+`--timestep`, `--final-time` or `--steps` selects the unified interface. Invocations
+using the legacy positional interface keep their existing numerics and output.
+Bare `--muscl` selects the unlimited limiter in unified mode for both models.
+Use `--limiter NAME` with or without `--muscl` to select that limiter explicitly.
+Legacy Euler `--muscl` uses minmod until the legacy CLI is retired after PR-B.
+
+Unified updates call `burgersStep` or `eulerStep`. For stage checks the driver evaluates
+the intermediate FE inputs with the same operators and coefficients, then calls the
+whole-step dispatch. SSPRK2 repeats one FE evaluation and SSPRK3 repeats two. Uniform
+Burgers WENO stage replay reuses the initial step's replicated width array, as its
+accepted SSP kernel does. A [driver proof](../../FV1DDriverStages.lean) equates each
+stage composition with the corresponding dispatch, and a native replay compares all
+96 cases bitwise.
+
+Each unified manifest records the matching exact-real result IDs and `U-I`. The table
+groups identical entries from the [frozen coverage table](../../specifications/FV1D-unified-proposal.md).
+See the [FV1D-U proof map](../../references/FV1D-unified.md) for the claim hypotheses and
+the [timestep guide](../../docs/guides/time-integrator.md) for driver behavior.
+
+| Model and reconstruction | Integrator | Implicit uniform | Explicit widths |
+| --- | --- | --- | --- |
+| Burgers first order | FE | FVA-B, E0-S | FVNA-F |
+| Burgers first order | SSPRK2/3 | E0-S | U-B1 |
+| Burgers MUSCL, all limiters | All | E0c-S | FVNA-M |
+| Burgers WENO-JS5 | FE | B-F, G-P | B-F |
+| Burgers WENO-JS5 | SSPRK2 | U-B1 | U-B1 |
+| Burgers WENO-JS5 | SSPRK3 | B-3, G-P | B-3 |
+| Euler first order | FE | FVA-E | FVNA-F |
+| Euler MUSCL minmod | FE | E-F | E-F |
+| Euler MUSCL, other limiters | FE | U-L2 | U-L2 |
+| Euler WENO-JS5 | FE | E-F, G-P | E-F |
+| Euler first order, minmod or WENO-JS5 | SSPRK2/3 | U-S1 | U-S1 |
+| Euler MUSCL, other limiters | SSPRK2/3 | U-L2, U-S1 | U-L2, U-S1 |

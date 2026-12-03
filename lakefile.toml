@@ -28,6 +28,10 @@ name = "Challenges"
 
 [[lean_lib]]
 name = "Driver"
+[[lean_lib]]
+name = "FV1DDriverStages"
+[[lean_lib]]
+name = "FV1DUnifiedDriver"
 
 [[lean_exe]]
 name = "fv1d"
@@ -79,3 +83,8 @@ name = "CaseFile"
 [[lean_exe]]
 name = "caseCheck"
 root = "CaseCheckMain"
+
+[[lean_exe]]
+name = "fv1dStageReplay"
+srcDir = "benchmarks"
+root = "FV1DDriverStageReplay"
