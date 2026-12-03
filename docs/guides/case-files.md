@@ -64,6 +64,24 @@ planning CFL above 1 requires an explicit threshold at least as large as that CF
 | [`euler-periodic-shock-tube.json`](../../cases/euler-periodic-shock-tube.json) | γ = 1.4, two discontinuities, MUSCL van Leer, SSPRK3, fixed policy; an artificial hot spot keeps the stage checks passing | `fv1d --case cases/euler-periodic-shock-tube.json` (100 cells, about 25 s) |
 | [`euler-shock-tube-adaptive.json`](../../cases/euler-shock-tube-adaptive.json) | Plain shock tube, γ = 1.4, MUSCL van Leer, FE with the adaptive policy | `fv1d --case cases/euler-shock-tube-adaptive.json` |
 
+## Convergence study of your own case
+
+```sh
+lake build fv1d caseCheck
+python3 tools/convergence.py runs/wave-order --case cases/euler-density-wave.json \
+  --reference exact --resolutions 16,32,64
+python3 tools/convergence.py runs/shock-order --case cases/euler-shock-tube-adaptive.json \
+  --reference self --resolutions 16,32,64
+```
+
+Use a case with `time.final_time` and a grading that supports different cell counts. Exact mode uses
+the declared `exact_solution` on each mesh. Self mode uses successive fine and coarse solutions and requires
+uniform or map grading and doubling resolutions. Self mode needs at least three levels to estimate an order.
+Use an explicit path such as `./euler` for a file named `euler` or `./burgers` for a file named `burgers`.
+The bare names still select the deprecated built-in benchmarks. The tool defaults to exact mode when a reference is
+declared and to self mode otherwise. The result is an empirical binary64 measurement.
+[Norms, orders and report files](run-output.md#convergence-study-of-your-own-case)
+
 ## Trust boundary
 
 The library is trusted driver code outside the proofs, like the `Float.sin` initialization of `fv1d`. It produces
