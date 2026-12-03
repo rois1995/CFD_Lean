@@ -28,6 +28,8 @@ name = "Challenges"
 
 [[lean_lib]]
 name = "Driver"
+[[lean_lib]]
+name = "FV1DDriverStages"
 
 [[lean_exe]]
 name = "fv1d"

@@ -270,6 +270,7 @@ digraph {
   "Challenges.FV1DUnified" [label="Challenges.FV1DUnified", layer="Verification", module="Challenges.FV1DUnified", path="Challenges/FV1DUnified.lean"];
   "Challenges.JST1" [label="Challenges.JST1", layer="Verification", module="Challenges.JST1", path="Challenges/JST1.lean"];
   "Driver" [label="Driver", layer="Entry points", module="Driver", path="Driver.lean"];
+  "FV1DDriverStages" [label="FV1DDriverStages", layer="Entry points", module="FV1DDriverStages", path="FV1DDriverStages.lean"];
   "FV2Main" [label="FV2Main", layer="Entry points", module="FV2Main", path="FV2Main.lean"];
   "FVMain" [label="FVMain", layer="Entry points", module="FVMain", path="FVMain.lean"];
   "Integrity" [label="Integrity", layer="Verification", module="Integrity", path="Integrity.lean"];
@@ -1048,12 +1049,14 @@ digraph {
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item8" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item9" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Driver" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV1DDriverStages" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.EulerReconstruction" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FVMain" -> "FV1DDriverStages" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "Integrity" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
   "KernelAudit" -> "CFDLean.Verification.BurgersB0Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
