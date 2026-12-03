@@ -363,6 +363,22 @@
       ]
     },
     {
+      "id": "e1m",
+      "label": "E1M one-step binary64 certificate for uniform Burgers MUSCL",
+      "parent": "machine_arithmetic",
+      "kind": "certificate",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "E1M"
+        ]
+      },
+      "docs": [
+        "references/E1M.md",
+        "reviews/E1M/Acceptance.md"
+      ]
+    },
+    {
       "id": "multidimensional",
       "label": "Multidimensional",
       "parent": "cfd_lean",

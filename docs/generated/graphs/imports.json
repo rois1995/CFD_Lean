@@ -260,6 +260,20 @@
       "path": "CFDLean/Exec/E1/ExactStep.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.Limiter",
+      "label": "CFDLean.Exec.E1.Limiter",
+      "module": "CFDLean.Exec.E1.Limiter",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/Limiter.lean"
+    },
+    {
+      "id": "CFDLean.Exec.E1.LimiterChecker",
+      "label": "CFDLean.Exec.E1.LimiterChecker",
+      "module": "CFDLean.Exec.E1.LimiterChecker",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/LimiterChecker.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.Propagation",
       "label": "CFDLean.Exec.E1.Propagation",
       "module": "CFDLean.Exec.E1.Propagation",
@@ -1926,6 +1940,13 @@
       "path": "StatementChecks.lean"
     },
     {
+      "id": "benchmarks.E1LimiterReplay",
+      "label": "benchmarks.E1LimiterReplay",
+      "module": "benchmarks.E1LimiterReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1LimiterReplay.lean"
+    },
+    {
       "id": "benchmarks.E1NativeReplay",
       "label": "benchmarks.E1NativeReplay",
       "module": "benchmarks.E1NativeReplay",
@@ -2469,6 +2490,34 @@
     {
       "source": "CFDLean.Exec.E1.ExactStep",
       "target": "CFDLean.Exec.RealScalar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.Limiter",
+      "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.Limiter",
+      "target": "CFDLean.Exec.RealScalarSign",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.LimiterChecker",
+      "target": "CFDLean.Exec.E1.Limiter",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.LimiterChecker",
+      "target": "CFDLean.Exec.E1.Propagation",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6311,6 +6360,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.E1.LimiterChecker",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.E1.Propagation",
       "kind": "import",
       "source_layer": "Library",
@@ -7456,6 +7512,13 @@
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Library"
+    },
+    {
+      "source": "benchmarks.E1LimiterReplay",
+      "target": "CFDLean.Exec.E1.LimiterChecker",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.E1NativeReplay",
