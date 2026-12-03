@@ -5625,11 +5625,6 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="FVMain" target="CFDLean.Exec.EulerReconstruction">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Entry points</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="FVMain" target="CaseFile">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>

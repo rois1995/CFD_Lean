@@ -14,15 +14,14 @@ lake exe fv1d --model burgers 40 --steps 10 --cfl .2
 lake exe fv1d --model euler 40 --integrator fe --timestep adaptive --final-time .125 --weno
 ```
 
-With a unified flag present, supply only the cell count as a positional argument.
+The cell count is the only positional argument. It defaults to 200 for Burgers and four for Euler.
 Use exactly one of `--final-time T` and `--steps K`. The integrator defaults to
 SSPRK3, the policy to fixed, and the CFL limit to 0.4. Use `--integrator fe`,
-`ssprk2` or `ssprk3`. In unified mode, bare `--muscl` uses the unlimited
-limiter for both models. `--limiter none|minmod|mc|superbee|vanleer|vanalbada`
-selects that limiter with or without `--muscl`. Legacy Euler `--muscl` uses
-minmod until the planned legacy CLI retirement after PR-B. Both unified models
-also accept `--weno` with `ε = 1e-6`, or first order by default. `--widths CSV`
-supplies one positive width per cell on the unit interval.
+`ssprk2` or `ssprk3`. Bare `--muscl` selects the unlimited limiter for both models.
+`--limiter none|minmod|mc|superbee|vanleer|vanalbada` selects that limiter with
+or without `--muscl`. Both models accept `--weno` with `ε = 1e-6`, or first order by default.
+`--widths CSV` supplies one positive width per cell on the unit interval.
+[Migration from positional steps and CFL](../../specifications/FV1D-driver-amendment-2.md)
 
 `--cfl` and `--final-time` accept `d`, `d.`, `d.f` or `.f` with an optional exponent (`1e-3`, `2.5E-1`). The value is
 correctly rounded to binary64 (round to nearest, ties to even). A run may plan or take at most 10^9 time steps: a fixed
@@ -37,23 +36,12 @@ Both models evaluate `s` at each FE input, including the step start and
 intermediate SSP stage inputs.
 
 - With fixed steps, take `dt = NU * h / s(u0)` and run exactly `K` steps. A zero
-  initial speed requires `--final-time`.
+  initial speed requires `--final-time` for a positive step count. Use `--steps 0` for an initial-state run.
 - With fixed final time, set `dt0 = NU * h / s(u0)`, `n = ceil(T / dt0)`, and
   `dt = T / n`. A zero initial speed gives one step of length `T`.
 - With adaptive final time, recompute the cap at each step's starting field
   and clip it to the remaining time. Use the remaining time when the speed is
   zero. Each policy with a target records exactly that target at completion.
-
-Legacy Euler already uses face traces on its reconstructed routes. In first order,
-the face traces are the adjacent means, so its maximum over means gives the same
-speed. Legacy Burgers uses the initial means even for reconstructed routes.
-For limited MUSCL on a uniform mesh, traces stay within neighbouring means
-and extrema have zero limited slope. The matching speed gives bitwise timestep
-parity when the two modes use the same fixed-step policy. The rescaled slopes on
-graded meshes can change that maximum even with a limiter. Unlimited MUSCL and
-WENO can also change the maximum, so the resulting timestep can be smaller or
-larger. Legacy retirement will require refreshing Burgers reference transcripts
-where the new speed changes the timestep, including unlimited MUSCL and WENO.
 
 The driver selects `dt`. The refinement theorems take `dt` as an input.
 E1 and E1S eligibility is unchanged because first-order traces are the means.

@@ -1391,7 +1391,8 @@ def main(record_raw_types=False):
                                      "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
                                      "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean",
                                      "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FV2Main.lean",
-                                     "benchmarks/FV1DDriverStageReplay.lean", RAW_TYPES]]
+                                     "benchmarks/FV1DDriverStageReplay.lean", "benchmarks/fv1d/burgers-uniform.txt",
+                                     "benchmarks/fv1d/burgers-uniform-unified.txt", RAW_TYPES]]
     files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
                                           "reviews/E1M/Contract_Freeze.md"))
     if "FV1D-U" in fv_indices:

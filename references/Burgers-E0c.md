@@ -11,21 +11,21 @@ and every mathematical source are unchanged.
 
 ## Run it
 
-The [driver amendment](../specifications/FV1D-driver-amendment.md) gives the current executable mapping.
+The [driver amendment](../specifications/FV1D-driver-amendment-2.md) gives the current executable mapping.
 
 ```bash
-lake exe fv1d --model burgers 200 600 0.12 --muscl                 # MUSCL, no limiter (unlimited central slope)
-lake exe fv1d --model burgers 200 600 0.12 --limiter vanleer       # MUSCL with a limiter
-lake exe fv1d --model burgers 200 200 0.4                          # first-order scheme
+lake exe fv1d --model burgers 200 --final-time .08 --cfl .12 --muscl   # MUSCL, unlimited central slope
+lake exe fv1d --model burgers 200 --steps 600 --cfl .12 --limiter vanleer  # MUSCL with a limiter
+lake exe fv1d --model burgers 200 --steps 200 --cfl .4                    # first-order scheme
 ```
 
 Limiter names: `none`, `minmod`, `mc`, `superbee`, `vanleer`, `vanalbada`. `--limiter NAME` implies MUSCL. `--muscl`
-alone is the unlimited scheme (in E0b it was minmod; `--limiter minmod` gives the E0b result bit for bit). The first
-output line names the scheme and the limiter. The note line gives the proved range for real arithmetic and says if the
-run is inside it: `cfl <= 0.5` first order, `1/6` minmod, `2/13` van Albada, `1/8` MC, superbee, van Leer. For the
-unlimited scheme it says that no bounds are proved. Exit codes: 0 normal, 1 bad arguments, 2 non-finite result.
+alone is the unlimited scheme. Use `--limiter minmod` to select the E0b scheme. The legacy diagnostics
+reported the proved real-arithmetic CFL limits of `0.5` for first order, `1/6` for minmod, `2/13` for
+van Albada, and `1/8` for MC, superbee and van Leer. The unlimited scheme can overshoot.
+See the amendment for timestep differences and stage checks.
 
-Test runs, `N = 200`, `cfl = 0.12`, 600 steps (final time 0.24, after the shock forms at about 0.159); the initial
+Historical test runs, `N = 200`, `cfl = 0.12`, 600 steps (final time 0.24, after the shock forms at about 0.159); the initial
 state has minimum -0.49988, maximum 1.49988, total variation 3.99951:
 
 | Scheme | Final minimum | Final maximum | Final TV | In the initial bounds |

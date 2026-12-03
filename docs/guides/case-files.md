@@ -13,6 +13,10 @@ lake build fv1d caseCheck
 
 ## Running a case
 
+Case files use the same numerical driver as the built-in model invocations.
+[Driver amendment 2](../../specifications/FV1D-driver-amendment-2.md)
+
+
 ```text
 fv1d --case FILE [--cells N] [--dump] [--output DIR] [--snapshot-every K] [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]
 ```
@@ -233,14 +237,14 @@ A periodic exact solution can use `floor`, for example the linear advection prof
 ## Grading
 
 `N` is `mesh.cells` or the `--cells` override. Every grading produces finite, positive widths with
-`|Σ widths − 1| ≤ 1e-12`. The sum is `Array.sum`, as in the legacy `--widths` check. The seam ratio
+`|Σ widths − 1| ≤ 1e-12`. The sum is `Array.sum`, as in the built-in `--widths` check. The seam ratio
 `widths[N−1] / widths[0]` is reported in the resolved metadata.
 
 | Kind | Parameters | Rule |
 | --- | --- | --- |
 | `uniform` | none | `dx = 1 / N` for every cell and centers `(i + 0.5) * dx`. These are the expressions of `runBurgers` in `FVMain.lean`, so widths and centers equal the implicit uniform mesh of `fv1d` bit for bit. |
 | `geometric` | `ratio` r, finite > 0 | `S_0 = 0`, `S_{k+1} = S_k + r^k` (with `r^k` by repeated multiplication), nodes `x_k = S_k / S_N`, `x_N = 1`. So `widths[i] ∝ r^i`. `r = 1` uses the uniform rule. A series that overflows is an error. |
-| `widths` | `values`, array of N numbers | The given widths with the legacy `--widths` checks (finite, positive, `|Σ − 1| ≤ 1e-12`), and the sequential centers of the legacy `centers` function (`left + w / 2`, then `left := left + w`). |
+| `widths` | `values`, array of N numbers | The given widths with the built-in `--widths` checks (finite, positive, `|Σ − 1| ≤ 1e-12`), and the sequential centers of the built-in `centers` function (`left + w / 2`, then `left := left + w`). |
 | `map` | `expression` g in `xi` | Nodes `g(i / N)` for `i = 0..N`, with `i / N` computed as `i.toFloat / N.toFloat`. Every value must be finite, `|g(0)| ≤ 1e-12` and `|g(1) − 1| ≤ 1e-12`. Then `x_0 = 0` and `x_N = 1` exactly, and the nodes must be strictly increasing. |
 
 For `geometric` and `map`, `widths[i] = x_{i+1} − x_i` and centers are `x_i + widths[i] / 2`.
@@ -289,6 +293,6 @@ Invalid input stops the load with one message. The message starts with the JSON 
 ## Tests
 
 `python3 scripts/test_case_file.py -v` runs `caseCheck` (build it first). It covers the parser, an independent Python
-evaluator of the same grammar, the schema, the meshes against the legacy formulas and `fv1d --widths`, the
+evaluator of the same grammar, the schema, the meshes against the built-in mesh formulas and `fv1d --widths`, the
 Gauss-Legendre table, polynomial exactness, composite convergence on a step, Euler admissibility errors and the
 density wave of `fv1d`.

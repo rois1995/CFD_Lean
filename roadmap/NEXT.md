@@ -297,8 +297,8 @@ mathematics.
 4. Plan checkpoint/restart metadata so a restarted run can retain provenance.
 5. Done: user-defined case files. JSON cases with expressions, mesh grading, sampling, γ and an optional exact
    solution run with `fv1d --case` ([guide](../docs/guides/case-files.md)). What follows:
-   - legacy CLI retirement amendment (next);
-   - PR-C: `tools/convergence.py --case`;
+   - legacy CLI retirement is done ([independent acceptance](../reviews/FV1D/Legacy_CLI_Retirement_Acceptance.md));
+   - next, PR-C: `tools/convergence.py --case`;
    - PR-D: 2D cases after MD-MUSCL-X.
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be

@@ -93,13 +93,13 @@ granted for these statements at revision `a8f77fb30da85a28ec4d7db599d4c5ed04c8f1
 
 ## Executable status
 
-`lake exe fv1d --model burgers` supports:
+`lake exe fv1d --model burgers 200 --steps 200 --cfl .4` runs a built-in Burgers case. The driver supports:
 
 - first-order Rusanov;
 - MUSCL + Rusanov, unlimited with `--muscl`, or with `--limiter none|minmod|mc|superbee|vanleer|vanalbada`;
 - SSPRK3 execution;
 - Float arithmetic;
-- integral diagnostics;
+- saved integral diagnostics;
 - optional final-state dump.
 
 The [model-selecting driver](../CFDLean/Exec/README.md#model-selecting-driver) also runs the first-order Euler density wave

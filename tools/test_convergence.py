@@ -67,6 +67,14 @@ class ConvergenceTests(unittest.TestCase):
             self.assertNotEqual(bad.returncode, 0)
             self.assertIn("pre-shock", bad.stderr)
 
+    def test_weno_uses_the_same_step_count_at_the_target(self):
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "weno"
+            result = self.study(directory, "burgers", "--method", "weno-js5")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            rows = json.loads((directory / "convergence.json").read_text())["results"]
+            self.assertEqual([(r["steps"], r["final_time"]) for r in rows], [(4, .04), (8, .04)])
+
 
 if __name__ == "__main__":
     unittest.main()
