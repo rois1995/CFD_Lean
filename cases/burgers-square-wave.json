@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "description": "Square wave on a graded map mesh: piecewise data with if, composite sampling, MUSCL without a limiter (unlimited, can overshoot), forward Euler with the adaptive policy, CFL 0.3 to t = 0.1. Unlimited traces overshoot, so an SSP stage can be faster than the step start and the SSPRK2/3 stage CFL check would stop the run; forward Euler checks only the step start.",
+  "model": {
+    "name": "burgers"
+  },
+  "constants": [
+    {
+      "name": "low",
+      "value": "0.25"
+    },
+    {
+      "name": "high",
+      "value": "1"
+    }
+  ],
+  "mesh": {
+    "cells": 100,
+    "grading": {
+      "kind": "map",
+      "expression": "xi - 0.05*sin(2*pi*xi)/(2*pi)"
+    }
+  },
+  "initial_condition": {
+    "sampling": {
+      "kind": "composite",
+      "subcells": 8,
+      "points": 2
+    },
+    "u": "if x > 0.2 and x < 0.5 then high else low"
+  },
+  "scheme": {
+    "reconstruction": "muscl"
+  },
+  "time": {
+    "integrator": "fe",
+    "cfl": 0.3,
+    "policy": "adaptive",
+    "final_time": 0.1
+  }
+}

@@ -1,5 +1,6 @@
 import Driver
 import FV1DDriverStages
+import CaseFile.Float64
 
 /-! Unified native driver options, CFL and stage checks. -/
 
@@ -77,15 +78,8 @@ where
     | [flag] => if numericalFlag flag then throw s!"{flag} needs a value" else pure ([flag], [])
   positive (flag value : String) : Except String Float := do
     let invalid := s!"{flag} must be finite and positive"
-    let number? := match value.toLower.splitOn "e" with
-      | [a] => parseFloat? a
-      | [a, b] => do
-        let x ← parseFloat? a
-        let e ← (if b.startsWith "+" then (b.drop 1).toString else b).toInt?
-        let exponent := if e < 0 then -e.natAbs.toFloat else e.natAbs.toFloat
-        return x * (10 : Float) ^ exponent
-      | _ => none
-    let some x := number? | throw invalid
+    -- Correctly rounded decimal or scientific notation (CaseFile.Float64).
+    let some x := CaseFile.parseUnsigned? value | throw invalid
     if !x.isFinite || x <= 0 then throw invalid
     return x
 
@@ -144,9 +138,9 @@ def burgersRadius (r : ReconstructionOption Float) (mesh : MeshOption Float)
     | .wenoJS5 ε, _ => wenoCell ε (fun j => widthAt w j.val) (fun j => u[j]) i
   faceMaximum pair Float.abs
 
-def eulerRadius (r : ReconstructionOption Float) (mesh : MeshOption Float)
+def eulerRadius (r : ReconstructionOption Float) (mesh : MeshOption Float) (γ : Float)
     (valid : EulerState Float → Bool) (u : Array (EulerState Float)) : Radius :=
-  let model := euler (1 : Float) 2 2 Float.abs Float.sqrt max
+  let model := euler (1 : Float) 2 γ Float.abs Float.sqrt max
   faceMaximum (eulerSelectedPair r valid (mesh.toWidths u.size) u) (fun q => model.speed q q)
 
 structure Physics (S : Type) where
@@ -177,6 +171,11 @@ private def stepCount (ratio : Float) : Except String Nat := do
   return if exponent >= 1075 then significand * 2^(exponent - 1075)
     else significand / 2^(1075 - exponent)
 
+/-- Largest number of time steps a run may plan or take. -/
+def maxSteps : Nat := 10 ^ 9
+
+private def stepCapMessage : String := s!"the run needs more than {maxSteps} time steps (step limit)"
+
 structure Plan where
   count : Option Nat
   dt : Option Float
@@ -192,11 +191,13 @@ def planRun {S : Type} (options : NumericalOptions) (h : Float) (physics : Physi
   | .fixedSteps n =>
     if speed == 0 then throw "zero initial speed requires --final-time"
     if !initialDt.isFinite || initialDt <= 0 then throw "fixed timestep must be finite and positive"
+    if n > maxSteps then throw stepCapMessage
     return ⟨some n, some initialDt⟩
   | .fixedTime target =>
     if speed == 0 then return ⟨some 1, some target⟩
     if !initialDt.isFinite || initialDt <= 0 then throw "fixed timestep must be finite and positive"
     let n ← stepCount (target / initialDt)
+    if n > maxSteps then throw stepCapMessage
     return ⟨some n, some (target / n.toFloat)⟩
 
 private def advance {S : Type} (physics : Physics S) (options : NumericalOptions) (h dt : Float)
@@ -231,6 +232,7 @@ def evolve {S : Type} (physics : Physics S) (options : NumericalOptions) (plan :
   let mut steps := 0
   repeat
     let i := steps + 1
+    if i > maxSteps then return .error stepCapMessage
     let remaining := target.getD 0 - t
     let dt ← match plan.dt with
       | some dt => pure dt

@@ -261,7 +261,10 @@ def decodeScheme (j : Json) : D Reconstruction := do
   | "first-order" => _ ← obj path j ["reconstruction"] foreign; return .firstOrder
   | "muscl" =>
     let o ← obj path j ["reconstruction", "limiter"] foreign
-    return .muscl (← choice (o.at "limiter") limiters (← o.req "limiter"))
+    -- Without a limiter, MUSCL is unlimited (`none`), as in the unified fv1d interface.
+    match o.get? "limiter" with
+    | some l => return .muscl (← choice (o.at "limiter") limiters l)
+    | none => return .muscl "none"
   | _ =>
     let o ← obj path j ["reconstruction", "weno_epsilon"] foreign
     match o.get? "weno_epsilon" with

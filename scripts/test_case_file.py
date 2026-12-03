@@ -444,8 +444,12 @@ class SchemaTests(unittest.TestCase):
         return case
 
     def test_examples_resolve(self):
-        code, out = run((ROOT / "cases/burgers-sine.json").read_text())
-        self.assertEqual(code, 0, out)
+        for path in sorted((ROOT / "cases").glob("*.json")):
+            with self.subTest(case=path.name):
+                code, out = run(path.read_text(), "--cells", "16", "--time", "0.01")
+                self.assertEqual(code, 0, out)
+        code, out = run((ROOT / "cases/burgers-square-wave.json").read_text())
+        self.assertEqual(out["scheme"]["limiter"], "none")
         code, out = run((ROOT / "cases/euler-density-wave.json").read_text(), "--time", "0.125")
         self.assertEqual(code, 0, out)
         self.assertEqual(len(out["exact_solution"]["state"]), out["mesh"]["cells"])
@@ -539,7 +543,8 @@ class SchemaTests(unittest.TestCase):
 
     def test_scheme_and_time(self):
         base = burgers()
-        self.rejects(self.mutated(base, ["scheme"], {"reconstruction": "muscl"}), "$.scheme.limiter: missing required")
+        code, out = run(self.mutated(base, ["scheme"], {"reconstruction": "muscl"}))
+        self.assertEqual((code, out["scheme"]["limiter"]), (0, "none"))
         self.rejects(self.mutated(base, ["scheme"], {"reconstruction": "muscl", "limiter": "vanLeer"}),
                      "$.scheme.limiter: must be one of none, minmod, mc, superbee, vanleer, vanalbada")
         self.rejects(self.mutated(base, ["scheme"], {"reconstruction": "first-order", "limiter": "minmod"}),
