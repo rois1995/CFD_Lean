@@ -1,0 +1,56 @@
+{
+  "scope": "specifications/E1I-B-interval-proposal.md",
+  "scope_sha256": "c3e0d6982c000c34ed76cb0a8ca4203456132f3a22729eb0b39b837aa4deb5ec",
+  "status": "proposed",
+  "kernel_revision": "e15de8b9f8281032fd24206ff04305270f847b8e",
+  "kernels": [
+    "CFDLean.Exec.eulerStepArray",
+    "CFDLean.Exec.ssprk3StepArray"
+  ],
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "kernel_source_sha256": {
+    "CFDLean/Exec/Kernel.lean": "5a01cf45d28ff448ef4a9e823d5c9c6ebb23819ebea49045139b953b90b692ac",
+    "CFDLean/Exec/RealScalar.lean": "1ffa874a796385474f160a5508233bf91d48a356d655477beacb78e9ca5ad17c",
+    "CFDLean/Exec/Refinement.lean": "11c3750b4cbc3df0d4f950980cf06d31890800a5da721c3a6d47afd247ff3e60",
+    "CFDLean/Exec/MusclKernel.lean": "adf7819d7da436a969a52c76443f61b2661691da03f2d8dd7086f8aa9acac380",
+    "CFDLean/Exec/LimiterKernel.lean": "ca3223409971be33a593ed31d8e28f64a55e74a083711393ed96db7c9bf32e50"
+  },
+  "comparison_and_decoder_source_sha256": {
+    "CFDLean/Exec/E1/Binary64.lean": "5741ec6216b01a748df80820180e7e2b058bba02666457a0d8dba84f294d5cbf",
+    "CFDLean/Exec/E1/ExactStep.lean": "6ed302bb09ef4d901bef77466ae82d53c8fd68cb931e4b2cb4a0c1d9ee673567",
+    "CFDLean/Exec/E1/Budget.lean": "5b42798dca6ff14d3d31b9f9bf7d727825fe116081707c805eb9626063402691",
+    "CFDLean/Exec/E1/Propagation.lean": "d11d62a92dbff70bce08acaf8c75f686ad73020f6d48b71d303a569228c5c836",
+    "CFDLean/Exec/E1/PropagationChecker.lean": "8ee3156a3adc48d8c024002a1c4db1e6dc84117935237e1eb8b273e2f3aa8a9d",
+    "CFDLean/Exec/E1/SSPRK3.lean": "405c34b086e7ebe2b4a4f642afac339be1a6ff76869358306c523d96e7eca3c2",
+    "CFDLean/Exec/E1/SSPRK3Checker.lean": "28a77b94a5510aee0b08d7e0dde8c7b33c13fc45a93c86b716883073d76fc804",
+    "benchmarks/ReviewCases/e1p_propagation_oracle.py": "1658725a8bafc81c4d7b5db02c2ba2a15770a568d590c74e8aedadf8ce470623",
+    "benchmarks/ReviewCases/e1s_ssprk3_oracle.py": "876ebcb5e342180ebb34bdd2b9977e31352c2d653d0a12a4943177bd0b750b3b"
+  },
+  "proposal_oracle": "benchmarks/ReviewCases/e1i_burgers_oracle.py",
+  "proposal_oracle_sha256": "767398a0b64e6ffdba61fd10c2f7dca5009a71bd489792e53e24e02a07d8ce32",
+  "results": [
+    {
+      "id": "E1I-B-1",
+      "claim": "Verified dyadic outward rounding, operation inclusion, guarded division and determined comparisons",
+      "declarations": []
+    },
+    {
+      "id": "E1I-B-2",
+      "claim": "Successful first-order periodic Burgers interval FE and SSPRK3 steps enclose the pinned real kernels and cover all Rusanov speed comparisons",
+      "declarations": []
+    },
+    {
+      "id": "E1I-B-3",
+      "claim": "Generic checker acceptance binds the native trace and certifies exact-trajectory inclusion and the reported per-cell discrepancy at every prefix, instantiated for first-order Burgers",
+      "declarations": []
+    },
+    {
+      "id": "E1I-B-4",
+      "claim": "Independent exact and binary64 replays, fail-closed controls, E1P/E1S comparisons and empirical cost measurements",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/e1i_burgers_oracle.py"
+      ]
+    }
+  ]
+}
