@@ -15,13 +15,13 @@ private def checkZeroSpeed : IO Unit := do
   let u := #[0.0, 0.0]
   let target := 0.125
   for schedule in [Schedule.fixedTime target, Schedule.adaptive target] do
-    let opts : NumericalOptions := ⟨0.4, s, schedule⟩
+    let opts : NumericalOptions := ⟨0.4, CaseFile.defaultCflMax, s, schedule⟩
     let .ok plan := planRun opts 1 physics u | throw (IO.userError "zero-speed plan failed")
-    let .ok (1, time, final) ← evolve physics opts plan 1 u (fun _ => pure ())
+    let .ok (1, time, final, _) ← evolve physics opts plan 1 u (fun _ => pure ())
       | throw (IO.userError "zero-speed run did not finish in one step")
     unless time.toBits == target.toBits && final == u do
       throw (IO.userError "zero-speed run changed the time or state")
-  let opts : NumericalOptions := ⟨0.4, s, .fixedSteps 1⟩
+  let opts : NumericalOptions := ⟨0.4, CaseFile.defaultCflMax, s, .fixedSteps 1⟩
   match planRun opts 1 physics u with
   | .error "zero initial speed requires --final-time" => pure ()
   | _ => throw (IO.userError "fixed steps accepted zero initial speed")
