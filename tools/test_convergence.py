@@ -214,7 +214,7 @@ class ConvergenceTests(unittest.TestCase):
                 with self.subTest(model=model):
                     result = self.case_study(root / model, model, sizes="8,16")
                     self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertIn(f"--case {model} is deprecated; use --model {model}", result.stderr)
+                    self.assertIn(f"--case {model} is deprecated. Use --model {model}.", result.stderr)
                     self.assertEqual(json.loads((root / model / "convergence.json").read_text())["case"], model)
 
 
