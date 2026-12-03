@@ -1256,12 +1256,26 @@ def main(record_raw_types=False):
             fv_indices[milestone] = catalog_index(milestone, record)
             continue
         if milestone == "FP-1":
+            # FP-1 builds in the separate package fp/ (FP verification workflow), so its declarations are not in the
+            # root inventory or the root catalog. The FP job checks each binding against the built environment, the
+            # axiom audit and the comparator configurations; here each binding must be declared in the fp/ sources
+            # and stated in the comparator challenge.
             freeze = "reviews/FP1/Contract_Freeze.md"
-            if record["status"] != "frozen" or record.get("freeze_record") != freeze:
-                raise ValueError("Missing FP-1 freeze")
+            if record["status"] != "implemented" or record.get("freeze_record") != freeze:
+                raise ValueError("Missing FP-1 implementation or freeze record")
             read_source(freeze)
-            if any(r["declarations"] for r in results):
-                raise ValueError("FP-1 scope freeze contains implementation bindings")
+            fp_sources = "".join(read_source(str(path.relative_to(ROOT))).decode()
+                                 for path in sorted((ROOT / "fp/CFDLeanFP/Binary64").glob("*.lean")))
+            fp_challenge = read_source("fp/Challenges/FP1.lean").decode()
+            for result in results:
+                if not result["declarations"]:
+                    raise ValueError(f"Incomplete FP-1 implementation bindings: {result['id']}")
+                for name in result["declarations"]:
+                    short = name.removeprefix("CFDLeanFP.Binary64.")
+                    pattern = rf"^theorem {re.escape(short)}\b"
+                    if (short == name or not re.search(pattern, fp_sources, re.M)
+                            or not re.search(pattern, fp_challenge, re.M)):
+                        raise ValueError(f"FP-1 binding not declared in fp/ or not in its challenge: {name}")
             continue
         if milestone == "MD-MUSCL-X":
             for control in ("md_muscl_exec_oracle.py", "md_muscl_oracle.py", "lr_periodic_seam_oracle.py",
@@ -1381,6 +1395,9 @@ def main(record_raw_types=False):
     for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)
+    # FP-1 package sources and pins (the staged copy and builds under fp/.lake are not sources).
+    files.extend(ROOT / "fp" / name for name in ["lakefile.toml", "lean-toolchain", "lake-manifest.json"])
+    files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)
     (evidence / "SHA256SUMS").write_text("".join(
         f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(ROOT)}\n"
         for path in sorted(files)))

@@ -17,3 +17,7 @@ jobs:
     uses: ./.github/workflows/lean-verification.yml
     with:
       release: true
+  # FP-1: the root comparator step only loops over Challenges/*.comparator.json, so the FP jobs run here too.
+  fp:
+    name: FP verification
+    uses: ./.github/workflows/fp-verification.yml
