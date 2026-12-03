@@ -63,7 +63,7 @@ Burgers accepts `--weno` on either mesh. Each SSPRK3 stage reconstructs both per
 the cell widths using scalar WENO-JS5 with regularization `1e-6`, then evaluates one Rusanov flux per face.
 
 
-Euler accepts `--muscl` (componentwise minmod) or `--weno` on either mesh, for example
+Legacy Euler accepts `--muscl` (componentwise minmod) or `--weno` on either mesh, for example
 `lake exe fv1d --model euler 6 --widths .1,.15,.2,.25,.2,.1 --weno --dump`.
 WENO uses separate nonlinear weights for density, momentum and total energy. If either reconstructed
 endpoint has nonfinite components or nonpositive density or pressure, both endpoints of that cell revert
@@ -81,6 +81,9 @@ limiters and WENO-JS5), three integrators (FE, SSPRK2 and SSPRK3), and two perio
 choices (implicit uniform and explicit widths). Any of `--integrator`, `--cfl`,
 `--timestep`, `--final-time` or `--steps` selects the unified interface. Invocations
 using the legacy positional interface keep their existing numerics and output.
+Bare `--muscl` selects the unlimited limiter in unified mode for both models.
+Use `--limiter NAME` with or without `--muscl` to select that limiter explicitly.
+Legacy Euler `--muscl` uses minmod until the legacy CLI is retired after PR-B.
 
 Unified updates call `burgersStep` or `eulerStep`. For stage checks the driver evaluates
 the intermediate FE inputs with the same operators and coefficients, then calls the

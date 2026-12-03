@@ -17,13 +17,17 @@ lake exe fv1d --model euler 40 --integrator fe --timestep adaptive --final-time 
 With a unified flag present, supply only the cell count as a positional argument.
 Use exactly one of `--final-time T` and `--steps K`. The integrator defaults to
 SSPRK3, the policy to fixed, and the CFL limit to 0.4. Use `--integrator fe`,
-`ssprk2` or `ssprk3`. Both models accept `--muscl` (minmod), an explicit
-`--limiter none|minmod|mc|superbee|vanleer|vanalbada`, `--weno` with
-`ε = 1e-6`, or first order by default. `--widths CSV` supplies one positive
-width per cell on the unit interval.
+`ssprk2` or `ssprk3`. In unified mode, bare `--muscl` uses the unlimited
+limiter for both models. `--limiter none|minmod|mc|superbee|vanleer|vanalbada`
+selects that limiter with or without `--muscl`. Legacy Euler `--muscl` uses
+minmod until the planned legacy CLI retirement after PR-B. Both unified models
+also accept `--weno` with `ε = 1e-6`, or first order by default. `--widths CSV`
+supplies one positive width per cell on the unit interval.
 
-Let `h` be the minimum width and `s(v)` the maximum Rusanov speed over faces,
-using the selected traces of the field `v`.
+Let `h` be the minimum width and `s(v)` the maximum over faces of the Rusanov
+dissipation speed used by the flux on the selected traces of the field `v`.
+Both models evaluate `s` at each FE input, including the step start and
+intermediate SSP stage inputs.
 
 - With fixed steps, take `dt = NU * h / s(u0)` and run exactly `K` steps. A zero
   initial speed requires `--final-time`.
@@ -33,16 +37,28 @@ using the selected traces of the field `v`.
   and clip it to the remaining time. Use the remaining time when the speed is
   zero. Each policy with a target records exactly that target at completion.
 
-Legacy Burgers chooses its fixed timestep from the means. Unified Burgers uses the
-reconstructed face speeds, which can change the timestep for the same CFL input
-even when both modes call the same update kernel.
+Legacy Euler already uses face traces on its reconstructed routes. In first order,
+the face traces are the adjacent means, so its maximum over means gives the same
+speed. Legacy Burgers uses the initial means even for reconstructed routes.
+For limited MUSCL on a uniform mesh, traces stay within neighbouring means
+and extrema have zero limited slope. The matching speed gives bitwise timestep
+parity when the two modes use the same fixed-step policy. The rescaled slopes on
+graded meshes can change that maximum even with a limiter. Unlimited MUSCL and
+WENO can also change the maximum, so the resulting timestep can be smaller or
+larger. Legacy retirement will require refreshing Burgers reference transcripts
+where the new speed changes the timestep, including unlimited MUSCL and WENO.
 
-Every FE input is checked, including the intermediate SSP inputs. A CFL
-stop occurs when `dt * s(v) > NU * h * (1 + 1e-12)`. The small allowance
+The driver selects `dt`. The refinement theorems take `dt` as an input.
+E1 and E1S eligibility is unchanged because first-order traces are the means.
+To check the intermediate inputs and still advance through the accepted dispatch,
+the driver repeats one FE evaluation per SSPRK2 step and two per SSPRK3 step.
+
+A CFL stop occurs when `dt * s(v) > NU * h * (1 + 1e-12)`. The small allowance
 accounts for binary64 roundoff at the threshold. Euler also checks finite
 components, positive density and positive pressure at initialization, at
 every FE input and after each whole step. A stop reports the step and stage,
 identifies the offending cell or the left owner of the fastest face, and
-exits with code 2. See [saved run output](run-output.md) for partial diagnostics
+exits with code 2. A failed initial-state or timestep plan also exits with
+code 2 before creating output. See [saved run output](run-output.md) for partial diagnostics
 and the recorded stage CFL. These checks do not imply additional stability
 or machine-arithmetic guarantees.

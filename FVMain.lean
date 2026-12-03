@@ -11,7 +11,9 @@ private def usageFV : String :=
   "output options: --output DIRECTORY [--snapshot-every STEPS] [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]\nusage: fv1d --model burgers [N] [steps] [cfl] [--weno | --muscl | --limiter NAME] [--widths CSV] [--dump]\n\
    or:    fv1d --model euler [N] [--muscl | --weno] [--widths CSV] [--dump]\n\
    or:    fv1d --model burgers|euler N (--final-time T | --steps K) [--integrator fe|ssprk2|ssprk3]\n\
-          [--cfl NU] [--timestep fixed|adaptive] [--weno | --muscl | --limiter NAME] [--widths CSV] [--dump]"
+          [--cfl NU] [--timestep fixed|adaptive] [--weno | --muscl | --limiter NAME] [--widths CSV] [--dump]\n\
+   Unified --muscl is unlimited for both models. --limiter NAME selects NAME with or without --muscl.\n\
+   Legacy Euler --muscl uses minmod. Legacy CLI retirement is planned after PR-B."
 
 private def parseWidths (n : Nat) (csv : String) : Except String (Array Float) := do
   let some ws := (csv.splitOn ",").mapM parseFloat? | throw "widths must be unsigned decimals"
@@ -376,7 +378,8 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
   if let some writer := writer then
     let (e1, e1s) ← certificates.finish steps
     writer.finish steps time (reference time) e1 e1s
-  IO.println s!"{modelName} Rusanov / {spatial} / {integratorName options.integrator}  N = {w.size}      steps = {steps}  time = {sci time}"
+  let scheme := limiter.elim spatial (fun name => s!"muscl({name})")
+  IO.println s!"{modelName} Rusanov / {scheme} / {integratorName options.integrator}  N = {w.size}  steps = {steps}  time = {sci time}"
   if dump then
     for q in final do IO.println (String.intercalate " " ((row q).map sci))
   return 0
@@ -390,7 +393,7 @@ private def runUnified (model : FV1DDriver.Model) (n : Nat) (widths : Option (Ar
   let r : FV1D.ReconstructionOption Float := if opts.weno then .wenoJS5 1e-6 else
     match opts.limiter with
     | some l => .muscl l
-    | none => if opts.muscl then .muscl .minmod else .firstOrder
+    | none => if opts.muscl then .muscl .none else .firstOrder
   match model with
   | .burgers =>
     let initial := burgersInitial n dx widths

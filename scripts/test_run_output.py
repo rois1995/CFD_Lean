@@ -139,6 +139,56 @@ class RunOutputTests(unittest.TestCase):
                         self.assertTrue(all(abs(float(row[f"drift_{key}"])) <= 2e-12 for row in history))
 
 
+    def test_muscl_shorthand_by_mode(self):
+        configurations = [
+            ("burgers", "fe", ["E0c-S"]),
+            ("euler", "fe", ["U-L2"]),
+            ("euler", "ssprk2", ["U-L2", "U-S1"]),
+            ("euler", "ssprk3", ["U-L2", "U-S1"]),
+        ]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for i, (model, integrator, ids) in enumerate(configurations):
+                target = ".033" if model == "burgers" else ".013"
+                args = ["--model", model, "8", "--integrator", integrator,
+                        "--final-time", target, "--cfl", ".2", "--dump"]
+                with self.subTest(model=model, integrator=integrator):
+                    shorthand, explicit = root / f"short{i}", root / f"explicit{i}"
+                    first = self.invoke("fv1d", [*args, "--muscl"], shorthand, every=1)
+                    second = self.invoke("fv1d", [*args, "--limiter", "none"], explicit, every=1)
+                    self.assertEqual(first.returncode, 0, first.stderr)
+                    self.assertEqual(second.returncode, 0, second.stderr)
+                    self.assertEqual(first.stdout, second.stdout)
+                    self.assertIn("muscl(none)", first.stdout)
+                    self.assert_same_muscl_run(shorthand, explicit, "none", ids + ["U-I"])
+            shorthand, explicit = root / "legacy-short", root / "legacy-explicit"
+            args = ["--model", "euler", "8", "--dump"]
+            first = self.invoke("fv1d", [*args, "--muscl"], shorthand, every=1)
+            second = self.invoke("fv1d", [*args, "--limiter", "minmod"], explicit, every=1)
+            self.assertEqual(first.returncode, 0, first.stderr)
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertEqual(first.stdout, second.stdout)
+            self.assertIn("MUSCL-minmod", first.stdout)
+            self.assert_same_muscl_run(shorthand, explicit, "minmod", None)
+
+    def assert_same_muscl_run(self, shorthand, explicit, limiter, refinement_ids):
+        def contents(directory):
+            return {p.relative_to(directory): p.read_bytes() for p in directory.rglob("*")
+                    if p.is_file() and p.name != "run.json"}
+
+        self.assertEqual(contents(shorthand), contents(explicit))
+        first = json.loads((shorthand / "run.json").read_text())
+        second = json.loads((explicit / "run.json").read_text())
+        first.pop("arguments")
+        second.pop("arguments")
+        self.assertEqual(first, second)
+        self.assertEqual(first["limiter"], limiter)
+        if refinement_ids is None:
+            self.assertNotIn("exact_real_refinement", first)
+        else:
+            self.assertEqual(first["parameters"]["limiter"], limiter)
+            self.assertEqual(first["exact_real_refinement"], refinement_ids)
+
     def test_unified_burgers_ssprk3_parity(self):
         parity_meshes = ([], ["--widths", ".1875,.1875,.25,.1875,.1875"])
         with TemporaryDirectory() as tmp:
@@ -157,7 +207,10 @@ class RunOutputTests(unittest.TestCase):
                     unified_dt = rows(unified / "diagnostics.csv")[1]["dt"]
                     if method in ("MUSCL none", "WENO-JS5"):
                         # The legacy dt uses mean speeds. These faces change the maximum on this fixture.
-                        self.assertNotEqual(legacy_dt, unified_dt)
+                        if method == "WENO-JS5" and mesh:
+                            self.assertGreater(float(unified_dt), float(legacy_dt))
+                        else:
+                            self.assertLess(float(unified_dt), float(legacy_dt))
                         self.assertAlmostEqual(float(legacy_dt), float(unified_dt), delta=.0016)
                         get_u = lambda d: [float(row["u"]) for row in rows(d / "snapshots/solution_000003.csv")]
                         for a, b in zip(get_u(legacy), get_u(unified), strict=True):
