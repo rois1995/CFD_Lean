@@ -203,7 +203,7 @@ class RunOutputTests(unittest.TestCase):
             (["--model", "burgers", "8", "--limiter", "none", "--steps", "6", "--cfl", ".8"],
              1, "stage 2", "CFL stop", True),
             (["--model", "burgers", "8", "--limiter", "none", "--timestep", "adaptive",
-              "--final-time", ".2", "--cfl", ".4"], "stage 2", "CFL stop", True),
+              "--final-time", ".2", "--cfl", ".4"], 1, "stage 2", "CFL stop", True),
             (["--model", "burgers", "8", "--integrator", "fe", "--limiter", "superbee",
               "--final-time", ".065", "--cfl", ".2", *MESHES["Explicit widths"]],
              7, "stage 1", "CFL stop", True),
