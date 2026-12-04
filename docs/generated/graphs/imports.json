@@ -512,6 +512,13 @@
       "path": "CFDLean/Exec/NonuniformTransfer.lean"
     },
     {
+      "id": "CFDLean.Exec.PeriodicBurgers",
+      "label": "CFDLean.Exec.PeriodicBurgers",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/PeriodicBurgers.lean"
+    },
+    {
       "id": "CFDLean.Exec.PeriodicMUSCL",
       "label": "CFDLean.Exec.PeriodicMUSCL",
       "module": "CFDLean.Exec.PeriodicMUSCL",
@@ -2192,6 +2199,13 @@
       "path": "benchmarks/ReviewCases/OrientedTriangles.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.PeriodicBurgers",
+      "label": "benchmarks.ReviewCases.PeriodicBurgers",
+      "module": "benchmarks.ReviewCases.PeriodicBurgers",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/PeriodicBurgers.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.PeriodicMUSCL",
       "label": "benchmarks.ReviewCases.PeriodicMUSCL",
       "module": "benchmarks.ReviewCases.PeriodicMUSCL",
@@ -3071,6 +3085,13 @@
     {
       "source": "CFDLean.Exec.NonuniformTransfer",
       "target": "CFDLean.Exec.NonuniformRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicBurgers",
+      "target": "CFDLean.Exec.PeriodicMUSCL",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6710,6 +6731,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.PeriodicBurgers",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.PeriodicMUSCL",
       "kind": "import",
       "source_layer": "Library",
@@ -7995,6 +8023,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Discrete"
+    },
+    {
+      "source": "benchmarks.ReviewCases.PeriodicBurgers",
+      "target": "CFDLean.Exec.PeriodicBurgers",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.PeriodicMUSCL",

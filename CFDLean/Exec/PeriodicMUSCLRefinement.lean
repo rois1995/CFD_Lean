@@ -308,7 +308,7 @@ theorem ssprk2_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ) (dt :
       read (forwardEuler mode 1 (realMesh h s) (realSeam h s) a dt v) =
         refStep mode h s (areaVector a) dt (read v) :=
     funext (forwardEuler_refine mode h s a dt v)
-  simp only [ssprk2, Time.SSP.ssprk2, read_blend, stepReading, Scalar.half]
+  simp only [ssprk2, ssprk2With, Time.SSP.ssprk2, read_blend, stepReading, Scalar.half]
 
 theorem ssprk3_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ) (dt : ℝ)
     (u : Values ℝ (N * N)) :
@@ -318,7 +318,7 @@ theorem ssprk3_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ) (dt :
       read (forwardEuler mode 1 (realMesh h s) (realSeam h s) a dt v) =
         refStep mode h s (areaVector a) dt (read v) :=
     funext (forwardEuler_refine mode h s a dt v)
-  simp only [ssprk3, Time.SSP.ssprk3, read_blend, stepReading, Scalar.third, Scalar.twoThirds,
+  simp only [ssprk3, ssprk3With, Time.SSP.ssprk3, read_blend, stepReading, Scalar.third, Scalar.twoThirds,
     Scalar.threeQuarters, Scalar.quarter]
 
 def amount (h : 2 ≤ N) (s : ℝ) : (PeriodicMesh2D.Cell N → ℝ) →ₗ[ℝ] ℝ where

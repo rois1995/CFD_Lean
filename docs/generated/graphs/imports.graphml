@@ -446,6 +446,12 @@
       <data key="node_module">CFDLean.Exec.NonuniformTransfer</data>
       <data key="node_path">CFDLean/Exec/NonuniformTransfer.lean</data>
     </node>
+    <node id="CFDLean.Exec.PeriodicBurgers">
+      <data key="node_label">CFDLean.Exec.PeriodicBurgers</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.PeriodicBurgers</data>
+      <data key="node_path">CFDLean/Exec/PeriodicBurgers.lean</data>
+    </node>
     <node id="CFDLean.Exec.PeriodicMUSCL">
       <data key="node_label">CFDLean.Exec.PeriodicMUSCL</data>
       <data key="node_layer">Exec</data>
@@ -1886,6 +1892,12 @@
       <data key="node_module">benchmarks.ReviewCases.OrientedTriangles</data>
       <data key="node_path">benchmarks/ReviewCases/OrientedTriangles.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.PeriodicBurgers">
+      <data key="node_label">benchmarks.ReviewCases.PeriodicBurgers</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.PeriodicBurgers</data>
+      <data key="node_path">benchmarks/ReviewCases/PeriodicBurgers.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.PeriodicMUSCL">
       <data key="node_label">benchmarks.ReviewCases.PeriodicMUSCL</data>
       <data key="node_layer">Benchmarks</data>
@@ -2522,6 +2534,11 @@
       <data key="edge_target_layer">Schemes</data>
     </edge>
     <edge source="CFDLean.Exec.NonuniformTransfer" target="CFDLean.Exec.NonuniformRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.PeriodicBurgers" target="CFDLean.Exec.PeriodicMUSCL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5121,6 +5138,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.PeriodicBurgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.PeriodicMUSCL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -6040,6 +6062,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.PeriodicBurgers" target="CFDLean.Exec.PeriodicBurgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.PeriodicMUSCL" target="CFDLean.Exec.PeriodicMUSCL">
       <data key="edge_kind">import</data>
