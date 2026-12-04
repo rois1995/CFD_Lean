@@ -2,8 +2,8 @@
 
 [Frozen contract](../specifications/FV1D-array.md) · [External proposal review](../reviews/FVA/Scientific_Proposal_Review.md) · [Result bindings](../specifications/FV1D-array-results.json)
 
-The [driver amendment](../specifications/FV1D-driver-amendment-2.md) maps FVA’s Burgers CLI preservation clause to
-`fv1d --model burgers`.
+The [driver amendment](../specifications/FV1D-driver-amendment-3.md) maps FVA’s Burgers CLI preservation clause to
+`fv1d --case cases/burgers-sine.json` and its case-file variants.
 
 The [kernel](../CFDLean/Exec/FV1D.lean) builds an output of the old size and uses the existing E0 successor and predecessor index bounds for each old-state lookup. Its coefficient operations are multiplication, division and a supplied half. State operations, flux and endpoint speed come from the model. Euler takes square root through its speed adapter.
 
