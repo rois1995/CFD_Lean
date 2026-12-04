@@ -196,11 +196,11 @@ private def intervalEvidence (request : RunOutput.IntervalLimits) (model : FV1DD
           match result with
           | .error e => rejection e
           | .ok summary =>
-            let widest := summary.foldl (fun w report => max w report.width) 0
-            let largest := summary.foldl (fun b report => max b report.error) 0
+            let widest := summary.foldl (fun w (report : Summary) => max w report.width) 0
+            let largest := summary.foldl (fun b (report : Summary) => max b report.error) 0
             ("accepted", none, none, some (toString widest), some (toString largest))
         | other, _, _ => ("out-of-scope", other, none, none, none)
-      let steps := saved.map fun s => Json.mkObj
+      let steps := saved.map fun (s : Step) => Json.mkObj
         [("dt_word", toJson (binary64Word s.dt)), ("output_words", wordArray s.output)]
       return ("interval_trajectory_certification", Json.mkObj [
         ("schema_version", toJson (1 : Nat)), ("contract", toJson "E1I-M"),

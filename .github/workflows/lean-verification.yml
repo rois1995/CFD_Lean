@@ -128,7 +128,8 @@ jobs:
           .lake/build/bin/e1IntervalReplay --measure
           sha256sum .lake/build/bin/e1IntervalLimiterReplay
           e1im_replay=$(mktemp)
-          .lake/build/bin/e1IntervalLimiterReplay --measure | tee "$e1im_replay"
+          .lake/build/bin/e1IntervalLimiterReplay --measure > "$e1im_replay"
+          cat "$e1im_replay"
           e1im_baseline=$(mktemp -d)
           git show f380a64a615e035c7b071a01c9c461ffe8253057:RunOutput.lean > "$e1im_baseline/RunOutput.lean"
           git show f380a64a615e035c7b071a01c9c461ffe8253057:FVMain.lean > "$e1im_baseline/FVMain.lean"
