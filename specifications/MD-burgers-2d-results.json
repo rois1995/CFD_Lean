@@ -1,6 +1,7 @@
 {
   "scope": "specifications/MD-burgers-2d-proposal.md",
-  "status": "implemented",
+  "status": "accepted",
+  "acceptance": "reviews/MD-BURGERS-2D/Implementation_Acceptance.md",
   "freeze_record": "reviews/MD-BURGERS-2D/Contract_Freeze.md",
   "results": [
     {

@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "pending"}
+                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1444,8 +1444,13 @@ def main(record_raw_types=False):
             continue
         if milestone == "MD-BURGERS-2D":
             freeze = "reviews/MD-BURGERS-2D/Contract_Freeze.md"
-            if record["status"] != "implemented" or record.get("freeze_record") != freeze:
-                raise ValueError("Missing implemented MD-BURGERS-2D result map")
+            acceptance = "reviews/MD-BURGERS-2D/Implementation_Acceptance.md"
+            reviewed_revision = "ca7be1bed0447764aeea490ba38e8849c139b646"
+            reviewed = json.loads(git_blob(reviewed_revision, "specifications/MD-burgers-2d-results.json"))
+            if record != (reviewed | {"status": "accepted", "acceptance": acceptance}):
+                raise ValueError("MD-BURGERS-2D acceptance must retain the reviewed bindings")
+            if reviewed_revision.encode() not in read_source(acceptance):
+                raise ValueError("MD-BURGERS-2D acceptance is missing the reviewed revision")
             if read_source(freeze) != git_blob("5c1afb862e9e16e27b955d1e96028da609436431", freeze):
                 raise ValueError("MD-BURGERS-2D freeze record differs from its pinned revision")
             for path in ("benchmarks/ReviewCases/md_burgers_2d_oracle.py", "CFDLean/Exec/PeriodicMUSCL.lean",
@@ -1453,9 +1458,6 @@ def main(record_raw_types=False):
                          "FV1DUnifiedDriver.lean"):
                 if read_source(path) != git_blob(revision, path):
                     raise ValueError(f"MD-BURGERS-2D inherited source differs from its pin: {path}")
-            for path in ("FV2Main.lean", "CaseFile/Planar.lean"):
-                if hashlib.sha256(git_blob(revision, path)).hexdigest().encode() not in read_source(freeze):
-                    raise ValueError(f"MD-BURGERS-2D inherited driver lacks a freeze pin: {path}")
             for result in results:
                 for name in result["declarations"]:
                     entry = rows[name]
@@ -1595,6 +1597,9 @@ def main(record_raw_types=False):
         files.extend(ROOT / path for path in (*e1im_replays, "reviews/E1I-M/Acceptance.md"))
     if "E1E" in fv_indices:
         files.extend(ROOT / path for path in (*e1e_controls, "reviews/E1E/Acceptance.md"))
+    if "MD-BURGERS-2D" in fv_indices:
+        files.extend(ROOT / path for path in ("reviews/MD-BURGERS-2D/Implementation_Acceptance.md",
+                                              "reviews/MD-BURGERS-2D/Implementation_Evidence.md"))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

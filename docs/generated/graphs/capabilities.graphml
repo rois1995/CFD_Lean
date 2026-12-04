@@ -350,12 +350,12 @@
       <data key="node_status">accepted</data>
     </node>
     <node id="indexed_periodic_burgers">
-      <data key="node_docs">["references/MD-burgers-2d.md", "reviews/MD-BURGERS-2D/Contract_Freeze.md"]</data>
-      <data key="node_evidence">[{"id": "MD-BURGERS-2D", "paths": ["specifications/MD-burgers-2d-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_docs">["references/MD-burgers-2d.md", "reviews/MD-BURGERS-2D/Contract_Freeze.md", "reviews/MD-BURGERS-2D/Implementation_Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "MD-BURGERS-2D", "paths": ["specifications/MD-burgers-2d-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">execution</data>
       <data key="node_label">Periodic 2D Burgers and exact-real SSP refinement</data>
       <data key="node_parent">multidimensional</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="fixed_mesh_fv2d">
       <data key="node_docs">["references/MD-euler-fv2d.md"]</data>

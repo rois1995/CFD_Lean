@@ -625,13 +625,14 @@
       "label": "Periodic 2D Burgers and exact-real SSP refinement",
       "parent": "multidimensional",
       "kind": "execution",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": {
         "milestones": ["MD-BURGERS-2D"]
       },
       "docs": [
         "references/MD-burgers-2d.md",
-        "reviews/MD-BURGERS-2D/Contract_Freeze.md"
+        "reviews/MD-BURGERS-2D/Contract_Freeze.md",
+        "reviews/MD-BURGERS-2D/Implementation_Acceptance.md"
       ]
     },
     {

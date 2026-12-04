@@ -85,7 +85,15 @@ renderings of the saved means with a common color scale.
 | After | 220 | 0.4600963926 |
 | Final | 358 | 0.7500000000 |
 
-The pre- and post-crossing frames are a qualitative comparison.
+The pre- and post-crossing frames are a qualitative comparison. The following SHA-256 digests identify
+the files from the hosted artifact. Its provenance records both the sampling time and saved step.
+
+| File | Step | Time | SHA-256 |
+| --- | ---: | ---: | --- |
+| `before.svg` | 200 | 0.41818995402626374 | `2d5509c1cb95ca9ab0b047a987aeeb8716c5e71d54ac6fdeb1f5b17bbdebfb18` |
+| `before.vtk` | 200 | 0.41818995402626374 | `0df25389373fa4a3f804aa4687fd668005b61bf9feffe85406b334b85c734c9c` |
+| `after.svg` | 220 | 0.4600963925893913 | `23c45e3366c97191aa1e25698e24884d1fddb8cf0f275ca1232b3e5b29c3abe2` |
+| `after.vtk` | 220 | 0.4600963925893913 | `a4355243d10a97f74dcfe427a924f0eb694c59869bb13a3465e2ae60a040602c` |
 
 ## Replay commands
 
@@ -96,4 +104,4 @@ python3 tools/burgers2d_study.py runs/burgers2d --revision "$(git rev-parse HEAD
 python3 scripts/replay_fv2d_continuity.py BASELINE_FV2D .lake/build/bin/fv2d 47cd8d6a946a412fd47059b58bbd6e4ded658cd7
 ```
 
-Independent implementation acceptance is pending.
+[Independent implementation acceptance](Implementation_Acceptance.md).

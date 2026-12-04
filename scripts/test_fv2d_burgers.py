@@ -104,6 +104,16 @@ class PeriodicBurgers(unittest.TestCase):
         self.assertEqual(run.manifest["final_time"], 0.1)
         self.assertAlmostEqual(float(run.history[-1]["dt"]), 0.0375, delta=2e-15)
 
+    def test_zero_initial_speed(self):
+        case = self.case()
+        case["initial_condition"]["u"] = "0"
+        case["time"] = {"integrator": "ssprk3", "policy": "fixed", "cfl": 0.25, "final_time": 0.125}
+        run = self.success("zero-speed", case, "--cells", "2")
+        self.assertEqual(run.manifest["steps"], 1)
+        self.assertEqual(run.manifest["final_time"], 0.125)
+        self.assertEqual(run.manifest["run_summary"]["max_stage_cfl"], 0)
+        self.assertTrue(all(cell["u"] == 0 for cell in run.at_time().state.values()))
+
     def test_later_stage_cfl_stop_and_invalid_input(self):
         case = self.case("-sheared-muscl")
         case["mesh"]["cells"] = 3
@@ -116,7 +126,7 @@ class PeriodicBurgers(unittest.TestCase):
         self.assertIn("CFL stop", proc.stderr)
         self.assertFalse((out / "run.json").exists())
         self.assertEqual(len(list((out / "snapshots").glob("*.csv"))), 1)
-        for flag in ("--e1-budget", "--e1i-budget", "--e1e-budget"):
+        for flag in ("--e1-budget", "--e1s-budget", "--e1i-budget", "--e1e-budget"):
             proc, out = self.solve(flag[2:], case, f"{flag}=1")
             self.assertEqual(proc.returncode, 1)
             self.assertIn("do not support certification budgets", proc.stderr)

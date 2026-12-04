@@ -10684,7 +10684,7 @@
       "id": "MD-BURGERS-2D-C",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10697,7 +10697,7 @@
       "id": "MD-BURGERS-2D-C",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10710,7 +10710,7 @@
       "id": "MD-BURGERS-2D-C",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10723,7 +10723,7 @@
       "id": "MD-BURGERS-2D-K",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10736,7 +10736,7 @@
       "id": "MD-BURGERS-2D-K",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10749,7 +10749,7 @@
       "id": "MD-BURGERS-2D-K",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10762,7 +10762,7 @@
       "id": "MD-BURGERS-2D-K",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10775,7 +10775,7 @@
       "id": "MD-BURGERS-2D-R",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10788,7 +10788,7 @@
       "id": "MD-BURGERS-2D-R",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10801,7 +10801,7 @@
       "id": "MD-BURGERS-2D-R",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10814,7 +10814,7 @@
       "id": "MD-BURGERS-2D-R",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10827,7 +10827,7 @@
       "id": "MD-BURGERS-2D-R",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10840,7 +10840,7 @@
       "id": "MD-BURGERS-2D-Z",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10853,7 +10853,7 @@
       "id": "MD-BURGERS-2D-Z",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10866,7 +10866,7 @@
       "id": "MD-BURGERS-2D-Z",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10879,7 +10879,7 @@
       "id": "MD-BURGERS-2D-Z",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10892,7 +10892,7 @@
       "id": "MD-BURGERS-2D-Z",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10905,7 +10905,7 @@
       "id": "MD-BURGERS-2D-E",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10918,7 +10918,7 @@
       "id": "MD-BURGERS-2D-E",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10931,7 +10931,7 @@
       "id": "MD-BURGERS-2D-E",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10944,7 +10944,7 @@
       "id": "MD-BURGERS-2D-E",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10957,7 +10957,7 @@
       "id": "MD-BURGERS-2D-E",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10970,7 +10970,7 @@
       "id": "MD-BURGERS-2D-S",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10983,7 +10983,7 @@
       "id": "MD-BURGERS-2D-S",
       "milestone": "MD-BURGERS-2D",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

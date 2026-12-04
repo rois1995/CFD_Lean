@@ -21,4 +21,4 @@ advance. Its SSP adapters agree definitionally with the accepted advection compo
 The [rational replay](../benchmarks/ReviewCases/PeriodicBurgers.lean) exercises the production definitions.
 The [native adapter](../FV2Burgers.lean) checks traces, dissipation and rates and uses the existing stage
 clock. The proof layer is exact real. Native regressions and finite-resolution studies measure compiled
-behavior. Independent implementation acceptance is pending.
+behavior. [Independent implementation acceptance](../reviews/MD-BURGERS-2D/Implementation_Acceptance.md).

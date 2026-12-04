@@ -971,27 +971,27 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.eulerAdapter_sound` | E1E-2 | FVM | accepted | The Euler adapter encloses the exact step on its flattened component array. |
 | `CFDLean.Exec.E1.Interval.checkEuler_sound` | E1E-2 | FVM | accepted | An accepted trajectory binds all step words and bounds every component discrepancy. |
 | `CFDLean.Exec.E1.Interval.eulerScopeReason_none_iff` | E1E-3 | FVM | accepted | The resolved scope predicate selects uniform first-order Euler FE and SSPRK3. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_balance` | MD-BURGERS-2D-C | FVM | pending | Closed residual balance and conservation of the volume-weighted amount. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.step_balance` | MD-BURGERS-2D-C | FVM | pending | Closed residual balance and conservation of the volume-weighted amount. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_balance` | MD-BURGERS-2D-C | FVM | pending | Closed residual balance and conservation of the volume-weighted amount. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_constant` | MD-BURGERS-2D-K | FVM | pending | Constant traces and preservation under Forward Euler and SSP. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_constant` | MD-BURGERS-2D-K | FVM | pending | Constant traces and preservation under Forward Euler and SSP. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.step_constant` | MD-BURGERS-2D-K | FVM | pending | Constant traces and preservation under Forward Euler and SSP. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_constant` | MD-BURGERS-2D-K | FVM | pending | Constant traces and preservation under Forward Euler and SSP. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_reindex` | MD-BURGERS-2D-R | FVM | pending | Equivariance under independent cell and oriented-face relabeling. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_reindex` | MD-BURGERS-2D-R | FVM | pending | Equivariance under independent cell and oriented-face relabeling. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_reindex` | MD-BURGERS-2D-R | FVM | pending | Equivariance under independent cell and oriented-face relabeling. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.step_reindex` | MD-BURGERS-2D-R | FVM | pending | Equivariance under independent cell and oriented-face relabeling. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_reindex` | MD-BURGERS-2D-R | FVM | pending | Equivariance under independent cell and oriented-face relabeling. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero` | MD-BURGERS-2D-Z | FVM | pending | Explicit zero reconstruction factors recover first order. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero` | MD-BURGERS-2D-Z | FVM | pending | Explicit zero reconstruction factors recover first order. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero` | MD-BURGERS-2D-Z | FVM | pending | Explicit zero reconstruction factors recover first order. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith_zero` | MD-BURGERS-2D-Z | FVM | pending | Explicit zero reconstruction factors recover first order. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.sspWith_zero` | MD-BURGERS-2D-Z | FVM | pending | Explicit zero reconstruction factors recover first order. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine` | MD-BURGERS-2D-E | FVM | pending | Pointwise indexed and exact-real correspondence. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines` | MD-BURGERS-2D-E | FVM | pending | Pointwise indexed and exact-real correspondence. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine` | MD-BURGERS-2D-E | FVM | pending | Pointwise indexed and exact-real correspondence. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine` | MD-BURGERS-2D-E | FVM | pending | Pointwise indexed and exact-real correspondence. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine` | MD-BURGERS-2D-E | FVM | pending | Pointwise indexed and exact-real correspondence. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine` | MD-BURGERS-2D-S | FVM | pending | Exact-real Shu–Osher refinement of the indexed SSP maps. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine` | MD-BURGERS-2D-S | FVM | pending | Exact-real Shu–Osher refinement of the indexed SSP maps. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_balance` | MD-BURGERS-2D-C | FVM | accepted | Closed residual balance and conservation of the volume-weighted amount. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.step_balance` | MD-BURGERS-2D-C | FVM | accepted | Closed residual balance and conservation of the volume-weighted amount. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_balance` | MD-BURGERS-2D-C | FVM | accepted | Closed residual balance and conservation of the volume-weighted amount. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_constant` | MD-BURGERS-2D-K | FVM | accepted | Constant traces and preservation under Forward Euler and SSP. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_constant` | MD-BURGERS-2D-K | FVM | accepted | Constant traces and preservation under Forward Euler and SSP. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.step_constant` | MD-BURGERS-2D-K | FVM | accepted | Constant traces and preservation under Forward Euler and SSP. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_constant` | MD-BURGERS-2D-K | FVM | accepted | Constant traces and preservation under Forward Euler and SSP. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_reindex` | MD-BURGERS-2D-R | FVM | accepted | Equivariance under independent cell and oriented-face relabeling. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_reindex` | MD-BURGERS-2D-R | FVM | accepted | Equivariance under independent cell and oriented-face relabeling. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_reindex` | MD-BURGERS-2D-R | FVM | accepted | Equivariance under independent cell and oriented-face relabeling. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.step_reindex` | MD-BURGERS-2D-R | FVM | accepted | Equivariance under independent cell and oriented-face relabeling. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_reindex` | MD-BURGERS-2D-R | FVM | accepted | Equivariance under independent cell and oriented-face relabeling. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.sspWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine` | MD-BURGERS-2D-S | FVM | accepted | Exact-real Shu–Osher refinement of the indexed SSP maps. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine` | MD-BURGERS-2D-S | FVM | accepted | Exact-real Shu–Osher refinement of the indexed SSP maps. |

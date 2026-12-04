@@ -276,6 +276,9 @@ L1 and maximum errors and the observed orders using `mesh.edge_scale`. These are
 [Case-file study](../../reviews/MD-MUSCL-X/Driver_Case_Study.md) ·
 [Driver amendment](../../specifications/MD-muscl-exec-driver-amendment-1.md)
 
+Every `fv2d --case` run rejects arguments beginning with `--e1-`, `--e1s-`, `--e1i-` or `--e1e-`
+before it creates output.
+
 The triangles and patch fixture commands remain available for the frozen single-step scalar and Euler controls.
 
 ## Periodic Burgers in fv2d
@@ -285,7 +288,7 @@ Run a [version 2 Burgers case](case-files.md#periodic-2d-schema-version-2) with 
 the planning and stop CFLs, and `exact_real_refinement`. The latter lists MD-BURGERS-2D-C/K/R/E
 and includes S for SSPRK2 and SSPRK3. The run summary reports the maximum stage CFL and the number
 of FE inputs above the planning CFL. A stage stop exits 2 and preserves prior successful snapshots
-and diagnostics. The completion manifest is absent. The driver rejects 1D certificate flags.
+and diagnostics. The completion manifest is absent.
 
 A smooth Burgers case with an `exact_solution` uses that reference. The committed pre-shock cases
 use nested-grid self-comparison because the characteristic solution of their initial field requires
