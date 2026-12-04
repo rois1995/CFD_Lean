@@ -50,9 +50,12 @@ both faces of every update, including the wrapped and coincident indices. Both f
 reconstructions use the owner slope, so an audit at each owner covers repeated uses of
 the same product. The resolved guard agrees with every exact state in the stage enclosure.
 
-The interval adapter may instantiate `ScalarSign` for the existing Boolean kernel after
-the audit. Prove that a successful audit makes an undecided Boolean fallback unreachable
-at every consumed slope. Invoke the existing FE kernel at every stage and use the accepted
+Use a pure, scoped `ScalarSign (Eval p)` instance that returns `decide (0 < d.lo)` on
+`x.result = .ok d` and false on an error. For a successful audit, prove that at every owner
+`i` and for all real `a, b` in the respective difference enclosures,
+`isPos (a_i * b_i) = decide (0 < a*b)`, where `a_i, b_i` are the interval differences as
+`Eval p` values. The audit evaluates the identical deterministic `Eval` product expression
+that the kernel recomputes. Invoke the existing FE kernel at every stage and use the accepted
 `axpby` blends. Prove the audited FE and SSP compositions match the respective kernel
 structures upon success. Require division denominators to exclude zero throughout the interval.
 The exact guards are determined from the enclosure, and native word binding uses the actual
@@ -67,7 +70,27 @@ theorem types. The result map identifies that source at the reviewed baseline.
 
 Accept the paired `--e1i-budget NUM/DEN` and `--e1i-width NUM/DEN` options in `fv1d`, with
 `--output` required. Both are nonnegative rational limits. Expose them on the unified CLI
-and `--case` entry points. Use the existing run-evidence writer and actual step callback.
+and `--case` entry points. Resolve model, mesh and reconstruction before selecting the scope
+outcome. For paired requests, apply the first matching row below.
+
+| Paired request on a completed run | Status | Reason |
+| --- | --- | --- |
+| Euler with any mesh or reconstruction | `out-of-scope` | `requires-burgers-model` |
+| Burgers dispatched on explicit widths, including resolved graded meshes | `out-of-scope` | `requires-uniform-mesh` |
+| Uniform first-order Burgers, including the default reconstruction, for any integrator | `out-of-scope` | `requires-muscl-reconstruction` |
+| Uniform Burgers WENO for any integrator | `out-of-scope` | `weno-out-of-scope` |
+| Uniform Burgers MUSCL with any of the six limiter choices and FE, SSPRK2 or SSPRK3 | `accepted` or `rejected` | Null on acceptance. On rejection use the checker's reason, including `undecided-sign` and `undefined-division`. |
+
+Bare `--muscl` and a MUSCL case with an omitted limiter resolve to `none`, the unlimited
+central slope. The paired flags may coexist with `--e1-budget` and `--e1s-budget`. Each
+certificate evaluates its own scope and budget independently. Supplying exactly one flag
+is a usage error before the solver starts or creates the output directory. With only
+`--e1i-budget` report `--e1i-budget requires --e1i-width`. With only `--e1i-width` report
+`--e1i-width requires --e1i-budget`. With both flags and no output directory report
+`--e1i-budget and --e1i-width require --output`. With neither flag the interval certificate
+is absent.
+
+Use the existing run-evidence writer and actual step callback.
 A certificate covers the initial state and every executed successor word and timestep,
 irrespective of snapshot frequency. Preserve the solver's numerical dispatch and stopping
 behavior. Bound trace capture by the checker limits and record resource-limit rejection
@@ -106,8 +129,12 @@ actual executable hash and build-revision provenance fields before comparing byt
 
 - Reuse the E1M signed state `[-2,-1,1,4,0,-3/2]` at `dx=3`, with `dt=[1/16,1/32]`.
   Accept every limiter and all three integrators. Check native words by independent operation-order
-  binary64 replay. Independently iterate exact rational FE twice for each limiter and check every
-  cell's inclusion and discrepancy. Use width budget `2^-56` and error budget `2^-44` for these fixtures.
+  binary64 replay. Independently iterate each method in exact rational arithmetic for each limiter
+  and check inclusion and discrepancy per prefix and cell. For van Albada SSPRK3, check the
+  first signed prefix in exact rationals, and use the signed two-cell state `[-2,1]` at the
+  same `dx` and timesteps for the two-prefix exact check. Both original signed prefixes still
+  get the independent native and enclosure replay. Use width budget `2^-56` and error budget
+  `2^-44` for these fixtures.
 - At `dx=1`, run two FE steps of `dt=1/8` on
   `[-5/8,-11/16,15/16,5/8,-15/16]`. For each guarded limiter, require acceptance and verify
   that the real products at cells 0 and 1 change from negative to positive after step one.
@@ -120,11 +147,23 @@ actual executable hash and build-revision provenance fields before comparing byt
   Require `undecided-sign` rejection at prefix one for each guarded limiter.
 - In hosted CI, run each limiter and integrator with `fv1d --model burgers 9 --steps 2 --cfl .03
   --cfl-max .9 --integrator METHOD --limiter LIMITER` and equivalent generated uniform case files.
+  The CLI limiter names are `none`, `minmod`, `mc`, `superbee`, `vanleer` and `vanalbada`.
   Use the same two budgets, a snapshot interval greater than two and the built-in sine profile
   or its case-file expression. Require complete accepted traces and independently replay each
-  from its own decoded initial words. Verify a wrong expected build revision, a tampered successor
-  word and an out-of-scope request with explicit widths or a different model. Exercise the
-  plateau and guard failures and report accepted horizons and widths as empirical.
+  from its own decoded initial words. Verify a wrong expected build revision and a tampered successor
+  word.
+- Exercise all four out-of-scope rows independently in CI: uniform first-order Burgers with
+  `--integrator ssprk2`, uniform Burgers with `--weno`, Burgers MUSCL with eight explicit widths
+  of `0.125`, and uniform Euler. On completed runs require the exact status and reason from the
+  table. Check bare `--muscl` with both existing certificate flags and the paired E1I-M flags in
+  the same invocation, including the two existing out-of-scope payloads. Test each missing-flag
+  message and the missing-output message before output creation.
+- For each of `vanleer` and `vanalbada`, use a uniform six-cell Burgers case (`dx = fl(1/6)`)
+  with center sampling of `if x < 5/6 then 0.3 else 0.7`, MUSCL and FE. Use three fixed steps,
+  planning CFL `0.125` and stage stop CFL `0.9`. The initial radius is the represented `0.7`,
+  so the planned timestep is `fl(fl(0.125*dx)/fl(0.7))`. The solver must complete and record
+  certificate rejection with reason `undecided-sign` at prefix two. Report acceptance horizons
+  and measured widths as empirical.
 
 The checker uses interval inclusion throughout. The bounds concern arithmetic discrepancy against the
 exact-real discrete trajectory. PDE and discretization error are outside the certificate scope.

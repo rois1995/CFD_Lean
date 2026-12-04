@@ -118,15 +118,15 @@ def expect_rejection(reason, prefix, *args):
     raise AssertionError(f"expected {reason} at prefix {prefix}")
 
 
-def exact_fe(limiter, dx, timesteps, initial):
-    native = native_trace(limiter, "fe", dx, timesteps, initial)
-    reports = enclosure(limiter, "fe", dx, timesteps, initial, native)
+def exact_replay(limiter, method, dx, timesteps, initial):
+    native = native_trace(limiter, method, dx, timesteps, initial)
+    reports = enclosure(limiter, method, dx, timesteps, initial, native)
     exact = tuple(map(Q, initial))
     for dt, out, (box, _, bound) in zip(timesteps, native, reports, strict=True):
-        exact = exact_step(limiter, dx, dt, exact)
-        for q, w, i in zip(exact, out, box, strict=True):
-            assert i.lo <= q <= i.hi and abs(Q(w)-q) <= bound
-    return exact
+        exact = advance(method, lambda u: exact_step(limiter, dx, dt, u), mix, exact)
+        for q, w, interval in zip(exact, out, box, strict=True):
+            assert interval.lo <= q <= interval.hi and abs(Q(w)-q) <= bound
+    return reports
 
 
 def guard_products(state):
@@ -138,9 +138,14 @@ def check():
     for limiter, (first_words, first_exact) in zip(LIMITERS, ROUNDED, strict=True):
         assert words(native_trace(limiter, "fe", 3, dt, ROUNDED_STATE)[0]) == tuple(first_words.split())
         assert exact_step(limiter, 3, dt[0], ROUNDED_STATE) == tuple(map(Q, first_exact.split()))
-        exact_fe(limiter, 3, dt, ROUNDED_STATE)
         for method in METHODS:
-            reports = enclosure(limiter, method, 3, dt, ROUNDED_STATE)
+            if (limiter, method) == ("vanAlbada", "ssprk3"):
+                # The nonlinear rational denominator grows sharply after six stages.
+                exact_replay(limiter, method, 3, dt[:1], ROUNDED_STATE)
+                exact_replay(limiter, method, 3, dt, [-2, 1])
+                reports = enclosure(limiter, method, 3, dt, ROUNDED_STATE)
+            else:
+                reports = exact_replay(limiter, method, 3, dt, ROUNDED_STATE)
             assert len(reports) == 2
             print(f"{limiter} {method}: width={max(w for _, w, _ in reports)} "
                   f"bound={max(e for _, _, e in reports)}")
@@ -148,18 +153,21 @@ def check():
     plateau = [0.3]*5 + [0.7]
     plateau_dt = [Q(1, 4)]*3
     for limiter in LIMITERS[:4]:
-        exact_fe(limiter, 3, plateau_dt, plateau)
+        exact_replay(limiter, "fe", 3, plateau_dt, plateau)
     transition = list(map(Q, ("-5/8", "-11/16", "15/16", "5/8", "-15/16")))
     for limiter in LIMITERS[4:]:
         assert len(enclosure(limiter, "fe", 3, plateau_dt[:1], plateau)) == 1
         expect_rejection("undecided-sign", 2, limiter, "fe", 3, plateau_dt, plateau)
+        dx = 1.0/6
+        stage_dt = (0.125*dx)/0.7
+        expect_rejection("undecided-sign", 2, limiter, "fe", dx, [stage_dt]*3, plateau)
         constant = enclosure(limiter, "fe", 1, [Q(1, 8)]*2, [0.5]*3)
         assert all(w == 0 and e == 0 for _, w, e in constant)
 
         before = guard_products(transition)
         after = guard_products(exact_step(limiter, 1, Q(1, 8), transition))
         assert all(before[i] < 0 < after[i] for i in (0, 1))
-        exact_fe(limiter, 1, [Q(1, 8)]*2, transition)
+        exact_replay(limiter, "fe", 1, [Q(1, 8)]*2, transition)
 
         h = 2.0**-540
         assert native_slope(limiter, h, h) == 0 and exact_slope(limiter, Q(h), Q(h)) == Q(h)
