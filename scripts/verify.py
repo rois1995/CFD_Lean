@@ -1458,7 +1458,8 @@ def main(record_raw_types=False):
                     raise ValueError(f"MD-BURGERS-2D inherited driver lacks a freeze pin: {path}")
             for result in results:
                 for name in result["declarations"]:
-                    if "✝" in rows[name]["type"] or "_private." in rows[name]["type"]:
+                    entry = rows[name]
+                    if "✝" in entry["type"] or "_private." in json.dumps(entry["raw_type"]):
                         raise ValueError(f"MD-BURGERS-2D binding exposes a private definition: {name}")
         if milestone == "MD-MUSCL-X":
             for control in ("md_muscl_exec_oracle.py", "md_muscl_oracle.py", "lr_periodic_seam_oracle.py",

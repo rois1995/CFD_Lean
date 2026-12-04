@@ -85,6 +85,7 @@ def study(directory, solver, source, sizes, revision):
             "mesh": "sheared" if shear else "cartesian", "shear": shear,
             "reconstruction": meta["reconstruction"], "limiter": meta["limiter"],
             "n": n, "edge_scale": h, "steps": final.step, "time": final.time,
+            "l1": None, "linf": None,
             "integral_drift": finite(run.history[-1]["drift_u"]),
         }
         if nested:

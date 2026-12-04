@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -36,10 +37,8 @@ def replay(baseline, candidate, revision):
                                   if expected_files.get(k) != actual_files.get(k))
                 raise ValueError(f"{case.name}: saved output differs: {mismatch}")
             print(f"{case.name}: {len(actual_files)} saved files and console output match")
-            for directory in (Path(temp) / "baseline", out):
-                for path in sorted(directory.rglob("*"), reverse=True):
-                    path.unlink() if path.is_file() else path.rmdir()
-                directory.rmdir()
+            shutil.rmtree(Path(temp) / "baseline")
+            shutil.rmtree(out)
     for binary in (baseline, candidate):
         print(f"{binary.name}: {hashlib.sha256(binary.read_bytes()).hexdigest()}")
 

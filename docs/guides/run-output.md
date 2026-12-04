@@ -277,3 +277,24 @@ L1 and maximum errors and the observed orders using `mesh.edge_scale`. These are
 [Driver amendment](../../specifications/MD-muscl-exec-driver-amendment-1.md)
 
 The triangles and patch fixture commands remain available for the frozen single-step scalar and Euler controls.
+
+## Periodic Burgers in fv2d
+
+Run a [version 2 Burgers case](case-files.md#periodic-2d-schema-version-2) with the normal
+`fv2d --case` options. The manifest records `model: "burgers"`, `flux: "rusanov"`, case provenance,
+the planning and stop CFLs, and `exact_real_refinement`. The latter lists MD-BURGERS-2D-C/K/R/E
+and includes S for SSPRK2 and SSPRK3. The run summary reports the maximum stage CFL and the number
+of FE inputs above the planning CFL. A stage stop exits 2 and preserves prior successful snapshots
+and diagnostics. The completion manifest is absent. The driver rejects 1D certificate flags.
+
+A smooth Burgers case with an `exact_solution` uses that reference. The committed pre-shock cases
+use nested-grid self-comparison because the characteristic solution of their initial field requires
+implicit inversion. For example:
+
+```sh
+python3 tools/periodic_convergence.py runs/burgers2d-study --case cases/burgers2d-sine-sheared-bj.json --resolutions 16,32,64,128
+```
+
+Compare successive grids at the same final time by volume-averaging their four fine cell means
+onto each coarse cell. The reported rates and shock visualization are empirical.
+[Exact-real contract](../../specifications/MD-burgers-2d-proposal.md)

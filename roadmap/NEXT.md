@@ -321,8 +321,9 @@ mathematics.
    - Fixed-mesh 2D case files migrate triangles and patch under
      [fixed-mesh driver amendment 1](../specifications/MD-fixed-mesh-driver-amendment-1.md), pending independent acceptance.
      A separate amendment can add SU2 mesh files after acceptance.
-   - [MD-BURGERS-2D](https://github.com/rois1995/CFD_Lean/pull/130) has an
-     [independent freeze](../reviews/MD-BURGERS-2D/Contract_Freeze.md) on the 2D case interface.
+   - [MD-BURGERS-2D](https://github.com/rois1995/CFD_Lean/pull/142) implements the
+     [frozen scope](../reviews/MD-BURGERS-2D/Contract_Freeze.md) on the 2D case interface.
+     [Proof and replay map](../references/MD-burgers-2d.md). Independent implementation acceptance is pending.
    - Follow up with **MD-BURGERS-2D-M** before 2D binary64 certification. Freeze and prove a first-order
      maximum principle, monotonicity and L¹ contraction under an explicit, provable 2D CFL condition.
      [FP feasibility study](../references/FP-a-priori-feasibility.md#45-2d-burgers-first-order-rusanov-on-the-refinable-periodic-mesh--conditional-estimate)

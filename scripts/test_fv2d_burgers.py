@@ -1,4 +1,5 @@
 """Native regressions for the periodic schema-v2 Burgers case route."""
+from fractions import Fraction as Q
 import json
 import math
 from pathlib import Path
@@ -10,7 +11,7 @@ import unittest
 from test_fv2d import BINARY, CASES, ROOT, Run, study
 
 sys.path.insert(0, str(ROOT / "benchmarks/ReviewCases"))
-from md_burgers_2d_oracle import euler, fixture, Q
+from md_burgers_2d_oracle import euler, fixture
 
 CASES_2D = sorted(CASES.glob("burgers2d-*.json"))
 
@@ -59,7 +60,7 @@ class PeriodicBurgers(unittest.TestCase):
                                              "u": center_field([data[:2], data[2:]])}
                 for integrator in ("fe", "ssprk2", "ssprk3"):
                     case["time"] = {"integrator": integrator, "policy": "fixed",
-                                    "cfl": 0.25, "final_time": 0.015625}
+                                    "cfl": 0.25, "final_time": 0.0078125}
                     run = self.success(f"{family}-{mode}-{integrator}", case, "--cells", "2")
                     self.assertEqual(run.manifest["steps"], 1)
                     ids = [f"MD-BURGERS-2D-{x}" for x in "CKRE"]
@@ -70,7 +71,7 @@ class PeriodicBurgers(unittest.TestCase):
                     self.assertEqual(run.manifest["flux"], "rusanov")
                     self.assertEqual(tuple(p["u"] for p in run.snapshot(0).state.values()), data)
                     if integrator == "fe":
-                        expected = euler(dict(enumerate(map(Q, data))), fixture(shear), mode, Q(1, 64))
+                        expected = euler(dict(enumerate(map(Q, data))), fixture(shear), mode, Q(1, 128))
                         for i, value in run.at_time().state.items():
                             self.assertAlmostEqual(value["u"], float(expected[i]), delta=2e-13)
 
