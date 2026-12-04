@@ -1814,6 +1814,13 @@
       "path": "CaseFile/Float64.lean"
     },
     {
+      "id": "CaseFile.Indexed",
+      "label": "CaseFile.Indexed",
+      "module": "CaseFile.Indexed",
+      "layer": "Entry points",
+      "path": "CaseFile/Indexed.lean"
+    },
+    {
       "id": "CaseFile.Mesh",
       "label": "CaseFile.Mesh",
       "module": "CaseFile.Mesh",
@@ -2078,6 +2085,13 @@
       "module": "benchmarks.FV2DDriverStageReplay",
       "layer": "Benchmarks",
       "path": "benchmarks/FV2DDriverStageReplay.lean"
+    },
+    {
+      "id": "benchmarks.FV2DIndexedCaseReplay",
+      "label": "benchmarks.FV2DIndexedCaseReplay",
+      "module": "benchmarks.FV2DIndexedCaseReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/FV2DIndexedCaseReplay.lean"
     },
     {
       "id": "benchmarks.ReviewCases.E1.Binary64",
@@ -7228,7 +7242,7 @@
     },
     {
       "source": "CaseCheckMain",
-      "target": "CaseFile.Planar",
+      "target": "CaseFile.Indexed",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Entry points"
@@ -7236,6 +7250,20 @@
     {
       "source": "CaseFile.Expr",
       "target": "CaseFile.Float64",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile.Indexed",
+      "target": "CFDLean.Exec.Euler2D",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CaseFile.Indexed",
+      "target": "CaseFile.Planar",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Entry points"
@@ -7620,20 +7648,6 @@
     },
     {
       "source": "FV2Main",
-      "target": "CFDLean.Exec.Euler2D",
-      "kind": "import",
-      "source_layer": "Entry points",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "FV2Main",
-      "target": "CFDLean.Exec.FixedMeshFixtures",
-      "kind": "import",
-      "source_layer": "Entry points",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "FV2Main",
       "target": "CFDLean.Exec.PeriodicMUSCL",
       "kind": "import",
       "source_layer": "Entry points",
@@ -7641,7 +7655,7 @@
     },
     {
       "source": "FV2Main",
-      "target": "CaseFile.Planar",
+      "target": "CaseFile.Indexed",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Entry points"
@@ -7901,6 +7915,20 @@
     {
       "source": "benchmarks.FV2DDriverStageReplay",
       "target": "FV2Main",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.FV2DIndexedCaseReplay",
+      "target": "CFDLean.Exec.FixedMeshFixtures",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.FV2DIndexedCaseReplay",
+      "target": "CaseFile.Indexed",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Entry points"

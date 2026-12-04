@@ -3,7 +3,7 @@
 ```sh
 CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --case cases/euler-density-wave.json \
   --output runs/wave --snapshot-every 10
-lake exe fv2d --model euler --mesh triangles --output runs/triangles
+lake exe fv2d --case cases/fixed-euler-triangles.json --output runs/triangles
 ```
 
 Choose a new run directory. The drivers create its parents as needed and reject an existing directory. The existing

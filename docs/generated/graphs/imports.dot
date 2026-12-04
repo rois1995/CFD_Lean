@@ -258,6 +258,7 @@ digraph {
   "CaseCheckMain" [label="CaseCheckMain", layer="Entry points", module="CaseCheckMain", path="CaseCheckMain.lean"];
   "CaseFile.Expr" [label="CaseFile.Expr", layer="Entry points", module="CaseFile.Expr", path="CaseFile/Expr.lean"];
   "CaseFile.Float64" [label="CaseFile.Float64", layer="Entry points", module="CaseFile.Float64", path="CaseFile/Float64.lean"];
+  "CaseFile.Indexed" [label="CaseFile.Indexed", layer="Entry points", module="CaseFile.Indexed", path="CaseFile/Indexed.lean"];
   "CaseFile.Mesh" [label="CaseFile.Mesh", layer="Entry points", module="CaseFile.Mesh", path="CaseFile/Mesh.lean"];
   "CaseFile.Planar" [label="CaseFile.Planar", layer="Entry points", module="CaseFile.Planar", path="CaseFile/Planar.lean"];
   "CaseFile.Sample" [label="CaseFile.Sample", layer="Entry points", module="CaseFile.Sample", path="CaseFile/Sample.lean"];
@@ -296,6 +297,7 @@ digraph {
   "benchmarks.E1TrajectoryReplay" [label="benchmarks.E1TrajectoryReplay", layer="Benchmarks", module="benchmarks.E1TrajectoryReplay", path="benchmarks/E1TrajectoryReplay.lean"];
   "benchmarks.FV1DDriverStageReplay" [label="benchmarks.FV1DDriverStageReplay", layer="Benchmarks", module="benchmarks.FV1DDriverStageReplay", path="benchmarks/FV1DDriverStageReplay.lean"];
   "benchmarks.FV2DDriverStageReplay" [label="benchmarks.FV2DDriverStageReplay", layer="Benchmarks", module="benchmarks.FV2DDriverStageReplay", path="benchmarks/FV2DDriverStageReplay.lean"];
+  "benchmarks.FV2DIndexedCaseReplay" [label="benchmarks.FV2DIndexedCaseReplay", layer="Benchmarks", module="benchmarks.FV2DIndexedCaseReplay", path="benchmarks/FV2DIndexedCaseReplay.lean"];
   "benchmarks.ReviewCases.E1.Binary64" [label="benchmarks.ReviewCases.E1.Binary64", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Binary64", path="benchmarks/ReviewCases/E1/Binary64.lean"];
   "benchmarks.ReviewCases.E1.Budget" [label="benchmarks.ReviewCases.E1.Budget", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Budget", path="benchmarks/ReviewCases/E1/Budget.lean"];
   "benchmarks.ReviewCases.E1.Controls" [label="benchmarks.ReviewCases.E1.Controls", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Controls", path="benchmarks/ReviewCases/E1/Controls.lean"];
@@ -1031,8 +1033,10 @@ digraph {
   "CFDLean" -> "CFDLean.Time.ExplicitEuler" [kind="import", source_layer="Library", target_layer="Time"];
   "CFDLean" -> "CFDLean.Time.ForwardEuler" [kind="import", source_layer="Library", target_layer="Time"];
   "CFDLean" -> "CFDLean.Time.SSP" [kind="import", source_layer="Library", target_layer="Time"];
-  "CaseCheckMain" -> "CaseFile.Planar" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseCheckMain" -> "CaseFile.Indexed" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "CaseFile.Expr" -> "CaseFile.Float64" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile.Indexed" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "CaseFile.Indexed" -> "CaseFile.Planar" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "CaseFile.Mesh" -> "CaseFile.Schema" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "CaseFile.Planar" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "CaseFile.Planar" -> "CaseFile" [kind="import", source_layer="Entry points", target_layer="Entry points"];
@@ -1087,10 +1091,8 @@ digraph {
   "FV1DUnifiedDriver" -> "CaseFile.Schema" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV1DUnifiedDriver" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV1DUnifiedDriver" -> "FV1DDriverStages" [kind="import", source_layer="Entry points", target_layer="Entry points"];
-  "FV2Main" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Entry points", target_layer="Exec"];
-  "FV2Main" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Entry points", target_layer="Exec"];
-  "FV2Main" -> "CaseFile.Planar" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "FV2Main" -> "CaseFile.Indexed" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Entry points", target_layer="Exec"];
@@ -1128,6 +1130,8 @@ digraph {
   "benchmarks.E1SSPRK3Replay" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.FV1DDriverStageReplay" -> "FV1DUnifiedDriver" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.FV2DDriverStageReplay" -> "FV2Main" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
+  "benchmarks.FV2DIndexedCaseReplay" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.FV2DIndexedCaseReplay" -> "CaseFile.Indexed" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.E1.Binary64" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.Budget" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.ExactStep" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

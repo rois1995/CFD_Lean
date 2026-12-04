@@ -1,0 +1,34 @@
+{
+  "baseline_revision": "49145dc",
+  "CFDLEAN_REVISION": "fixed-case-parity",
+  "runs": {
+    "euler-patch": {
+      "manifest_without_arguments": "bbee39e520163f0163eceb6e997edcdfc7491e926adb8b56748aa7aebd7535d7",
+      "diagnostics.csv": "292456de0276d08ba7f03e42938564de8a63e442c92d033df851d2c3c821afaf",
+      "mesh.csv": "34f8265a984f602d057ea2cc2ef5acad8d00d77c1896f47ccd8508a55f4ada4a",
+      "snapshots/solution_000000.csv": "b14aa6ba6ac4daedbe1ddde2e0ce34aef1db1a3a738c2145381d0be8a49991b0",
+      "snapshots/solution_000001.csv": "7bee4f4788fea63a19dbf24be47ff627f263d9c197be07f50d25b1fc398028f1"
+    },
+    "euler-triangles": {
+      "manifest_without_arguments": "5fa067aa45f7adf9f36c8e6fbfb772872a8dee6986804e6dba5ad4d7d96fee83",
+      "diagnostics.csv": "2a2bb901848a6c8b1f14af661f4eceeaafd957984165047b16eb72291f03f9bb",
+      "mesh.csv": "46b6760597bf20f7335e4b9627925768ca6168a7f831d79666c62dfd5beb1d00",
+      "snapshots/solution_000000.csv": "f112a4c0d384936dbfbdb7f3dae180c0d6e40fefe59eb42beb0ed3a64803b777",
+      "snapshots/solution_000001.csv": "839d281a0d3ed35d8604fc4ec09eb6ce8c3a4dd9bb2f18d2962d0e0cb6b97d88"
+    },
+    "scalar-patch": {
+      "manifest_without_arguments": "e0f2cacd6a6f4cb826faf5ad0021dd92dd680964e1d898284ced68e28766b05a",
+      "diagnostics.csv": "3400b1fa30f6c2cf31408c07f809b318ff201f8e90ea541c1c57dcad7adfb2a4",
+      "mesh.csv": "34f8265a984f602d057ea2cc2ef5acad8d00d77c1896f47ccd8508a55f4ada4a",
+      "snapshots/solution_000000.csv": "e9aa604fc590ea74d390e67f040351d582712ccc32f3ac1ed5304878507ad7b2",
+      "snapshots/solution_000001.csv": "b29363f707dde6867344141400cbd60d2f72db7c46dc4c026f6b00e4724d1ef6"
+    },
+    "scalar-triangles": {
+      "manifest_without_arguments": "5f9566253ee860ce559fab8d1324ac20023d2f3102aa60fa57b3d2637640e15b",
+      "diagnostics.csv": "6b346c439a6e9eb4cf998da8364573301883bb0aa075c2b07d5e70a15848d04b",
+      "mesh.csv": "46b6760597bf20f7335e4b9627925768ca6168a7f831d79666c62dfd5beb1d00",
+      "snapshots/solution_000000.csv": "29e299a704d66f9a0267855546493fef867a796246a968e5d3cea584e544c642",
+      "snapshots/solution_000001.csv": "25aa59b3db65c6b8a0d38eaf4316fb92b14e6ff64c8b08256169ba501509c00c"
+    }
+  }
+}

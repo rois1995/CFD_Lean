@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import struct
 import subprocess
 import sys
@@ -14,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / ".lake/build/bin/fv2d"
+CASES = ROOT / "cases"
 sys.path.insert(0, str(ROOT / "tools"))
 from periodic_convergence import study
 from run_data import Run
@@ -21,7 +23,7 @@ from run_data import Run
 
 class FixedMeshDriver(unittest.TestCase):
     def check_run(self, model, mesh, expected):
-        output = subprocess.check_output([BINARY, "--model", model, "--mesh", mesh, "--dump"], text=True)
+        output = subprocess.check_output([BINARY, "--case", CASES / f"fixed-{model}-{mesh}.json", "--dump"], text=True)
         rows = {}
         for line in output.splitlines():
             label, *values = line.split()
@@ -55,10 +57,23 @@ class FixedMeshDriver(unittest.TestCase):
                        face=[[2, 7, -2, 12]]*2 + [[-2, -2, 7, -12]]*2, cell=[[2, 2, -2, 7]]*4))
 
     def test_cli(self):
-        self.assertNotIn("cell", subprocess.check_output([BINARY, "--model", "euler"], text=True))
+        plain = subprocess.check_output([BINARY, "--case", CASES / "fixed-euler-triangles.json"])
+        self.assertEqual(len(plain.splitlines()), 3)
         for args in [[], ["--model", "unknown"], ["--model", "euler", "--mesh", "missing"]]:
             self.assertNotEqual(subprocess.run([BINARY, *args], capture_output=True).returncode, 0)
-
+        for model in ("scalar", "euler"):
+            for mesh in ("triangles", "patch"):
+                args = ["--model", model, "--mesh", mesh]
+                variants = [args, [f"--model={model}", f"--mesh={mesh}"]]
+                if mesh == "triangles":
+                    variants.append(args[:2])
+                for old_args in variants:
+                    result = subprocess.run([BINARY, *old_args], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn(f"--case cases/fixed-{model}-{mesh}.json", result.stderr)
+        result = subprocess.run([BINARY, "--mesh", "patch"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("--case cases/fixed-scalar-patch.json", result.stderr)
 
     def test_legacy_dump_bytes(self):
         # Captured with the unmodified fv2d entry point at afa3989.
@@ -69,11 +84,92 @@ class FixedMeshDriver(unittest.TestCase):
             ("euler", "patch"): "b4972d45fa7bc7c64aed976ef3a581b8d041d17e216cd88c06da353a78b5b04f",
         }
         for (model, mesh), digest in expected.items():
-            output = subprocess.check_output([BINARY, "--model", model, "--mesh", mesh, "--dump"])
+            args = [BINARY, "--case", CASES / f"fixed-{model}-{mesh}.json"]
+            output = subprocess.check_output([*args, "--dump"])
+            self.assertEqual(subprocess.check_output(args), b"".join(output.splitlines(keepends=True)[:3]))
             self.assertEqual(hashlib.sha256(output).hexdigest(), digest, (model, mesh))
 
+    def test_legacy_structured_output(self):
+        baseline = json.loads((ROOT / "benchmarks/fv2d/indexed-case-output-baseline.json").read_text())
+        env = os.environ | {"CFDLEAN_REVISION": baseline["CFDLEAN_REVISION"]}
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, hashes in baseline["runs"].items():
+                directory = Path(tmp) / name
+                args = ["--case", str(CASES / f"fixed-{name}.json"), "--dump"]
+                subprocess.run([BINARY, *args, "--output", directory], env=env, check=True, capture_output=True)
+                manifest = json.loads((directory / "run.json").read_text())
+                self.assertEqual(manifest.pop("arguments"), args)
+                self.assertEqual(hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest(),
+                                 hashes["manifest_without_arguments"], name)
+                actual = {str(p.relative_to(directory)): hashlib.sha256(p.read_bytes()).hexdigest()
+                          for p in directory.rglob("*.csv")}
+                self.assertEqual(actual, {k: v for k, v in hashes.items() if k != "manifest_without_arguments"})
 
-CASES = ROOT / "cases"
+    def test_indexed_steps_and_schema_errors(self):
+        case = json.loads((CASES / "fixed-scalar-triangles.json").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "case.json"
+            def solve(name, *args):
+                source.write_text(json.dumps(case))
+                directory = Path(tmp) / name
+                result = subprocess.run([BINARY, "--case", source, "--dump", "--output", directory, *args],
+                                        capture_output=True, text=True)
+                return directory, result
+
+            for steps, final in [(0, [2, 5]), (2, [1.25, 3.11328125])]:
+                case["time"]["steps"] = steps
+                directory, result = solve(str(steps))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                snapshot = Run(directory).at_time()
+                self.assertEqual([snapshot.state[i]["u"] for i in range(len(final))], final)
+                self.assertEqual(snapshot.time, steps / 8)
+
+            directory, result = solve("resize", "--cells", "3")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("$.mesh.cells", result.stderr)
+            self.assertFalse(directory.exists())
+            case["mesh"]["faces"][0]["neighbour"] = 2
+            directory, result = solve("invalid")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("$.mesh.faces[0].neighbour", result.stderr)
+            self.assertFalse(directory.exists())
+
+            case["schema_version"] = 1
+            del case["boundary_condition"]
+            directory, result = solve("version")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("$.schema_version: fv2d requires schema version 2", result.stderr)
+            self.assertFalse(directory.exists())
+
+    def test_indexed_euler_copy_owner_and_step_failure(self):
+        case = json.loads((CASES / "fixed-euler-triangles.json").read_text())
+        case["time"]["steps"] = 2
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "case.json"
+            source.write_text(json.dumps(case))
+            directory = Path(tmp) / "valid"
+            subprocess.run([BINARY, "--case", source, "--output", directory], check=True, capture_output=True)
+            run = Run(directory)
+            self.assertEqual(run.at_time().time, .25)
+            # Evaluate the physical boundary flux on the exact step-one owner states.
+            rates = ["-5/32", "-84205/203904", "68275/101952", "393762005/649638144"]
+            amounts = ["2757/256", "18639469/1631232", "-9855667/815616", "204891891499/5197105152"]
+            row = run.history[2]
+            for component, rate, amount in zip(run.components, rates, amounts):
+                self.assertAlmostEqual(float(row[f"boundary_rate_{component}"]), float(Fraction(rate)), delta=1e-13)
+                self.assertAlmostEqual(float(row[f"integral_{component}"]), float(Fraction(amount)), delta=1e-13)
+
+            case["time"]["dt"] = 2
+            source.write_text(json.dumps(case))
+            directory = Path(tmp) / "stopped"
+            result = subprocess.run([BINARY, "--case", source, "--output", directory],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("run stopped at step 1: invalid updated state in cell 1", result.stderr)
+            self.assertTrue((directory / "snapshots/solution_000000.csv").is_file())
+            self.assertFalse((directory / "run.json").exists())
+
+
 BENCHMARK = CASES / "advection2d-sine-cosine.json"
 STUDY_CASES = sorted(p for p in CASES.glob("advection2d-sine-cosine*.json") if not p.stem.endswith("-fe"))
 
