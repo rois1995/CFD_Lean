@@ -1748,6 +1748,12 @@
       <data key="node_module">benchmarks.FV1DDriverStageReplay</data>
       <data key="node_path">benchmarks/FV1DDriverStageReplay.lean</data>
     </node>
+    <node id="benchmarks.FV2DDriverStageReplay">
+      <data key="node_label">benchmarks.FV2DDriverStageReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.FV2DDriverStageReplay</data>
+      <data key="node_path">benchmarks/FV2DDriverStageReplay.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.E1.Binary64">
       <data key="node_label">benchmarks.ReviewCases.E1.Binary64</data>
       <data key="node_layer">Benchmarks</data>
@@ -5841,6 +5847,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.FV1DDriverStageReplay" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.FV2DDriverStageReplay" target="FV2Main">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Entry points</data>

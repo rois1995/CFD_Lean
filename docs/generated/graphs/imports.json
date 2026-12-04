@@ -2031,6 +2031,13 @@
       "path": "benchmarks/FV1DDriverStageReplay.lean"
     },
     {
+      "id": "benchmarks.FV2DDriverStageReplay",
+      "label": "benchmarks.FV2DDriverStageReplay",
+      "module": "benchmarks.FV2DDriverStageReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/FV2DDriverStageReplay.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.E1.Binary64",
       "label": "benchmarks.ReviewCases.E1.Binary64",
       "module": "benchmarks.ReviewCases.E1.Binary64",
@@ -7726,6 +7733,13 @@
     {
       "source": "benchmarks.FV1DDriverStageReplay",
       "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.FV2DDriverStageReplay",
+      "target": "FV2Main",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Entry points"

@@ -309,9 +309,9 @@ mathematics.
    - PR-C delivers [case-file convergence studies](../docs/guides/run-output.md#convergence-study-of-your-own-case).
    - fv1d case-file only: done. [Driver amendment 3](../specifications/FV1D-driver-amendment-3.md) ·
      [Independent acceptance](../reviews/FV1D/Case_Only_Acceptance.md)
-   - PR-D, periodic 2D case files: awaiting independent review.
-     [Driver amendment](../specifications/MD-muscl-exec-driver-amendment-1.md)
-   - [MD-BURGERS-2D](https://github.com/rois1995/CFD_Lean/pull/130) can resume on the 2D case interface after PR-D.
+   - PR-D, periodic 2D case files: done. [Driver amendment](../specifications/MD-muscl-exec-driver-amendment-1.md) ·
+     [Independent acceptance](../reviews/MD-MUSCL-X/Driver_Amendment_1_Acceptance.md)
+   - [MD-BURGERS-2D](https://github.com/rois1995/CFD_Lean/pull/130) may resume on the 2D case interface.
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be
 designed so later certification can attach to it.

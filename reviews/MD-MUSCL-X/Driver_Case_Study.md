@@ -17,17 +17,13 @@ The report includes the case hash and content, solver hash, actual argv and time
 
 ## Hosted results
 
-The [six hosted jobs](https://github.com/rois1995/CFD_Lean/actions/runs/47307739029) built
-`ca993e359e0d89f65872944a3b1d689a2680f3ed`. The table and
+The [six hosted jobs](https://github.com/rois1995/CFD_Lean/actions/runs/47337860690) built
+`f8ddc49559a4fd80bebfcc85c7d057b513244cf3`. The table and
 [full-precision CSV](Driver_Case_Study.csv) come from their study artifacts.
 All 24 mesh CSV digests and binary64 `(time, dt)` word-stream digests agree with the
 [former driver pins](../../benchmarks/fv2d/periodic-case-baseline.json).
 The largest measured differences from the [flag study](Driver_Study.md) were about `1.554e-15` across both error norms
 and `8.891e-13` across both observed orders. The respective bounds are `1e-12` and `1e-9`.
-
-After the E1I-M rebase, the version 2 decoder moved away from the newly pinned 1D schema source. Local comparisons
-with the study decoder reproduced all 24 complete `caseCheck` JSON outputs byte for byte, including sampled initial
-and exact states. The six N = 16 native runs also reproduced stdout and saved run files byte for byte.
 
 | Mesh | Reconstruction | N | L¹ | L∞ | L¹ order | L∞ order |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -58,9 +54,9 @@ and exact states. The six N = 16 native runs also reproduced stdout and saved ru
 
 | Case file | Solver SHA-256 | Artifact JSON SHA-256 |
 | --- | --- | --- |
-| `advection2d-sine-cosine.json` | `680547a60d84351531961cc1b9e00f368d60e5e8c8a7e882372517e2fe727ce9` | `1a7c38a71e419d8d10518c8ea5526a1a61833e711b7fe2db192b0bbfae2eb3be` |
-| `advection2d-sine-cosine-bj.json` | `680547a60d84351531961cc1b9e00f368d60e5e8c8a7e882372517e2fe727ce9` | `d918d84eb375e709915f8dc2f9185ccc4b1124d837e73b759ac4e10e630de694` |
-| `advection2d-sine-cosine-muscl.json` | `680547a60d84351531961cc1b9e00f368d60e5e8c8a7e882372517e2fe727ce9` | `145ca1d60cd910e877500c8434b5bdb01a246bb71c210e5e438fc78806da158e` |
-| `advection2d-sine-cosine-sheared.json` | `680547a60d84351531961cc1b9e00f368d60e5e8c8a7e882372517e2fe727ce9` | `6f1e00780308b32b222f411b831d8e13678ac8d99b0fe2b1bd7394a0cc251c4a` |
-| `advection2d-sine-cosine-sheared-bj.json` | `680547a60d84351531961cc1b9e00f368d60e5e8c8a7e882372517e2fe727ce9` | `92eacaa25b1c3f55b4cd01add527d8913bfa7b5cc343fb858b2aad7de666db45` |
-| `advection2d-sine-cosine-sheared-muscl.json` | `680547a60d84351531961cc1b9e00f368d60e5e8c8a7e882372517e2fe727ce9` | `cfab901804df515d58d16151e7eff3e28bff3d1606218768395aba595d44528a` |
+| `advection2d-sine-cosine.json` | `2758888fab6b7c2dfa7448ea255d3a6779a5b6405bd09b513dc5b3e301c3173a` | `9e9c9df345aa2098e33385b3033ea4ab081a1c76d958f0b89fd232b416b32e50` |
+| `advection2d-sine-cosine-bj.json` | `2758888fab6b7c2dfa7448ea255d3a6779a5b6405bd09b513dc5b3e301c3173a` | `513c5f99ec066889cf202b92d0cc4005fbfefb96fbd864c722eb62563ebb7393` |
+| `advection2d-sine-cosine-muscl.json` | `2758888fab6b7c2dfa7448ea255d3a6779a5b6405bd09b513dc5b3e301c3173a` | `0135faf81771b369290cbb385a8fb4d77882e95ecbbf1269b73b1126618542f1` |
+| `advection2d-sine-cosine-sheared.json` | `2758888fab6b7c2dfa7448ea255d3a6779a5b6405bd09b513dc5b3e301c3173a` | `6f16e644602e711a56da79427bf5563d1185193f47aed706e34d26cc9be69554` |
+| `advection2d-sine-cosine-sheared-bj.json` | `2758888fab6b7c2dfa7448ea255d3a6779a5b6405bd09b513dc5b3e301c3173a` | `7668e792353e7b9168ea935231ef96d0023489cfb2d78ccced84acb925ef5ef8` |
+| `advection2d-sine-cosine-sheared-muscl.json` | `2758888fab6b7c2dfa7448ea255d3a6779a5b6405bd09b513dc5b3e301c3173a` | `6950b21a8a576a2cfadba5c32e5f00a64544cfd53806bbb4dc0ef3c4528eb2db` |
