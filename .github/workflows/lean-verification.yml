@@ -115,6 +115,12 @@ jobs:
           python3 benchmarks/ReviewCases/e1s_ssprk3_oracle.py
           python3 benchmarks/ReviewCases/e1m_limiter_oracle.py
           python3 benchmarks/ReviewCases/e1i_burgers_oracle.py
+          python3 benchmarks/ReviewCases/e1im_muscl_oracle.py
+          e1im_cases=$(mktemp -d)
+          python3 benchmarks/ReviewCases/e1im_case_fixtures.py "$e1im_cases"
+          for case_file in "$e1im_cases"/*.json; do
+            ./.lake/build/bin/fv1d --case "$case_file"
+          done
           python3 benchmarks/ReviewCases/fv1d_unified_oracle.py
           PATH="$HOME/.elan/bin:$PATH" python3 benchmarks/ReviewCases/fv1d_unified_physical_reference.py
           sha256sum .lake/build/bin/e1SSPRK3Replay
