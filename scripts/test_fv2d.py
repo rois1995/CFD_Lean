@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import math
+import struct
 import subprocess
 import sys
 import tempfile
@@ -72,99 +73,177 @@ class FixedMeshDriver(unittest.TestCase):
             self.assertEqual(hashlib.sha256(output).hexdigest(), digest, (model, mesh))
 
 
+CASES = ROOT / "cases"
+BENCHMARK = CASES / "advection2d-sine-cosine.json"
+STUDY_CASES = sorted(CASES.glob("advection2d-sine-cosine*.json"))
+
+
+def benchmark():
+    return json.loads(BENCHMARK.read_text())
+
+
 class PeriodicDriver(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+
+    def solve(self, case, *args, name="run", code=0):
+        source = self.root / f"{name}.json"
+        source.write_text(json.dumps(case, allow_nan=False))
+        path = self.root / name
+        process = subprocess.run([BINARY, "--case", source, "--output", path, *args],
+                                 text=True, capture_output=True, timeout=120)
+        self.assertEqual(process.returncode, code, process.stderr)
+        return path, process
+
     def test_periodic_runs(self):
-        choices = [
-            ("cartesian", 0.0, [], "first-order", None, "forward-euler"),
-            ("sheared", -0.5, ["--recon", "muscl", "--time", "ssprk2"], "muscl", None, "ssprk2"),
-            ("sheared", 0.5, ["--recon", "muscl", "--limiter", "bj", "--time", "ssprk3"],
-             "muscl", "bj", "ssprk3"),
-        ]
-        for mesh, shear, opts, reconstruction, limiter, integrator in choices:
-            with self.subTest(mesh=mesh, shear=shear), tempfile.TemporaryDirectory() as temp:
-                path = Path(temp) / "run"
-                args = ["--model", "scalar", "--mesh", mesh, "--n", "4", *opts]
-                if mesh == "sheared":
-                    args += ["--shear", str(shear)]
-                subprocess.run([BINARY, *args, "--final-time", "0.092", "--cfl", ".3", "--output", path,
-                                "--snapshot-every", "50"], check=True, capture_output=True)
-                run = Run(path)
-                meta = run.manifest
-                self.assertEqual((meta["reconstruction"], meta["limiter"], meta["time_integrator"]),
-                                 (reconstruction, limiter, integrator))
-                self.assertEqual(meta["mesh"]["kind"], mesh)
-                self.assertEqual(meta["mesh"]["shear"], shear)
-                self.assertAlmostEqual(meta["mesh"]["edge_scale"], math.hypot(1, shear) / 4)
-                self.assertEqual(meta["steps"], len(run.history) - 1)
-                final = run.at_time()
-                self.assertEqual(final.time, 0.092)
-                cap = 0.3 / (4 * (abs(1 + shear) + 1))
-                for i, row in enumerate(run.history[1:], 1):
-                    self.assertAlmostEqual(float(row["dt"]), min(cap, 0.092 - run.times[i - 1]), places=15)
-                    self.assertAlmostEqual(float(row["drift_u"]), 0, places=14)
-                self.assertLess(float(run.history[-1]["dt"]), cap)
-                reference = run.read_snapshot(path / meta["reference"], final.step)
-                sinc = math.sin(math.pi / 4) / (math.pi / 4)
-                for snap in [run.at_time(0), reference]:
-                    for i, row in snap.state.items():
-                        x, y = (i % 4 + 0.5) / 4, (i // 4 + 0.5) / 4
-                        u = (1 + sinc * math.sin(math.tau * (x - (1 + shear) * snap.time))
-                             + sinc / 2 * math.cos(math.tau * (y + snap.time)))
-                        self.assertAlmostEqual(row["u"], u, places=14)
-                        self.assertAlmostEqual(float(run.mesh[i]["x"]), x + shear * y, places=14)
-                        self.assertTrue(math.isfinite(final.state[i]["u"]))
+        for shear in (0, -.5, .5):
+            for method, limiter, integrator in (("first-order", None, "fe"), ("muscl", "none", "ssprk2"),
+                                                  ("muscl", "barth-jespersen", "ssprk3")):
+                with self.subTest(shear=shear, method=method, limiter=limiter):
+                    case = benchmark()
+                    case["constants"][0]["value"] = str(shear)
+                    case["mesh"]["shear"] = shear
+                    case["scheme"] = {"reconstruction": method} | ({"limiter": limiter} if limiter else {})
+                    case["time"] |= {"integrator": integrator, "cfl": .3, "final_time": .092}
+                    path, process = self.solve(case, "--cells", "4", "--snapshot-every", "50",
+                                               "--dump", name=f"{shear}-{limiter}")
+                    self.assertIn("L1 errors = ", process.stdout)
+                    run = Run(path)
+                    meta = run.manifest
+                    self.assertEqual((meta["reconstruction"], meta["limiter"], meta["time_integrator"]),
+                                     (method, limiter, "forward-euler" if integrator == "fe" else integrator))
+                    self.assertEqual(meta["mesh"]["kind"], "periodic-2d")
+                    self.assertEqual(meta["mesh"]["shear"], shear)
+                    self.assertEqual(meta["case"]["overrides"], {"cells": 4, "snapshot_every": 50})
+                    self.assertEqual(meta["timestep_policy"], "adaptive-clipped")
+                    self.assertAlmostEqual(meta["mesh"]["edge_scale"], math.hypot(1, shear) / 4)
+                    self.assertEqual(run.at_time().time, .092)
+                    cap = .3 * .25 / (abs(1 + shear) + 1)
+                    for i, row in enumerate(run.history[1:], 1):
+                        self.assertEqual(float(row["dt"]), min(cap, .092 - run.times[i - 1]))
+                        self.assertAlmostEqual(float(row["drift_u"]), 0, delta=2e-14)
+                    self.assertLess(float(run.history[-1]["dt"]), cap)
+                    reference = run.read_snapshot(path / meta["reference"], run.at_time().step)
+                    sinc = math.sin(math.pi / 4) / (math.pi / 4)
+                    for snap in (run.at_time(0), reference):
+                        for i, row in snap.state.items():
+                            x, y = (i % 4 + .5) / 4, (i // 4 + .5) / 4
+                            u = (1 + sinc * math.sin(math.tau * (x - (1 + shear) * snap.time))
+                                 + sinc / 2 * math.cos(math.tau * (y + snap.time)))
+                            self.assertAlmostEqual(row["u"], u, delta=2e-14)
+                            self.assertEqual(float(run.mesh[i]["x"]), x + shear * y)
 
     def test_first_order_periodic_step(self):
-        with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "run"
-            subprocess.run([BINARY, "--model", "scalar", "--mesh", "cartesian", "--n", "4",
-                            "--final-time", ".01", "--output", path], check=True, capture_output=True)
-            run = Run(path)
-            self.assertEqual(run.manifest["steps"], 1)
-            initial, final = run.snapshot(0).state, run.snapshot(1).state
-            for i, state in initial.items():
-                west, north = 4 * (i // 4) + (i % 4 - 1) % 4, (i + 4) % 16
-                expected = state["u"] - 0.04 * (2 * state["u"] - initial[west]["u"] - initial[north]["u"])
-                self.assertAlmostEqual(final[i]["u"], expected, places=14)
+        case = benchmark()
+        case["model"]["velocity"] = [-2, .5]
+        case["mesh"]["shear"] = -.5
+        case["time"] |= {"integrator": "fe", "final_time": .01}
+        del case["exact_solution"]
+        path, _ = self.solve(case, "--cells", "4")
+        run = Run(path)
+        self.assertEqual(run.manifest["steps"], 1)
+        self.assertIsNone(run.manifest["reference"])
+        initial, final = run.snapshot(0).state, run.snapshot(1).state
+        for i, state in initial.items():
+            east, south = 4 * (i // 4) + (i % 4 + 1) % 4, (i - 4) % 16
+            expected = state["u"] - .04 * (1.75 * (state["u"] - initial[east]["u"])
+                                          + .5 * (state["u"] - initial[south]["u"]))
+            self.assertAlmostEqual(final[i]["u"], expected, delta=2e-14)
 
-    def test_periodic_study(self):
-        with tempfile.TemporaryDirectory() as temp, redirect_stdout(io.StringIO()):
-            path = Path(temp) / "study"
-            study(path, BINARY, [2, 4], "test-revision")
-            data = json.loads((path / "convergence.json").read_text())
-            self.assertTrue((path / "convergence.csv").is_file())
-            self.assertEqual(len(data["results"]), 12)
-            self.assertEqual(data["solver_sha256"], hashlib.sha256(BINARY.read_bytes()).hexdigest())
-            self.assertEqual({run["revision"] for run in data["runs"]}, {"test-revision"})
-            for first, second in zip(data["results"][::2], data["results"][1::2]):
-                self.assertEqual(first["time"], 0.5)
-                self.assertEqual(second["time"], 0.5)
+    def test_periodic_study_and_baseline(self):
+        baseline = json.loads((ROOT / "benchmarks/fv2d/periodic-case-baseline.json").read_text())
+        for source in STUDY_CASES:
+            with self.subTest(case=source.name), redirect_stdout(io.StringIO()):
+                path = self.root / source.stem
+                study(path, BINARY, source, [8, 16], "test-revision")
+                data = json.loads((path / "convergence.json").read_text())
+                self.assertTrue((path / "convergence.csv").is_file())
+                self.assertEqual(len(data["results"]), 2)
+                self.assertEqual(data["case"]["sha256"], hashlib.sha256(source.read_bytes()).hexdigest())
+                self.assertEqual({run["revision"] for run in data["runs"]}, {"test-revision"})
+                first, second = data["results"]
+                self.assertEqual((first["time"], second["time"]), (.5, .5))
                 for norm in ("l1", "linf"):
                     self.assertIsNone(first[f"order_{norm}"])
-                    self.assertAlmostEqual(second[f"order_{norm}"],
-                                           math.log2(first[norm] / second[norm]))
+                    self.assertAlmostEqual(second[f"order_{norm}"], math.log2(first[norm] / second[norm]))
+                for key, value in baseline[f"{second['mesh']}-16"].items():
+                    self.assertEqual(data["runs"][1][key], value)
 
-    def test_reject_invalid_periodic_inputs(self):
-        cart = ["--model", "scalar", "--mesh", "cartesian"]
-        shear = ["--model", "scalar", "--mesh", "sheared"]
-        invalid = [
-            cart, cart + ["--n", "1"], cart + ["--n", "2", "--n", "3"],
-            cart + ["--n", "2", "--cfl"], cart + ["--n", "2", "--unknown", "1"],
-            cart + ["--n", "2", "--shear", "0"],
-            cart + ["--n", "2", "--limiter", "bj"],
-            cart + ["--n", "2", "--recon", "weno"],
-            cart + ["--n", "2", "--time", "rk4"],
-            cart + ["--n", "2", "--cfl", "0"], cart + ["--n", "2", "--cfl", "1.1"],
-            cart + ["--n", "2", "--cfl", "inf"], cart + ["--n", "2", "--final-time", "-1"],
-            shear + ["--n", "2"], shear + ["--n", "2", "--shear", "nan"],
-            shear + ["--n", "2", "--shear", "1" + "0" * 200],
-            # Both inputs and the geometry are finite, but the step cap underflows.
-            shear + ["--n", "2", "--shear", "1" + "0" * 100, "--cfl", "." + "0" * 299 + "1"],
-            ["--model", "euler", "--mesh", "cartesian", "--n", "2"],
+    def test_schedules_and_step_cap(self):
+        case = benchmark()
+        for policy, dts in [("fixed", [.09 / 3] * 3), ("adaptive", [.03125, .03125, .09 - .0625])]:
+            with self.subTest(policy=policy):
+                case["time"] |= {"policy": policy, "final_time": .09, "cfl_max": .25}
+                path, _ = self.solve(case, "--cells", "4", name=policy)
+                run = Run(path)
+                self.assertEqual([float(r["dt"]) for r in run.history[1:]], dts)
+                self.assertEqual(run.manifest["final_time"], .09)
+                self.assertEqual(run.manifest["run_summary"]["stage_cfl_above_planned"], 0)
+                self.assertEqual(run.manifest["parameters"]["cfl_max"], .25)
+        del case["time"]["final_time"]
+        for count in (0, 3):
+            case["time"] |= {"policy": "fixed", "steps": count}
+            path, _ = self.solve(case, "--cells", "4", name=f"count{count}")
+            run = Run(path)
+            self.assertEqual(run.manifest["steps"], count)
+            self.assertEqual(run.manifest["final_time"], count * .03125)
+            if count == 0:
+                self.assertEqual(set(run.paths), {0})
+        case["time"]["steps"] = 10**9 + 1
+        path, process = self.solve(case, "--cells", "4", name="capped", code=2)
+        self.assertIn("step limit", process.stderr)
+        self.assertFalse(path.exists())
+
+    def test_stage_cfl_stop(self):
+        case = benchmark()
+        case["model"]["velocity"] = [1.2e23, 0]
+        case["time"] = {"integrator": "fe", "cfl": 1e-300, "cfl_max": 1e-300, "steps": 1}
+        path, result = self.solve(case, "--cells", "2", code=2)
+        self.assertIn("stage 1 cell 0: CFL stop", result.stderr)
+        self.assertFalse((path / "run.json").exists())
+        self.assertTrue((path / "snapshots/solution_000000.csv").is_file())
+
+    def test_reject_retired_options_before_output(self):
+        pairs = [
+            ("--n", "4", "mesh.cells"), ("--shear", ".5", "mesh.shear"),
+            ("--recon", "muscl", "scheme.reconstruction"), ("--limiter", "bj", "scheme.limiter"),
+            ("--time", "ssprk2", "time.integrator"), ("--final-time", ".2", "time.final_time"),
+            ("--cfl", ".1", "time.cfl"), ("--mesh", "cartesian", "mesh.kind"),
+            ("--mesh", "sheared", "mesh.kind"),
         ]
-        for args in invalid:
-            with self.subTest(args=args):
-                self.assertEqual(subprocess.run([BINARY, *args], capture_output=True).returncode, 2)
+        directory = self.root / "rejected"
+        for flag, value, key in pairs:
+            for spell in ([flag, value], [f"{flag}={value}"]):
+                for prefix in (["--case", BENCHMARK], ["--model", "scalar"]):
+                    with self.subTest(flag=spell, prefix=prefix):
+                        result = subprocess.run([BINARY, *prefix, *spell, "--output", directory],
+                                                capture_output=True, text=True)
+                        self.assertEqual(result.returncode, 1)
+                        self.assertIn(f"{flag} was retired; set {key}", result.stderr)
+                        self.assertIn("docs/guides/case-files.md", result.stderr)
+                        self.assertFalse(directory.exists())
+        for flag in ("--e1-budget", "--e1s-budget"):
+            result = subprocess.run([BINARY, "--case", BENCHMARK, flag, "1/1", "--output", directory],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("do not support certification budgets", result.stderr)
+            self.assertFalse(directory.exists())
+
+    def test_invalid_cases_do_not_write_output(self):
+        variants = [
+            ("mesh", "shear", 1e200, "invalid periodic geometry"),
+            ("time", "cfl_max", .1, "$.time.cfl_max"),
+            ("initial_condition", "u", "1 / 0", "$.initial_condition.u"),
+            ("exact_solution", "u", "1 / (t - 0.5)", "$.exact_solution.u"),
+        ]
+        for i, (section, key, value, message) in enumerate(variants):
+            case = benchmark()
+            case[section][key] = value
+            path, result = self.solve(case, "--cells", "4", name=str(i), code=1)
+            self.assertIn(message, result.stderr)
+            self.assertFalse(path.exists())
 
 
 if __name__ == "__main__":

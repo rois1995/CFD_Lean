@@ -265,7 +265,8 @@ def Scope.exact (consts : Array String) : Scope :=
 /-- Physical coordinates of a periodic 2D condition. -/
 def Scope.planar (consts : Array String) (hasTime : Bool) : Scope :=
   let scope := if hasTime then Scope.exact consts else Scope.initial consts
-  { scope with vars := ("y", .y) :: scope.vars,
+  { scope with
+    vars := ("y", .y) :: scope.vars
     hidden := ("xi", "use physical x and y in a 2D condition") ::
       scope.hidden.filter (fun entry => entry.1 != "y" && entry.1 != "xi") }
 

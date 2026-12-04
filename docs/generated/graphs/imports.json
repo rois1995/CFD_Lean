@@ -1793,6 +1793,13 @@
       "path": "CaseFile/Mesh.lean"
     },
     {
+      "id": "CaseFile.Planar",
+      "label": "CaseFile.Planar",
+      "module": "CaseFile.Planar",
+      "layer": "Entry points",
+      "path": "CaseFile/Planar.lean"
+    },
+    {
       "id": "CaseFile.Sample",
       "label": "CaseFile.Sample",
       "module": "CaseFile.Sample",
@@ -7095,7 +7102,7 @@
     },
     {
       "source": "CaseCheckMain",
-      "target": "CaseFile",
+      "target": "CaseFile.Planar",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Entry points"
@@ -7110,6 +7117,20 @@
     {
       "source": "CaseFile.Mesh",
       "target": "CaseFile.Schema",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile.Planar",
+      "target": "CFDLean.Exec.PeriodicMeshSeam",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CaseFile.Planar",
+      "target": "CaseFile",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Entry points"
@@ -7491,6 +7512,20 @@
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"
+    },
+    {
+      "source": "FV2Main",
+      "target": "CaseFile.Planar",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "FV2Main",
+      "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
     },
     {
       "source": "FV2Main",

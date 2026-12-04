@@ -522,7 +522,7 @@ class SchemaTests(unittest.TestCase):
         self.rejects(self.mutated(base, ["time", "cfl"], 0), "$.time.cfl: must be greater than zero")
         self.rejects(json.dumps(self.mutated(base, ["time", "cfl"], 12345)).replace("12345", "1e999"),
                      "$.time.cfl: number is out of the binary64 range")
-        self.rejects(self.mutated(base, ["schema_version"], 2), "$.schema_version: unsupported schema version 2")
+        self.rejects(self.mutated(base, ["schema_version"], 3), "$.schema_version: unsupported schema version 3")
         self.rejects(self.mutated(base, ["mesh"], []), "$.mesh: expected an object, found an array")
         self.rejects(self.mutated(base, ["description"], 3), "$.description: expected a string")
         self.rejects(self.mutated(base, ["constants"], {}), "$.constants: expected an array")
@@ -612,6 +612,77 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         result = subprocess.run([CASECHECK, "/nonexistent/case.json"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 1)
+
+
+class PlanarSchemaTests(unittest.TestCase):
+    def setUp(self):
+        self.case = json.loads((ROOT / "cases/advection2d-sine-cosine-sheared.json").read_text())
+        self.case["mesh"]["cells"] = 3
+
+    def test_planar_rejections(self):
+        variants = [
+            ("mesh", "grading", {"kind": "uniform"}, "$.mesh.grading"),
+            ("mesh", "cells", 1, "$.mesh.cells"),
+            ("mesh", "cells", 4000, "squared cell count"),
+            ("mesh", "shear", "nan", "$.mesh.shear"),
+            ("mesh", "shear", 1e200, "invalid periodic geometry"),
+            ("model", "velocity", None, "$.model.velocity"),
+            ("model", "velocity", [1], "$.model.velocity"),
+            ("model", "name", "burgers", "advection"),
+            ("scheme", "reconstruction", "weno-js5", "first-order, muscl"),
+            ("scheme", "limiter", "barth-jespersen", "limiter is only used with muscl"),
+            ("initial_condition", "u", "xi", "physical x and y"),
+            ("initial_condition", "u", "t", "only available in exact_solution"),
+            ("exact_solution", "u", "eta", "unknown name 'eta'"),
+            ("initial_condition", "sampling", {"kind": "composite", "subcells": 10000, "points": 8},
+             "cells × points per cell"),
+        ]
+        for section, key, value, message in variants:
+            with self.subTest(section=section, key=key, value=value):
+                case = self.case | {section: self.case[section] | {key: value}}
+                if key == "velocity" and value is None:
+                    del case[section][key]
+                code, err = run(case, "--time", "0")
+                self.assertEqual(code, 1)
+                self.assertIn(message, err)
+        for limiter in ("minmod", "mc", "superbee", "vanleer", "vanalbada", "bj"):
+            case = self.case | {"scheme": {"reconstruction": "muscl", "limiter": limiter}}
+            code, err = run(case, "--time", "0")
+            self.assertEqual(code, 1)
+            self.assertIn("none, barth-jespersen", err)
+        case = burgers() | {"scheme": {"reconstruction": "muscl", "limiter": "barth-jespersen"}}
+        code, err = run(case)
+        self.assertEqual(code, 1)
+        self.assertIn("none, minmod, mc, superbee, vanleer, vanalbada", err)
+        code, err = run(burgers() | {"mesh": self.case["mesh"]})
+        self.assertEqual(code, 1)
+        self.assertIn("$.mesh.kind", err)
+
+    def test_geometry_and_tensor_sampling(self):
+        q = 1 / 3
+        shear = self.case["mesh"]["shear"]
+        def point(i, j):
+            return i * q + shear * (j * q), j * q
+
+        for sampling in ({"kind": "center"}, {"kind": "gauss", "points": 3},
+                         {"kind": "composite", "subcells": 3, "points": 2}):
+            with self.subTest(sampling=sampling):
+                field = "y^2 + (x-0.5*y)^2"
+                case = self.case | {"initial_condition": {"sampling": sampling, "u": field},
+                                    "exact_solution": {"sampling": sampling, "u": field + " + t"}}
+                code, out = run(case, "--time", "1/8")
+                self.assertEqual(code, 0, out)
+                self.assertEqual((out["mesh"]["cells"], out["mesh"]["total_cells"]), (3, 9))
+                for i, center in enumerate(out["centers"]):
+                    row, col = divmod(i, 3)
+                    self.assertEqual(center, list(map(word, point(col + 0.5, row + 0.5))))
+                    self.assertEqual(out["vertices"][i], [list(map(word, point(x, y))) for x, y in (
+                        (col, row), (col + 1, row), (col + 1, row + 1), (col, row + 1))])
+                    mean = ((col + .5)*q)**2 + ((row + .5)*q)**2
+                    if sampling["kind"] != "center":
+                        mean += q*q/6
+                    self.assertAlmostEqual(f64(out["initial_condition"]["state"][i][0]), mean, delta=2e-15)
+                    self.assertAlmostEqual(f64(out["exact_solution"]["state"][i][0]), mean + .125, delta=2e-15)
 
 
 class MeshTests(unittest.TestCase):

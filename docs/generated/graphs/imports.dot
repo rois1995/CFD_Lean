@@ -255,6 +255,7 @@ digraph {
   "CaseFile.Expr" [label="CaseFile.Expr", layer="Entry points", module="CaseFile.Expr", path="CaseFile/Expr.lean"];
   "CaseFile.Float64" [label="CaseFile.Float64", layer="Entry points", module="CaseFile.Float64", path="CaseFile/Float64.lean"];
   "CaseFile.Mesh" [label="CaseFile.Mesh", layer="Entry points", module="CaseFile.Mesh", path="CaseFile/Mesh.lean"];
+  "CaseFile.Planar" [label="CaseFile.Planar", layer="Entry points", module="CaseFile.Planar", path="CaseFile/Planar.lean"];
   "CaseFile.Sample" [label="CaseFile.Sample", layer="Entry points", module="CaseFile.Sample", path="CaseFile/Sample.lean"];
   "CaseFile.Schema" [label="CaseFile.Schema", layer="Entry points", module="CaseFile.Schema", path="CaseFile/Schema.lean"];
   "CaseFile.Sha256" [label="CaseFile.Sha256", layer="Entry points", module="CaseFile.Sha256", path="CaseFile/Sha256.lean"];
@@ -1012,9 +1013,11 @@ digraph {
   "CFDLean" -> "CFDLean.Time.ExplicitEuler" [kind="import", source_layer="Library", target_layer="Time"];
   "CFDLean" -> "CFDLean.Time.ForwardEuler" [kind="import", source_layer="Library", target_layer="Time"];
   "CFDLean" -> "CFDLean.Time.SSP" [kind="import", source_layer="Library", target_layer="Time"];
-  "CaseCheckMain" -> "CaseFile" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseCheckMain" -> "CaseFile.Planar" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "CaseFile.Expr" -> "CaseFile.Float64" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "CaseFile.Mesh" -> "CaseFile.Schema" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "CaseFile.Planar" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "CaseFile.Planar" -> "CaseFile" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "CaseFile.Sample" -> "CaseFile.Mesh" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "CaseFile.Schema" -> "CaseFile.Expr" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "CaseFile" -> "CaseFile.Expr" [kind="import", source_layer="Entry points", target_layer="Entry points"];
@@ -1069,6 +1072,8 @@ digraph {
   "FV2Main" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV2Main" -> "CaseFile.Planar" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "FV2Main" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CaseFile" [kind="import", source_layer="Entry points", target_layer="Entry points"];
