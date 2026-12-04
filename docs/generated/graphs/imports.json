@@ -260,6 +260,20 @@
       "path": "CFDLean/Exec/E1/DyadicInterval.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.EulerInterval",
+      "label": "CFDLean.Exec.E1.EulerInterval",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/EulerInterval.lean"
+    },
+    {
+      "id": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "label": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/EulerIntervalTrajectory.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.ExactStep",
       "label": "CFDLean.Exec.E1.ExactStep",
       "module": "CFDLean.Exec.E1.ExactStep",
@@ -1982,6 +1996,13 @@
       "path": "StatementChecks.lean"
     },
     {
+      "id": "benchmarks.E1EulerIntervalReplay",
+      "label": "benchmarks.E1EulerIntervalReplay",
+      "module": "benchmarks.E1EulerIntervalReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1EulerIntervalReplay.lean"
+    },
+    {
       "id": "benchmarks.E1IntervalLimiterReplay",
       "label": "benchmarks.E1IntervalLimiterReplay",
       "module": "benchmarks.E1IntervalLimiterReplay",
@@ -2546,6 +2567,20 @@
     {
       "source": "CFDLean.Exec.E1.Budget",
       "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.EulerInterval",
+      "target": "CFDLean.Exec.E1.IntervalLimiter",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "target": "CFDLean.Exec.E1.EulerInterval",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6479,6 +6514,20 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.E1.EulerInterval",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.E1.ExactStep",
       "kind": "import",
       "source_layer": "Library",
@@ -7543,6 +7592,13 @@
     },
     {
       "source": "FVMain",
+      "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FVMain",
       "target": "CFDLean.Exec.E1.IntervalLimiter",
       "kind": "import",
       "source_layer": "Entry points",
@@ -7694,6 +7750,20 @@
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Library"
+    },
+    {
+      "source": "benchmarks.E1EulerIntervalReplay",
+      "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.E1EulerIntervalReplay",
+      "target": "CFDLean.Exec.E1.Limiter",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.E1IntervalLimiterReplay",

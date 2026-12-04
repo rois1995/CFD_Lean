@@ -246,6 +246,14 @@
       <data key="node_parent">machine_arithmetic</data>
       <data key="node_status">accepted</data>
     </node>
+    <node id="e1e">
+      <data key="node_docs">["references/E1E.md", "reviews/E1E/Contract_Freeze.md"]</data>
+      <data key="node_evidence">[{"id": "E1E", "paths": ["specifications/E1E-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_kind">certificate</data>
+      <data key="node_label">E1E dyadic trajectory certificate for first-order Euler</data>
+      <data key="node_parent">machine_arithmetic</data>
+      <data key="node_status">implemented</data>
+    </node>
     <node id="multidimensional">
       <data key="node_docs">[]</data>
       <data key="node_evidence">[]</data>
@@ -516,6 +524,9 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="machine_arithmetic" target="e1i_m">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="machine_arithmetic" target="e1e">
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="cfd_lean" target="multidimensional">

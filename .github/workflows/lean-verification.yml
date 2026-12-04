@@ -144,6 +144,25 @@ jobs:
           LEAN_PATH="$e1im_baseline:$e1im_lean_path" python3 benchmarks/ReviewCases/e1im_driver_replay.py \
             --fv1d .lake/build/bin/fv1d --revision "$(git rev-parse HEAD)" --replay-output "$e1im_replay" \
             --baseline "$e1im_baseline/FVMain.lean" --lean "$HOME/.elan/bin/lean"
+      - name: Replay Euler interval controls and measure qualification horizons
+        if: steps.docs.outputs.only != 'true'
+        run: |
+          set -euo pipefail
+          ~/.elan/bin/lake build --wfail e1EulerIntervalReplay
+          git rev-parse HEAD
+          ~/.elan/bin/lean --version
+          uname -sm
+          sha256sum .lake/build/bin/e1EulerIntervalReplay .lake/build/bin/fv1d
+          .lake/build/bin/e1EulerIntervalReplay --measure
+          e1e_baseline=$(mktemp -d)
+          git show 1cc3a42f38a24d7f77d655106a185441ac805ace:RunOutput.lean > "$e1e_baseline/RunOutput.lean"
+          git show 1cc3a42f38a24d7f77d655106a185441ac805ace:FVMain.lean > "$e1e_baseline/FVMain.lean"
+          e1e_lean_path=$(~/.elan/bin/lake env printenv LEAN_PATH)
+          LEAN_PATH="$e1e_lean_path" ~/.elan/bin/lean --root="$e1e_baseline" \
+            -o "$e1e_baseline/RunOutput.olean" "$e1e_baseline/RunOutput.lean"
+          LEAN_PATH="$e1e_baseline:$e1e_lean_path" python3 benchmarks/ReviewCases/e1e_driver_replay.py \
+            --fv1d .lake/build/bin/fv1d --revision "$(git rev-parse HEAD)" \
+            --baseline "$e1e_baseline/FVMain.lean" --lean "$HOME/.elan/bin/lean"
       - name: Build Burgers modules
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Schemes.Burgers.Controls CFDLean.Schemes.Burgers.GridControls CFDLean.Schemes.Burgers.StabilityControls CFDLean.Schemes.Burgers.SSPControls CFDLean.Schemes.Burgers.MusclControls CFDLean.Schemes.Burgers.LimiterControls CFDLean.Entropy.Scalar.Controls CFDLean.Discrete.Periodic.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformControls CFDLean.Schemes.Euler.NonuniformControls CFDLean.Exec.NonuniformControls CFDLean.Exec.NonuniformKernelSmoke

@@ -10496,6 +10496,188 @@
       ],
       "summary": "The case evidence scope is precisely uniform Burgers MUSCL.",
       "source": "references/E1I-M.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.checkedSqrt_encloses",
+      "id": "E1E-1",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Exact rational square checks imply inclusion of the real square root.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.sqrtInterval_encloses",
+      "id": "E1E-1",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The dyadic square-root operation encloses the real square root.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.evalSqrt_fits",
+      "id": "E1E-1",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The absorbing interval square-root callback refines real square root.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.auditEulerState_sound",
+      "id": "E1E-1",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful state audit proves the density and pressure floors for every enclosed state.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.eulerStage_admissible",
+      "id": "E1E-1",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every exact state used in a successfully audited Forward Euler stage satisfies the floors.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.eulerSpeed_fits",
+      "id": "E1E-1",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The interval face dissipation speed encloses the real Euler Rusanov speed.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.firstOrderEuler_valid_irrelevant",
+      "id": "E1E-2",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The first-order uniform dispatch is independent of the validity callback.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.auditedEulerStep_eq",
+      "id": "E1E-2",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful audited FE or SSPRK3 evaluation invokes the original Euler dispatch.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.auditedEulerStep_fits",
+      "id": "E1E-2",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Successful audited dispatch encloses the exact-real Euler step.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.unpackEuler_packEuler",
+      "id": "E1E-2",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Packing and unpacking preserves every conserved cell component.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.packEuler_unpackEuler",
+      "id": "E1E-2",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A complete cell-major array of components round-trips exactly.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.eulerAdapter_sound",
+      "id": "E1E-2",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Euler adapter encloses the exact step on its flattened component array.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.checkEuler_sound",
+      "id": "E1E-2",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An accepted trajectory binds all step words and bounds every component discrepancy.",
+      "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.eulerScopeReason_none_iff",
+      "id": "E1E-3",
+      "milestone": "E1E",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The resolved scope predicate selects uniform first-order Euler FE and SSPRK3.",
+      "source": "references/E1E.md"
     }
   ]
 }
