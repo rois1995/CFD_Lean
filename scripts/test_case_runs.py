@@ -37,13 +37,6 @@ def word(x):
     return str(struct.unpack("<Q", struct.pack("<d", x))[0])
 
 
-def ulps(a, b):
-    def key(v):
-        i = struct.unpack("<q", struct.pack("<d", v))[0]
-        return i if i >= 0 else -(i & 0x7FFFFFFFFFFFFFFF)
-    return abs(key(a) - key(b))
-
-
 def rows(path):
     with Path(path).open(newline="") as file:
         return list(csv.DictReader(file))
@@ -92,29 +85,42 @@ class CaseRunTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return directory, json.loads((directory / "run.json").read_text()), result.stdout
 
-    def run_cli(self, *args, name="cli", every=1, revision="regression"):
-        directory = self.root / name
-        result = fv1d(*args, "--output", directory, "--snapshot-every", every, revision=revision)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        return directory, json.loads((directory / "run.json").read_text())
-
     def assert_rejected(self, fragment, *args, case=None, code=1):
         path = self.write(case) if case is not None else None
         directory = self.root / "rejected"
         result = fv1d(*(["--case", path] if path else []), *args, "--output", directory)
         self.assertEqual(result.returncode, code, result.stderr)
         self.assertIn(fragment, result.stderr)
+        self.assertFalse(result.stdout)
         self.assertFalse(directory.exists(), "an invalid case must not create the output directory")
+        return result
 
     # ---------------------------------------------------------------------------------------------------------------
     def test_cli_conflicts(self):
         case = self.write(burgers_case())
-        for extra in [["--model", "burgers"], ["--integrator", "fe"], ["--cfl", ".2"], ["--cfl-max", "1"], ["--timestep", "fixed"],
-                      ["--final-time", ".1"], ["--steps", "2"], ["--muscl"], ["--limiter", "minmod"], ["--weno"],
-                      ["--widths", ".5,.5"]]:
-            with self.subTest(extra=extra):
-                self.assert_rejected(f"--case cannot be combined with {extra[0]}", "--case", case, *extra)
-        self.assert_rejected("--case cannot be combined with the positional argument '8'", "--case", case, "8")
+        retired = [
+            (["--model", "burgers"], "model.name"),
+            (["--integrator", "fe"], "time.integrator"),
+            (["--cfl", ".2"], "time.cfl"),
+            (["--cfl-max", "1"], "time.cfl_max"),
+            (["--timestep", "fixed"], "time.policy"),
+            (["--final-time", ".1"], "time.final_time"),
+            (["--steps", "2"], "time.steps"),
+            (["--muscl"], "scheme.reconstruction"),
+            (["--limiter", "minmod"], "scheme.reconstruction and scheme.limiter"),
+            (["--weno"], "scheme.reconstruction"),
+            (["--widths", ".5,.5"], "mesh.grading"),
+        ]
+        for extra, key in retired:
+            for prefix in ([], ["--case", case]):
+                with self.subTest(extra=extra, prefix=prefix):
+                    rejected = self.assert_rejected(f"{extra[0]} was retired; set {key}", *prefix, *extra)
+                    self.assertIn("docs/guides/case-files.md", rejected.stderr)
+        rejected = self.assert_rejected("positional argument '8' was retired", "--case", case, "8")
+        self.assertIn("mesh.cells", rejected.stderr)
+        self.assertIn("docs/guides/case-files.md", rejected.stderr)
+        self.assert_rejected("usage: fv1d --case FILE")
+        self.assertIn("usage: fv1d --case FILE", fv1d().stderr)
         self.assert_rejected("specify --case only once", "--case", case, "--case", case)
         self.assert_rejected("--cells needs an integer >= 1", "--case", case, "--cells", "0")
         self.assert_rejected("unknown option --bogus", "--case", case, "--bogus")
@@ -150,9 +156,6 @@ class CaseRunTests(unittest.TestCase):
             time={"integrator": "fe", "cfl": 0.2, "steps": 1000000001}), code=2)
         self.assert_rejected("more than 1000000000 time steps", case=burgers_case(
             time={"integrator": "fe", "cfl": 1e-6, "final_time": 1000}), code=2)
-        result = fv1d("--model", "burgers", "4", "--steps", "1000000001")
-        self.assertEqual(result.returncode, 2)
-        self.assertIn("the run needs more than 1000000000 time steps (step limit)", result.stderr)
 
     def test_case_cfl_max_controls_stage_stop(self):
         time = {"integrator": "ssprk3", "cfl": .12, "steps": 13}
@@ -174,19 +177,18 @@ class CaseRunTests(unittest.TestCase):
         self.assert_rejected("$.time.cfl_max: must be greater than or equal to $.time.cfl",
                              case={**case, "time": {**time, "cfl_max": .1}})
 
-    def test_flag_rounding(self):
-        for text in [".2", "0.4", "1e-3", "2.5E-1", "0.1e1"]:
-            with self.subTest(cfl=text):
-                directory, manifest = self.run_cli("--model", "burgers", "4", "--steps", "1", "--cfl", text,
-                                                   name=f"cfl{text}")
-                self.assertEqual(word(manifest["cfl_limit"]), word(float(text)))
-                self.assertEqual(word(manifest["parameters"]["cfl"]), word(float(text)))
-                _, manifest = self.run_cli("--model", "burgers", "4", "--steps", "1", "--cfl", text,
-                                             "--cfl-max", text, name=f"max{text}")
-                self.assertEqual(word(manifest["parameters"]["cfl_max"]), word(float(text)))
-                directory, manifest = self.run_cli("--model", "burgers", "4", "--final-time", text, "--cfl", ".2",
-                                                   name=f"time{text}")
-                self.assertEqual(word(manifest["parameters"]["final_time"]), word(float(text)))
+    def test_case_time_rounding(self):
+        for text in ["0.2", "0.4", "1e-3", "2.5E-1", "0.1e1"]:
+            with self.subTest(value=text):
+                for key in ("cfl", "cfl_max", "final_time"):
+                    time = {"integrator": "fe", "cfl": .2 if key == "final_time" else .0001}
+                    if key != "final_time":
+                        time["steps"] = 1
+                    time[key] = 1234567
+                    case = burgers_case(cells=4, time=time)
+                    raw = json.dumps(case).replace("1234567", text)
+                    _, manifest, _ = self.run_case(raw, name=f"{key}{text}")
+                    self.assertEqual(word(manifest["parameters"][key]), word(float(text)))
 
     def test_muscl_default(self):
         widths = {"kind": "widths", "values": [0.125] * 8}
@@ -195,15 +197,9 @@ class CaseRunTests(unittest.TestCase):
                                        name="missing")
         explicit, m2, _ = self.run_case(burgers_case(scheme={"reconstruction": "muscl", "limiter": "none"}, time=time,
                                                      grading=widths), name="explicit")
-        cli, m3 = self.run_cli("--model", "burgers", "8", "--muscl", "--integrator", "fe", "--timestep", "adaptive",
-                               "--cfl", ".3", "--final-time", ".05", "--widths", ",".join([".125"] * 8))
-        self.assertEqual(m1["limiter"], "none")
-        for other in (explicit, cli):
-            # With explicit widths the built-in sine uses the same centers and tau*x == (2*pi)*x, so all agree bitwise.
-            for name in ("mesh.csv", "diagnostics.csv"):
-                self.assertEqual((missing / name).read_bytes(), (other / name).read_bytes(), name)
-            for snapshot in sorted((missing / "snapshots").glob("*.csv")):
-                self.assertEqual(snapshot.read_bytes(), (other / "snapshots" / snapshot.name).read_bytes())
+        self.assertEqual((m1["limiter"], m2["limiter"]), ("none", "none"))
+        for path in missing.rglob("*.csv"):
+            self.assertEqual(path.read_bytes(), (explicit / path.relative_to(missing)).read_bytes(), path)
 
     def test_manifest_provenance(self):
         path = CASES / "burgers-square-wave.json"
@@ -268,62 +264,40 @@ class CaseRunTests(unittest.TestCase):
         self.assertEqual(manifest["steps"], 1)
         self.assertEqual(manifest["final_time"], 0.1)
         self.assertTrue(all(float(r["u"]) == 0 for r in rows(directory / "snapshots/solution_000001.csv")))
-        self.assert_rejected("zero initial speed requires --final-time", case=burgers_case(u="0"), code=2)
+        self.assert_rejected("zero initial speed requires time.final_time", case=burgers_case(u="0"), code=2)
 
-    def test_burgers_regression(self):
-        case, cm, stdout = self.run_case(CASES / "burgers-sine.json", name="case", every=200)
-        built, bm = self.run_cli("--model", "burgers", "200", "--steps", "200", "--cfl", ".4", name="built", every=200)
-        self.assertEqual((case / "mesh.csv").read_bytes(), (built / "mesh.csv").read_bytes())
-        self.assertEqual((cm["steps"], cm["mesh"]["kind"]), (bm["steps"], "uniform"))
-        dc, db = rows(case / "diagnostics.csv"), rows(built / "diagnostics.csv")
-        self.assertEqual([r["dt"] for r in dc], [r["dt"] for r in db])
-        start = [(float(a["u"]), float(b["u"])) for a, b in zip(rows(case / "snapshots/solution_000000.csv"),
-                                                              rows(built / "snapshots/solution_000000.csv"))]
-        self.assertLessEqual(max(ulps(a, b) for a, b in start), 256)
-        self.assertLessEqual(max(abs(a - b) for a, b in start), 1e-15)
-        final = [(float(a["u"]), float(b["u"])) for a, b in zip(rows(case / "snapshots/solution_000200.csv"),
-                                                              rows(built / "snapshots/solution_000200.csv"))]
-        self.assertLessEqual(max(abs(a - b) for a, b in final), 1e-14)
-        self.assertEqual(cm["exact_real_refinement"], bm["exact_real_refinement"])
+    def test_original_case_outputs(self):
+        # CSVs from the same cases and cadence on the amendment-2 base (22bf0fcf).
+        expected = {
+            "burgers-sine.json": "3058734ee7cf13f4627ae2bdc5c6b3fd6d15632d125df3703e269d9fcbb7ef39",
+            "euler-density-wave.json": "a58241b2627f8e17b1fe8b4a9e8e183918593456e55eeb9fd085ca36406536c5",
+            "burgers-square-wave.json": "4d0c65f5f836cb30f19cd7a856c3eff39bb2c51271e38fd35aded409629e5ea7",
+            "euler-periodic-shock-tube.json": "12311dfe98e7eec0037b31070da764bfd2fed02e42f12564733b870739835ed9",
+            "euler-shock-tube-adaptive.json": "1debd78c5067e7402c4a3c21ed0283c1e1fe7481fb5ee39057cb81cc5f8b55d4",
+        }
+        for name, digest in expected.items():
+            with self.subTest(case=name):
+                directory, _, _ = self.run_case(CASES / name, name=name, every=1000)
+                data = b"".join(path.read_bytes() for path in sorted(directory.rglob("*.csv")))
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
 
-    def test_euler_regression(self):
-        case, cm, stdout = self.run_case(CASES / "euler-density-wave.json", name="case", every=1000)
-        built, bm = self.run_cli("--model", "euler", "80", "--integrator", "fe", "--timestep", "adaptive", "--cfl",
-                                 ".4", "--final-time", ".125", name="built", every=1000)
+    def test_euler_gauss_continuity(self):
+        directory, manifest, stdout = self.run_case(CASES / "euler-density-wave.json", every=1000)
         self.assertIn("L1 errors = ", stdout)
-        self.assertEqual(cm["steps"], bm["steps"])
-        self.assertEqual(cm["final_time"], bm["final_time"])
-        for a, b in zip(rows(case / "diagnostics.csv")[1:], rows(built / "diagnostics.csv")[1:]):
-            self.assertLessEqual(abs(float(a["dt"]) / float(b["dt"]) - 1), 1e-14)
-        final = f"snapshots/solution_{cm['steps']:06d}.csv"
-        for name in ("snapshots/solution_000000.csv", final, "reference.csv"):
-            for a, b in zip(rows(case / name), rows(built / name), strict=True):
-                for column in EULER:
-                    self.assertLessEqual(abs(float(a[column]) - float(b[column])), 1e-13, (name, column))
-
-    def test_e1_and_e1s_examples_as_cases(self):
-        budget = ["--e1-budget", "1/1000000000000", "--e1s-budget", "1/1000000000000"]
-        for cells, steps, cfl in [(4, 2, 0.12), (4, 2, 0.2)]:
-            with self.subTest(cfl=cfl):
-                case = burgers_case(cells=cells, time={"integrator": "ssprk3", "cfl": cfl, "policy": "fixed",
-                                                       "steps": steps})
-                _, cm, _ = self.run_case(case, *budget, name=f"case{cfl}", revision="a" * 40)
-                _, bm = self.run_cli("--model", "burgers", str(cells), "--steps", str(steps), "--cfl", str(cfl), *budget,
-                                     name=f"built-in{cfl}", revision="a" * 40)
-                for key in ("certification", "trajectory_certification"):
-                    if cfl == 0.12 and key == "trajectory_certification":
-                        continue  # E1S requires CFL <= 0.25 at the represented values; both runs are compared at 0.2.
-                    self.assertEqual(cm[key]["status"], "accepted", key)
-                    self.assertEqual(cm[key]["status"], bm[key]["status"])
-                    self.assertEqual(cm[key]["dx_word"], bm[key]["dx_word"])
-                    a = [struct.unpack("<d", struct.pack("<Q", int(w)))[0] for w in cm[key]["input_words"]]
-                    b = [struct.unpack("<d", struct.pack("<Q", int(w)))[0] for w in bm[key]["input_words"]]
-                    self.assertLessEqual(max(ulps(x, y) for x, y in zip(a, b, strict=True)), 256)
+        self.assertEqual((manifest["steps"], manifest["final_time"]), (95, .125))
+        for filename, time in (("snapshots/solution_000000.csv", 0), ("reference.csv", .125)):
+            for row in rows(directory / filename):
+                width, x = float(row["measure"]), float(row["x"])
+                rho = 1 + math.sin(math.tau * (x - 2*time)) * (math.sin(math.pi * width) / width) / 8
+                for column, expected in zip(EULER, (rho, 2*rho, 1+2*rho), strict=True):
+                    self.assertAlmostEqual(float(row[column]), expected, delta=1e-13)
 
     def test_examples_run_small(self):
-        for path, cells in [("burgers-sine.json", 16), ("euler-density-wave.json", 16),
-                            ("burgers-square-wave.json", 16), ("euler-periodic-shock-tube.json", 50),
-                            ("euler-shock-tube-adaptive.json", 50)]:
+        overrides = {"burgers-sine.json": 16, "euler-density-wave.json": 16, "burgers-square-wave.json": 16,
+                     "euler-periodic-shock-tube.json": 50, "euler-shock-tube-adaptive.json": 50}
+        for source in sorted(CASES.glob("*.json")):
+            path = source.name
+            cells = overrides.get(path, json.loads(source.read_text())["mesh"]["cells"])
             with self.subTest(case=path):
                 directory, manifest, _ = self.run_case(CASES / path, "--cells", str(cells), name=path, every=1000)
                 self.assertEqual(manifest["mesh"]["cells"], cells)

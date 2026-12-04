@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from convergence import burgers_mean, validate
+from convergence import burgers_mean
 from run_data import Run
 
 TOOLS = Path(__file__).resolve().parent
@@ -17,63 +17,56 @@ SOLVER = TOOLS.parent / ".lake/build/bin/fv1d"
 
 
 class ConvergenceTests(unittest.TestCase):
-    def study(self, root, case, *args):
-        return subprocess.run([sys.executable, TOOLS / "convergence.py", root,
-                               "--solver", SOLVER, "--model", case, "--resolutions", "8,16",
-                               "--revision", "ci-fixture", *args], capture_output=True, text=True)
-
-    def test_density_wave_reuses_cell_reference(self):
-        with TemporaryDirectory() as tmp:
-            directory = Path(tmp) / "wave"
-            result = self.study(directory, "euler")
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("L1 order", result.stdout)
-            summary = json.loads((directory / "convergence.json").read_text())
-            self.assertEqual(summary["solver_sha256"], hashlib.sha256(SOLVER.read_bytes()).hexdigest())
-            self.assertEqual([row["revision"] for row in summary["runs"]], ["ci-fixture"] * 2)
-            rows = summary["results"]
-            self.assertEqual(len(rows), 6)
-            with (directory / "convergence.csv").open() as file:
-                self.assertEqual(len(list(csv.DictReader(file))), 6)
-            coarse, fine = [r for r in rows if r["component"] == "density"]
-            self.assertEqual(coarse["final_time"], fine["final_time"])
-            self.assertEqual(fine["final_time"], .125)
-            self.assertIsNone(coarse["order_l1"])
-            self.assertAlmostEqual(fine["order_l1"], math.log2(coarse["l1"] / fine["l1"]), places=12)
-            self.assertGreater(fine["order_l1"], .5)
-            self.assertAlmostEqual(fine["integral_drift"], 0, delta=1e-12)
-            run = Run(directory / "n8")
-            with self.assertRaisesRegex(ValueError, "final time"):
-                validate(run, "euler", "first-order", 8, .1)
-            with self.assertRaisesRegex(ValueError, "uniform periodic"):
-                validate(run, "euler", "first-order", 16, .125)
-            with self.assertRaisesRegex(ValueError, "backend or scheme"):
-                validate(run, "euler", "muscl", 8, .125)
-
-    def test_smooth_burgers(self):
+    def test_smooth_burgers_characteristics(self):
         self.assertAlmostEqual(burgers_mean(0, .25, 0), .5 + 2/math.pi, places=13)
         self.assertAlmostEqual(burgers_mean(0, 1, .04), .5, places=13)
+        # Amendment-2 built-in studies at N=8,16 and T=.04 on 22bf0fcf.
+        baselines = [
+            ("first-order", {}, .12, (.9322477210792574, .829186342116927, .5986597135082)),
+            ("muscl", {"limiter": "minmod"}, .12, (1.1235977639873889, 1.1547381451589747, .993609791326476)),
+            ("weno-js5", {}, .13, (1.8729894231797946, 1.8625115644520982, 2.0278812199686524)),
+        ]
         with TemporaryDirectory() as tmp:
-            directory = Path(tmp) / "burgers"
-            result = self.study(directory, "burgers", "--method", "muscl")
-            self.assertEqual(result.returncode, 0, result.stderr)
-            summary = json.loads((directory / "convergence.json").read_text())
-            coarse, fine = summary["results"]
-            for row in (coarse, fine):
-                self.assertAlmostEqual(row["final_time"], .04, places=13)
-                self.assertAlmostEqual(row["integral_drift"], 0, delta=1e-12)
-            self.assertGreater(fine["order_l1"], .5)
-            bad = self.study(Path(tmp) / "invalid", "burgers", "--time", "0.2")
-            self.assertNotEqual(bad.returncode, 0)
-            self.assertIn("pre-shock", bad.stderr)
+            root = Path(tmp)
+            template = json.loads((TOOLS.parent / "cases/burgers-sine-characteristics.json").read_text())
+            for method, extra, cfl, expected in baselines:
+                with self.subTest(method=method):
+                    case = template | {"scheme": {"reconstruction": method, **extra},
+                                       "time": template["time"] | {"cfl": cfl}}
+                    source = root / f"{method}.json"
+                    source.write_text(json.dumps(case))
+                    directory = root / method
+                    result = self.case_study(directory, source, "--reference", "burgers-characteristics", sizes="8,16")
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    summary = json.loads((directory / "convergence.json").read_text())
+                    self.assertEqual(summary["reference_mode"], "burgers-characteristics")
+                    coarse, fine = summary["results"]
+                    self.assertEqual([(r["steps"], r["final_time"]) for r in (coarse, fine)], [(4, .04), (8, .04)])
+                    for row in (coarse, fine):
+                        self.assertAlmostEqual(row["integral_drift"], 0, delta=1e-12)
+                    for norm, order in zip(("l1", "l2", "linf"), expected, strict=True):
+                        self.assertAlmostEqual(fine[f"order_{norm}"], order, delta=1e-10)
 
-    def test_weno_uses_the_same_step_count_at_the_target(self):
+    def test_characteristic_reference_guards(self):
+        mode = ("--reference", "burgers-characteristics")
         with TemporaryDirectory() as tmp:
-            directory = Path(tmp) / "weno"
-            result = self.study(directory, "burgers", "--method", "weno-js5")
-            self.assertEqual(result.returncode, 0, result.stderr)
-            rows = json.loads((directory / "convergence.json").read_text())["results"]
-            self.assertEqual([(r["steps"], r["final_time"]) for r in rows], [(4, .04), (8, .04)])
+            root = Path(tmp)
+            uniform = {"kind": "uniform"}
+            source = self.smooth_case(root / "post-shock.json", uniform, final_time=1/math.tau)
+            other = json.loads(source.read_text())
+            other["time"]["final_time"] = .04
+            other["initial_condition"]["u"] = "0.5 + cos(2*pi*x)"
+            wrong = root / "wrong-expression.json"
+            wrong.write_text(json.dumps(other))
+            for path, message in [(source, "pre-shock time.final_time"),
+                                  (wrong, "requires Burgers with initial_condition.u"),
+                                  (TOOLS.parent / "cases/euler-density-wave.json", "requires Burgers")]:
+                with self.subTest(path=path):
+                    directory = root / "invalid"
+                    result = self.case_study(directory, path, *mode)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn(message, result.stderr)
+                    self.assertFalse(directory.exists())
 
     def case_study(self, directory, source, *args, sizes="16,32,64"):
         return subprocess.run([sys.executable, TOOLS / "convergence.py", directory, "--solver", SOLVER,
@@ -210,15 +203,24 @@ class ConvergenceTests(unittest.TestCase):
             self.assertFalse((stopped / "convergence.csv").exists())
             self.assertFalse((stopped / "convergence.json").exists())
 
-    def test_deprecated_builtin_alias(self):
+    def test_retired_options_and_aliases(self):
         with TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            for model in ("euler", "burgers"):
-                with self.subTest(model=model):
-                    result = self.case_study(root / model, model, sizes="8,16")
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertIn(f"--case {model} is deprecated. Use --model {model}.", result.stderr)
-                    self.assertEqual(json.loads((root / model / "convergence.json").read_text())["case"], model)
+            directory = Path(tmp) / "study"
+            for flag, value, key in [
+                ("--model", "burgers", "model.name"),
+                ("--method", "muscl", "scheme.reconstruction"),
+                ("--time", ".04", "time.final_time"),
+                ("--cfl", ".12", "time.cfl"),
+            ]:
+                result = self.case_study(directory, TOOLS.parent / "cases/burgers-sine.json", flag, value)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(f"{flag} was retired; set {key}", result.stderr)
+                self.assertIn("docs/guides/case-files.md", result.stderr)
+            for alias in ("euler", "burgers"):
+                result = self.case_study(directory, alias)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("--case requires a JSON file", result.stderr)
+            self.assertFalse(directory.exists())
 
 
 if __name__ == "__main__":

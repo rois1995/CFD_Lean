@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "description": "Unlimited MUSCL Burgers transcript with a fixed final time.",
+  "model": {"name": "burgers"},
+  "mesh": {"cells": 27, "grading": {"kind": "uniform"}},
+  "initial_condition": {"sampling": {"kind": "center"}, "u": "0.5 + sin(2*pi*x)"},
+  "scheme": {"reconstruction": "muscl", "limiter": "none"},
+  "time": {"integrator": "ssprk3", "cfl": 0.12, "policy": "fixed", "final_time": 0.0382}
+}

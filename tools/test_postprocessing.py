@@ -20,8 +20,8 @@ class PostprocessingTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             for n in (4, 8):
-                subprocess.run([BIN / "fv1d", "--model", "euler", str(n), "--integrator", "fe",
-                                "--timestep", "adaptive", "--final-time", ".125", "--output", root / str(n),
+                subprocess.run([BIN / "fv1d", "--case", TOOLS.parent / "cases/euler-density-wave.json",
+                                "--cells", str(n), "--output", root / str(n),
                                 "--snapshot-every", "2"], check=True, capture_output=True)
             run = Run(root / "4")
             self.assertEqual(run.at_time(0).step, 0)

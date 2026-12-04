@@ -41,4 +41,5 @@ Start with [current status](roadmap/CURRENT.md) and [next work](roadmap/NEXT.md)
   machine run. See the [arithmetic principle](roadmap/PRINCIPLES.md#18-arithmetic-precision-belongs-to-the-execution-backend).
 - Build new `fv1d` features on the [unified numerical interface](docs/guides/time-integrator.md#choose-a-timestep-in-fv1d).
   `fv1d --case FILE` ([case files](docs/guides/case-files.md)) runs on that interface.
-  [Driver amendment 2](specifications/FV1D-driver-amendment-2.md) records the positional CLI migration.
+  Use case files for all numerical settings, with the documented cell-count and output overrides.
+  [Driver amendment 3](specifications/FV1D-driver-amendment-3.md) records the case-only migration.

@@ -12,18 +12,15 @@ import subprocess
 import struct
 from tempfile import TemporaryDirectory
 import unittest
-from test_fv1d import EULER_TIME
+from test_fv1d import CASES, LIMITERS, WENO, case_data, scheme, write_case
 
 ROOT = Path(__file__).resolve().parents[1]
 BIN = ROOT / ".lake/build/bin"
-LIMITERS = ("none", "minmod", "mc", "superbee", "vanleer", "vanalbada")
-RECONSTRUCTIONS = {"First order": [], "WENO-JS5": ["--weno"]} | {
-    f"MUSCL {name}": ["--limiter", name] for name in LIMITERS
+RECONSTRUCTIONS = {"First order": scheme("first-order"), "WENO-JS5": WENO} | {
+    f"MUSCL {name}": scheme("muscl", name) for name in LIMITERS
 }
 INTEGRATORS = {"FE": "fe", "SSPRK2": "ssprk2", "SSPRK3": "ssprk3"}
-MESHES = {"Implicit uniform": [], "Explicit widths": [
-    "--widths", ".0625,.1875,.125,.25,.0625,.0625,.125,.125",
-]}
+MESHES = {"Implicit uniform": None, "Explicit widths": [.0625, .1875, .125, .25, .0625, .0625, .125, .125]}
 
 
 def coverage():
@@ -63,9 +60,9 @@ class RunOutputTests(unittest.TestCase):
                               env={**os.environ, "CFDLEAN_REVISION": revision})
 
     def test_deterministic_burgers_stdout(self):
-        args = ["--model", "burgers", "4", "--steps", "3", "--cfl", ".12", "--dump"]
-        baseline = self.invoke("fv1d", args)
         with TemporaryDirectory() as tmp:
+            args = [*write_case(Path(tmp) / "case.json", case_data("burgers", 4, steps=3, cfl=.12)), "--dump"]
+            baseline = self.invoke("fv1d", args)
             first, second = Path(tmp) / "first", Path(tmp) / "second"
             for directory in (first, second):
                 run = self.invoke("fv1d", args, directory)
@@ -102,14 +99,16 @@ class RunOutputTests(unittest.TestCase):
             for i, (model, method, integrator, mesh) in enumerate(matrix):
                 with self.subTest(model=model, method=method, integrator=integrator, mesh=mesh):
                     directory = Path(tmp) / str(i)
-                    end = ".033" if model == "burgers" else ".013"
-                    flags = [*RECONSTRUCTIONS[method], *MESHES[mesh]]
-                    args = ["--model", model, "8", "--integrator", INTEGRATORS[integrator],
-                            "--final-time", end, "--cfl", ".2", "--dump", *flags]
+                    end = .033 if model == "burgers" else .013
+                    case = case_data(model, 8, RECONSTRUCTIONS[method], MESHES[mesh],
+                                     integrator=INTEGRATORS[integrator], policy="fixed", final_time=end, cfl=.2)
+                    args = [*write_case(directory.with_suffix(".json"), case), "--dump"]
                     run = self.invoke("fv1d", args, directory, every=1)
                     self.assertEqual(run.returncode, 0, run.stderr)
                     strict = directory.with_name(f"strict-{i}")
-                    replay = self.invoke("fv1d", [*args, "--cfl-max", ".2"], strict, every=1)
+                    strict_case = case | {"time": case["time"] | {"cfl_max": .2}}
+                    strict_args = [*write_case(strict.with_suffix(".json"), strict_case), "--dump"]
+                    replay = self.invoke("fv1d", strict_args, strict, every=1)
                     self.assertEqual(replay.returncode, 0, replay.stderr)
                     self.assertEqual(run.stdout, replay.stdout)
                     csv_paths = sorted(p.relative_to(directory) for p in directory.rglob("*.csv"))
@@ -120,6 +119,9 @@ class RunOutputTests(unittest.TestCase):
                     strict_manifest = json.loads((strict / "run.json").read_text())
                     self.assertEqual(strict_manifest["parameters"]["cfl_max"], .2)
                     strict_manifest["parameters"]["cfl_max"] = 1
+                    self.assertEqual(manifest["arguments"], args)
+                    self.assertEqual(strict_manifest["arguments"], strict_args)
+                    self.assertEqual(manifest.pop("case")["resolved"], strict_manifest.pop("case")["resolved"])
                     strict_manifest["arguments"] = args
                     self.assertEqual(manifest, strict_manifest)
                     self.assertEqual(manifest["exact_real_refinement"], expected[model, method, integrator, mesh] + ["U-I"])
@@ -155,49 +157,10 @@ class RunOutputTests(unittest.TestCase):
                         self.assertTrue(all(abs(float(row[f"drift_{key}"])) <= 2e-12 for row in history))
 
 
-    def test_muscl_shorthand_by_mode(self):
-        configurations = [
-            ("burgers", "fe", ["E0c-S"]),
-            ("euler", "fe", ["U-L2"]),
-            ("euler", "ssprk2", ["U-L2", "U-S1"]),
-            ("euler", "ssprk3", ["U-L2", "U-S1"]),
-        ]
-        with TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            for i, (model, integrator, ids) in enumerate(configurations):
-                target = ".033" if model == "burgers" else ".013"
-                args = ["--model", model, "8", "--integrator", integrator,
-                        "--final-time", target, "--cfl", ".2", "--dump"]
-                with self.subTest(model=model, integrator=integrator):
-                    shorthand, explicit = root / f"short{i}", root / f"explicit{i}"
-                    first = self.invoke("fv1d", [*args, "--muscl"], shorthand, every=1)
-                    second = self.invoke("fv1d", [*args, "--limiter", "none"], explicit, every=1)
-                    self.assertEqual(first.returncode, 0, first.stderr)
-                    self.assertEqual(second.returncode, 0, second.stderr)
-                    self.assertEqual(first.stdout, second.stdout)
-                    self.assertIn("muscl(none)", first.stdout)
-                    self.assert_same_muscl_run(shorthand, explicit, "none", ids + ["U-I"])
-
-    def assert_same_muscl_run(self, shorthand, explicit, limiter, refinement_ids):
-        def contents(directory):
-            return {p.relative_to(directory): p.read_bytes() for p in directory.rglob("*")
-                    if p.is_file() and p.name != "run.json"}
-
-        self.assertEqual(contents(shorthand), contents(explicit))
-        first = json.loads((shorthand / "run.json").read_text())
-        second = json.loads((explicit / "run.json").read_text())
-        first.pop("arguments")
-        second.pop("arguments")
-        self.assertEqual(first, second)
-        self.assertEqual(first["limiter"], limiter)
-        self.assertEqual(first["parameters"]["limiter"], limiter)
-        self.assertEqual(first["exact_real_refinement"], refinement_ids)
-
     def test_unified_fixed_steps_manifest(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp) / "fixed"
-            args = ["--model", "burgers", "5", "--integrator", "ssprk3", "--timestep", "fixed",
-                    "--steps", "3", "--cfl", ".12"]
+            args = write_case(directory.with_suffix(".json"), case_data("burgers", 5, steps=3, cfl=.12))
             run = self.invoke("fv1d", args, directory, every=1)
             self.assertEqual(run.returncode, 0, run.stderr)
             manifest = json.loads((directory / "run.json").read_text())
@@ -211,7 +174,8 @@ class RunOutputTests(unittest.TestCase):
             for i, (method, mesh) in enumerate(product(("First order", "MUSCL minmod", "WENO-JS5"), MESHES)):
                 with self.subTest(method=method, mesh=mesh):
                     directory = root / str(i)
-                    args = ["--model", "euler", "8", *EULER_TIME, *RECONSTRUCTIONS[method], *MESHES[mesh]]
+                    args = write_case(directory.with_suffix(".json"),
+                                      case_data("euler", 8, RECONSTRUCTIONS[method], MESHES[mesh]))
                     run = self.invoke("fv1d", args, directory, every=1)
                     self.assertEqual(run.returncode, 0, run.stderr)
                     history = rows(directory / "diagnostics.csv")[1:]
@@ -224,23 +188,25 @@ class RunOutputTests(unittest.TestCase):
 
 
     def test_unified_stops_without_completion_manifest(self):
+        unlimited = scheme("muscl", "none")
         cases = [
-            (["--model", "burgers", "8", "--limiter", "none", "--steps", "6", "--cfl", ".8", "--cfl-max", ".8"],
+            (case_data("burgers", 8, unlimited, steps=6, cfl=.8, cfl_max=.8),
              1, "stage 2", "CFL stop", True),
-            (["--model", "burgers", "8", "--limiter", "none", "--timestep", "adaptive",
-              "--final-time", ".2", "--cfl", ".4", "--cfl-max", ".4"], 1, "stage 2", "CFL stop", True),
-            (["--model", "burgers", "8", "--integrator", "fe", "--limiter", "superbee",
-              "--final-time", ".065", "--cfl", ".2", "--cfl-max", ".2", *MESHES["Explicit widths"]],
+            (case_data("burgers", 8, unlimited, policy="adaptive", final_time=.2, cfl=.4, cfl_max=.4),
+             1, "stage 2", "CFL stop", True),
+            (case_data("burgers", 8, scheme("muscl", "superbee"), MESHES["Explicit widths"],
+                       integrator="fe", final_time=.065, cfl=.2, cfl_max=.2),
              7, "stage 1", "CFL stop", True),
-            (["--model", "euler", "8", "--integrator", "ssprk2", "--steps", "1", "--cfl", "100", "--cfl-max", "100"],
+            (case_data("euler", 8, integrator="ssprk2", policy="fixed", steps=1, cfl=100, cfl_max=100),
              1, "stage 2", "inadmissible Euler state", False),
-            (["--model", "euler", "8", "--integrator", "fe", "--steps", "1", "--cfl", "100", "--cfl-max", "100"],
+            (case_data("euler", 8, integrator="fe", policy="fixed", steps=1, cfl=100, cfl_max=100),
              1, "stage final", "inadmissible Euler state", False),
         ]
         with TemporaryDirectory() as tmp:
-            for i, (args, step, stage, message, cfl) in enumerate(cases):
-                with self.subTest(args=args):
+            for i, (case, step, stage, message, cfl) in enumerate(cases):
+                with self.subTest(case=case):
                     directory = Path(tmp) / str(i)
+                    args = write_case(directory.with_suffix(".json"), case)
                     result = self.invoke("fv1d", args, directory)
                     self.assertEqual(result.returncode, 2, result.stderr)
                     self.assertRegex(result.stderr, rf"step {step} {stage} cell [0-7]: {message}")
@@ -253,9 +219,10 @@ class RunOutputTests(unittest.TestCase):
                     self.assertTrue((directory / "snapshots/solution_000000.csv").is_file())
 
     def test_planning_cfl_and_stage_stop_threshold(self):
-        args = ["--model", "burgers", "27", "--steps", "13", "--cfl", ".12", "--muscl", "--dump"]
+        case = case_data("burgers", 27, scheme("muscl"), steps=13, cfl=.12)
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
+            args = [*write_case(root / "default.json", case), "--dump"]
             result = self.invoke("fv1d", args, root / "default", every=1)
             self.assertEqual(result.returncode, 0, result.stderr)
             manifest = json.loads((root / "default/run.json").read_text())
@@ -272,14 +239,16 @@ class RunOutputTests(unittest.TestCase):
             self.assertIn(f"at {count} FE inputs", result.stderr)
             self.assertIn("steps = 13", result.stdout)
 
-            strict = self.invoke("fv1d", [*args, "--cfl-max", ".12"], root / "strict", every=1)
+            case["time"]["cfl_max"] = .12
+            strict_args = write_case(root / "strict.json", case)
+            strict = self.invoke("fv1d", strict_args, root / "strict", every=1)
             self.assertEqual(strict.returncode, 2, strict.stderr)
             self.assertIn("step 1 stage 2 cell 6: CFL stop", strict.stderr)
             self.assertIn("NUMAX=1.200000000000e-1", strict.stderr)
             self.assertFalse((root / "strict/run.json").exists())
 
-            high = self.invoke("fv1d", ["--model", "burgers", "6", "--steps", "1", "--cfl", ".9", "--muscl"],
-                               root / "high", every=1)
+            high_args = write_case(root / "high.json", case_data("burgers", 6, scheme("muscl"), steps=1, cfl=.9))
+            high = self.invoke("fv1d", high_args, root / "high", every=1)
             self.assertEqual(high.returncode, 2, high.stderr)
             self.assertIn("step 1 stage 2", high.stderr)
             self.assertIn("NUMAX=1.000000000000e0", high.stderr)
@@ -288,21 +257,20 @@ class RunOutputTests(unittest.TestCase):
             self.assertFalse((root / "high/run.json").exists())
 
     def test_invalid_cfl_max_writes_nothing(self):
-        args = ["--model", "burgers", "4", "--steps", "1"]
         cases = [
-            (["--cfl-max", value], "--cfl-max must be finite and positive")
-            for value in ("0", "-1", "inf", "nan", "1e400")
+            ({"cfl_max": value}, "$.time.cfl_max: must be greater than zero") for value in (0, -1)
         ] + [
-            (["--cfl-max", ".2"], "--cfl must be less than or equal to --cfl-max"),
-            (["--cfl", "1.1"], "--cfl must be less than or equal to --cfl-max"),
-            (["--cfl-max"], "--cfl-max needs a value"),
-            (["--cfl-max", "1", "--cfl-max", "2"], "specify --cfl-max only once"),
+            ({"cfl_max": "inf"}, "$.time.cfl_max: expected a number"),
+            ({"cfl_max": "nan"}, "$.time.cfl_max: expected a number"),
+            ({"cfl_max": .2}, "$.time.cfl_max: must be greater than or equal to $.time.cfl"),
+            ({"cfl": 1.1}, "$.time.cfl_max: must be greater than or equal to $.time.cfl"),
         ]
         with TemporaryDirectory() as tmp:
             for i, (extra, message) in enumerate(cases):
                 with self.subTest(extra=extra):
                     directory = Path(tmp) / str(i)
-                    result = self.invoke("fv1d", [*args, *extra], directory)
+                    args = write_case(directory.with_suffix(".json"), case_data("burgers", 4, steps=1, **extra))
+                    result = self.invoke("fv1d", args, directory)
                     self.assertEqual(result.returncode, 1)
                     self.assertIn(message, result.stderr)
                     self.assertFalse(directory.exists())
@@ -312,14 +280,14 @@ class RunOutputTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             fixed_steps, final_time, adaptive = (root / name for name in ("steps", "time", "adaptive"))
-            prefix = ["--model", "burgers", "4"]
             budget = ["--e1s-budget", "1/1000000000000", "--e1-budget", "1/1000000000000"]
-            for directory, flags in [
-                (fixed_steps, ["--steps", "2", "--cfl", ".2"]),
-                (final_time, ["--final-time", ".04", "--cfl", ".2"]),
-                (adaptive, ["--timestep", "adaptive", "--final-time", ".04", "--cfl", ".2"]),
+            for directory, time in [
+                (fixed_steps, {"steps": 2}),
+                (final_time, {"final_time": .04}),
+                (adaptive, {"policy": "adaptive", "final_time": .04}),
             ]:
-                result = self.invoke("fv1d", [*prefix, *flags, *budget], directory, revision="a" * 40)
+                args = write_case(directory.with_suffix(".json"), case_data("burgers", 4, cfl=.2, **time))
+                result = self.invoke("fv1d", [*args, *budget], directory, revision="a" * 40)
                 self.assertEqual(result.returncode, 0, result.stderr)
             manifests = [json.loads((d / "run.json").read_text()) for d in (fixed_steps, final_time, adaptive)]
             for key in ("trajectory_certification", "certification"):
@@ -334,7 +302,7 @@ class RunOutputTests(unittest.TestCase):
         def flux(a, b):
             return (a*a/2 + b*b/2)/2 - max(abs(a), abs(b))/2*(b-a)
 
-        args = ["--model", "burgers", "4", "--steps", "2", "--cfl", ".12"]
+        args = ["--case", CASES / "burgers-sine-e1.json"]
         revision = "a" * 40
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -372,14 +340,15 @@ class RunOutputTests(unittest.TestCase):
                 self.assertEqual(error <= Fraction(budget), certificate["checker_result"])
                 self.assertEqual((directory / "snapshots/solution_000002.csv").read_bytes(),
                                  (baseline / "snapshots/solution_000002.csv").read_bytes())
-            for name, arguments in [
-                ("weno", [*args, "--weno"]),
-                ("muscl", ["--model", "burgers", "4", "--final-time", ".02", "--muscl"]),
-                ("explicit", [*args, "--widths", ".25,.25,.25,.25"]),
-                ("zero", ["--model", "burgers", "4", "--steps", "0"]),
+            for name, case in [
+                ("weno", case_data("burgers", 4, WENO, steps=2, cfl=.12)),
+                ("muscl", case_data("burgers", 4, scheme("muscl"), final_time=.02)),
+                ("explicit", case_data("burgers", 4, widths=[.25]*4, steps=2, cfl=.12)),
+                ("zero", case_data("burgers", 4, steps=0)),
             ]:
                 directory = root / name
-                run = self.invoke("fv1d", [*arguments, "--e1-budget", "1/1"], directory)
+                command = write_case(directory.with_suffix(".json"), case)
+                run = self.invoke("fv1d", [*command, "--e1-budget", "1/1"], directory)
                 self.assertEqual(run.returncode, 0, run.stderr)
                 cert = json.loads((directory / "run.json").read_text())["certification"]
                 self.assertEqual(cert["status"], "out-of-scope")
@@ -400,7 +369,7 @@ class RunOutputTests(unittest.TestCase):
             return [u + dt * (-(flux(u, state[(i+1) % len(state)]) - flux(state[i-1], u)) / dx)
                     for i, u in enumerate(state)]
 
-        args = ["--model", "burgers", "4", "--steps", "2", "--cfl", ".2"]
+        args = ["--case", CASES / "burgers-sine-e1s.json"]
         revision = "a" * 40
         budget = "1/1000000000000"
         with TemporaryDirectory() as tmp:
@@ -461,17 +430,18 @@ class RunOutputTests(unittest.TestCase):
                     checked / f"snapshots/solution_{k:06d}.csv")])
             self.assertEqual((checked / "snapshots/solution_000002.csv").read_bytes(),
                              (ordinary / "snapshots/solution_000002.csv").read_bytes())
-            for name, command, b, status in [
-                ("default-cfl", args[:-2], budget, "rejected"),
-                ("large-cfl-max", [*args[:-2], "--cfl-max", "10"], budget, "rejected"),
-                ("zero-budget", args, "0/1", "rejected"),
-                ("limited", [*args, "--limiter", "minmod"], budget, "out-of-scope"),
-                ("weno", [*args, "--weno"], budget, "out-of-scope"),
-                ("explicit", [*args, "--widths", ".25,.25,.25,.25"], budget, "out-of-scope"),
-                ("zero-steps", ["--model", "burgers", "4", "--steps", "0"], budget, "out-of-scope"),
-                ("euler", ["--model", "euler", "4", *EULER_TIME], budget, "out-of-scope"),
+            for name, case, b, status in [
+                ("default-cfl", case_data("burgers", 4, steps=2), budget, "rejected"),
+                ("large-cfl-max", case_data("burgers", 4, steps=2, cfl_max=10), budget, "rejected"),
+                ("zero-budget", case_data("burgers", 4, steps=2, cfl=.2), "0/1", "rejected"),
+                ("limited", case_data("burgers", 4, scheme("muscl", "minmod"), steps=2, cfl=.2), budget, "out-of-scope"),
+                ("weno", case_data("burgers", 4, WENO, steps=2, cfl=.2), budget, "out-of-scope"),
+                ("explicit", case_data("burgers", 4, widths=[.25]*4, steps=2, cfl=.2), budget, "out-of-scope"),
+                ("zero-steps", case_data("burgers", 4, steps=0), budget, "out-of-scope"),
+                ("euler", case_data("euler", 4), budget, "out-of-scope"),
             ]:
                 directory = root / name
+                command = write_case(directory.with_suffix(".json"), case)
                 run = self.invoke("fv1d", [*command, "--e1s-budget", b], directory, revision=revision)
                 self.assertEqual(run.returncode, 0, run.stderr)
                 evidence = json.loads((directory / "run.json").read_text())["trajectory_certification"]
@@ -485,10 +455,11 @@ class RunOutputTests(unittest.TestCase):
     def test_graded_euler_final_and_reference(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp) / "wave"
-            run = self.invoke("fv1d", ["--model", "euler", "4", *EULER_TIME, "--widths", ".1,.2,.3,.4"], directory, 100)
+            args = write_case(directory.with_suffix(".json"), case_data("euler", 4, widths=[.1,.2,.3,.4]))
+            run = self.invoke("fv1d", args, directory, 100)
             self.assertEqual(run.returncode, 0, run.stderr)
             manifest = json.loads((directory / "run.json").read_text())
-            self.assertEqual(manifest["mesh"]["kind"], "explicit-widths")
+            self.assertEqual(manifest["mesh"]["kind"], "case-widths")
             self.assertEqual(manifest["final_time"], .125)
             self.assertEqual(manifest["parameters"]["gamma"], 2)
             self.assertEqual(manifest["certification"]["status"], "out-of-scope")

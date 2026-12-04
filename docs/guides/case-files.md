@@ -13,25 +13,22 @@ lake build fv1d caseCheck
 
 ## Running a case
 
-Case files use the same numerical driver as the built-in model invocations.
-[Driver amendment 2](../../specifications/FV1D-driver-amendment-2.md)
-
+The CLI requires a JSON case file. [Driver amendment 3](../../specifications/FV1D-driver-amendment-3.md)
 
 ```text
-fv1d --case FILE [--cells N] [--dump] [--output DIR] [--snapshot-every K] [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]
+fv1d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR] [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]
 ```
 
-- The case file is the only source of numerical settings. `--model`, `--integrator`, `--cfl`, `--cfl-max`, `--timestep`,
-  `--final-time`, `--steps`, `--muscl`, `--limiter`, `--weno`, `--widths` and positional arguments are errors with
-  `--case`.
 - `--cells N` overrides `mesh.cells`. With `widths` grading it must equal the number of values.
-- `--snapshot-every K` overrides `output.snapshot_every`. The output directory comes only from `--output`.
+- `--snapshot-every K` overrides `output.snapshot_every` for a saved run. Use `--output DIR` to save a run.
+- `--dump` prints the final cell values. The [certificate budgets](run-output.md#e1-evidence-for-the-first-burgers-stage)
+  require `--output` and apply to eligible runs.
 - The case is loaded and fully checked before the output directory is created: schema, mesh, sampling of the initial
   condition and of the exact solution at `t = 0`, Euler admissibility at every point and cell mean, finiteness and
   resource limits. Invalid input exits with code 1 and the `CaseFile` message, and writes nothing.
 - The run uses the unified interface ([time integrators](time-integrator.md)) and the accepted `burgersStep` and
   `eulerStep` dispatch with the same stage checks. Uniform grading runs on the uniform mesh `dx = 1 / N`, so E1/E1S
-  eligibility is unchanged (Burgers, first order, SSPRK3, uniform grading, fixed policy). Every other grading runs on
+  eligibility requires a positive-step, first-order Burgers SSPRK3 run with uniform grading and fixed policy. Every other grading runs on
   explicit widths.
 - Euler runs use γ from the case in the flux, the wave speeds, the stage checks and admissibility (pressure
   `(γ − 1) * (E − m * m / (2 * ρ))`). The manifest records it in `parameters.gamma`.
@@ -54,12 +51,12 @@ planning CFL above 1 requires an explicit threshold at least as large as that CF
 | --- | --- |
 | 0 | The run completed and, with `--output`, wrote `run.json`. |
 | 1 | Invalid command line or invalid case: schema, expressions, mesh, sampling, admissibility, resource limits, or an exact solution that is not finite at `t = 0` or at the planned final time. Nothing is written. |
-| 2 | The run plan failed (zero initial speed with `steps`, more than 10^9 steps, invalid initial speed), which also writes nothing, or the run stopped (stage CFL stop, inadmissible state), which keeps the snapshots written so far and no `run.json`. |
+| 2 | The run plan failed (zero initial speed with positive `steps`, more than 10^9 steps, invalid initial speed), which also writes nothing, or the run stopped (stage CFL stop, inadmissible state), which keeps the snapshots written so far and no `run.json`. |
 
 | Example | What it shows | Command |
 | --- | --- | --- |
-| [`burgers-sine.json`](../../cases/burgers-sine.json) | Regression against the built-in Burgers run | `fv1d --case cases/burgers-sine.json` |
-| [`euler-density-wave.json`](../../cases/euler-density-wave.json) | Regression against the built-in Euler run, exact solution | `fv1d --case cases/euler-density-wave.json` |
+| [`burgers-sine.json`](../../cases/burgers-sine.json) | Center-sampled Burgers sine, fixed steps | `fv1d --case cases/burgers-sine.json` |
+| [`euler-density-wave.json`](../../cases/euler-density-wave.json) | Euler density wave with a Gauss-sampled exact solution | `fv1d --case cases/euler-density-wave.json` |
 | [`burgers-square-wave.json`](../../cases/burgers-square-wave.json) | `if` data, `composite` sampling, `map` grading, MUSCL without a limiter | `fv1d --case cases/burgers-square-wave.json` |
 | [`euler-periodic-shock-tube.json`](../../cases/euler-periodic-shock-tube.json) | γ = 1.4, two discontinuities, MUSCL van Leer, SSPRK3, fixed policy; an artificial hot spot keeps the stage checks passing | `fv1d --case cases/euler-periodic-shock-tube.json` (100 cells, about 25 s) |
 | [`euler-shock-tube-adaptive.json`](../../cases/euler-shock-tube-adaptive.json) | Plain shock tube, γ = 1.4, MUSCL van Leer, FE with the adaptive policy | `fv1d --case cases/euler-shock-tube-adaptive.json` |
@@ -72,19 +69,21 @@ python3 tools/convergence.py runs/wave-order --case cases/euler-density-wave.jso
   --reference exact --resolutions 16,32,64
 python3 tools/convergence.py runs/shock-order --case cases/euler-shock-tube-adaptive.json \
   --reference self --resolutions 16,32,64
+python3 tools/convergence.py runs/sine-order --case cases/burgers-sine-characteristics.json \
+  --reference burgers-characteristics --resolutions 20,40,80,160
 ```
 
 Use a case with `time.final_time` and a grading that supports different cell counts. Exact mode uses
 the declared `exact_solution` on each mesh. Self mode uses successive fine and coarse solutions and requires
 uniform or map grading and doubling resolutions. Self mode needs at least three levels to estimate an order.
-Use an explicit path such as `./euler` for a file named `euler` or `./burgers` for a file named `burgers`.
-The bare names still select the deprecated built-in benchmarks. The tool defaults to exact mode when a reference is
-declared and to self mode otherwise. The result is an empirical binary64 measurement.
+The named Burgers reference integrates the smooth characteristic solution for `initial_condition.u` equal to
+`0.5 + sin(2*pi*x)` (whitespace is ignored) and `time.final_time < 1/(2*pi)`. The tool defaults to exact mode when
+an exact solution is declared and to self mode otherwise. The result is an empirical binary64 measurement.
 [Norms, orders and report files](run-output.md#convergence-study-of-your-own-case)
 
 ## Trust boundary
 
-The library is trusted driver code outside the proofs, like the `Float.sin` initialization of `fv1d`. It produces
+The library is trusted driver code outside the proofs. It produces
 binary64 inputs: widths, the initial state and the reference state. The E1 and E1S certificates start from the initial
 state words and exclude initialization, so case files do not change them. The library imports only Lean core
 (`Lean.Data.Json`) and no `CFDLean` module. There are no proofs about the parser or the evaluator.
@@ -191,7 +190,7 @@ value of a duplicated key.
 | `time.cfl` | yes | Finite positive planning CFL |
 | `time.cfl_max` | no | Finite positive stage stop threshold, at least `time.cfl`. Defaults to 1. |
 | `time.policy` | no | `fixed` (default) or `adaptive` |
-| `time.final_time`, `time.steps` | exactly one | `final_time` finite > 0; `steps` integer ≥ 1 and only with `fixed` |
+| `time.final_time`, `time.steps` | exactly one | `final_time` finite > 0; `steps` integer ≥ 0 and only with `fixed` |
 | `output.snapshot_every` | no | integer ≥ 1 |
 
 Resource limits stop a typo from exhausting memory: at most 10^7 cells, at most 10^8 `subcells`, and for each
@@ -201,8 +200,7 @@ condition at most 10^8 quadrature points in total (cells × points per cell, whe
 The model fields are `u` for Burgers and `density`, `velocity`, `pressure` (primitive variables) for Euler. A field of
 the other model is an error. `sampling` is required for both conditions and has no default.
 
-A missing limiter means unlimited MUSCL, as `--muscl` in the unified interface. This only accepts files that version 1
-rejected before, so `schema_version` stays 1. The limiter names map to the Lean constructors `.none`, `.minmod`,
+A missing limiter selects unlimited MUSCL. The limiter names map to the Lean constructors `.none`, `.minmod`,
 `.mc`, `.superbee`, `.vanLeer` and `.vanAlbada`.
 
 ### Burgers example
@@ -212,7 +210,7 @@ rejected before, so `schema_version` stays 1. The limiter names map to the Lean 
 ```json
 {
   "schema_version": 1,
-  "description": "Regression: the built-in Burgers sine wave, 200 cells, first order, SSPRK3, 200 fixed steps at CFL 0.4. Compare with fv1d --model burgers 200 --steps 200 --cfl .4.",
+  "description": "Center-sampled Burgers sine, 200 fixed steps.",
   "model": { "name": "burgers" },
   "mesh": { "cells": 200, "grading": { "kind": "uniform" } },
   "initial_condition": { "sampling": { "kind": "center" }, "u": "0.5 + sin(2*pi*x)" },
@@ -221,9 +219,9 @@ rejected before, so `schema_version` stays 1. The limiter names map to the Lean 
 }
 ```
 
-The uniform widths and centers equal those of `fv1d`, but this initial state is not bitwise equal to the built-in
-`fv1d` state `0.5 + sin(tau * (i + 0.5) * dx)`, which rounds the sine argument in a different order. At N = 200 the
-largest difference is 224 ulp (8.3e-16 absolute), in 48 of 200 cells; the test measures it.
+The former built-in initialized the same sine with a different order of binary64 operations. At N = 200
+the measured maximum difference is 224 ulp (8.33e-16 absolute) across 48 cells. The Euler case uses Gauss
+quadrature in place of the former analytic mean evaluation. [Sampling and timestep bounds](../../specifications/FV1D-driver-amendment-3.md#binary64-behavior)
 
 A periodic exact solution can use `floor`, for example the linear advection profile
 `sin(2*pi*(x - 2*t - floor(x - 2*t)))`.
@@ -235,7 +233,7 @@ A periodic exact solution can use `floor`, for example the linear advection prof
 ```json
 {
   "schema_version": 1,
-  "description": "Regression: the built-in Euler density wave (gamma 2, speed 2), 80 cells, first order, FE, adaptive CFL 0.4 to t = 0.125. Compare with fv1d --model euler 80 --integrator fe --timestep adaptive --cfl .4 --final-time .125.",
+  "description": "Periodic Euler density wave, gamma 2, velocity 2.",
   "model": { "name": "euler", "gamma": 2 },
   "mesh": { "cells": 80, "grading": { "kind": "uniform" } },
   "initial_condition": {
@@ -254,14 +252,14 @@ A periodic exact solution can use `floor`, for example the linear advection prof
 ## Grading
 
 `N` is `mesh.cells` or the `--cells` override. Every grading produces finite, positive widths with
-`|Σ widths − 1| ≤ 1e-12`. The sum is `Array.sum`, as in the built-in `--widths` check. The seam ratio
+`|Σ widths − 1| ≤ 1e-12`. The sum uses `Array.sum`. The seam ratio
 `widths[N−1] / widths[0]` is reported in the resolved metadata.
 
 | Kind | Parameters | Rule |
 | --- | --- | --- |
-| `uniform` | none | `dx = 1 / N` for every cell and centers `(i + 0.5) * dx`. These are the expressions of `runBurgers` in `FVMain.lean`, so widths and centers equal the implicit uniform mesh of `fv1d` bit for bit. |
+| `uniform` | none | `dx = 1 / N` for every cell and centers `(i + 0.5) * dx`. |
 | `geometric` | `ratio` r, finite > 0 | `S_0 = 0`, `S_{k+1} = S_k + r^k` (with `r^k` by repeated multiplication), nodes `x_k = S_k / S_N`, `x_N = 1`. So `widths[i] ∝ r^i`. `r = 1` uses the uniform rule. A series that overflows is an error. |
-| `widths` | `values`, array of N numbers | The given widths with the built-in `--widths` checks (finite, positive, `|Σ − 1| ≤ 1e-12`), and the sequential centers of the built-in `centers` function (`left + w / 2`, then `left := left + w`). |
+| `widths` | `values`, array of N numbers | The given finite positive widths and sequential centers (`left + w / 2`, then `left := left + w`). |
 | `map` | `expression` g in `xi` | Nodes `g(i / N)` for `i = 0..N`, with `i / N` computed as `i.toFloat / N.toFloat`. Every value must be finite, `|g(0)| ≤ 1e-12` and `|g(1) − 1| ≤ 1e-12`. Then `x_0 = 0` and `x_N = 1` exactly, and the nodes must be strictly increasing. |
 
 For `geometric` and `map`, `widths[i] = x_{i+1} − x_i` and centers are `x_i + widths[i] / 2`.
@@ -310,6 +308,6 @@ Invalid input stops the load with one message. The message starts with the JSON 
 ## Tests
 
 `python3 scripts/test_case_file.py -v` runs `caseCheck` (build it first). It covers the parser, an independent Python
-evaluator of the same grammar, the schema, the meshes against the built-in mesh formulas and `fv1d --widths`, the
+evaluator of the same grammar, the schema, mesh formulas, the
 Gauss-Legendre table, polynomial exactness, composite convergence on a step, Euler admissibility errors and the
-density wave of `fv1d`.
+Euler density wave.
