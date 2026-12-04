@@ -11,7 +11,7 @@ lake build fv1d caseCheck
 .lake/build/bin/caseCheck cases/euler-density-wave.json --cells 64 --time 0.125
 ```
 
-[Version 2](#periodic-2d-schema-version-2) configures constant-velocity periodic advection in `fv2d`.
+[Version 2](#periodic-2d-schema-version-2) configures periodic advection or [indexed 2D runs](#indexed-2d-schema-version-2) in `fv2d`.
 
 ## Running a case
 
@@ -337,9 +337,50 @@ target by the number of steps needed to respect the initial cap. Fixed zero-step
 
 The CLI takes `fv2d --case FILE` with optional `--cells N`, `--snapshot-every K`, `--dump` and `--output DIR`.
 `--cells` overrides the per-direction count. The periodic route rejects certification budgets.
-The legacy `fv2d --model scalar|euler [--mesh triangles|patch] [--dump]` routes remain available as pinned
-single-step regression fixtures. `caseCheck` reports per-direction and total cell counts, shear, centre and vertex
-words, sampled state words and hashes. Use `--time` to resolve a declared exact solution.
+`caseCheck` reports per-direction and total cell counts, shear, centre and vertex words, sampled state words
+and hashes. Use `--time` to resolve a declared exact solution.
+
+## Indexed 2D (schema version 2)
+
+```sh
+lake exe fv2d --case cases/fixed-euler-triangles.json --dump --output runs/triangles
+lake exe caseCheck cases/fixed-euler-triangles.json
+```
+
+The four one-step fixtures are
+[scalar triangles](../../cases/fixed-scalar-triangles.json),
+[scalar patch](../../cases/fixed-scalar-patch.json),
+[Euler triangles](../../cases/fixed-euler-triangles.json) and
+[Euler patch](../../cases/fixed-euler-patch.json).
+The retired `--model` and `--mesh triangles|patch` options point to these cases.
+
+| Key | Indexed mesh setting |
+| --- | --- |
+| `mesh.kind` | `"indexed-2d"`. All cell indices are zero-based. |
+| `mesh.cells` | Ordered objects with a finite positive `volume` and at least three finite `vertices` as `[x,y]` pairs. Output centers are arithmetic means of the vertices. |
+| `mesh.faces` | Ordered `{"owner":0,"neighbour":1,"area":[-1,2]}` records. The vector points outward from the owner. |
+| `mesh.boundaries` | Ordered records with `owner`, outward `area` and optional string `name`. |
+| `mesh.name` | Optional name written to the run manifest's `mesh.kind`, defaulting to `"indexed-2d"`. The bundled cases save their legacy fixture names. |
+| `model` | `{"name":"advection","velocity":[1,2]}` or `{"name":"euler","gamma":2}`. Gamma must exceed 1. |
+| `initial_condition.values` | One number per cell for advection, or one Euler primitive object such as `{"density":2,"velocity":[1,-1],"pressure":5}`. |
+| `boundary_condition` | Advection requires `{"kind":"prescribed","values":[…]}` with one number per boundary face. Euler requires `{"kind":"copy-owner"}` and uses the input state of each face's owner on every step. |
+| `scheme.reconstruction` | `"first-order"`. |
+| `time` | `{"integrator":"fe","policy":"fixed","dt":0.125,"steps":1}`. The timestep must be finite and positive, and the step count can be 0 through `10^9`. |
+| `output.snapshot_every` | Optional positive step count for structured output. `--snapshot-every` overrides it. |
+
+The reader checks volumes, finite coordinates and area vectors, valid indices and distinct interior owners and
+neighbours. Cell closure and agreement between polygon vertices, volumes and areas are the case author's
+responsibility. Indexed runs apply no CFL check, and `--cells` applies only to periodic cases.
+
+The driver prints initial and final amounts and the boundary rate of the last step. `--dump` prints the last
+step's interior face transfers in record order, then final cell states in cell order. Zero steps produce a zero
+boundary rate and no face lines. `caseCheck` reports the decoded geometry and conserved initial and exterior
+state words with hashes. Geometry record hashes cover the compact JSON arrays, including indices and boundary
+names. State hashes cover word strings in cell or boundary record order with components adjacent.
+Indexed cases reject `caseCheck --time`.
+
+An invalid updated state stops the run and reports the step and cell. With `--output`, this can leave a
+partial directory. The [run manifest](run-output.md) marks a completed run.
 
 ## Errors
 

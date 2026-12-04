@@ -469,7 +469,7 @@ class RunOutputTests(unittest.TestCase):
             self.assertAlmostEqual(float(ref[0]["density"]), 1 + (0 - math.cos(-.3 * math.pi))/1.6)
 
     def test_2d_conservative_state_and_exchange(self):
-        args = ["--model", "euler", "--mesh", "triangles", "--dump"]
+        args = ["--case", str(ROOT / "cases/fixed-euler-triangles.json"), "--dump"]
         with TemporaryDirectory() as tmp:
             directory = Path(tmp) / "triangles"
             run = self.invoke("fv2d", args, directory)

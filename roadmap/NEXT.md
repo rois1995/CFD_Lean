@@ -318,6 +318,9 @@ mathematics.
      [Independent acceptance](../reviews/FV1D/Case_Only_Acceptance.md)
    - PR-D, periodic 2D case files: done. [Driver amendment](../specifications/MD-muscl-exec-driver-amendment-1.md) ·
      [Independent acceptance](../reviews/MD-MUSCL-X/Driver_Amendment_1_Acceptance.md)
+   - Fixed-mesh 2D case files migrate triangles and patch under
+     [fixed-mesh driver amendment 1](../specifications/MD-fixed-mesh-driver-amendment-1.md), pending independent acceptance.
+     A separate amendment can add SU2 mesh files after acceptance.
    - [MD-BURGERS-2D](https://github.com/rois1995/CFD_Lean/pull/130) has an
      [independent freeze](../reviews/MD-BURGERS-2D/Contract_Freeze.md) on the 2D case interface.
    - Follow up with **MD-BURGERS-2D-M** before 2D binary64 certification. Freeze and prove a first-order
