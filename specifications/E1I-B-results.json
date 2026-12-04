@@ -1,7 +1,7 @@
 {
   "scope": "specifications/E1I-B-interval-proposal.md",
   "scope_sha256": "15c70ad16d374d540610cf3c2c8ab17052fb6e6ef60aa874e6605204cd391040",
-  "status": "frozen",
+  "status": "accepted",
   "kernel_revision": "e15de8b9f8281032fd24206ff04305270f847b8e",
   "kernels": [
     "CFDLean.Exec.eulerStepArray",
@@ -32,26 +32,51 @@
     {
       "id": "E1I-B-1",
       "claim": "Verified dyadic outward rounding, operation inclusion, guarded division and determined comparisons",
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.round_encloses",
+        "CFDLean.Exec.E1.Interval.singleton_encloses",
+        "CFDLean.Exec.E1.Interval.singleton_endpoints",
+        "CFDLean.Exec.E1.Interval.add_encloses",
+        "CFDLean.Exec.E1.Interval.sub_encloses",
+        "CFDLean.Exec.E1.Interval.neg_encloses",
+        "CFDLean.Exec.E1.Interval.mul_encloses",
+        "CFDLean.Exec.E1.Interval.div_encloses",
+        "CFDLean.Exec.E1.Interval.divisor_ne_zero",
+        "CFDLean.Exec.E1.Interval.absolute_encloses",
+        "CFDLean.Exec.E1.Interval.maximum_encloses",
+        "CFDLean.Exec.E1.Interval.compareLE_sound",
+        "CFDLean.Exec.E1.Interval.compareLT_sound",
+        "CFDLean.Exec.E1.Interval.positive_sound",
+        "CFDLean.Exec.E1.Interval.scalar_min_encloses",
+        "CFDLean.Exec.E1.Interval.maxmodSame_encloses"
+      ]
     },
     {
       "id": "E1I-B-2",
       "claim": "Successful first-order periodic Burgers interval FE and SSPRK3 steps enclose the pinned real kernels using the total maximum hull for Rusanov speeds and propagate failed arithmetic",
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.euler_encloses",
+        "CFDLean.Exec.E1.Interval.ssprk3_encloses"
+      ]
     },
     {
       "id": "E1I-B-3",
       "claim": "Generic checker acceptance binds the native trace and certifies exact-trajectory inclusion and the reported per-cell discrepancy at every prefix, instantiated for first-order Burgers",
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.check_sound",
+        "CFDLean.Exec.E1.Interval.checkBurgers_sound"
+      ]
     },
     {
       "id": "E1I-B-4",
       "claim": "Independent exact and binary64 replays, fail-closed controls, E1P/E1S comparisons and empirical cost measurements",
       "declarations": [],
       "controls": [
-        "benchmarks/ReviewCases/e1i_burgers_oracle.py"
+        "benchmarks/ReviewCases/e1i_burgers_oracle.py",
+        "benchmarks/E1IntervalReplay.lean"
       ]
     }
   ],
-  "freeze_record": "reviews/E1I-B/Contract_Freeze.md"
+  "freeze_record": "reviews/E1I-B/Contract_Freeze.md",
+  "acceptance": "reviews/E1I-B/Acceptance.md"
 }

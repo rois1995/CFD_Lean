@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "accepted", "E1M": "accepted"}
+                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -255,7 +255,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "a42332a13d9d9ae1964658f03164de9034da5ad1be4f8014de499944d231b51d"
+RAW_TYPES_SHA256 = "fbbcd476dff92d9bec5023956f00c96281f5601051bbafd9df350f0e4f13dd98"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1268,8 +1268,30 @@ def main(record_raw_types=False):
             for path, digest in pinned_sources.items():
                 if hashlib.sha256(read_source(path)).hexdigest() != digest:
                     raise ValueError(f"E1I-B source differs from its pinned revision: {path}")
-            if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
-                raise ValueError("E1I-B freeze must preserve the reviewed result map with empty bindings")
+            if record["status"] == "frozen":
+                if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                    raise ValueError("E1I-B freeze must preserve the reviewed result map with empty bindings")
+                continue
+            replay = "benchmarks/E1IntervalReplay.lean"
+            names = [
+                ["round_encloses", "singleton_encloses", "singleton_endpoints", "add_encloses", "sub_encloses", "neg_encloses", "mul_encloses", "div_encloses", "divisor_ne_zero", "absolute_encloses", "maximum_encloses", "compareLE_sound", "compareLT_sound", "positive_sound", "scalar_min_encloses", "maxmodSame_encloses"],
+                ["euler_encloses", "ssprk3_encloses"],
+                ["check_sound", "checkBurgers_sound"],
+                [],
+            ]
+            executed = [
+                result | {"declarations": ["CFDLean.Exec.E1.Interval." + name for name in bindings]}
+                for result, bindings in zip(reviewed["results"], names, strict=True)
+            ]
+            executed[-1]["controls"] = [oracle, replay]
+            acceptance = "reviews/E1I-B/Acceptance.md"
+            if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
+                                     "acceptance": acceptance, "results": executed}):
+                raise ValueError("Incomplete E1I-B implementation bindings or changed frozen scope")
+            read_source(replay)
+            if b"ea3af6aeb1d82021649276f7d2e53d26e4b1dbed" not in read_source(acceptance):
+                raise ValueError("E1I-B acceptance lacks its reviewed implementation revision")
+            fv_indices[milestone] = catalog_index(milestone, record)
             continue
         if milestone == "FP-1":
             # FP-1 builds in the separate package fp/ (FP verification workflow), so its declarations are not in the
@@ -1416,6 +1438,8 @@ def main(record_raw_types=False):
         files.extend(ROOT / path for path in fv1d_u_evidence)
     if "E1M" in fv_indices:
         files.extend(ROOT / path for path in ("benchmarks/E1LimiterReplay.lean", "reviews/E1M/Acceptance.md"))
+    if "E1I-B" in fv_indices:
+        files.extend(ROOT / path for path in ("benchmarks/E1IntervalReplay.lean", "reviews/E1I-B/Acceptance.md"))
     for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)

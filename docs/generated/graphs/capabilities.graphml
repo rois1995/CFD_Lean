@@ -230,6 +230,14 @@
       <data key="node_parent">machine_arithmetic</data>
       <data key="node_status">accepted</data>
     </node>
+    <node id="e1i_b">
+      <data key="node_docs">["references/E1I-B.md", "reviews/E1I-B/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "E1I-B", "paths": ["specifications/E1I-B-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_kind">certificate</data>
+      <data key="node_label">E1I-B dyadic trajectory certificate for first-order Burgers</data>
+      <data key="node_parent">machine_arithmetic</data>
+      <data key="node_status">accepted</data>
+    </node>
     <node id="multidimensional">
       <data key="node_docs">[]</data>
       <data key="node_evidence">[]</data>
@@ -494,6 +502,9 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="machine_arithmetic" target="e1m">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="machine_arithmetic" target="e1i_b">
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="cfd_lean" target="multidimensional">
