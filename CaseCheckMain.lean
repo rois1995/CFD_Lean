@@ -1,4 +1,4 @@
-import CaseFile.Planar
+import CaseFile.Indexed
 
 /-!
 `caseCheck FILE [--cells N] [--time T]` loads a case file, resolves it and prints one compact JSON object. Binary64
@@ -42,6 +42,9 @@ def main (args : List String) : IO UInt32 := do
       match version with
       | 1 => return (← resolve (← decode text) cells time).toJson
       | 2 =>
+        if Indexed.selected o then
+          if cells.isSome then throw "$.mesh.cells: --cells is only available for periodic-2d"
+          return Indexed.report (← Indexed.decode2 o)
         let c ← Planar.decode2 o
         let n := cells.getD c.cells
         if h : 2 ≤ n then Planar.report c (← Planar.resolve c h) time

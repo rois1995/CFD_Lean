@@ -11,6 +11,7 @@ programs could in principle use different library builds, so the comparison allo
 On a glibc system both call the same functions and the test also reports the largest difference seen.
 """
 
+import hashlib
 import json
 import math
 import os
@@ -177,6 +178,90 @@ def py_tokens(s):
             i += 1
     out.append(("end", None))
     return out
+
+
+class IndexedCases(unittest.TestCase):
+    def fixture(self, name):
+        return json.loads((ROOT / "cases" / f"fixed-{name}.json").read_text())
+
+    def test_decoded_records_and_words(self):
+        for model in ("scalar", "euler"):
+            for name in ("triangles", "patch"):
+                with self.subTest(model=model, name=name):
+                    case = self.fixture(f"{model}-{name}")
+                    case["mesh"]["boundaries"][0]["name"] = "inlet"
+                    code, out = run(case)
+                    self.assertEqual(code, 0, out)
+                    mesh = case["mesh"]
+                    self.assertEqual(out["mesh"], {"kind": "indexed-2d", "cells": len(mesh["cells"]), "name": name})
+                    self.assertEqual(out["volumes"], [word(c["volume"]) for c in mesh["cells"]])
+                    for field in ("faces", "boundaries"):
+                        self.assertEqual(out[field], [
+                            {k: v for k, v in face.items() if k != "area"} | {"area_words": list(map(word, face["area"]))}
+                            | ({"name": face.get("name")} if field == "boundaries" else {})
+                            for face in mesh[field]
+                        ])
+                    if model == "scalar":
+                        initial = [[x] for x in case["initial_condition"]["values"]]
+                        exterior = [[x] for x in case["boundary_condition"]["values"]]
+                    else:
+                        initial = [[2, 2, -2, 7]] * len(mesh["cells"])
+                        if name == "triangles":
+                            initial[1] = [4, 4, -4, 14]
+                        exterior = [initial[b["owner"]] for b in mesh["boundaries"]]
+                    self.assertEqual(out["initial_condition"]["state"], [list(map(word, row)) for row in initial])
+                    self.assertEqual(out["boundary_condition"]["state"], [list(map(word, row)) for row in exterior])
+                    self.assertEqual(out["time"]["dt_word"], word(.125))
+
+                    for field, values in [
+                        ("volumes", out["volumes"]), ("faces", out["faces"]), ("boundaries", out["boundaries"]),
+                        ("initial_state", [word(x) for row in initial for x in row]),
+                        ("exterior_state", [word(x) for row in exterior for x in row]),
+                    ]:
+                        digest = hashlib.sha256(json.dumps(values, separators=(",", ":")).encode()).hexdigest()
+                        self.assertEqual(out[f"{field}_words_sha256"], digest)
+
+    def test_schema_errors(self):
+        variants = [
+            ("scalar", ("mesh", "faces", 0, "owner"), 2),
+            ("scalar", ("mesh", "faces", 0, "neighbour"), 0),
+            ("scalar", ("mesh", "boundaries", 0, "owner"), 2),
+            ("scalar", ("mesh", "cells", 0, "volume"), 0),
+            ("scalar", ("mesh", "cells", 0, "vertices"), [[0, 0], [1, 0]]),
+            ("scalar", ("mesh", "faces", 0, "area", 1), "inf"),
+            ("scalar", ("initial_condition", "values"), [3]),
+            ("scalar", ("boundary_condition", "values"), []),
+            ("scalar", ("boundary_condition", "kind"), "copy-owner"),
+            ("euler", ("boundary_condition", "kind"), "prescribed"),
+            ("euler", ("model", "gamma"), 1),
+            ("euler", ("initial_condition", "values", 0, "density"), -1),
+            ("euler", ("initial_condition", "values", 0, "pressure"), 0),
+            ("euler", ("initial_condition", "values", 0, "velocity"), [1e200, 0]),
+            ("scalar", ("scheme", "reconstruction"), "muscl"),
+            ("scalar", ("time", "policy"), "adaptive"),
+            ("scalar", ("time", "integrator"), "ssprk2"),
+            ("scalar", ("time", "dt"), 0),
+            ("scalar", ("time", "steps"), -1),
+            ("scalar", ("time", "cfl"), .2),
+        ]
+        for model, keys, value in variants:
+            path = "$" + "".join(f"[{k}]" if isinstance(k, int) else f".{k}" for k in keys)
+            if value == [1e200, 0]:
+                path = "$.initial_condition.values[0]"
+            with self.subTest(path=path, value=value):
+                case = self.fixture(f"{model}-triangles")
+                field = case
+                for key in keys[:-1]:
+                    field = field[key]
+                field[keys[-1]] = value
+                code, err = run(case)
+                self.assertEqual(code, 1)
+                self.assertIn(path + ":", err)
+        periodic = json.loads((ROOT / "cases/advection2d-sine-cosine.json").read_text())
+        periodic["time"]["dt"] = .125
+        code, err = run(periodic)
+        self.assertEqual(code, 1)
+        self.assertIn("$.time.dt:", err)
 
 
 class PyParser:
@@ -445,7 +530,10 @@ class SchemaTests(unittest.TestCase):
     def test_examples_resolve(self):
         for path in sorted((ROOT / "cases").glob("*.json")):
             with self.subTest(case=path.name):
-                code, out = run(path.read_text(), "--cells", "16", "--time", "0.01")
+                text = path.read_text()
+                indexed = json.loads(text)["mesh"].get("kind") == "indexed-2d"
+                args = () if indexed else ("--cells", "16", "--time", "0.01")
+                code, out = run(text, *args)
                 self.assertEqual(code, 0, out)
         code, out = run((ROOT / "cases/burgers-square-wave.json").read_text())
         self.assertEqual(out["scheme"]["limiter"], "none")

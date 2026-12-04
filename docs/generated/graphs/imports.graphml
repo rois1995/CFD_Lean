@@ -1544,6 +1544,12 @@
       <data key="node_module">CaseFile.Float64</data>
       <data key="node_path">CaseFile/Float64.lean</data>
     </node>
+    <node id="CaseFile.Indexed">
+      <data key="node_label">CaseFile.Indexed</data>
+      <data key="node_layer">Entry points</data>
+      <data key="node_module">CaseFile.Indexed</data>
+      <data key="node_path">CaseFile/Indexed.lean</data>
+    </node>
     <node id="CaseFile.Mesh">
       <data key="node_label">CaseFile.Mesh</data>
       <data key="node_layer">Entry points</data>
@@ -1765,6 +1771,12 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.FV2DDriverStageReplay</data>
       <data key="node_path">benchmarks/FV2DDriverStageReplay.lean</data>
+    </node>
+    <node id="benchmarks.FV2DIndexedCaseReplay">
+      <data key="node_label">benchmarks.FV2DIndexedCaseReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.FV2DIndexedCaseReplay</data>
+      <data key="node_path">benchmarks/FV2DIndexedCaseReplay.lean</data>
     </node>
     <node id="benchmarks.ReviewCases.E1.Binary64">
       <data key="node_label">benchmarks.ReviewCases.E1.Binary64</data>
@@ -5433,12 +5445,22 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Time</data>
     </edge>
-    <edge source="CaseCheckMain" target="CaseFile.Planar">
+    <edge source="CaseCheckMain" target="CaseFile.Indexed">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="CaseFile.Expr" target="CaseFile.Float64">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CaseFile.Indexed" target="CFDLean.Exec.Euler2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CaseFile.Indexed" target="CaseFile.Planar">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
@@ -5713,22 +5735,12 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
     </edge>
-    <edge source="FV2Main" target="CFDLean.Exec.Euler2D">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Entry points</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="FV2Main" target="CFDLean.Exec.FixedMeshFixtures">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Entry points</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="FV2Main" target="CFDLean.Exec.PeriodicMUSCL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="FV2Main" target="CaseFile.Planar">
+    <edge source="FV2Main" target="CaseFile.Indexed">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
@@ -5899,6 +5911,16 @@
       <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="benchmarks.FV2DDriverStageReplay" target="FV2Main">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.FV2DIndexedCaseReplay" target="CFDLean.Exec.FixedMeshFixtures">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.FV2DIndexedCaseReplay" target="CaseFile.Indexed">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Entry points</data>

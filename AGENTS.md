@@ -44,5 +44,6 @@ Start with [current status](roadmap/CURRENT.md) and [next work](roadmap/NEXT.md)
   Use case files for all numerical settings, with the documented cell-count and output overrides.
   [Driver amendment 3](specifications/FV1D-driver-amendment-3.md) records the case-only migration.
 - Run periodic `fv2d` with a [version 2 case file](docs/guides/case-files.md#periodic-2d-schema-version-2).
-  The triangles and patch invocations remain frozen single-step fixtures.
-  [MD-MUSCL-X driver amendment 1](specifications/MD-muscl-exec-driver-amendment-1.md).
+  Run the triangles and patch fixtures with [indexed 2D case files](docs/guides/case-files.md#indexed-2d-schema-version-2).
+  [MD-MUSCL-X driver amendment 1](specifications/MD-muscl-exec-driver-amendment-1.md) ·
+  [Fixed-mesh driver amendment 1](specifications/MD-fixed-mesh-driver-amendment-1.md).
