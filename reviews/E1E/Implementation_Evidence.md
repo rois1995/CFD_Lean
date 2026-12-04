@@ -1,10 +1,10 @@
 # E1E hosted implementation evidence
 
-The [Integration CI run](https://github.com/rois1995/CFD_Lean/actions/runs/47366556759/job/145157972274)
-built implementation `d92213c11d602fe382e7269a57dd8e5e163b1d4e` at CI merge revision
-`c15108bcb89a229320fdbb9f5ef1da19dfca7732`. The base is the E1E freeze merge
-`a094b415b85afeee56ddd53770933eace73f58aa`. The reviewed scope amendment is
-`aff45e8749c0068c22e80e5b5c8e348fff3dad29`.
+The [Integration CI run](https://github.com/rois1995/CFD_Lean/actions/runs/47371226641/job/145174326348)
+built implementation `869cb4d5ad55cf25f900754e906da26743ae7c54` at CI merge revision
+`6f0ccbd2f1712d2406f99724eb44df6fef6b2600`. The develop base is `49145dc33c8c0eb490ab1dc7830247561d16566e`,
+which includes the E1E freeze merge `a094b415b85afeee56ddd53770933eace73f58aa`.
+The reviewed scope amendment is `aff45e8749c0068c22e80e5b5c8e348fff3dad29`.
 The kernel and driver revision is `1cc3a42f38a24d7f77d655106a185441ac805ace`.
 [Contract freeze](Contract_Freeze.md) · [Proof and replay map](../../references/E1E.md)
 
@@ -19,7 +19,7 @@ commit `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`, Release.
 | Executable | SHA-256 |
 | --- | --- |
 | `e1EulerIntervalReplay` | `a23e13327beb05e69194c3896e694028fca07187e10ae69e221f0c8a36207dc1` |
-| `fv1d` | `949797ebbfd3c276cf128cd7760e2a5ac00a1156ced58b66b6e5199f6f365d2b` |
+| `fv1d` | `4b69366c312ed2add58fc71abc13fcdf6a1b9722f3e25c3a4b6b871ed8e371a7` |
 
 The density-wave rows use width budget `2^-48`, discrepancy budget `2^-38` and stop
 CFL 0.9. The reported width, bound, checker time and rejection prefix are empirical
@@ -27,12 +27,12 @@ for these fixtures and this runner. Rejected certificates omit the maxima.
 
 | Method | N | K | p | Planning CFL | Outcome | First width | Max width | Max discrepancy bound | Checker seconds |
 | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
-| FE | 16 | 8 | 80 | 0.01 | accepted | 8.27181e-25 | 1.07533e-23 | 4.00126e-16 | 0.239099 |
-| FE | 64 | 16 | 80 | 0.01 | accepted | 1.65436e-24 | 2.56426e-23 | 7.62892e-16 | 1.967724 |
-| FE | 16 | 24 | 80 | 0.5 | `width-budget` at prefix 19 | — | — | — | 0.578383 |
-| SSPRK3 | 16 | 8 | 80 | 0.01 | accepted | 6.61744e-24 | 5.62483e-23 | 1.33747e-15 | 0.975524 |
-| SSPRK3 | 64 | 16 | 80 | 0.01 | accepted | 6.61744e-24 | 1.36485e-22 | 2.50929e-15 | 8.039544 |
-| SSPRK3 | 16 | 24 | 80 | 0.5 | `width-budget` at prefix 11 | — | — | — | 1.348123 |
+| FE | 16 | 8 | 80 | 0.01 | accepted | 8.27181e-25 | 1.07533e-23 | 4.00126e-16 | 0.250208 |
+| FE | 64 | 16 | 80 | 0.01 | accepted | 1.65436e-24 | 2.56426e-23 | 7.62892e-16 | 2.072746 |
+| FE | 16 | 24 | 80 | 0.5 | `width-budget` at prefix 19 | — | — | — | 0.608737 |
+| SSPRK3 | 16 | 8 | 80 | 0.01 | accepted | 6.61744e-24 | 5.62483e-23 | 1.33747e-15 | 1.039242 |
+| SSPRK3 | 64 | 16 | 80 | 0.01 | accepted | 6.61744e-24 | 1.36485e-22 | 2.50929e-15 | 8.592849 |
+| SSPRK3 | 16 | 24 | 80 | 0.5 | `width-budget` at prefix 11 | — | — | — | 1.434822 |
 
 ## Hosted controls
 
