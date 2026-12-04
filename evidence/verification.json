@@ -628,7 +628,7 @@
     },
     "CFDLean.Exec.E1.EulerInterval": {
       "path": "CFDLean/Exec/E1/EulerInterval.lean",
-      "sha256": "32e8d4d9e21b039bb34a236ea84d1896dc3b257f425305888c37c2c2e706b124"
+      "sha256": "c4717efb9d8a777833a35c51c3407dc3d459046b6acdbf0b8a1ebf5ce714a122"
     },
     "CFDLean.Exec.E1.EulerIntervalTrajectory": {
       "path": "CFDLean/Exec/E1/EulerIntervalTrajectory.lean",
@@ -22105,9 +22105,9 @@
         "CFDLean.Exec.FV1D.EulerState",
         "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler",
         "CFDLean.Exec.Scalar.quarter",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage",
         "CFDLean.Exec.Scalar.threeQuarters",
         "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.eulerStage",
         "CFDLean.Exec.FV1D.eulerBlend",
         "CFDLean.Exec.E1.Interval.Eval",
         "CFDLean.Exec.E1.Interval.Method"
@@ -22208,10 +22208,10 @@
         "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
         "CFDLean.Exec.E1.Interval.instOfNatEval",
         "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_eq",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage",
         "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
         "CFDLean.Exec.Scalar.threeQuarters",
         "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.eulerStage",
         "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler_eq",
         "CFDLean.Exec.FV1D.eulerBlend",
         "CFDLean.Exec.E1.Interval.Eval",
@@ -24312,6 +24312,67 @@
       "type": "\u2200 {p : \u2115} {gamma : CFDLean.Exec.E1.Interval.Eval p} {g : \u211d}\n  {x y : CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)} {u v : CFDLean.Exec.FV1D.EulerState \u211d},\n  gamma.Fits g \u2192\n    CFDLean.Exec.E1.Interval.EulerFits x u \u2192\n      CFDLean.Exec.E1.Interval.EulerFits y v \u2192\n        ((CFDLean.Exec.E1.Interval.intervalEulerModel\u271d gamma).speed x y).Fits\n          ((CFDLean.Exec.E1.Interval.realEulerModel\u271d g).speed u v)",
       "unsafe": false
     },
+    "CFDLean.Exec.E1.Interval.eulerStage": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.evalSqrt",
+        "CFDLean.Exec.FV1D.EulerState",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler",
+        "CFDLean.Exec.FV1D.eulerForwardEuler",
+        "CFDLean.Exec.E1.Interval.instScalarSignEval",
+        "CFDLean.Exec.E1.Interval.instOfNatEval",
+        "CFDLean.Exec.E1.Interval.auditEulerState",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV1D.MeshOption.uniform"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.E1.Interval.eulerStage",
+      "raw_type": null,
+      "root": true,
+      "type": "{p : \u2115} \u2192\n  CFDLean.Exec.E1.Interval.Eval p \u2192\n    CFDLean.Exec.E1.Interval.Eval p \u2192\n      CFDLean.Exec.E1.Interval.Eval p \u2192\n        Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)) \u2192\n          Except CFDLean.Exec.E1.Interval.Failure\n            (Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.eulerStage._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.E1.Interval.eulerStage._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.eulerStage._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.E1.Interval.eulerStage._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.eulerStage._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.E1.Interval.eulerStage._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.E1.Interval.eulerStage_admissible": {
       "axioms": [
         "propext",
@@ -24333,10 +24394,10 @@
         "CFDLean.Exec.E1.Interval.instOfNatEval",
         "CFDLean.Exec.E1.Interval.auditEulerState_sound",
         "CFDLean.Exec.E1.Interval.ArrayRel",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage",
         "CFDLean.Exec.E1.Interval.auditEulerState",
         "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
         "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.eulerStage",
         "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
         "CFDLean.Exec.E1.Interval.EulerFits",
         "CFDLean.Exec.E1.Interval.Eval",
@@ -24348,9 +24409,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.EulerInterval",
       "name": "CFDLean.Exec.E1.Interval.eulerStage_admissible",
-      "raw_type": "\u2200 {p : Nat} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {g : Real}\n  {u out : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState Real)},\n  gamma.Fits g \u2192\n    CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n      Eq (CFDLean.Exec.E1.Interval.eulerStage\u271d dx gamma dt u) (Except.ok out) \u2192\n        \u2200 (i : Nat) (hi : LT.lt i v.size),\n          And (LE.le CFDLean.Exec.E1.Interval.eulerMargin.cast (getElem v i hi \u27e80, Fin.instOfNat\u27e9))\n            (LE.le CFDLean.Exec.E1.Interval.eulerMargin.cast\n              (CFDLean.Exec.FV1D.pressure (OfNat.ofNat 1) CFDLean.Exec.Scalar.two g (getElem v i hi)))",
+      "raw_type": "\u2200 {p : Nat} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {g : Real}\n  {u out : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState Real)},\n  gamma.Fits g \u2192\n    CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n      Eq (CFDLean.Exec.E1.Interval.eulerStage dx gamma dt u) (Except.ok out) \u2192\n        \u2200 (i : Nat) (hi : LT.lt i v.size),\n          And (LE.le CFDLean.Exec.E1.Interval.eulerMargin.cast (getElem v i hi \u27e80, Fin.instOfNat\u27e9))\n            (LE.le CFDLean.Exec.E1.Interval.eulerMargin.cast\n              (CFDLean.Exec.FV1D.pressure (OfNat.ofNat 1) CFDLean.Exec.Scalar.two g (getElem v i hi)))",
       "root": true,
-      "type": "\u2200 {p : \u2115} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {g : \u211d}\n  {u out : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  gamma.Fits g \u2192\n    CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n      CFDLean.Exec.E1.Interval.eulerStage\u271d dx gamma dt u = Except.ok out \u2192\n        \u2200 (i : \u2115) (hi : i < v.size),\n          \u2191CFDLean.Exec.E1.Interval.eulerMargin \u2264 v[i] 0 \u2227\n            \u2191CFDLean.Exec.E1.Interval.eulerMargin \u2264 CFDLean.Exec.FV1D.pressure 1 CFDLean.Exec.Scalar.two g v[i]",
+      "type": "\u2200 {p : \u2115} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {g : \u211d}\n  {u out : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  gamma.Fits g \u2192\n    CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n      CFDLean.Exec.E1.Interval.eulerStage dx gamma dt u = Except.ok out \u2192\n        \u2200 (i : \u2115) (hi : i < v.size),\n          \u2191CFDLean.Exec.E1.Interval.eulerMargin \u2264 v[i] 0 \u2227\n            \u2191CFDLean.Exec.E1.Interval.eulerMargin \u2264 CFDLean.Exec.FV1D.pressure 1 CFDLean.Exec.Scalar.two g v[i]",
       "unsafe": false
     },
     "CFDLean.Exec.E1.Interval.euler_encloses": {
@@ -35110,6 +35171,28 @@
       "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    [(n : \u2115) \u2192 OfNat \u03b1 n] \u2192\n      CFDLean.Exec.FV1D.EulerReconstruction \u2192\n        \u03b1 \u2192\n          (CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) \u2192\n            Array \u03b1 \u2192\n              (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) \u2192\n                Fin u.size \u2192 CFDLean.Exec.FV1D.EulerState \u03b1 \u00d7 CFDLean.Exec.FV1D.EulerState \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_3.spec_5": {
       "axioms": [],
       "direct": [],
@@ -35127,28 +35210,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "name": "CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_3.spec_5._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -35362,6 +35423,72 @@
       "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    [(n : \u2115) \u2192 OfNat \u03b1 n] \u2192\n      CFDLean.Exec.FV1D.EulerReconstruction \u2192\n        \u03b1 \u2192 Array \u03b1 \u2192 (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) \u2192 Fin u.size \u2192 Fin 3 \u2192 \u03b1 \u00d7 \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_3.spec_5.spec_8": {
       "axioms": [],
       "direct": [],
@@ -35434,72 +35561,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_3.spec_5.spec_8._lam_1._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_1._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7._lam_1._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -35824,6 +35885,28 @@
       "type": "{\u03b1 : Type} \u2192\n  [inst : CFDLean.Exec.Scalar \u03b1] \u2192\n    [CFDLean.Exec.ScalarSign \u03b1] \u2192\n      [(n : \u2115) \u2192 OfNat \u03b1 n] \u2192\n        CFDLean.Exec.FV1D.ReconstructionOption \u03b1 \u2192\n          CFDLean.Exec.FV1D.MeshOption \u03b1 \u2192\n            \u03b1 \u2192\n              (\u03b1 \u2192 \u03b1) \u2192\n                (CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) \u2192\n                  \u03b1 \u2192 Array (CFDLean.Exec.FV1D.EulerState \u03b1) \u2192 Array (CFDLean.Exec.FV1D.EulerState \u03b1)",
       "unsafe": false
     },
+    "CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0": {
       "axioms": [],
       "direct": [],
@@ -35885,28 +35968,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "name": "CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0._lam_1._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1._lam_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -36180,6 +36241,28 @@
       "type": "{\u03b1 : Type} \u2192\n  [inst : CFDLean.Exec.Scalar \u03b1] \u2192\n    [CFDLean.Exec.ScalarSign \u03b1] \u2192\n      CFDLean.Exec.Limiter \u2192\n        (CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) \u2192\n          Array \u03b1 \u2192\n            (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) \u2192\n              Fin u.size \u2192 CFDLean.Exec.FV1D.EulerState \u03b1 \u00d7 CFDLean.Exec.FV1D.EulerState \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.FV1D.eulerMusclCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerMusclCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.eulerMusclCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_7._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerMusclCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_7._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV1D.eulerMusclCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_3.spec_6": {
       "axioms": [],
       "direct": [],
@@ -36197,28 +36280,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "name": "CFDLean.Exec.FV1D.eulerMusclCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_3.spec_6._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerMusclCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_7": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerMusclCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_7",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerMusclCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_7._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerMusclCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_7._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -36645,6 +36706,61 @@
       "type": "{\u03b1 : Type} \u2192\n  [inst : CFDLean.Exec.Scalar \u03b1] \u2192\n    [CFDLean.Exec.ScalarSign \u03b1] \u2192\n      [OfNat \u03b1 1] \u2192\n        CFDLean.Exec.Limiter \u2192\n          \u03b1 \u2192\n            (\u03b1 \u2192 \u03b1) \u2192\n              (CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) \u2192\n                \u03b1 \u2192 Array \u03b1 \u2192 Array (CFDLean.Exec.FV1D.EulerState \u03b1) \u2192 Array (CFDLean.Exec.FV1D.EulerState \u03b1)",
       "unsafe": false
     },
+    "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_4": {
       "axioms": [],
       "direct": [],
@@ -36728,61 +36844,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "name": "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_4._lam_1._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._lam_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._lam_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._lam_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -37150,6 +37211,17 @@
       "type": "{\u03b1 : Type} \u2192\n  [inst : CFDLean.Exec.Scalar \u03b1] \u2192\n    [CFDLean.Exec.ScalarSign \u03b1] \u2192\n      [(n : \u2115) \u2192 OfNat \u03b1 n] \u2192\n        CFDLean.Exec.FV1D.ReconstructionOption \u03b1 \u2192\n          (CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) \u2192\n            Array \u03b1 \u2192\n              (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) \u2192\n                Fin u.size \u2192 CFDLean.Exec.FV1D.EulerState \u03b1 \u00d7 CFDLean.Exec.FV1D.EulerState \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_3": {
       "axioms": [],
       "direct": [],
@@ -37178,17 +37250,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "name": "CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_3._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -38252,23 +38313,23 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV1D.face._at_.CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1.spec_2": {
+    "CFDLean.Exec.FV1D.face._at_.CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1.spec_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.face._at_.CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1.spec_2",
+      "name": "CFDLean.Exec.FV1D.face._at_.CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1.spec_2",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV1D.face._at_.CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1.spec_2._redArg": {
+    "CFDLean.Exec.FV1D.face._at_.CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1.spec_2._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.face._at_.CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1.spec_2._redArg",
+      "name": "CFDLean.Exec.FV1D.face._at_.CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1.spec_2._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -38450,45 +38511,45 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2": {
+    "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2",
+      "name": "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2._redArg": {
+    "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2._redArg",
+      "name": "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2._redArg._lam_0": {
+    "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2._redArg._lam_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2._redArg._lam_0",
+      "name": "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2._redArg._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2._redArg._lam_0._boxed": {
+    "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2._redArg._lam_0._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2._redArg._lam_0._boxed",
+      "name": "CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -39457,6 +39518,50 @@
       "type": "{\u03b1 S : Type} \u2192 [Mul \u03b1] \u2192 [Div \u03b1] \u2192 CFDLean.Exec.FV1D.Model \u03b1 S \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 Array S \u2192 Array S",
       "unsafe": false
     },
+    "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_2": {
       "axioms": [],
       "direct": [],
@@ -39518,50 +39623,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "name": "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_2._redArg._lam_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1._redArg._lam_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1._redArg._lam_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1._redArg._lam_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.FV1D.stepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_1._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -57750,23 +57811,23 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.nuBackDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_14": {
+    "CFDLean.Exec.nuBackDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_14": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.nuBackDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_14",
+      "name": "CFDLean.Exec.nuBackDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_14",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.nuBackDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_14._boxed": {
+    "CFDLean.Exec.nuBackDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_14._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.nuBackDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_14._boxed",
+      "name": "CFDLean.Exec.nuBackDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_14._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -58072,23 +58133,23 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.nuFwdDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_15": {
+    "CFDLean.Exec.nuFwdDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_15": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.nuFwdDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_15",
+      "name": "CFDLean.Exec.nuFwdDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_15",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.nuFwdDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_15._boxed": {
+    "CFDLean.Exec.nuFwdDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_15._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.nuFwdDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_15._boxed",
+      "name": "CFDLean.Exec.nuFwdDiff._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12.spec_15._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -59322,67 +59383,111 @@
       "type": "{\u03b1 S : Type} \u2192\n  [Mul \u03b1] \u2192\n    [Div \u03b1] \u2192\n      [Zero \u03b1] \u2192 CFDLean.Exec.FV1D.Model \u03b1 S \u2192 \u03b1 \u2192 \u03b1 \u2192 Array \u03b1 \u2192 (old : Array S) \u2192 (Fin old.size \u2192 S \u00d7 S) \u2192 Array S",
       "unsafe": false
     },
-    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4": {
+    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4",
+      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg": {
+    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg",
+      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_0": {
+    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_0",
+      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_0._boxed": {
+    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_0._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_0._boxed",
+      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_1": {
+    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_1",
+      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_1._boxed": {
+    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_1._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_1._boxed",
+      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_4._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11._redArg._lam_1._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -59471,50 +59576,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_4.spec_9._redArg._lam_1._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11._redArg._lam_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11._redArg._lam_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11._redArg._lam_1._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11._redArg._lam_1._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -61825,23 +61886,23 @@
       "type": "{\u03b1 : Type} \u2192\n  [Add \u03b1] \u2192\n    [Sub \u03b1] \u2192 [Mul \u03b1] \u2192 [Div \u03b1] \u2192 [(n : \u2115) \u2192 OfNat \u03b1 n] \u2192 {n : \u2115} \u2192 \u03b1 \u2192 (Fin n \u2192 \u03b1) \u2192 (Fin n \u2192 \u03b1) \u2192 Fin n \u2192 \u03b1 \u00d7 \u03b1",
       "unsafe": false
     },
-    "CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10": {
+    "CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10",
+      "name": "CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10._lam_0": {
+    "CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10._lam_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10._lam_0",
+      "name": "CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -61963,23 +62024,23 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2.spec_4": {
+    "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2.spec_4": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2.spec_4",
+      "name": "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2.spec_4",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2.spec_4._boxed": {
+    "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2.spec_4._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2.spec_4._boxed",
+      "name": "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.nonuniformStepArray._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_2.spec_4._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -62040,23 +62101,23 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.widthAt._at_.CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11.spec_14": {
+    "CFDLean.Exec.widthAt._at_.CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11.spec_14": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.widthAt._at_.CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11.spec_14",
+      "name": "CFDLean.Exec.widthAt._at_.CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11.spec_14",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.widthAt._at_.CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11.spec_14._boxed": {
+    "CFDLean.Exec.widthAt._at_.CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11.spec_14._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.Exec.widthAt._at_.CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11.spec_14._boxed",
+      "name": "CFDLean.Exec.widthAt._at_.CFDLean.Exec.reconstructedStep._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_11.spec_14._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -68293,23 +68354,23 @@
       "type": "{K : Type} \u2192 [Add K] \u2192 [Mul K] \u2192 [Div K] \u2192 K \u2192 K \u00d7 K \u00d7 K \u2192 K \u00d7 K \u2192 K \u00d7 K \u2192 K \u00d7 K \u2192 K",
       "unsafe": false
     },
-    "CFDLean.GradedWeno.blend._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_19": {
+    "CFDLean.GradedWeno.blend._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_19": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.GradedWeno.blend._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_19",
+      "name": "CFDLean.GradedWeno.blend._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_19",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.GradedWeno.blend._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_19._lam_0": {
+    "CFDLean.GradedWeno.blend._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_19._lam_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.GradedWeno.blend._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_19._lam_0",
+      "name": "CFDLean.GradedWeno.blend._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_19._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -68405,45 +68466,45 @@
       "type": "{K : Type} \u2192 [Add K] \u2192 [Sub K] \u2192 [Mul K] \u2192 [Div K] \u2192 [(n : \u2115) \u2192 OfNat K n] \u2192 K \u2192 K \u2192 K \u2192 K \u2192 K \u2192 K \u2192 K \u2192 K \u00d7 K",
       "unsafe": false
     },
-    "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18": {
+    "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18",
+      "name": "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18._closed_0": {
+    "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18._closed_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18._closed_0",
+      "name": "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18._closed_1": {
+    "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18._closed_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18._closed_1",
+      "name": "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18._closed_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18._closed_2": {
+    "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18._closed_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18._closed_2",
+      "name": "CFDLean.GradedWeno.candidate._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_18._closed_2",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -68590,12 +68651,12 @@
       "type": "{K : Type} \u2192\n  [Add K] \u2192\n    [Sub K] \u2192\n      [Mul K] \u2192 [Div K] \u2192 [(n : \u2115) \u2192 OfNat K n] \u2192 K \u2192 CFDLean.GradedWeno.Stencil K \u2192 CFDLean.GradedWeno.Stencil K \u2192 K",
       "unsafe": false
     },
-    "CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14": {
+    "CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14",
+      "name": "CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -68731,23 +68792,23 @@
       "type": "{K : Type} \u2192 [Add K] \u2192 [Mul K] \u2192 [Div K] \u2192 [(n : \u2115) \u2192 OfNat K n] \u2192 K \u2192 K \u2192 K \u2192 K \u2192 K \u00d7 K \u00d7 K",
       "unsafe": false
     },
-    "CFDLean.GradedWeno.ideal._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_17": {
+    "CFDLean.GradedWeno.ideal._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_17": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.GradedWeno.ideal._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_17",
+      "name": "CFDLean.GradedWeno.ideal._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_17",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.GradedWeno.ideal._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_17._closed_0": {
+    "CFDLean.GradedWeno.ideal._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_17._closed_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "CFDLean.GradedWeno.ideal._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_17._closed_0",
+      "name": "CFDLean.GradedWeno.ideal._at_.CFDLean.GradedWeno.edge._at_.CFDLean.Exec.wenoCell._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_.CFDLean.Exec.FV1D.eulerSelectedPair._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_3.spec_6.spec_7.spec_10.spec_14.spec_17._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -191359,67 +191420,6 @@
       "type": "\u2200 {a b c : \u2115}, (a < min b c) = (a < b \u2227 a < c)",
       "unsafe": false
     },
-    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.E1.Interval.instScalarEval",
-        "CFDLean.Exec.E1.Interval.evalSqrt",
-        "CFDLean.Exec.FV1D.EulerState",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler",
-        "CFDLean.Exec.FV1D.eulerForwardEuler",
-        "CFDLean.Exec.E1.Interval.instScalarSignEval",
-        "CFDLean.Exec.E1.Interval.instOfNatEval",
-        "CFDLean.Exec.E1.Interval.auditEulerState",
-        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
-        "CFDLean.Exec.E1.Interval.Failure",
-        "CFDLean.Exec.E1.Interval.Eval",
-        "CFDLean.Exec.FV1D.MeshOption.uniform"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage",
-      "raw_type": null,
-      "root": true,
-      "type": "{p : \u2115} \u2192\n  CFDLean.Exec.E1.Interval.Eval p \u2192\n    CFDLean.Exec.E1.Interval.Eval p \u2192\n      CFDLean.Exec.E1.Interval.Eval p \u2192\n        Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)) \u2192\n          Except CFDLean.Exec.E1.Interval.Failure\n            (Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)))",
-      "unsafe": false
-    },
-    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage._lam_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage._lam_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage._lam_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage._lam_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_eq": {
       "axioms": [
         "propext",
@@ -191434,10 +191434,10 @@
         "CFDLean.Exec.FV1D.eulerForwardEuler",
         "CFDLean.Exec.E1.Interval.instScalarSignEval",
         "CFDLean.Exec.E1.Interval.instOfNatEval",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage",
         "CFDLean.Exec.E1.Interval.auditEulerState",
         "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
         "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.eulerStage",
         "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler_eq",
         "CFDLean.Exec.E1.Interval.Eval",
         "CFDLean.Exec.FV1D.MeshOption.uniform",
@@ -191446,9 +191446,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.EulerInterval",
       "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_eq",
-      "raw_type": "\u2200 {p : Nat} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p}\n  {u out : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))},\n  Eq (CFDLean.Exec.E1.Interval.eulerStage\u271d dx gamma dt u) (Except.ok out) \u2192\n    Eq out\n      (CFDLean.Exec.FV1D.eulerForwardEuler CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n        (CFDLean.Exec.FV1D.MeshOption.uniform dx) gamma CFDLean.Exec.E1.Interval.evalSqrt (fun x => true) dt u)",
+      "raw_type": "\u2200 {p : Nat} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p}\n  {u out : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))},\n  Eq (CFDLean.Exec.E1.Interval.eulerStage dx gamma dt u) (Except.ok out) \u2192\n    Eq out\n      (CFDLean.Exec.FV1D.eulerForwardEuler CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n        (CFDLean.Exec.FV1D.MeshOption.uniform dx) gamma CFDLean.Exec.E1.Interval.evalSqrt (fun x => true) dt u)",
       "root": true,
-      "type": "\u2200 {p : \u2115} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p}\n  {u out : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))},\n  CFDLean.Exec.E1.Interval.eulerStage\u271d dx gamma dt u = Except.ok out \u2192\n    out =\n      CFDLean.Exec.FV1D.eulerForwardEuler CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n        (CFDLean.Exec.FV1D.MeshOption.uniform dx) gamma CFDLean.Exec.E1.Interval.evalSqrt (fun x => true) dt u",
+      "type": "\u2200 {p : \u2115} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p}\n  {u out : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))},\n  CFDLean.Exec.E1.Interval.eulerStage dx gamma dt u = Except.ok out \u2192\n    out =\n      CFDLean.Exec.FV1D.eulerForwardEuler CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n        (CFDLean.Exec.FV1D.MeshOption.uniform dx) gamma CFDLean.Exec.E1.Interval.evalSqrt (fun x => true) dt u",
       "unsafe": false
     },
     "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_fits": {
@@ -200194,6 +200194,50 @@
       "type": "{\u03b1 : Type} \u2192\n  [inst : CFDLean.Exec.Scalar \u03b1] \u2192\n    [CFDLean.Exec.ScalarSign \u03b1] \u2192 {n : \u2115} \u2192 CFDLean.Exec.Limiter \u2192 Array \u03b1 \u2192 Vector \u03b1 n \u2192 Fin n \u2192 \u03b1 \u00d7 \u03b1",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_4.spec_8.spec_12": {
       "axioms": [],
       "direct": [],
@@ -200233,50 +200277,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_4.spec_8.spec_12._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12._redArg._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclComponent._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10.spec_12._redArg._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -200379,6 +200379,28 @@
       "type": "{\u03b1 : Type} \u2192\n  [inst : CFDLean.Exec.Scalar \u03b1] \u2192\n    [CFDLean.Exec.ScalarSign \u03b1] \u2192\n      CFDLean.Exec.Limiter \u2192\n        (CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) \u2192\n          Array \u03b1 \u2192\n            (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) \u2192\n              Vector \u03b1 u.size \u2192\n                Vector \u03b1 u.size \u2192\n                  Vector \u03b1 u.size \u2192 Fin u.size \u2192 CFDLean.Exec.FV1D.EulerState \u03b1 \u00d7 CFDLean.Exec.FV1D.EulerState \u03b1",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_4.spec_8": {
       "axioms": [],
       "direct": [],
@@ -200396,28 +200418,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_.CFDLean.Exec.FV1D.eulerStep._at_.CFDLean.Exec.E1.Interval.eulerAdapter.spec_0.spec_0.spec_4.spec_8._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerMusclFromColumns._at_.CFDLean.Exec.FV1D.eulerMusclStep._at_.CFDLean.Exec.FV1D.eulerForwardEuler._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_1.spec_5.spec_10._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -206227,6 +206227,28 @@
       "type": null,
       "unsafe": null
     },
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.E1.Interval.eulerStage.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0": {
       "axioms": [],
       "direct": [],
@@ -206288,28 +206310,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.Budget",
       "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.E1.checkStep.spec_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage.spec_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
