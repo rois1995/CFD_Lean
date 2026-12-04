@@ -142,13 +142,19 @@
       "source": "Entry points",
       "target": "Exec",
       "kind": "import",
-      "count": 8
+      "count": 9
     },
     {
       "source": "Exec",
       "target": "Discrete",
       "kind": "import",
       "count": 5
+    },
+    {
+      "source": "Exec",
+      "target": "Physics",
+      "kind": "import",
+      "count": 1
     },
     {
       "source": "Exec",
@@ -202,7 +208,7 @@
       "source": "Library",
       "target": "Exec",
       "kind": "import",
-      "count": 40
+      "count": 41
     },
     {
       "source": "Library",

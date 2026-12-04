@@ -17,7 +17,7 @@ def flux (area : Area α) (left right : α) : α :=
 
 variable {N : ℕ}
 
-private def transfersFrom (mesh : Grid α N) (pairs : Values (α × α) (2 * (N * N))) :
+def transfersFrom (mesh : Grid α N) (pairs : Values (α × α) (2 * (N * N))) :
     Values α (2 * (N * N)) :=
   Vector.ofFn fun f => flux mesh.interior[f].area pairs[f].1 pairs[f].2
 
@@ -36,7 +36,7 @@ def transfersWith (mesh : Grid α N) (seam : Periodic.SeamData α N) (φ u : Val
     Values α (2 * (N * N)) :=
   transfersFrom mesh (tracesWith mesh seam φ u)
 
-private def scatterInterior (mesh : Grid α N) (fs : Values α (2 * (N * N))) : Values α (N * N) :=
+def scatterInterior (mesh : Grid α N) (fs : Values α (2 * (N * N))) : Values α (N * N) :=
   scatter mesh fs (Vector.ofFn Fin.elim0)
 
 def forwardEulerWith (mesh : Grid α N) (seam : Periodic.SeamData α N) (φ : Values α (N * N))
@@ -61,6 +61,28 @@ theorem advection_ssprk3_eq (mode : Mode) (one : α) (mesh : Grid α N)
     (seam : Periodic.SeamData α N) [LE α] [DecidableLE α] (a : Area α) (dt : α) (u : Values α (N * N)) :
     PeriodicMUSCL.ssprk3 mode one mesh seam a dt u =
       ssprk3With (PeriodicMUSCL.forwardEuler mode one mesh seam a dt) u := rfl
+
+def stageDissipations (mode : Mode) (one : α) (mesh : Grid α N)
+    (seam : Periodic.SeamData α N) (u : Values α (N * N)) :
+    Values (α × α × α) (2 * (N * N)) :=
+  let pairs := traces mode one mesh seam u
+  Vector.ofFn fun f =>
+    let (left, right) := pairs[f]
+    (left, right, dissipation mesh.interior[f].area left right)
+
+def localRates (mesh : Grid α N) (coefficients : Values α (2 * (N * N))) :
+    Values α (N * N) :=
+  let sums := Fin.foldl (2 * (N * N)) (fun (acc : Values α (N * N)) f =>
+      let face := mesh.interior[f]
+      let a := coefficients[f]
+      (acc.set face.owner (acc[face.owner] + a)).set face.neighbor (acc[face.neighbor] + a))
+    (Vector.replicate (N * N) 0)
+  Vector.ofFn fun i => sums[i] / (Scalar.two * mesh.volume[i])
+
+def speed (q : α) (rates : Values α (N * N)) : α × Nat :=
+  let (maximum, cell) := Fin.foldl (N * N) (fun (best, cell) i =>
+    if best < rates[i] then (rates[i], i.val) else (best, cell)) (0, 0)
+  (q * maximum, cell)
 
 def transfers (mode : Mode) (one : α) (mesh : Grid α N) (seam : Periodic.SeamData α N)
     (u : Values α (N * N)) : Values α (2 * (N * N)) :=

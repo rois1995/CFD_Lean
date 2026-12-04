@@ -8,6 +8,7 @@ open Lean CFDLean.Exec.Mesh2D
 
 inductive Model where
   | advection (velocity : Area Float)
+  | burgers
 
 structure Condition where
   sampling : Sampling
@@ -26,7 +27,10 @@ structure Case where
 
 private def decodeModel (j : Json) : D Model := do
   let o ← obj "$.model" j ["name", "velocity"]
-  let _ ← choice (o.at "name") ["advection"] (← o.req "name")
+  let name ← choice (o.at "name") ["advection", "burgers"] (← o.req "name")
+  if name == "burgers" then
+    if (o.get? "velocity").isSome then throw "$.model.velocity: Burgers has a fixed flux direction"
+    return .burgers
   let .arr #[x, y] ← o.req "velocity"
     | throw "$.model.velocity: expected two finite numbers [ax, ay]"
   return .advection (← number "$.model.velocity[0]" x, ← number "$.model.velocity[1]" y)
@@ -194,7 +198,10 @@ def report (c : Case) (r : Resolved n) (t : Option Float) : D Json := do
   let condition (f : Condition) (values : Array Float) (extra : List (String × Json)) :=
     Json.mkObj ([("sampling", samplingJson f.sampling), ("fields", Json.mkObj [("u", toJson f.u.source)]),
       ("components", toJson ["u"]), ("state", toJson (values.map fun x => [word x]))] ++ extra)
-  let .advection (ax, ay) := c.model
+  let model := match c.model with
+    | .advection (ax, ay) =>
+      Json.mkObj [("name", toJson "advection"), ("velocity_words", toJson [word ax, word ay])]
+    | .burgers => Json.mkObj [("name", toJson "burgers")]
   let scheme := match c.scheme with
     | .muscl limiter => [("reconstruction", toJson "muscl"), ("limiter", toJson limiter)]
     | _ => [("reconstruction", toJson "first-order")]
@@ -203,7 +210,7 @@ def report (c : Case) (r : Resolved n) (t : Option Float) : D Json := do
     | .steps count => ("steps", toJson count)
   return Json.mkObj ([
     ("schema_version", toJson (2 : Nat)),
-    ("model", Json.mkObj [("name", toJson "advection"), ("velocity_words", toJson [word ax, word ay])]),
+    ("model", model),
     ("mesh", Json.mkObj [("kind", toJson "periodic-2d"), ("cells", toJson n),
       ("total_cells", toJson (n * n)), ("shear_word", toJson (word c.shear))]),
     ("centers", toJson (r.grid.centers.toArray.map pointWords)),

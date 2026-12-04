@@ -114,6 +114,24 @@ private def checkRelabel (shear : Rat) : IO Unit := do
           (stages (forwardEuler mode 1 mesh seam dt) initial).map move do
       throw (IO.userError s!"periodic Burgers replay changed under relabeling at shear {shear}")
 
+private def checkRates {n : Nat} (h : 2 ≤ n) (shear : Rat) (mode : Mesh2D.PeriodicMUSCL.Mode)
+    (u expected : Values Rat (n * n)) (expectedSpeed expectedCfl : Rat) : IO Unit := do
+  let mesh := (Mesh2D.Periodic.generate h (fun k => (k : Rat)) shear).mesh
+  let seam := Mesh2D.Periodic.generateSeam h (fun k => (k : Rat)) shear
+  let q := 1 / (n : Rat)
+  let data := stageDissipations mode 1 mesh seam u
+  let rates := localRates mesh (Vector.ofFn fun j => data[j].2.2)
+  let actualSpeed := (speed q rates).1
+  unless rates == expected && actualSpeed == expectedSpeed && dt * actualSpeed / q == expectedCfl do
+    throw (IO.userError s!"periodic Burgers speed control failed at N={n}, shear={shear}")
+
+#eval checkRates sizeTwo 0 .first constant (#v[12, 12, 12, 12]) 6 (3/8)
+#eval checkRates sizeTwo (1/2) .first constant (#v[9, 9, 9, 9]) (9/2) (9/32)
+#eval checkRates sizeTwo (3/2) .first constant (#v[9, 9, 9, 9]) (9/2) (9/32)
+#eval checkRates sizeTwo (1/2) .first initial (#v[6, 10, 8, 12]) 6 (3/8)
+#eval checkRates (n := 3) (by decide) (1/2) .musclBJ #v[-4, 2, 3, -4, -1, 3, 3, 0, -2]
+  #v[18, 12, 57/4, 18, 9, 57/4, 33/2, 39/4, 51/4] 6 (9/16)
+
 #eval checkSeams
 #eval checkGrid 0
 #eval checkGrid (1/2)

@@ -43,17 +43,18 @@ flowchart TD
     n_41["✅ Periodic scalar linear traces and stencil refinement"]
     n_42["✅ Periodic scalar MUSCL and local trace bounds"]
     n_43["✅ Indexed periodic scalar MUSCL and SSP refinement"]
-    n_44["✅ Shared fixed-mesh execution and refinement"]
-    n_45["✅ Indexed scalar face traversal and exact-real refinement"]
-    n_46["✅ First-order fixed-mesh Euler and fv2d"]
-    n_47["Future refinement and backends"]
-    n_48["⬜ ALE"]
-    n_49["⬜ AMR"]
-    n_50["⬜ MPI"]
-    n_51["⬜ GPU"]
-    n_52["🧪 JST paper 1 formalization"]
-    n_53["✅ Euler MUSCL and Burgers SSP array refinement"]
-    n_54["✅ Euler SSP refinement and shared 1D dispatch"]
+    n_44["🟡 Periodic 2D Burgers and exact-real SSP refinement"]
+    n_45["✅ Shared fixed-mesh execution and refinement"]
+    n_46["✅ Indexed scalar face traversal and exact-real refinement"]
+    n_47["✅ First-order fixed-mesh Euler and fv2d"]
+    n_48["Future refinement and backends"]
+    n_49["⬜ ALE"]
+    n_50["⬜ AMR"]
+    n_51["⬜ MPI"]
+    n_52["⬜ GPU"]
+    n_53["🧪 JST paper 1 formalization"]
+    n_54["✅ Euler MUSCL and Burgers SSP array refinement"]
+    n_55["✅ Euler SSP refinement and shared 1D dispatch"]
     n_0 --> n_1
     n_1 --> n_2
     n_1 --> n_3
@@ -100,11 +101,12 @@ flowchart TD
     n_32 --> n_44
     n_32 --> n_45
     n_32 --> n_46
-    n_0 --> n_47
-    n_47 --> n_48
-    n_47 --> n_49
-    n_47 --> n_50
-    n_47 --> n_51
-    n_23 --> n_52
-    n_19 --> n_53
+    n_32 --> n_47
+    n_0 --> n_48
+    n_48 --> n_49
+    n_48 --> n_50
+    n_48 --> n_51
+    n_48 --> n_52
+    n_23 --> n_53
     n_19 --> n_54
+    n_19 --> n_55
