@@ -262,7 +262,7 @@ private theorem storeEuler_eq {α : Type} (u : Array (EulerState α)) : storeEul
   funext k
   fin_cases k <;> rfl
 
-private def eulerStage (dx gamma dt : Eval p) (u : Array (EulerState (Eval p))) :
+def eulerStage (dx gamma dt : Eval p) (u : Array (EulerState (Eval p))) :
     Except Failure (Array (EulerState (Eval p))) := do
   let _ ← u.mapM (auditEulerState gamma)
   pure (storeEuler (eulerForwardEuler .firstOrder (.uniform dx) gamma evalSqrt (fun _ => true) dt u))

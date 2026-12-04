@@ -182,8 +182,12 @@ budgets, and the final outcome. On acceptance it gives the largest component
 enclosure width and arithmetic discrepancy bound. Every audited stage must meet
 the `2^-24` density and pressure floors throughout the enclosure. A zero-step run
 records `resource-limit` at prefix zero. An audited state that fails the floor
-records `invalid-parameters` at the failing positive prefix.
-[Proof and replay map](../../references/E1E.md)
+records `invalid-parameters` at the failing positive prefix. The floors are absolute
+thresholds in the case's units, so rescaling the case can change the audit outcome.
+With width budget `2^-48` and discrepancy budget `2^-38`, the measured density-wave
+fixture at CFL 0.5 exceeded the width budget at prefix 19 for FE and 11 for SSPRK3.
+These horizons apply to that fixture.
+[Proof and replay map](../../references/E1E.md) · [Hosted measurements](../../reviews/E1E/Acceptance.md)
 
 ## Plot snapshots, compare runs and export polygons
 

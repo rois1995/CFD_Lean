@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "pending"}
+                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1400,8 +1400,12 @@ def main(record_raw_types=False):
                 for result, declarations in zip(reviewed["results"], names, strict=True)
             ]
             executed[-1]["controls"] = list(e1e_controls)
-            if record != (reviewed | {"status": "implemented", "freeze_record": freeze, "results": executed}):
-                raise ValueError("Incomplete E1E implementation bindings or changed frozen scope")
+            acceptance = "reviews/E1E/Acceptance.md"
+            if b"65a67bed860a1a564561aae0314bfbe279c55149" not in read_source(acceptance):
+                raise ValueError("E1E acceptance lacks its reviewed implementation revision")
+            if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
+                                     "acceptance": acceptance, "results": executed}):
+                raise ValueError("Incomplete E1E acceptance bindings or changed frozen scope")
             for control in e1e_controls:
                 read_source(control)
             baseline_types = json.loads(git_blob(reviewed["kernel_revision"], RAW_TYPES))["theorems"]
@@ -1566,7 +1570,7 @@ def main(record_raw_types=False):
     if "E1I-M" in fv_indices:
         files.extend(ROOT / path for path in (*e1im_replays, "reviews/E1I-M/Acceptance.md"))
     if "E1E" in fv_indices:
-        files.extend(ROOT / path for path in e1e_controls)
+        files.extend(ROOT / path for path in (*e1e_controls, "reviews/E1E/Acceptance.md"))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

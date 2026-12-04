@@ -689,12 +689,12 @@
       "label": "E1E dyadic trajectory certificate for first-order Euler",
       "parent": "machine_arithmetic",
       "kind": "certificate",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "E1E",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/E1E-results.json"
           ]
@@ -702,7 +702,8 @@
       ],
       "docs": [
         "references/E1E.md",
-        "reviews/E1E/Contract_Freeze.md"
+        "reviews/E1E/Contract_Freeze.md",
+        "reviews/E1E/Acceptance.md"
       ]
     },
     {

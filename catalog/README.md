@@ -957,17 +957,17 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.musclAdapter_sound` | E1I-M-2 | FVM | accepted | The MUSCL adapter advances enclosures by the existing periodic discrete scheme. |
 | `CFDLean.Exec.E1.Interval.checkMuscl_sound` | E1I-M-2 | FVM | accepted | The executable limited Burgers checker proves the word-bound real prefix bounds. |
 | `CFDLean.Exec.E1.Interval.musclScopeReason_none_iff` | E1I-M-3 | FVM | accepted | The case evidence scope is precisely uniform Burgers MUSCL. |
-| `CFDLean.Exec.E1.Interval.checkedSqrt_encloses` | E1E-1 | FVM | pending | Exact rational square checks imply inclusion of the real square root. |
-| `CFDLean.Exec.E1.Interval.sqrtInterval_encloses` | E1E-1 | FVM | pending | The dyadic square-root operation encloses the real square root. |
-| `CFDLean.Exec.E1.Interval.evalSqrt_fits` | E1E-1 | FVM | pending | The absorbing interval square-root callback refines real square root. |
-| `CFDLean.Exec.E1.Interval.auditEulerState_sound` | E1E-1 | FVM | pending | A successful state audit proves the density and pressure floors for every enclosed state. |
-| `CFDLean.Exec.E1.Interval.eulerStage_admissible` | E1E-1 | FVM | pending | Every exact state used in a successfully audited Forward Euler stage satisfies the floors. |
-| `CFDLean.Exec.E1.Interval.eulerSpeed_fits` | E1E-1 | FVM | pending | The interval face dissipation speed encloses the real Euler Rusanov speed. |
-| `CFDLean.Exec.E1.Interval.firstOrderEuler_valid_irrelevant` | E1E-2 | FVM | pending | The first-order uniform dispatch is independent of the validity callback. |
-| `CFDLean.Exec.E1.Interval.auditedEulerStep_eq` | E1E-2 | FVM | pending | A successful audited FE or SSPRK3 evaluation invokes the original Euler dispatch. |
-| `CFDLean.Exec.E1.Interval.auditedEulerStep_fits` | E1E-2 | FVM | pending | Successful audited dispatch encloses the exact-real Euler step. |
-| `CFDLean.Exec.E1.Interval.unpackEuler_packEuler` | E1E-2 | FVM | pending | Packing and unpacking preserves every conserved cell component. |
-| `CFDLean.Exec.E1.Interval.packEuler_unpackEuler` | E1E-2 | FVM | pending | A complete cell-major array of components round-trips exactly. |
-| `CFDLean.Exec.E1.Interval.eulerAdapter_sound` | E1E-2 | FVM | pending | The Euler adapter encloses the exact step on its flattened component array. |
-| `CFDLean.Exec.E1.Interval.checkEuler_sound` | E1E-2 | FVM | pending | An accepted trajectory binds all step words and bounds every component discrepancy. |
-| `CFDLean.Exec.E1.Interval.eulerScopeReason_none_iff` | E1E-3 | FVM | pending | The resolved scope predicate selects uniform first-order Euler FE and SSPRK3. |
+| `CFDLean.Exec.E1.Interval.checkedSqrt_encloses` | E1E-1 | FVM | accepted | Exact rational square checks imply inclusion of the real square root. |
+| `CFDLean.Exec.E1.Interval.sqrtInterval_encloses` | E1E-1 | FVM | accepted | The dyadic square-root operation encloses the real square root. |
+| `CFDLean.Exec.E1.Interval.evalSqrt_fits` | E1E-1 | FVM | accepted | The absorbing interval square-root callback refines real square root. |
+| `CFDLean.Exec.E1.Interval.auditEulerState_sound` | E1E-1 | FVM | accepted | A successful state audit proves the density and pressure floors for every enclosed state. |
+| `CFDLean.Exec.E1.Interval.eulerStage_admissible` | E1E-1 | FVM | accepted | Every exact state used in a successfully audited Forward Euler stage satisfies the floors. |
+| `CFDLean.Exec.E1.Interval.eulerSpeed_fits` | E1E-1 | FVM | accepted | The interval face dissipation speed encloses the real Euler Rusanov speed. |
+| `CFDLean.Exec.E1.Interval.firstOrderEuler_valid_irrelevant` | E1E-2 | FVM | accepted | The first-order uniform dispatch is independent of the validity callback. |
+| `CFDLean.Exec.E1.Interval.auditedEulerStep_eq` | E1E-2 | FVM | accepted | A successful audited FE or SSPRK3 evaluation invokes the original Euler dispatch. |
+| `CFDLean.Exec.E1.Interval.auditedEulerStep_fits` | E1E-2 | FVM | accepted | Successful audited dispatch encloses the exact-real Euler step. |
+| `CFDLean.Exec.E1.Interval.unpackEuler_packEuler` | E1E-2 | FVM | accepted | Packing and unpacking preserves every conserved cell component. |
+| `CFDLean.Exec.E1.Interval.packEuler_unpackEuler` | E1E-2 | FVM | accepted | A complete cell-major array of components round-trips exactly. |
+| `CFDLean.Exec.E1.Interval.eulerAdapter_sound` | E1E-2 | FVM | accepted | The Euler adapter encloses the exact step on its flattened component array. |
+| `CFDLean.Exec.E1.Interval.checkEuler_sound` | E1E-2 | FVM | accepted | An accepted trajectory binds all step words and bounds every component discrepancy. |
+| `CFDLean.Exec.E1.Interval.eulerScopeReason_none_iff` | E1E-3 | FVM | accepted | The resolved scope predicate selects uniform first-order Euler FE and SSPRK3. |

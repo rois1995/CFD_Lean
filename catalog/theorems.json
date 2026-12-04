@@ -10502,7 +10502,7 @@
       "id": "E1E-1",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10515,7 +10515,7 @@
       "id": "E1E-1",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10528,7 +10528,7 @@
       "id": "E1E-1",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10541,7 +10541,7 @@
       "id": "E1E-1",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10554,7 +10554,7 @@
       "id": "E1E-1",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10567,7 +10567,7 @@
       "id": "E1E-1",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10580,7 +10580,7 @@
       "id": "E1E-2",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10593,7 +10593,7 @@
       "id": "E1E-2",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10606,7 +10606,7 @@
       "id": "E1E-2",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10619,7 +10619,7 @@
       "id": "E1E-2",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10632,7 +10632,7 @@
       "id": "E1E-2",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10645,7 +10645,7 @@
       "id": "E1E-2",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10658,7 +10658,7 @@
       "id": "E1E-2",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -10671,7 +10671,7 @@
       "id": "E1E-3",
       "milestone": "E1E",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

@@ -1,7 +1,7 @@
 {
   "scope": "specifications/E1E-euler-proposal.md",
   "scope_sha256": "4588a7c86090cefc2738c0f14431ae8a9022d2cb827a642da3da38d4668abe7f",
-  "status": "implemented",
+  "status": "accepted",
   "kernel_revision": "1cc3a42f38a24d7f77d655106a185441ac805ace",
   "driver_revision": "1cc3a42f38a24d7f77d655106a185441ac805ace",
   "toolchain": "leanprover/lean4:v4.36.0",
@@ -91,5 +91,6 @@
       ]
     }
   ],
-  "freeze_record": "reviews/E1E/Contract_Freeze.md"
+  "freeze_record": "reviews/E1E/Contract_Freeze.md",
+  "acceptance": "reviews/E1E/Acceptance.md"
 }
