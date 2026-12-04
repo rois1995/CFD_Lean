@@ -132,7 +132,8 @@ assumptions. Initialization and timestep selection supply inputs to the certific
 Keep `--e1-budget` and `--e1s-budget` behavior and serialized payloads byte-identical to the
 post-amendment-3 driver at `f380a64a615e035c7b071a01c9c461ffe8253057`. The result map's
 `driver_revision` pins the driver and case resolution sources there. The kernel, interval
-baseline and oracle dependency groups retain their original revision pins.
+baseline and oracle dependency groups remain pinned at the merged E1I-B snapshot
+`4f45bbad0af866ce6d20ab509aa3ad08188985c8`.
 For baseline comparisons across development builds, substitute the same values only for the
 actual executable hash and build-revision provenance fields before comparing bytes.
 [Run format](../docs/guides/run-output.md) · [Case-file entry point](../docs/guides/case-files.md)

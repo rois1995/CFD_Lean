@@ -1,6 +1,6 @@
 {
   "scope": "specifications/E1I-M-limiter-proposal.md",
-  "scope_sha256": "ef1e6b9b33e241d4090ab92b1de03caa4f454dcd76e89ff2750ceb2ef376deda",
+  "scope_sha256": "1b2ccc235fca5898fee55a432f6137bd972d45bf77c942c5396cb3c38993dfe8",
   "status": "proposed",
   "kernel_revision": "4f45bbad0af866ce6d20ab509aa3ad08188985c8",
   "toolchain": "leanprover/lean4:v4.36.0",
@@ -22,6 +22,7 @@
     "CFDLean/Exec/E1/LimiterChecker.lean": "66eb4b6da8948bfb1069612b22f15c16fe2051ec473a7b8e01132144cd62d8c1",
     "CFDLean/Exec/E1/SSPRK3Checker.lean": "28a77b94a5510aee0b08d7e0dde8c7b33c13fc45a93c86b716883073d76fc804"
   },
+  "driver_revision": "f380a64a615e035c7b071a01c9c461ffe8253057",
   "driver_baseline_sha256": {
     "FVMain.lean": "6703ca5817f87e5adb43d865c83ef13a65aae86a33ba13f5fb7c3f910d1bc6a8",
     "FV1DUnifiedDriver.lean": "afb2a10e2272ffdc05f4a9d0f88662b45659e25ca9f7a6f50272b67c5c15fee7",
@@ -38,6 +39,7 @@
   },
   "proposal_oracle": "benchmarks/ReviewCases/e1im_muscl_oracle.py",
   "proposal_oracle_sha256": "0ba0d9eab370b6a1bb6608ed3dc26eb5586ccb4d0767500897af155c623cd1ed",
+  "case_fixture_generator_sha256": "8156d96900c99e1eb152dc247a510d0aad3924153c9dc94dd9af0ffc60c7617b",
   "results": [
     {
       "id": "E1I-M-1",
@@ -51,7 +53,7 @@
     },
     {
       "id": "E1I-M-3",
-      "claim": "Opt-in fv1d and case-file evidence with complete step coverage and build and scope validation",
+      "claim": "Opt-in fv1d case-file evidence with complete step coverage and build and scope validation",
       "declarations": []
     },
     {
@@ -63,7 +65,5 @@
         "benchmarks/ReviewCases/e1im_case_fixtures.py"
       ]
     }
-  ],
-  "driver_revision": "f380a64a615e035c7b071a01c9c461ffe8253057",
-  "case_fixture_generator_sha256": "8156d96900c99e1eb152dc247a510d0aad3924153c9dc94dd9af0ffc60c7617b"
+  ]
 }
