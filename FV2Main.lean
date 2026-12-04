@@ -42,7 +42,7 @@ private def report2d (c : CaseFile.Indexed.Case) {S : Type} [Zero S] [Add S] [Su
     let next := advance m scale c.dt state (scatter m fs bs)
     for (value, j) in next.toArray.zipIdx do
       unless valid value do
-        throw (IO.userError s!"$.time.dt: invalid updated state in cell {j} at step {i + 1}")
+        throw (IO.userError s!"run stopped at step {i + 1}: invalid updated state in cell {j}")
     state := next
     faces := fs.toArray
     boundary := bs.toArray.foldl (· + ·) 0
@@ -216,7 +216,8 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
   let (header, version) ← match CaseFile.Planar.caseHeader text with
     | .ok header => pure header
     | .error msg => return ← bad msg
-  if version == 2 && CaseFile.Indexed.selected header then
+  if version != 2 then return ← bad "$.schema_version: fv2d requires schema version 2"
+  if CaseFile.Indexed.selected header then
     if cells.isSome then return ← bad "$.mesh.cells: --cells is only available for periodic-2d"
     let c ← match CaseFile.Indexed.decode2 header with
       | .ok c => pure c
@@ -224,7 +225,6 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
     let output := output.map fun o =>
       { o with every := if snapshot then o.every else c.snapshotEvery.getD o.every }
     return ← try indexedRun c dump output args catch e => bad (toString e)
-  if version != 2 then return ← bad "$.schema_version: periodic fv2d requires schema version 2"
   let c ← match CaseFile.Planar.decode2 header with
     | .ok c => pure c
     | .error msg => return ← bad msg

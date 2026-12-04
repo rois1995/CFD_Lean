@@ -44,6 +44,7 @@ def main (args : List String) : IO UInt32 := do
       | 2 =>
         if Indexed.selected o then
           if cells.isSome then throw "$.mesh.cells: --cells is only available for periodic-2d"
+          if time.isSome then throw "--time is only available for cases with an exact solution"
           return Indexed.report (← Indexed.decode2 o)
         let c ← Planar.decode2 o
         let n := cells.getD c.cells

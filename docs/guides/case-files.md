@@ -337,6 +337,8 @@ target by the number of steps needed to respect the initial cap. Fixed zero-step
 
 The CLI takes `fv2d --case FILE` with optional `--cells N`, `--snapshot-every K`, `--dump` and `--output DIR`.
 `--cells` overrides the per-direction count. The periodic route rejects certification budgets.
+`caseCheck` reports per-direction and total cell counts, shear, centre and vertex words, sampled state words
+and hashes. Use `--time` to resolve a declared exact solution.
 
 ## Indexed 2D (schema version 2)
 
@@ -375,6 +377,10 @@ step's interior face transfers in record order, then final cell states in cell o
 boundary rate and no face lines. `caseCheck` reports the decoded geometry and conserved initial and exterior
 state words with hashes. Geometry record hashes cover the compact JSON arrays, including indices and boundary
 names. State hashes cover word strings in cell or boundary record order with components adjacent.
+Indexed cases reject `caseCheck --time`.
+
+An invalid updated state stops the run and reports the step and cell. With `--output`, this can leave a
+partial directory. The [run manifest](run-output.md) marks a completed run.
 
 ## Errors
 

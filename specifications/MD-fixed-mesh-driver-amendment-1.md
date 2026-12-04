@@ -39,20 +39,25 @@ Indexed meshes require `time.integrator: "fe"`, `time.policy: "fixed"`, a finite
 `time.steps` from zero through `10^9`. Zero steps validate and save the initial state at time zero. Each step
 uses the same face loop, and copy-owner takes the owner state at that step's input. The driver checks updated
 states for finite values and, for Euler, positive density and pressure. It applies no CFL check. Explicit
-`time.dt` is exclusive to indexed meshes.
+`time.dt` is exclusive to indexed meshes. An invalid updated state stops the run and reports the step and cell.
+A stopped run can leave partial output without a completion manifest.
 
 ## Binary64 acceptance
 
 - The [native regression](../scripts/test_fv2d.py) checks the exact rational controls, unchanged stdout SHA-256
   pins for all four dumps, and the same three amount lines with and without `--dump`. It also checks the retired
-  flag messages.
+  flag messages, the exact-rational boundary rates and amounts after two Euler triangle steps, and the partial
+  output from a stopped Euler run.
 - The [bitwise replay](../benchmarks/FV2DIndexedCaseReplay.lean) checks ordered decoded volumes, faces, boundaries,
   model parameters, timestep, initial states and exterior states against the Lean fixtures and former driver inputs.
 - The four `--output` manifests match the [baseline](../benchmarks/fv2d/indexed-case-output-baseline.json) with
   the same build revision and options except for `arguments`, where `--model MODEL --mesh MESH` becomes
   `--case FILE`. Mesh CSV, diagnostics and snapshots match byte for byte.
+  For compatibility, the current manifest stores the optional case `mesh.name` in `mesh.kind` and uses
+  `"fixed-benchmark-step"` for all indexed runs. A future manifest version can use
+  `mesh.kind: "indexed-2d"`, keep `mesh.name` separate and report `timestep_policy: "fixed"`.
 - [`caseCheck` tests](../scripts/test_case_file.py) check cell counts, volume, face and boundary records,
-  and initial and exterior state words and hashes, as well as schema rejection paths.
+  and initial and exterior state words and hashes, as well as schema rejection paths and rejection of `--time`.
 - Integration CI runs the replay and native and verifier suites. Hosted evidence is recorded for the candidate
   before independent acceptance.
 

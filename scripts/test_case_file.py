@@ -184,6 +184,11 @@ class IndexedCases(unittest.TestCase):
     def fixture(self, name):
         return json.loads((ROOT / "cases" / f"fixed-{name}.json").read_text())
 
+    def test_reject_reference_time(self):
+        code, err = run(self.fixture("euler-triangles"), "--time", "0")
+        self.assertEqual(code, 1)
+        self.assertIn("--time is only available for cases with an exact solution", err)
+
     def test_decoded_records_and_words(self):
         for model in ("scalar", "euler"):
             for name in ("triangles", "patch"):

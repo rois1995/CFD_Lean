@@ -134,6 +134,41 @@ class FixedMeshDriver(unittest.TestCase):
             self.assertIn("$.mesh.faces[0].neighbour", result.stderr)
             self.assertFalse(directory.exists())
 
+            case["schema_version"] = 1
+            del case["boundary_condition"]
+            directory, result = solve("version")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("$.schema_version: fv2d requires schema version 2", result.stderr)
+            self.assertFalse(directory.exists())
+
+    def test_indexed_euler_copy_owner_and_step_failure(self):
+        case = json.loads((CASES / "fixed-euler-triangles.json").read_text())
+        case["time"]["steps"] = 2
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "case.json"
+            source.write_text(json.dumps(case))
+            directory = Path(tmp) / "valid"
+            subprocess.run([BINARY, "--case", source, "--output", directory], check=True, capture_output=True)
+            run = Run(directory)
+            self.assertEqual(run.at_time().time, .25)
+            # Evaluate the physical boundary flux on the exact step-one owner states.
+            rates = ["-5/32", "-84205/203904", "68275/101952", "393762005/649638144"]
+            amounts = ["2757/256", "18639469/1631232", "-9855667/815616", "204891891499/5197105152"]
+            row = run.history[2]
+            for component, rate, amount in zip(run.components, rates, amounts):
+                self.assertAlmostEqual(float(row[f"boundary_rate_{component}"]), float(Fraction(rate)), delta=1e-13)
+                self.assertAlmostEqual(float(row[f"integral_{component}"]), float(Fraction(amount)), delta=1e-13)
+
+            case["time"]["dt"] = 2
+            source.write_text(json.dumps(case))
+            directory = Path(tmp) / "stopped"
+            result = subprocess.run([BINARY, "--case", source, "--output", directory],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("run stopped at step 1: invalid updated state in cell 1", result.stderr)
+            self.assertTrue((directory / "snapshots/solution_000000.csv").is_file())
+            self.assertFalse((directory / "run.json").exists())
+
 
 BENCHMARK = CASES / "advection2d-sine-cosine.json"
 STUDY_CASES = sorted(p for p in CASES.glob("advection2d-sine-cosine*.json") if not p.stem.endswith("-fe"))
