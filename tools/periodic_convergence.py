@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure empirical binary64 errors of the periodic fv2d scalar benchmark."""
+"""Measure empirical binary64 errors for a periodic 2D case with an exact solution."""
 
 import argparse
 import csv
@@ -8,96 +8,109 @@ import json
 import math
 import os
 from pathlib import Path
+import struct
 import subprocess
 import time
 
-from convergence import resolutions, scheme_signature
+from convergence import float_word, resolutions, scheme_signature
 from run_data import Run, finite
 
 
-FAMILIES = (("cartesian", 0), ("sheared", 0.5))
-MODES = (("first", "none"), ("muscl", "none"), ("muscl", "bj"))
-
-
-def study(directory, solver, sizes, revision):
+def study(directory, solver, source, sizes, revision):
     digest = hashlib.sha256(solver.read_bytes()).hexdigest()
+    case_digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    checked = subprocess.run([solver.with_name("caseCheck"), source, "--cells", str(sizes[0]), "--time", "0"],
+                             text=True, capture_output=True)
+    if checked.returncode:
+        raise ValueError(checked.stderr.strip())
+    settings = json.loads(checked.stdout)
+    if settings["schema_version"] != 2 or settings["sha256"] != case_digest:
+        raise ValueError("expected a schema version 2 periodic case from caseCheck")
+    if settings["exact_solution"] is None:
+        raise ValueError("periodic convergence requires exact_solution")
+    if "final_time_word" not in settings["time"]:
+        raise ValueError("periodic convergence requires time.final_time")
+    target = float_word(settings["time"]["final_time_word"])
+    shear = float_word(settings["mesh"]["shear_word"])
+
     directory.mkdir(parents=True)
     env = os.environ | ({"CFDLEAN_REVISION": revision} if revision else {})
     results, runs = [], []
-    for family, shear in FAMILIES:
-        for recon, limiter in MODES:
-            previous = signature = None
-            for n in sizes:
-                saved = directory / f"{family}-{recon}-{limiter}-n{n}"
-                args = [str(solver), "--model", "scalar", "--mesh", family, "--n", str(n),
-                        "--recon", recon, "--limiter", limiter, "--time", "ssprk3",
-                        "--cfl", "0.25", "--final-time", "0.5",
-                        "--output", str(saved), "--snapshot-every", "1000000000"]
-                if family == "sheared":
-                    args += ["--shear", str(shear)]
-                start = time.perf_counter()
-                process = subprocess.run(args, text=True, capture_output=True, env=env)
-                elapsed = time.perf_counter() - start
-                if process.returncode:
-                    raise ValueError(f"{saved.name}: {process.stderr.strip()}")
-                run = Run(saved)
-                meta, mesh = run.manifest, run.manifest["mesh"]
-                method = "first-order" if recon == "first" else "muscl"
-                method_limiter = "bj" if limiter == "bj" else None
-                if (meta["executable"], meta["model"], meta["arithmetic_backend"],
-                    meta["reconstruction"], meta["limiter"], meta["time_integrator"],
-                    meta["cfl_limit"], meta["initial_time"], meta["final_time"],
-                    meta["parameters"]["benchmark"], meta["reference"]) != (
-                    "fv2d", "scalar", "Float/binary64", method, method_limiter, "ssprk3",
-                    0.25, 0, 0.5, "periodic-sine-cosine", "reference.csv"
-                ):
-                    raise ValueError(f"{saved.name}: inconsistent benchmark or method")
-                current = scheme_signature(run)
-                if signature is not None and current != signature:
-                    raise ValueError(f"{saved.name}: inconsistent scheme or model parameters")
-                signature = current
-                h = math.hypot(1, shear) / n
-                if ((mesh["kind"], mesh["boundary"], mesh["dimension"], mesh["n"],
-                     mesh["shear"], len(run.mesh)) != (family, "periodic", 2, n, shear, n*n)
-                        or not math.isclose(finite(mesh["edge_scale"]), h, rel_tol=1e-14)):
-                    raise ValueError(f"{saved.name}: incompatible mesh")
-                weights = {}
-                for i, cell in run.mesh.items():
-                    x, y = (i % n + 0.5) / n, (i // n + 0.5) / n
-                    measure = finite(cell["measure"])
-                    if (not math.isclose(measure, 1 / n**2, rel_tol=1e-14)
-                            or not math.isclose(finite(cell["x"]), x + shear*y, abs_tol=1e-14)
-                            or not math.isclose(finite(cell["y"]), y, abs_tol=1e-14)):
-                        raise ValueError(f"{saved.name}: incompatible geometry at cell {i}")
-                    weights[i] = measure
-                final = run.at_time()
-                reference = run.read_snapshot(saved / meta["reference"], final.step)
-                error = {i: abs(state["u"] - reference.state[i]["u"]) for i, state in final.state.items()}
-                row = {
-                    "mesh": family, "shear": shear, "reconstruction": recon, "limiter": limiter,
-                    "n": n, "edge_scale": h, "steps": final.step, "time": final.time,
-                    "l1": math.fsum(weights[i] * e for i, e in error.items()), "linf": max(error.values()),
-                    "integral_drift": finite(run.history[-1]["drift_u"]),
-                }
-                for norm in ("l1", "linf"):
-                    row[f"order_{norm}"] = (
-                        (math.log(previous[norm]) - math.log(row[norm])) /
-                        math.log(previous["edge_scale"] / h)
-                        if previous and min(previous[norm], row[norm]) > 0 else None
-                    )
-                results.append(row)
-                runs.append({"directory": saved.name, "argv": args, "revision": meta["revision"],
-                             "runtime_seconds": elapsed})
-                previous = row
-                print(f"{saved.name}: L1 {row['l1']:.6g}, Linf {row['linf']:.6g}", flush=True)
+    signature = provenance = None
+    for n in sizes:
+        saved = directory / f"N{n}"
+        args = [str(solver), "--case", str(source), "--cells", str(n),
+                "--output", str(saved), "--snapshot-every", "1000000000"]
+        start = time.perf_counter()
+        process = subprocess.run(args, text=True, capture_output=True, env=env)
+        elapsed = time.perf_counter() - start
+        if process.returncode:
+            raise ValueError(f"N={n}: {process.stderr.strip()}")
+        run = Run(saved)
+        meta, mesh = run.manifest, run.manifest["mesh"]
+        if (meta["executable"], meta["model"], meta["arithmetic_backend"], meta["final_time"],
+            meta["reference"], meta["case"]["sha256"]) != (
+            "fv2d", settings["model"]["name"], "Float/binary64", target, "reference.csv", case_digest
+        ):
+            raise ValueError(f"N={n}: inconsistent case, solver or target time")
+        if (mesh["dimension"], mesh["kind"], mesh["boundary"], mesh["n"], mesh["shear"], len(run.mesh)) != (
+            2, "periodic-2d", "periodic", n, shear, n*n
+        ):
+            raise ValueError(f"N={n}: inconsistent periodic mesh")
+        current = scheme_signature(run)
+        if signature is None:
+            signature = current
+            provenance = {key: meta["case"][key] for key in ("path", "sha256", "content")}
+        elif signature != current:
+            raise ValueError(f"N={n}: inconsistent scheme or model parameters")
+
+        q = 1 / n
+        h = finite(mesh["edge_scale"])
+        if not math.isclose(h, math.hypot(1, shear) * q, rel_tol=1e-14):
+            raise ValueError(f"N={n}: incompatible edge scale")
+        weights = {}
+        for i, cell in run.mesh.items():
+            xi, y = (i % n + 0.5) * q, (i // n + 0.5) * q
+            measure = finite(cell["measure"])
+            if (not math.isclose(measure, q*q, rel_tol=1e-14)
+                    or not math.isclose(finite(cell["x"]), xi + shear*y, abs_tol=1e-14)
+                    or not math.isclose(finite(cell["y"]), y, abs_tol=1e-14)):
+                raise ValueError(f"N={n}: incompatible geometry at cell {i}")
+            weights[i] = measure
+        final = run.at_time()
+        reference = run.read_snapshot(saved / meta["reference"], final.step)
+        error = {i: abs(state["u"] - reference.state[i]["u"]) for i, state in final.state.items()}
+        row = {
+            "mesh": "sheared" if shear else "cartesian", "shear": shear,
+            "reconstruction": meta["reconstruction"], "limiter": meta["limiter"],
+            "n": n, "edge_scale": h, "steps": final.step, "time": final.time,
+            "l1": math.fsum(weights[i] * e for i, e in error.items()), "linf": max(error.values()),
+            "integral_drift": finite(run.history[-1]["drift_u"]),
+        }
+        previous = results[-1] if results else None
+        for norm in ("l1", "linf"):
+            row[f"order_{norm}"] = (
+                (math.log(previous[norm]) - math.log(row[norm])) / math.log(previous["edge_scale"] / h)
+                if previous and min(previous[norm], row[norm]) > 0 else None
+            )
+        results.append(row)
+        clock = b"".join(struct.pack(">dd", finite(r["time"]), finite(r["dt"])) for r in run.history)
+        runs.append({"directory": saved.name, "argv": args, "revision": meta["revision"],
+                     "runtime_seconds": elapsed, "run_summary": meta["run_summary"],
+                     "mesh_csv_sha256": hashlib.sha256((saved / "mesh.csv").read_bytes()).hexdigest(),
+                     "time_dt_words_sha256": hashlib.sha256(clock).hexdigest()})
+        print(f"N={n}: L1 {row['l1']:.6g}, Linf {row['linf']:.6g}", flush=True)
+
     if hashlib.sha256(solver.read_bytes()).hexdigest() != digest:
         raise ValueError("the solver executable changed during the study")
+    if hashlib.sha256(source.read_bytes()).hexdigest() != case_digest:
+        raise ValueError("the case file changed during the study")
     with (directory / "convergence.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=results[0])
         writer.writeheader()
         writer.writerows(results)
     summary = {"format_version": 1, "interpretation": "Empirical binary64 finite-volume errors",
-               "reference": "Closed-form periodic sine-cosine cell means from fv2d",
+               "case": provenance, "reference": "Case exact solution sampled by fv2d",
                "solver_sha256": digest, "runs": runs, "results": results}
     (directory / "convergence.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n",
                                                 encoding="utf-8")
@@ -106,13 +119,14 @@ def study(directory, solver, sizes, revision):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="new study directory")
+    parser.add_argument("--case", type=Path, required=True, metavar="FILE")
     parser.add_argument("--solver", type=Path, default=Path(".lake/build/bin/fv2d"))
     parser.add_argument("--resolutions", type=resolutions, default=[16, 32, 64, 128])
     parser.add_argument("--revision", help="source revision used to build the solver")
     args = parser.parse_args()
     try:
-        study(args.directory.resolve(), args.solver.resolve(), args.resolutions, args.revision)
-    except (OSError, ValueError, KeyError) as error:
+        study(args.directory.resolve(), args.solver.resolve(), args.case.resolve(), args.resolutions, args.revision)
+    except (OSError, ValueError, TypeError, KeyError) as error:
         parser.exit(2, f"{error}\n")
 
 

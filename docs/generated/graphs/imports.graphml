@@ -1562,6 +1562,12 @@
       <data key="node_module">CaseFile.Mesh</data>
       <data key="node_path">CaseFile/Mesh.lean</data>
     </node>
+    <node id="CaseFile.Planar">
+      <data key="node_label">CaseFile.Planar</data>
+      <data key="node_layer">Entry points</data>
+      <data key="node_module">CaseFile.Planar</data>
+      <data key="node_path">CaseFile/Planar.lean</data>
+    </node>
     <node id="CaseFile.Sample">
       <data key="node_label">CaseFile.Sample</data>
       <data key="node_layer">Entry points</data>
@@ -1771,6 +1777,12 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.FV1DDriverStageReplay</data>
       <data key="node_path">benchmarks/FV1DDriverStageReplay.lean</data>
+    </node>
+    <node id="benchmarks.FV2DDriverStageReplay">
+      <data key="node_label">benchmarks.FV2DDriverStageReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.FV2DDriverStageReplay</data>
+      <data key="node_path">benchmarks/FV2DDriverStageReplay.lean</data>
     </node>
     <node id="benchmarks.ReviewCases.E1.Binary64">
       <data key="node_label">benchmarks.ReviewCases.E1.Binary64</data>
@@ -5459,7 +5471,7 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Time</data>
     </edge>
-    <edge source="CaseCheckMain" target="CaseFile">
+    <edge source="CaseCheckMain" target="CaseFile.Planar">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
@@ -5470,6 +5482,16 @@
       <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="CaseFile.Mesh" target="CaseFile.Schema">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="CaseFile.Planar" target="CFDLean.Exec.PeriodicMeshSeam">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CaseFile.Planar" target="CaseFile">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
@@ -5744,6 +5766,16 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="FV2Main" target="CaseFile.Planar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="FV2Main" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
     <edge source="FV2Main" target="RunOutput">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
@@ -5915,6 +5947,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.FV1DDriverStageReplay" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.FV2DDriverStageReplay" target="FV2Main">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Entry points</data>
