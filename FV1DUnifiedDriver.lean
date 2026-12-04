@@ -1,5 +1,6 @@
 import Driver
 import FV1DDriverStages
+import CaseFile.Schema
 
 /-! Unified native driver options, CFL and stage checks. -/
 
