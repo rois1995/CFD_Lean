@@ -1575,6 +1575,7 @@ def main(record_raw_types=False):
                                      "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FV2Main.lean", "FV2Burgers.lean",
                                      "benchmarks/FV1DDriverStageReplay.lean", "benchmarks/FV2DDriverStageReplay.lean",
                                      "benchmarks/FV2DIndexedCaseReplay.lean",
+                                     "benchmarks/ReviewCases/e1w_study_oracle.py",
                                      "benchmarks/fv2d/indexed-case-output-baseline.json",
                                      "benchmarks/fv1d/burgers-uniform.txt",
                                      "benchmarks/fv1d/burgers-uniform-unified.txt",
