@@ -76,9 +76,11 @@ python3 tools/convergence.py runs/sine-order --case cases/burgers-sine-character
 Use a case with `time.final_time` and a grading that supports different cell counts. Exact mode uses
 the declared `exact_solution` on each mesh. Self mode uses successive fine and coarse solutions and requires
 uniform or map grading and doubling resolutions. Self mode needs at least three levels to estimate an order.
-The named Burgers reference integrates the smooth characteristic solution for `initial_condition.u` equal to
-`0.5 + sin(2*pi*x)` (whitespace is ignored) and `time.final_time < 1/(2*pi)`. The tool defaults to exact mode when
-an exact solution is declared and to self mode otherwise. The result is an empirical binary64 measurement.
+The named Burgers reference requires the spelling `0.5 + sin(2*pi*x)` in `initial_condition.u`, allowing whitespace
+variations, and `time.final_time < 1/(2*pi)`. It compares against characteristic cell averages and accepts any
+initial sampling rule. Center sampling introduces a point-to-cell-average difference of order `h²` for smooth
+data, while Gauss sampling approximates the initial cell average by quadrature. The tool defaults to exact mode
+when an exact solution is declared and to self mode otherwise. The result is an empirical binary64 measurement.
 [Norms, orders and report files](run-output.md#convergence-study-of-your-own-case)
 
 ## Trust boundary

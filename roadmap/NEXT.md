@@ -306,8 +306,9 @@ mathematics.
    - legacy CLI retirement is done ([independent acceptance](../reviews/FV1D/Legacy_CLI_Retirement_Acceptance.md));
    - PR-T: separate the [planning CFL and stage stop threshold](../docs/guides/time-integrator.md#stage-stop-threshold),
    - PR-C delivers [case-file convergence studies](../docs/guides/run-output.md#convergence-study-of-your-own-case).
-   - fv1d case-file only: awaiting independent review. [Driver amendment 3](../specifications/FV1D-driver-amendment-3.md)
-   - PR-D: 2D cases after MD-MUSCL-X.
+   - fv1d case-file only: done. [Driver amendment 3](../specifications/FV1D-driver-amendment-3.md) ·
+     [Independent acceptance](../reviews/FV1D/Case_Only_Acceptance.md)
+   - Next is PR-D, 2D case files.
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be
 designed so later certification can attach to it.
