@@ -1,7 +1,7 @@
 {
   "scope": "specifications/E1I-M-limiter-proposal.md",
   "scope_sha256": "1b2ccc235fca5898fee55a432f6137bd972d45bf77c942c5396cb3c38993dfe8",
-  "status": "proposed",
+  "status": "frozen",
   "kernel_revision": "4f45bbad0af866ce6d20ab509aa3ad08188985c8",
   "toolchain": "leanprover/lean4:v4.36.0",
   "kernel_source_sha256": {
@@ -65,5 +65,6 @@
         "benchmarks/ReviewCases/e1im_case_fixtures.py"
       ]
     }
-  ]
+  ],
+  "freeze_record": "reviews/E1I-M/Contract_Freeze.md"
 }
