@@ -412,6 +412,23 @@
       ]
     },
     {
+      "id": "e1e",
+      "label": "E1E dyadic trajectory certificate for first-order Euler",
+      "parent": "machine_arithmetic",
+      "kind": "certificate",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "E1E"
+        ]
+      },
+      "docs": [
+        "references/E1E.md",
+        "reviews/E1E/Contract_Freeze.md",
+        "reviews/E1E/Acceptance.md"
+      ]
+    },
+    {
       "id": "multidimensional",
       "label": "Multidimensional",
       "parent": "cfd_lean",

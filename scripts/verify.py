@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted"}
+                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -255,7 +255,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "c0a7da8d53e273866fe00fe1053cff8610c1c41f92c3bb61a10237334a19d9b9"
+RAW_TYPES_SHA256 = "31c09861e7a9f57cfb33c93eb17c2ea99604f9469de7809ef6124c674b01374e"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1371,16 +1371,49 @@ def main(record_raw_types=False):
                 for path, digest in reviewed[group].items():
                     if hashlib.sha256(read_source(path)).hexdigest() != digest:
                         raise ValueError(f"E1E source differs from its pin: {path}")
+            frozen = record["status"] == "frozen"
             for path, digest in reviewed["driver_baseline_sha256"].items():
                 baseline = git_blob(reviewed["driver_revision"], path)
-                if hashlib.sha256(baseline).hexdigest() != digest or read_source(path) != baseline:
+                mutable = not frozen and path in {"FVMain.lean", "RunOutput.lean"}
+                if hashlib.sha256(baseline).hexdigest() != digest or (not mutable and read_source(path) != baseline):
                     raise ValueError(f"E1E driver differs from its baseline: {path}")
             lean_source = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "src/lean"
             for path, digest in reviewed["toolchain_source_sha256"].items():
                 if hashlib.sha256((lean_source / path).read_bytes()).hexdigest() != digest:
                     raise ValueError(f"E1E Lean source differs from its pin: {path}")
-            if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
-                raise ValueError("E1E freeze must preserve the reviewed result map with empty bindings")
+            if frozen:
+                if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                    raise ValueError("E1E freeze must preserve the reviewed result map with empty bindings")
+                continue
+            e1e_controls = (oracle, "benchmarks/E1EulerIntervalReplay.lean",
+                            "benchmarks/ReviewCases/e1e_driver_replay.py")
+            names = [
+                ["checkedSqrt_encloses", "sqrtInterval_encloses", "evalSqrt_fits", "auditEulerState_sound",
+                 "eulerStage_admissible", "eulerSpeed_fits"],
+                ["firstOrderEuler_valid_irrelevant", "auditedEulerStep_eq", "auditedEulerStep_fits",
+                 "unpackEuler_packEuler", "packEuler_unpackEuler", "eulerAdapter_sound", "checkEuler_sound"],
+                ["eulerScopeReason_none_iff"],
+                [],
+            ]
+            executed = [
+                result | {"declarations": ["CFDLean.Exec.E1.Interval." + name for name in declarations]}
+                for result, declarations in zip(reviewed["results"], names, strict=True)
+            ]
+            executed[-1]["controls"] = list(e1e_controls)
+            acceptance = "reviews/E1E/Acceptance.md"
+            if b"65a67bed860a1a564561aae0314bfbe279c55149" not in read_source(acceptance):
+                raise ValueError("E1E acceptance lacks its reviewed implementation revision")
+            if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
+                                     "acceptance": acceptance, "results": executed}):
+                raise ValueError("Incomplete E1E acceptance bindings or changed frozen scope")
+            for control in e1e_controls:
+                read_source(control)
+            baseline_types = json.loads(git_blob(reviewed["kernel_revision"], RAW_TYPES))["theorems"]
+            current_types = json.loads(read_source(RAW_TYPES))["theorems"]
+            for name, previous in baseline_types.items():
+                if current_types.get(name) != previous:
+                    raise ValueError(f"E1E changed an accepted theorem type: {name}")
+            fv_indices[milestone] = catalog_index(milestone, record)
             continue
         if milestone == "FP-1":
             # FP-1 builds in the separate package fp/ (FP verification workflow), so its declarations are not in the
@@ -1536,6 +1569,8 @@ def main(record_raw_types=False):
         files.extend(ROOT / path for path in ("benchmarks/E1IntervalReplay.lean", "reviews/E1I-B/Acceptance.md"))
     if "E1I-M" in fv_indices:
         files.extend(ROOT / path for path in (*e1im_replays, "reviews/E1I-M/Acceptance.md"))
+    if "E1E" in fv_indices:
+        files.extend(ROOT / path for path in (*e1e_controls, "reviews/E1E/Acceptance.md"))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

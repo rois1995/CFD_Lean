@@ -1,6 +1,7 @@
 import RunOutput
 import CFDLean.Exec.E1.SSPRK3Checker
 import CFDLean.Exec.E1.IntervalLimiter
+import CFDLean.Exec.E1.EulerIntervalTrajectory
 import FV1DUnifiedDriver
 import CaseFile
 
@@ -10,7 +11,8 @@ open CFDLean.Exec.FV1D (burgersStep eulerStep eulerForwardEuler eulerBlend)
 
 private def usageFV : String :=
   "usage: fv1d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR] \
-          [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN] [--e1i-budget NUM/DEN --e1i-width NUM/DEN]"
+          [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN] [--e1i-budget NUM/DEN --e1i-width NUM/DEN]\n" ++
+  "          [--e1e-budget NUM/DEN --e1e-width NUM/DEN]"
 
 private def integral (w u : Array Float) : Float := (Array.zipWith (· * ·) w u).sum
 
@@ -220,10 +222,72 @@ private def intervalEvidence (request : RunOutput.IntervalLimits) (model : FV1DD
           "Faithful binary64 word recovery and accurate build provenance."])])
   }
 
+open E1.Interval in
+private def eulerIntervalEvidence (request : RunOutput.IntervalLimits) (gamma : Option Float)
+    (r : FV1D.ReconstructionOption Float) (mesh : FV1D.MeshOption Float) (options : NumericalOptions)
+    (modelName spatial meshKind : String) (n : Nat) (initialRows : Array (List Float)) :
+    IO IntervalEvidence := do
+  let scopeReason := eulerScopeReason gamma.isSome r mesh options.integrator
+  let revision ← if scopeReason.isNone then some <$> e1Revision "--e1e-budget"
+    else IO.getEnv "CFDLEAN_REVISION"
+  let executable ← IO.appPath
+  let executableHash ← sha256 #["--zero", "--", executable.toString]
+  let dx := match mesh with | .uniform dx => some dx | .explicit _ => none
+  let capacity := if n ≤ 1024 then min 256 (262144 / (3 * n)) else 0
+  let trace ← IO.mkRef (#[] : Array Step)
+  let flatten (rows : Array (List Float)) := rows.flatMap List.toArray
+  let wordArray (u : Array Float) := toJson (u.map binary64Word)
+  let initial := if capacity > 0 then flatten initialRows else #[]
+  return {
+    observe := fun dt output => trace.modify fun saved =>
+      if saved.size < capacity then saved.push ⟨dt, flatten output⟩ else saved
+    finish := fun count => do
+      let saved : Array Step ← trace.get
+      let limits : Limits := ⟨request.width, request.error⟩
+      let (status, reason, failed, maxWidth, maxBound) :=
+        match scopeReason, gamma, dx with
+        | none, some g, some x =>
+          let method : Method := match options.integrator with
+            | .forwardEuler => .forwardEuler
+            | _ => .ssprk3
+          let result : Except Rejection (List Summary) :=
+            if capacity = 0 || count > capacity then .error (Rejection.mk .resourceLimit 0)
+            else checkEuler method count limits ⟨x, g, options.cfl, options.cflMax⟩ initial saved
+          match result with
+          | .error e => ("rejected", some (e1iReason e.reason), some e.step, none, none)
+          | .ok summary =>
+            let widest := summary.foldl (fun w (report : Summary) => max w report.width) 0
+            let largest := summary.foldl (fun b (report : Summary) => max b report.error) 0
+            ("accepted", none, none, some (toString widest), some (toString largest))
+        | other, _, _ => ("out-of-scope", other, none, none, none)
+      let steps := saved.map fun (s : Step) => Json.mkObj
+        [("dt_word", toJson (binary64Word s.dt)), ("output_words", wordArray s.output)]
+      return ("euler_interval_trajectory_certification", Json.mkObj [
+        ("schema_version", toJson (1 : Nat)), ("contract", toJson "E1E"),
+        ("contract_revision", toJson "aff45e8749c0068c22e80e5b5c8e348fff3dad29"),
+        ("claimed_build_revision", toJson revision), ("executable_sha256", toJson executableHash),
+        ("lean_toolchain", toJson Lean.versionString), ("precision", toJson eulerPrecision),
+        ("model", toJson modelName), ("reconstruction", toJson spatial),
+        ("integrator", toJson (integratorName options.integrator)), ("mesh", toJson meshKind),
+        ("density_margin", toJson (toString eulerMargin)), ("pressure_margin", toJson (toString eulerMargin)),
+        ("dx_margin", toJson (toString eulerMargin)),
+        ("width_budget", toJson (toString request.width)), ("error_budget", toJson (toString request.error)),
+        ("gamma_word", toJson (gamma.map binary64Word)), ("dx_word", toJson (dx.map binary64Word)),
+        ("cfl_word", toJson (binary64Word options.cfl)), ("cfl_max_word", toJson (binary64Word options.cflMax)),
+        ("status", toJson status), ("reason", toJson reason), ("failing_prefix", toJson failed),
+        ("maximum_width", toJson maxWidth), ("maximum_bound", toJson maxBound),
+        ("initial_words", wordArray initial), ("steps", toJson count), ("trace", toJson steps),
+        ("word_encoding", toJson "decimal strings of unsigned binary64 words in cell and component order"),
+        ("trust_assumptions", toJson [
+          "Faithful compiled kernel and checker execution and agreement of native Float with Float.Model.",
+          "Faithful binary64 word recovery and accurate build provenance."])])
+  }
+
 /-- Model parameters and manifest additions supplied by the case file. -/
 private structure RunSetup where
   modelParameters : List (String × Json)
   meshKind : String
+  gamma : Option Float := none
   extra : List (String × Json) := []
   /-- Print L1 errors against the reference at the final time. -/
   errors : Bool := false
@@ -258,6 +322,8 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     | .euler => "euler"
   let interval ← (output.bind (·.interval)).mapM fun request =>
     intervalEvidence request model r mesh options.integrator modelName spatial setup.meshKind limiter w (rows initial)
+  let eulerInterval ← (output.bind (·.eulerInterval)).mapM fun request =>
+    eulerIntervalEvidence request setup.gamma r mesh options modelName spatial setup.meshKind w.size (rows initial)
   let target := options.schedule.target.elim Json.null RunOutput.number
   let writer ← output1d output args modelName spatial (integratorName options.integrator) limiter
     w xs setup.meshKind columns (rows initial) options.cfl options.schedule.name
@@ -272,6 +338,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
   let result ← evolve physics options plan h initial fun saved => do
     certificates.observe saved
     if let some evidence := interval then evidence.observe saved.dt (rows saved.output)
+    if let some evidence := eulerInterval then evidence.observe saved.dt (rows saved.output)
     if let some writer := writer then
       writer.sample saved.number saved.time saved.dt (rows saved.output)
         (some options.cfl) (some saved.cfl) saved.final
@@ -289,9 +356,10 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
   if let some writer := writer then
     let (e1, e1s) ← certificates.finish steps
     let evidence ← interval.mapM (·.finish steps)
+    let eulerEvidence ← eulerInterval.mapM (·.finish steps)
     let runSummary := Json.mkObj [("max_stage_cfl", RunOutput.number summary.maximum),
       ("stage_cfl_above_planned", toJson summary.abovePlanned)]
-    { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] ++ evidence.toList
+    { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] ++ evidence.toList ++ eulerEvidence.toList
       }.finish steps time exact e1 e1s
   if summary.abovePlanned > 0 then
     IO.eprintln (s!"fv1d: warning: stage CFL exceeded the planned {sci options.cfl} " ++
@@ -442,7 +510,7 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
       IO.eprintln s!"fv1d: $.initial_condition: cell {i} is not admissible for the solver (gamma = {sci γ})"
       return 1
     let setup : RunSetup :=
-      { meshKind, extra := [("case", caseJson)], errors := c.exact.isSome,
+      { meshKind, gamma := some γ, extra := [("case", caseJson)], errors := c.exact.isSome,
           modelParameters := [("gamma", RunOutput.number γ),
             ("initial_condition", initialCondition [("gamma", RunOutput.number γ)])] }
     driveUnified .euler (eulerPhysics r integrator mesh γ) initial eulerColumns

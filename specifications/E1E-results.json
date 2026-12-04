@@ -1,7 +1,7 @@
 {
   "scope": "specifications/E1E-euler-proposal.md",
   "scope_sha256": "4588a7c86090cefc2738c0f14431ae8a9022d2cb827a642da3da38d4668abe7f",
-  "status": "frozen",
+  "status": "accepted",
   "kernel_revision": "1cc3a42f38a24d7f77d655106a185441ac805ace",
   "driver_revision": "1cc3a42f38a24d7f77d655106a185441ac805ace",
   "toolchain": "leanprover/lean4:v4.36.0",
@@ -51,26 +51,46 @@
     {
       "id": "E1E-1",
       "claim": "Verified outward square root, full-enclosure admissibility and Rusanov speed inclusion",
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.checkedSqrt_encloses",
+        "CFDLean.Exec.E1.Interval.sqrtInterval_encloses",
+        "CFDLean.Exec.E1.Interval.evalSqrt_fits",
+        "CFDLean.Exec.E1.Interval.auditEulerState_sound",
+        "CFDLean.Exec.E1.Interval.eulerStage_admissible",
+        "CFDLean.Exec.E1.Interval.eulerSpeed_fits"
+      ]
     },
     {
       "id": "E1E-2",
       "claim": "Word-bound arithmetic discrepancy and enclosure for the uniform first-order Euler FE and SSPRK3 trajectories",
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.firstOrderEuler_valid_irrelevant",
+        "CFDLean.Exec.E1.Interval.auditedEulerStep_eq",
+        "CFDLean.Exec.E1.Interval.auditedEulerStep_fits",
+        "CFDLean.Exec.E1.Interval.unpackEuler_packEuler",
+        "CFDLean.Exec.E1.Interval.packEuler_unpackEuler",
+        "CFDLean.Exec.E1.Interval.eulerAdapter_sound",
+        "CFDLean.Exec.E1.Interval.checkEuler_sound"
+      ]
     },
     {
       "id": "E1E-3",
       "claim": "Case-only Euler certificate scope, provenance and run evidence",
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.eulerScopeReason_none_iff"
+      ]
     },
     {
       "id": "E1E-4",
       "claim": "Independent and compiled Euler replay, domain controls and empirical measurements",
       "declarations": [],
       "controls": [
-        "benchmarks/ReviewCases/e1e_euler_oracle.py"
+        "benchmarks/ReviewCases/e1e_euler_oracle.py",
+        "benchmarks/E1EulerIntervalReplay.lean",
+        "benchmarks/ReviewCases/e1e_driver_replay.py"
       ]
     }
   ],
-  "freeze_record": "reviews/E1E/Contract_Freeze.md"
+  "freeze_record": "reviews/E1E/Contract_Freeze.md",
+  "acceptance": "reviews/E1E/Acceptance.md"
 }
