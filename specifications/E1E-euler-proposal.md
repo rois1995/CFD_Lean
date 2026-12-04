@@ -19,6 +19,29 @@ is the same discrete kernel with the real scalar operations and `Real.sqrt`.
 [Driver](../FVMain.lean) · [Dispatch](../CFDLean/Exec/FV1DUnifiedSSP.lean) ·
 [Euler model and face kernel](../CFDLean/Exec/FV1D.lean)
 
+### Interval dispatch instances
+
+Use the accepted `Scalar (Eval p)` and open the E1I-M scoped
+`ScalarSign (Eval p)` instance in the new Euler interval module. The first-order
+FE and SSPRK3 branches use neither the sign test nor the validity callback.
+Provide a local `∀ n : Nat, OfNat (Eval p) n` instance whose value is
+`⟨Interval.round p (n : ℚ) (n : ℚ)⟩`. This yields the exact dyadic singleton for
+a natural number within the endpoint cap and the existing absorbing
+`endpointLimit` result above that cap. Only the numeral `1` from
+`euler 1 two gamma` is used in the scoped branch. The `two` and `half` values
+and SSPRK3 coefficients come from the existing scalar instance.
+
+Keep the new arithmetic, audits and dispatch equalities in new modules. The
+pinned kernel, accepted interval baseline and existing refinements are preserved
+byte for byte. The executable integration may update `FVMain.lean` and
+`RunOutput.lean` against their pinned Git baselines. On the real side, refer to
+the existing uniform Euler and SSPRK3 refinements when identifying the discrete
+schemes.
+[E1I-M sign instance](../CFDLean/Exec/E1/IntervalLimiter.lean) ·
+[Sign class](../CFDLean/Exec/LimiterKernel.lean) ·
+[Uniform Euler refinement](../CFDLean/Exec/FV1DRefinement.lean) ·
+[Euler SSP refinement](../CFDLean/Exec/FV1DUnifiedSSPRefinement.lean)
+
 Record conserved components as density, momentum density, and total energy density.
 Start from singleton enclosures of the initial words. Decode and bind the actual uniform
 width, each recorded timestep and the resolved `model.gamma`, `time.cfl` and
@@ -39,7 +62,9 @@ and `3·N·K ≤ 262144`. The latter bound counts flattened component steps in t
 generic E1I-B checker. Reuse its endpoint cap `2^1024`, finite-word checks and
 nonnegative rational budget limits, strictly smaller than `2^2048` in numerator magnitude
 and denominator. Uniform Burgers, Euler SSPRK2, Euler MUSCL and WENO, explicit or graded
-widths, 2D and other fluxes are outside this certificate scope.
+widths, 2D and other fluxes are outside this certificate scope. FE and SSPRK3 are the initial
+qualification targets. The SSPRK2 stage composition and coefficient binding remain
+a separate qualification obligation.
 
 ## Endpoint admissibility and square root
 
@@ -55,6 +80,15 @@ audited FE inputs for SSPRK3. The admissibility claim applies to audited FE inpu
 The checker establishes these conditions directly. FVP provides exact-real positivity
 context under its local CFL.
 [FVP](FV1D-positivity.md)
+
+The fixed margin is a qualification condition for the reported full-enclosure
+admissibility claim, expressed in the decoded case's units. It is not scale invariant.
+For example, rescaling the density wave's conserved fields by `10^-8` triggers
+the margin check. The density and width floors bound the magnitude of the
+pre-rounding quotient of a capped numerator by `2^1048` and its scaled endpoint
+by `2^1128` at precision 80. The pressure floor specifies a uniform positive
+pressure buffer for the audited states. The arithmetic endpoint cap still applies
+after rounding.
 
 Reuse the interval division that requires exclusion of zero. The divisors in this
 scope are `dx`, `rho` and `2*rho`, each bounded below by `delta` at its use.
@@ -95,7 +129,10 @@ failures, undefined division, endpoint-cap violations and width or error budget 
 Use `invalid-parameters` also for a failed density or pressure margin, or an invalid
 square-root domain or squared-endpoint check, with the failing prefix. This reuses the
 accepted failure type. Failures are absorbing through consumed scalar operations and
-stage outputs. Parameter and trace-resource checks are at prefix zero. Missing provenance
+stage outputs. Prefix zero identifies setup failures such as bad gamma or width
+and trace-resource rejection. At positive prefixes `invalid-parameters` identifies
+an invalid recorded timestep or an audited state or square-root failure. The near-vacuum
+fixture records a state failure at prefix one. Missing provenance
 for an in-scope request is a usage error. Preserve the existing numerical solver's
 completion marker behavior on native failure.
 
@@ -124,11 +161,18 @@ cases with coincident resolved widths. The in-scope case fields are `euler`,
 | Uniform first-order Euler with SSPRK2 | `out-of-scope` | `requires-fe-or-ssprk3` |
 | Uniform first-order Euler with FE or SSPRK3 | `accepted` or `rejected` | Null on acceptance. Otherwise the checker reason. |
 
+Fixed step-count, fixed final-time and adaptive final-time schedules are in scope.
+The checker binds each executed timestep as a singleton. An otherwise in-scope
+zero-step run completes normally and records `rejected`, `resource-limit`, prefix
+zero, because the checker requires a positive step count.
+
 When requested, add `euler_interval_trajectory_certification` to the existing version-1
 manifest. Record model, reconstruction, integrator and mesh, the contract revision, claimed
 full build revision, executable SHA-256, toolchain, precision, margins and budgets,
 parameter words `gamma_word`, `cfl_word`, `cfl_max_word` and `dx_word`, ordered
-initial and step words, count, status, reason and failing prefix where applicable. Record the maximum width and maximum bound on acceptance.
+initial and step words, count, status, reason and failing prefix where applicable.
+Each step entry carries its `dt_word` alongside the successor words. Record the
+maximum width and maximum bound on acceptance.
 Use decimal-string binary64 words in cell and component order. Capture executed steps
 through the existing callback, independently of saved snapshots, with capture bounded
 by the resource limits. Verify claimed build identity against an independently supplied
@@ -168,12 +212,12 @@ and accurate build provenance.
   center sampling, first order, fixed steps, stop CFL `0.9`, and snapshot cadence 32.
   Use width budget `2^-48` and error budget `2^-38`. For each comparison, replay the
   actual decoded initial, parameter and successor words. The proposed density wave
-  must accept. Record the shock result honestly.
+  and shock cases must accept at the specified short horizons.
 
   | Case | N | K | gamma | Planning CFL | Center-sampled primitive fields | Expected outcome |
   | --- | ---: | ---: | ---: | ---: | --- | --- |
   | Density wave | 16 | 8 | 2 | 0.01 | `rho=1+x*x*(1-x)*(1-x)`, `v=1/4`, `p=1` | Accepted |
-  | Periodic shock tube | 16 | 6 | 1.4 | 0.03 | `v=0`, `(rho,p)=(1,1)` for `x<1/2` and `(1/8,0.1)` otherwise | Record actual outcome |
+  | Periodic shock tube | 16 | 6 | 1.4 | 0.03 | `v=0`, `(rho,p)=(1,1)` for `x<1/2` and `(1/8,0.1)` otherwise | Accepted |
   | Near vacuum | 8 | 1 | 2 | 0.01 | `rho=p=2^-25`, `v=0` | Native completion, certificate rejection `invalid-parameters` at prefix 1 |
 
   The density profile extends periodically through its second derivative. The shock
@@ -186,6 +230,16 @@ and accurate build provenance.
   `(64,16)`, p = 80. Report first and maximum width, maximum discrepancy bound,
   checker time and actual outcome, with executable digest, revision, toolchain and
   runner. The oracle's timings, measured widths and accepted horizons are empirical.
+- Add a production-CFL row using the same density wave at `N=16`, `K=24`,
+  planning CFL `0.5`, stop CFL `0.9`, and the same budgets. Run both methods.
+  Record the actual hosted outcome, failing prefix if rejected, and checker time with
+  run and job provenance. The oracle rejects with `width-budget` at prefixes 19
+  and 11 for FE and SSPRK3, respectively. These horizons characterize this fixture.
+- Starting from the generated wave SSPRK3 case, generate `e1e-wave-zero.json`
+  with fixed zero steps and require `resource-limit` at prefix zero. Generate
+  `e1e-wave-fixed-time.json` and `e1e-wave-adaptive.json` with final time `0.001`
+  and the corresponding fixed and adaptive policies. Expect both short runs to
+  accept. Replay each using the actual `dt_word` from every step entry.
 
 The proposal makes a claim about arithmetic discrepancy against the exact-real discrete
 Euler trajectory at the represented inputs. The independent freeze precedes implementation.

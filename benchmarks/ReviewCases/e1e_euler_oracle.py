@@ -174,8 +174,10 @@ def conserved(gamma, rho, velocity, pressure):
     return (rho, momentum, pressure / (gamma - 1.0) + 0.5 * rho * velocity * velocity)
 
 
-def fixture(kind, n):
+def fixture(kind, n, planning_cfl=None):
     gamma, cfl = (1.4, 0.03) if kind == "shock" else (2.0, 0.01)
+    if planning_cfl is not None:
+        cfl = planning_cfl
     if kind == "wave":
         # A smooth dyadic profile periodic through the second derivative.
         xs = [(i + 0.5) / n for i in range(n)]
@@ -271,6 +273,19 @@ def check():
     output[1][0] = (rho, momentum, float("inf"))
     expected_failure(("nonfinite", 2),
                      lambda: certify("ssprk3", dx, [dt, dt], initial, output, gamma))
+    for method, rejected_at in zip(METHODS, (19, 11), strict=True):
+        u, dx, dt, gamma = fixture("wave", 16, planning_cfl=0.5)
+        ts = [dt] * 24
+        output = native_trace(method, dx, ts, u, gamma)
+        started = perf_counter()
+        expected_failure(("width-budget", rejected_at),
+                         lambda: certify(method, dx, ts, u, output, gamma))
+        print(f"wave-cfl-0.5 {method} N=16 K=24 p={PRECISION} outcome=rejected "
+              f"reason=width-budget prefix={rejected_at} oracle_s={perf_counter()-started:.3f}")
+
+    expected_failure(("resource-limit", 0), lambda: certify("fe", dx, [], initial, [], gamma))
+    expected_failure(("invalid-parameters", 0),
+                     lambda: certify("fe", dx, [dt], initial, [initial], 1.))
     print("Square-root, rational trajectory, pressure box, near-vacuum and word controls passed.")
 
 
@@ -280,6 +295,7 @@ def write_cases(directory):
     directory.mkdir(parents=True, exist_ok=True)
     for kind, n, steps, gamma, cfl, fields in (
         ("wave", 16, 8, 2, 0.01, ("1 + x*x*(1-x)*(1-x)", "1/4", "1")),
+        ("wave-cfl-0.5", 16, 24, 2, 0.5, ("1 + x*x*(1-x)*(1-x)", "1/4", "1")),
         ("shock", 16, 6, 1.4, 0.03, ("if x < 1/2 then 1 else 0.125", "0",
                                    "if x < 1/2 then 1 else 0.1")),
         ("vacuum", 8, 1, 2, 0.01, ("1/33554432", "0", "1/33554432")),
@@ -298,6 +314,19 @@ def write_cases(directory):
                 "output": {"snapshot_every": 32},
             }
             (directory / f"e1e-{kind}-{method}.json").write_text(json.dumps(case, indent=2) + "\n")
+
+    source = directory / "e1e-wave-ssprk3.json"
+    for variant, policy, stop in (
+        ("zero", "fixed", {"steps": 0}),
+        ("fixed-time", "fixed", {"final_time": 0.001}),
+        ("adaptive", "adaptive", {"final_time": 0.001}),
+    ):
+        case = json.loads(source.read_text())
+        time = case["time"]
+        del time["steps"]
+        time.update(policy=policy, **stop)
+        (directory / f"e1e-wave-{variant}.json").write_text(json.dumps(case, indent=2) + "\n")
+
 
 
 if __name__ == "__main__":
