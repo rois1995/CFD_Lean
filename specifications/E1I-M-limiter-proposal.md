@@ -1,0 +1,130 @@
+# E1I-M proposal for uniform Burgers MUSCL trajectory certification
+
+**Status: proposed for independent freeze review.**
+Extend the [accepted E1I-B checker](../references/E1I-B.md) to the uniform periodic Burgers MUSCL kernels
+for all six E0c limiter choices, including the unlimited central slope. Acceptance bounds arithmetic
+discrepancy relative to the exact-real discrete trajectory at the represented inputs.
+The [draft result map](E1I-M-results.json) pins the sources and the
+[independent oracle](../benchmarks/ReviewCases/e1im_muscl_oracle.py).
+
+## Kernel and arithmetic scope
+
+Pin the merged E1I-B snapshot `4f45bbad0af866ce6d20ab509aa3ad08188985c8` and Lean v4.36.0.
+The three target steps are `CFDLean.Exec.limiterEulerStepArray`, `limiterSsprk2StepArray`
+and `limiterSsprk3StepArray`. Reuse `burgersStep_dispatch` for the FV1D-U machine binding.
+The real instances of these kernels give the reference, with the accepted E0c refinements
+identifying the discrete schemes. Keep the kernel association and operation order, periodic
+indices and stage inputs. Graded or explicit widths, WENO, Euler, and 2D are outside scope.
+[Limiter kernel](../CFDLean/Exec/LimiterKernel.lean) · [Real refinement](../CFDLean/Exec/LimiterRefinement.lean) ·
+[FV1D-U dispatch](../CFDLean/Exec/FV1DUnifiedSSP.lean)
+
+Use E1I-B at precision 80. The checker inherits `1 ≤ N ≤ 4096`, `1 ≤ K ≤ 256`, `N·K ≤ 262144`,
+the endpoint magnitude cap `2^1024` and the nonnegative rational budget limits of 2,048 bits per
+numerator and denominator. Decode the initial cells, uniform `dx > 0` and each actual `dt ≥ 0` as exact
+singletons. Each FE stage of a step uses the same recorded `dt`. SSPRK2 uses exact half weights.
+SSPRK3 uses enclosing dyadics for the exact `3/4, 1/4, 1/3, 2/3` weights, with the E1S machine-word
+pins used on the binary64 path. Check the SSPRK2 half word `3fe0000000000000`.
+Use the already verified total `abs` and `max` hulls at the Rusanov speed site.
+
+## Limiter inclusion and branch audit
+
+Reuse the [E1M operation inventory](E1M-limiter-proposal.md#exact-operation-inventory).
+At each FE input enclosure, `limSlopeAt` uses `a = u[i] - u[prevIdx i]` and
+`b = u[nextIdx i] - u[i]`. Use E1I-B's outward-rounded operations throughout.
+
+| Limiter | Required inclusion and guard handling |
+| --- | --- |
+| none | Enclose the central slope `(a+b)/2`. |
+| minmod | Compose the existing `Scalar.minmod` expression with the total hulls for min and max. |
+| mc | Enclose the nested minmod and central-slope expressions, with the existing association. |
+| superbee | Enclose both minmod inputs and use E1I-B's `maxmodSame` inclusion. |
+| van Leer | Use the strict product guard below. In the positive branch use the guarded division for `2(a*b)/(a+b)`. |
+| van Albada | Use the same strict product guard. In the positive branch use guarded division for `(a*b)*(a+b)/(a*a+b*b)`. |
+
+For each van Leer or van Albada FE stage, audit the interval product `P` of the same two
+rounded differences for **every** owner cell. Use `positive P`: take the positive branch if
+`P.lo > 0`, take the zero branch if `P.hi ≤ 0`, and reject with `undecided-sign` otherwise.
+An absorbing arithmetic error when forming the guard also rejects. The guard audit must
+precede any Boolean `ScalarSign.isPos` evaluation of that stage. Prove the audit covers
+both faces of every update, including the wrapped and coincident indices. Both face
+reconstructions use the owner slope, so an audit at each owner covers repeated uses of
+the same product. The resolved guard agrees with every exact state in the stage enclosure.
+
+The interval adapter may instantiate `ScalarSign` for the existing Boolean kernel after
+the audit. Prove that a successful audit makes an undecided Boolean fallback unreachable
+at every consumed slope. Invoke the existing FE kernel at every stage and use the accepted
+`axpby` blends. Prove the audited FE and SSP compositions match the respective kernel
+structures upon success. Require division denominators to exclude zero throughout the interval.
+The exact guards are determined from the enclosure, and native word binding uses the actual
+Float kernel outcomes independently. An undecided guard can reject a widened plateau.
+
+Reuse E1I-B's absorbing error and generic trajectory checker. The contract permits adding
+the `undecidedSign` constructor to its failure type so the existing trace loop returns the
+reason and prefix. Preserve the existing failure meanings, checker behavior and accepted
+theorem types. The result map identifies that source at the reviewed baseline.
+
+## Run evidence
+
+Accept the paired `--e1i-budget NUM/DEN` and `--e1i-width NUM/DEN` options in `fv1d`, with
+`--output` required. Both are nonnegative rational limits. Expose them on the unified CLI
+and `--case` entry points. Use the existing run-evidence writer and actual step callback.
+A certificate covers the initial state and every executed successor word and timestep,
+irrespective of snapshot frequency. Preserve the solver's numerical dispatch and stopping
+behavior. Bound trace capture by the checker limits and record resource-limit rejection
+if the completed run exceeds them.
+
+Add `interval_trajectory_certification` to the existing version-1 manifest when the flags are
+requested. Record model, reconstruction, limiter, integrator and mesh, contract revision,
+claimed build revision, executable SHA-256, toolchain, precision, the two budgets, and
+`accepted`, `rejected`, or `out-of-scope` status. Record the initial state and width words,
+ordered step words, count and the maximum accepted cell bound and enclosure width. The
+word encoding is the existing decimal-string encoding of unsigned binary64 words.
+Use null maxima and a reason on rejection or out-of-scope requests. Record the failing prefix
+when available. Keep the existing completion-marker behavior when the numerical solver stops
+before producing a complete run.
+
+For opted-in in-scope runs, use the existing full hexadecimal `CFDLEAN_REVISION` convention.
+Evidence verification compares the claimed revision and executable digest with the independently
+expected build identity, then checks scope and replay. A well-formed revision string is a
+provenance claim. Record faithful compiled kernel and checker execution, agreement of native
+Float with Float.Model, faithful word recovery and accurate build provenance as the trust
+assumptions. Initialization and timestep selection supply inputs to the certificate.
+
+Keep old `--e1-budget` and `--e1s-budget` behavior and serialized payloads byte-identical.
+For baseline comparisons across development builds, substitute the same values only for the
+actual executable hash and build-revision provenance fields before comparing bytes.
+[Run format](../docs/guides/run-output.md) · [Case-file entry point](../docs/guides/case-files.md)
+
+## Proposed results and controls
+
+| ID | Obligation |
+| --- | --- |
+| E1I-M-1 | Prove limiter, reconstructed face and stage inclusion for all six choices, complete periodic guard coverage and agreement of each consumed real branch. |
+| E1I-M-2 | Instantiate the generic trajectory checker for FE, SSPRK2 and SSPRK3. Acceptance binds the observed words and proves the real per-prefix cell bounds using the carried enclosures. |
+| E1I-M-3 | Add the opt-in evidence for completed CLI and case-file runs. Its scope and build identity are checked, and rejected or unsupported requests produce explicit status. |
+| E1I-M-4 | Run the compiled, independent replay and driver controls below. |
+
+- Reuse the E1M signed state `[-2,-1,1,4,0,-3/2]` at `dx=3`, with `dt=[1/16,1/32]`.
+  Accept every limiter and all three integrators. Check native words by independent operation-order
+  binary64 replay. Independently iterate exact rational FE twice for each limiter and check every
+  cell's inclusion and discrepancy. Use width budget `2^-56` and error budget `2^-44` for these fixtures.
+- At `dx=1`, run two FE steps of `dt=1/8` on
+  `[-5/8,-11/16,15/16,5/8,-15/16]`. For each guarded limiter, require acceptance and verify
+  that the real products at cells 0 and 1 change from negative to positive after step one.
+- At `dx=3` and `dt=1/4`, run three FE steps on the represented words of
+  `[0.3,0.3,0.3,0.3,0.3,0.7]`. Require acceptance for the comparison-free limiters and rejection
+  at prefix two for van Leer and van Albada. Both guarded limiters also accept two zero-width FE
+  steps on `[1/2,1/2,1/2]` at `dx=1`, `dt=1/8`, exercising exact zero guards.
+- Reuse the E1M underflow fixture `[0,h,2h,0]`, `h=2^-540`, `dx=h`, `dt=1/16`.
+  Prove the fixture distinguishes the rounded and real signs using the independent replay.
+  Require `undecided-sign` rejection at prefix one for each guarded limiter.
+- In hosted CI, run each limiter and integrator with `fv1d --model burgers 9 --steps 2 --cfl .03
+  --cfl-max .9 --integrator METHOD --limiter LIMITER` and equivalent generated uniform case files.
+  Use the same two budgets, a snapshot interval greater than two and the built-in sine profile
+  or its case-file expression. Require complete accepted traces and independently replay each
+  from its own decoded initial words. Verify a wrong expected build revision, a tampered successor
+  word and an out-of-scope request with explicit widths or a different model. Exercise the
+  plateau and guard failures and report accepted horizons and widths as empirical.
+
+The checker uses interval inclusion throughout. The bounds concern arithmetic discrepancy against the
+exact-real discrete trajectory. PDE and discretization error are outside the certificate scope.

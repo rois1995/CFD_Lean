@@ -1,0 +1,63 @@
+{
+  "scope": "specifications/E1I-M-limiter-proposal.md",
+  "scope_sha256": "9019bbb7127fc44fa0460464b424c1c9aa4e610f2e23b9a6a4d67237664c313e",
+  "status": "proposed",
+  "kernel_revision": "4f45bbad0af866ce6d20ab509aa3ad08188985c8",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "kernel_source_sha256": {
+    "CFDLean/Exec/Kernel.lean": "5a01cf45d28ff448ef4a9e823d5c9c6ebb23819ebea49045139b953b90b692ac",
+    "CFDLean/Exec/MusclKernel.lean": "adf7819d7da436a969a52c76443f61b2661691da03f2d8dd7086f8aa9acac380",
+    "CFDLean/Exec/LimiterKernel.lean": "ca3223409971be33a593ed31d8e28f64a55e74a083711393ed96db7c9bf32e50",
+    "CFDLean/Exec/RealScalar.lean": "1ffa874a796385474f160a5508233bf91d48a356d655477beacb78e9ca5ad17c",
+    "CFDLean/Exec/RealScalarSign.lean": "d0959ddb8e4b4cda2b31b5cc1947ae3bbea5cfb7450ad8f0d12334497d43a6e2",
+    "CFDLean/Exec/LimiterRefinement.lean": "33570793580a9bc61bd13b992a7d665fc5cefb6aa53fd81d9e02ad2d16910e03",
+    "CFDLean/Exec/FV1DUnifiedSSP.lean": "b25bcb210b02d941ae2439020095a6792c7979ef0602332933b72f298a845370"
+  },
+  "interval_baseline_sha256": {
+    "CFDLean/Exec/E1/Binary64.lean": "5741ec6216b01a748df80820180e7e2b058bba02666457a0d8dba84f294d5cbf",
+    "CFDLean/Exec/E1/DyadicInterval.lean": "e6de61545794dc3859016b048bc5d33543b5406d94e5b5af66fcad0c83c42feb",
+    "CFDLean/Exec/E1/IntervalKernel.lean": "42df3e3eba72b7ffd8aa3d9fa5936dec70fae3e987c2d01bfb321770f9944dc7",
+    "CFDLean/Exec/E1/IntervalTrajectory.lean": "5cc0c1cfa2d5d5d69ea4595c42cc76d8c588463a3f39a9573538b625d36f996f",
+    "CFDLean/Exec/E1/Limiter.lean": "bac137464591bd677acae0b6aff170b1ba9af295d3afe7277443c64313caf9dc",
+    "CFDLean/Exec/E1/LimiterChecker.lean": "66eb4b6da8948bfb1069612b22f15c16fe2051ec473a7b8e01132144cd62d8c1",
+    "CFDLean/Exec/E1/SSPRK3Checker.lean": "28a77b94a5510aee0b08d7e0dde8c7b33c13fc45a93c86b716883073d76fc804"
+  },
+  "driver_baseline_sha256": {
+    "FVMain.lean": "5fbcfe6da75baf8cd5caef75152ecf671e4d10007545b42d0f0846551d45e729",
+    "FV1DUnifiedDriver.lean": "5dce8cb78b952d1dabe72fcf1714a04d9ef398d536d982b4b951d16b1d30e4a1",
+    "RunOutput.lean": "278af7f044885d665d3a792941073778baa6231a2889bbb1e446b8ccac995cda"
+  },
+  "oracle_dependency_sha256": {
+    "benchmarks/ReviewCases/e1i_burgers_oracle.py": "e64a9f9778a00c2ffae51551db9cd84b0f28509075166d1e3b360ecfb5756843",
+    "benchmarks/ReviewCases/e1m_limiter_oracle.py": "a802765874dd4cde36c046b649156bc044fef50dc647d6514fc452aab3c34604",
+    "benchmarks/ReviewCases/e1s_ssprk3_oracle.py": "876ebcb5e342180ebb34bdd2b9977e31352c2d653d0a12a4943177bd0b750b3b",
+    "benchmarks/ReviewCases/e1p_propagation_oracle.py": "1658725a8bafc81c4d7b5db02c2ba2a15770a568d590c74e8aedadf8ce470623"
+  },
+  "proposal_oracle": "benchmarks/ReviewCases/e1im_muscl_oracle.py",
+  "proposal_oracle_sha256": "803da009ffbbc3f5392ae841974527ad46ace8a01232ba7cdd9b94255610e90a",
+  "results": [
+    {
+      "id": "E1I-M-1",
+      "claim": "Limiter and stage inclusion with a complete audit of determined periodic slope guards",
+      "declarations": []
+    },
+    {
+      "id": "E1I-M-2",
+      "claim": "Sound Burgers MUSCL word binding and per-prefix arithmetic bounds for FE, SSPRK2 and SSPRK3",
+      "declarations": []
+    },
+    {
+      "id": "E1I-M-3",
+      "claim": "Opt-in fv1d and case-file evidence with complete step coverage and build and scope validation",
+      "declarations": []
+    },
+    {
+      "id": "E1I-M-4",
+      "claim": "Independent and compiled sign, plateau, negative and native run controls",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/e1im_muscl_oracle.py"
+      ]
+    }
+  ]
+}
