@@ -142,9 +142,43 @@ private def decodeEulerParameters (params : EulerParameters Float) : Except Fail
   let gamma ← decode params.gamma
   let cfl ← decode params.cfl
   let cflMax ← decode params.cflMax
+  -- The planner inputs are bound exactly even though only each recorded dt enters the step.
+  let _ ← singleton cfl
+  let _ ← singleton cflMax
   if eulerMargin ≤ dx ∧ 1 < gamma ∧ 0 < cfl ∧ cfl ≤ cflMax then
     pure ⟨dx, gamma, cfl, cflMax⟩
   else throw .invalidParameters
+
+private theorem decodeEulerParameters_sound {native : EulerParameters Float} {exact : EulerParameters ℚ}
+    (h : decodeEulerParameters native = .ok exact) :
+    E1.value native.dx = some exact.dx ∧ E1.value native.gamma = some exact.gamma ∧
+      E1.value native.cfl = some exact.cfl ∧ E1.value native.cflMax = some exact.cflMax ∧
+      eulerMargin ≤ exact.dx ∧ 1 < exact.gamma ∧ 0 < exact.cfl ∧ exact.cfl ≤ exact.cflMax := by
+  unfold decodeEulerParameters at h
+  cases hd : decode native.dx with
+  | error e => simp [hd, bind, Except.bind] at h
+  | ok dx =>
+    cases hg : decode native.gamma with
+    | error e => simp [hd, hg, bind, Except.bind] at h
+    | ok gamma =>
+      cases hc : decode native.cfl with
+      | error e => simp [hd, hg, hc, bind, Except.bind] at h
+      | ok cfl =>
+        cases hm : decode native.cflMax with
+        | error e => simp [hd, hg, hc, hm, bind, Except.bind] at h
+        | ok cflMax =>
+          cases hs : singleton cfl with
+          | error e => simp [hd, hg, hc, hm, hs, bind, Except.bind] at h
+          | ok _ =>
+            cases ht : singleton cflMax with
+            | error e => simp [hd, hg, hc, hm, hs, ht, bind, Except.bind] at h
+            | ok _ =>
+              simp only [hd, hg, hc, hm, hs, ht, bind, Except.bind] at h
+              split at h
+              next valid =>
+                cases h
+                exact ⟨decode_sound hd, decode_sound hg, decode_sound hc, decode_sound hm, valid⟩
+              · contradiction
 
 private def eulerCoefficientWordsMatch (method : Method) : Bool :=
   (1 : Float).toBits == 0x3ff0000000000000 &&
@@ -168,7 +202,9 @@ theorem checkEuler_sound {method : Method} {count : Nat} {limits : Limits} {para
     {initial : Array Float} {steps : Array Step} {reports : List Summary}
     (h : checkEuler method count limits params initial steps = .ok reports) :
     ∃ (exact : EulerParameters ℚ) (initialState : Array ℝ) (box : Array Dyadic) (rest : List Summary),
-      decodeEulerParameters params = .ok exact ∧
+      E1.value params.dx = some exact.dx ∧ E1.value params.gamma = some exact.gamma ∧
+      E1.value params.cfl = some exact.cfl ∧ E1.value params.cflMax = some exact.cflMax ∧
+      eulerMargin ≤ exact.dx ∧ 1 < exact.gamma ∧ 0 < exact.cfl ∧ exact.cfl ≤ exact.cflMax ∧
       ArrayRel (fun w r => ∃ q : ℚ, E1.value w = some q ∧ (q : ℝ) = r) initial initialState ∧
       Enclosed box initialState ∧ (∀ i (hi : i < box.size), box[i].lo = box[i].hi) ∧
       reports = ⟨0, 0⟩ :: rest ∧
@@ -189,7 +225,8 @@ theorem checkEuler_sound {method : Method} {count : Nat} {limits : Limits} {para
       split at he <;> try contradiction
       cases hd : decodeEulerParameters params <;> simp [hd, Except.mapError] at he ⊢
       exact he
-    exact ⟨exact, initialState, box, rest, decoded, hi, hb, hs, hr, ht⟩
+    obtain ⟨hdx, hg, hcfl, hmax, hd, hg', hc, hm⟩ := decodeEulerParameters_sound decoded
+    exact ⟨exact, initialState, box, rest, hdx, hg, hcfl, hmax, hd, hg', hc, hm, hi, hb, hs, hr, ht⟩
 
 def eulerScopeReason (isEuler : Bool) (r : ReconstructionOption Float)
     (mesh : MeshOption Float) (method : TimeIntegrator) : Option String :=
