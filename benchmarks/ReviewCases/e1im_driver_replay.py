@@ -17,6 +17,7 @@ from e1m_limiter_oracle import LIMITERS, words
 
 
 NAMES = dict(zip(("none", "minmod", "mc", "superbee", "vanleer", "vanalbada"), LIMITERS, strict=True))
+MANIFEST_METHODS = {"forward-euler": "fe", "ssprk2": "ssprk2", "ssprk3": "ssprk3"}
 FLAGS = ("--e1i-budget", f"1/{2**44}", "--e1i-width", f"1/{2**56}")
 LEGACY = ("--e1-budget", f"1/{2**32}", "--e1s-budget", f"1/{2**32}")
 KEY = "interval_trajectory_certification"
@@ -47,7 +48,10 @@ def verify_accepted(payload, revision, executable_hash):
     ts = [decode(step["dt_word"]) for step in payload["trace"]]
     observed = [tuple(map(decode, step["output_words"])) for step in payload["trace"]]
     assert len(ts) == payload["steps"] and all(len(row) == len(initial) for row in observed)
-    limiter, method = NAMES[payload["limiter"]], payload["integrator"]
+    if payload["limiter"] not in NAMES or payload["integrator"] not in MANIFEST_METHODS:
+        raise ValueError("scope")
+    limiter = NAMES[payload["limiter"]]
+    method = MANIFEST_METHODS[payload["integrator"]]
     replay = native_trace(limiter, method, dx, ts, initial)
     if any(words(old) != words(new) for old, new in zip(observed, replay, strict=True)):
         raise ValueError("word-binding")
