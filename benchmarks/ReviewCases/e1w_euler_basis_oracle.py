@@ -130,6 +130,7 @@ def derivatives(state, columns, gm1, gamma):
 
 def stage_factor(box, bases, ratio, gm1, gamma):
     n = len(box)
+    assert n >= 3
     half_ratio = HALF * ratio
     cells = [derivatives(u, t, gm1, gamma) for u, (t, _) in zip(box, bases, strict=True)]
     faces = []
@@ -194,7 +195,8 @@ def characteristic_restart(method, dx, dt, gamma):
             tube = []
             for u, row in zip(center, row_norms, strict=True):
                 widths = (ceil_div(v * spread, GRID) for v in row)
-                tube.append(tuple(Interval(x.lo - w, x.hi + w) for x, w in zip(u, widths, strict=True)))
+                tube.append(tuple(Interval(x.lo - w, x.hi + w)
+                                  for x, w in zip(u, widths, strict=True)))
             lip = stage_factor(tube, bases, ratio, gm1, gamma)
             value = e1e.euler(dx, dt, center, gamma, point, Interval.sqrt, audit, Interval.max_hull)
             return value, lip
@@ -365,7 +367,8 @@ def main():
     first_rate = f"{float((factors[0] - 1) / Q(dt)):.7g}" if factors else "—"
     rejected_bound = f"{float(rejected):.7g}" if rejected is not None else "—"
     print(f"| {args.case} | {args.n} | {args.cfl:g} | {args.method} | {args.technique} "
-          f"| {accepted} | {reason} | {float(peak):.7g} | {rejected_bound} | {growth} | {rate} | {first_rate} | {elapsed:.3f} |")
+          f"| {accepted} | {reason} | {float(peak):.7g} | {rejected_bound} | {growth} "
+          f"| {rate} | {first_rate} | {elapsed:.3f} |")
 
 
 if __name__ == "__main__":
