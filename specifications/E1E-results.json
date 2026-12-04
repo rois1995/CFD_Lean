@@ -1,0 +1,69 @@
+{
+  "scope": "specifications/E1E-euler-proposal.md",
+  "scope_sha256": "5e458ce3d34c18995ee15e92e6a4b4ea888c4cbcf01c0b2afd83729b475dd9b4",
+  "status": "proposed",
+  "kernel_revision": "1cc3a42f38a24d7f77d655106a185441ac805ace",
+  "driver_revision": "1cc3a42f38a24d7f77d655106a185441ac805ace",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "kernel_source_sha256": {
+    "CFDLean/Exec/Kernel.lean": "5a01cf45d28ff448ef4a9e823d5c9c6ebb23819ebea49045139b953b90b692ac",
+    "CFDLean/Exec/FV1D.lean": "d45fb21909fef3491eda48c8712448e494f4e93a5541b86d36599f09e71ceb4e",
+    "CFDLean/Exec/FV1DUnifiedSSP.lean": "b25bcb210b02d941ae2439020095a6792c7979ef0602332933b72f298a845370",
+    "CFDLean/Exec/UnifiedMUSCL.lean": "9cad31408bccb0d86669d08a6b637645d9c4ebe27140e6acc48516e055863d62",
+    "CFDLean/Exec/RealScalar.lean": "1ffa874a796385474f160a5508233bf91d48a356d655477beacb78e9ca5ad17c"
+  },
+  "interval_baseline_sha256": {
+    "CFDLean/Exec/E1/Binary64.lean": "5741ec6216b01a748df80820180e7e2b058bba02666457a0d8dba84f294d5cbf",
+    "CFDLean/Exec/E1/DyadicInterval.lean": "17741b8c3fb0e8b3f94f5ed80cedee383cfdd806a84ad1d910b2a9f668f9d4b7",
+    "CFDLean/Exec/E1/IntervalKernel.lean": "42df3e3eba72b7ffd8aa3d9fa5936dec70fae3e987c2d01bfb321770f9944dc7",
+    "CFDLean/Exec/E1/IntervalTrajectory.lean": "5cc0c1cfa2d5d5d69ea4595c42cc76d8c588463a3f39a9573538b625d36f996f",
+    "CFDLean/Exec/E1/SSPRK3Checker.lean": "28a77b94a5510aee0b08d7e0dde8c7b33c13fc45a93c86b716883073d76fc804"
+  },
+  "driver_baseline_sha256": {
+    "FVMain.lean": "44824ade36fe181e5c7cdc6521de68105edb924aa643c796b43820872cd4004c",
+    "FV1DUnifiedDriver.lean": "afb2a10e2272ffdc05f4a9d0f88662b45659e25ca9f7a6f50272b67c5c15fee7",
+    "FV1DDriverStages.lean": "0776ba51aab484b354665b267d96e6c9307425825f64fd2b523b518bc5a46cd4",
+    "RunOutput.lean": "f0b73962381ce811aff2b2abfa61db0a21185a5d64bb06faae9fb49a126dd14a",
+    "CaseFile.lean": "7439e493ca97e59ed8efa84b1e8cfc70ae4e4a69d77cf2d86908ceb95605e777",
+    "CaseFile/Schema.lean": "ec04d4e21def1edc4df842e1b2ea8abd4f955774d792b60e65d406543506eb0e",
+    "CaseFile/Mesh.lean": "ce3b364ea65436eb03523efe2e3404e0a167967260fa98a1f72cadf922928f27",
+    "CaseFile/Sample.lean": "7ba566e886776621a7eb39b4e1a0331e05055961b1ce525054cb8a3992bc5079"
+  },
+  "toolchain_source_sha256": {
+    "Init/Data/Float/Float.lean": "c70c631c73cf737fd59a92871b8a71c3d33feba864d93446619eb7115a685c4b",
+    "Init/Data/Float/Model/Float.lean": "acaa2e68c0589fcec254ae156db6b32c81487f328c4291f981b96f732d994af8",
+    "Init/Data/Float/Model/Unpacked/Operations/Sqrt.lean": "3bc9816d17a3c8e36b63e15e2c906c7839c518723c6266a6b1ed7e9e3a57401a"
+  },
+  "oracle_dependency_sha256": {
+    "benchmarks/ReviewCases/e1i_burgers_oracle.py": "e64a9f9778a00c2ffae51551db9cd84b0f28509075166d1e3b360ecfb5756843",
+    "benchmarks/ReviewCases/e1s_ssprk3_oracle.py": "876ebcb5e342180ebb34bdd2b9977e31352c2d653d0a12a4943177bd0b750b3b",
+    "benchmarks/ReviewCases/e1p_propagation_oracle.py": "1658725a8bafc81c4d7b5db02c2ba2a15770a568d590c74e8aedadf8ce470623"
+  },
+  "proposal_oracle": "benchmarks/ReviewCases/e1e_euler_oracle.py",
+  "proposal_oracle_sha256": "048f1a362bf5ea101ad0644b526b9d508c6dfbc1f3a0691068c3c726899eebd8",
+  "results": [
+    {
+      "id": "E1E-1",
+      "claim": "Verified outward square root, full-enclosure admissibility and Rusanov speed inclusion",
+      "declarations": []
+    },
+    {
+      "id": "E1E-2",
+      "claim": "Word-bound arithmetic discrepancy and enclosure for the uniform first-order Euler FE and SSPRK3 trajectories",
+      "declarations": []
+    },
+    {
+      "id": "E1E-3",
+      "claim": "Case-only Euler certificate scope, provenance and run evidence",
+      "declarations": []
+    },
+    {
+      "id": "E1E-4",
+      "claim": "Independent and compiled Euler replay, domain controls and empirical measurements",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/e1e_euler_oracle.py"
+      ]
+    }
+  ]
+}
