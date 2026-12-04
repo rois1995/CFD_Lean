@@ -9,13 +9,15 @@ E0 adds new modules only. No B0--B4, accepted Euler M1--M4 or M5 source is modif
 
 ## Run it
 
-The [driver amendment](../specifications/FV1D-driver-amendment-2.md) gives the current executable mapping.
+The [driver amendment](../specifications/FV1D-driver-amendment-3.md) gives the current executable mapping.
 
 ```bash
-lake exe fv1d --model burgers 200 --steps 200 --cfl .4
-lake exe fv1d --model burgers 400 --steps 1000 --cfl .5
-lake exe fv1d --model burgers 50 --steps 100 --cfl .4 --dump
+lake exe fv1d --case cases/burgers-sine.json
+lake exe fv1d --case cases/burgers-sine-first-order-short.json --dump
 ```
+
+Set `time.steps` and `time.cfl` in the case to choose a different fixed-step schedule. Use `--cells N` to change the
+resolution on a uniform mesh.
 
 The program prints the completed step count and time. Use `--output` to save
 [diagnostics](../docs/guides/run-output.md). It runs the kernel with `Float`.
@@ -28,7 +30,7 @@ The theorems are about the same kernel with real numbers.
 | `CFDLean/Exec/Kernel.lean` | Arithmetic class `Scalar`, the array kernel, the `Float` instance. No imports. |
 | `CFDLean/Exec/RealScalar.lean` | The `ℝ` instance of the kernel arithmetic |
 | `CFDLean/Exec/Refinement.lean` | Representation relation, refinement theorems, diagnostics, transfer of the B2 results |
-| `FVMain.lean` | Native entry point for `fv1d --model burgers` |
+| `FVMain.lean` | Native entry point for `fv1d --case FILE` |
 | `CFDLean/Verification/BurgersE0Challenge.lean` | Trusted E0 statements; imports Mathlib, the kernel and the `ℝ` instance |
 | `CFDLean/Verification/BurgersE0Verify.lean` | Bridge |
 | `Challenges/BurgersE0.lean` | `lake comparator` challenge |

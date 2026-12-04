@@ -23,34 +23,24 @@ belong to E1).
 ## Model-selecting driver
 
 ```bash
-lake exe fv1d --model burgers 200 --steps 200 --cfl .4
-lake exe fv1d --model burgers 200 --steps 600 --cfl .12 --limiter vanleer
-lake exe fv1d --model euler 4 --integrator fe --timestep adaptive --final-time .125 --dump
+lake exe fv1d --case cases/burgers-sine.json
+lake exe fv1d --case cases/burgers-sine-minmod.json --dump
+lake exe fv1d --case cases/euler-density-wave.json --cells 80 --dump
 ```
 
-Burgers and Euler accept the same eight reconstruction choices (first order, six MUSCL limiters and WENO-JS5),
-three integrators (FE, SSPRK2 and SSPRK3), and two periodic mesh choices (uniform and explicit widths).
-Select exactly one of `--steps` or `--final-time`. The defaults are SSPRK3, fixed timesteps, CFL 0.4,
-and 200 Burgers cells or four Euler cells. Use `--steps 0 --dump` to print the initial state.
-`--cfl-max` sets the stage stop threshold, which defaults to 1, and `--cfl` sets the planning CFL.
-Bare `--muscl` selects unlimited reconstruction for both models. Use `--limiter minmod` for the E0b scheme.
+Burgers and Euler cases share first order, six MUSCL limiter choices, WENO-JS5, and the FE, SSPRK2 and SSPRK3
+integrators. Select the reconstruction, mesh, initialization, integrator and time policy in the case. Set
+`time.steps` to zero with the fixed policy and use `--dump` to inspect the initial state. Euler dump rows contain
+density, x-momentum density and total energy density in that order.
+[Case-file guide and CLI overrides](../../docs/guides/case-files.md) ·
 [Time settings](../../docs/guides/time-integrator.md#choose-a-timestep-in-fv1d) ·
-[Driver amendment 2](../../specifications/FV1D-driver-amendment-2.md)
-
-Use `--widths CSV` to supply one finite positive width per cell, from left to right on the periodic unit interval.
-The widths must sum to one within `1e-12`. Burgers samples the sinusoid at cell midpoints. Euler initializes the
-[periodic density wave](../../benchmarks/fv1d/README.md) with its analytic cell means.
-Euler dump rows contain density, x-momentum density and total energy density in that order.
+[Driver amendment 3](../../specifications/FV1D-driver-amendment-3.md) ·
 [Saved diagnostics and references](../../docs/guides/run-output.md)
 
 WENO-JS5 uses regularization `1e-6` and wraps the stencil when it contains fewer than five distinct cells.
 Euler WENO uses separate nonlinear weights for each conserved variable. If either Euler reconstructed endpoint has
 nonfinite components or nonpositive density or pressure, both endpoints of that cell revert to its mean.
 The driver also checks admissibility at the FE stage inputs and after each whole step.
-
-`fv1d --case FILE [--cells N] [--dump]` runs a [case file](../../docs/guides/case-files.md) through the same unified
-path: the case sets the initial condition, mesh grading, scheme, time settings and γ, and may give an exact solution
-for `reference.csv` and L1 errors. Uniform grading keeps the implicit uniform mesh and the E1/E1S eligibility.
 
 Unified updates call `burgersStep` or `eulerStep`. For stage checks the driver evaluates
 the intermediate FE inputs with the same operators and coefficients, then calls the

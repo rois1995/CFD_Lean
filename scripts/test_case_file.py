@@ -25,7 +25,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CASECHECK = os.environ.get("CASECHECK", str(ROOT / ".lake/build/bin/caseCheck"))
-FV1D = ROOT / ".lake/build/bin/fv1d"
 ULP_BOUND = 4
 MAX_ULP_SEEN = [0]
 
@@ -579,7 +578,12 @@ class SchemaTests(unittest.TestCase):
         self.rejects(self.mutated(base, ["time"], {**time, "steps": 10, "final_time": 1}),
                      "$.time: give exactly one of final_time and steps, not both")
         self.rejects(self.mutated(base, ["time"], time), "$.time: give exactly one of final_time and steps")
-        self.rejects(self.mutated(base, ["time"], {**time, "steps": 0}), "$.time.steps: must be an integer >= 1")
+        code, out = run(self.mutated(base, ["time"], {**time, "steps": 0}))
+        self.assertEqual((code, out["time"]["steps"]), (0, 0))
+        self.rejects(self.mutated(base, ["time"], {**time, "policy": "adaptive", "steps": 0}),
+                     "$.time.steps: steps is only allowed with the fixed policy")
+        for value in (-1, 1.5):
+            self.rejects(self.mutated(base, ["time"], {**time, "steps": value}), "$.time.steps: must be an integer >= 0")
         code, out = run(self.mutated(base, ["time"], {**time, "steps": 10}))
         self.assertEqual(out["time"]["steps"], 10)
         self.rejects(self.mutated(base, ["output"], {"snapshot_every": 0}),
@@ -703,12 +707,6 @@ class MeshTests(unittest.TestCase):
                         left += w
                     self.assertEqual(out["centers"], expected)
                     self.assertEqual(out["widths"], [word(w) for w in ws])
-                if FV1D.exists() and all(w >= 0 for w in ws):
-                    csv = ",".join(repr(w) if "e" not in repr(w) else f"{w:.13f}" for w in ws)
-                    n = "10" if len(ws) == 10 else "3"
-                    result = subprocess.run([str(FV1D), "--model", "burgers", n, "--steps", "1", "--cfl", "0.1", "--widths", csv],
-                                            capture_output=True, text=True)
-                    self.assertEqual(result.returncode == 0, code == 0, (csv, result.stderr))
 
 
 def gauss_decimal(n):

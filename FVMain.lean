@@ -8,28 +8,10 @@ open FV1DDriver
 open CFDLean.Exec.FV1D (burgersStep eulerStep eulerForwardEuler eulerBlend)
 
 private def usageFV : String :=
-  "usage: fv1d --model burgers|euler [N] (--final-time T | --steps K) [--integrator fe|ssprk2|ssprk3]\n\
-          [--cfl NU] [--cfl-max NUMAX] [--timestep fixed|adaptive] [--weno | --muscl | --limiter NAME] [--widths CSV] [--dump]\n\
-   or:    fv1d --case FILE [--cells N] [--dump]\n\
-   output: --output DIRECTORY [--snapshot-every STEPS] [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]"
-
-private def parseWidths (n : Nat) (csv : String) : Except String (Array Float) := do
-  let some ws := (csv.splitOn ",").mapM parseFloat? | throw "widths must be unsigned decimals"
-  let widths := ws.toArray
-  if widths.size != n then throw "expected one width per cell"
-  if !widths.all (fun w => w.isFinite && w > 0) then throw "each width must be finite and positive"
-  if Float.abs (widths.sum - 1) > 1e-12 then throw "widths must sum to one on the unit interval"
-  return widths
+  "usage: fv1d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR] \
+          [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]"
 
 private def integral (w u : Array Float) : Float := (Array.zipWith (· * ·) w u).sum
-
-private def centers (widths : Array Float) : Array Float := Id.run do
-  let mut left := 0.0
-  let mut xs := #[]
-  for w in widths do
-    xs := xs.push (left + w / 2)
-    left := left + w
-  return xs
 
 private def output1d (output : Option RunOutput.Options) (args : List String)
     (model spatial integrator : String) (limiter : Option String) (widths xs : Array Float)
@@ -45,9 +27,6 @@ private def output1d (output : Option RunOutput.Options) (args : List String)
       ("mesh", Json.mkObj [("dimension", toJson (1 : Nat)), ("cells", toJson widths.size),
         ("kind", toJson meshKind),
         ("domain", toJson ([0,1] : List Nat)), ("boundary", toJson "periodic")])] ++ extra)
-
-private def meshKindOf (widths : Option (Array Float)) : String :=
-  if widths.isSome then "explicit-widths" else "uniform"
 
 private def binary64Word (x : Float) : String := toString x.toBits.toNat
 
@@ -125,20 +104,7 @@ private def e1sTrace (revision : String) (dx radius : Float) (initial : Array Fl
         ("per_cell_prefix_bounds", toJson (bs.map fun b => toString (b / x)))]
      | _, _ => [])
 
-private def burgersInitial (n : Nat) (dx : Float) (widths : Option (Array Float)) : Array Float :=
-  let tau := 4 * Float.acos 0
-  match widths with
-    | none => Array.ofFn fun i : Fin n => 0.5 + Float.sin (tau * (i.val.toFloat + 0.5) * dx)
-    | some w => (centers w).map fun x => 0.5 + Float.sin (tau * x)
-
 private abbrev State := FV1D.EulerState Float
-
-/-- Exact mean of the translated density wave, using the sine product form of the cosine difference. -/
-private def densityWave (w xs : Array Float) (t : Float) : Array State :=
-  let pi := 2 * Float.acos 0
-  Array.zipWith (fun width x =>
-    let rho := 1 + Float.sin (2 * pi * (x - 2 * t)) * (Float.sin (pi * width) / width) / 8
-    FV1D.triple rho (2 * rho) (1 + 2 * rho)) w xs
 
 private def admissibleWith (γ : Float) (q : State) : Bool :=
   let p := FV1D.pressure 1 2 γ q
@@ -178,7 +144,7 @@ private def burgersCertificates (eligible : Bool) (output : Option RunOutput.Opt
       return (← stage.get, complete)
   }
 
-/-- Model parameters and manifest additions supplied by the caller (built-in run or case file). -/
+/-- Model parameters and manifest additions supplied by the case file. -/
 private structure RunSetup where
   modelParameters : List (String × Json)
   meshKind : String
@@ -196,7 +162,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
   let plan ← match planRun options h physics initial with
     | .ok plan => pure plan
     | .error msg =>
-      IO.eprintln s!"fv1d: {msg}"
+      IO.eprintln s!"fv1d: {msg.replace "--final-time" "time.final_time"}"
       return 2
   -- The final time is known once the run is planned: check the reference there before creating any output.
   let plannedFinal := match options.schedule, plan.dt with
@@ -287,50 +253,12 @@ private def burgersEligible (r : FV1D.ReconstructionOption Float) (options : Num
 
 private def eulerColumns : List String := ["density","x_momentum_density","total_energy_density"]
 
-private def runUnified (model : FV1DDriver.Model) (n : Nat) (widths : Option (Array Float))
-    (opts : Opts) (options : NumericalOptions) (output : Option RunOutput.Options)
-    (args : List String) : IO UInt32 := do
-  let dx := 1 / n.toFloat
-  let mesh : FV1D.MeshOption Float := widths.elim (.uniform dx) .explicit
-  let w := mesh.toWidths n
-  let r : FV1D.ReconstructionOption Float := if opts.weno then .wenoJS5 1e-6 else
-    match opts.limiter with
-    | some l => .muscl l
-    | none => if opts.muscl then .muscl .none else .firstOrder
-  match model with
-  | .burgers =>
-    let initial := burgersInitial n dx widths
-    let xs := match widths with
-      | some _ => centers w
-      | none => Array.ofFn fun i : Fin n => (i.val.toFloat + 0.5) * dx
-    let eligible := burgersEligible r options mesh
-    let radius := if eligible && (output.bind (·.e1sBudget)).isSome then
-      (burgersRadius r mesh initial).toOption.map Prod.fst |>.getD 0
-      else 0
-    let certificates ← burgersCertificates eligible output dx radius initial
-    let setup : RunSetup :=
-      { meshKind := meshKindOf widths,
-          modelParameters := [("initial_condition", toJson "0.5 + sin(2*pi*x) sampled at cell centers")] }
-    driveUnified model (burgersPhysics r options.integrator mesh n) initial ["u"] (fun q => [q])
-      (fun _ => pure none) certificates r mesh w xs setup opts.dump options output args
-  | .euler =>
-    let xs := centers w
-    let rows (q : State) := [q 0, q 1, q 2]
-    let setup : RunSetup :=
-      { meshKind := meshKindOf widths,
-          modelParameters := [("gamma", toJson (2 : Nat)), ("benchmark", toJson "euler-density-wave")] }
-    driveUnified model (eulerPhysics r options.integrator mesh 2) (densityWave w xs 0) eulerColumns
-      rows (fun t => pure (some ((densityWave w xs t).map rows))) {} r mesh w xs setup opts.dump options output args
-
-/-! ## `fv1d --case FILE`
-
-Case files are trusted driver code outside the proofs (`docs/guides/case-files.md`). They only change where the initial
-words, the widths and the reference come from. Every step goes through `burgersStep`/`eulerStep`. -/
-
-/-- Options other than `--case`, `--cells` and `--dump` that a case run rejects. -/
-private def caseConflicts : List String :=
-  ["--model", "--integrator", "--cfl", "--cfl-max", "--timestep", "--final-time", "--steps", "--muscl", "--limiter", "--weno",
-   "--widths"]
+private def retiredOptions : List (String × String) :=
+  [("--model", "model.name"), ("--integrator", "time.integrator"), ("--cfl", "time.cfl"),
+   ("--cfl-max", "time.cfl_max"), ("--timestep", "time.policy"), ("--final-time", "time.final_time"),
+   ("--steps", "time.steps"), ("--muscl", "scheme.reconstruction"),
+   ("--limiter", "scheme.reconstruction and scheme.limiter"),
+   ("--weno", "scheme.reconstruction"), ("--widths", "mesh.grading")]
 
 private def parseCaseArgs : List String → Option String → Option Nat → Bool →
     Except String (String × Option Nat × Bool)
@@ -349,9 +277,12 @@ private def parseCaseArgs : List String → Option String → Option Nat → Boo
   | "--cells" :: _, _, some _, _ => .error "specify --cells only once"
   | "--dump" :: rest, file, cells, _ => parseCaseArgs rest file cells true
   | arg :: _, _, _, _ =>
-    if caseConflicts.contains arg then .error s!"--case cannot be combined with {arg}"
+    let flag := (arg.splitOn "=").headD arg
+    if let some key := retiredOptions.lookup flag then
+      .error s!"{flag} was retired; set {key} in the case file (docs/guides/case-files.md)"
     else if arg.startsWith "--" then .error s!"unknown option {arg}"
-    else .error s!"--case cannot be combined with the positional argument '{arg}'"
+    else .error (s!"positional argument '{arg}' was retired; set model.name, mesh.cells, time.steps " ++
+      "and time.cfl in the case file (docs/guides/case-files.md)")
 
 private def wordsSha256 (words : Array String) : String :=
   CaseFile.Sha256.hash (toJson words).compress.toUTF8
@@ -474,26 +405,4 @@ def main (args : List String) : IO UInt32 := do
   let (args, output) ← match RunOutput.parse args with
     | .ok result => pure result
     | .error e => return ← bad e
-  if args.contains "--case" then return ← caseMain rawArgs args output
-  let (spatialArgs, flags) ← match splitOptions args with
-    | .ok value => pure value
-    | .error e => return ← bad e
-  let "--model" :: model :: rest := spatialArgs | return ← bad "select a model"
-  if model != "burgers" && model != "euler" then return ← bad s!"unknown model '{model}'"
-  let opts ← match parseArgs rest {} with
-    | .ok value => pure value
-    | .error e => return ← bad e
-  let pos := opts.pos
-  if pos.length > 1 then
-    return ← bad "positional steps/cfl were retired; use --steps K --cfl NU"
-  let some n := pos[0]?.elim (some (if model == "burgers" then 200 else 4)) String.toNat?
-    | return ← bad "N must be a positive integer"
-  if n == 0 then return ← bad "N must be positive"
-  let widths ← match opts.widths.mapM (parseWidths n) with
-    | .ok value => pure value
-    | .error e => return ← bad e
-  if opts.weno && (opts.muscl || opts.limiter.isSome) then return ← bad "choose WENO or MUSCL with a limiter"
-  let numerical ← match parseNumericalOptions flags with
-    | .ok value => pure value
-    | .error e => return ← bad e
-  runUnified (if model == "burgers" then .burgers else .euler) n widths opts numerical output args
+  caseMain rawArgs args output

@@ -231,7 +231,7 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
    order, MUSCL with limiters, SSPRK3, diagnostics, dump) plus a non-uniform mesh option. CI checks that
    `fv1d --model burgers` reproduces the `burgers1d` output on the same input. [Driver acceptance](../reviews/FV1D/Driver_Acceptance.md)
 3. [x] **Retire `burgers1d`** — the [driver amendment](../specifications/FV1D-driver-amendment.md) removes the
-   standalone target. CI runs `fv1d --model burgers` against the recorded legacy output. The external reviewer accepted
+   standalone target. At that checkpoint CI compared the driver against the recorded legacy output. The external reviewer accepted
    the amendment at `6fbbd2a`. [Retirement acceptance](../reviews/FV1D/Driver_Retirement_Acceptance.md)
 
 4. **FV1D-U** — the [Lean implementation](../references/FV1D-unified.md) of all fourteen claims has
@@ -306,8 +306,9 @@ mathematics.
    - legacy CLI retirement is done ([independent acceptance](../reviews/FV1D/Legacy_CLI_Retirement_Acceptance.md));
    - PR-T: separate the [planning CFL and stage stop threshold](../docs/guides/time-integrator.md#stage-stop-threshold),
    - PR-C delivers [case-file convergence studies](../docs/guides/run-output.md#convergence-study-of-your-own-case).
-   - Amendment 3 is next and makes `fv1d` case-file only.
-   - PR-D: 2D cases after MD-MUSCL-X.
+   - fv1d case-file only: done. [Driver amendment 3](../specifications/FV1D-driver-amendment-3.md) ·
+     [Independent acceptance](../reviews/FV1D/Case_Only_Acceptance.md)
+   - Next is PR-D, 2D case files.
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be
 designed so later certification can attach to it.

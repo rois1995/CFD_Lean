@@ -289,7 +289,7 @@ def decodeTime (j : Json) : D Time := do
     | some t, none => pure (.finalTime (← positive (o.at "final_time") t))
     | none, some n =>
       if policy != "fixed" then err (o.at "steps") "steps is only allowed with the fixed policy"
-      pure (.steps (← natAtLeast (o.at "steps") 1 n))
+      pure (.steps (← natAtLeast (o.at "steps") 0 n))
     | some _, some _ => err "$.time" "give exactly one of final_time and steps, not both"
     | none, none => err "$.time" "give exactly one of final_time and steps"
   return ⟨integrator, cfl, cflMax, policy, stop⟩

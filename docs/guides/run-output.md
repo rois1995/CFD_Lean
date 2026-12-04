@@ -1,7 +1,7 @@
 # Saved finite-volume runs
 
 ```sh
-CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model euler 80 --integrator fe --timestep adaptive --final-time .125 --weno \
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --case cases/euler-density-wave.json \
   --output runs/wave --snapshot-every 10
 lake exe fv2d --model euler --mesh triangles --output runs/triangles
 ```
@@ -14,8 +14,7 @@ always written. Diagnostics are written at every step.
 ## Format version 1
 
 - `run.json` marks a completed run. It records the executable, model, flux, reconstruction, limiter, time integrator,
-  timestep policy, parameters, mesh, component names, snapshot cadence and time range. The arguments include inline
-  inputs such as custom widths. `fv1d --case FILE` reads a case file and records it in the `case` object
+  timestep policy, parameters, mesh, component names, snapshot cadence and time range. The arguments record the command options used to configure the run. `fv1d` records the case file in the `case` object
   ([case files](#case-files)). Set
   `CFDLEAN_REVISION` to the revision used to build the executable when known. Otherwise `revision` is null.
 - `mesh.csv` lists zero-based stable cell IDs in solver order, centroid coordinates `x,y`, and cell `measure`.
@@ -23,8 +22,8 @@ always written. Diagnostics are written at every step.
   `x y` pairs joined with `|` for the native 2D fixtures.
 - `snapshots/solution_000000.csv` and subsequent step-numbered files contain `step,time,cell_id,x,y,measure`
   followed by the component columns listed in the manifest. Euler stores density, momentum density and total
-  energy density. The 1D Euler density-wave runs also include `reference.csv` with the same schema and the
-  driver's analytic cell-average reference at the final recorded time.
+  energy density. A case with an exact solution also includes
+  `reference.csv` with the same schema and the reference sampled at the final recorded time.
 - `diagnostics.csv` records timestep and CFL information alongside the volume-weighted integrals, drift from the
   initial integrals and component extrema. In `fv1d`, `cfl_used` is the maximum of
   `dt * s(v) / h` over the step's FE inputs. An empty value indicates an unavailable diagnostic.
@@ -41,7 +40,7 @@ mathematical and refinement layers. Native output and its diagnostics are binary
 ## Unified `fv1d` manifests
 
 The [unified timestep interface](time-integrator.md#choose-a-timestep-in-fv1d) uses the same
-format version as the [driver amendment](../../specifications/FV1D-driver-amendment-2.md) describes. `time_integrator` is `forward-euler`, `ssprk2` or `ssprk3`, and
+format version as the [driver amendment](../../specifications/FV1D-driver-amendment-3.md) describes. `time_integrator` is `forward-euler`, `ssprk2` or `ssprk3`, and
 `timestep_policy` is `fixed-to-final-time`, `fixed-steps` or `adaptive-clipped`.
 The `parameters` object records the planning CFL `cfl`, the stage stop threshold `cfl_max`, the target `final_time` (null for fixed steps),
 `steps_planned` (null for adaptive), `reconstruction`, `limiter` and `weno_epsilon`.
@@ -88,15 +87,14 @@ whose decimals round-trip to the same words.
 for Euler. `parameters.gamma` records γ for Euler. `mesh.kind` is `uniform` for uniform grading and `case-<grading>`
 otherwise. With an exact solution, the run writes `reference.csv`, sampled at the actual final time.
 
-Trust boundary: expression evaluation, mesh resolution and sampling are trusted driver code outside the proofs, like
-the built-in sine initialization. A `gauss` or `composite` sample is a quadrature approximation of the cell mean, not an
-exact mean. A case file changes only where the initial words come from. The time steps go through the accepted
+Expression evaluation, mesh resolution and sampling are trusted driver code outside the proofs. A `gauss` or
+`composite` sample approximates the cell mean by quadrature. The time steps go through the accepted
 `burgersStep` and `eulerStep` dispatch with the usual stage checks.
 
 ## E1 evidence for the first Burgers stage
 
 ```sh
-CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model burgers 4 --steps 2 --cfl .12 \
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --case cases/burgers-sine-e1.json \
   --output runs/burgers-e1 --e1-budget 1/1000000000000
 ```
 
@@ -123,7 +121,7 @@ outside E1. [E1 contract and proof map](../../references/E1.md)
 ## E1S evidence for the Burgers SSPRK3 trajectory
 
 ```sh
-CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model burgers 4 --steps 2 --cfl .2 \
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --case cases/burgers-sine-e1s.json \
   --output runs/burgers-e1s --e1s-budget 1/1000000000000
 ```
 
@@ -131,7 +129,7 @@ Use a clean build from the stated full commit. The rational supplied to `--e1s-b
 is used for all five local comparisons at every step. The implicit uniform first-order
 Burgers path is eligible. Certification requires an explicit CFL of `0.25` or less.
 Choose a value below `0.25` for margin, since the checker applies `4 A dt ≤ dx` to the
-actual represented values. The driver's usual timestep policy defaults to CFL `0.4`.
+actual represented values.
 
 The driver sets the box radius to `A = max |u0|`, the maximum absolute initial cell
 value. Machine rounding at the extremes can push an observed stage outside `[−A, A]`.
@@ -158,7 +156,7 @@ only where the initial words come from.
 python3 tools/plot_run.py runs/wave --time 0 --time 0.125 --variable density
 python3 tools/plot_run.py runs/wave --frames runs/wave-frames --variable pressure
 python3 tools/plot_run.py runs/wave --diagnostic drift_density
-lake exe fv1d --model euler 160 --integrator fe --timestep adaptive --final-time .125 --weno --output runs/wave-fine --snapshot-every 10
+lake exe fv1d --case cases/euler-density-wave.json --cells 160 --output runs/wave-fine --snapshot-every 10
 python3 tools/plot_run.py runs/wave --compare runs/wave-fine --variable velocity --save comparison.svg
 python3 tools/export_vtk.py runs/triangles --save triangles.vtk
 ```
@@ -183,6 +181,8 @@ python3 tools/convergence.py runs/wave-exact --case cases/euler-density-wave.jso
   --reference exact --resolutions 16,32,64 --revision "$(git rev-parse HEAD)"
 python3 tools/convergence.py runs/shock-self --case cases/euler-shock-tube-adaptive.json \
   --reference self --resolutions 16,32,64
+python3 tools/convergence.py runs/burgers-study --case cases/burgers-sine-characteristics.json \
+  --reference burgers-characteristics --resolutions 20,40,80,160
 ```
 
 The study takes every numerical setting from the case. Use `time.final_time` so every resolution reaches the
@@ -193,6 +193,10 @@ same time. Fixed `widths` grading fixes the cell count and cannot be swept. `--s
 - `exact` is the default when the case declares an `exact_solution`. Each final snapshot is compared with its
   own `reference.csv`, using the case's declared sampling. Uniform, map and geometric meshes are supported.
   The observed order is `log(E_coarse / E_fine) / log(h_coarse / h_fine)`, where `h` is the largest cell width.
+- `burgers-characteristics` compares with pre-shock characteristic cell averages for a Burgers case whose
+  `initial_condition.u` is `0.5 + sin(2*pi*x)` and whose `time.final_time` is below `1/(2*pi)`.
+  The characteristic map is `x = a + t u0(a)`. The reference integrates `u0(a) (1 + t u0'(a))` between
+  the characteristic feet of each cell. The observed orders use the same formula as exact mode.
 - `self` is the default without an exact solution and is available for cases with one. Use uniform or map
   grading and resolutions that double, for example `16,32,64`. Each pair of fine cells is averaged using
   their widths and compared with its coarse cell. The row at `N` measures the difference between `N` and
@@ -201,7 +205,7 @@ same time. Fixed `widths` grading fixes the cell count and cannot be swept. `--s
 
 The table reports L1 (width-weighted mean absolute difference), L2 (width-weighted root mean square), Linf
 (largest absolute cell difference), and L1 order for each component. The table's `N` is the run's resolution in
-exact mode and the coarse resolution of each pair in self mode. `convergence.csv` and `convergence.json`
+exact and characteristic modes and the coarse resolution of each pair in self mode. `convergence.csv` and `convergence.json`
 also report L2 and Linf orders. An unavailable order is blank in CSV and null in JSON.
 
 Case runs are saved in `N<N>` directories. The report records the case path, SHA-256, embedded JSON, reference
@@ -210,35 +214,6 @@ the study at that resolution and prints the driver error. If a completed run exc
 table is followed by a note pointing to the stage summaries.
 
 These orders are empirical binary64 measurements. A convergence theorem requires separate hypotheses and a proof.
-
-### Transitional built-in studies
-
-Use `--model euler|burgers` for the built-in benchmarks. Amendment 3 will replace this mode with case files.
-For one release, the exact values `--case euler` and `--case burgers` still select these benchmarks and print
-a deprecation message. To use a case file literally named `euler` or `burgers`, give a path such as `./euler`.
-
-```sh
-lake build fv1d
-python3 tools/convergence.py runs/wave-study --model euler --method weno-js5 \
-  --resolutions 20,40,80,160 --revision "$(git rev-parse HEAD)"
-python3 tools/convergence.py runs/burgers-study --model burgers --method muscl \
-  --resolutions 20,40,80,160 --time 0.04 --cfl 0.12
-```
-
-The Euler experiment uses the driver's existing analytic density-wave cell averages at its fixed final time
-of 0.125. The Burgers reference uses the smooth characteristic map `x = a + t u0(a)`, with
-`u0(a) = 0.5 + sin(2πa)`, before the first shock at `1/(2π)`. It integrates the reference over
-each cell using the primitive of `u0(a) (1 + t u0'(a))`. Measured Burgers errors include the driver's
-existing midpoint initialization error. The requested cap determines the Burgers step count using the initial mean
-speed. First order and minmod pass that count and the corresponding CFL to the fixed-step driver. WENO measures its
-initial face-speed timestep in a one-step FE probe, then uses a fixed final time with a face-based CFL input that
-preserves the step count. The WENO stage checks use this face-based input. Correctly rounded CFL parsing and WENO's
-exact final-time schedule can change the last bits of timestep and error values. Saved manifests record the actual
-arguments and policies.
-
-These are empirical convergence measurements from native binary64 runs. They are separate from a formal
-convergence theorem. Forward Euler in the Euler driver can limit the observed rate even with higher-order
-spatial reconstruction.
 
 ## Periodic scalar advection in fv2d
 

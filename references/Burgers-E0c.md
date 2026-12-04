@@ -11,19 +11,18 @@ and every mathematical source are unchanged.
 
 ## Run it
 
-The [driver amendment](../specifications/FV1D-driver-amendment-2.md) gives the current executable mapping.
+The [driver amendment](../specifications/FV1D-driver-amendment-3.md) gives the current executable mapping.
 
 ```bash
-lake exe fv1d --model burgers 200 --final-time .08 --cfl .12 --muscl   # MUSCL, unlimited central slope
-lake exe fv1d --model burgers 200 --steps 600 --cfl .12 --limiter vanleer  # MUSCL with a limiter
-lake exe fv1d --model burgers 200 --steps 200 --cfl .4                    # first-order scheme
+lake exe fv1d --case cases/burgers-sine-unlimited-time.json
+lake exe fv1d --case cases/burgers-sine-vanleer-smoke.json
+lake exe fv1d --case cases/burgers-sine.json
 ```
 
-Limiter names: `none`, `minmod`, `mc`, `superbee`, `vanleer`, `vanalbada`. `--limiter NAME` implies MUSCL. `--muscl`
-alone is the unlimited scheme. Use `--limiter minmod` to select the E0b scheme. The legacy diagnostics
-reported the proved real-arithmetic CFL limits of `0.5` for first order, `1/6` for minmod, `2/13` for
-van Albada, and `1/8` for MC, superbee and van Leer. The unlimited scheme can overshoot.
-See the amendment for timestep differences and stage checks.
+When `scheme.reconstruction` is `muscl`, set `scheme.limiter` to `none`, `minmod`, `mc`, `superbee`,
+`vanleer` or `vanalbada`. The legacy diagnostics reported the proved real-arithmetic CFL limits of `0.5` for first
+order, `1/6` for minmod, `2/13` for van Albada, and `1/8` for MC, superbee and van Leer. The unlimited scheme can
+overshoot. See the amendment for timestep differences and stage checks.
 
 Historical test runs, `N = 200`, `cfl = 0.12`, 600 steps (final time 0.24, after the shock forms at about 0.159); the initial
 state has minimum -0.49988, maximum 1.49988, total variation 3.99951:
@@ -46,7 +45,7 @@ The sum is kept to rounding in every run. These are tests with `Float`, not proo
 | `CFDLean/Exec/LimiterKernel.lean` | Sign-test class `ScalarSign`, limiter type, kernel slopes, MUSCL array kernel with a limiter choice. Imports only the E0b kernel. |
 | `CFDLean/Exec/RealScalarSign.lean` | The `ℝ` instance of the sign test |
 | `CFDLean/Exec/LimiterRefinement.lean` | Kernel slopes are the B3b slope functions; refinement; transfer of the B3b results |
-| `FVMain.lean` | Burgers driver: `--muscl` (unlimited), `--limiter NAME` |
+| `FVMain.lean` | Burgers driver with selectable MUSCL limiters |
 | `CFDLean/Verification/BurgersE0cChallenge.lean` | Trusted E0c statements; imports Mathlib and five trusted inputs |
 | `CFDLean/Verification/BurgersE0cVerify.lean` | Bridge |
 | `Challenges/BurgersE0c.lean` | `lake comparator` challenge |

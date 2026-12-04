@@ -15,7 +15,6 @@ import time
 
 from run_data import Run, finite
 
-METHODS = {"first-order": [], "muscl": ["--limiter", "minmod"], "weno-js5": ["--weno"]}
 NORMS = ("l1", "l2", "linf")
 
 
@@ -47,62 +46,6 @@ def burgers_mean(left, right, t):
     return (primitive(right) - primitive(left)) / (right - left)
 
 
-def command(solver, case, n, method, target, cfl_cap, directory):
-    args = [str(solver), "--model", case, str(n)]
-    if case == "euler":
-        args += ["--integrator", "fe", "--timestep", "adaptive", "--cfl", ".4", "--final-time", ".125"]
-    else:
-        speed = max(abs(burgers_initial((i + 0.5) / n)) for i in range(n))
-        steps = max(1, math.ceil(target * n * speed / cfl_cap))
-        if method == "weno-js5":
-            # Use the driver's own face speed to reach the same target with the historical step count.
-            with TemporaryDirectory() as tmp:
-                probe = Path(tmp) / "probe"
-                result = subprocess.run([*args, "--integrator", "fe", "--steps", "1",
-                                         "--cfl", ".12", "--weno", "--output", str(probe)],
-                                        text=True, capture_output=True)
-                if result.returncode:
-                    raise ValueError(f"N={n}: WENO timestep probe exited {result.returncode}: {result.stderr.strip()}")
-                with (probe / "diagnostics.csv").open(newline="") as stream:
-                    history = list(csv.DictReader(stream))
-                probe_dt = finite(history[1]["dt"])
-            # Put T/dt0 inside (K-1, K), leaving slack for the stage checks and rounding.
-            cfl = .12 * (target / (steps - .5)) / probe_dt
-            args += ["--final-time", str(target), "--timestep", "fixed", "--cfl", str(cfl)]
-        else:
-            cfl = target * n * speed / steps
-            args += ["--steps", str(steps), "--cfl", f"{cfl:.17f}"]
-    return args + METHODS[method] + ["--output", str(directory), "--snapshot-every", "1000000000"]
-
-
-def validate(run, case, method, n, target):
-    m = run.manifest
-    if (m["model"], m["executable"], m["arithmetic_backend"], m["reconstruction"], m["limiter"]) != (
-            case, "fv1d", "Float/binary64", method, "minmod" if method == "muscl" else None):
-        raise ValueError(f"{run.path}: unexpected model, backend or scheme")
-    mesh = m["mesh"]
-    if (mesh["dimension"], mesh["kind"], mesh["domain"], mesh["boundary"], len(run.mesh)) != (
-            1, "uniform", [0, 1], "periodic", n):
-        raise ValueError(f"{run.path}: expected a uniform periodic unit-interval mesh of {n} cells")
-    for i, cell in run.mesh.items():
-        if (not math.isclose(finite(cell["measure"]), 1/n, rel_tol=1e-12, abs_tol=0)
-                or not math.isclose(finite(cell["x"]), (i + 0.5)/n, rel_tol=0, abs_tol=2e-12)
-                or finite(cell["y"]) != 0):
-            raise ValueError(f"{run.path}: incompatible geometry at cell {i}")
-    if m["initial_time"] != 0 or not math.isclose(run.times[-1], target, rel_tol=1e-12, abs_tol=0):
-        raise ValueError(f"{run.path}: expected final time {target}, got {run.times[-1]}")
-
-
-def reference(run, final, case):
-    if case == "euler":
-        if (run.manifest["parameters"].get("benchmark") != "euler-density-wave"
-                or run.manifest["reference"] != "reference.csv"):
-            raise ValueError(f"{run.path}: missing density-wave cell-average reference")
-        return run.read_snapshot(run.path / "reference.csv", final.step).state
-    n = len(run.mesh)
-    return {cell: {"u": burgers_mean(cell/n, (cell+1)/n, final.time)} for cell in run.mesh}
-
-
 def measurements(run, expected, final, elapsed):
     weights = {cell: finite(row["measure"]) for cell, row in run.mesh.items()}
     measure = math.fsum(weights.values())
@@ -124,46 +67,6 @@ def scheme_signature(run):
                                        "timestep_policy", "arithmetic_backend", "revision"))
     parameters = {k: v for k, v in m["parameters"].items() if k not in ("cfl", "steps_planned")}
     return general + (parameters, run.components, m["cfl_limit"] if m["model"] == "euler" else None)
-
-
-def study(directory, solver, case, method, sizes, target, cfl_cap, revision):
-    binary_hash = hashlib.sha256(solver.read_bytes()).hexdigest()
-    directory.mkdir(parents=True)
-    rows, runs, previous = [], [], {}
-    signature = None
-    for n in sizes:
-        path = directory / f"n{n}"
-        args = command(solver, case, n, method, target, cfl_cap, path)
-        start = time.perf_counter()
-        process = subprocess.run(args, text=True, capture_output=True, env={
-            **os.environ, **({"CFDLEAN_REVISION": revision} if revision else {}),
-        })
-        elapsed = time.perf_counter() - start
-        if process.returncode:
-            raise ValueError(f"N={n}: solver exited {process.returncode}: {process.stderr.strip()}")
-        run = Run(path)
-        validate(run, case, method, n, target)
-        current_scheme = scheme_signature(run)
-        if signature is None:
-            signature = current_scheme
-        elif signature != current_scheme:
-            raise ValueError(f"N={n}: inconsistent scheme or model parameters")
-        final = run.at_time()
-        add_orders(rows, previous, measurements(run, reference(run, final, case), final, elapsed))
-        runs.append({"resolution": n, "directory": path.name, "argv": args, "revision": run.manifest["revision"],
-                     "cfl_limit": run.manifest["cfl_limit"], "runtime_seconds": elapsed})
-    if hashlib.sha256(solver.read_bytes()).hexdigest() != binary_hash:
-        raise ValueError("the solver executable changed during the study")
-    summary = {
-        "format_version": 1, "interpretation": "Empirical binary64 finite-volume errors",
-        "case": case, "method": method, "target_time": target,
-        "burgers_cfl_cap": cfl_cap if case == "burgers" else None,
-        "reference": "Euler density-wave driver cell averages" if case == "euler"
-        else "Pre-shock sinusoidal Burgers characteristic cell averages",
-        "solver_sha256": binary_hash, "runs": runs, "results": rows,
-    }
-    write_report(directory, summary)
-    return rows
 
 
 def add_orders(rows, previous, values, ratio=None):
@@ -214,6 +117,12 @@ def case_settings(solver, case, sizes, mode):
     mode = mode or ("exact" if has_exact else "self")
     if mode == "exact" and not has_exact:
         raise ValueError("--reference exact requires an exact_solution in the case file")
+    if mode == "burgers-characteristics":
+        fields = resolved["initial_condition"]["fields"]
+        if resolved["model"]["name"] != "burgers" or "".join(fields["u"].split()) != "0.5+sin(2*pi*x)":
+            raise ValueError("--reference burgers-characteristics requires Burgers with initial_condition.u = 0.5 + sin(2*pi*x)")
+        if not 0 < float_word(resolved["time"]["final_time_word"]) < 1 / math.tau:
+            raise ValueError("--reference burgers-characteristics requires a pre-shock time.final_time < 1/(2*pi)")
     if mode == "self":
         if grading not in ("uniform", "map"):
             raise ValueError(f"self reference requires uniform or map grading because {grading} meshes are not nested")
@@ -302,6 +211,12 @@ def study_case(directory, solver, case, sizes, mode, revision):
                 raise ValueError(f"N={n}: missing reference.csv for exact comparison")
             expected = run.read_snapshot(path / "reference.csv", final.step).state
             add_orders(rows, previous, measurements(run, expected, final, elapsed))
+        elif mode == "burgers-characteristics":
+            expected = {}
+            for i, cell in run.mesh.items():
+                x, half = finite(cell["x"]), finite(cell["measure"]) / 2
+                expected[i] = {"u": burgers_mean(x - half, x + half, final.time)}
+            add_orders(rows, previous, measurements(run, expected, final, elapsed))
         else:
             if coarser is not None:
                 coarse_run, coarse_final, coarse_elapsed = coarser
@@ -317,13 +232,17 @@ def study_case(directory, solver, case, sizes, mode, revision):
         raise ValueError("the case file changed during the study")
     summary = {
         "format_version": 1,
-        "interpretation": "Empirical binary64 finite-volume errors" if mode == "exact" else "Empirical binary64 self-convergence",
+        "interpretation": "Empirical binary64 self-convergence" if mode == "self" else "Empirical binary64 finite-volume errors",
         "case": provenance,
         "method": settings["scheme"]["reconstruction"],
         "target_time": target,
         "burgers_cfl_cap": None,
         "reference_mode": mode,
-        "reference": "Case exact solution sampled by fv1d" if mode == "exact" else "Successive levels after width-weighted restriction",
+        "reference": {
+            "exact": "Case exact solution sampled by fv1d",
+            "self": "Successive levels after width-weighted restriction",
+            "burgers-characteristics": "Pre-shock sinusoidal Burgers characteristic cell averages",
+        }[mode],
         "solver_sha256": binary_hash,
         "runs": runs,
         "results": rows,
@@ -336,44 +255,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="new study directory")
     parser.add_argument("--solver", type=Path, default=Path(".lake/build/bin/fv1d"))
-    models = ("euler", "burgers")
-    source = parser.add_mutually_exclusive_group()
-    source.add_argument("--model", choices=models, help="transitional built-in model, to be replaced by case files in amendment 3")
-    source.add_argument("--case", metavar="FILE",
-                        help="JSON case file. Bare euler and burgers are deprecated model aliases. "
-                             "Use ./euler or ./burgers for a file with one of those names.")
-    parser.add_argument("--reference", choices=("exact", "self"), help="case reference (defaults to exact if available, otherwise self)")
-    parser.add_argument("--method", choices=METHODS, help="transitional built-in method (default: first-order)")
+    parser.add_argument("--case", type=Path, required=True, metavar="FILE", help="JSON case file")
+    parser.add_argument("--reference", choices=("exact", "self", "burgers-characteristics"),
+                        help="case reference (defaults to exact if available, otherwise self)")
     parser.add_argument("--resolutions", type=resolutions, default="20,40,80,160")
-    parser.add_argument("--time", type=finite, help="Burgers target time only (default: 0.04)")
-    parser.add_argument("--cfl", type=finite, help="Burgers CFL cap (default: 0.12)")
     parser.add_argument("--revision", help="revision used to build the solver, if known")
+    retired = {"--model": "model.name", "--method": "scheme.reconstruction",
+               "--time": "time.final_time", "--cfl": "time.cfl"}
+    for arg in sys.argv[1:]:
+        flag = arg.split("=", 1)[0]
+        if flag in retired:
+            parser.error(f"{flag} was retired; set {retired[flag]} in the case file (docs/guides/case-files.md)")
     args = parser.parse_args()
-    mode = None
-    exceeded = False
     try:
-        directory, solver = args.directory.resolve(), args.solver.resolve()
-        if args.case is not None and args.case not in models:
-            if any(option is not None for option in (args.method, args.time, args.cfl)):
-                parser.error("--method, --time and --cfl are built-in options. Put numerical settings in the case file.")
-            summary = study_case(directory, solver, Path(args.case).resolve(), args.resolutions,
-                                 args.reference, args.revision)
-            rows, mode = summary["results"], summary["reference_mode"]
-            exceeded = any(run["run_summary"]["stage_cfl_above_planned"] > 0 for run in summary["runs"])
-        else:
-            if args.reference is not None:
-                parser.error("--reference requires --case FILE")
-            model = args.model or args.case or "euler"
-            if args.case is not None:
-                print(f"convergence: --case {model} is deprecated. Use --model {model}.", file=sys.stderr)
-            if model == "euler" and args.time is not None:
-                parser.error("the built-in Euler density-wave driver fixes final time at 0.125")
-            target = 0.125 if model == "euler" else (0.04 if args.time is None else args.time)
-            cfl = .12 if args.cfl is None else args.cfl
-            if model == "burgers" and (not 0 < target < 1/math.tau or not 0 < cfl <= 0.5):
-                parser.error("Burgers needs a pre-shock time in (0, 1/(2*pi)) and a CFL cap in (0, 0.5]")
-            rows = study(directory, solver, model, args.method or "first-order", args.resolutions,
-                         target, cfl, args.revision)
+        if str(args.case) in ("euler", "burgers") and not args.case.is_file():
+            raise ValueError(f"--case requires a JSON file (docs/guides/case-files.md); no file at {args.case}")
+        summary = study_case(args.directory.resolve(), args.solver.resolve(), args.case.resolve(),
+                             args.resolutions, args.reference, args.revision)
+        rows, mode = summary["results"], summary["reference_mode"]
+        exceeded = any(run["run_summary"]["stage_cfl_above_planned"] > 0 for run in summary["runs"])
     except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError, csv.Error) as error:
         message = f"convergence: {error}"
         parser.exit(2, message if message.endswith("\n") else message + "\n")

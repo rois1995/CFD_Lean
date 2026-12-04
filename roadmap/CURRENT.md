@@ -93,18 +93,11 @@ granted for these statements at revision `a8f77fb30da85a28ec4d7db599d4c5ed04c8f1
 
 ## Executable status
 
-`lake exe fv1d --model burgers 200 --steps 200 --cfl .4` runs a built-in Burgers case. The driver supports:
-
-- first-order Rusanov;
-- MUSCL + Rusanov, unlimited with `--muscl`, or with `--limiter none|minmod|mc|superbee|vanleer|vanalbada`;
-- SSPRK3 execution;
-- Float arithmetic;
-- saved integral diagnostics;
-- optional final-state dump.
-
-The [model-selecting driver](../CFDLean/Exec/README.md#model-selecting-driver) also runs the first-order Euler density wave
-to time 1/8. Both models accept explicit cell widths. The external reviewer
-accepted the implementation at `f297eea`. [Driver acceptance](../reviews/FV1D/Driver_Acceptance.md)
+`lake exe fv1d --case cases/burgers-sine.json` runs the Burgers sine in binary64. Case files select the model,
+mesh, initial condition, reconstruction and time scheme. They can also supply an exact solution for the saved
+reference and L1 errors. The driver supports first-order, MUSCL and WENO-JS5 reconstruction for Burgers and Euler,
+with FE, SSPRK2 and SSPRK3. [Case-file guide](../docs/guides/case-files.md) ·
+[Driver amendment 3](../specifications/FV1D-driver-amendment-3.md)
 
 Formal refinement currently connects the executable kernel instantiated over `Real` to the mathematical schemes.
 E1 has [independent acceptance](../reviews/E1/Acceptance.md) for an a posteriori per-cell budget on one

@@ -18,9 +18,9 @@ With [Elan](https://github.com/leanprover/elan) installed, run from the reposito
 
 ```bash
 lake build
-lake exe fv1d --model burgers 200 --steps 200 --cfl 0.4
-lake exe fv1d --model burgers 200 --steps 600 --cfl 0.12 --limiter vanleer
-lake exe fv1d --model euler 4 --integrator fe --timestep adaptive --final-time .125 --dump
+lake exe fv1d --case cases/burgers-sine.json
+lake exe fv1d --case cases/burgers-sine-vanleer-smoke.json
+lake exe fv1d --case cases/euler-density-wave.json --cells 4 --dump
 ```
 
 Use `--steps` or `--final-time` to choose when to stop. Add `--dump` for the final cell values.

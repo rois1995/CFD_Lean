@@ -10,33 +10,23 @@
 ## Choose a timestep in `fv1d`
 
 ```sh
-lake exe fv1d --model burgers 40 --steps 10 --cfl .2
-lake exe fv1d --model euler 40 --integrator fe --timestep adaptive --final-time .125 --weno
+lake exe fv1d --case cases/burgers-sine.json --cells 40
+lake exe fv1d --case cases/euler-density-wave.json --cells 40
 ```
 
-The cell count is the only positional argument. It defaults to 200 for Burgers and four for Euler.
-Use exactly one of `--final-time T` and `--steps K`. The integrator defaults to
-SSPRK3, the policy to fixed, and the planning CFL to 0.4. Use `--integrator fe`,
-`ssprk2` or `ssprk3`. Bare `--muscl` selects the unlimited limiter for both models.
-`--limiter none|minmod|mc|superbee|vanleer|vanalbada` selects that limiter with
-or without `--muscl`. Both models accept `--weno` with `ε = 1e-6`, or first order by default.
-`--widths CSV` supplies one positive width per cell on the unit interval.
-[Migration from positional steps and CFL](../../specifications/FV1D-driver-amendment-2.md)
-
-`--cfl`, `--cfl-max` and `--final-time` accept `d`, `d.`, `d.f` or `.f` with an optional exponent (`1e-3`, `2.5E-1`). The value is
-correctly rounded to binary64 (round to nearest, ties to even). A run may plan or take at most 10^9 time steps: a fixed
-policy that needs more fails at planning time, and an adaptive run fails when its step counter passes the limit.
-
-`fv1d --case FILE` takes the same settings from a [case file](case-files.md): `time.integrator`, `time.cfl`, `time.cfl_max`,
-`time.policy` and `final_time` or `steps`. The same timestep rules, stage checks and step limit apply.
+Set `time.integrator` to `fe`, `ssprk2` or `ssprk3`. Set `time.cfl`, optionally
+`time.cfl_max` and `time.policy`, and exactly one of `time.final_time` and `time.steps`.
+A run may plan or take at most 10^9 time steps. A fixed policy that needs more fails at
+planning time, and an adaptive run fails when its step counter passes the limit.
+[Case-file guide](case-files.md) · [Driver amendment 3](../../specifications/FV1D-driver-amendment-3.md)
 
 Let `h` be the minimum width and `s(v)` the maximum over faces of the Rusanov
 dissipation speed used by the flux on the selected traces of the field `v`.
 Both models evaluate `s` at each FE input, including the step start and
-intermediate SSP stage inputs. `--cfl NU` sets the planning CFL in all three policies.
+intermediate SSP stage inputs. `time.cfl` sets the planning CFL in all three policies.
 
 - With fixed steps, take `dt = NU * h / s(u0)` and run exactly `K` steps. A zero
-  initial speed requires `--final-time` for a positive step count. Use `--steps 0` for an initial-state run.
+  initial speed requires `time.final_time` for a positive step count. Set `time.steps` to 0 for an initial-state run.
 - With fixed final time, set `dt0 = NU * h / s(u0)`, `n = ceil(T / dt0)`, and
   `dt = T / n`. A zero initial speed gives one step of length `T`.
 - With adaptive final time, recompute the cap at each step's starting field
@@ -50,11 +40,11 @@ the driver repeats one FE evaluation per SSPRK2 step and two per SSPRK3 step.
 
 ### Stage stop threshold
 
-`--cfl-max NUMAX` sets the stage stop threshold and defaults to 1. Both CFL values must be finite and positive,
+`time.cfl_max` sets the stage stop threshold and defaults to 1. Both CFL values must be finite and positive,
 and `NU ≤ NUMAX`. The stage check stops at `dt * s(v) > NUMAX * h * (1 + 1e-12)`. The small allowance
 accounts for binary64 roundoff. Diagnostics record the effective CFL, and the driver warns once on completion
 if any FE input exceeded the planning CFL beyond that allowance and stayed at or below `NUMAX`.
-Set `--cfl-max` equal to `--cfl` to restore the previous strict stop.
+Set `time.cfl_max` equal to `time.cfl` to restore the previous strict stop.
 A planning CFL above 1 is the only compatibility exception for previously completed runs and requires an explicit threshold at least as large.
 
 The default of 1 follows the first-order Rusanov FE limits in exact arithmetic. The monotone Burgers flux and
@@ -70,10 +60,10 @@ The sufficient TVD constants in [B3b](../../specifications/Burgers-B3b.md) remai
 
 Use fixed steps for a prescribed step count, or fixed final time for uniform spacing in time up to a target.
 Use adaptive final time when wave speeds vary enough to warrant recalculating the timestep at each step.
-The original unlimited MUSCL fixture now completes at its original fixed-step planning CFL:
+The unlimited MUSCL fixture uses fixed steps at a planning CFL of 0.12 with the default stage stop threshold.
 
 ```sh
-lake exe fv1d --model burgers 27 --steps 13 --cfl .12 --muscl --dump
+lake exe fv1d --case cases/burgers-sine-unlimited-fixed.json --dump
 ```
 
 Euler also checks finite components, positive density and positive pressure at initialization, at every FE input
