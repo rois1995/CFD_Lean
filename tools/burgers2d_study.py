@@ -63,7 +63,7 @@ def compare_table(records, expected_path):
 
 def run_study(directory, solver, revision, selected=None):
     directory.mkdir()
-    smooth = sorted((ROOT / "cases").glob("burgers2d-sine*.json"))
+    smooth = sorted((ROOT / "cases").glob("burgers2d-sine*.json"), key=lambda path: path.stem)
     shock_case = ROOT / "cases/burgers2d-shock-sheared-bj.json"
     if selected is not None and selected not in [*smooth, shock_case]:
         raise ValueError(f"{selected}: expected a committed Burgers study case")
