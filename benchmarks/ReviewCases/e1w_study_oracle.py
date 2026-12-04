@@ -3,7 +3,7 @@
 import argparse
 import json
 from fractions import Fraction as Q
-from math import ceil, isfinite, nextafter, pi, sin
+from math import ceil, cos, isfinite, nextafter, pi, sin
 from time import perf_counter
 
 import e1e_euler_oracle as e1e
@@ -351,11 +351,28 @@ def contact_components(box, velocity, kinetic, internal):
         x.round(internal + kinetic * x.lo, internal + kinetic * x.hi))]
 
 
+def reference_wave(n, cfl):
+    # Cell averages of benchmarks/fv1d/euler-density-wave.json at time zero.
+    dx, gamma = 1.0 / n, 2.0
+    edges = [cos(2 * pi * i * dx) for i in range(n)] + [1.0]
+    initial = [e1e.conserved(gamma, 1 + (a - b) / (16 * dx), 2.0, 1.0)
+               for a, b in zip(edges[:-1], edges[1:], strict=True)]
+    speed = max(e1e.primitives(gamma, u, float, e1e.sqrt_binary64, e1e.no_check)[1]
+                for u in initial)
+    return initial, dx, cfl * dx / speed, gamma
+
+
 def euler_runs(count, details, contacts_only=False):
-    cases = (("wave", 16, 0.01, 8), ("wave", 64, 0.01, 16), ("shock", 16, 0.03, 6),
+    cases = (("reference-wave", 64, 0.5, None), ("wave", 16, 0.01, 8), ("wave", 64, 0.01, 16), ("shock", 16, 0.03, 6),
              ("wave", 16, 0.5, None), ("wave", 64, 0.5, None), ("shock", 16, 0.5, None))
     for kind, n, cfl, low_count in cases:
-        initial, dx, dt, gamma = e1e.fixture(kind, n, cfl)
+        if contacts_only and kind != "wave":
+            continue
+        if kind == "reference-wave":
+            initial, dx, dt, gamma = reference_wave(n, cfl)
+            e1e.expected_failure(("contact-invariant",), lambda: contact_parameters(initial, gamma))
+        else:
+            initial, dx, dt, gamma = e1e.fixture(kind, n, cfl)
         for method in e1e.METHODS:
             def observe(old):
                 return (e1e.machine_step(method, dx, dt, old, gamma),)
@@ -363,8 +380,6 @@ def euler_runs(count, details, contacts_only=False):
             for p in (80, 112):
                 e1e.GRID = 2**p
                 techniques = ("a contact",) if contacts_only else ("naive", "a", "c")
-                if contacts_only and kind != "wave":
-                    continue
                 for technique in techniques:
                     if technique == "a contact":
                         velocity, kinetic, internal, gamma_pressure = contact_parameters(initial, gamma)
@@ -408,6 +423,8 @@ def check():
     e1e.check()
     burgers.short_control(False)
     burgers.short_control(True)
+    initial, _, _, gamma = reference_wave(64, 0.5)
+    e1e.expected_failure(("contact-invariant",), lambda: contact_parameters(initial, gamma))
     u = [(Q(2), Q(1), Q(5, 4)), (Q(4), Q(2), Q(5, 2))] * 2
     box = [tuple(map(e1e.singleton, cell)) for cell in u]
     # Both Rusanov speed endpoints tie on a constant state.

@@ -1553,6 +1553,7 @@ def main(record_raw_types=False):
                                      "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean",
                                      "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FV2Main.lean",
                                      "benchmarks/FV1DDriverStageReplay.lean", "benchmarks/FV2DDriverStageReplay.lean",
+                                     "benchmarks/ReviewCases/e1w_study_oracle.py",
                                      "benchmarks/fv1d/burgers-uniform.txt",
                                      "benchmarks/fv1d/burgers-uniform-unified.txt",
                                      "benchmarks/fv1d/burgers-uniform-case.txt",
