@@ -1,6 +1,5 @@
 import Driver
 import FV1DDriverStages
-import CaseFile.Schema
 
 /-! Unified native driver options, CFL and stage checks. -/
 
@@ -35,59 +34,6 @@ def integratorName : TimeIntegrator → String
   | .forwardEuler => "forward-euler"
   | .ssprk2 => "ssprk2"
   | .ssprk3 => "ssprk3"
-
-private def numericalFlag (s : String) : Bool :=
-  ["--integrator", "--cfl", "--cfl-max", "--timestep", "--final-time", "--steps"].contains s
-
-/-- Extract numerical flags while retaining the order of the remaining arguments. -/
-def splitOptions : List String → Except String (List String × List (String × String))
-  | [] => pure ([], [])
-  | flag :: value :: rest => do
-    if flag == "--model" || flag == "--widths" || flag == "--limiter" then
-      let (kept, flags) ← splitOptions rest
-      return (flag :: value :: kept, flags)
-    if numericalFlag flag then
-      if value.startsWith "--" then throw s!"{flag} needs a value"
-      let (kept, flags) ← splitOptions rest
-      if (flags.lookup flag).isSome then throw s!"specify {flag} only once"
-      return (kept, (flag, value) :: flags)
-    let (kept, flags) ← splitOptions (value :: rest)
-    return (flag :: kept, flags)
-  | [flag] => if numericalFlag flag then throw s!"{flag} needs a value" else pure ([flag], [])
-
-def parseNumericalOptions (flags : List (String × String)) : Except String NumericalOptions := do
-  let integrator ← match flags.lookup "--integrator" with
-    | none | some "ssprk3" => pure TimeIntegrator.ssprk3
-    | some "fe" => pure .forwardEuler
-    | some "ssprk2" => pure .ssprk2
-    | some _ => throw "--integrator must be fe, ssprk2 or ssprk3"
-  let cfl ← positive "--cfl" ((flags.lookup "--cfl").getD "0.4")
-  let cflMax ← match flags.lookup "--cfl-max" with
-    | some value => positive "--cfl-max" value
-    | none => pure CaseFile.defaultCflMax
-  if cfl > cflMax then throw "--cfl must be less than or equal to --cfl-max"
-  let policy := (flags.lookup "--timestep").getD "fixed"
-  if policy != "fixed" && policy != "adaptive" then throw "--timestep must be fixed or adaptive"
-  let schedule ← match flags.lookup "--final-time", flags.lookup "--steps" with
-    | some t, none => do
-      let time ← positive "--final-time" t
-      pure (if policy == "fixed" then Schedule.fixedTime time else .adaptive time)
-    | none, some k =>
-      if policy == "adaptive" then throw "--steps requires --timestep fixed"
-      else match k.toNat? with
-        | some n => pure (.fixedSteps n)
-        | _ => throw "--steps must be a nonnegative integer"
-    | none, none =>
-      throw "specify --steps or --final-time; for example: fv1d --model burgers 200 --steps 200 --cfl 0.4"
-    | some _, some _ => throw "unified mode requires exactly one of --final-time and --steps"
-  return ⟨cfl, cflMax, integrator, schedule⟩
-where
-  positive (flag value : String) : Except String Float := do
-    let invalid := s!"{flag} must be finite and positive"
-    -- Correctly rounded decimal or scientific notation (CaseFile.Float64).
-    let some x := CaseFile.parseUnsigned? value | throw invalid
-    if !x.isFinite || x <= 0 then throw invalid
-    return x
 
 inductive Model where
   | burgers
@@ -198,7 +144,7 @@ def planRun {S : Type} (options : NumericalOptions) (h : Float) (physics : Physi
   match options.schedule with
   | .adaptive _ => return ⟨none, none⟩
   | .fixedSteps n =>
-    if speed == 0 then throw "zero initial speed requires --final-time"
+    if speed == 0 then throw "zero initial speed requires time.final_time"
     if !initialDt.isFinite || initialDt <= 0 then throw "fixed timestep must be finite and positive"
     if n > maxSteps then throw stepCapMessage
     return ⟨some n, some initialDt⟩
