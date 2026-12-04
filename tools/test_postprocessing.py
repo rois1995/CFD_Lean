@@ -53,7 +53,8 @@ class PostprocessingTests(unittest.TestCase):
     def test_triangles_vtk(self):
         with TemporaryDirectory() as tmp:
             directory = Path(tmp) / "triangles"
-            subprocess.run([BIN / "fv2d", "--model", "euler", "--output", directory],
+            subprocess.run([BIN / "fv2d", "--case", TOOLS.parent / "cases/fixed-euler-triangles.json",
+                            "--output", directory],
                            check=True, capture_output=True)
             self.tool("export_vtk.py", directory)
             vtk = (directory / "solution.vtk").read_text()

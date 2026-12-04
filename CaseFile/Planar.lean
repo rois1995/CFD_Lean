@@ -42,8 +42,11 @@ def caseHeader (text : String) : D (Obj × Nat) := do
     | .ok j => pure j
     | .error e => throw s!"$: invalid JSON: {e}"
   let o ← obj "$" j ["schema_version", "description", "model", "constants", "mesh", "initial_condition",
-    "exact_solution", "scheme", "time", "output"]
-  return (o, ← natAtLeast (o.at "schema_version") 0 (← o.req "schema_version"))
+    "exact_solution", "scheme", "time", "output", "boundary_condition"]
+  let version ← natAtLeast (o.at "schema_version") 0 (← o.req "schema_version")
+  if version != 2 && (o.get? "boundary_condition").isSome then
+    throw "$.boundary_condition: unknown key"
+  return (o, version)
 
 private def decodeScheme (j : Json) : D Reconstruction := do
   let o ← obj "$.scheme" j ["reconstruction", "limiter"]
@@ -56,6 +59,7 @@ private def decodeScheme (j : Json) : D Reconstruction := do
   | _, none => return .firstOrder
 
 def decode2 (o : Obj) : D Case := do
+  if (o.get? "boundary_condition").isSome then throw "$.boundary_condition: unknown key"
   let _ ← (o.get? "description").mapM (str (o.at "description"))
   let model ← decodeModel (← o.req "model")
   let constants ← (o.get? "constants").elim (pure #[]) decodeConstants

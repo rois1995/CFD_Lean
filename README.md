@@ -47,4 +47,6 @@ with `ℝ`. The driver, compiler and floating-point error are outside that proof
 Run periodic 2D advection with `lake exe fv2d --case cases/advection2d-sine-cosine.json`.
 [Periodic 2D case guide](docs/guides/case-files.md#periodic-2d-schema-version-2)
 
-The [fixed-mesh 2D reference driver](references/MD-euler-fv2d.md) runs the scalar and Euler fixtures with per-cell dumps and boundary-exchange diagnostics. The exact-real multidimensional executable stack has independent acceptance.
+Run the fixed-mesh Euler fixture with `lake exe fv2d --case cases/fixed-euler-triangles.json --dump`.
+The [indexed 2D case guide](docs/guides/case-files.md#indexed-2d-schema-version-2) lists all four scalar and Euler
+fixtures. The [exact-real fixed-mesh stack](references/MD-euler-fv2d.md) has independent acceptance.

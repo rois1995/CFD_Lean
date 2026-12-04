@@ -79,6 +79,16 @@ lake exe fv2d --case cases/advection2d-sine-cosine-sheared-bj.json --cells 32 --
 
 Version 2 case files select the advection velocity, periodic parallelogram mesh, scalar field, first-order or MUSCL
 reconstruction and time policy. The driver uses the accepted [periodic mesh generator](PeriodicMesh2D.lean) and
-[Forward Euler and SSP kernels](PeriodicMUSCL.lean). The triangle and patch fixture invocations are retained as
-single-step regression controls. [2D case guide](../../docs/guides/case-files.md#periodic-2d-schema-version-2) ·
+[Forward Euler and SSP kernels](PeriodicMUSCL.lean). [2D case guide](../../docs/guides/case-files.md#periodic-2d-schema-version-2) ·
 [Driver amendment](../../specifications/MD-muscl-exec-driver-amendment-1.md)
+
+
+## Indexed 2D driver
+
+```sh
+lake exe fv2d --case cases/fixed-euler-triangles.json --dump
+```
+
+The scalar and Euler triangle and patch cases supply ordered [fixed-mesh records](FixedMesh.lean) and reproduce the
+one-step regression controls. [Indexed case guide](../../docs/guides/case-files.md#indexed-2d-schema-version-2) ·
+[Driver amendment](../../specifications/MD-fixed-mesh-driver-amendment-1.md)

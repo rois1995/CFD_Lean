@@ -1,0 +1,35 @@
+{
+  "schema_version": 2,
+  "description": "Fixed patch, Euler Rusanov, one Forward Euler step.",
+  "model": {"name": "euler", "gamma": 2},
+  "mesh": {
+    "kind": "indexed-2d",
+    "name": "patch",
+    "cells": [
+      {"volume": 1, "vertices": [[0, 0], [1, 0], [1, 1], [0, 1]]},
+      {"volume": 1, "vertices": [[1, 0], [2, 0], [2, 1], [1, 1]]},
+      {"volume": 1, "vertices": [[0, 1], [1, 1], [1, 2], [0, 2]]},
+      {"volume": 1, "vertices": [[1, 1], [2, 1], [2, 2], [1, 2]]}
+    ],
+    "faces": [
+      {"owner": 0, "neighbour": 1, "area": [1, 0]},
+      {"owner": 2, "neighbour": 3, "area": [1, 0]},
+      {"owner": 0, "neighbour": 2, "area": [0, 1]},
+      {"owner": 1, "neighbour": 3, "area": [0, 1]}
+    ],
+    "boundaries": [
+      {"owner": 0, "area": [-1, 0]},
+      {"owner": 0, "area": [0, -1]},
+      {"owner": 1, "area": [1, 0]},
+      {"owner": 1, "area": [0, -1]},
+      {"owner": 2, "area": [-1, 0]},
+      {"owner": 2, "area": [0, 1]},
+      {"owner": 3, "area": [1, 0]},
+      {"owner": 3, "area": [0, 1]}
+    ]
+  },
+  "boundary_condition": {"kind": "copy-owner"},
+  "initial_condition": {"values": [{"density": 2, "velocity": [1, -1], "pressure": 5}, {"density": 2, "velocity": [1, -1], "pressure": 5}, {"density": 2, "velocity": [1, -1], "pressure": 5}, {"density": 2, "velocity": [1, -1], "pressure": 5}]},
+  "scheme": {"reconstruction": "first-order"},
+  "time": {"integrator": "fe", "policy": "fixed", "dt": 0.125, "steps": 1}
+}
