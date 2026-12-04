@@ -299,8 +299,11 @@ class CaseRunTests(unittest.TestCase):
         overrides = {"burgers-sine.json": 16, "euler-density-wave.json": 16, "burgers-square-wave.json": 16,
                      "euler-periodic-shock-tube.json": 50, "euler-shock-tube-adaptive.json": 50}
         for source in sorted(CASES.glob("*.json")):
+            case = json.loads(source.read_text())
+            if case["schema_version"] != 1:
+                continue
             path = source.name
-            cells = overrides.get(path, json.loads(source.read_text())["mesh"]["cells"])
+            cells = overrides.get(path, case["mesh"]["cells"])
             with self.subTest(case=path):
                 directory, manifest, _ = self.run_case(CASES / path, "--cells", str(cells), name=path, every=1000)
                 self.assertEqual(manifest["mesh"]["cells"], cells)

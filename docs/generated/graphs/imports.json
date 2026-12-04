@@ -1800,6 +1800,13 @@
       "path": "CaseFile/Mesh.lean"
     },
     {
+      "id": "CaseFile.Planar",
+      "label": "CaseFile.Planar",
+      "module": "CaseFile.Planar",
+      "layer": "Entry points",
+      "path": "CaseFile/Planar.lean"
+    },
+    {
       "id": "CaseFile.Sample",
       "label": "CaseFile.Sample",
       "module": "CaseFile.Sample",
@@ -2036,6 +2043,13 @@
       "module": "benchmarks.FV1DDriverStageReplay",
       "layer": "Benchmarks",
       "path": "benchmarks/FV1DDriverStageReplay.lean"
+    },
+    {
+      "id": "benchmarks.FV2DDriverStageReplay",
+      "label": "benchmarks.FV2DDriverStageReplay",
+      "module": "benchmarks.FV2DDriverStageReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/FV2DDriverStageReplay.lean"
     },
     {
       "id": "benchmarks.ReviewCases.E1.Binary64",
@@ -7137,7 +7151,7 @@
     },
     {
       "source": "CaseCheckMain",
-      "target": "CaseFile",
+      "target": "CaseFile.Planar",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Entry points"
@@ -7152,6 +7166,20 @@
     {
       "source": "CaseFile.Mesh",
       "target": "CaseFile.Schema",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "CaseFile.Planar",
+      "target": "CFDLean.Exec.PeriodicMeshSeam",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CaseFile.Planar",
+      "target": "CaseFile",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Entry points"
@@ -7536,6 +7564,20 @@
     },
     {
       "source": "FV2Main",
+      "target": "CaseFile.Planar",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "FV2Main",
+      "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "FV2Main",
       "target": "RunOutput",
       "kind": "import",
       "source_layer": "Entry points",
@@ -7754,6 +7796,13 @@
     {
       "source": "benchmarks.FV1DDriverStageReplay",
       "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.FV2DDriverStageReplay",
+      "target": "FV2Main",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Entry points"

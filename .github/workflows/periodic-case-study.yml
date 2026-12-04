@@ -1,0 +1,42 @@
+name: Periodic 2D case study
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  study:
+    if: github.event.label.name == 'periodic-study'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [advection2d-sine-cosine, advection2d-sine-cosine-muscl, advection2d-sine-cosine-bj,
+               advection2d-sine-cosine-sheared, advection2d-sine-cosine-sheared-muscl,
+               advection2d-sine-cosine-sheared-bj]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - run: lake build --wfail fv2d caseCheck
+      - name: Run the frozen resolution series
+        env:
+          CASE_NAME: ${{ matrix.case }}
+        run: |
+          python3 tools/periodic_convergence.py "$RUNNER_TEMP/study" --case "cases/$CASE_NAME.json" \
+            --resolutions 16,32,64,128 --revision "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: periodic-case-study-${{ matrix.case }}
+          path: ${{ runner.temp }}/study/convergence.*

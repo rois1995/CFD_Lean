@@ -1,4 +1,4 @@
-import CaseFile
+import CaseFile.Planar
 
 /-!
 `caseCheck FILE [--cells N] [--time T]` loads a case file, resolves it and prints one compact JSON object. Binary64
@@ -37,10 +37,20 @@ def main (args : List String) : IO UInt32 := do
   | .ok (file, cells, time) =>
     let bytes ← try IO.FS.readBinFile file catch e => return ← fail s!"cannot read {file}: {e}"
     let some text := String.fromUTF8? bytes | fail s!"{file} is not valid UTF-8"
-    match decode text >>= fun c => resolve c cells time with
+    let report : D Json := do
+      let (o, version) ← Planar.caseHeader text
+      match version with
+      | 1 => return (← resolve (← decode text) cells time).toJson
+      | 2 =>
+        let c ← Planar.decode2 o
+        let n := cells.getD c.cells
+        if h : 2 ≤ n then Planar.report c (← Planar.resolve c h) time
+        else throw "$.mesh.cells: must be an integer >= 2"
+      | _ => throw s!"$.schema_version: unsupported schema version {version}; this reader supports 1 and 2"
+    match report with
     | .error e => fail e
     | .ok r =>
-      let out := match r.toJson with
+      let out := match r with
         | .obj m => Json.obj (m.insert "sha256" (toJson (Sha256.hash bytes)))
         | j => j
       IO.println out.compress

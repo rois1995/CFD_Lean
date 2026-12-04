@@ -237,24 +237,23 @@ These orders are empirical binary64 measurements. A convergence theorem requires
 ## Periodic scalar advection in fv2d
 
 ```sh
-CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv2d --model scalar --mesh sheared --n 32 \
-  --shear 0.5 --recon muscl --limiter bj --time ssprk3 --output runs/sheared --snapshot-every 20
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv2d --case cases/advection2d-sine-cosine-sheared-bj.json \
+  --cells 32 --output runs/sheared --snapshot-every 20
 python3 tools/export_vtk.py runs/sheared
-python3 tools/periodic_convergence.py runs/periodic-study --revision "$(git rev-parse HEAD)"
+python3 tools/periodic_convergence.py runs/periodic-study --case cases/advection2d-sine-cosine-sheared-bj.json \
+  --resolutions 16,32,64,128 --revision "$(git rev-parse HEAD)"
 ```
 
-The periodic routes require `--n N` with `N ≥ 2`. Cartesian geometry uses zero shear.
-The sheared route requires a finite signed decimal `--shear S`. The defaults are
-`--recon first --limiter none --time fe --final-time 0.5 --cfl 0.25`.
-Choose `--recon muscl` for unlimited linear reconstruction or add `--limiter bj` for
-Barth–Jespersen limiting. The supported time choices are `fe`, `ssprk2`, and `ssprk3`.
-Use a positive decimal final time and a CFL input in `(0, 1]`.
+The [version 2 case](case-files.md#periodic-2d-schema-version-2) supplies the velocity, shear, sampling, scheme
+and time policy. The manifest uses the same `case` provenance layout as `fv1d`. Its resolved geometry records
+logical widths and hashes of centre and vertex words. `mesh.n` is the per-direction count, `mesh.cells` is
+the total, and `mesh.edge_scale` is `sqrt(1+s²)/N`. Saved polygons are the canonical lifts of the periodic mesh.
+The parameters record velocity, planning and stop CFLs, and the planned target time or step count.
 
-The solver uses velocity `(1, −1)` and the step cap `C q / (|1 + S| + 1)` for `q = 1/N`.
-It clips the step to the remaining time and gives all SSP stages that same step.
-Saved cell polygons are the canonical lifts of the periodic mesh. The run includes
-`reference.csv` with the transported closed-form cell averages. The convergence script
-uses those averages to compute volume-weighted L¹ and L∞ errors and observed orders
-within each mesh and method family. The rates are empirical binary64 measurements.
-[Benchmark and exact-real contract](../../specifications/MD-muscl-exec-proposal.md)
-[Recorded 24-run study](../../reviews/MD-MUSCL-X/Driver_Study.md)
+A declared exact solution is sampled into `reference.csv` at completion, and stdout reports the area-weighted
+L1 error. The convergence tool requires that exact solution and a common `time.final_time`. It reports area-weighted
+L1 and maximum errors and the observed orders using `mesh.edge_scale`. These are empirical binary64 measurements.
+[Case-file study](../../reviews/MD-MUSCL-X/Driver_Case_Study.md) ·
+[Driver amendment](../../specifications/MD-muscl-exec-driver-amendment-1.md)
+
+The triangles and patch fixture commands remain available for the frozen single-step scalar and Euler controls.

@@ -85,10 +85,10 @@ name = "e1IntervalLimiterReplay"
 srcDir = "benchmarks"
 root = "E1IntervalLimiterReplay"
 
-# User-defined case files: trusted driver code outside the proofs (docs/guides/case-files.md). It depends only on Lean
-# core and no `CFDLean` module.
+# User-defined case files are trusted driver code outside the proofs (docs/guides/case-files.md).
 [[lean_lib]]
 name = "CaseFile"
+globs = ["CaseFile", "CaseFile.+"]
 
 [[lean_exe]]
 name = "caseCheck"

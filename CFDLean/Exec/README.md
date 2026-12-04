@@ -69,3 +69,16 @@ the [timestep guide](../../docs/guides/time-integrator.md) for driver behavior.
 | Euler WENO-JS5 | FE | E-F, G-P | E-F |
 | Euler first order, minmod or WENO-JS5 | SSPRK2/3 | U-S1 | U-S1 |
 | Euler MUSCL, other limiters | SSPRK2/3 | U-L2, U-S1 | U-L2, U-S1 |
+
+
+## Periodic 2D driver
+
+```sh
+lake exe fv2d --case cases/advection2d-sine-cosine-sheared-bj.json --cells 32 --dump
+```
+
+Version 2 case files select the advection velocity, periodic parallelogram mesh, scalar field, first-order or MUSCL
+reconstruction and time policy. The driver uses the accepted [periodic mesh generator](PeriodicMesh2D.lean) and
+[Forward Euler and SSP kernels](PeriodicMUSCL.lean). The triangle and patch fixture invocations are retained as
+single-step regression controls. [2D case guide](../../docs/guides/case-files.md#periodic-2d-schema-version-2) ·
+[Driver amendment](../../specifications/MD-muscl-exec-driver-amendment-1.md)
