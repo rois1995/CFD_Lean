@@ -41,7 +41,7 @@ inductive Cmp | lt | le | gt | ge | eq | ne
   deriving BEq, Repr, Inhabited
 
 /-- Variables. `const i` is the `i`-th entry of the `constants` section. -/
-inductive Var | x | t | xi | const (index : Nat)
+inductive Var | x | y | t | xi | const (index : Nat)
   deriving BEq, Repr, Inhabited
 
 /-- Checked expressions. Booleans are only produced by `cmp`, `and`, `or` and `not`. -/
@@ -98,6 +98,7 @@ def Cmp.apply : Cmp → Float → Float → Bool
 /-- Variable values for evaluation. Unused variables are ignored. -/
 structure Env where
   x : Float := 0
+  y : Float := 0
   t : Float := 0
   xi : Float := 0
   consts : Array Float := #[]
@@ -111,6 +112,7 @@ rejects. -/
 def eval (env : Env) : Expr → Float
   | .num v => v
   | .var .x => env.x
+  | .var .y => env.y
   | .var .t => env.t
   | .var .xi => env.xi
   | .var (.const i) => env.consts[i]?.getD (0 / 0)
@@ -259,6 +261,13 @@ def Scope.initial (consts : Array String) : Scope :=
 /-- Scope of an exact-solution field: `x`, `t` and the constants. -/
 def Scope.exact (consts : Array String) : Scope :=
   ⟨consts, [("x", .x), ("t", .t)], [("xi", "xi is only available in a grading map expression"), ("y", yMessage)]⟩
+
+/-- Physical coordinates of a periodic 2D condition. -/
+def Scope.planar (consts : Array String) (hasTime : Bool) : Scope :=
+  let scope := if hasTime then Scope.exact consts else Scope.initial consts
+  { scope with vars := ("y", .y) :: scope.vars,
+    hidden := ("xi", "use physical x and y in a 2D condition") ::
+      scope.hidden.filter (fun entry => entry.1 != "y" && entry.1 != "xi") }
 
 /-- Scope of a grading map: `xi` and the constants, not `x`. -/
 def Scope.grading (consts : Array String) : Scope :=
