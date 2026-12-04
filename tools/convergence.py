@@ -236,6 +236,7 @@ def study_case(directory, solver, case, sizes, mode, revision):
         "case": provenance,
         "method": settings["scheme"]["reconstruction"],
         "target_time": target,
+        "burgers_cfl_cap": None,
         "reference_mode": mode,
         "reference": {
             "exact": "Case exact solution sampled by fv1d",

@@ -102,6 +102,7 @@ class CaseRunTests(unittest.TestCase):
             (["--model", "burgers"], "model.name"),
             (["--integrator", "fe"], "time.integrator"),
             (["--cfl", ".2"], "time.cfl"),
+            (["--cfl=.2"], "time.cfl"),
             (["--cfl-max", "1"], "time.cfl_max"),
             (["--timestep", "fixed"], "time.policy"),
             (["--final-time", ".1"], "time.final_time"),
@@ -114,11 +115,13 @@ class CaseRunTests(unittest.TestCase):
         for extra, key in retired:
             for prefix in ([], ["--case", case]):
                 with self.subTest(extra=extra, prefix=prefix):
-                    rejected = self.assert_rejected(f"{extra[0]} was retired; set {key}", *prefix, *extra)
+                    flag = extra[0].split("=")[0]
+                    rejected = self.assert_rejected(f"{flag} was retired; set {key}", *prefix, *extra)
                     self.assertIn("docs/guides/case-files.md", rejected.stderr)
-        rejected = self.assert_rejected("positional argument '8' was retired", "--case", case, "8")
-        self.assertIn("mesh.cells", rejected.stderr)
-        self.assertIn("docs/guides/case-files.md", rejected.stderr)
+        for prefix in ([], ["--case", case]):
+            rejected = self.assert_rejected("positional argument '8' was retired", *prefix, "8")
+            self.assertIn("mesh.cells", rejected.stderr)
+            self.assertIn("docs/guides/case-files.md", rejected.stderr)
         self.assert_rejected("usage: fv1d --case FILE")
         self.assertIn("usage: fv1d --case FILE", fv1d().stderr)
         self.assert_rejected("specify --case only once", "--case", case, "--case", case)

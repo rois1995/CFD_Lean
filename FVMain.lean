@@ -162,7 +162,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
   let plan ← match planRun options h physics initial with
     | .ok plan => pure plan
     | .error msg =>
-      IO.eprintln s!"fv1d: {msg}"
+      IO.eprintln s!"fv1d: {msg.replace "--final-time" "time.final_time"}"
       return 2
   -- The final time is known once the run is planned: check the reference there before creating any output.
   let plannedFinal := match options.schedule, plan.dt with
@@ -277,8 +277,9 @@ private def parseCaseArgs : List String → Option String → Option Nat → Boo
   | "--cells" :: _, _, some _, _ => .error "specify --cells only once"
   | "--dump" :: rest, file, cells, _ => parseCaseArgs rest file cells true
   | arg :: _, _, _, _ =>
-    if let some key := retiredOptions.lookup ((arg.splitOn "=").head!) then
-      .error s!"{(arg.splitOn "=").head!} was retired; set {key} in the case file (docs/guides/case-files.md)"
+    let flag := (arg.splitOn "=").headD arg
+    if let some key := retiredOptions.lookup flag then
+      .error s!"{flag} was retired; set {key} in the case file (docs/guides/case-files.md)"
     else if arg.startsWith "--" then .error s!"unknown option {arg}"
     else .error (s!"positional argument '{arg}' was retired; set model.name, mesh.cells, time.steps " ++
       "and time.cfl in the case file (docs/guides/case-files.md)")

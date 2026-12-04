@@ -175,6 +175,8 @@ class DriverTests(unittest.TestCase):
                 manifest = json.loads((directory / "run.json").read_text())
                 self.assertEqual((manifest["steps"], manifest["final_time"]), (0, 0))
                 self.assertEqual(len(rows(directory / "diagnostics.csv")), 1)
+                self.assertEqual(sorted(p.name for p in (directory / "snapshots").iterdir()),
+                                 ["solution_000000.csv"])
                 for line, row in zip(dump, initial, strict=True):
                     for value, name in zip(line.split(), manifest["components"], strict=True):
                         self.assertAlmostEqual(float(value), float(row[name]), delta=5e-12)

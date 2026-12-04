@@ -145,7 +145,7 @@ def planRun {S : Type} (options : NumericalOptions) (h : Float) (physics : Physi
   match options.schedule with
   | .adaptive _ => return ⟨none, none⟩
   | .fixedSteps n =>
-    if speed == 0 then throw "zero initial speed requires time.final_time"
+    if speed == 0 then throw "zero initial speed requires --final-time"
     if !initialDt.isFinite || initialDt <= 0 then throw "fixed timestep must be finite and positive"
     if n > maxSteps then throw stepCapMessage
     return ⟨some n, some initialDt⟩
