@@ -316,7 +316,11 @@ mathematics.
      [Independent acceptance](../reviews/FV1D/Case_Only_Acceptance.md)
    - PR-D, periodic 2D case files: done. [Driver amendment](../specifications/MD-muscl-exec-driver-amendment-1.md) ·
      [Independent acceptance](../reviews/MD-MUSCL-X/Driver_Amendment_1_Acceptance.md)
-   - [MD-BURGERS-2D](https://github.com/rois1995/CFD_Lean/pull/130) may resume on the 2D case interface.
+   - [MD-BURGERS-2D](https://github.com/rois1995/CFD_Lean/pull/130) has an
+     [independent freeze](../reviews/MD-BURGERS-2D/Contract_Freeze.md) on the 2D case interface.
+   - Follow up with **MD-BURGERS-2D-M** before 2D binary64 certification. Freeze and prove a first-order
+     maximum principle, monotonicity and L¹ contraction under an explicit, provable 2D CFL condition.
+     [FP feasibility study](../references/FP-a-priori-feasibility.md#45-2d-burgers-first-order-rusanov-on-the-refinable-periodic-mesh--conditional-estimate)
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be
 designed so later certification can attach to it.
