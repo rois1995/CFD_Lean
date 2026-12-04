@@ -1179,6 +1179,8 @@ def main(record_raw_types=False):
          ["E1I-B-1", "E1I-B-2", "E1I-B-3", "E1I-B-4"]),
         ("E1I-M", "E1I-M-limiter", "E1I-M", "7b178be0a229b460597a247526608ed09c5519dd",
          ["E1I-M-1", "E1I-M-2", "E1I-M-3", "E1I-M-4"]),
+        ("E1E", "E1E-euler", "E1E", "aff45e8749c0068c22e80e5b5c8e348fff3dad29",
+         ["E1E-1", "E1E-2", "E1E-3", "E1E-4"]),
         ("FP-1", "FP1-binary64-standard-model", "FP1", "f4189f7c9bac3723235934942a00aed3821f778f",
          ["FP-1a", "FP-1b", "FP-1c", "FP-1d"]),
     ]:
@@ -1355,6 +1357,31 @@ def main(record_raw_types=False):
                     raise ValueError(f"E1I-M changed an accepted E1I-B theorem type: {name}")
             fv_indices[milestone] = catalog_index(milestone, record)
             continue
+        if milestone == "E1E":
+            freeze = "reviews/E1E/Contract_Freeze.md"
+            reviewed = json.loads(git_blob(revision, "specifications/E1E-results.json"))
+            if revision.encode() not in read_source(freeze):
+                raise ValueError("E1E freeze lacks its reviewed amendment revision")
+            oracle = reviewed["proposal_oracle"]
+            for path, digest in ((scope, reviewed["scope_sha256"]), (oracle, reviewed["proposal_oracle_sha256"])):
+                source = read_source(path)
+                if source != git_blob(revision, path) or hashlib.sha256(source).hexdigest() != digest:
+                    raise ValueError(f"E1E reviewed input differs from its pin: {path}")
+            for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
+                for path, digest in reviewed[group].items():
+                    if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                        raise ValueError(f"E1E source differs from its pin: {path}")
+            for path, digest in reviewed["driver_baseline_sha256"].items():
+                baseline = git_blob(reviewed["driver_revision"], path)
+                if hashlib.sha256(baseline).hexdigest() != digest or read_source(path) != baseline:
+                    raise ValueError(f"E1E driver differs from its baseline: {path}")
+            lean_source = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "src/lean"
+            for path, digest in reviewed["toolchain_source_sha256"].items():
+                if hashlib.sha256((lean_source / path).read_bytes()).hexdigest() != digest:
+                    raise ValueError(f"E1E Lean source differs from its pin: {path}")
+            if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                raise ValueError("E1E freeze must preserve the reviewed result map with empty bindings")
+            continue
         if milestone == "FP-1":
             # FP-1 builds in the separate package fp/ (FP verification workflow), so its declarations are not in the
             # root inventory or the root catalog. The FP job checks each binding against the built environment, the
@@ -1500,7 +1527,7 @@ def main(record_raw_types=False):
                                      "CaseFile.lean", RAW_TYPES]]
     files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
                                           "reviews/E1M/Contract_Freeze.md", "reviews/E1I-B/Contract_Freeze.md",
-                                          "reviews/E1I-M/Contract_Freeze.md"))
+                                          "reviews/E1I-M/Contract_Freeze.md", "reviews/E1E/Contract_Freeze.md"))
     if "FV1D-U" in fv_indices:
         files.extend(ROOT / path for path in fv1d_u_evidence)
     if "E1M" in fv_indices:
