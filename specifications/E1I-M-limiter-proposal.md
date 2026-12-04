@@ -64,26 +64,42 @@ Float kernel outcomes independently. An undecided guard can reject a widened pla
 Reuse E1I-B's absorbing error and generic trajectory checker. The contract permits adding
 the `undecidedSign` constructor to its failure type so the existing trace loop returns the
 reason and prefix. Preserve the existing failure meanings, checker behavior and accepted
-theorem types. The result map identifies that source at the reviewed baseline.
+theorem types. The result map identifies that source at the reviewed baseline. The only
+allowed edit to a file in `interval_baseline_sha256` is one appended constructor line,
+`  | undecidedSign`, in `CFDLean/Exec/E1/DyadicInterval.lean`. The implementation verifier
+must require that deleting that exact line restores the pinned bytes and must check every
+other interval baseline digest as-is. The accepted E1I-B entries in `evidence/raw-types.json`
+must stay byte-identical. Extend existing exhaustive failure matches for the new constructor
+while preserving every existing reason string.
 
 ## Run evidence
 
-Accept the paired `--e1i-budget NUM/DEN` and `--e1i-width NUM/DEN` options in `fv1d`, with
-`--output` required. Both are nonnegative rational limits. Expose them on the unified CLI
-and `--case` entry points. Resolve model, mesh and reconstruction before selecting the scope
-outcome. For paired requests, apply the first matching row below.
+Accept the paired nonnegative rational limits in the case-only interface from
+[FV1D driver amendment 3](FV1D-driver-amendment-3.md).
+
+```text
+fv1d --case FILE [--cells N] [--snapshot-every K] --output DIR --e1i-budget NUM/DEN --e1i-width NUM/DEN
+```
+
+Select scope from the resolved case using `model.name`, `mesh.grading.kind`,
+`scheme.reconstruction`, `scheme.limiter` and `time.integrator`. The `--cells` override
+replaces `mesh.cells` subject to the case resolver's validation. For paired requests on a
+completed run, apply the first matching row below.
 
 | Paired request on a completed run | Status | Reason |
 | --- | --- | --- |
-| Euler with any mesh or reconstruction | `out-of-scope` | `requires-burgers-model` |
-| Burgers dispatched on explicit widths, including resolved graded meshes | `out-of-scope` | `requires-uniform-mesh` |
-| Uniform first-order Burgers, including the default reconstruction, for any integrator | `out-of-scope` | `requires-muscl-reconstruction` |
-| Uniform Burgers WENO for any integrator | `out-of-scope` | `weno-out-of-scope` |
-| Uniform Burgers MUSCL with any of the six limiter choices and FE, SSPRK2 or SSPRK3 | `accepted` or `rejected` | Null on acceptance. On rejection use the checker's reason, including `undecided-sign` and `undefined-division`. |
+| `model.name = "euler"` with any mesh or reconstruction | `out-of-scope` | `requires-burgers-model` |
+| `model.name = "burgers"` with `mesh.grading.kind` equal to `"widths"`, `"geometric"` or `"map"` | `out-of-scope` | `requires-uniform-mesh` |
+| Uniform Burgers with `scheme.reconstruction = "first-order"` for any `time.integrator` | `out-of-scope` | `requires-muscl-reconstruction` |
+| Uniform Burgers with `scheme.reconstruction = "weno-js5"` for any `time.integrator` | `out-of-scope` | `weno-out-of-scope` |
+| Burgers with `mesh.grading.kind = "uniform"`, `scheme.reconstruction = "muscl"`, any of the six `scheme.limiter` choices and `time.integrator` equal to `"fe"`, `"ssprk2"` or `"ssprk3"` | `accepted` or `rejected` | Null on acceptance. On rejection use the checker's reason, including `undecided-sign` and `undefined-division`. |
 
-Bare `--muscl` and a MUSCL case with an omitted limiter resolve to `none`, the unlimited
-central slope. The paired flags may coexist with `--e1-budget` and `--e1s-budget`. Each
-certificate evaluates its own scope and budget independently. Supplying exactly one flag
+For `mesh.grading.kind = "widths"`, `mesh.grading.values` supplies the explicit widths.
+The driver also dispatches the geometric and mapped meshes on explicit widths, even when
+their resolved widths equal those of a uniform mesh. For `scheme.reconstruction = "muscl"`,
+the schema resolves an omitted `scheme.limiter` to `"none"`, the unlimited central slope.
+The paired flags may coexist with `--e1-budget` and `--e1s-budget`. Each certificate evaluates
+its own scope and budget independently. Supplying exactly one flag
 is a usage error before the solver starts or creates the output directory. With only
 `--e1i-budget` report `--e1i-budget requires --e1i-width`. With only `--e1i-width` report
 `--e1i-width requires --e1i-budget`. With both flags and no output directory report
@@ -113,7 +129,10 @@ provenance claim. Record faithful compiled kernel and checker execution, agreeme
 Float with Float.Model, faithful word recovery and accurate build provenance as the trust
 assumptions. Initialization and timestep selection supply inputs to the certificate.
 
-Keep old `--e1-budget` and `--e1s-budget` behavior and serialized payloads byte-identical.
+Keep `--e1-budget` and `--e1s-budget` behavior and serialized payloads byte-identical to the
+post-amendment-3 driver at `f380a64a615e035c7b071a01c9c461ffe8253057`. The result map's
+`driver_revision` pins the driver and case resolution sources there. The kernel, interval
+baseline and oracle dependency groups retain their original revision pins.
 For baseline comparisons across development builds, substitute the same values only for the
 actual executable hash and build-revision provenance fields before comparing bytes.
 [Run format](../docs/guides/run-output.md) · [Case-file entry point](../docs/guides/case-files.md)
@@ -124,7 +143,7 @@ actual executable hash and build-revision provenance fields before comparing byt
 | --- | --- |
 | E1I-M-1 | Prove limiter, reconstructed face and stage inclusion for all six choices, complete periodic guard coverage and agreement of each consumed real branch. |
 | E1I-M-2 | Instantiate the generic trajectory checker for FE, SSPRK2 and SSPRK3. Acceptance binds the observed words and proves the real per-prefix cell bounds using the carried enclosures. |
-| E1I-M-3 | Add the opt-in evidence for completed CLI and case-file runs. Its scope and build identity are checked, and rejected or unsupported requests produce explicit status. |
+| E1I-M-3 | Add the opt-in evidence for completed case-file runs. Its scope and build identity are checked, and rejected or unsupported requests produce explicit status. |
 | E1I-M-4 | Run the compiled, independent replay and driver controls below. |
 
 - Reuse the E1M signed state `[-2,-1,1,4,0,-3/2]` at `dx=3`, with `dt=[1/16,1/32]`.
@@ -145,25 +164,35 @@ actual executable hash and build-revision provenance fields before comparing byt
 - Reuse the E1M underflow fixture `[0,h,2h,0]`, `h=2^-540`, `dx=h`, `dt=1/16`.
   Prove the fixture distinguishes the rounded and real signs using the independent replay.
   Require `undecided-sign` rejection at prefix one for each guarded limiter.
-- In hosted CI, run each limiter and integrator with `fv1d --model burgers 9 --steps 2 --cfl .03
-  --cfl-max .9 --integrator METHOD --limiter LIMITER` and equivalent generated uniform case files.
-  The CLI limiter names are `none`, `minmod`, `mc`, `superbee`, `vanleer` and `vanalbada`.
-  Use the same two budgets, a snapshot interval greater than two and the built-in sine profile
-  or its case-file expression. Require complete accepted traces and independently replay each
-  from its own decoded initial words. Verify a wrong expected build revision and a tampered successor
-  word.
-- Exercise all four out-of-scope rows independently in CI: uniform first-order Burgers with
-  `--integrator ssprk2`, uniform Burgers with `--weno`, Burgers MUSCL with eight explicit widths
-  of `0.125`, and uniform Euler. On completed runs require the exact status and reason from the
-  table. Check bare `--muscl` with both existing certificate flags and the paired E1I-M flags in
-  the same invocation, including the two existing out-of-scope payloads. Test each missing-flag
+- In hosted CI, run `python3 benchmarks/ReviewCases/e1im_case_fixtures.py CASE_DIR` to
+  generate the exact version-1 JSON inputs in [the fixture generator](../benchmarks/ReviewCases/e1im_case_fixtures.py).
+  Run each `sine-LIMITER-METHOD.json` with `fv1d --case` and the paired flags. Each uses
+  uniform Burgers MUSCL, nine cells, center-sampled `0.5 + sin(2*pi*x)`, two fixed steps,
+  planning CFL `0.03`, stop CFL `0.9`, and `output.snapshot_every = 4`. The six limiter
+  names are `none`, `minmod`, `mc`, `superbee`, `vanleer` and `vanalbada`. The three method
+  names are `fe`, `ssprk2` and `ssprk3`. Use the same two budgets. Require complete
+  accepted traces and independently replay each from its decoded initial words. Verify a
+  wrong expected build revision and a tampered successor word.
+- Exercise all four out-of-scope rows independently in CI. On completed runs require the
+  following reasons and a null failing prefix.
+
+  | File | Status | Reason |
+  | --- | --- | --- |
+  | `scope-first-order.json` (uniform first-order Burgers, SSPRK2) | `out-of-scope` | `requires-muscl-reconstruction` |
+  | `scope-weno.json` (uniform Burgers WENO) | `out-of-scope` | `weno-out-of-scope` |
+  | `scope-widths.json` (Burgers MUSCL, eight explicit widths of `0.125`) | `out-of-scope` | `requires-uniform-mesh` |
+  | `scope-euler.json` (uniform Euler) | `out-of-scope` | `requires-burgers-model` |
+
+  Check `default-limiter.json`, with `scheme.limiter` omitted, using both legacy
+  certificate flags and the paired E1I-M flags in the same invocation. Require acceptance
+  with limiter `none` and the two existing out-of-scope payloads. Test each missing-flag
   message and the missing-output message before output creation.
-- For each of `vanleer` and `vanalbada`, use a uniform six-cell Burgers case (`dx = fl(1/6)`)
-  with center sampling of `if x < 5/6 then 0.3 else 0.7`, MUSCL and FE. Use three fixed steps,
-  planning CFL `0.125` and stage stop CFL `0.9`. The initial radius is the represented `0.7`,
-  so the planned timestep is `fl(fl(0.125*dx)/fl(0.7))`. The solver must complete and record
-  certificate rejection with reason `undecided-sign` at prefix two. Report acceptance horizons
-  and measured widths as empirical.
+- Run `plateau-vanleer.json` and `plateau-vanalbada.json`, the uniform six-cell Burgers cases
+  (`dx = fl(1/6)`) with center sampling of `if x < 5/6 then 0.3 else 0.7`, MUSCL and FE.
+  Use three fixed steps, planning CFL `0.125` and stage stop CFL `0.9`. The initial radius
+  is the represented `0.7`, so the planned timestep is `fl(fl(0.125*dx)/fl(0.7))`. The
+  solver must complete and record certificate rejection with reason `undecided-sign` at
+  prefix two. Report acceptance horizons and measured widths as empirical.
 
 The checker uses interval inclusion throughout. The bounds concern arithmetic discrepancy against the
 exact-real discrete trajectory. PDE and discretization error are outside the certificate scope.

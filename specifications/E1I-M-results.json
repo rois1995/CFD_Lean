@@ -1,6 +1,6 @@
 {
   "scope": "specifications/E1I-M-limiter-proposal.md",
-  "scope_sha256": "c94d0df48f783a1dba89dc42f3a9281e57ecd714ffe6f9acafac6dba0e06f7cb",
+  "scope_sha256": "ef1e6b9b33e241d4090ab92b1de03caa4f454dcd76e89ff2750ceb2ef376deda",
   "status": "proposed",
   "kernel_revision": "4f45bbad0af866ce6d20ab509aa3ad08188985c8",
   "toolchain": "leanprover/lean4:v4.36.0",
@@ -23,9 +23,12 @@
     "CFDLean/Exec/E1/SSPRK3Checker.lean": "28a77b94a5510aee0b08d7e0dde8c7b33c13fc45a93c86b716883073d76fc804"
   },
   "driver_baseline_sha256": {
-    "FVMain.lean": "5fbcfe6da75baf8cd5caef75152ecf671e4d10007545b42d0f0846551d45e729",
-    "FV1DUnifiedDriver.lean": "5dce8cb78b952d1dabe72fcf1714a04d9ef398d536d982b4b951d16b1d30e4a1",
-    "RunOutput.lean": "278af7f044885d665d3a792941073778baa6231a2889bbb1e446b8ccac995cda"
+    "FVMain.lean": "6703ca5817f87e5adb43d865c83ef13a65aae86a33ba13f5fb7c3f910d1bc6a8",
+    "FV1DUnifiedDriver.lean": "afb2a10e2272ffdc05f4a9d0f88662b45659e25ca9f7a6f50272b67c5c15fee7",
+    "RunOutput.lean": "278af7f044885d665d3a792941073778baa6231a2889bbb1e446b8ccac995cda",
+    "CaseFile/Schema.lean": "ec04d4e21def1edc4df842e1b2ea8abd4f955774d792b60e65d406543506eb0e",
+    "CaseFile.lean": "7439e493ca97e59ed8efa84b1e8cfc70ae4e4a69d77cf2d86908ceb95605e777",
+    "CaseFile/Mesh.lean": "ce3b364ea65436eb03523efe2e3404e0a167967260fa98a1f72cadf922928f27"
   },
   "oracle_dependency_sha256": {
     "benchmarks/ReviewCases/e1i_burgers_oracle.py": "e64a9f9778a00c2ffae51551db9cd84b0f28509075166d1e3b360ecfb5756843",
@@ -56,8 +59,11 @@
       "claim": "Independent and compiled sign, plateau, negative and native run controls",
       "declarations": [],
       "controls": [
-        "benchmarks/ReviewCases/e1im_muscl_oracle.py"
+        "benchmarks/ReviewCases/e1im_muscl_oracle.py",
+        "benchmarks/ReviewCases/e1im_case_fixtures.py"
       ]
     }
-  ]
+  ],
+  "driver_revision": "f380a64a615e035c7b071a01c9c461ffe8253057",
+  "case_fixture_generator_sha256": "8156d96900c99e1eb152dc247a510d0aad3924153c9dc94dd9af0ffc60c7617b"
 }
