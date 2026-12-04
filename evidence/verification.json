@@ -281,6 +281,7 @@
     "CFDLean.Exec.NonuniformRefinement",
     "CFDLean.Exec.NonuniformTransfer",
     "CFDLean.Exec.PeriodicBurgers",
+    "CFDLean.Exec.PeriodicBurgersRefinement",
     "CFDLean.Exec.PeriodicMUSCL",
     "CFDLean.Exec.PeriodicMUSCLRefinement",
     "CFDLean.Exec.PeriodicMesh2D",
@@ -470,14 +471,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 7875,
+    "roots": 7950,
     "unsafe_reached": [],
-    "visited": 67947
+    "visited": 68023
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "ded7ab8d69f141b0359fb6cfb6dd6aedf56ceae407499247d29a3665d4478ea5"
+      "sha256": "01a0d03828f5eb07c00842a71ee3087e3bd6113788d5febb576721c149e61e12"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -773,7 +774,11 @@
     },
     "CFDLean.Exec.PeriodicBurgers": {
       "path": "CFDLean/Exec/PeriodicBurgers.lean",
-      "sha256": "8d917d0dd4bb7892de9703cfdcc0ee255d7cbb3720f54534b268413a9d932877"
+      "sha256": "2b2c69150d0244038d6a94f392230f0638e27afc1af764d1601dac7fcc8a5456"
+    },
+    "CFDLean.Exec.PeriodicBurgersRefinement": {
+      "path": "CFDLean/Exec/PeriodicBurgersRefinement.lean",
+      "sha256": "19977ce880bc51e2fe8d25a60ab2060feb5b85d1915bd6889e7f71a98b8b2c49"
     },
     "CFDLean.Exec.PeriodicMUSCL": {
       "path": "CFDLean/Exec/PeriodicMUSCL.lean",
@@ -44115,6 +44120,25 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation.eq_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation",
+        "CFDLean.Exec.Scalar.max",
+        "CFDLean.Exec.Scalar.abs"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (area : CFDLean.Exec.Mesh2D.Area \u03b1) (left right : \u03b1),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation area left right)\n    (HMul.hMul (CFDLean.Exec.Scalar.abs (HAdd.hAdd area.1 area.2))\n      (CFDLean.Exec.Scalar.max (CFDLean.Exec.Scalar.abs left) (CFDLean.Exec.Scalar.abs right)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (area : CFDLean.Exec.Mesh2D.Area \u03b1) (left right : \u03b1),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation area left right =\n    CFDLean.Exec.Scalar.abs (area.1 + area.2) *\n      CFDLean.Exec.Scalar.max (CFDLean.Exec.Scalar.abs left) (CFDLean.Exec.Scalar.abs right)",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux": {
       "axioms": [],
       "direct": [
@@ -44146,6 +44170,58 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux.eq_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.Scalar.burgersFlux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (area : CFDLean.Exec.Mesh2D.Area \u03b1) (left right : \u03b1),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.flux area left right)\n    (HSub.hSub\n      (HMul.hMul (HAdd.hAdd area.1 area.2)\n        (HDiv.hDiv (HAdd.hAdd (CFDLean.Exec.Scalar.burgersFlux left) (CFDLean.Exec.Scalar.burgersFlux right))\n          CFDLean.Exec.Scalar.two))\n      (HMul.hMul (HDiv.hDiv (CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation area left right) CFDLean.Exec.Scalar.two)\n        (HSub.hSub right left)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (area : CFDLean.Exec.Mesh2D.Area \u03b1) (left right : \u03b1),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.flux area left right =\n    (area.1 + area.2) *\n        ((CFDLean.Exec.Scalar.burgersFlux left + CFDLean.Exec.Scalar.burgersFlux right) / CFDLean.Exec.Scalar.two) -\n      CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation area left right / CFDLean.Exec.Scalar.two * (right - left)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.physicalFlux._proof_1",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux._proof_2",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.Mesh2D.areaVector",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux",
+        "CFDLean.Burgers.physicalFlux",
+        "CFDLean.Exec.instScalarReal._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines",
+      "raw_type": "\u2200 (a : CFDLean.Exec.Mesh2D.Area Real) (l r : Real),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.flux a l r)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux (CFDLean.Exec.Mesh2D.areaVector a) l r)",
+      "root": true,
+      "type": "\u2200 (a : CFDLean.Exec.Mesh2D.Area \u211d) (l r : \u211d),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.flux a l r =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux (CFDLean.Exec.Mesh2D.areaVector a) l r",
+      "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler": {
       "axioms": [
@@ -44206,6 +44282,33 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.advance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : Nat} [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (dt : \u03b1) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler mode one mesh seam dt u)\n    (CFDLean.Exec.Mesh2D.advance mesh (fun x1 x2 => HMul.hMul x1 x2) dt u\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.residual mode one mesh seam u))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (dt : \u03b1) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler mode one mesh seam dt u =\n    CFDLean.Exec.Mesh2D.advance mesh (fun x1 x2 => x1 * x2) dt u\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.residual mode one mesh seam u)",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith": {
       "axioms": [
         "propext",
@@ -44220,7 +44323,7 @@
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith",
         "CFDLean.Exec.Mesh2D.Values",
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior",
         "CFDLean.Exec.Mesh2D.advance"
       ],
       "kind": "definition",
@@ -44275,6 +44378,774 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior",
+        "CFDLean.Exec.Mesh2D.advance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : Nat} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (\u03c6 : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)) (dt : \u03b1)\n  (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith mesh seam \u03c6 dt u)\n    (CFDLean.Exec.Mesh2D.advance mesh (fun x1 x2 => HMul.hMul x1 x2) dt u\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior mesh\n        (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith mesh seam \u03c6 u)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (\u03c6 : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)) (dt : \u03b1)\n  (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith mesh seam \u03c6 dt u =\n    CFDLean.Exec.Mesh2D.advance mesh (fun x1 x2 => x1 * x2) dt u\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior mesh\n        (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith mesh seam \u03c6 u))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior",
+        "CFDLean.Exec.Mesh2D.advance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith_zero",
+      "raw_type": "\u2200 {N : Nat} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid Real N) (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData Real N)\n  (dt : Real),\n  Eq\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith mesh seam (Vector.replicate (HMul.hMul N N) (OfNat.ofNat 0))\n      dt)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first (OfNat.ofNat 1) mesh\n      seam dt)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u211d N) (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u211d N)\n  (dt : \u211d),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith mesh seam (Vector.replicate (N * N) 0) dt =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first 1 mesh seam dt",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine._proof_1_1",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.Mesh2D.Periodic.geometry_refines",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler",
+        "CFDLean.Exec.Mesh2D.geometry._proof_2",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.read",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.Mesh2D.transfers._proof_5",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Vector",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.Exec.Mesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.read._proof_2",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep",
+        "CFDLean.PeriodicMesh2D.faceIndex",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s dt : Real)\n  (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)) (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler mode (OfNat.ofNat 1)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s) (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s) dt u)\n      k)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u) k)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s dt : \u211d)\n  (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.read\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler mode 1 (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s) dt u)\n      k =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u) k",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine._proof_1_1",
+      "raw_type": "\u2200 {N : Nat} (k : CFDLean.PeriodicMesh2D.Cell N),\n  Not (LT.lt (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) k).val (HMul.hMul N N)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (k : CFDLean.PeriodicMesh2D.Cell N), \u00ac\u2191((CFDLean.PeriodicMesh2D.cellIndex N) k) < N * N \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_4",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_5",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_6",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    {N : \u2115} \u2192\n      CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N \u2192\n        CFDLean.Exec.Mesh2D.Values \u03b1 (2 * (N * N)) \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      [DecidableEq C] \u2192\n        [Fintype I] \u2192\n          CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192\n            2 \u2264 N \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2243 C \u2192 CFDLean.PeriodicMesh2D.Face N \u2243 I \u2192 (C \u2192 \u211d) \u2192 C \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual.congr_simp",
+      "raw_type": "\u2200 {N : Nat} {C : Type u_1} {I : Type u_2} {inst : DecidableEq C} [inst_1 : DecidableEq C] [inst_2 : Fintype I]\n  (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  Eq mode mode_1 \u2192\n    \u2200 (h : LE.le (OfNat.ofNat 2) N) (s s_1 : Real),\n      Eq s s_1 \u2192\n        \u2200 (c c_1 : Equiv (CFDLean.PeriodicMesh2D.Cell N) C),\n          Eq c c_1 \u2192\n            \u2200 (e e_1 : Equiv (CFDLean.PeriodicMesh2D.Face N) I),\n              Eq e e_1 \u2192\n                \u2200 (v v_1 : C \u2192 Real),\n                  Eq v v_1 \u2192\n                    \u2200 (a a_1 : C),\n                      Eq a a_1 \u2192\n                        Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual mode h s c e v a)\n                          (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual mode_1 h s_1 c_1 e_1 v_1 a_1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {C : Type u_1} {I : Type u_2} {inst : DecidableEq C} [inst_1 : DecidableEq C] [inst_2 : Fintype I]\n  (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  mode = mode_1 \u2192\n    \u2200 (h : 2 \u2264 N) (s s_1 : \u211d),\n      s = s_1 \u2192\n        \u2200 (c c_1 : CFDLean.PeriodicMesh2D.Cell N \u2243 C),\n          c = c_1 \u2192\n            \u2200 (e e_1 : CFDLean.PeriodicMesh2D.Face N \u2243 I),\n              e = e_1 \u2192\n                \u2200 (v v_1 : C \u2192 \u211d),\n                  v = v_1 \u2192\n                    \u2200 (a a_1 : C),\n                      a = a_1 \u2192\n                        CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual mode h s c e v a =\n                          CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual mode_1 h s_1 c_1 e_1 v_1 a_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.FixedMesh.Geometry.volume"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      [DecidableEq C] \u2192\n        [Fintype I] \u2192\n          CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192\n            2 \u2264 N \u2192 \u211d \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2243 C \u2192 CFDLean.PeriodicMesh2D.Face N \u2243 I \u2192 (C \u2192 \u211d) \u2192 C \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep.congr_simp",
+      "raw_type": "\u2200 {N : Nat} {C : Type u_1} {I : Type u_2} {inst : DecidableEq C} [inst_1 : DecidableEq C] [inst_2 : Fintype I]\n  (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  Eq mode mode_1 \u2192\n    \u2200 (h : LE.le (OfNat.ofNat 2) N) (s s_1 : Real),\n      Eq s s_1 \u2192\n        \u2200 (dt dt_1 : Real),\n          Eq dt dt_1 \u2192\n            \u2200 (c c_1 : Equiv (CFDLean.PeriodicMesh2D.Cell N) C),\n              Eq c c_1 \u2192\n                \u2200 (e e_1 : Equiv (CFDLean.PeriodicMesh2D.Face N) I),\n                  Eq e e_1 \u2192\n                    \u2200 (v v_1 : C \u2192 Real),\n                      Eq v v_1 \u2192\n                        \u2200 (a a_1 : C),\n                          Eq a a_1 \u2192\n                            Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep mode h s dt c e v a)\n                              (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep mode_1 h s_1 dt_1 c_1 e_1 v_1 a_1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {C : Type u_1} {I : Type u_2} {inst : DecidableEq C} [inst_1 : DecidableEq C] [inst_2 : Fintype I]\n  (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  mode = mode_1 \u2192\n    \u2200 (h : 2 \u2264 N) (s s_1 : \u211d),\n      s = s_1 \u2192\n        \u2200 (dt dt_1 : \u211d),\n          dt = dt_1 \u2192\n            \u2200 (c c_1 : CFDLean.PeriodicMesh2D.Cell N \u2243 C),\n              c = c_1 \u2192\n                \u2200 (e e_1 : CFDLean.PeriodicMesh2D.Face N \u2243 I),\n                  e = e_1 \u2192\n                    \u2200 (v v_1 : C \u2192 \u211d),\n                      v = v_1 \u2192\n                        \u2200 (a a_1 : C),\n                          a = a_1 \u2192\n                            CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep mode h s dt c e v a =\n                              CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep mode_1 h s_1 dt_1 c_1 e_1 v_1 a_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep.eq_1",
+      "raw_type": "\u2200 {N : Nat} {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s dt : Real)\n  (c : Equiv (CFDLean.PeriodicMesh2D.Cell N) C) (e : Equiv (CFDLean.PeriodicMesh2D.Face N) I) (v : C \u2192 Real),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep mode h s dt c e v)\n    (CFDLean.FixedMesh.step\n      ((CFDLean.PeriodicMesh2D.geometry h s).reindex c e (Equiv.refl (Fin (OfNat.ofNat 0)))).volume dt v\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual mode h s c e v))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s dt : \u211d) (c : CFDLean.PeriodicMesh2D.Cell N \u2243 C)\n  (e : CFDLean.PeriodicMesh2D.Face N \u2243 I) (v : C \u2192 \u211d),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep mode h s dt c e v =\n    CFDLean.FixedMesh.step ((CFDLean.PeriodicMesh2D.geometry h s).reindex c e (Equiv.refl (Fin 0))).volume dt v\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual mode h s c e v)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.ScalarMUSCL.reindexInc",
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.FixedMesh.Reconstruction.reindexStencil",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces.match_1",
+        "CFDLean.PeriodicMesh2D.sampleLabels",
+        "CFDLean.FixedMesh.Reconstruction.gradientAt",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.PeriodicMesh2D.displacements",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces._proof_1",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192\n        2 \u2264 N \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2243 C \u2192 CFDLean.PeriodicMesh2D.Face N \u2243 I \u2192 (C \u2192 \u211d) \u2192 I \u2192 \u211d \u00d7 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.displacement_det_ne",
+        "CFDLean.PeriodicMesh2D.displacements",
+        "CFDLean.FixedMesh.Reconstruction.det",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces._proof_1",
+      "raw_type": "\u2200 {N : Nat} {C : Type u_1},\n  LE.le (OfNat.ofNat 2) N \u2192\n    \u2200 (s : Real) (c : Equiv (CFDLean.PeriodicMesh2D.Cell N) C) (k : C),\n      Ne\n        (CFDLean.FixedMesh.Reconstruction.det (CFDLean.PeriodicMesh2D.displacements s (DFunLike.coe c.symm k)).1\n          (CFDLean.PeriodicMesh2D.displacements s (DFunLike.coe c.symm k)).2)\n        (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {C : Type u_1},\n  2 \u2264 N \u2192\n    \u2200 (s : \u211d) (c : CFDLean.PeriodicMesh2D.Cell N \u2243 C) (k : C),\n      CFDLean.FixedMesh.Reconstruction.det (CFDLean.PeriodicMesh2D.displacements s (c.symm k)).1\n          (CFDLean.PeriodicMesh2D.displacements s (c.symm k)).2 \u2260\n        0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces.congr_simp",
+      "raw_type": "\u2200 {N : Nat} {C : Type u_1} {I : Type u_2} (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  Eq mode mode_1 \u2192\n    \u2200 (h : LE.le (OfNat.ofNat 2) N) (s s_1 : Real),\n      Eq s s_1 \u2192\n        \u2200 (c c_1 : Equiv (CFDLean.PeriodicMesh2D.Cell N) C),\n          Eq c c_1 \u2192\n            \u2200 (e e_1 : Equiv (CFDLean.PeriodicMesh2D.Face N) I),\n              Eq e e_1 \u2192\n                \u2200 (v v_1 : C \u2192 Real),\n                  Eq v v_1 \u2192\n                    \u2200 (a a_1 : I),\n                      Eq a a_1 \u2192\n                        Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces mode h s c e v a)\n                          (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces mode_1 h s_1 c_1 e_1 v_1 a_1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {C : Type u_1} {I : Type u_2} (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  mode = mode_1 \u2192\n    \u2200 (h : 2 \u2264 N) (s s_1 : \u211d),\n      s = s_1 \u2192\n        \u2200 (c c_1 : CFDLean.PeriodicMesh2D.Cell N \u2243 C),\n          c = c_1 \u2192\n            \u2200 (e e_1 : CFDLean.PeriodicMesh2D.Face N \u2243 I),\n              e = e_1 \u2192\n                \u2200 (v v_1 : C \u2192 \u211d),\n                  v = v_1 \u2192\n                    \u2200 (a a_1 : I),\n                      a = a_1 \u2192\n                        CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces mode h s c e v a =\n                          CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces mode_1 h s_1 c_1 e_1 v_1 a_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.casesOn",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclNone",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclBJ"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192 Sort u_1) \u2192\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) \u2192\n    (Unit \u2192 motive CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first) \u2192\n      (Unit \u2192 motive CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclNone) \u2192\n        (Unit \u2192 motive CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclBJ) \u2192 motive mode",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.match_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192\n  {C : Type u_1} \u2192\n    {I : Type u_2} \u2192\n      CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192\n        2 \u2264 N \u2192 \u211d \u2192 CFDLean.PeriodicMesh2D.Cell N \u2243 C \u2192 CFDLean.PeriodicMesh2D.Face N \u2243 I \u2192 (C \u2192 \u211d) \u2192 I \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer.congr_simp",
+      "raw_type": "\u2200 {N : Nat} {C : Type u_1} {I : Type u_2} (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  Eq mode mode_1 \u2192\n    \u2200 (h : LE.le (OfNat.ofNat 2) N) (s s_1 : Real),\n      Eq s s_1 \u2192\n        \u2200 (c c_1 : Equiv (CFDLean.PeriodicMesh2D.Cell N) C),\n          Eq c c_1 \u2192\n            \u2200 (e e_1 : Equiv (CFDLean.PeriodicMesh2D.Face N) I),\n              Eq e e_1 \u2192\n                \u2200 (v v_1 : C \u2192 Real),\n                  Eq v v_1 \u2192\n                    \u2200 (f f_1 : I),\n                      Eq f f_1 \u2192\n                        Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer mode h s c e v f)\n                          (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer mode_1 h s_1 c_1 e_1 v_1 f_1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {C : Type u_1} {I : Type u_2} (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  mode = mode_1 \u2192\n    \u2200 (h : 2 \u2264 N) (s s_1 : \u211d),\n      s = s_1 \u2192\n        \u2200 (c c_1 : CFDLean.PeriodicMesh2D.Cell N \u2243 C),\n          c = c_1 \u2192\n            \u2200 (e e_1 : CFDLean.PeriodicMesh2D.Face N \u2243 I),\n              e = e_1 \u2192\n                \u2200 (v v_1 : C \u2192 \u211d),\n                  v = v_1 \u2192\n                    \u2200 (f f_1 : I),\n                      f = f_1 \u2192\n                        CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer mode h s c e v f =\n                          CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer mode_1 h s_1 c_1 e_1 v_1 f_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.match_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer.eq_1",
+      "raw_type": "\u2200 {N : Nat} {C : Type u_1} {I : Type u_2} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N)\n  (s : Real) (c : Equiv (CFDLean.PeriodicMesh2D.Cell N) C) (e : Equiv (CFDLean.PeriodicMesh2D.Face N) I) (v : C \u2192 Real)\n  (f : I),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer mode h s c e v f)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.match_1 (fun x => Real)\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces mode h s c e v f) fun l r =>\n      CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux\n        ((CFDLean.PeriodicMesh2D.geometry h s).interiorArea (DFunLike.coe e.symm f)) l r)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {C : Type u_1} {I : Type u_2} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s : \u211d)\n  (c : CFDLean.PeriodicMesh2D.Cell N \u2243 C) (e : CFDLean.PeriodicMesh2D.Face N \u2243 I) (v : C \u2192 \u211d) (f : I),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer mode h s c e v f =\n    match CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces mode h s c e v f with\n    | (l, r) =>\n      CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux ((CFDLean.PeriodicMesh2D.geometry h s).interiorArea (e.symm f)) l r",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux._proof_2",
+        "CFDLean.Burgers.physicalFlux",
+        "CFDLean.Vector"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Vector 2 \u2192 \u211d \u2192 \u211d \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux._proof_1",
+      "raw_type": "NeZero (HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "NeZero (1 + 1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux._proof_2": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux._proof_2",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(1 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux._proof_2",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux",
+        "CFDLean.Burgers.physicalFlux",
+        "CFDLean.Vector"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux.eq_1",
+      "raw_type": "\u2200 (S : CFDLean.Vector (OfNat.ofNat 2)) (l r : Real),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux S l r)\n    (HSub.hSub\n      (HMul.hMul (HAdd.hAdd (S \u27e80, Fin.instOfNat\u27e9) (S \u27e81, Fin.instOfNat\u27e9))\n        (HDiv.hDiv (HAdd.hAdd (CFDLean.Burgers.physicalFlux l) (CFDLean.Burgers.physicalFlux r)) (OfNat.ofNat 2)))\n      (HMul.hMul\n        (HDiv.hDiv (HMul.hMul (abs (HAdd.hAdd (S \u27e80, Fin.instOfNat\u27e9) (S \u27e81, Fin.instOfNat\u27e9))) (max (abs l) (abs r)))\n          (OfNat.ofNat 2))\n        (HSub.hSub r l)))",
+      "root": true,
+      "type": "\u2200 (S : CFDLean.Vector 2) (l r : \u211d),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux S l r =\n    (S 0 + S 1) * ((CFDLean.Burgers.physicalFlux l + CFDLean.Burgers.physicalFlux r) / 2) -\n      |S 0 + S 1| * max |l| |r| / 2 * (r - l)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192\n    2 \u2264 N \u2192 \u211d \u2192 (CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual.congr_simp",
+      "raw_type": "\u2200 {N : Nat} (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  Eq mode mode_1 \u2192\n    \u2200 (h : LE.le (OfNat.ofNat 2) N) (s s_1 : Real),\n      Eq s s_1 \u2192\n        \u2200 (u u_1 : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n          Eq u u_1 \u2192\n            \u2200 (a a_1 : CFDLean.PeriodicMesh2D.Cell N),\n              Eq a a_1 \u2192\n                Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode h s u a)\n                  (CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode_1 h s_1 u_1 a_1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  mode = mode_1 \u2192\n    \u2200 (h : 2 \u2264 N) (s s_1 : \u211d),\n      s = s_1 \u2192\n        \u2200 (u u_1 : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n          u = u_1 \u2192\n            \u2200 (a a_1 : CFDLean.PeriodicMesh2D.Cell N),\n              a = a_1 \u2192\n                CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode h s u a =\n                  CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode_1 h s_1 u_1 a_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.volume"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192\n    2 \u2264 N \u2192 \u211d \u2192 \u211d \u2192 (CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep.congr_simp",
+      "raw_type": "\u2200 {N : Nat} (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  Eq mode mode_1 \u2192\n    \u2200 (h : LE.le (OfNat.ofNat 2) N) (s s_1 : Real),\n      Eq s s_1 \u2192\n        \u2200 (dt dt_1 : Real),\n          Eq dt dt_1 \u2192\n            \u2200 (u u_1 : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n              Eq u u_1 \u2192\n                \u2200 (a a_1 : CFDLean.PeriodicMesh2D.Cell N),\n                  Eq a a_1 \u2192\n                    Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt u a)\n                      (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode_1 h s_1 dt_1 u_1 a_1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  mode = mode_1 \u2192\n    \u2200 (h : 2 \u2264 N) (s s_1 : \u211d),\n      s = s_1 \u2192\n        \u2200 (dt dt_1 : \u211d),\n          dt = dt_1 \u2192\n            \u2200 (u u_1 : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n              u = u_1 \u2192\n                \u2200 (a a_1 : CFDLean.PeriodicMesh2D.Cell N),\n                  a = a_1 \u2192\n                    CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt u a =\n                      CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode_1 h s_1 dt_1 u_1 a_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep.eq_1",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s dt : Real)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt u)\n    (CFDLean.FixedMesh.step (CFDLean.PeriodicMesh2D.geometry h s).volume dt u\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode h s u))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s dt : \u211d)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt u =\n    CFDLean.FixedMesh.step (CFDLean.PeriodicMesh2D.geometry h s).volume dt u\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode h s u)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.match_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192\n    2 \u2264 N \u2192 \u211d \u2192 (CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) \u2192 CFDLean.PeriodicMesh2D.Face N \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.congr_simp",
+      "raw_type": "\u2200 {N : Nat} (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  Eq mode mode_1 \u2192\n    \u2200 (h : LE.le (OfNat.ofNat 2) N) (s s_1 : Real),\n      Eq s s_1 \u2192\n        \u2200 (u u_1 : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n          Eq u u_1 \u2192\n            \u2200 (f f_1 : CFDLean.PeriodicMesh2D.Face N),\n              Eq f f_1 \u2192\n                Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer mode h s u f)\n                  (CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer mode_1 h s_1 u_1 f_1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  mode = mode_1 \u2192\n    \u2200 (h : 2 \u2264 N) (s s_1 : \u211d),\n      s = s_1 \u2192\n        \u2200 (u u_1 : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n          u = u_1 \u2192\n            \u2200 (f f_1 : CFDLean.PeriodicMesh2D.Face N),\n              f = f_1 \u2192\n                CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer mode h s u f =\n                  CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer mode_1 h s_1 u_1 f_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.match_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.eq_1",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s : Real)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real) (f : CFDLean.PeriodicMesh2D.Face N),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer mode h s u f)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.match_1 (fun x => Real)\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces mode h s u f) fun l r =>\n      CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux ((CFDLean.PeriodicMesh2D.geometry h s).interiorArea f) l r)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s : \u211d) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d)\n  (f : CFDLean.PeriodicMesh2D.Face N),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer mode h s u f =\n    match CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces mode h s u f with\n    | (l, r) => CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux ((CFDLean.PeriodicMesh2D.geometry h s).interiorArea f) l r",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.match_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : \u211d \u00d7 \u211d \u2192 Sort u_1) \u2192 (x : \u211d \u00d7 \u211d) \u2192 ((l r : \u211d) \u2192 motive (l, r)) \u2192 motive x",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual": {
       "axioms": [
         "propext",
@@ -44288,7 +45159,7 @@
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
         "CFDLean.Exec.Mesh2D.Values",
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior"
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.PeriodicBurgers",
@@ -44330,6 +45201,490 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : Nat} [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.residual mode one mesh seam u)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior mesh\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers mode one mesh seam u))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.residual mode one mesh seam u =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior mesh\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers mode one mesh seam u)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.scatter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero",
+      "raw_type": "\u2200 {N : Nat} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid Real N) (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData Real N)\n  (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)),\n  Eq\n    (CFDLean.Exec.Mesh2D.scatter mesh\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith mesh seam (Vector.replicate (HMul.hMul N N) (OfNat.ofNat 0)) u)\n      (Vector.ofFn Fin.elim0))\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.residual CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first (OfNat.ofNat 1) mesh seam\n      u)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u211d N) (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u211d N)\n  (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)),\n  CFDLean.Exec.Mesh2D.scatter mesh\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith mesh seam (Vector.replicate (N * N) 0) u)\n      (Vector.ofFn Fin.elim0) =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.residual CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first 1 mesh seam u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.closed_balance",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_balance",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s : Real)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n  Eq (Finset.univ.sum fun k => CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode h s u k) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s : \u211d) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n  \u2211 k, CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode h s u k = 0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_constant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.PeriodicMesh2D.closure",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux._proof_1",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux._proof_2",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Burgers.physicalFlux",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_constant",
+        "CFDLean.Vector",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer",
+        "CFDLean.FixedMesh.constant_residual"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_constant",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s K : Real)\n  (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode h s (fun x => K) k) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s K : \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode h s (fun x => K) k = 0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Assembly.Interfaces.reindex",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.Exec.Mesh2D.geometry._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine._proof_1_3",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.read",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.scatter",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.congr_simp",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.FixedMesh.residual_reindex",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine._proof_1_1",
+        "CFDLean.Exec.Mesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.read._proof_2",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer",
+        "CFDLean.Exec.Mesh2D.scatter_refines",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior",
+        "_private.CFDLean.Exec.PeriodicBurgersRefinement.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.interfaces_refine",
+        "CFDLean.PeriodicMesh2D.faceIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s : Real)\n  (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)) (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.residual mode (OfNat.ofNat 1)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s) (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s) u)\n      k)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode h s (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u) k)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s : \u211d) (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N))\n  (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.read\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.residual mode 1 (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s) u)\n      k =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode h s (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u) k",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine._proof_1_1",
+      "raw_type": "\u2200 {N : Nat} (j : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Not (LT.lt j.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (j : Fin (2 * (N * N))), \u00ac\u2191j < 2 * (N * N) \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine._proof_1_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine._proof_1_3",
+      "raw_type": "\u2200 {N : Nat} (j : Fin (OfNat.ofNat 0)), Not (LT.lt j.val (OfNat.ofNat 0)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (j : Fin 0), \u00ac\u2191j < 0 \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_reindex",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer.congr_simp",
+        "CFDLean.FixedMesh.residual_reindex",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_reindex",
+      "raw_type": "\u2200 {N : Nat} {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s : Real)\n  (c : Equiv (CFDLean.PeriodicMesh2D.Cell N) C) (e : Equiv (CFDLean.PeriodicMesh2D.Face N) I)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real) (k : CFDLean.PeriodicMesh2D.Cell N),\n  Eq\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual mode h s c e (Function.comp u (DFunLike.coe c.symm))\n      (DFunLike.coe c k))\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode h s u k)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s : \u211d) (c : CFDLean.PeriodicMesh2D.Cell N \u2243 C)\n  (e : CFDLean.PeriodicMesh2D.Face N \u2243 I) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) (k : CFDLean.PeriodicMesh2D.Cell N),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual mode h s c e (u \u2218 \u21d1c.symm) (c k) =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual mode h s u k",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.scatter",
+        "CFDLean.Exec.Scalar.toZero"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    {N : \u2115} \u2192\n      CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N \u2192\n        CFDLean.Exec.Mesh2D.Values \u03b1 (2 * (N * N)) \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed.match_1",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_4",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Scalar.toZero"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192 {N : \u2115} \u2192 [inst : LT \u03b1] \u2192 [DecidableLT \u03b1] \u2192 \u03b1 \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 (N * N) \u2192 \u03b1 \u00d7 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed.match_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 (motive : \u03b1 \u00d7 \u2115 \u2192 Sort u_1) \u2192 (x : \u03b1 \u00d7 \u2115) \u2192 ((best : \u03b1) \u2192 (cell : \u2115) \u2192 motive (best, cell)) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.sspWith_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith_zero",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.sspWith_zero",
+      "raw_type": "\u2200 {N : Nat} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid Real N) (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData Real N)\n  (dt : Real) (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)),\n  And\n    (Eq\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With\n        (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith mesh seam\n          (Vector.replicate (HMul.hMul N N) (OfNat.ofNat 0)) dt)\n        u)\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2 CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first (OfNat.ofNat 1) mesh seam\n        dt u))\n    (Eq\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With\n        (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith mesh seam\n          (Vector.replicate (HMul.hMul N N) (OfNat.ofNat 0)) dt)\n        u)\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3 CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first (OfNat.ofNat 1) mesh seam\n        dt u))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u211d N) (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u211d N)\n  (dt : \u211d) (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With\n        (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith mesh seam (Vector.replicate (N * N) 0) dt) u =\n      CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2 CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first 1 mesh seam dt u \u2227\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With\n        (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith mesh seam (Vector.replicate (N * N) 0) dt) u =\n      CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3 CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first 1 mesh seam dt u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.SSP.ssprk3",
+        "CFDLean.Time.SSP.ssprk3_linear",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_balance",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Time.SSP.ssprk2",
+        "CFDLean.Time.SSP.ssprk2_linear",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_balance",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s dt : Real)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n  And\n    (Eq\n      (DFunLike.coe (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s)\n        (CFDLean.Time.SSP.ssprk2 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt) u))\n      (DFunLike.coe (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) u))\n    (Eq\n      (DFunLike.coe (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s)\n        (CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt) u))\n      (DFunLike.coe (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) u))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s dt : \u211d)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n  (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s)\n        (CFDLean.Time.SSP.ssprk2 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt) u) =\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) u \u2227\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s)\n        (CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt) u) =\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_constant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_constant",
+        "CFDLean.Time.SSP.ssprk3",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Time.SSP.ssprk3_fixed",
+        "CFDLean.Time.SSP.ssprk2_fixed",
+        "CFDLean.Time.SSP.ssprk2",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_constant",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s dt K : Real),\n  And (Eq (CFDLean.Time.SSP.ssprk2 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt) fun x => K) fun x => K)\n    (Eq (CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt) fun x => K) fun x => K)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s dt K : \u211d),\n  ((CFDLean.Time.SSP.ssprk2 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt) fun x => K) = fun x => K) \u2227\n    (CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt) fun x => K) = fun x => K",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.SSP.ssprk3",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_reindex",
+        "CFDLean.Time.SSP.ssprk3._proof_1",
+        "CFDLean.Time.SSP.ssprk2._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Time.SSP.ssprk2",
+        "CFDLean.Time.SSP.ssprk3._proof_2",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_reindex",
+      "raw_type": "\u2200 {N : Nat} {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s dt : Real)\n  (c : Equiv (CFDLean.PeriodicMesh2D.Cell N) C) (e : Equiv (CFDLean.PeriodicMesh2D.Face N) I)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n  And\n    (Eq\n      (CFDLean.Time.SSP.ssprk2 (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep mode h s dt c e)\n        (Function.comp u (DFunLike.coe c.symm)))\n      (Function.comp (CFDLean.Time.SSP.ssprk2 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt) u)\n        (DFunLike.coe c.symm)))\n    (Eq\n      (CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep mode h s dt c e)\n        (Function.comp u (DFunLike.coe c.symm)))\n      (Function.comp (CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt) u)\n        (DFunLike.coe c.symm)))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s dt : \u211d) (c : CFDLean.PeriodicMesh2D.Cell N \u2243 C)\n  (e : CFDLean.PeriodicMesh2D.Face N \u2243 I) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n  CFDLean.Time.SSP.ssprk2 (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep mode h s dt c e) (u \u2218 \u21d1c.symm) =\n      CFDLean.Time.SSP.ssprk2 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt) u \u2218 \u21d1c.symm \u2227\n    CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep mode h s dt c e) (u \u2218 \u21d1c.symm) =\n      CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt) u \u2218 \u21d1c.symm",
+      "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2": {
       "axioms": [
@@ -44387,6 +45742,30 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : Nat} [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (dt : \u03b1) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2 mode one mesh seam dt u)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler mode one mesh seam dt) u)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (dt : \u03b1) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2 mode one mesh seam dt u =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler mode one mesh seam dt) u",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With": {
       "axioms": [
         "propext",
@@ -44416,6 +45795,58 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : Nat}\n  (euler : CFDLean.Exec.Mesh2D.Values \u03b1 n \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n) (u : CFDLean.Exec.Mesh2D.Values \u03b1 n),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With euler u)\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend CFDLean.Exec.Scalar.half u CFDLean.Exec.Scalar.half (euler (euler u)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : \u2115}\n  (euler : CFDLean.Exec.Mesh2D.Values \u03b1 n \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n) (u : CFDLean.Exec.Mesh2D.Values \u03b1 n),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With euler u =\n    CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend CFDLean.Exec.Scalar.half u CFDLean.Exec.Scalar.half (euler (euler u))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2",
+        "CFDLean.Time.SSP.ssprk2._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.read",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend",
+        "CFDLean.Time.SSP.ssprk2",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep",
+        "CFDLean.Exec.instScalarReal._proof_1",
+        "_private.CFDLean.Exec.PeriodicBurgersRefinement.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.read_blend"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s dt : Real)\n  (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)),\n  Eq\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2 mode (OfNat.ofNat 1) (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s) dt u))\n    (CFDLean.Time.SSP.ssprk2 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt)\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s dt : \u211d)\n  (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.read\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2 mode 1 (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s) dt u) =\n    CFDLean.Time.SSP.ssprk2 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt)\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u)",
+      "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3": {
       "axioms": [
@@ -44473,6 +45904,30 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : Nat} [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (dt : \u03b1) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3 mode one mesh seam dt u)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler mode one mesh seam dt) u)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (dt : \u03b1) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3 mode one mesh seam dt u =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler mode one mesh seam dt) u",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With": {
       "axioms": [
         "propext",
@@ -44506,6 +45961,242 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.third",
+        "CFDLean.Exec.Scalar.twoThirds",
+        "CFDLean.Exec.Scalar.quarter",
+        "CFDLean.Exec.Scalar.threeQuarters",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend",
+        "CFDLean.Exec.Mesh2D.Values"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : Nat}\n  (euler : CFDLean.Exec.Mesh2D.Values \u03b1 n \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n) (u : CFDLean.Exec.Mesh2D.Values \u03b1 n),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With euler u)\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend CFDLean.Exec.Scalar.third u CFDLean.Exec.Scalar.twoThirds\n      (euler\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend CFDLean.Exec.Scalar.threeQuarters u CFDLean.Exec.Scalar.quarter\n          (euler (euler u)))))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : \u2115}\n  (euler : CFDLean.Exec.Mesh2D.Values \u03b1 n \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n) (u : CFDLean.Exec.Mesh2D.Values \u03b1 n),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With euler u =\n    CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend CFDLean.Exec.Scalar.third u CFDLean.Exec.Scalar.twoThirds\n      (euler\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend CFDLean.Exec.Scalar.threeQuarters u CFDLean.Exec.Scalar.quarter\n          (euler (euler u))))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.SSP.ssprk3",
+        "CFDLean.Time.SSP.ssprk3._proof_1",
+        "CFDLean.Exec.instScalarReal._proof_3",
+        "CFDLean.Exec.instScalarReal._proof_2",
+        "CFDLean.Time.SSP.ssprk2._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.read",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Time.SSP.ssprk3._proof_2",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep",
+        "CFDLean.Exec.instScalarReal._proof_1",
+        "_private.CFDLean.Exec.PeriodicBurgersRefinement.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.read_blend"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s dt : Real)\n  (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)),\n  Eq\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3 mode (OfNat.ofNat 1) (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s) dt u))\n    (CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt)\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s dt : \u211d)\n  (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.read\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3 mode 1 (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s) dt u) =\n    CFDLean.Time.SSP.ssprk3 (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt)\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations.match_1",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    {N : \u2115} \u2192\n      [inst : LT \u03b1] \u2192\n        [DecidableLT \u03b1] \u2192\n          CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192\n            \u03b1 \u2192\n              CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N \u2192\n                CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192\n                  CFDLean.Exec.Mesh2D.Values \u03b1 (N * N) \u2192 CFDLean.Exec.Mesh2D.Values (\u03b1 \u00d7 \u03b1 \u00d7 \u03b1) (2 * (N * N))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations.match_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 (motive : \u03b1 \u00d7 \u03b1 \u2192 Sort u_1) \u2192 (x : \u03b1 \u00d7 \u03b1) \u2192 ((left right : \u03b1) \u2192 motive (left, right)) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.PeriodicMesh2D.cellSet",
+        "CFDLean.PeriodicMesh2D.volume_geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.step_closed",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer",
+        "CFDLean.PeriodicMesh2D.spacing",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_balance",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s dt : Real)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n  Eq\n    (DFunLike.coe (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s)\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt u))\n    (DFunLike.coe (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) u)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s dt : \u211d)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n  (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt u) =\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_constant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_constant",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.FixedMesh.step_zero_residual",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_constant",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s dt K : Real),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt fun x => K) fun x => K",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s dt K : \u211d),\n  (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt fun x => K) = fun x => K",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_reindex",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual.congr_simp",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refResidual",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_reindex",
+      "raw_type": "\u2200 {N : Nat} {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s dt : Real)\n  (c : Equiv (CFDLean.PeriodicMesh2D.Cell N) C) (e : Equiv (CFDLean.PeriodicMesh2D.Face N) I)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep mode h s dt c e (Function.comp u (DFunLike.coe c.symm)))\n    (Function.comp (CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt u) (DFunLike.coe c.symm))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {C : Type u_1} {I : Type u_2} [inst : DecidableEq C] [inst_1 : Fintype I]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s dt : \u211d) (c : CFDLean.PeriodicMesh2D.Cell N \u2243 C)\n  (e : CFDLean.PeriodicMesh2D.Face N \u2243 I) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.movedStep mode h s dt c e (u \u2218 \u21d1c.symm) =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep mode h s dt u \u2218 \u21d1c.symm",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith": {
       "axioms": [
         "propext",
@@ -44526,7 +46217,7 @@
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.Mesh2D.Mesh.interior",
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
         "CFDLean.Exec.Mesh2D.Interior.neighbor",
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_6",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients"
@@ -44570,10 +46261,10 @@
         "Quot.sound"
       ],
       "direct": [
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1",
         "CFDLean.Exec.Mesh2D.Interior.owner",
         "CFDLean.Exec.Mesh2D.Interior",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.Mesh2D.Mesh.interior"
       ],
@@ -44591,9 +46282,9 @@
         "Quot.sound"
       ],
       "direct": [
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1",
         "CFDLean.Exec.Mesh2D.Interior",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.Mesh2D.Mesh.interior",
         "CFDLean.Exec.Mesh2D.Interior.neighbor"
@@ -44628,13 +46319,13 @@
         "Quot.sound"
       ],
       "direct": [
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1",
         "CFDLean.Exec.Mesh2D.Interior.owner",
         "CFDLean.Exec.Mesh2D.Interior",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.Mesh2D.Mesh.interior",
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_2"
       ],
       "kind": "theorem",
@@ -44651,13 +46342,13 @@
         "Quot.sound"
       ],
       "direct": [
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1",
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_3",
         "CFDLean.Exec.Mesh2D.Interior",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.Mesh2D.Mesh.interior",
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
         "CFDLean.Exec.Mesh2D.Interior.neighbor"
       ],
       "kind": "theorem",
@@ -44734,6 +46425,207 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_4",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData.offsets",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_5",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_6",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : Nat} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (\u03c6 u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith mesh seam \u03c6 u)\n    (Vector.ofFn fun j =>\n      let f := getElem mesh.interior j \u22ef;\n      have offset := getElem seam.offsets j \u22ef;\n      Prod.mk\n        (HAdd.hAdd (getElem u f.owner \u22ef)\n          (CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair\n            (getElem\n              (Vector.ofFn fun i =>\n                CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair (getElem \u03c6 i \u22ef)\n                  (getElem (CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients seam u) i \u22ef))\n              f.owner \u22ef)\n            offset.1))\n        (HAdd.hAdd (getElem u f.neighbor \u22ef)\n          (CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair\n            (getElem\n              (Vector.ofFn fun i =>\n                CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair (getElem \u03c6 i \u22ef)\n                  (getElem (CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients seam u) i \u22ef))\n              f.neighbor \u22ef)\n            offset.2)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (\u03c6 u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith mesh seam \u03c6 u =\n    Vector.ofFn fun j =>\n      let f := mesh.interior[j];\n      have offset := seam.offsets[j];\n      (u[f.owner] +\n          CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair\n            (Vector.ofFn fun i =>\n                CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair \u03c6[i]\n                  (CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients seam u)[i])[f.owner]\n            offset.1,\n        u[f.neighbor] +\n          CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair\n            (Vector.ofFn fun i =>\n                CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair \u03c6[i]\n                  (CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients seam u)[i])[f.neighbor]\n            offset.2)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_4",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._proof_1",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData.offsets",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._proof_2",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_5",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._proof_3",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_6",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero",
+      "raw_type": "\u2200 {N : Nat} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid Real N) (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData Real N)\n  (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith mesh seam (Vector.replicate (HMul.hMul N N) (OfNat.ofNat 0)) u)\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first (OfNat.ofNat 1) mesh seam u)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u211d N) (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u211d N)\n  (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith mesh seam (Vector.replicate (N * N) 0) u =\n    CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first 1 mesh seam u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_constant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt",
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refFactor",
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient_constant",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_zero"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_constant",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s K : Real)\n  (f : CFDLean.PeriodicMesh2D.Face N),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces mode h s (fun x => K) f) (Prod.mk K K)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s K : \u211d) (f : CFDLean.PeriodicMesh2D.Face N),\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces mode h s (fun x => K) f = (K, K)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.read",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine._proof_1",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces",
+        "CFDLean.PeriodicMesh2D.faceIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s : Real)\n  (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)) (f : CFDLean.PeriodicMesh2D.Face N),\n  Eq\n    (getElem\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces mode (OfNat.ofNat 1) (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s) u)\n      (DFunLike.coe (CFDLean.PeriodicMesh2D.faceIndex N) f) \u22ef)\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces mode h s (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u) f)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s : \u211d) (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N))\n  (f : CFDLean.PeriodicMesh2D.Face N),\n  (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces mode 1 (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s) u)[(CFDLean.PeriodicMesh2D.faceIndex N) f] =\n    CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces mode h s (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u) f",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.faceIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine._proof_1",
+      "raw_type": "\u2200 {N : Nat} (f : CFDLean.PeriodicMesh2D.Face N),\n  Not (LT.lt (DFunLike.coe (CFDLean.PeriodicMesh2D.faceIndex N) f).val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) \u2192\n    False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (f : CFDLean.PeriodicMesh2D.Face N), \u00ac\u2191((CFDLean.PeriodicMesh2D.faceIndex N) f) < 2 * (N * N) \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt",
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_reindex",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first",
+        "CFDLean.PeriodicMesh2D.faceOffsets",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.PeriodicMesh2D.displacement_det_ne",
+        "CFDLean.ScalarMUSCL.factorAt",
+        "CFDLean.ScalarMUSCL.reindexInc",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refFactor",
+        "CFDLean.ScalarMUSCL.tracesWithFactor",
+        "CFDLean.FixedMesh.Reconstruction.reindexStencil",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces.match_1",
+        "CFDLean.PeriodicMesh2D.sampleLabels",
+        "CFDLean.FixedMesh.Reconstruction.gradientAt",
+        "CFDLean.PeriodicScalarMUSCL.rawGradient",
+        "CFDLean.PeriodicScalarMUSCL.incidences",
+        "CFDLean.PeriodicMesh2D.displacements",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.casesOn",
+        "CFDLean.FixedMesh.Reconstruction.gradientAt_reindex",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refFactor.congr_simp",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces._proof_1",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclNone",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclBJ",
+        "CFDLean.ScalarMUSCL.factorAt_reindex",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_reindex",
+      "raw_type": "\u2200 {N : Nat} {C : Type u_1} {I : Type u_2} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N)\n  (s : Real) (c : Equiv (CFDLean.PeriodicMesh2D.Cell N) C) (e : Equiv (CFDLean.PeriodicMesh2D.Face N) I)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real) (f : CFDLean.PeriodicMesh2D.Face N),\n  Eq\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces mode h s c e (Function.comp u (DFunLike.coe c.symm))\n      (DFunLike.coe e f))\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces mode h s u f)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {C : Type u_1} {I : Type u_2} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s : \u211d)\n  (c : CFDLean.PeriodicMesh2D.Cell N \u2243 C) (e : CFDLean.PeriodicMesh2D.Face N \u2243 I)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) (f : CFDLean.PeriodicMesh2D.Face N),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces mode h s c e (u \u2218 \u21d1c.symm) (e f) =\n    CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces mode h s u f",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers": {
       "axioms": [
         "propext",
@@ -44744,7 +46636,7 @@
         "CFDLean.Exec.Scalar",
         "CFDLean.Exec.Mesh2D.Periodic.SeamData",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces"
@@ -44790,6 +46682,162 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : Nat} [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers mode one mesh seam u)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom mesh\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces mode one mesh seam u))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers mode one mesh seam u =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom mesh\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces mode one mesh seam u)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    {N : \u2115} \u2192\n      CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N \u2192\n        CFDLean.Exec.Mesh2D.Values (\u03b1 \u00d7 \u03b1) (2 * (N * N)) \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 (2 * (N * N))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1",
+      "raw_type": "\u2200 {N : Nat} (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Not (LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (f : Fin (2 * (N * N))), \u00ac\u2191f < 2 * (N * N) \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
+      "raw_type": "\u2200 {N : Nat} (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (f : Fin (2 * (N * N))), \u2191f < 2 * (N * N)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : Nat} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (pairs : CFDLean.Exec.Mesh2D.Values (Prod \u03b1 \u03b1) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom mesh pairs)\n    (Vector.ofFn fun f =>\n      CFDLean.Exec.Mesh2D.PeriodicBurgers.flux (getElem mesh.interior f \u22ef).area (getElem pairs f \u22ef).1\n        (getElem pairs f \u22ef).2)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (pairs : CFDLean.Exec.Mesh2D.Values (\u03b1 \u00d7 \u03b1) (2 * (N * N))),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom mesh pairs =\n    Vector.ofFn fun f => CFDLean.Exec.Mesh2D.PeriodicBurgers.flux mesh.interior[f].area pairs[f].1 pairs[f].2",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith": {
       "axioms": [
         "propext",
@@ -44799,7 +46847,7 @@
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith",
         "CFDLean.Exec.Scalar",
         "CFDLean.Exec.Mesh2D.Periodic.SeamData",
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
         "CFDLean.Exec.Mesh2D.Values"
       ],
@@ -44843,6 +46891,136 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith",
+        "CFDLean.Exec.Mesh2D.Values"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : Nat} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (\u03c6 u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith mesh seam \u03c6 u)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom mesh\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith mesh seam \u03c6 u))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (\u03c6 u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith mesh seam \u03c6 u =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom mesh\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith mesh seam \u03c6 u)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero",
+      "raw_type": "\u2200 {N : Nat} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid Real N) (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData Real N)\n  (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith mesh seam (Vector.replicate (HMul.hMul N N) (OfNat.ofNat 0)) u)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first (OfNat.ofNat 1) mesh\n      seam u)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u211d N) (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u211d N)\n  (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith mesh seam (Vector.replicate (N * N) 0) u =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first 1 mesh seam u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.Mesh2D.Periodic.geometry_refines",
+        "CFDLean.Exec.Mesh2D.geometry._proof_2",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.read",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Exec.Mesh2D.areaVector",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine._proof_1",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
+        "CFDLean.Exec.Mesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh",
+        "CFDLean.PeriodicMesh2D.faceIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s : Real)\n  (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)) (f : CFDLean.PeriodicMesh2D.Face N),\n  Eq\n    (getElem\n      (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers mode (OfNat.ofNat 1)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s) (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s) u)\n      (DFunLike.coe (CFDLean.PeriodicMesh2D.faceIndex N) f) \u22ef)\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer mode h s (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u) f)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s : \u211d) (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N))\n  (f : CFDLean.PeriodicMesh2D.Face N),\n  (CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers mode 1 (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s)\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s) u)[(CFDLean.PeriodicMesh2D.faceIndex N) f] =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer mode h s (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u) f",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_reindex": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_reindex",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTraces",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.realFlux",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_reindex",
+      "raw_type": "\u2200 {N : Nat} {C : Type u_1} {I : Type u_2} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N)\n  (s : Real) (c : Equiv (CFDLean.PeriodicMesh2D.Cell N) C) (e : Equiv (CFDLean.PeriodicMesh2D.Face N) I)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real) (f : CFDLean.PeriodicMesh2D.Face N),\n  Eq\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer mode h s c e (Function.comp u (DFunLike.coe c.symm))\n      (DFunLike.coe e f))\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer mode h s u f)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {C : Type u_1} {I : Type u_2} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s : \u211d)\n  (c : CFDLean.PeriodicMesh2D.Cell N \u2243 C) (e : CFDLean.PeriodicMesh2D.Face N \u2243 I)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) (f : CFDLean.PeriodicMesh2D.Face N),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.movedTransfer mode h s c e (u \u2218 \u21d1c.symm) (e f) =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.refTransfer mode h s u f",
+      "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid": {
       "axioms": [],
@@ -47094,6 +49272,25 @@
       "type": "{N : \u2115} \u2192\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192\n    2 \u2264 N \u2192 \u211d \u2192 (CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d) \u2192 CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d",
       "unsafe": false
     },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refFactor.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refFactor",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refFactor.congr_simp",
+      "raw_type": "\u2200 {N : Nat} (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  Eq mode mode_1 \u2192\n    \u2200 (h : LE.le (OfNat.ofNat 2) N) (s s_1 : Real),\n      Eq s s_1 \u2192\n        \u2200 (u u_1 : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n          Eq u u_1 \u2192\n            \u2200 (a a_1 : CFDLean.PeriodicMesh2D.Cell N),\n              Eq a a_1 \u2192\n                Eq (CFDLean.Exec.Mesh2D.PeriodicMUSCL.refFactor mode h s u a)\n                  (CFDLean.Exec.Mesh2D.PeriodicMUSCL.refFactor mode_1 h s_1 u_1 a_1)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode mode_1 : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode),\n  mode = mode_1 \u2192\n    \u2200 (h : 2 \u2264 N) (s s_1 : \u211d),\n      s = s_1 \u2192\n        \u2200 (u u_1 : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n          u = u_1 \u2192\n            \u2200 (a a_1 : CFDLean.PeriodicMesh2D.Cell N),\n              a = a_1 \u2192\n                CFDLean.Exec.Mesh2D.PeriodicMUSCL.refFactor mode h s u a =\n                  CFDLean.Exec.Mesh2D.PeriodicMUSCL.refFactor mode_1 h s_1 u_1 a_1",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refFactor.eq_1": {
       "axioms": [
         "propext",
@@ -47748,6 +49945,22 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair.eq_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.Area"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (a : \u03b1) (v : CFDLean.Exec.Mesh2D.Area \u03b1),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair a v) (Prod.mk (HMul.hMul a v.1) (HMul.hMul a v.2))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (a : \u03b1) (v : CFDLean.Exec.Mesh2D.Area \u03b1),\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair a v = (a * v.1, a * v.2)",
+      "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.solve": {
       "axioms": [],
@@ -200022,190 +202235,71 @@
       "type": "\u2200 {n : \u2115} [inst : NeZero n] (widths : Array \u211d) (hw : widths.size = n)\n  (hpos : \u2200 (i : \u2115) (hi : i < widths.size), 0 < widths[i]) (dt m M : \u211d),\n  (\u2200 (i : \u2115) (hi : i < widths.size), 8 * dt * max |m| |M| \u2264 widths[i]) \u2192\n    \u2200 (j : ZMod n), 8 * dt * max |m| |M| \u2264 (CFDLean.Exec.meshOf widths hw hpos).width j",
       "unsafe": false
     },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior": {
+    "_private.CFDLean.Exec.PeriodicBurgersRefinement.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.interfaces_refine": {
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Exec.Scalar",
+        "CFDLean.Assembly.Interfaces.reindex",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.Assembly.Interfaces.mk.injEq",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.Assembly.Interfaces.mk",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.Periodic.geometry_refines",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Assembly.Interfaces",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Assembly.Interfaces.casesOn",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.Exec.Mesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh",
+        "CFDLean.PeriodicMesh2D.faceIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "_private.CFDLean.Exec.PeriodicBurgersRefinement.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.interfaces_refine",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real),\n  Eq (CFDLean.Exec.Mesh2D.geometry (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s)).interfaces\n    ((CFDLean.PeriodicMesh2D.geometry h s).interfaces.reindex (CFDLean.PeriodicMesh2D.cellIndex N)\n      (CFDLean.PeriodicMesh2D.faceIndex N) (Equiv.refl (Fin (OfNat.ofNat 0))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d),\n  (CFDLean.Exec.Mesh2D.geometry (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s)).interfaces =\n    (CFDLean.PeriodicMesh2D.geometry h s).interfaces.reindex (CFDLean.PeriodicMesh2D.cellIndex N)\n      (CFDLean.PeriodicMesh2D.faceIndex N) (Equiv.refl (Fin 0))",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.PeriodicBurgersRefinement.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.read_blend": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
         "CFDLean.Exec.Scalar.toAdd",
-        "CFDLean.Exec.Scalar.toSub",
-        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend._proof_2",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.read",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend",
         "CFDLean.Exec.Mesh2D.Values",
-        "CFDLean.Exec.Mesh2D.scatter",
-        "CFDLean.Exec.Scalar.toZero"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior",
-      "raw_type": null,
-      "root": true,
-      "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    {N : \u2115} \u2192\n      CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N \u2192\n        CFDLean.Exec.Mesh2D.Values \u03b1 (2 * (N * N)) \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)",
-      "unsafe": false
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg._closed_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior._redArg._closed_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.Mesh2D.Interior.area",
-        "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux",
-        "CFDLean.Exec.Mesh2D.Interior",
-        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
-        "CFDLean.Exec.Mesh2D.Values",
-        "CFDLean.Exec.Mesh2D.Mesh.interior",
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom",
-      "raw_type": null,
-      "root": true,
-      "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    {N : \u2115} \u2192\n      CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N \u2192\n        CFDLean.Exec.Mesh2D.Values (\u03b1 \u00d7 \u03b1) (2 * (N * N)) \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 (2 * (N * N))",
-      "unsafe": false
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1",
-      "raw_type": "\u2200 {N : Nat} (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Not (LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) \u2192 False",
-      "root": true,
-      "type": "\u2200 {N : \u2115} (f : Fin (2 * (N * N))), \u00ac\u2191f < 2 * (N * N) \u2192 False",
-      "unsafe": false
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1"
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.read._proof_2"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
-      "raw_type": "\u2200 {N : Nat} (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "name": "_private.CFDLean.Exec.PeriodicBurgersRefinement.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.read_blend",
+      "raw_type": "\u2200 {N : Nat} (p q : Real) (u v : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend p u q v))\n    (HAdd.hAdd (HSMul.hSMul p (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u))\n      (HSMul.hSMul q (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read v)))",
       "root": true,
-      "type": "\u2200 {N : \u2115} (f : Fin (2 * (N * N))), \u2191f < 2 * (N * N)",
+      "type": "\u2200 {N : \u2115} (p q : \u211d) (u v : CFDLean.Exec.Mesh2D.Values \u211d (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend p u q v) =\n    p \u2022 CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u + q \u2022 CFDLean.Exec.Mesh2D.PeriodicMUSCL.read v",
       "unsafe": false
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._lam_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._lam_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._lam_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.PeriodicBurgers",
-      "name": "_private.CFDLean.Exec.PeriodicBurgers.0.CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._lam_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
     },
     "_private.CFDLean.Exec.PeriodicMUSCL.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.noBoundary": {
       "axioms": [
@@ -208704,7 +210798,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 819,
+  "catalog_entries": 843,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -209308,5 +211402,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 819
+  "raw_types_checked": 843
 }
