@@ -1,0 +1,51 @@
+name: E1W study replay
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - .github/workflows/e1w-study.yml
+      - benchmarks/ReviewCases/e1w_study_oracle.py
+      - references/E1W-study.md
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Record revision and runtime
+        run: |
+          mkdir e1w-replay
+          {
+            git rev-parse HEAD
+            sha256sum benchmarks/ReviewCases/e1{e_euler,i_burgers,p_propagation,s_ssprk3,w_study}_oracle.py
+            python3 --version
+            uname -sm
+            lscpu | awk -F: '/^Model name/ {print $2}'
+          } | tee e1w-replay/environment.txt
+      - name: Check controls
+        run: python3 benchmarks/ReviewCases/e1w_study_oracle.py check | tee e1w-replay/check.txt
+      - name: Measure Burgers
+        run: |
+          python3 benchmarks/ReviewCases/e1w_study_oracle.py burgers --details e1w-replay/burgers.jsonl |
+            tee e1w-replay/burgers.md
+      - name: Measure Euler
+        run: |
+          python3 benchmarks/ReviewCases/e1w_study_oracle.py euler --details e1w-replay/euler.jsonl |
+            tee e1w-replay/euler.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: e1w-study-replay
+          path: e1w-replay
+          if-no-files-found: error
