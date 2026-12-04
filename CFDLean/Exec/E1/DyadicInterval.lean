@@ -12,6 +12,7 @@ namespace CFDLean.Exec.E1.Interval
 inductive Failure where
   | invalidParameters | nonfinite | shape | resourceLimit | undefinedDivision
   | endpointLimit | wordBinding | widthBudget | errorBudget
+  | undecidedSign
   deriving DecidableEq, Repr
 
 private def scale (p : Nat) : ℚ := 2 ^ p

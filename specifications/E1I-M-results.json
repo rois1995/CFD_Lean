@@ -1,7 +1,7 @@
 {
   "scope": "specifications/E1I-M-limiter-proposal.md",
   "scope_sha256": "1b2ccc235fca5898fee55a432f6137bd972d45bf77c942c5396cb3c38993dfe8",
-  "status": "frozen",
+  "status": "accepted",
   "kernel_revision": "4f45bbad0af866ce6d20ab509aa3ad08188985c8",
   "toolchain": "leanprover/lean4:v4.36.0",
   "kernel_source_sha256": {
@@ -44,17 +44,28 @@
     {
       "id": "E1I-M-1",
       "claim": "Limiter and stage inclusion with a complete audit of determined periodic slope guards",
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.auditSign_agrees",
+        "CFDLean.Exec.E1.Interval.audit_guard_agrees",
+        "CFDLean.Exec.E1.Interval.limiterSlope_fits",
+        "CFDLean.Exec.E1.Interval.auditedStep_eq",
+        "CFDLean.Exec.E1.Interval.auditedStep_fits"
+      ]
     },
     {
       "id": "E1I-M-2",
       "claim": "Sound Burgers MUSCL word binding and per-prefix arithmetic bounds for FE, SSPRK2 and SSPRK3",
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.musclAdapter_sound",
+        "CFDLean.Exec.E1.Interval.checkMuscl_sound"
+      ]
     },
     {
       "id": "E1I-M-3",
       "claim": "Opt-in fv1d case-file evidence with complete step coverage and build and scope validation",
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.musclScopeReason_none_iff"
+      ]
     },
     {
       "id": "E1I-M-4",
@@ -62,9 +73,12 @@
       "declarations": [],
       "controls": [
         "benchmarks/ReviewCases/e1im_muscl_oracle.py",
-        "benchmarks/ReviewCases/e1im_case_fixtures.py"
+        "benchmarks/ReviewCases/e1im_case_fixtures.py",
+        "benchmarks/E1IntervalLimiterReplay.lean",
+        "benchmarks/ReviewCases/e1im_driver_replay.py"
       ]
     }
   ],
-  "freeze_record": "reviews/E1I-M/Contract_Freeze.md"
+  "freeze_record": "reviews/E1I-M/Contract_Freeze.md",
+  "acceptance": "reviews/E1I-M/Acceptance.md"
 }

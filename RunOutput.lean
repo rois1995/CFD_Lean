@@ -6,11 +6,16 @@ import Init.Data.Rat
 namespace RunOutput
 open Lean System
 
+structure IntervalLimits where
+  width : Rat
+  error : Rat
+
 structure Options where
   directory : FilePath
   every : Nat
   e1Budget : Option Rat
   e1sBudget : Option Rat
+  interval : Option IntervalLimits := none
 
 private def parseBudget (flag value : String) : Except String Rat := do
   let error := flag ++ " needs a nonnegative rational NUM/DEN with positive denominator"
@@ -19,33 +24,48 @@ private def parseBudget (flag value : String) : Except String Rat := do
   let some (d+1) := den.toNat? | throw error
   return Rat.divInt n (d+1)
 
-def parse (args : List String) : Except String (List String × Option Options) :=
-  loop args [] none none none none
+def parse (args : List String) (enableInterval : Bool := false) :
+    Except String (List String × Option Options) :=
+  loop args [] none none none none (none, none)
 where
   loop : List String → List String → Option FilePath → Option Nat → Option Rat → Option Rat →
-      Except String (List String × Option Options)
-    | [], kept, some path, every, budget, trajectory =>
-      .ok (kept.reverse, some ⟨path, every.getD 1, budget, trajectory⟩)
-    | [], kept, none, none, none, none => .ok (kept.reverse, none)
-    | [], _, none, _, _, some _ => .error "--e1s-budget requires --output"
-    | [], _, none, _, some _, _ => .error "--e1-budget requires --output"
-    | [], _, none, some _, _, _ => .error "--snapshot-every requires --output"
-    | "--output" :: path :: rest, kept, none, every, budget, trajectory =>
+      (Option Rat × Option Rat) → Except String (List String × Option Options)
+    | [], _, _, _, _, _, (some _, none) => .error "--e1i-budget requires --e1i-width"
+    | [], _, _, _, _, _, (none, some _) => .error "--e1i-width requires --e1i-budget"
+    | [], _, none, _, _, _, (some _, some _) => .error "--e1i-budget and --e1i-width require --output"
+    | [], kept, some path, every, budget, trajectory, (err, width) =>
+      .ok (kept.reverse, some ⟨path, every.getD 1, budget, trajectory,
+        err.bind (fun e => width.map (fun w => ⟨w, e⟩))⟩)
+    | [], kept, none, none, none, none, (none, none) => .ok (kept.reverse, none)
+    | [], _, none, _, _, some _, _ => .error "--e1s-budget requires --output"
+    | [], _, none, _, some _, _, _ => .error "--e1-budget requires --output"
+    | [], _, none, some _, _, _, _ => .error "--snapshot-every requires --output"
+    | "--output" :: path :: rest, kept, none, every, budget, trajectory, interval =>
       if path.isEmpty || path.startsWith "--" then .error "--output needs a directory"
-      else loop rest kept (some ⟨path⟩) every budget trajectory
-    | "--snapshot-every" :: count :: rest, kept, path, none, budget, trajectory =>
+      else loop rest kept (some ⟨path⟩) every budget trajectory interval
+    | "--snapshot-every" :: count :: rest, kept, path, none, budget, trajectory, interval =>
       match count.toNat? with
-      | some (n+1) => loop rest kept path (some (n+1)) budget trajectory
+      | some (n+1) => loop rest kept path (some (n+1)) budget trajectory interval
       | _ => .error "--snapshot-every needs a positive step count"
-    | "--e1-budget" :: value :: rest, kept, path, every, none, trajectory => do
-      loop rest kept path every (some (← parseBudget "--e1-budget" value)) trajectory
-    | "--e1s-budget" :: value :: rest, kept, path, every, budget, none => do
-      loop rest kept path every budget (some (← parseBudget "--e1s-budget" value))
-    | "--output" :: _, _, _, _, _, _ => .error "specify one --output directory"
-    | "--snapshot-every" :: _, _, _, _, _, _ => .error "specify one --snapshot-every count"
-    | "--e1-budget" :: _, _, _, _, _, _ => .error "specify one --e1-budget NUM/DEN"
-    | "--e1s-budget" :: _, _, _, _, _, _ => .error "specify one --e1s-budget NUM/DEN"
-    | arg :: rest, kept, path, every, budget, trajectory => loop rest (arg :: kept) path every budget trajectory
+    | "--e1-budget" :: value :: rest, kept, path, every, none, trajectory, interval => do
+      loop rest kept path every (some (← parseBudget "--e1-budget" value)) trajectory interval
+    | "--e1s-budget" :: value :: rest, kept, path, every, budget, none, interval => do
+      loop rest kept path every budget (some (← parseBudget "--e1s-budget" value)) interval
+    | "--output" :: _, _, _, _, _, _, _ => .error "specify one --output directory"
+    | "--snapshot-every" :: _, _, _, _, _, _, _ => .error "specify one --snapshot-every count"
+    | "--e1-budget" :: _, _, _, _, _, _, _ => .error "specify one --e1-budget NUM/DEN"
+    | "--e1s-budget" :: _, _, _, _, _, _, _ => .error "specify one --e1s-budget NUM/DEN"
+    | arg :: rest, kept, path, every, budget, trajectory, interval => do
+      if enableInterval && (arg == "--e1i-budget" || arg == "--e1i-width") then
+        let isBudget := arg == "--e1i-budget"
+        let already := if isBudget then interval.1 else interval.2
+        let value :: tail := rest | throw ("specify one " ++ arg ++ " NUM/DEN")
+        if already.isSome then throw ("specify one " ++ arg ++ " NUM/DEN")
+        let parsed ← parseBudget arg value
+        let request := if isBudget then (some parsed, interval.2) else (interval.1, some parsed)
+        loop tail kept path every budget trajectory request
+      else
+        loop rest (arg :: kept) path every budget trajectory interval
 
 structure Cell where
   x : Float

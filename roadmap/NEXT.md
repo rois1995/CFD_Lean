@@ -261,7 +261,9 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
 - [x] Record [independent E1I-B implementation acceptance](../reviews/E1I-B/Acceptance.md).
 - [x] Draft the [E1I-M uniform Burgers MUSCL trajectory proposal](../specifications/E1I-M-limiter-proposal.md)
   and its independent numerical controls.
-- [ ] Independently freeze E1I-M before implementing the limiter trajectory certificate.
+- [x] Record the [independent E1I-M scope freeze](../reviews/E1I-M/Contract_Freeze.md).
+- [x] Implement the [E1I-M MUSCL trajectory checker and case evidence](../references/E1I-M.md).
+- [x] Record [independent E1I-M implementation acceptance](../reviews/E1I-M/Acceptance.md).
 
 The Burgers array kernels already use `Scalar α`, with `ScalarSign α` where a limiter needs a sign test. The current
 refinement theorems cover the kernel interpreted over `ℝ`. The native driver selects Lean `Float` (binary64). E1 starts

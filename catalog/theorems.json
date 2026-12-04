@@ -10392,6 +10392,110 @@
       ],
       "summary": "The executable Burgers trace checker satisfies the generic prefix enclosure and word binding.",
       "source": "references/E1I-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.auditSign_agrees",
+      "id": "E1I-M-1",
+      "milestone": "E1I-M",
+      "module": "CFDLean.Exec.E1.IntervalLimiter",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful product sign audit agrees with the exact real sign.",
+      "source": "references/E1I-M.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.audit_guard_agrees",
+      "id": "E1I-M-1",
+      "milestone": "E1I-M",
+      "module": "CFDLean.Exec.E1.IntervalLimiter",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each owner-cell guard agrees on all real differences in its interval inputs.",
+      "source": "references/E1I-M.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.limiterSlope_fits",
+      "id": "E1I-M-1",
+      "milestone": "E1I-M",
+      "module": "CFDLean.Exec.E1.IntervalLimiter",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "All six slope limiters enclose their exact real result after guard validation.",
+      "source": "references/E1I-M.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.auditedStep_eq",
+      "id": "E1I-M-1",
+      "milestone": "E1I-M",
+      "module": "CFDLean.Exec.E1.IntervalLimiter",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The audited stage composition agrees with the selected scalar-polymorphic kernel.",
+      "source": "references/E1I-M.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.auditedStep_fits",
+      "id": "E1I-M-1",
+      "milestone": "E1I-M",
+      "module": "CFDLean.Exec.E1.IntervalLimiter",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The audited FE and SSP interval stages enclose the corresponding exact real update.",
+      "source": "references/E1I-M.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.musclAdapter_sound",
+      "id": "E1I-M-2",
+      "milestone": "E1I-M",
+      "module": "CFDLean.Exec.E1.IntervalLimiter",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The MUSCL adapter advances enclosures by the existing periodic discrete scheme.",
+      "source": "references/E1I-M.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.checkMuscl_sound",
+      "id": "E1I-M-2",
+      "milestone": "E1I-M",
+      "module": "CFDLean.Exec.E1.IntervalLimiter",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executable limited Burgers checker proves the word-bound real prefix bounds.",
+      "source": "references/E1I-M.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.musclScopeReason_none_iff",
+      "id": "E1I-M-3",
+      "milestone": "E1I-M",
+      "module": "CFDLean.Exec.E1.IntervalLimiter",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The case evidence scope is precisely uniform Burgers MUSCL.",
+      "source": "references/E1I-M.md"
     }
   ]
 }

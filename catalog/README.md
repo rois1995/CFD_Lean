@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-797 promised theorems, grouped by layer.
+805 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -71,13 +71,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 144 | 7 | 119 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 170 | 0 | 152 | 0 | 18 |
-| **Total** | 797 | 17 | 561 | 30 | 189 |
+| Execution | 178 | 0 | 160 | 0 | 18 |
+| **Total** | 805 | 17 | 569 | 30 | 189 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 591 |
+| FVM | 599 |
 | method-free | 189 |
 
 | Milestone | Status | Theorems |
@@ -775,7 +775,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (170)
+## Execution (178)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -949,3 +949,11 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.ssprk3_encloses` | E1I-B-2 | FVM | accepted | A successful interval SSPRK3 evaluation encloses the pinned real array step. |
 | `CFDLean.Exec.E1.Interval.check_sound` | E1I-B-3 | method-free | accepted | The generic checker binds the observed words and encloses the exact trajectory at every prefix. |
 | `CFDLean.Exec.E1.Interval.checkBurgers_sound` | E1I-B-3 | FVM | accepted | The executable Burgers trace checker satisfies the generic prefix enclosure and word binding. |
+| `CFDLean.Exec.E1.Interval.auditSign_agrees` | E1I-M-1 | FVM | accepted | A successful product sign audit agrees with the exact real sign. |
+| `CFDLean.Exec.E1.Interval.audit_guard_agrees` | E1I-M-1 | FVM | accepted | Each owner-cell guard agrees on all real differences in its interval inputs. |
+| `CFDLean.Exec.E1.Interval.limiterSlope_fits` | E1I-M-1 | FVM | accepted | All six slope limiters enclose their exact real result after guard validation. |
+| `CFDLean.Exec.E1.Interval.auditedStep_eq` | E1I-M-1 | FVM | accepted | The audited stage composition agrees with the selected scalar-polymorphic kernel. |
+| `CFDLean.Exec.E1.Interval.auditedStep_fits` | E1I-M-1 | FVM | accepted | The audited FE and SSP interval stages enclose the corresponding exact real update. |
+| `CFDLean.Exec.E1.Interval.musclAdapter_sound` | E1I-M-2 | FVM | accepted | The MUSCL adapter advances enclosures by the existing periodic discrete scheme. |
+| `CFDLean.Exec.E1.Interval.checkMuscl_sound` | E1I-M-2 | FVM | accepted | The executable limited Burgers checker proves the word-bound real prefix bounds. |
+| `CFDLean.Exec.E1.Interval.musclScopeReason_none_iff` | E1I-M-3 | FVM | accepted | The case evidence scope is precisely uniform Burgers MUSCL. |

@@ -38,6 +38,7 @@ digraph {
   "CFDLean.Exec.E1.DyadicInterval" [label="CFDLean.Exec.E1.DyadicInterval", layer="Exec", module="CFDLean.Exec.E1.DyadicInterval", path="CFDLean/Exec/E1/DyadicInterval.lean"];
   "CFDLean.Exec.E1.ExactStep" [label="CFDLean.Exec.E1.ExactStep", layer="Exec", module="CFDLean.Exec.E1.ExactStep", path="CFDLean/Exec/E1/ExactStep.lean"];
   "CFDLean.Exec.E1.IntervalKernel" [label="CFDLean.Exec.E1.IntervalKernel", layer="Exec", module="CFDLean.Exec.E1.IntervalKernel", path="CFDLean/Exec/E1/IntervalKernel.lean"];
+  "CFDLean.Exec.E1.IntervalLimiter" [label="CFDLean.Exec.E1.IntervalLimiter", layer="Exec", module="CFDLean.Exec.E1.IntervalLimiter", path="CFDLean/Exec/E1/IntervalLimiter.lean"];
   "CFDLean.Exec.E1.IntervalTrajectory" [label="CFDLean.Exec.E1.IntervalTrajectory", layer="Exec", module="CFDLean.Exec.E1.IntervalTrajectory", path="CFDLean/Exec/E1/IntervalTrajectory.lean"];
   "CFDLean.Exec.E1.Limiter" [label="CFDLean.Exec.E1.Limiter", layer="Exec", module="CFDLean.Exec.E1.Limiter", path="CFDLean/Exec/E1/Limiter.lean"];
   "CFDLean.Exec.E1.LimiterChecker" [label="CFDLean.Exec.E1.LimiterChecker", layer="Exec", module="CFDLean.Exec.E1.LimiterChecker", path="CFDLean/Exec/E1/LimiterChecker.lean"];
@@ -281,6 +282,7 @@ digraph {
   "KernelAudit" [label="KernelAudit", layer="Verification", module="KernelAudit", path="KernelAudit.lean"];
   "RunOutput" [label="RunOutput", layer="Entry points", module="RunOutput", path="RunOutput.lean"];
   "StatementChecks" [label="StatementChecks", layer="Verification", module="StatementChecks", path="StatementChecks.lean"];
+  "benchmarks.E1IntervalLimiterReplay" [label="benchmarks.E1IntervalLimiterReplay", layer="Benchmarks", module="benchmarks.E1IntervalLimiterReplay", path="benchmarks/E1IntervalLimiterReplay.lean"];
   "benchmarks.E1IntervalReplay" [label="benchmarks.E1IntervalReplay", layer="Benchmarks", module="benchmarks.E1IntervalReplay", path="benchmarks/E1IntervalReplay.lean"];
   "benchmarks.E1LimiterReplay" [label="benchmarks.E1LimiterReplay", layer="Benchmarks", module="benchmarks.E1LimiterReplay", path="benchmarks/E1LimiterReplay.lean"];
   "benchmarks.E1NativeReplay" [label="benchmarks.E1NativeReplay", layer="Benchmarks", module="benchmarks.E1NativeReplay", path="benchmarks/E1NativeReplay.lean"];
@@ -365,6 +367,9 @@ digraph {
   "CFDLean.Exec.E1.IntervalKernel" -> "CFDLean.Exec.E1.DyadicInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalKernel" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalKernel" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.IntervalLimiter" -> "CFDLean.Exec.E1.IntervalTrajectory" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.IntervalLimiter" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.IntervalLimiter" -> "CFDLean.Exec.RealScalarSign" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalTrajectory" -> "CFDLean.Exec.E1.IntervalKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalTrajectory" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalTrajectory" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -920,6 +925,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.IntervalTrajectory" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.LimiterChecker" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1070,6 +1076,7 @@ digraph {
   "FV2Main" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "FVMain" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CaseFile" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
@@ -1091,6 +1098,8 @@ digraph {
   "KernelAudit" -> "Integrity" [kind="import", source_layer="Verification", target_layer="Verification"];
   "RunOutput" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "StatementChecks" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
+  "benchmarks.E1IntervalLimiterReplay" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.E1IntervalLimiterReplay" -> "CFDLean.Exec.E1.Limiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1IntervalReplay" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1IntervalReplay" -> "CFDLean.Exec.E1.IntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1LimiterReplay" -> "CFDLean.Exec.E1.LimiterChecker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
