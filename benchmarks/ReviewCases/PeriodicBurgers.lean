@@ -25,7 +25,8 @@ private def initial : Values Rat 4 := #v[-2, 0, -1, 4]
 private def constant : Values Rat 4 := #v[-3, -3, -3, -3]
 
 private def checkSeams : IO Unit := do
-  for (shear, expected) in [(1/2, 17/4), (1, 0), (3/2, 7/4)] do
+  let cases : List (Rat × Rat) := [(1/2, 17/4), (1, 0), (3/2, 7/4)]
+  for (shear, expected) in cases do
     let mesh := (grid shear).mesh
     let (x, y) := mesh.interior[3].area
     unless flux (x, y) 4 (-2) == expected &&
