@@ -1,0 +1,49 @@
+{
+  "scope": "specifications/MD-burgers-2d-proposal.md",
+  "status": "frozen",
+  "freeze_record": "reviews/MD-BURGERS-2D/Contract_Freeze.md",
+  "results": [
+    {
+      "id": "MD-BURGERS-2D-C",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_burgers_2d_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-BURGERS-2D-K",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_burgers_2d_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-BURGERS-2D-R",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_burgers_2d_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-BURGERS-2D-Z",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_burgers_2d_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-BURGERS-2D-E",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_burgers_2d_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-BURGERS-2D-S",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_burgers_2d_oracle.py"
+      ]
+    }
+  ]
+}
