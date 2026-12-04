@@ -1,18 +1,27 @@
 # E1W-B proposal — long-horizon Burgers arithmetic error
 
-**Status proposed for independent freeze.** The proposal starts from `develop`
+**Status frozen after independent review.** The proposal starts from `develop`
 at `1be86f2990fa3a67151d2ad77ea1f92a7389c0c6` and uses per-step restart from
 the E1W study. The stable dependencies are the accepted E1P propagation,
 E1S stage and word checks, and E1I-B exact decoding and dyadic interval
-operations. The [draft result map](E1W-B-results.json) binds the proposed
+operations. The [result map](E1W-B-results.json) binds the proposed
 obligations and pins the inherited inputs.
 [E1W study](../references/E1W-study.md) · [E1P](E1P-results.json) ·
-[E1S](E1S-results.json) · [E1I-B](E1I-B-results.json)
+[E1S](E1S-results.json) · [E1I-B](E1I-B-results.json) ·
+[Freeze record](../reviews/E1W-B/Contract_Freeze.md)
 
 **Owner decision, Andrea, 2026-12-04.** A contractive scalar scheme may use
 a discrepancy-only certificate. E1W-B gates acceptance on the weighted
-arithmetic error bound. It reports the implied per-cell bound as an output.
-Contracts that require a component enclosure retain their width test.
+arithmetic error bound `dx·Σᵢ |qₖ[i]−wₖ[i]|`. Its budget applies to that
+weighted norm. The per-cell output `rₖ/dx` can exceed the budget, especially on
+fine grids. On the unit domain it is `N·rₖ`. Contracts that require a component
+enclosure retain their width test.
+
+The supported CFL is `A·dtₖ/dx ≤ 0.5`. Above 0.25 and through 0.5,
+acceptance is data-dependent and requires the local guard at every FE
+stage. CFL above 0.5 (`2A·dtₖ > dx`) is out of scope and fails with
+`cfl-cap`. The two 1,000-step acceptance fixtures establish feasibility
+for those traces.
 
 ## Inputs and exact trajectory
 
@@ -166,7 +175,10 @@ also justifies the stage rectangle via its exact local defect. The
 positive exact blends give a factor at most 1 for the difference between
 the two exact SSPRK3 outputs. These intermediate radii establish the
 guard premises. The propagated radius uses the whole-step `δₖ` specified
-above, including the native final blend.
+above, including the native final blend. Using the full unweighted L¹ radius
+in every cell is conservative. As the grid is refined, the resulting rectangles
+can become wider than needed even for similar component errors. A local guard
+failure can therefore reflect the radius conversion as well as the dynamics.
 
 ## Trace and rejection obligations
 
@@ -188,8 +200,10 @@ Reuse the existing kernels, decode, stage order and checker semantics.
 A compiled replay must record actual consumed stage words and timesteps,
 the method, executable digest, revision and toolchain. The native
 interpretation assumes faithful compiled execution, machine word
-recovery and provenance, as in E1P/E1S. This proposal introduces no
-change to the native solver interface.
+recovery and provenance, as in E1P/E1S. E1W-B is an offline compiled-replay
+certificate. Case-file integration is deferred to an E1W-B case-file follow-up
+that would bind the offline checker to actual `fv1d` runs and capture all
+five native SSPRK3 stage-output arrays per timestep using the E1S trace order.
 
 | ID | Proposed obligation and main check |
 | --- | --- |
@@ -210,10 +224,15 @@ weighted error budget `2^-38` and with checker time **strictly below
 - **Discontinuous square wave.** Use `+1` in the first 32 cells and `−1`
   in the last 32. The two jumps include the periodic seam. This fixture
   exercises dynamics distinct from the smooth sine initialization.
+- **Rough negative control.** Set `w₀[i] = ((37i mod 17)−8)/8`, with
+  zero-based `i`. Request a 1,000-step FE replay under the same budget,
+  width and planning CFL. The gate requires `contraction-guard` at prefix
+  1 with no accepted step. Passing the global half-CFL cap alone does
+  not certify the trace.
 
 Plan one fixed timestep as `0.5·dx/A` in binary64. If it rounds above
 the cap, reduce it by one predecessor word and check the exact decoded
-inequality. Bind the actual word throughout. On the square wave this
+inequality. Bind the actual word throughout. On both nonsine fixtures this
 is exactly `1/128`. The checker uses only the decoded initial words.
 The sine library call is fixture generation. The result map pins the recorded initial words and actual timestep words
 for the gate replays. The experiment times the
@@ -242,14 +261,21 @@ python3 benchmarks/ReviewCases/e1w_b_burgers_oracle.py \
   --measure --details e1w-b-prefixes.jsonl
 ```
 
-The hosted oracle at `6c5e8462385aade4c25d1699e04653c794327ffd` completed the exact controls and produced the following measurements. It ran under Python 3.14.4 on Linux x86_64 with an AMD EPYC 9V45 96-Core Processor. All four oracle runs meet the fixed gate.
+The hosted oracle at `d63ce53859eb9022dbda95e802f1f0ec6ef96e75` completed the exact controls and
+produced the following measurements on Python 3.14.4, Linux x86_64, AMD EPYC 7763 64-Core Processor.
+All four acceptance runs meet the fixed gate. The rough row gives the required
+first-step rejection. Both bound columns are absent for that row because it has
+no accepted step.
 
 | Fixture | Method | Accepted prefix | Failure | Weighted bound | Per-cell bound | Checker s |
 | --- | --- | ---: | --- | ---: | ---: | ---: |
-| sine | fe | 1000 | — | 2.1637381e-14 | 1.3847924e-12 | 2.609 |
-| sine | ssprk3 | 1000 | — | 4.0331333e-14 | 2.5812053e-12 | 14.523 |
-| square | fe | 1000 | — | 5.0581946e-15 | 3.2372445e-13 | 2.613 |
-| square | ssprk3 | 1000 | — | 1.0341923e-14 | 6.6188307e-13 | 12.040 |
+| sine | fe | 1000 | — | 2.1637381e-14 | 1.3847924e-12 | 4.182 |
+| sine | ssprk3 | 1000 | — | 4.0331333e-14 | 2.5812053e-12 | 21.493 |
+| square | fe | 1000 | — | 5.0581946e-15 | 3.2372445e-13 | 4.105 |
+| square | ssprk3 | 1000 | — | 1.0341923e-14 | 6.6188307e-13 | 18.336 |
+| rough | fe | 0 | contraction-guard@1 | — | — | 0.001 |
 
-The exact replay artifact records the initial and timestep words and the three rational outputs at each accepted prefix in the order `[rₖ, rₖ/dx, δₖ]`. The artifact SHA-256 is `sha256:c7ffc61c5831c1ea812bb5c5c08f6744048b794d41d78d76535b26dc99380f3a`.
-[Hosted replay](https://github.com/rois1995/CFD_Lean/actions/runs/47406746591/job/145299232395) · [Exact prefix artifact](https://github.com/rois1995/CFD_Lean/actions/runs/47406746591/artifacts/15880203092)
+The exact replay artifact records the initial and timestep words and the three
+rational outputs at each accepted prefix in the order `[rₖ, rₖ/dx, δₖ]`.
+The artifact digest reported by Actions is `sha256:f0f6def527519098cd1812564694ae4bab27642dad8041fddd59c6e3b0c91b89`.
+[Hosted freeze replay](https://github.com/rois1995/CFD_Lean/actions/runs/47408833283/job/145306567276) · [Exact prefix artifact](https://github.com/rois1995/CFD_Lean/actions/runs/47408833283/artifacts/15882235125)
