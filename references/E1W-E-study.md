@@ -25,10 +25,10 @@ words as the machine replay and uses the same decoded `dt`, `dx`, and
 `gamma`. SSPRK3 uses exact rational blend weights on the real trajectory.
 The error metric is the maximum absolute discrepancy across all conserved
 components and cells. It measures arithmetic error of the discrete
-trajectory with these inputs. [E1W study](../../references/E1W-study.md) ·
-[Density-wave fixture](euler-density-wave.json) ·
-[E1E Python replay](../ReviewCases/e1e_euler_oracle.py) ·
-[E1W-E Python oracle](../ReviewCases/e1w_euler_basis_oracle.py)
+trajectory with these inputs. [E1W study](E1W-study.md) ·
+[Density-wave fixture](../benchmarks/fv1d/euler-density-wave.json) ·
+[E1E Python replay](../benchmarks/ReviewCases/e1e_euler_oracle.py) ·
+[E1W-E Python oracle](../benchmarks/ReviewCases/e1w_euler_basis_oracle.py)
 
 | Fixture | N | Planning CFL | Fixed timestep `dt` |
 | --- | ---: | ---: | ---: |

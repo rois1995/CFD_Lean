@@ -178,7 +178,7 @@ def characteristic_restart(method, dx, dt, gamma):
     radius = 0
     previous = None
 
-    def advance(old, output=None):
+    def advance(old, output):
         nonlocal radius, previous
         initial = [tuple(map(point, u)) for u in old]
         bases = [characteristic(u, gm1, gamma) for u in initial]
@@ -210,9 +210,6 @@ def characteristic_restart(method, dx, dt, gamma):
             last, l3 = stage(third, ceil(third_factor * start_radius))
             local = e1e.blend(point(Q(1, 3)), initial, point(Q(2, 3)), last)
             factor = Q(1, 3) + Q(2, 3) * l3 * GRID_UNIT * third_factor
-        shadow = output is None
-        if shadow:
-            output = [tuple(Q((x.lo + x.hi) // 2, GRID) for x in cell) for cell in local]
         defect = max(v.mag() for u, w, (_, inv) in zip(local, output, bases, strict=True)
                      for v in matvec(inv, tuple(x - point(y) for x, y in zip(u, w, strict=True))))
         # The rounded start_radius was used only for the stage domains.
@@ -220,7 +217,7 @@ def characteristic_restart(method, dx, dt, gamma):
         radius = ceil(factor * radius) + defect
         previous = [columns for columns, _ in bases]
         error = to_conserved * radius * GRID_UNIT**2
-        return (error, output) if shadow else (error, 2 * error, factor)
+        return error, 2 * error, factor
 
     return advance
 
@@ -254,6 +251,15 @@ def baseline(technique, method, dx, dt, gamma, initial):
     return advance
 
 
+def check_words(method, dx, dt, old, output, gamma):
+    native = e1e.flatten(output)
+    if not all(map(isfinite, native)):
+        raise Rejected("nonfinite")
+    replay = e1e.machine_step(method, dx, dt, old, gamma)
+    if words(native) != words(e1e.flatten(replay)):
+        raise Rejected("word-binding")
+
+
 def run(method, dx, dt, gamma, initial, advance, count):
     old = initial
     elapsed = 0.0
@@ -263,11 +269,7 @@ def run(method, dx, dt, gamma, initial, advance, count):
         output = e1e.machine_step(method, dx, dt, old, gamma)
         start = perf_counter()
         try:
-            native = e1e.flatten(output)
-            if not all(map(isfinite, native)):
-                raise Rejected("nonfinite")
-            if words(native) != words(e1e.flatten(e1e.machine_step(method, dx, dt, old, gamma))):
-                raise Rejected("word-binding")
+            check_words(method, dx, dt, old, output, gamma)
             error, width, factor = advance(old, output)
         except Rejected as exc:
             return k - 1, str(exc), elapsed + perf_counter() - start, peak, None, widths, factors
@@ -282,23 +284,53 @@ def run(method, dx, dt, gamma, initial, advance, count):
     return count, "step-limit", elapsed, peak, None, widths, factors
 
 
+def shadow_step(method, dx, dt, old, gamma):
+    initial = [tuple(map(point, u)) for u in old]
+    box = e1e.advance(method, dx, dt, initial, gamma, point,
+                      Interval.sqrt, audit, Interval.max_hull)
+    return [tuple(Q((x.lo + x.hi) // 2, GRID) for x in cell) for cell in box]
+
+
 def shadow_run(method, dx, dt, gamma, initial, count):
-    """Enclose the exact trajectory around a high-precision reference replay."""
+    """Enclose the exact trajectory around a separately generated reference replay."""
     check_step = characteristic_restart(method, dx, dt, gamma)
-    machine = initial
-    shadow = initial
+    grid_dx, grid_dt, grid_gamma = map(point, (dx, dt, gamma))
+    machine = shadow = initial
+    generation = checker = 0.0
     peak_shadow, peak_distance, peak_error = Q(0), Q(0), Q(0)
     for k in range(1, count + 1):
-        machine = e1e.machine_step(method, dx, dt, machine, gamma)
-        error, shadow = check_step(shadow)
-        distance = max(abs(Q(a) - b) for a, b in zip(
-            e1e.flatten(machine), e1e.flatten(shadow), strict=True))
+        start = perf_counter()
+        try:
+            next_machine = e1e.machine_step(method, dx, dt, machine, gamma)
+            next_shadow = shadow_step(method, grid_dx, grid_dt, shadow, grid_gamma)
+        except Rejected as exc:
+            generation += perf_counter() - start
+            reason = f"generation-{exc}"
+            break
+        generation += perf_counter() - start
+
+        start = perf_counter()
+        try:
+            check_words(method, dx, dt, machine, next_machine, gamma)
+            error, _, _ = check_step(shadow, next_shadow)
+            distance = max(abs(Q(a) - b) for a, b in zip(
+                e1e.flatten(next_machine), e1e.flatten(next_shadow), strict=True))
+            bound = error + distance
+            if bound > e1e.ERROR_BUDGET:
+                raise Rejected("error-budget")
+        except Rejected as exc:
+            checker += perf_counter() - start
+            reason = str(exc)
+            break
+        checker += perf_counter() - start
+
         peak_shadow = max(peak_shadow, error)
         peak_distance = max(peak_distance, distance)
-        peak_error = max(peak_error, error + distance)
-        if error + distance > e1e.ERROR_BUDGET:
-            break
-    return k, peak_shadow, peak_distance, peak_error
+        peak_error = max(peak_error, bound)
+        machine, shadow = next_machine, next_shadow
+    else:
+        return count, "step-limit", peak_shadow, peak_distance, peak_error, checker, generation
+    return k - 1, reason, peak_shadow, peak_distance, peak_error, checker, generation
 
 
 def self_check():
@@ -326,6 +358,13 @@ def self_check():
             observed = e1w.max_discrepancy(e1e.flatten(direct), e1e.flatten(new))
             assert observed <= error
             old = new
+
+        accepted, reason, _, _, bound, _, _ = shadow_run(
+            method, dx, dt, gamma, initial_wave, 3)
+        assert (accepted, reason) == (3, "step-limit")
+        lower = max(max(0, x.lo - Q(w), Q(w) - x.hi) for x, w in zip(
+            e1e.flatten(direct), e1e.flatten(old), strict=True))
+        assert lower <= bound < Q(1, 2**48)
     print("Rational arithmetic, tied speed and independent short replay checks passed.")
 
 
@@ -347,11 +386,11 @@ def main():
         lambda n, cfl: e1e.fixture("shock", n, cfl))
     initial, dx, dt, gamma = fixture(args.n, args.cfl)
     if args.technique == "shadow":
-        start = perf_counter()
-        measured, shadow, distance, bound = shadow_run(args.method, dx, dt, gamma, initial, args.steps)
-        print(f"| {args.case} | {args.n} | {args.cfl:g} | {args.method} | {measured} "
+        accepted, reason, shadow, distance, bound, checker, generation = shadow_run(
+            args.method, dx, dt, gamma, initial, args.steps)
+        print(f"| {args.case} | {args.n} | {args.cfl:g} | {args.method} | {accepted} | {reason} "
               f"| {float(shadow):.7g} | {float(distance):.7g} | {float(bound):.7g} "
-              f"| {perf_counter() - start:.3f} |")
+              f"| {checker:.3f} | {generation:.3f} |")
         return
     checker = (characteristic_restart(args.method, dx, dt, gamma)
                if args.technique == "characteristic"

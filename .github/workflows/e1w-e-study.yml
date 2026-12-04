@@ -1,0 +1,58 @@
+name: E1W-E study replay
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - .github/workflows/e1w-e-study.yml
+      - benchmarks/ReviewCases/e1*.py
+      - benchmarks/fv1d/euler-density-wave.json
+      - references/E1W-E-study.md
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Record revision and runtime
+        run: |
+          mkdir e1w-e-replay
+          {
+            git rev-parse HEAD
+            sha256sum benchmarks/ReviewCases/e1{e_euler,i_burgers,p_propagation,s_ssprk3,w_study,w_euler_basis}_oracle.py
+            sha256sum benchmarks/fv1d/euler-density-wave.json
+            python3 --version
+            uname -sm
+            lscpu | awk -F: '/^Model name/ {print $2}'
+          } | tee e1w-e-replay/environment.txt
+      - name: Check controls
+        run: python3 benchmarks/ReviewCases/e1w_euler_basis_oracle.py check | tee e1w-e-replay/check.txt
+      - name: Certify the density wave and shock tubes
+        run: |
+          oracle=benchmarks/ReviewCases/e1w_euler_basis_oracle.py
+          {
+            printf '%s\n' '| Fixture | N | CFL | Method | Accepted | Stop | Peak shadow error | Peak distance | Peak certificate | Checker s | Generation s |'
+            printf '%s\n' '| --- | ---: | ---: | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |'
+            for fixture in 'reference-wave 64' 'shock 16' 'shock 64'; do
+              read -r name n <<< "$fixture"
+              for method in fe ssprk3; do
+                python3 "$oracle" "$name" "$n" 0.5 "$method" shadow
+              done
+            done
+          } | tee e1w-e-replay/shadow.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: e1w-e-study-replay
+          path: e1w-e-replay
+          if-no-files-found: error
