@@ -80,6 +80,11 @@ name = "e1IntervalReplay"
 srcDir = "benchmarks"
 root = "E1IntervalReplay"
 
+[[lean_exe]]
+name = "e1IntervalLimiterReplay"
+srcDir = "benchmarks"
+root = "E1IntervalLimiterReplay"
+
 # User-defined case files are trusted driver code outside the proofs (docs/guides/case-files.md).
 [[lean_lib]]
 name = "CaseFile"

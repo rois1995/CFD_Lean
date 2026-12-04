@@ -150,6 +150,25 @@ logic, diagnostics and discretization error are outside the bound. A case file c
 only where the initial words come from.
 [E1S proof map](../../references/E1S.md)
 
+## E1I-M evidence for uniform Burgers MUSCL
+
+Pass both `--e1i-budget NUM/DEN` and `--e1i-width NUM/DEN` with `--output` on
+`fv1d --case FILE`. Set `CFDLEAN_REVISION` to the full executable build commit for in-scope
+requests. The existing E1 and E1S flags may be used independently in the same invocation.
+
+The version-1 manifest includes an `interval_trajectory_certification` object for the
+request. It records the scope, executable provenance, decoded word trace, precision 80,
+and both budgets. Each accepted prefix bounds every native cell against the exact-real
+discrete trajectory at the represented inputs. The final summaries give the largest width
+and arithmetic discrepancy bound across the run.
+
+The scope is uniform periodic Burgers MUSCL with any E0c limiter and FE, SSPRK2 or SSPRK3.
+An undecided guard, excessive width or discrepancy, or another checker failure yields an
+explicit rejection and prefix. Unsupported cases record an out-of-scope reason. An in-scope run near the resource
+limits can spend minutes in the post-run certificate, as observed on the hosted van Albada
+SSPRK3 benchmark.
+[Proof and replay map](../../references/E1I-M.md)
+
 ## Plot snapshots, compare runs and export polygons
 
 ```sh

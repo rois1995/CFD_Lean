@@ -224,7 +224,7 @@ class PeriodicDriver(unittest.TestCase):
                         self.assertIn(f"{flag} was retired; set {key}", result.stderr)
                         self.assertIn("docs/guides/case-files.md", result.stderr)
                         self.assertFalse(directory.exists())
-        for flag in ("--e1-budget", "--e1s-budget"):
+        for flag in ("--e1-budget", "--e1s-budget", "--e1i-budget", "--e1i-width"):
             result = subprocess.run([BINARY, "--case", BENCHMARK, flag, "1/1", "--output", directory],
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 1)

@@ -1,5 +1,6 @@
 import RunOutput
 import CFDLean.Exec.E1.SSPRK3Checker
+import CFDLean.Exec.E1.IntervalLimiter
 import FV1DUnifiedDriver
 import CaseFile
 
@@ -9,7 +10,7 @@ open CFDLean.Exec.FV1D (burgersStep eulerStep eulerForwardEuler eulerBlend)
 
 private def usageFV : String :=
   "usage: fv1d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR] \
-          [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]"
+          [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN] [--e1i-budget NUM/DEN --e1i-width NUM/DEN]"
 
 private def integral (w u : Array Float) : Float := (Array.zipWith (· * ·) w u).sum
 
@@ -144,6 +145,81 @@ private def burgersCertificates (eligible : Bool) (output : Option RunOutput.Opt
       return (← stage.get, complete)
   }
 
+open E1.Interval in
+private def e1iReason : Failure → String
+  | .invalidParameters => "invalid-parameters"
+  | .nonfinite => "nonfinite"
+  | .shape => "shape"
+  | .resourceLimit => "resource-limit"
+  | .undefinedDivision => "undefined-division"
+  | .endpointLimit => "endpoint-limit"
+  | .wordBinding => "word-binding"
+  | .widthBudget => "width-budget"
+  | .errorBudget => "error-budget"
+  | .undecidedSign => "undecided-sign"
+
+private structure IntervalEvidence where
+  observe : Float → Array (List Float) → IO Unit
+  finish : Nat → IO (String × Json)
+
+open E1.Interval in
+private def intervalEvidence (request : RunOutput.IntervalLimits) (model : FV1DDriver.Model)
+    (r : FV1D.ReconstructionOption Float) (mesh : FV1D.MeshOption Float) (method : FV1D.TimeIntegrator)
+    (modelName spatial meshKind : String) (limiter : Option String)
+    (widths : Array Float) (initialRows : Array (List Float)) : IO IntervalEvidence := do
+  let burgers := match model with | .burgers => true | .euler => false
+  let scopeReason := musclScopeReason burgers r mesh
+  let revision ← if scopeReason.isNone then some <$> e1Revision "--e1i-budget"
+    else IO.getEnv "CFDLEAN_REVISION"
+  let executable ← IO.appPath
+  let executableHash ← sha256 #["--zero", "--", executable.toString]
+  let n := widths.size
+  let capacity := if n ≤ 4096 then min 256 (262144 / n) else 0
+  let trace ← IO.mkRef (#[] : Array Step)
+  let flatten (rows : Array (List Float)) := rows.flatMap List.toArray
+  let wordArray (u : Array Float) := toJson (u.map binary64Word)
+  let initial := if capacity > 0 then flatten initialRows else #[]
+  return {
+    observe := fun dt output => trace.modify fun saved =>
+      if saved.size < capacity then saved.push ⟨dt, flatten output⟩ else saved
+    finish := fun count => do
+      let saved : Array Step ← trace.get
+      let limits : Limits := ⟨request.width, request.error⟩
+      let rejection := fun (e : Rejection) =>
+        ("rejected", some (e1iReason e.reason), some e.step, none, none)
+      let (status, reason, failed, maxWidth, maxBound) :=
+        match scopeReason, r, mesh with
+        | none, .muscl L, .uniform dx =>
+          let result : Except Rejection (List Summary) :=
+            if capacity = 0 || count > capacity then .error ⟨.resourceLimit, 0⟩
+            else checkMuscl L method count limits dx initial saved
+          match result with
+          | .error e => rejection e
+          | .ok summary =>
+            let widest := summary.foldl (fun w (report : Summary) => max w report.width) 0
+            let largest := summary.foldl (fun b (report : Summary) => max b report.error) 0
+            ("accepted", none, none, some (toString widest), some (toString largest))
+        | other, _, _ => ("out-of-scope", other, none, none, none)
+      let steps := saved.map fun (s : Step) => Json.mkObj
+        [("dt_word", toJson (binary64Word s.dt)), ("output_words", wordArray s.output)]
+      return ("interval_trajectory_certification", Json.mkObj [
+        ("schema_version", toJson (1 : Nat)), ("contract", toJson "E1I-M"),
+        ("contract_revision", toJson "7b178be0a229b460597a247526608ed09c5519dd"),
+        ("claimed_build_revision", toJson revision), ("executable_sha256", toJson executableHash),
+        ("lean_toolchain", toJson Lean.versionString), ("precision", toJson musclPrecision),
+        ("model", toJson modelName), ("reconstruction", toJson spatial), ("limiter", toJson limiter),
+        ("integrator", toJson (integratorName method)), ("mesh", toJson meshKind),
+        ("width_budget", toJson (toString request.width)), ("error_budget", toJson (toString request.error)),
+        ("status", toJson status), ("reason", toJson reason), ("failing_prefix", toJson failed),
+        ("maximum_width", toJson maxWidth), ("maximum_bound", toJson maxBound),
+        ("initial_words", wordArray initial), ("width_words", wordArray widths),
+        ("word_encoding", toJson "decimal strings of unsigned binary64 words in cell and component order"),
+        ("steps", toJson count), ("trace", toJson steps),
+        ("trust_assumptions", toJson [
+          "Faithful compiled kernel and checker execution and agreement of native Float with Float.Model.",
+          "Faithful binary64 word recovery and accurate build provenance."])])
+  }
+
 /-- Model parameters and manifest additions supplied by the case file. -/
 private structure RunSetup where
   modelParameters : List (String × Json)
@@ -180,6 +256,8 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
   let modelName := match model with
     | .burgers => "burgers"
     | .euler => "euler"
+  let interval ← (output.bind (·.interval)).mapM fun request =>
+    intervalEvidence request model r mesh options.integrator modelName spatial setup.meshKind limiter w (rows initial)
   let target := options.schedule.target.elim Json.null RunOutput.number
   let writer ← output1d output args modelName spatial (integratorName options.integrator) limiter
     w xs setup.meshKind columns (rows initial) options.cfl options.schedule.name
@@ -193,6 +271,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     writer.diagnostics.flush
   let result ← evolve physics options plan h initial fun saved => do
     certificates.observe saved
+    if let some evidence := interval then evidence.observe saved.dt (rows saved.output)
     if let some writer := writer then
       writer.sample saved.number saved.time saved.dt (rows saved.output)
         (some options.cfl) (some saved.cfl) saved.final
@@ -209,9 +288,11 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
       return 2
   if let some writer := writer then
     let (e1, e1s) ← certificates.finish steps
+    let evidence ← interval.mapM (·.finish steps)
     let runSummary := Json.mkObj [("max_stage_cfl", RunOutput.number summary.maximum),
       ("stage_cfl_above_planned", toJson summary.abovePlanned)]
-    { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] }.finish steps time exact e1 e1s
+    { writer with metadata := writer.metadata ++ [("run_summary", runSummary)] ++ evidence.toList
+      }.finish steps time exact e1 e1s
   if summary.abovePlanned > 0 then
     IO.eprintln (s!"fv1d: warning: stage CFL exceeded the planned {sci options.cfl} " ++
       s!"at {summary.abovePlanned} FE inputs (max {sci summary.maximum}, cfl-max {sci options.cflMax})")
@@ -402,7 +483,7 @@ def main (args : List String) : IO UInt32 := do
     IO.eprintln s!"fv1d: {msg}\n{usageFV}"
     return 1
   let rawArgs := args
-  let (args, output) ← match RunOutput.parse args with
+  let (args, output) ← match RunOutput.parse args (enableInterval := true) with
     | .ok result => pure result
     | .error e => return ← bad e
   caseMain rawArgs args output

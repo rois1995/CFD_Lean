@@ -274,6 +274,13 @@
       "path": "CFDLean/Exec/E1/IntervalKernel.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.IntervalLimiter",
+      "label": "CFDLean.Exec.E1.IntervalLimiter",
+      "module": "CFDLean.Exec.E1.IntervalLimiter",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/IntervalLimiter.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.IntervalTrajectory",
       "label": "CFDLean.Exec.E1.IntervalTrajectory",
       "module": "CFDLean.Exec.E1.IntervalTrajectory",
@@ -1982,6 +1989,13 @@
       "path": "StatementChecks.lean"
     },
     {
+      "id": "benchmarks.E1IntervalLimiterReplay",
+      "label": "benchmarks.E1IntervalLimiterReplay",
+      "module": "benchmarks.E1IntervalLimiterReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1IntervalLimiterReplay.lean"
+    },
+    {
       "id": "benchmarks.E1IntervalReplay",
       "label": "benchmarks.E1IntervalReplay",
       "module": "benchmarks.E1IntervalReplay",
@@ -2574,6 +2588,27 @@
     {
       "source": "CFDLean.Exec.E1.IntervalKernel",
       "target": "CFDLean.Exec.RealScalar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalLimiter",
+      "target": "CFDLean.Exec.E1.IntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalLimiter",
+      "target": "CFDLean.Exec.FV1DUnifiedSSP",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalLimiter",
+      "target": "CFDLean.Exec.RealScalarSign",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6465,6 +6500,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.E1.IntervalLimiter",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.E1.IntervalTrajectory",
       "kind": "import",
       "source_layer": "Library",
@@ -7543,6 +7585,13 @@
     },
     {
       "source": "FVMain",
+      "target": "CFDLean.Exec.E1.IntervalLimiter",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FVMain",
       "target": "CFDLean.Exec.E1.SSPRK3Checker",
       "kind": "import",
       "source_layer": "Entry points",
@@ -7687,6 +7736,20 @@
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Library"
+    },
+    {
+      "source": "benchmarks.E1IntervalLimiterReplay",
+      "target": "CFDLean.Exec.E1.IntervalLimiter",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.E1IntervalLimiterReplay",
+      "target": "CFDLean.Exec.E1.Limiter",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.E1IntervalReplay",

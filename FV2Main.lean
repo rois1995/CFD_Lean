@@ -249,7 +249,8 @@ def main (args : List String) : IO UInt32 := do
   if let some msg := retiredArgument args then
     IO.eprintln s!"fv2d: {msg}"
     return 1
-  if caseRun && args.any (fun arg => ["--e1-budget", "--e1s-budget"].contains ((arg.splitOn "=").headD arg)) then
+  let certOptions := ["--e1-budget", "--e1s-budget", "--e1i-budget", "--e1i-width"]
+  if caseRun && args.any (fun arg => certOptions.contains ((arg.splitOn "=").headD arg)) then
     IO.eprintln "fv2d: periodic 2D cases do not support certification budgets"
     return 1
   let (args, output) ← match RunOutput.parse args with
