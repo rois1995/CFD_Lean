@@ -86,6 +86,7 @@ jobs:
         run: |
           ~/.elan/bin/lake build --wfail fv1d fv2d fv1dStageReplay
           ./.lake/build/bin/fv1dStageReplay
+          ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DDriverStageReplay.lean
           ./.lake/build/bin/fv1d --case cases/burgers-sine-e1s.json --cells 8
           ./.lake/build/bin/fv1d --case cases/euler-density-wave-vanleer.json
           python3 scripts/test_fv1d.py -v
