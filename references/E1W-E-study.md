@@ -1,17 +1,18 @@
 # E1W-E Euler stability in a characteristic basis
 
-On the 64-cell repository density wave, the characteristic restart bound has
-the measured form `1 + C·dt` with peak `C` about 37–38 at planning CFL
-0.5 and 0.1. At CFL 0.5 the binary64 restart accepted **55 FE steps** and
-**50 SSPRK3 steps** before exceeding the error budget. The fixed target was
-1,000 accepted steps for each method with error at most `2^-38` and
-checker time below 60 seconds per run.
+**The 192-bit shadow with characteristic restart is the first technique
+in the E1W studies to certify 1,000 FE and SSPRK3 steps on the
+off-family repository Euler density wave.** The binary64 error bounds
+are about `4.53e-15` for FE and `1.94e-13` for SSPRK3, both below
+`2^-38`. The shadow checker uses the full Euler stencil on these
+decoded inputs. The GitHub-hosted checker took 18.536 s for FE and
+46.399 s for SSPRK3. Both met the 60 s checker-time gate on that runner.
 
-A separately enclosed 192-bit shadow replay bounds the observed binary64
-error through all 1,000 steps for both methods. This identifies
-overestimation in the direct restart recurrence as the cutoff on these
-trajectories. The shadow took 49.6 s for FE and 127.8 s for SSPRK3. The
-study misses the combined horizon and time target.
+The direct binary64 characteristic restart reached 55 FE and 50 SSPRK3
+steps at CFL 0.5. Its measured factor was `1 + C·dt`, with peak `C`
+about 37–38 across CFL 0.5 and 0.1. The shadow certificate shows that
+the direct restart's early cutoff came from its propagated bound on
+these trajectories.
 
 ## Inputs and comparison
 
@@ -91,9 +92,9 @@ All enclosures, changes of basis and budget comparisons use integer
 arithmetic and exact rationals with outward rounding. The characteristic
 checker stores endpoints as integers in units of `2^-192`, with integer
 square roots and exact conversion of the decoded inputs. Input generation,
-machine replay and display use binary64. Each timed budget run generates
-one successor outside the checker and replays its words inside. This is
-the same Python replay boundary as E1W.
+machine replay and display use binary64. In the direct runs, the
+binary64 successor is generated outside the checker and its words are
+replayed inside, as in E1W.
 
 ## Measurements
 
@@ -142,36 +143,94 @@ gave the same horizons and displayed bounds.
 On the periodic shock tube the large spatial jumps and changes of frame
 lead to much larger bounds and horizons of 10–14 steps.
 
-### High-precision shadow replay
+### High-precision shadow certificate
 
-The diagnostic chooses the dyadic midpoint of each enclosed exact
-one-step image as its next high-precision reference state. It applies the
-same characteristic restart to enclose the exact trajectory relative
-to this shadow state. The local defects now come from the shadow's
-192-bit point rounding. The exact rational distance between the decoded
-binary64 trajectory and the shadow, plus the latter's certified radius
-in conserved coordinates, gives a binary64 error bound by the triangle
-inequality at every step. This tests where the error-budget cutoff came
-from on the smooth runs.
+Generate each new high-precision shadow state by rounding the midpoint
+of an enclosed exact one-step image onto the dyadic grid. The checker
+recomputes the interval image and encloses the exact trajectory relative
+to the supplied shadow state using the same characteristic restart.
+Its local defects are bounded by the difference between the exact image
+and the rounded shadow. No affine contact assumption is needed.
 
-| Method | Steps | Peak shadow enclosure error | Peak binary64-to-shadow distance | Peak binary64 error bound | Wall s |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| FE | 1000 | 4.718e-42 | 4.523e-15 | 4.523e-15 | 49.607 |
-| SSPRK3 | 1000 | 1.226e-42 | 1.934e-13 | 1.934e-13 | 127.782 |
+At each prefix, the exact rational distance between the decoded binary64
+state and the shadow, plus the certified shadow error in conserved
+coordinates, bounds the binary64 error by the triangle inequality.
+The checker also replays the binary64 successor words. The timed
+checker includes both checks, the rational distance, and the budget
+comparison. Generation of both successor states is timed separately.
+All shadow rows use p=192 and CFL 0.5.
 
-The displayed distance and error columns agree to the shown precision
-because the shadow enclosure is small. The bounds apply to the decoded
-input trajectory through final time about 2.04849. They establish that
-the large direct-restart certificate gaps are due to compounding
-worst-case norm bounds and local defects on these replays.
+| Fixture | N | CFL | Method | Accepted | Stop | Peak shadow error | Peak distance | Peak certificate | Checker s | Generation s |
+| --- | ---: | ---: | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| Wave | 64 | 0.5 | FE | 1000 | step-limit | 4.717972e-42 | 4.522711e-15 | 4.522711e-15 | 18.536 | 2.279 |
+| Wave | 64 | 0.5 | SSPRK3 | 1000 | step-limit | 1.226469e-42 | 1.934391e-13 | 1.934391e-13 | 46.399 | 6.452 |
+| Shock | 16 | 0.5 | FE | 1000 | step-limit | 1.807716e-46 | 9.669074e-16 | 9.669074e-16 | 4.737 | 0.596 |
+| Shock | 16 | 0.5 | SSPRK3 | 1000 | step-limit | 2.186039e-49 | 6.001358e-14 | 6.001358e-14 | 11.514 | 1.650 |
+| Shock | 64 | 0.5 | FE | 530 | error-budget | 3.553556e-12 | 1.315144e-15 | 3.553999e-12 | 9.611 | 1.191 |
+| Shock | 64 | 0.5 | SSPRK3 | 1000 | step-limit | 1.764277e-23 | 7.569727e-14 | 7.569727e-14 | 45.475 | 6.373 |
+
+Peak errors are over accepted prefixes. The 64-cell shock FE row
+stopped at its next step because the shadow radius exhausted the
+error budget. The peak binary64-to-shadow distance remained
+small over its accepted prefix.
+
+The earlier local run on Python 3.12.3 and an Intel Core i7-9700 measured
+49.6 s for FE and 127.8 s for SSPRK3 on the wave, including trajectory
+generation with the shared point-image calculation. The independent
+reviewer replayed those commands in 21.9 s and 52.8 s respectively,
+also including generation. The hosted replay uses the separate timers
+defined above.
+
+### Precision cost
+
+Suppose the checked restart factors are bounded by `1+C·dt`, the
+per-step shadow defect including radius rounding is at most `D·2^-p`
+in characteristic coordinates, and the norm conversion to conserved
+variables is bounded by `M`. With initial radius zero, the shadow
+error at step `k` is bounded by
+`M D 2^-p Σⱼ₌₀ᵏ⁻¹ (1+C·dt)ʲ ≤ M D k 2^-p exp(C T)`,
+where `T = k·dt`. For shadow error allocation `b`, a sufficient
+planning estimate is
+
+```text
+p ≥ C T / ln(2) + log₂(1/b) + log₂(M D k).
+```
+
+When `C·dt > 0`, the geometric sum gives a tighter estimate.
+Products of individual checked factors can account for growth
+concentrated in part of the run. Allocate `b` from the budget after
+reserving room for the binary64-to-shadow distance. For example, using
+`C ≈ 38` and `T ≈ 2.05` gives a growth allowance near `exp(78)`
+and adds about 112 bits before the budget, conversion and defect factors. This extrapolates the measured
+short-prefix rate and shows why high precision can absorb a compounding
+factor. A candidate precision picked this way still has to pass the
+stage domain checks and final budget. The checked factors and defect
+bounds can depend on that precision.
+
+## Recommendation
+
+Carry the shadow plus characteristic restart forward as a candidate for
+long-horizon Euler arithmetic certification. It applies to the full
+Euler state and meets the wave gate on the hosted runner. Keep
+centered full-box (a) available for short cases and as a fallback.
+The 192-bit FE cutoff on the 64-cell shock leaves the choice of a
+general mode open. Test per-run precision on that case and confirm
+both the horizon and checker time before choosing a default.
 
 ## Replay
 
-Measurements were taken with Python 3.12.3 on an Intel Core i7-9700.
-The binary64 restart timings include replay and enclosure checks through
-the first failing prefix. Shadow wall times include generation of the
-binary64 and shadow trajectories. This study covers the Python replay,
-one characteristic norm, and the specified fixed-grid fixtures.
+The baseline and direct-restart timings are the original local
+measurements on Python 3.12.3 and an Intel Core i7-9700. They include
+replay and enclosure checks through the first failing prefix. The
+shadow timing and platform are recorded by the path-filtered hosted
+workflow, including the executing head and the oracle hashes.
+[Hosted workflow](../.github/workflows/e1w-e-study.yml)
+
+The hosted replay used `dcf677d4c50392648905a2a3f83c722dbb22ea8a` with
+Python 3.14.4 on Linux x86_64, AMD EPYC 9V45 96-Core Processor. The replay
+artifact digest is `sha256:45f8d6d7a61bbfa6a11213f3a019842914f5afeb0d87325ce9d282d5a6d980e3`.
+[Hosted replay](https://github.com/rois1995/CFD_Lean/actions/runs/47408874194/job/145306721740) ·
+[Replay artifact](https://github.com/rois1995/CFD_Lean/actions/runs/47408874194/artifacts/15881227310)
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
@@ -184,7 +243,10 @@ for fixture in 'reference-wave 64 0.5' 'reference-wave 64 0.1' 'shock 16 0.5' 's
     done
   done
 done
-for method in fe ssprk3; do
-  python3 "$oracle" reference-wave 64 0.5 "$method" shadow
+for fixture in 'reference-wave 64' 'shock 16' 'shock 64'; do
+  read -r name n <<< "$fixture"
+  for method in fe ssprk3; do
+    python3 "$oracle" "$name" "$n" 0.5 "$method" shadow
+  done
 done
 ```
