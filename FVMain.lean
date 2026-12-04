@@ -183,15 +183,16 @@ private def intervalEvidence (request : RunOutput.IntervalLimits) (model : FV1DD
     observe := fun dt output => trace.modify fun saved =>
       if saved.size < capacity then saved.push ⟨dt, flatten output⟩ else saved
     finish := fun count => do
-      let saved ← trace.get
+      let saved : Array Step ← trace.get
       let limits : Limits := ⟨request.width, request.error⟩
       let rejection := fun (e : Rejection) =>
         ("rejected", some (e1iReason e.reason), some e.step, none, none)
       let (status, reason, failed, maxWidth, maxBound) :=
         match scopeReason, r, mesh with
         | none, .muscl L, .uniform dx =>
-          let result := if capacity = 0 || count > capacity then .error ⟨.resourceLimit, 0⟩
-                        else checkMuscl L method count limits dx initial saved
+          let result : Except Rejection (List Summary) :=
+            if capacity = 0 || count > capacity then .error ⟨.resourceLimit, 0⟩
+            else checkMuscl L method count limits dx initial saved
           match result with
           | .error e => rejection e
           | .ok summary =>
