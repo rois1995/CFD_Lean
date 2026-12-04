@@ -1,11 +1,12 @@
 # E1W study of interval wrapping
 
-**Centered enclosures on the exact affine contact family pass the fixed gate.**
-At p = 80 the 64-cell wave certifies all 1,000 steps at CFL 0.5 in
+**Only the exactly recognized dyadic E1E contact wave reaches 1,000 steps.**
+At p = 80 that 64-cell fixture certifies 1,000 steps at CFL 0.5 in
 4.437 s for FE and 11.283 s for SSPRK3. Both p = 112 runs also pass.
-The full conserved-variable centered form and the per-step restart both
-exceed the width budget. The passing variant applies to exactly verified
-contact inputs.
+The scope that generalizes is full-box centering. On the same fixture at
+p = 80 it accepts 52 FE and 41 SSPRK3 steps, versus 18 and 10 for the naive
+checker. This is roughly 3–4 times the baseline horizon and falls short of
+the 1,000-step production target.
 
 The fixed qualification target is 1,000 accepted steps at planning CFL 0.5 on the
 64-cell density wave for **both** FE and SSPRK3, with component width at most
@@ -35,16 +36,21 @@ decoded inputs. Initialization and PDE discretization error are outside its scop
 [E1E proof and replay map](E1E.md)
 
 The Euler fixtures use the E1E center-sampled polynomial density wave and the
-periodic shock tube. The low-CFL requests are the E1E checkpoint counts
+periodic shock tube. The `reference-wave` rows use the repository's periodic
+Euler sine benchmark at `N = 64` and planning CFL 0.5, with binary64 evaluation
+of the documented cell-average formula at time zero. The low-CFL requests are
+the E1E checkpoint counts
 `(N,K) = (16,8), (64,16)` at 0.01 for the wave and `(16,6)` at 0.03 for the
 shock. All production-CFL rows request 1,000 steps. The pinned oracles supply
 the naive one-step interval maps. The study's common streaming loop removes the
 pinned trace-size cap of 256 steps and records width and discrepancy even at a
 budget rejection. Its in-process grid selection evaluates the same Euler map at
 `p = 80` and `p = 112`. All certificate calculations use exact rational
-arithmetic and integer square roots. The Burgers sine and planning timestep use
-binary64 to produce input words, and display conversions and timings use
-floating point.
+arithmetic and integer square roots. The trigonometric initializers and planning
+timesteps use binary64 to produce input words. Display conversions and timings
+also use floating point.
+[Repository benchmark](../benchmarks/fv1d/euler-density-wave.json) ·
+[Cell-average formula](../benchmarks/fv1d/README.md) ·
 [E1E oracle](../benchmarks/ReviewCases/e1e_euler_oracle.py) ·
 [E1I-B oracle](../benchmarks/ReviewCases/e1i_burgers_oracle.py) ·
 [Study oracle](../benchmarks/ReviewCases/e1w_study_oracle.py)
@@ -189,8 +195,16 @@ The full stage enclosure is the affine image of the density box, with
 density and pressure subject to the E1E margins. Every accepted prefix
 certifies that the same exact-real trajectory stays on the affine family,
 and obtains the E1E Cartesian component enclosure and discrepancy bound
-by projecting that set. The guard applies to exactly verified contact
-data, so the shock-tube rows use the full-box study.
+by projecting that set.
+
+At the E1E cell centers, the dyadic polynomial densities with `v = 1/4` and
+`gamma = 2` make `1 + ρ/32` exactly representable. The exact equality check
+also recognizes the reviewed `gamma = 1.4` version of that profile. It rejects
+the polynomial with `v = 0.3` and the center-sampled sine with either `v = 1/4`
+or `v = 2`. For the measured 64-cell repository benchmark, the decoded
+`E − 2ρ` values differ by `2^-52` in the replay, so there is no common
+`e₀`. The benchmark's original four-cell snapshot is dyadic and is
+recognized. The 64-cell benchmark and shock-tube rows use full-box centering.
 
 ### (c) Per-step restart at the native state
 
@@ -289,6 +303,28 @@ the accumulated binary64 discrepancy inside a native-centered box.
 | shock | ssprk3 | 16 | 0.5 | 112 | a | 76; width-budget@77 | 5.43464e-15 | 8.15345e-15 | 1.61495..3.08333 (1.72889) | — | 7.808 |
 | shock | ssprk3 | 16 | 0.5 | 112 | c | 1; width-budget@2 | 7.18185e-15 | 3.59092e-15 | 12.9019..16.1576 | 2.62335e-16 | 0.211 |
 
+### Repository periodic density wave
+
+| Case | Method | N | Planning CFL | p | Technique | Accepted prefix and first failure | Max width | Max discrepancy | Growth per step | Max local defect | Checker s |
+| --- | --- | ---: | ---: | ---: | --- | --- | ---: | ---: | --- | ---: | ---: |
+| reference-wave | fe | 64 | 0.5 | 80 | naive | 14; width-budget@15 | 4.86232e-15 | 2.9344e-15 | 4.32636..7.33333 (4.61023) | — | 0.418 |
+| reference-wave | fe | 64 | 0.5 | 80 | a | 68; width-budget@69 | 4.06273e-15 | 3.24393e-15 | 1.31373..3.33333 (1.36616) | — | 9.338 |
+| reference-wave | fe | 64 | 0.5 | 80 | c | 2; width-budget@3 | 5.68306e-15 | 2.84153e-15 | 2.05192..2.05414 | 4.01901e-16 | 0.377 |
+| reference-wave | fe | 64 | 0.5 | 112 | naive | 30; width-budget@31 | 1.391e-14 | 7.3634e-15 | 4.2283..10.5 (4.48665) | — | 0.804 |
+| reference-wave | fe | 64 | 0.5 | 112 | a | 150; width-budget@151 | 3.64495e-15 | 3.30549e-15 | 1.30332..5 (1.33816) | — | 22.264 |
+| reference-wave | fe | 64 | 0.5 | 112 | c | 2; width-budget@3 | 5.68306e-15 | 2.84153e-15 | 2.05192..2.05414 | 4.01901e-16 | 0.397 |
+| reference-wave | ssprk3 | 64 | 0.5 | 80 | naive | 7; width-budget@8 | 1.13859e-14 | 7.10156e-15 | 16.0776..22.3636 (17.0398) | — | 0.634 |
+| reference-wave | ssprk3 | 64 | 0.5 | 80 | a | 56; width-budget@57 | 4.14815e-15 | 1.41286e-14 | 1.37022..2.38889 (1.41515) | — | 22.747 |
+| reference-wave | ssprk3 | 64 | 0.5 | 80 | c | 1; width-budget@2 | 4.7108e-15 | 2.3554e-15 | 2.80015..2.80369 | 7.00175e-16 | 0.894 |
+| reference-wave | ssprk3 | 64 | 0.5 | 112 | naive | 15; width-budget@16 | 1.07616e-14 | 7.73094e-15 | 16.0253..20.2941 (16.3826) | — | 1.397 |
+| reference-wave | ssprk3 | 64 | 0.5 | 112 | a | 127; width-budget@128 | 3.5897e-15 | 3.06052e-14 | 1.35754..2.33333 (1.38628) | — | 57.057 |
+| reference-wave | ssprk3 | 64 | 0.5 | 112 | c | 1; width-budget@2 | 4.7108e-15 | 2.3554e-15 | 2.80015..2.80369 | 7.00175e-16 | 0.956 |
+
+At p = 80, full-box centering extends the benchmark's width-limited
+prefix from 14 to 68 FE steps and from 7 to 56 SSPRK3 steps. The
+first rejected centered prefix for each method still satisfies the
+discrepancy budget.
+
 ### Affine contact variant
 
 | Case | Method | N | Planning CFL | p | Technique | Accepted prefix and first failure | Max width | Max discrepancy | Growth per step | Max local defect | Checker s |
@@ -337,14 +373,20 @@ bounds remain set by the binary64 trajectory.
 
 ## Recommendation and prospective proof work
 
-Use technique (a) with a checked affine contact reduction as the basis
-for a future E1W contract. It meets the production gate at the existing
-p = 80. The full-box centered mode can serve as a fallback for other
-admissible inputs with the horizon reported by its checked budgets.
-For the shock tube the study supports only those measured short
-prefixes. A general 1,000-step Euler guarantee would need a stronger
-enclosure for perturbations off the contact family. The tested
-native-centered restart provides no additional qualifying coverage.
+Use full-box technique (a) as the general short-horizon mode. Reserve the
+affine contact reduction for exactly recognized dyadic contact inputs. The
+1,000-step evidence is specific to the E1E dyadic fixture. The repository
+sine benchmark is an off-family control, with its own shorter measured
+horizons.
+
+For a future proposal, consider an off-family qualification case such as the
+periodic shock tube or a pressure-perturbed wave. That choice would test
+whether a method extends beyond exact contacts. A separate owner decision is
+whether a contractive scalar scheme may use a discrepancy-only certificate.
+The Burgers L¹ control is evidence for studying that alternative, and the
+monotone conservative contact map suggests an analogous L¹ argument under a
+checked guard. Such a certificate would have a different guarantee from the
+E1E component-width test. The study keeps the original gate and budgets.
 
 The following obligations would be needed to turn a revised prototype into a
 Lean checker.
@@ -381,7 +423,7 @@ accepted E1E pins intact. [E1E pin inventory](../specifications/E1E-results.json
 
 ## Replay
 
-The tables come from the GitHub-hosted replay of
+The original matrix comes from the GitHub-hosted replay of
 `25f33225f5297890d48b7d87173403e85f70d78a`, using Python 3.14.4, Linux x86_64, and an
 AMD EPYC 9V45 96-Core Processor. The study oracle SHA-256 is
 `f7ae546a152fa95f4a1deb2be60fe5ad0d8f54f875c76560fd36ffdf1d206bff`. The run artifact
@@ -391,6 +433,13 @@ same suite locally. The artifact digest reported by Actions is
 `sha256:4a3a2235c049d4f0e96f27b4b66c00a6bbf92b7451bce0b2034596a6f06e7087`.
 [Hosted replay](https://github.com/rois1995/CFD_Lean/actions/runs/47396846080/job/145264535790) ·
 [Replay artifact](https://github.com/rois1995/CFD_Lean/actions/runs/47396846080/artifacts/15874726431)
+
+The repository sine rows come from the hosted review replay at
+`0b099b0205506e3c4c8eaf077fbaea1667ab83f3`, using Python 3.14.4, Linux x86_64, and an
+Intel(R) Xeon(R) 6973P-C. The study oracle SHA-256 is
+`cb13e4f04d1ccd44813026a79c2cd6ebda7a6c4fa289c6188a1806cb9a6cac20`. Actions reports artifact digest
+`sha256:fd863b12608a94b05d7736f96aec59862da6111cc35034dd3e246d968bcf6ba3`.
+[Hosted review replay](https://github.com/rois1995/CFD_Lean/actions/runs/47400771546/job/145278284769) · [Review replay artifact](https://github.com/rois1995/CFD_Lean/actions/runs/47400771546/artifacts/15878086744)
 
 ```sh
 git rev-parse HEAD
