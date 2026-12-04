@@ -90,6 +90,7 @@ def run(initial, observe, checker, count, through_width=False):
             width, bound, growth, defect = checker(old, output)
             reason = budget_failure(width, bound)
         except Rejected as exc:
+            elapsed += perf_counter() - start
             first_failure = first_failure or (k, exc.args[0])
             break
         elapsed += perf_counter() - start
@@ -99,10 +100,6 @@ def run(initial, observe, checker, count, through_width=False):
             if not through_width or reason != "width-budget" or bound > e1e.ERROR_BUDGET:
                 break
         old = output[-1]
-    else:
-        return rows, first_failure, elapsed
-    if len(rows) < k:
-        elapsed += perf_counter() - start
     return rows, first_failure, elapsed
 
 
@@ -117,6 +114,8 @@ def show(label, result, details):
     def peak(values):
         return f"{float(max(values)):.6g}" if values else "—"
     outcome = f"{failure[0]-1}; {failure[1]}@{failure[0]}" if failure else str(len(rows))
+    if label.endswith(" continued"):
+        outcome += f" ({len(rows)} measured)"
     growth = span(ls or ratios)
     geom = (float(widths[-1] / widths[0])**(1 / (len(rows)-1))
             if len(rows) > 1 and widths[0] and not ls else None)
@@ -125,9 +124,15 @@ def show(label, result, details):
     print(f"| {label} | {outcome} | {peak(widths)} | {peak([b for _, b, _, _ in rows])} "
           f"| {growth} | {peak(defects)} | {elapsed:.3f} |", flush=True)
     if details is not None:
+        prefixes = []
+        previous = Q(0)
+        for width, bound, lip, defect in rows:
+            ratio = width / previous if previous else None
+            prefixes.append([str(v) if v is not None else None
+                             for v in (width, bound, ratio, lip, defect)])
+            previous = width
         json.dump({"case": label, "failure": failure, "checker_seconds": elapsed,
-                   "prefixes": [[str(v) if v is not None else None for v in row] for row in rows]},
-                  details)
+                   "prefixes": prefixes}, details)
         details.write("\n")
 
 
@@ -252,13 +257,14 @@ def centered_stage(dx, dt, box, gamma, reach=True, lipschitz=False):
 
     center = [tuple(e1e.singleton((x.lo + x.hi) / 2) for x in cell) for cell in box]
     point = e1e.interval_step("fe", dx, dt, center, gamma)
-    offsets = [tuple(x - m for x, m in zip(u, v, strict=True))
-               for u, v in zip(box, center, strict=True)]
+    radii = [tuple((x.hi - x.lo) / 2 for x in cell) for cell in box]
     enclosure = []
     for i, (block, values) in enumerate(zip(jacobian, point, strict=True)):
-        stencil = offsets[i - 1] + offsets[i] + offsets[(i + 1) % len(box)]
-        enclosure.append(tuple(sum((a * b for a, b in zip(row, stencil, strict=True)), value)
-                               for row, value in zip(block, values, strict=True)))
+        stencil = radii[i - 1] + radii[i] + radii[(i + 1) % len(box)]
+        spreads = [sum(magnitude(a) * r for a, r in zip(row, stencil, strict=True))
+                   for row in block]
+        enclosure.append(tuple(v.round(v.lo - r, v.hi + r)
+                               for v, r in zip(values, spreads, strict=True)))
     return enclosure, bound
 
 
@@ -348,6 +354,17 @@ def check():
                                 [tuple(map(e1e.singleton, cell)) for cell in perturbed], 2)
         assert all(x.lo <= y.lo <= y.hi <= x.hi
                    for x, y in zip(e1e.flatten(out), e1e.flatten(ref), strict=True))
+    sonic = [tuple(map(e1e.singleton, (1, 0, e))) for e in (1, 2, 1, 2)]
+    eps = Q(1, 2**30)
+    wide = [(rho, m.round(-eps, eps), e) for rho, m, e in sonic]
+    for method in e1e.METHODS:
+        out, _ = centered_step(method, 1, Q(1, 8), wide, 2)
+        for delta in (-eps, eps):
+            point = [(rho, e1e.singleton(delta if i == 0 else 0), e)
+                     for i, (rho, _, e) in enumerate(sonic)]
+            ref = e1e.interval_step(method, 1, Q(1, 8), point, 2)
+            assert all(x.lo <= y.lo <= y.hi <= x.hi
+                       for x, y in zip(e1e.flatten(out), e1e.flatten(ref), strict=True))
     try:
         check_burgers_contraction([Q(-1), Q(2), Q(-1)], Q(0), Q(1, 4), 2**80)
     except Rejected as exc:
