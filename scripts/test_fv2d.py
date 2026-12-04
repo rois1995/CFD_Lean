@@ -75,7 +75,7 @@ class FixedMeshDriver(unittest.TestCase):
 
 CASES = ROOT / "cases"
 BENCHMARK = CASES / "advection2d-sine-cosine.json"
-STUDY_CASES = sorted(CASES.glob("advection2d-sine-cosine*.json"))
+STUDY_CASES = sorted(p for p in CASES.glob("advection2d-sine-cosine*.json") if not p.stem.endswith("-fe"))
 
 
 def benchmark():

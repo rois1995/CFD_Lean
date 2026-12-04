@@ -1458,7 +1458,9 @@ def main(record_raw_types=False):
                                      "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FV2Main.lean",
                                      "benchmarks/FV1DDriverStageReplay.lean", "benchmarks/fv1d/burgers-uniform.txt",
                                      "benchmarks/fv1d/burgers-uniform-unified.txt",
-                                     "benchmarks/fv1d/burgers-uniform-case.txt", RAW_TYPES]]
+                                     "benchmarks/fv1d/burgers-uniform-case.txt",
+                                     "benchmarks/fv2d/periodic-case-baseline.json", "CaseCheckMain.lean",
+                                     "CaseFile.lean", RAW_TYPES]]
     files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
                                           "reviews/E1M/Contract_Freeze.md", "reviews/E1I-B/Contract_Freeze.md",
                                           "reviews/E1I-M/Contract_Freeze.md"))
@@ -1469,7 +1471,7 @@ def main(record_raw_types=False):
     if "E1I-B" in fv_indices:
         files.extend(ROOT / path for path in ("benchmarks/E1IntervalReplay.lean", "reviews/E1I-B/Acceptance.md"))
     files.extend((ROOT / "cases").glob("*.json"))
-    for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
+    for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)
     # FP-1 package sources and pins (the staged copy and builds under fp/.lake are not sources).

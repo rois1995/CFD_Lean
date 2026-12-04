@@ -1,6 +1,6 @@
 # Case files
 
-A case file describes a 1D simulation case in JSON: the model, constants, mesh, initial condition, optional exact
+A version 1 case file describes a 1D simulation case in JSON: the model, constants, mesh, initial condition, optional exact
 solution, scheme and time settings. The `CaseFile` library decodes and checks it, resolves the mesh and samples the
 states. `fv1d --case` runs it. `caseCheck` prints the resolved case for tests and debugging.
 
@@ -10,6 +10,8 @@ lake build fv1d caseCheck
 .lake/build/bin/fv1d --case cases/euler-density-wave.json --cells 160 --output runs/wave --snapshot-every 10
 .lake/build/bin/caseCheck cases/euler-density-wave.json --cells 64 --time 0.125
 ```
+
+[Version 2](#periodic-2d-schema-version-2) configures constant-velocity periodic advection in `fv2d`.
 
 ## Running a case
 
@@ -87,8 +89,7 @@ when an exact solution is declared and to self mode otherwise. The result is an 
 
 The library is trusted driver code outside the proofs. It produces
 binary64 inputs: widths, the initial state and the reference state. The E1 and E1S certificates start from the initial
-state words and exclude initialization, so case files do not change them. The library imports only Lean core
-(`Lean.Data.Json`) and no `CFDLean` module. There are no proofs about the parser or the evaluator.
+state words and exclude initialization, so case files do not change them. The 1D reader imports only Lean core. The 2D reader uses the accepted periodic mesh generator. There are no proofs about the parser or the evaluator.
 
 ## caseCheck
 
@@ -160,10 +161,10 @@ name   = ( letter | "_" ) { letter | digit | "_" } ;
 
 | Name | Where it is available |
 | --- | --- |
-| `x` | Initial-condition and exact-solution fields. Not in a grading map or in constants. |
+| `x` | Physical coordinate in initial-condition and exact-solution fields. |
 | `t` | Exact-solution fields only. |
 | `xi` | A grading map only. |
-| `y` | Reserved for 2D. Always an error in 1D. |
+| `y` | Physical coordinate in initial-condition and exact-solution fields of 2D cases. |
 | Constants | Everywhere after their definition (a constant sees only earlier constants and `pi`). |
 
 Reserved words cannot name a constant: `if then else and or not`, the function names, `pi`, `x`, `y`, `t` and `xi`.
@@ -295,6 +296,48 @@ conservative components are averaged. The averaged state must be finite with `ρ
 `p = (γ − 1) * (E − 0.5 * m * m / ρ) > 0`.
 
 The exact solution uses the same rules at the requested time `t`. Its expressions see `x` and `t`.
+
+## Periodic 2D schema version 2
+
+```sh
+lake build fv2d caseCheck
+.lake/build/bin/fv2d --case cases/advection2d-sine-cosine.json --cells 32 --output runs/cartesian
+.lake/build/bin/fv2d --case cases/advection2d-sine-cosine-sheared-bj.json --cells 32 --output runs/sheared
+.lake/build/bin/caseCheck cases/advection2d-sine-cosine-sheared-bj.json --cells 4 --time 0.5
+```
+
+| Key | Rule |
+| --- | --- |
+| `schema_version` | `2`. Version 1 retains the 1D schema above. |
+| `model` | `{"name":"advection","velocity":[ax,ay]}`, with two finite binary64 components. |
+| `mesh` | `{"kind":"periodic-2d","cells":N,"shear":s}`. `N ≥ 2` is the count in each direction and `s` defaults to 0. The domain is the affine image of the periodic unit square. |
+| `initial_condition`, `exact_solution` | The initial condition is required and the exact solution is optional. Each has `sampling` and a scalar expression `u`. |
+| `scheme.reconstruction` | `first-order` or `muscl`. |
+| `scheme.limiter` | With MUSCL, `none` (default) or `barth-jespersen`. |
+| `time`, `output` | The same time keys, policies, stop rules and snapshot cadence as in version 1. |
+
+The affine map sends the logical point `(ξ, η)` to `(ξ + s*η, η)`. Expressions use physical `x` and `y`,
+and exact solutions may use `t`. Write `x - s*y` to recover the logical first coordinate from a case constant
+`s`. The benchmark files keep this constant equal to the mesh shear. Cases reject 1D grading and the 1D limiter names.
+The generated geometry and logical wave speed must be finite.
+
+- `center` evaluates at the affine image of the logical centre.
+- `gauss` with `points: n` takes the tensor product of the 1D Gauss rule at `n × n` mapped points.
+- `composite` with `subcells: m` applies that rule in each of `m × m` subcells in logical coordinates.
+  The affine Jacobian is one. The rule computes the cell mean with the corresponding tensor weights.
+
+The limits apply to all `N²` cells and the total quadrature points per condition. A case allows up to `10^7`
+cells and `10^8` points per condition. The reader validates geometry, samples and the represented timestep plan
+before creating output. The length in the CFL formula is the logical spacing `q = 1/N`, and the speed is
+`|ax - s*ay| + |ay|`. Adaptive runs clip to the remaining time. For a fixed final time, the driver divides the
+target by the number of steps needed to respect the initial cap. Fixed zero-step runs validate and save step zero.
+[Driver amendment and continuity bounds](../../specifications/MD-muscl-exec-driver-amendment-1.md)
+
+The CLI takes `fv2d --case FILE` with optional `--cells N`, `--snapshot-every K`, `--dump` and `--output DIR`.
+`--cells` overrides the per-direction count. The periodic route rejects certification budgets.
+The legacy `fv2d --model scalar|euler [--mesh triangles|patch] [--dump]` routes remain available as pinned
+single-step regression fixtures. `caseCheck` reports per-direction and total cell counts, shear, centre and vertex
+words, sampled state words and hashes. Use `--time` to resolve a declared exact solution.
 
 ## Errors
 
