@@ -84,7 +84,7 @@ jobs:
       - name: Check the native fv1d and fv2d drivers and reference fixtures
         if: steps.docs.outputs.only != 'true'
         run: |
-          ~/.elan/bin/lake build --wfail fv1d fv2d fv1dStageReplay
+          ~/.elan/bin/lake build --wfail fv1d fv2d fv1dStageReplay CFDLean.Exec.FixedMeshFixtures
           ./.lake/build/bin/fv1dStageReplay
           ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DDriverStageReplay.lean
           ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DIndexedCaseReplay.lean
