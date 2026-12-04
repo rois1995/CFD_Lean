@@ -57,6 +57,7 @@ flowchart TD
 | Comparator, catalog and evidence | 🟡 Implemented / awaiting acceptance | [BurgersB0.comparator.json](../Challenges/BurgersB0.comparator.json), [verify.py](../scripts/verify.py), [README.md](../catalog/README.md) |
 | E1 one-step binary64 certificate and native replay | ✅ Accepted | [E1](../specifications/E1-results.json), [E1.md](../references/E1.md), [Acceptance.md](../reviews/E1/Acceptance.md) |
 | E1M one-step binary64 certificate for uniform Burgers MUSCL | ✅ Accepted | [E1M](../specifications/E1M-results.json), [E1M.md](../references/E1M.md), [Acceptance.md](../reviews/E1M/Acceptance.md) |
+| E1I-B dyadic trajectory certificate for first-order Burgers | ✅ Accepted | [E1I-B](../specifications/E1I-B-results.json), [E1I-B.md](../references/E1I-B.md), [Acceptance.md](../reviews/E1I-B/Acceptance.md) |
 | Median-dual Euler/Roe residual and boundaries | ✅ Accepted | [M2](../specifications/M2-results.json), [M3](../specifications/M3-results.json), [M4](../specifications/M4-results.json), [Euler-Milestones.md](../references/Euler-Milestones.md) |
 | Median-dual Euler explicit update | ✅ Accepted | [M5](../specifications/M5-results.json), [Acceptance.md](../reviews/M5/Acceptance.md), [M5.md](../references/M5.md), [Track_B_Review.md](../reviews/M5/Track_B_Review.md) |
 | Oriented-face two-triangle control | ✅ Accepted | [two_triangle_fixture](../reviews/FV2D/Two_Triangle_Freeze.md), [OrientedTriangles.lean](../benchmarks/ReviewCases/OrientedTriangles.lean) |

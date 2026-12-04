@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "pending"}
+                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1284,9 +1284,13 @@ def main(record_raw_types=False):
                 for result, bindings in zip(reviewed["results"], names, strict=True)
             ]
             executed[-1]["controls"] = [oracle, replay]
-            if record != (reviewed | {"status": "pending", "freeze_record": freeze, "results": executed}):
+            acceptance = "reviews/E1I-B/Acceptance.md"
+            if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
+                                     "acceptance": acceptance, "results": executed}):
                 raise ValueError("Incomplete E1I-B implementation bindings or changed frozen scope")
             read_source(replay)
+            if b"ea3af6aeb1d82021649276f7d2e53d26e4b1dbed" not in read_source(acceptance):
+                raise ValueError("E1I-B acceptance lacks its reviewed implementation revision")
             fv_indices[milestone] = catalog_index(milestone, record)
             continue
         if milestone == "FP-1":
@@ -1435,7 +1439,7 @@ def main(record_raw_types=False):
     if "E1M" in fv_indices:
         files.extend(ROOT / path for path in ("benchmarks/E1LimiterReplay.lean", "reviews/E1M/Acceptance.md"))
     if "E1I-B" in fv_indices:
-        files.append(ROOT / "benchmarks/E1IntervalReplay.lean")
+        files.extend(ROOT / path for path in ("benchmarks/E1IntervalReplay.lean", "reviews/E1I-B/Acceptance.md"))
     for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)

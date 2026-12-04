@@ -34,4 +34,4 @@ sha256sum .lake/build/bin/e1IntervalReplay
 The claim is an arithmetic discrepancy bound against the exact-real discrete trajectory at the
 decoded inputs. Native interpretation assumes faithful compiled kernel and checker execution,
 agreement of native Float with Float.Model, faithful word recovery and accurate build provenance.
-Independent implementation acceptance is pending.
+The [independent implementation review](../reviews/E1I-B/Acceptance.md) accepted E1I-B-1 through E1I-B-4.
