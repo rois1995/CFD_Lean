@@ -712,6 +712,15 @@ class PlanarSchemaTests(unittest.TestCase):
         self.case = json.loads((ROOT / "cases/advection2d-sine-cosine-sheared.json").read_text())
         self.case["mesh"]["cells"] = 3
 
+    def test_planar_burgers_model(self):
+        case = json.loads((ROOT / "cases/burgers2d-sine-sheared-bj.json").read_text())
+        code, result = run(case, "--cells", "3")
+        self.assertEqual(code, 0)
+        self.assertEqual(result["model"], {"name": "burgers"})
+        self.assertEqual(result["initial_condition"]["components"], ["u"])
+        self.assertEqual(len(result["initial_condition"]["state"]), 9)
+        self.assertIsNone(result["exact_solution"])
+
     def test_planar_rejections(self):
         variants = [
             ("mesh", "grading", {"kind": "uniform"}, "$.mesh.grading"),
@@ -721,7 +730,8 @@ class PlanarSchemaTests(unittest.TestCase):
             ("mesh", "shear", 1e200, "invalid periodic geometry"),
             ("model", "velocity", None, "$.model.velocity"),
             ("model", "velocity", [1], "$.model.velocity"),
-            ("model", "name", "burgers", "advection"),
+            ("model", "name", "euler", "advection, burgers"),
+            ("model", "name", "burgers", "$.model.velocity"),
             ("scheme", "reconstruction", "weno-js5", "first-order, muscl"),
             ("scheme", "limiter", "barth-jespersen", "limiter is only used with muscl"),
             ("initial_condition", "u", "xi", "physical x and y"),
