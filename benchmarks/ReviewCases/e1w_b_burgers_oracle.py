@@ -75,9 +75,11 @@ def fixture(kind):
     n, dx = 64, 1.0 / 64
     if kind == "sine":
         initial = [0.5 + sin(2 * pi * (i + 0.5) * dx) for i in range(n)]
-    else:
-        assert kind == "square"
+    elif kind == "square":
         initial = [1.0] * (n // 2) + [-1.0] * (n // 2)
+    else:
+        assert kind == "rough"
+        initial = [((37 * i % 17) - 8) / 8 for i in range(n)]
     a = max(abs(Q(x)) for x in initial)
     dt = (0.5 * dx) / float(a)
     if 2 * a * Q(dt) > Q(dx):
@@ -159,14 +161,17 @@ def check():
     assert weighted_distance(1, lower_next, upper_next) > weighted_distance(1, lower, upper)
     assert list(certify("fe", 1., [-0.], [(0., ([-0.],))], 1, Q(0))) == [(0, 0)]
     rejects(("word-binding", 1), "fe", 1., [-0.], [(0., ([0.],))], 1, Q(0))
+    initial, dx, dt = fixture("rough")
+    rejects(("contraction-guard", 1), "fe", dx, initial, trace("fe", dx, initial, [dt]), 1, BUDGET)
     print("Exact, word-binding, budget and contraction controls passed.", flush=True)
 
 
 def measure(details):
     count = 1000
-    for kind in ("sine", "square"):
+    for kind, methods in (("sine", ("fe", "ssprk3")), ("square", ("fe", "ssprk3")),
+                          ("rough", ("fe",))):
         initial, dx, dt = fixture(kind)
-        for method in ("fe", "ssprk3"):
+        for method in methods:
             records = trace(method, dx, initial, [dt] * count)
             rows, failure = [], None
             started = perf_counter()
@@ -175,10 +180,13 @@ def measure(details):
             except Rejected as exc:
                 failure = exc.args
             elapsed = perf_counter() - started
-            bound = rows[-1][0] if rows else Q(0)
-            error = float(bound)
-            print(f"| {kind} | {method} | {len(rows)} | {failure or '—'} "
-                  f"| {error:.8g} | {float(bound / Q(dx)):.8g} | {elapsed:.3f} |", flush=True)
+            weighted, cell = ("—", "—")
+            if rows:
+                bound = rows[-1][0]
+                weighted, cell = f"{float(bound):.8g}", f"{float(bound / Q(dx)):.8g}"
+            outcome = f"{failure[0]}@{failure[1]}" if failure else "—"
+            print(f"| {kind} | {method} | {len(rows)} | {outcome} "
+                  f"| {weighted} | {cell} | {elapsed:.3f} |", flush=True)
             if details is not None:
                 json.dump({"case": kind, "method": method, "dx_word": words([dx])[0],
                            "dt_word": words([dt])[0], "initial_words": words(initial),
