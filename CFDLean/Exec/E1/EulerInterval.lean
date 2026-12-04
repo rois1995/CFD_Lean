@@ -248,10 +248,24 @@ def Method.eulerIntegrator : Method → TimeIntegrator
   | .forwardEuler => .forwardEuler
   | .ssprk3 => .ssprk3
 
+-- Cache the component values before the next stage reads them several times.
+private def storeEuler {α : Type} (u : Array (EulerState α)) : Array (EulerState α) :=
+  let values := u.map fun q => (#v[q 0, q 1, q 2] : Vector α 3)
+  values.map fun q k => q[k]
+
+private theorem storeEuler_eq {α : Type} (u : Array (EulerState α)) : storeEuler u = u := by
+  apply Array.ext
+  · simp [storeEuler]
+  intro i hi hj
+  unfold storeEuler at hi ⊢
+  simp only [Array.getElem_map]
+  funext k
+  fin_cases k <;> rfl
+
 private def eulerStage (dx gamma dt : Eval p) (u : Array (EulerState (Eval p))) :
     Except Failure (Array (EulerState (Eval p))) := do
   let _ ← u.mapM (auditEulerState gamma)
-  pure (eulerForwardEuler .firstOrder (.uniform dx) gamma evalSqrt (fun _ => true) dt u)
+  pure (storeEuler (eulerForwardEuler .firstOrder (.uniform dx) gamma evalSqrt (fun _ => true) dt u))
 
 /-- Audit the state at each original Euler stage input, with the original blends. -/
 def auditedEulerStep (method : Method) (dx gamma dt : Eval p) (u : Array (EulerState (Eval p))) :
@@ -262,8 +276,8 @@ def auditedEulerStep (method : Method) (dx gamma dt : Eval p) (u : Array (EulerS
     let e := eulerStage dx gamma dt
     let u1 ← e u
     let u2 ← e u1
-    let u3 ← e (eulerBlend Scalar.threeQuarters u Scalar.quarter u2)
-    pure (eulerBlend Scalar.third u Scalar.twoThirds u3)
+    let u3 ← e (storeEuler (eulerBlend Scalar.threeQuarters u Scalar.quarter u2))
+    pure (storeEuler (eulerBlend Scalar.third u Scalar.twoThirds u3))
 
 private theorem bindOk {α β : Type} {result : Except Failure α}
     {next : α → Except Failure β} {out : β} (h : result.bind next = .ok out) :
@@ -291,7 +305,7 @@ private theorem eulerStage_eq {dx gamma dt : Eval p} {u out : Array (EulerState 
     (h : eulerStage dx gamma dt u = .ok out) :
     out = eulerForwardEuler .firstOrder (.uniform dx) gamma evalSqrt (fun _ => true) dt u := by
   obtain ⟨_, _, eq⟩ := bindOk h
-  exact (Except.ok.inj eq).symm
+  simpa only [storeEuler_eq] using (Except.ok.inj eq).symm
 
 theorem auditedEulerStep_eq {method : Method} {dx gamma dt : Eval p}
     {u out : Array (EulerState (Eval p))} (h : auditedEulerStep method dx gamma dt u = .ok out) :
@@ -303,7 +317,7 @@ theorem auditedEulerStep_eq {method : Method} {dx gamma dt : Eval p}
     obtain ⟨u1, h1, h⟩ := bindOk h
     obtain ⟨u2, h2, h⟩ := bindOk h
     obtain ⟨u3, h3, h⟩ := bindOk h
-    rw [← Except.ok.inj h, eulerStage_eq h3, eulerStage_eq h2, eulerStage_eq h1]
+    rw [← Except.ok.inj h, eulerStage_eq h3, eulerStage_eq h2, eulerStage_eq h1, storeEuler_eq, storeEuler_eq]
     rfl
 
 theorem auditedEulerStep_fits {method : Method} {dx gamma dt : Eval p} {x g t : ℝ}
