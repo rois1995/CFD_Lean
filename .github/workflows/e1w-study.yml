@@ -40,6 +40,10 @@ jobs:
         run: |
           python3 benchmarks/ReviewCases/e1w_study_oracle.py burgers --details e1w-replay/burgers.jsonl |
             tee e1w-replay/burgers.md
+      - name: Measure Euler on the affine contact family
+        run: |
+          python3 benchmarks/ReviewCases/e1w_study_oracle.py contact --details e1w-replay/contact.jsonl |
+            tee e1w-replay/contact.md
       - name: Measure Euler
         run: |
           python3 benchmarks/ReviewCases/e1w_study_oracle.py euler --details e1w-replay/euler.jsonl |

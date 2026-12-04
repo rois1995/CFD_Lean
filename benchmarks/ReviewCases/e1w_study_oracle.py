@@ -285,7 +285,73 @@ def centered_step(method, dx, dt, box, gamma, lipschitz=False):
     return blend(Q(1, 3), box, last), None
 
 
-def euler_runs(count, details):
+def contact_parameters(initial, gamma):
+    rho, m, energy = map(Q, initial[0])
+    if rho < e1e.MARGIN or Q(gamma) <= 1:
+        raise Rejected("invalid-parameters")
+    velocity = m / rho
+    kinetic = velocity**2 / 2
+    internal = energy - kinetic * rho
+    pressure = (Q(gamma) - 1) * internal
+    if pressure < e1e.MARGIN or any(
+            Q(m) != velocity * Q(rho) or Q(e) != internal + kinetic * Q(rho)
+            for rho, m, e in initial):
+        raise Rejected("contact-invariant")
+    return velocity, kinetic, internal, Q(gamma) * pressure
+
+
+def contact_stage(dx, dt, box, velocity, gamma_pressure):
+    # The affine contact family reduces the exact FE update to scalar density.
+    ratio = Q(dt) / Q(dx)
+    lo = min(x.lo for x in box)
+    if lo < e1e.MARGIN:
+        raise Rejected("invalid-parameters")
+    sound = e1e.sqrt_hull(e1e.singleton(gamma_pressure / lo)).hi
+    slope = sound / (2 * lo)
+    following = box[1:] + box[:1]
+    jump = max(max(a.hi - b.lo, b.hi - a.lo) for a, b in zip(box, following, strict=True))
+    if ratio * (abs(velocity) + sound + slope * jump) > 1:
+        raise Rejected("contact-monotonicity")
+    lip = 1 + ratio * slope * jump
+    spread = lip * max_width(box) / 2
+
+    center = [(x.lo + x.hi) / 2 for x in box]
+    speeds = [e1e.sqrt_hull(e1e.singleton(gamma_pressure / x)) for x in center]
+    faces = []
+    for i, a in enumerate(center):
+        j = (i + 1) % len(center)
+        b = center[j]
+        root = speeds[i if a <= b else j]
+        flux = (velocity * (a + b) + abs(velocity) * (a - b)) / 2
+        sl, sr = sorted((root.lo * (a - b) / 2, root.hi * (a - b) / 2))
+        faces.append((flux + sl, flux + sr))
+    return [d.round(x - ratio * (faces[i][1] - faces[i-1][0]) - spread,
+                    x - ratio * (faces[i][0] - faces[i-1][1]) + spread)
+            for i, (x, d) in enumerate(zip(center, box, strict=True))]
+
+
+def contact_step(method, dx, dt, box, velocity, gamma_pressure):
+    def stage(u):
+        return contact_stage(dx, dt, u, velocity, gamma_pressure)
+
+    def blend(a, u, v):
+        b = 1 - a
+        return [x.round(a * x.lo + b * y.lo, a * x.hi + b * y.hi)
+                for x, y in zip(u, v, strict=True)]
+
+    first = stage(box)
+    if method == "fe":
+        return first
+    return blend(Q(1, 3), box, stage(blend(Q(3, 4), box, stage(first))))
+
+
+def contact_components(box, velocity, kinetic, internal):
+    return [part for x in box for part in (
+        x, x.round(*sorted((velocity * x.lo, velocity * x.hi))),
+        x.round(internal + kinetic * x.lo, internal + kinetic * x.hi))]
+
+
+def euler_runs(count, details, contacts_only=False):
     cases = (("wave", 16, 0.01, 8), ("wave", 64, 0.01, 16), ("shock", 16, 0.03, 6),
              ("wave", 16, 0.5, None), ("wave", 64, 0.5, None), ("shock", 16, 0.5, None))
     for kind, n, cfl, low_count in cases:
@@ -296,8 +362,15 @@ def euler_runs(count, details):
 
             for p in (80, 112):
                 e1e.GRID = 2**p
-                for technique in ("naive", "a", "c"):
-                    box = [tuple(map(e1e.singleton, u)) for u in initial]
+                techniques = ("a contact",) if contacts_only else ("naive", "a", "c")
+                if contacts_only and kind != "wave":
+                    continue
+                for technique in techniques:
+                    if technique == "a contact":
+                        velocity, kinetic, internal, gamma_pressure = contact_parameters(initial, gamma)
+                        box = [e1e.singleton(u[0]) for u in initial]
+                    else:
+                        box = [tuple(map(e1e.singleton, u)) for u in initial]
                     radius = Q(0)
 
                     def checker(old, output):
@@ -316,11 +389,15 @@ def euler_runs(count, details):
                             defect = max_discrepancy(e1e.flatten(local), native)
                             radius = Q(ceil((lip * radius + defect) * e1e.GRID), e1e.GRID)
                             return 2 * radius, radius, lip, defect
-                        if technique == "a":
-                            box, _ = centered_step(method, dx, dt, box, gamma)
+                        if technique == "a contact":
+                            box = contact_step(method, dx, dt, box, velocity, gamma_pressure)
+                            components = contact_components(box, velocity, kinetic, internal)
                         else:
-                            box = e1e.interval_step(method, dx, dt, box, gamma)
-                        components = e1e.flatten(box)
+                            if technique == "a":
+                                box, _ = centered_step(method, dx, dt, box, gamma)
+                            else:
+                                box = e1e.interval_step(method, dx, dt, box, gamma)
+                            components = e1e.flatten(box)
                         return max_width(components), max_discrepancy(components, native), None, None
 
                     label = f"{kind} | {method} | {n} | {cfl:g} | {p} | {technique}"
@@ -365,18 +442,42 @@ def check():
             ref = e1e.interval_step(method, 1, Q(1, 8), point, 2)
             assert all(x.lo <= y.lo <= y.hi <= x.hi
                        for x, y in zip(e1e.flatten(out), e1e.flatten(ref), strict=True))
+    def contact_state(rho):
+        return rho, rho / 2, 1 + rho / 8
+
+    contact = [contact_state(rho) for rho in (Q(2), Q(8))] * 2
+    exact = [contact_state(rho) for rho in (Q(25, 8), Q(55, 8))] * 2
+    velocity, kinetic, internal, gp = contact_parameters(contact, 2)
+    result = contact_step("fe", Q(1, 4), Q(1, 32),
+                          [e1e.singleton(x[0]) for x in contact], velocity, gp)
+    assert all(x.lo <= y <= x.hi for x, y in zip(
+        contact_components(result, velocity, kinetic, internal), e1e.flatten(exact), strict=True))
+    e1e.expected_failure(("contact-invariant",),
+                         lambda: contact_parameters(contact[:-1] + [(8, 4, 3)], 2))
+    for vel in (Q(-1, 2), Q(0), Q(1, 2)):
+        initial = [(rho, vel * rho, 1 + vel**2 * rho / 2) for rho in (2, 4, 3, 2)]
+        velocity, kinetic, internal, gp = contact_parameters(initial, 2)
+        for method in e1e.METHODS:
+            box = [e1e.singleton(rho) for rho, _, _ in initial]
+            ref = [tuple(map(e1e.singleton, u)) for u in initial]
+            for _ in range(3):
+                box = contact_step(method, 1, Q(1, 4), box, velocity, gp)
+                ref = e1e.interval_step(method, 1, Q(1, 4), ref, 2)
+                for x, y in zip(contact_components(box, velocity, kinetic, internal),
+                                e1e.flatten(ref), strict=True):
+                    assert max(x.lo, y.lo) <= min(x.hi, y.hi)
     try:
         check_burgers_contraction([Q(-1), Q(2), Q(-1)], Q(0), Q(1, 4), 2**80)
     except Rejected as exc:
         assert exc.args == ("contraction-guard",)
     else:
         raise AssertionError("Burgers CFL 0.5 alone does not imply contraction")
-    print("Centered exact trajectories, near-tie perturbations and contraction guard passed.")
+    print("Centered and contact trajectories, near-tie perturbations and contraction guard passed.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suite", choices=("burgers", "euler", "check"))
+    parser.add_argument("suite", choices=("burgers", "euler", "contact", "check"))
     parser.add_argument("--steps", type=int, default=STEPS)
     parser.add_argument("--details", type=argparse.FileType("w"))
     args = parser.parse_args()
@@ -384,9 +485,10 @@ def main():
         parser.error("--steps must be positive")
     if args.suite == "check":
         check()
+    elif args.suite == "burgers":
+        burgers_runs(args.steps, args.details)
     else:
-        suites = {"burgers": burgers_runs, "euler": euler_runs}
-        suites[args.suite](args.steps, args.details)
+        euler_runs(args.steps, args.details, contacts_only=args.suite == "contact")
 
 
 if __name__ == "__main__":
