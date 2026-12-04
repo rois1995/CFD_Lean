@@ -37,6 +37,24 @@ private def decodeCondition (path : String) (names : Array String) (hasTime : Bo
   return ⟨← decodeSampling (o.at "sampling") (← o.req "sampling"),
     ← expression (o.at "u") (.planar names hasTime) (← o.req "u")⟩
 
+def caseHeader (text : String) : D (Obj × Nat) := do
+  let j ← match Json.parse text with
+    | .ok j => pure j
+    | .error e => throw s!"$: invalid JSON: {e}"
+  let o ← obj "$" j ["schema_version", "description", "model", "constants", "mesh", "initial_condition",
+    "exact_solution", "scheme", "time", "output"]
+  return (o, ← natAtLeast (o.at "schema_version") 0 (← o.req "schema_version"))
+
+private def decodeScheme (j : Json) : D Reconstruction := do
+  let o ← obj "$.scheme" j ["reconstruction", "limiter"]
+  let scheme ← choice (o.at "reconstruction") ["first-order", "muscl"] (← o.req "reconstruction")
+  match scheme, o.get? "limiter" with
+  | "muscl", some limiter =>
+    return .muscl (← choice (o.at "limiter") ["none", "barth-jespersen"] limiter)
+  | "muscl", none => return .muscl "none"
+  | _, some _ => throw "$.scheme.limiter: limiter is only used with muscl reconstruction"
+  | _, none => return .firstOrder
+
 def decode2 (o : Obj) : D Case := do
   let _ ← (o.get? "description").mapM (str (o.at "description"))
   let model ← decodeModel (← o.req "model")
@@ -49,9 +67,13 @@ def decode2 (o : Obj) : D Case := do
   let shear ← (mesh.get? "shear").elim (pure 0) (number (mesh.at "shear"))
   let initial ← decodeCondition "$.initial_condition" names false (← o.req "initial_condition")
   let exact ← (o.get? "exact_solution").mapM (decodeCondition "$.exact_solution" names true)
-  let scheme ← decodeScheme (← o.req "scheme") true
+  let scheme ← decodeScheme (← o.req "scheme")
   let time ← decodeTime (← o.req "time")
-  let snapshotEvery ← decodeOutput o
+  let snapshotEvery ← match o.get? "output" with
+    | none => pure none
+    | some j => do
+      let out ← obj "$.output" j ["snapshot_every"]
+      (out.get? "snapshot_every").mapM (natAtLeast (out.at "snapshot_every") 1)
   return { model, constants, cells, shear, initial, exact, scheme, time, snapshotEvery }
 
 def decode (text : String) : D Case := do

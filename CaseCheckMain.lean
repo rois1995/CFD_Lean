@@ -38,9 +38,9 @@ def main (args : List String) : IO UInt32 := do
     let bytes ← try IO.FS.readBinFile file catch e => return ← fail s!"cannot read {file}: {e}"
     let some text := String.fromUTF8? bytes | fail s!"{file} is not valid UTF-8"
     let report : D Json := do
-      let (o, version) ← caseHeader text
+      let (o, version) ← Planar.caseHeader text
       match version with
-      | 1 => return (← resolve (← decode1 o version) cells time).toJson
+      | 1 => return (← resolve (← decode text) cells time).toJson
       | 2 =>
         let c ← Planar.decode2 o
         let n := cells.getD c.cells

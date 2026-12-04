@@ -251,12 +251,11 @@ def decodeCondition (path : String) (model : Model) (scope : Expr.Scope) (j : Js
     | .euler _ => pure (.euler (← field "density") (← field "velocity") (← field "pressure"))
   return ⟨sampling, fields⟩
 
-def decodeScheme (j : Json) (planar : Bool := false) : D Reconstruction := do
+def decodeScheme (j : Json) : D Reconstruction := do
   let path := "$.scheme"
   let .obj m := j | err path s!"expected an object, found {kind j}"
-  let choices := ["first-order", "muscl"] ++ if planar then [] else ["weno-js5"]
   let r ← match m.toList.lookup "reconstruction" with
-    | some r => choice s!"{path}.reconstruction" choices r
+    | some r => choice s!"{path}.reconstruction" ["first-order", "muscl", "weno-js5"] r
     | none => err s!"{path}.reconstruction" "missing required key"
   let foreign (k : String) : Option String :=
     if k == "limiter" then some "limiter is only used with muscl reconstruction"
@@ -267,7 +266,7 @@ def decodeScheme (j : Json) (planar : Bool := false) : D Reconstruction := do
     let o ← obj path j ["reconstruction", "limiter"] foreign
     -- Without a limiter, MUSCL is unlimited (`none`), as in the unified fv1d interface.
     match o.get? "limiter" with
-    | some l => return .muscl (← choice (o.at "limiter") (if planar then ["none", "barth-jespersen"] else limiters) l)
+    | some l => return .muscl (← choice (o.at "limiter") limiters l)
     | none => return .muscl "none"
   | _ =>
     let o ← obj path j ["reconstruction", "weno_epsilon"] foreign
@@ -295,24 +294,14 @@ def decodeTime (j : Json) : D Time := do
     | none, none => err "$.time" "give exactly one of final_time and steps"
   return ⟨integrator, cfl, cflMax, policy, stop⟩
 
-def decodeOutput (o : Obj) : D (Option Nat) := do
-  match o.get? "output" with
-  | none => pure none
-  | some out =>
-    let oo ← obj (o.at "output") out ["snapshot_every"]
-    (oo.get? "snapshot_every").mapM (natAtLeast (oo.at "snapshot_every") 1)
-
-def caseHeader (text : String) : D (Obj × Nat) := do
+/-- Decode a case file from its JSON text. -/
+def decode (text : String) : D Case := do
   let j ← match Json.parse text with
     | .ok j => pure j
     | .error e => err "$" s!"invalid JSON: {e}"
   let o ← obj "$" j ["schema_version", "description", "model", "constants", "mesh", "initial_condition",
     "exact_solution", "scheme", "time", "output"]
   let version ← natAtLeast (o.at "schema_version") 0 (← o.req "schema_version")
-  return (o, version)
-
-/-- Decode the schema for the 1D application. -/
-def decode1 (o : Obj) (version : Nat) : D Case := do
   if version != 1 then err (o.at "schema_version") s!"unsupported schema version {version}; this reader supports 1"
   let description ← (o.get? "description").mapM (str (o.at "description"))
   let model ← decodeModel (← o.req "model")
@@ -328,11 +317,11 @@ def decode1 (o : Obj) (version : Nat) : D Case := do
   let exact ← (o.get? "exact_solution").mapM (decodeCondition (o.at "exact_solution") model (.exact names))
   let scheme ← decodeScheme (← o.req "scheme")
   let time ← decodeTime (← o.req "time")
-  let snapshotEvery ← decodeOutput o
+  let snapshotEvery ← match o.get? "output" with
+    | none => pure none
+    | some out => do
+      let oo ← obj (o.at "output") out ["snapshot_every"]
+      (oo.get? "snapshot_every").mapM (natAtLeast (oo.at "snapshot_every") 1)
   return { description, model, constants, cells, grading, initial, exact, scheme, time, snapshotEvery }
-
-def decode (text : String) : D Case := do
-  let (o, version) ← caseHeader text
-  decode1 o version
 
 end CaseFile
