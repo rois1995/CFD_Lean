@@ -169,6 +169,26 @@ limits can spend minutes in the post-run certificate, as observed on the hosted 
 SSPRK3 benchmark.
 [Proof and replay map](../../references/E1I-M.md)
 
+## E1E evidence for uniform first-order Euler
+
+Supply `--e1e-budget NUM/DEN` and `--e1e-width NUM/DEN` together with `--output` on
+`fv1d --case FILE`. E1E checks uniform periodic first-order Euler with FE or SSPRK3.
+Fixed-step, fixed-final-time and adaptive runs can carry the certificate. Set
+`CFDLEAN_REVISION` to the full build revision for an in-scope request.
+
+The `euler_interval_trajectory_certification` entry in `run.json` includes the
+decoded parameter words, all executed timesteps and successor words, provenance,
+budgets, and the final outcome. On acceptance it gives the largest component
+enclosure width and arithmetic discrepancy bound. Every audited stage must meet
+the `2^-24` density and pressure floors throughout the enclosure. A zero-step run
+records `resource-limit` at prefix zero. An audited state that fails the floor
+records `invalid-parameters` at the failing positive prefix. The floors are absolute
+thresholds in the case's units, so rescaling the case can change the audit outcome.
+With width budget `2^-48` and discrepancy budget `2^-38`, the measured density-wave
+fixture at CFL 0.5 rejected with `width-budget` at prefix 19 for FE and 11 for SSPRK3.
+These horizons apply to that fixture.
+[Proof and replay map](../../references/E1E.md) · [Hosted measurements](../../reviews/E1E/Acceptance.md)
+
 ## Plot snapshots, compare runs and export polygons
 
 ```sh
