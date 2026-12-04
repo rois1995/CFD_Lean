@@ -25,6 +25,10 @@ All 24 mesh CSV digests and binary64 `(time, dt)` word-stream digests agree with
 The largest measured differences from the [flag study](Driver_Study.md) were about `1.554e-15` across both error norms
 and `8.891e-13` across both observed orders. The respective bounds are `1e-12` and `1e-9`.
 
+After the E1I-M rebase, the version 2 decoder moved away from the newly pinned 1D schema source. Local comparisons
+with the study decoder reproduced all 24 complete `caseCheck` JSON outputs byte for byte, including sampled initial
+and exact states. The six N = 16 native runs also reproduced stdout and saved run files byte for byte.
+
 | Mesh | Reconstruction | N | L¹ | L∞ | L¹ order | L∞ order |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Cartesian | First order | 16 | 0.309343 | 0.6819 | — | — |
