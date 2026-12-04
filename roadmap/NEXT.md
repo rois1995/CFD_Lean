@@ -231,7 +231,7 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
    order, MUSCL with limiters, SSPRK3, diagnostics, dump) plus a non-uniform mesh option. CI checks that
    `fv1d --model burgers` reproduces the `burgers1d` output on the same input. [Driver acceptance](../reviews/FV1D/Driver_Acceptance.md)
 3. [x] **Retire `burgers1d`** — the [driver amendment](../specifications/FV1D-driver-amendment.md) removes the
-   standalone target. CI runs `fv1d --model burgers` against the recorded legacy output. The external reviewer accepted
+   standalone target. At that checkpoint CI compared the driver against the recorded legacy output. The external reviewer accepted
    the amendment at `6fbbd2a`. [Retirement acceptance](../reviews/FV1D/Driver_Retirement_Acceptance.md)
 
 4. **FV1D-U** — the [Lean implementation](../references/FV1D-unified.md) of all fourteen claims has
@@ -253,8 +253,20 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
 - [x] Record the [independent E1M scope freeze](../reviews/E1M/Contract_Freeze.md).
 - [x] Implement the [E1M uniform limiter one-step certificate](../references/E1M.md).
 - [x] Record [independent E1M implementation acceptance](../reviews/E1M/Acceptance.md).
-- [ ] Propose and independently freeze E1I for limited MUSCL propagation using
-  [verified dyadic interval enclosures](../specifications/E1M-limiter-proposal.md#propagation-options-for-e1i).
+- [x] Draft the [E1I-B interval backend and first-order Burgers trajectory proposal](../specifications/E1I-B-interval-proposal.md)
+  and its independent numerical controls.
+- [x] Record the [independent E1I-B scope freeze](../reviews/E1I-B/Contract_Freeze.md).
+- [x] Implement the [E1I-B interval backend and first-order checker](../references/E1I-B.md)
+  and replay the compiled controls.
+- [x] Record [independent E1I-B implementation acceptance](../reviews/E1I-B/Acceptance.md).
+- [x] Draft the [E1I-M uniform Burgers MUSCL trajectory proposal](../specifications/E1I-M-limiter-proposal.md)
+  and its independent numerical controls.
+- [x] Record the [independent E1I-M scope freeze](../reviews/E1I-M/Contract_Freeze.md).
+- [x] Implement the [E1I-M MUSCL trajectory checker and case evidence](../references/E1I-M.md).
+- [x] Record [independent E1I-M implementation acceptance](../reviews/E1I-M/Acceptance.md).
+- [x] Draft the [E1E first-order Euler trajectory proposal](../specifications/E1E-euler-proposal.md)
+  and its independent numerical controls.
+- [ ] Independently freeze E1E before implementing the Euler trajectory certificate.
 
 The Burgers array kernels already use `Scalar α`, with `ScalarSign α` where a limiter needs a sign test. The current
 refinement theorems cover the kernel interpreted over `ℝ`. The native driver selects Lean `Float` (binary64). E1 starts
@@ -297,9 +309,14 @@ mathematics.
 4. Plan checkpoint/restart metadata so a restarted run can retain provenance.
 5. Done: user-defined case files. JSON cases with expressions, mesh grading, sampling, γ and an optional exact
    solution run with `fv1d --case` ([guide](../docs/guides/case-files.md)). What follows:
-   - legacy CLI retirement amendment (next);
-   - PR-C: `tools/convergence.py --case`;
-   - PR-D: 2D cases after MD-MUSCL-X.
+   - legacy CLI retirement is done ([independent acceptance](../reviews/FV1D/Legacy_CLI_Retirement_Acceptance.md));
+   - PR-T: separate the [planning CFL and stage stop threshold](../docs/guides/time-integrator.md#stage-stop-threshold),
+   - PR-C delivers [case-file convergence studies](../docs/guides/run-output.md#convergence-study-of-your-own-case).
+   - fv1d case-file only: done. [Driver amendment 3](../specifications/FV1D-driver-amendment-3.md) ·
+     [Independent acceptance](../reviews/FV1D/Case_Only_Acceptance.md)
+   - PR-D, periodic 2D case files: done. [Driver amendment](../specifications/MD-muscl-exec-driver-amendment-1.md) ·
+     [Independent acceptance](../reviews/MD-MUSCL-X/Driver_Amendment_1_Acceptance.md)
+   - [MD-BURGERS-2D](https://github.com/rois1995/CFD_Lean/pull/130) may resume on the 2D case interface.
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be
 designed so later certification can attach to it.

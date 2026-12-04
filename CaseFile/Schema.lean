@@ -57,9 +57,12 @@ inductive Stop
   | finalTime (t : Float)
   | steps (n : Nat)
 
+def defaultCflMax : Float := 1
+
 structure Time where
   integrator : String
   cfl : Float
+  cflMax : Float
   policy : String
   stop : Stop
 
@@ -272,9 +275,13 @@ def decodeScheme (j : Json) : D Reconstruction := do
     | none => return .weno 1e-6
 
 def decodeTime (j : Json) : D Time := do
-  let o ← obj "$.time" j ["integrator", "cfl", "policy", "final_time", "steps"]
+  let o ← obj "$.time" j ["integrator", "cfl", "cfl_max", "policy", "final_time", "steps"]
   let integrator ← choice (o.at "integrator") integrators (← o.req "integrator")
   let cfl ← positive (o.at "cfl") (← o.req "cfl")
+  let cflMax ← match o.get? "cfl_max" with
+    | some value => positive (o.at "cfl_max") value
+    | none => pure defaultCflMax
+  if cfl > cflMax then err (o.at "cfl_max") "must be greater than or equal to $.time.cfl"
   let policy ← match o.get? "policy" with
     | some p => choice (o.at "policy") ["fixed", "adaptive"] p
     | none => pure "fixed"
@@ -282,10 +289,10 @@ def decodeTime (j : Json) : D Time := do
     | some t, none => pure (.finalTime (← positive (o.at "final_time") t))
     | none, some n =>
       if policy != "fixed" then err (o.at "steps") "steps is only allowed with the fixed policy"
-      pure (.steps (← natAtLeast (o.at "steps") 1 n))
+      pure (.steps (← natAtLeast (o.at "steps") 0 n))
     | some _, some _ => err "$.time" "give exactly one of final_time and steps, not both"
     | none, none => err "$.time" "give exactly one of final_time and steps"
-  return ⟨integrator, cfl, policy, stop⟩
+  return ⟨integrator, cfl, cflMax, policy, stop⟩
 
 /-- Decode a case file from its JSON text. -/
 def decode (text : String) : D Case := do

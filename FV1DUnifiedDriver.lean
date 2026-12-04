@@ -1,6 +1,6 @@
 import Driver
 import FV1DDriverStages
-import CaseFile.Float64
+import CaseFile.Schema
 
 /-! Unified native driver options, CFL and stage checks. -/
 
@@ -27,6 +27,7 @@ def Schedule.isFixed : Schedule → Bool
 
 structure NumericalOptions where
   cfl : Float
+  cflMax : Float
   integrator : TimeIntegrator
   schedule : Schedule
 
@@ -34,54 +35,6 @@ def integratorName : TimeIntegrator → String
   | .forwardEuler => "forward-euler"
   | .ssprk2 => "ssprk2"
   | .ssprk3 => "ssprk3"
-
-private def numericalFlag (s : String) : Bool :=
-  ["--integrator", "--cfl", "--timestep", "--final-time", "--steps"].contains s
-
-/-- Separate the new flags while leaving legacy arguments in their original order. -/
-def splitOptions (args : List String) : Except String (List String × Option NumericalOptions) := do
-  let (rest, flags) ← split args
-  if flags.isEmpty then return (rest, none)
-  let integrator ← match flags.lookup "--integrator" with
-    | none | some "ssprk3" => pure TimeIntegrator.ssprk3
-    | some "fe" => pure .forwardEuler
-    | some "ssprk2" => pure .ssprk2
-    | some _ => throw "--integrator must be fe, ssprk2 or ssprk3"
-  let cfl ← positive "--cfl" ((flags.lookup "--cfl").getD "0.4")
-  let policy := (flags.lookup "--timestep").getD "fixed"
-  if policy != "fixed" && policy != "adaptive" then throw "--timestep must be fixed or adaptive"
-  let schedule ← match flags.lookup "--final-time", flags.lookup "--steps" with
-    | some t, none => do
-      let time ← positive "--final-time" t
-      pure (if policy == "fixed" then Schedule.fixedTime time else .adaptive time)
-    | none, some k =>
-      if policy == "adaptive" then throw "--steps requires --timestep fixed"
-      else match k.toNat? with
-        | some (n+1) => pure (.fixedSteps (n+1))
-        | _ => throw "--steps must be a positive integer"
-    | _, _ => throw "unified mode requires exactly one of --final-time and --steps"
-  return (rest, some ⟨cfl, integrator, schedule⟩)
-where
-  split : List String → Except String (List String × List (String × String))
-    | [] => pure ([], [])
-    | flag :: value :: rest => do
-      if flag == "--model" || flag == "--widths" || flag == "--limiter" then
-        let (kept, flags) ← split rest
-        return (flag :: value :: kept, flags)
-      if numericalFlag flag then
-        if value.startsWith "--" then throw s!"{flag} needs a value"
-        let (kept, flags) ← split rest
-        if (flags.lookup flag).isSome then throw s!"specify {flag} only once"
-        return (kept, (flag, value) :: flags)
-      let (kept, flags) ← split (value :: rest)
-      return (flag :: kept, flags)
-    | [flag] => if numericalFlag flag then throw s!"{flag} needs a value" else pure ([flag], [])
-  positive (flag value : String) : Except String Float := do
-    let invalid := s!"{flag} must be finite and positive"
-    -- Correctly rounded decimal or scientific notation (CaseFile.Float64).
-    let some x := CaseFile.parseUnsigned? value | throw invalid
-    if !x.isFinite || x <= 0 then throw invalid
-    return x
 
 inductive Model where
   | burgers
@@ -182,6 +135,9 @@ structure Plan where
 
 def planRun {S : Type} (options : NumericalOptions) (h : Float) (physics : Physics S)
     (u : Array S) : Except String Plan := do
+  if let .fixedSteps 0 := options.schedule then
+    checkState physics 0 "initial" u
+    return ⟨some 0, none⟩
   let (speed, _) ← checkedRadius physics 0 "initial" u
   let limit := options.cfl * h
   if !limit.isFinite || limit <= 0 then throw "CFL times minimum width must be finite and positive"
@@ -200,19 +156,24 @@ def planRun {S : Type} (options : NumericalOptions) (h : Float) (physics : Physi
     if n > maxSteps then throw stepCapMessage
     return ⟨some n, some (target / n.toFloat)⟩
 
+structure StageCfl where
+  maximum : Float := 0
+  abovePlanned : Nat := 0
+
 private def advance {S : Type} (physics : Physics S) (options : NumericalOptions) (h dt : Float)
-    (step : Nat) (u : Array S) : Except String (Array S × Float) := do
-  let observe (stage : Nat) (v : Array S) : StateT Float (Except String) Unit := do
+    (step : Nat) (u : Array S) : Except String (Array S × StageCfl) := do
+  let observe (stage : Nat) (v : Array S) : StateT StageCfl (Except String) Unit := do
     let (speed, cell) ← checkedRadius physics step (toString stage) v
     let used := dt * speed / h
     -- Allow roundoff from the separately rounded product and quotient at the CFL boundary.
-    if !used.isFinite || dt * speed > options.cfl * h * (1 + 1e-12) then
-      throw s!"step {step} stage {stage} cell {cell}: CFL stop (nu_eff={sci used}, NU={sci options.cfl})"
-    modify (max used)
-  let (_, maxCfl) ← (stages options.integrator observe (physics.fe dt) physics.blend u).run 0
+    if !used.isFinite || dt * speed > options.cflMax * h * (1 + 1e-12) then
+      throw s!"step {step} stage {stage} cell {cell}: CFL stop (nu_eff={sci used}, NU={sci options.cfl}, NUMAX={sci options.cflMax})"
+    let excess := if used > options.cfl * (1 + 1e-12) && used <= options.cflMax then 1 else 0
+    modify fun summary => ⟨max used summary.maximum, summary.abovePlanned + excess⟩
+  let (_, summary) ← (stages options.integrator observe (physics.fe dt) physics.blend u).run {}
   let next := physics.step dt u
   checkState physics step "final" next
-  return (next, maxCfl)
+  return (next, summary)
 
 structure SavedStep (S : Type) where
   number : Nat
@@ -225,11 +186,13 @@ structure SavedStep (S : Type) where
 
 def evolve {S : Type} (physics : Physics S) (options : NumericalOptions) (plan : Plan)
     (h : Float) (initial : Array S) (save : SavedStep S → IO Unit) :
-    IO (Except String (Nat × Float × Array S)) := do
+    IO (Except String (Nat × Float × Array S × StageCfl)) := do
+  if plan.count == some 0 then return .ok (0, 0, initial, {})
   let target := options.schedule.target
   let mut t := 0.0
   let mut u := initial
   let mut steps := 0
+  let mut summary : StageCfl := {}
   repeat
     let i := steps + 1
     if i > maxSteps then return .error stepCapMessage
@@ -250,9 +213,10 @@ def evolve {S : Type} (physics : Physics S) (options : NumericalOptions) (plan :
     let final := plan.count.elim (target.any (time >= ·)) (i == ·)
     match advance physics options h dt i u with
     | .error msg => return .error msg
-    | .ok (next, maxCfl) =>
-      save ⟨i, time, dt, maxCfl, final, u, next⟩
-      if final then return .ok (i, time, next)
+    | .ok (next, stageCfl) =>
+      save ⟨i, time, dt, stageCfl.maximum, final, u, next⟩
+      summary := ⟨max summary.maximum stageCfl.maximum, summary.abovePlanned + stageCfl.abovePlanned⟩
+      if final then return .ok (i, time, next, summary)
       steps := i
       t := time
       u := next

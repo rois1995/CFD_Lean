@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "description": "Periodic sine-cosine advection, sheared mesh, first reconstruction.",
+  "model": {"name": "advection", "velocity": [1, -1]},
+  "constants": [{"name": "s", "value": "0.5"}],
+  "mesh": {"kind": "periodic-2d", "cells": 16, "shear": 0.5},
+  "initial_condition": {"sampling": {"kind": "gauss", "points": 8}, "u": "1 + sin(2*pi*(x - s*y)) + 0.5*cos(2*pi*y)"},
+  "exact_solution": {"sampling": {"kind": "gauss", "points": 8}, "u": "1 + sin(2*pi*(x - s*y - (1+s)*t)) + 0.5*cos(2*pi*(y+t))"},
+  "scheme": {"reconstruction": "first-order"},
+  "time": {"integrator": "ssprk3", "policy": "adaptive", "cfl": 0.25, "final_time": 0.5}
+}

@@ -470,6 +470,8 @@ class CatalogTests(unittest.TestCase):
                                 ("E1P", "specifications/E1P-results.json"),
                                 ("E1S", "specifications/E1S-results.json"),
                                 ("E1M", "specifications/E1M-results.json"),
+                                ("E1I-B", "specifications/E1I-B-results.json"),
+                                ("E1I-M", "specifications/E1I-M-results.json"),
                                 ("LR-A1", "specifications/MD-linear-reconstruction-amendment-1-results.json"),
                                 ("MD-MESH", "specifications/MD-periodic-mesh-results.json"),
                                 ("MD-MUSCL", "specifications/MD-muscl-results.json"),
@@ -489,7 +491,7 @@ class CatalogTests(unittest.TestCase):
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVA"], ['FVA-B', 'FVA-E'])
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVP"], ['FVP-P'])
         self.assertEqual(len(expected), 15 + verify.MC_PORT_COUNT + verify.MC_N_COUNT + len(fv1d_claims) + 3
-                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "FV1D-U"} for milestone, _ in expected.values())
+                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "FV1D-U"} for milestone, _ in expected.values())
                          + sum(pins["count"] for pins in verify.BURGERS.values()) + verify.JST1_COUNT)
         rows = json.loads((root / "evidence/verification.json").read_text())["declarations"]
         self.assertEqual(verify.check_catalog(catalog, expected, rows), len(expected))

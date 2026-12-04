@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-777 promised theorems, grouped by layer.
+805 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -71,14 +71,14 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 144 | 7 | 119 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 150 | 0 | 149 | 0 | 1 |
-| **Total** | 777 | 17 | 558 | 30 | 172 |
+| Execution | 178 | 0 | 160 | 0 | 18 |
+| **Total** | 805 | 17 | 569 | 30 | 189 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 588 |
-| method-free | 172 |
+| FVM | 599 |
+| method-free | 189 |
 
 | Milestone | Status | Theorems |
 |---|---|---:|
@@ -775,7 +775,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (150)
+## Execution (178)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -929,3 +929,31 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV1D.eulerSsprk3Stage_tracesAdmissible` | U-S4 | FVM | accepted | The selected faces are admissible at an admissible Euler SSPRK3 FE input. |
 | `CFDLean.Exec.FV1D.burgersStep_dispatch` | U-I | FVM | accepted | The shared selectors dispatch Burgers to the frozen array kernels. |
 | `CFDLean.Exec.FV1D.eulerStep_dispatch` | U-I | FVM | accepted | The shared selectors dispatch Euler to the frozen array kernels. |
+| `CFDLean.Exec.E1.Interval.round_encloses` | E1I-B-1 | method-free | accepted | Outward rounding preserves enclosure. |
+| `CFDLean.Exec.E1.Interval.singleton_encloses` | E1I-B-1 | method-free | accepted | The finite represented dyadic input lies in its singleton. |
+| `CFDLean.Exec.E1.Interval.singleton_endpoints` | E1I-B-1 | method-free | accepted | A successful singleton has both endpoints equal to the represented value. |
+| `CFDLean.Exec.E1.Interval.add_encloses` | E1I-B-1 | method-free | accepted | Endpoint addition encloses the real sum. |
+| `CFDLean.Exec.E1.Interval.sub_encloses` | E1I-B-1 | method-free | accepted | Opposite-endpoint subtraction encloses the real difference. |
+| `CFDLean.Exec.E1.Interval.neg_encloses` | E1I-B-1 | method-free | accepted | Reversed negated endpoints enclose the real negation. |
+| `CFDLean.Exec.E1.Interval.mul_encloses` | E1I-B-1 | method-free | accepted | The four endpoint products enclose the real product. |
+| `CFDLean.Exec.E1.Interval.div_encloses` | E1I-B-1 | method-free | accepted | The four endpoint quotients enclose the real quotient on successful guarded division. |
+| `CFDLean.Exec.E1.Interval.divisor_ne_zero` | E1I-B-1 | method-free | accepted | The division guard excludes zero from the entire real divisor interval. |
+| `CFDLean.Exec.E1.Interval.absolute_encloses` | E1I-B-1 | method-free | accepted | The absolute value hull encloses every represented absolute value. |
+| `CFDLean.Exec.E1.Interval.maximum_encloses` | E1I-B-1 | method-free | accepted | The total maximum hull encloses the real maximum. |
+| `CFDLean.Exec.E1.Interval.compareLE_sound` | E1I-B-1 | method-free | accepted | Determined non-strict comparisons agree with every represented real pair. |
+| `CFDLean.Exec.E1.Interval.compareLT_sound` | E1I-B-1 | method-free | accepted | Determined strict comparisons agree with every represented real pair. |
+| `CFDLean.Exec.E1.Interval.positive_sound` | E1I-B-1 | method-free | accepted | The determined strict sign agrees with every represented real argument. |
+| `CFDLean.Exec.E1.Interval.scalar_min_encloses` | E1I-B-1 | method-free | accepted | The composed minimum encloses the real scalar minimum. |
+| `CFDLean.Exec.E1.Interval.maxmodSame_encloses` | E1I-B-1 | method-free | accepted | The existing comparison-free maxmodSame expression preserves inclusion. |
+| `CFDLean.Exec.E1.Interval.euler_encloses` | E1I-B-2 | FVM | accepted | A successful interval forward Euler evaluation encloses the pinned real array step. |
+| `CFDLean.Exec.E1.Interval.ssprk3_encloses` | E1I-B-2 | FVM | accepted | A successful interval SSPRK3 evaluation encloses the pinned real array step. |
+| `CFDLean.Exec.E1.Interval.check_sound` | E1I-B-3 | method-free | accepted | The generic checker binds the observed words and encloses the exact trajectory at every prefix. |
+| `CFDLean.Exec.E1.Interval.checkBurgers_sound` | E1I-B-3 | FVM | accepted | The executable Burgers trace checker satisfies the generic prefix enclosure and word binding. |
+| `CFDLean.Exec.E1.Interval.auditSign_agrees` | E1I-M-1 | FVM | accepted | A successful product sign audit agrees with the exact real sign. |
+| `CFDLean.Exec.E1.Interval.audit_guard_agrees` | E1I-M-1 | FVM | accepted | Each owner-cell guard agrees on all real differences in its interval inputs. |
+| `CFDLean.Exec.E1.Interval.limiterSlope_fits` | E1I-M-1 | FVM | accepted | All six slope limiters enclose their exact real result after guard validation. |
+| `CFDLean.Exec.E1.Interval.auditedStep_eq` | E1I-M-1 | FVM | accepted | The audited stage composition agrees with the selected scalar-polymorphic kernel. |
+| `CFDLean.Exec.E1.Interval.auditedStep_fits` | E1I-M-1 | FVM | accepted | The audited FE and SSP interval stages enclose the corresponding exact real update. |
+| `CFDLean.Exec.E1.Interval.musclAdapter_sound` | E1I-M-2 | FVM | accepted | The MUSCL adapter advances enclosures by the existing periodic discrete scheme. |
+| `CFDLean.Exec.E1.Interval.checkMuscl_sound` | E1I-M-2 | FVM | accepted | The executable limited Burgers checker proves the word-bound real prefix bounds. |
+| `CFDLean.Exec.E1.Interval.musclScopeReason_none_iff` | E1I-M-3 | FVM | accepted | The case evidence scope is precisely uniform Burgers MUSCL. |

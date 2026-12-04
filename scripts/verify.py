@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "accepted", "E1M": "accepted"}
+                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -255,7 +255,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "a42332a13d9d9ae1964658f03164de9034da5ad1be4f8014de499944d231b51d"
+RAW_TYPES_SHA256 = "c0a7da8d53e273866fe00fe1053cff8610c1c41f92c3bb61a10237334a19d9b9"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1175,6 +1175,12 @@ def main(record_raw_types=False):
          ["E1S-1", "E1S-2", "E1S-3", "E1S-4"]),
         ("E1M", "E1M-limiter", "E1M", "8b5dee59343479c6f548db53d366d210071b3dd3",
          ["E1M-1", "E1M-2", "E1M-3"]),
+        ("E1I-B", "E1I-B-interval", "E1I-B", "6a624a64c19bc6834c6426ead27ae59a2c4d20b0",
+         ["E1I-B-1", "E1I-B-2", "E1I-B-3", "E1I-B-4"]),
+        ("E1I-M", "E1I-M-limiter", "E1I-M", "7b178be0a229b460597a247526608ed09c5519dd",
+         ["E1I-M-1", "E1I-M-2", "E1I-M-3", "E1I-M-4"]),
+        ("E1E", "E1E-euler", "E1E", "aff45e8749c0068c22e80e5b5c8e348fff3dad29",
+         ["E1E-1", "E1E-2", "E1E-3", "E1E-4"]),
         ("FP-1", "FP1-binary64-standard-model", "FP1", "f4189f7c9bac3723235934942a00aed3821f778f",
          ["FP-1a", "FP-1b", "FP-1c", "FP-1d"]),
     ]:
@@ -1253,6 +1259,128 @@ def main(record_raw_types=False):
             read_source(replay)
             read_source(acceptance)
             fv_indices[milestone] = catalog_index(milestone, record)
+            continue
+        if milestone == "E1I-B":
+            freeze = "reviews/E1I-B/Contract_Freeze.md"
+            reviewed = json.loads(git_blob(revision, "specifications/E1I-B-results.json"))
+            if revision.encode() not in read_source(freeze):
+                raise ValueError("E1I-B freeze lacks its reviewed revision")
+            oracle = reviewed["proposal_oracle"]
+            if read_source(oracle) != git_blob(revision, oracle):
+                raise ValueError("E1I-B oracle differs from its pinned proposal revision")
+            pinned_sources = reviewed["kernel_source_sha256"] | reviewed["comparison_and_decoder_source_sha256"]
+            for path, digest in pinned_sources.items():
+                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                    raise ValueError(f"E1I-B source differs from its pinned revision: {path}")
+            if record["status"] == "frozen":
+                if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                    raise ValueError("E1I-B freeze must preserve the reviewed result map with empty bindings")
+                continue
+            replay = "benchmarks/E1IntervalReplay.lean"
+            names = [
+                ["round_encloses", "singleton_encloses", "singleton_endpoints", "add_encloses", "sub_encloses", "neg_encloses", "mul_encloses", "div_encloses", "divisor_ne_zero", "absolute_encloses", "maximum_encloses", "compareLE_sound", "compareLT_sound", "positive_sound", "scalar_min_encloses", "maxmodSame_encloses"],
+                ["euler_encloses", "ssprk3_encloses"],
+                ["check_sound", "checkBurgers_sound"],
+                [],
+            ]
+            executed = [
+                result | {"declarations": ["CFDLean.Exec.E1.Interval." + name for name in bindings]}
+                for result, bindings in zip(reviewed["results"], names, strict=True)
+            ]
+            executed[-1]["controls"] = [oracle, replay]
+            acceptance = "reviews/E1I-B/Acceptance.md"
+            if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
+                                     "acceptance": acceptance, "results": executed}):
+                raise ValueError("Incomplete E1I-B implementation bindings or changed frozen scope")
+            read_source(replay)
+            if b"ea3af6aeb1d82021649276f7d2e53d26e4b1dbed" not in read_source(acceptance):
+                raise ValueError("E1I-B acceptance lacks its reviewed implementation revision")
+            fv_indices[milestone] = catalog_index(milestone, record)
+            continue
+        if milestone == "E1I-M":
+            freeze = "reviews/E1I-M/Contract_Freeze.md"
+            reviewed = json.loads(git_blob(revision, "specifications/E1I-M-results.json"))
+            if revision.encode() not in read_source(freeze):
+                raise ValueError("E1I-M freeze lacks its reviewed revision")
+            oracle = reviewed["proposal_oracle"]
+            generator = "benchmarks/ReviewCases/e1im_case_fixtures.py"
+            for path, digest in ((scope, reviewed["scope_sha256"]),
+                                 (oracle, reviewed["proposal_oracle_sha256"]),
+                                 (generator, reviewed["case_fixture_generator_sha256"])):
+                source = read_source(path)
+                if source != git_blob(revision, path) or hashlib.sha256(source).hexdigest() != digest:
+                    raise ValueError(f"E1I-M reviewed input differs from its pin: {path}")
+            accepted = record["status"] == "accepted"
+            for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
+                for path, digest in reviewed[group].items():
+                    source = read_source(path)
+                    if accepted and path == "CFDLean/Exec/E1/DyadicInterval.lean":
+                        constructor = b"  | undecidedSign\n"
+                        preceding = b"  | endpointLimit | wordBinding | widthBudget | errorBudget\n"
+                        if source.count(constructor) != 1 or preceding + constructor not in source:
+                            raise ValueError("E1I-M must append exactly the allowed failure constructor")
+                        source = source.replace(constructor, b"", 1)
+                    if hashlib.sha256(source).hexdigest() != digest:
+                        raise ValueError(f"E1I-M source differs from its pinned revision: {path}")
+            for path, digest in reviewed["driver_baseline_sha256"].items():
+                baseline = git_blob(reviewed["driver_revision"], path)
+                if hashlib.sha256(baseline).hexdigest() != digest or (not accepted and read_source(path) != baseline):
+                    raise ValueError(f"E1I-M driver differs from its pinned baseline: {path}")
+            if record["status"] == "frozen":
+                if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                    raise ValueError("E1I-M freeze must preserve the reviewed result map with empty bindings")
+                continue
+            e1im_replays = ("benchmarks/E1IntervalLimiterReplay.lean", "benchmarks/ReviewCases/e1im_driver_replay.py")
+            names = [
+                ["auditSign_agrees", "audit_guard_agrees", "limiterSlope_fits", "auditedStep_eq", "auditedStep_fits"],
+                ["musclAdapter_sound", "checkMuscl_sound"],
+                ["musclScopeReason_none_iff"],
+                [],
+            ]
+            executed = [
+                result | {"declarations": ["CFDLean.Exec.E1.Interval." + name for name in declarations]}
+                for result, declarations in zip(reviewed["results"], names, strict=True)
+            ]
+            executed[-1]["controls"] = executed[-1]["controls"] + list(e1im_replays)
+            acceptance = "reviews/E1I-M/Acceptance.md"
+            if "040d7e568955800d29c7a53ce83442591e089346".encode() not in read_source(acceptance):
+                raise ValueError("E1I-M acceptance lacks its reviewed implementation revision")
+            if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
+                                     "acceptance": acceptance, "results": executed}):
+                raise ValueError("Incomplete E1I-M implementation bindings or changed frozen scope")
+            for replay in e1im_replays:
+                read_source(replay)
+            old_types = json.loads(git_blob(reviewed["kernel_revision"], RAW_TYPES))["theorems"]
+            current_types = json.loads(read_source(RAW_TYPES))["theorems"]
+            for name in fv_indices["E1I-B"]:
+                if current_types.get(name) != old_types[name]:
+                    raise ValueError(f"E1I-M changed an accepted E1I-B theorem type: {name}")
+            fv_indices[milestone] = catalog_index(milestone, record)
+            continue
+        if milestone == "E1E":
+            freeze = "reviews/E1E/Contract_Freeze.md"
+            reviewed = json.loads(git_blob(revision, "specifications/E1E-results.json"))
+            if revision.encode() not in read_source(freeze):
+                raise ValueError("E1E freeze lacks its reviewed amendment revision")
+            oracle = reviewed["proposal_oracle"]
+            for path, digest in ((scope, reviewed["scope_sha256"]), (oracle, reviewed["proposal_oracle_sha256"])):
+                source = read_source(path)
+                if source != git_blob(revision, path) or hashlib.sha256(source).hexdigest() != digest:
+                    raise ValueError(f"E1E reviewed input differs from its pin: {path}")
+            for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
+                for path, digest in reviewed[group].items():
+                    if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                        raise ValueError(f"E1E source differs from its pin: {path}")
+            for path, digest in reviewed["driver_baseline_sha256"].items():
+                baseline = git_blob(reviewed["driver_revision"], path)
+                if hashlib.sha256(baseline).hexdigest() != digest or read_source(path) != baseline:
+                    raise ValueError(f"E1E driver differs from its baseline: {path}")
+            lean_source = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "src/lean"
+            for path, digest in reviewed["toolchain_source_sha256"].items():
+                if hashlib.sha256((lean_source / path).read_bytes()).hexdigest() != digest:
+                    raise ValueError(f"E1E Lean source differs from its pin: {path}")
+            if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                raise ValueError("E1E freeze must preserve the reviewed result map with empty bindings")
             continue
         if milestone == "FP-1":
             # FP-1 builds in the separate package fp/ (FP verification workflow), so its declarations are not in the
@@ -1391,14 +1519,25 @@ def main(record_raw_types=False):
                                      "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
                                      "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean",
                                      "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FV2Main.lean",
-                                     "benchmarks/FV1DDriverStageReplay.lean", RAW_TYPES]]
+                                     "benchmarks/FV1DDriverStageReplay.lean", "benchmarks/FV2DDriverStageReplay.lean",
+                                     "benchmarks/fv1d/burgers-uniform.txt",
+                                     "benchmarks/fv1d/burgers-uniform-unified.txt",
+                                     "benchmarks/fv1d/burgers-uniform-case.txt",
+                                     "benchmarks/fv2d/periodic-case-baseline.json", "CaseCheckMain.lean",
+                                     "CaseFile.lean", RAW_TYPES]]
     files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
-                                          "reviews/E1M/Contract_Freeze.md"))
+                                          "reviews/E1M/Contract_Freeze.md", "reviews/E1I-B/Contract_Freeze.md",
+                                          "reviews/E1I-M/Contract_Freeze.md", "reviews/E1E/Contract_Freeze.md"))
     if "FV1D-U" in fv_indices:
         files.extend(ROOT / path for path in fv1d_u_evidence)
     if "E1M" in fv_indices:
         files.extend(ROOT / path for path in ("benchmarks/E1LimiterReplay.lean", "reviews/E1M/Acceptance.md"))
-    for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
+    if "E1I-B" in fv_indices:
+        files.extend(ROOT / path for path in ("benchmarks/E1IntervalReplay.lean", "reviews/E1I-B/Acceptance.md"))
+    if "E1I-M" in fv_indices:
+        files.extend(ROOT / path for path in (*e1im_replays, "reviews/E1I-M/Acceptance.md"))
+    files.extend((ROOT / "cases").glob("*.json"))
+    for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)
     # FP-1 package sources and pins (the staged copy and builds under fp/.lake are not sources).

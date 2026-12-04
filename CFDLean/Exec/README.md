@@ -20,75 +20,27 @@ FVNA reuses the first-order FVA kernel [FV1D](FV1D.lean) for Burgers and Euler. 
 kernels in `Float` on the control data with `#eval`; it prints the outputs and proves nothing (`Float` error bounds
 belong to E1).
 
-From the repository root, run the first-order scheme or select a MUSCL limiter.
-
-```bash
-lake exe fv1d --model burgers 200 200 0.4
-lake exe fv1d --model burgers 200 600 0.12 --limiter vanleer
-```
-
-The positional arguments select cell count, steps and CFL number. Limiter names are `none`, `minmod`, `mc`, `superbee`,
-`vanleer` and `vanalbada`. `--muscl` alone is equivalent to `--limiter none`. This unlimited scheme can overshoot.
-Use `--limiter minmod` to run the E0b scheme. Add `--dump` to print the final cell values after the diagnostics.
-
 ## Model-selecting driver
 
 ```bash
-lake exe fv1d --model burgers 200 600 0.12 --limiter vanleer
-lake exe fv1d --model burgers 48 12 .12 --weno --dump
-lake exe fv1d --model burgers 4 3 .12 --widths .1,.2,.3,.4 --muscl --dump
-lake exe fv1d --model euler 4 --dump
-lake exe fv1d --model euler 4 --widths .1,.2,.3,.4 --dump
+lake exe fv1d --case cases/burgers-sine.json
+lake exe fv1d --case cases/burgers-sine-minmod.json --dump
+lake exe fv1d --case cases/euler-density-wave.json --cells 80 --dump
 ```
 
-Burgers defaults to 200 cells, 200 SSPRK3 steps and CFL 0.4. Uniform runs sample the midpoint sinusoid
-and report integral drift, extrema and periodic total variation.
+Burgers and Euler cases share first order, six MUSCL limiter choices, WENO-JS5, and the FE, SSPRK2 and SSPRK3
+integrators. Select the reconstruction, mesh, initialization, integrator and time policy in the case. Set
+`time.steps` to zero with the fixed policy and use `--dump` to inspect the initial state. Euler dump rows contain
+density, x-momentum density and total energy density in that order.
+[Case-file guide and CLI overrides](../../docs/guides/case-files.md) ·
+[Time settings](../../docs/guides/time-integrator.md#choose-a-timestep-in-fv1d) ·
+[Driver amendment 3](../../specifications/FV1D-driver-amendment-3.md) ·
+[Saved diagnostics and references](../../docs/guides/run-output.md)
 
-Both models default to uniform spacing on the periodic unit interval. To supply a mesh, give
-`--widths` followed by a comma-separated list in increasing cell order from the left boundary.
-Supply one finite, strictly positive decimal per cell. The widths must sum to one within
-an absolute tolerance of `1e-12`. With explicit widths Burgers samples the sinusoid at each
-cell midpoint, uses the smallest width for its fixed timestep and reports width-weighted integrals.
-
-Euler runs the [periodic density wave](../../benchmarks/fv1d/README.md) with four cells by default.
-It initializes each cell with its analytic mean and advances with Rusanov fluxes and Forward Euler.
-The default uses first-order face states.
-Each step uses CFL 0.4, the smallest width and the current maximum endpoint speed. First order uses the cell means. MUSCL and WENO use the
-selected states at the very faces passed to Rusanov, after any paired fallback. The last step ends at
-`t = 1/8`. Output gives initial and final integrals and the width-weighted L1 errors against the translated
-analytic cell means. Each dump row gives density, x-momentum density and total energy density in that order.
-The driver checks density and pressure after each step. These are binary64 measurements.
-
-Burgers accepts `--weno` on either mesh. Each SSPRK3 stage reconstructs both periodic traces from
-the cell widths using scalar WENO-JS5 with regularization `1e-6`, then evaluates one Rusanov flux per face.
-
-
-Legacy Euler accepts `--muscl` (componentwise minmod) or `--weno` on either mesh, for example
-`lake exe fv1d --model euler 6 --widths .1,.15,.2,.25,.2,.1 --weno --dump`.
-WENO uses separate nonlinear weights for density, momentum and total energy. If either reconstructed
-endpoint has nonfinite components or nonpositive density or pressure, both endpoints of that cell revert
-to its mean. The driver checks the updated means after each Forward Euler step. The runtime check and
-the face fallback establish no general positivity theorem for time stepping.
-
-For fewer than five distinct cells WENO wraps and reuses periodic entries. This defines a repeated-stencil
-update, including the singleton case, without a distinct-stencil fifth-order accuracy claim.
-
-
-## Unified `fv1d` driver
-
-Burgers and Euler accept the same eight reconstruction choices (first order, six MUSCL
-limiters and WENO-JS5), three integrators (FE, SSPRK2 and SSPRK3), and two periodic mesh
-choices (implicit uniform and explicit widths). Any of `--integrator`, `--cfl`,
-`--timestep`, `--final-time` or `--steps` selects the unified interface. Invocations
-using the legacy positional interface keep their existing numerics and output.
-Bare `--muscl` selects the unlimited limiter in unified mode for both models.
-Use `--limiter NAME` with or without `--muscl` to select that limiter explicitly.
-Legacy Euler `--muscl` uses minmod until the legacy CLI is retired after PR-B.
-`--cfl` and `--final-time` are correctly rounded, and a run takes at most 10^9 steps.
-
-`fv1d --case FILE [--cells N] [--dump]` runs a [case file](../../docs/guides/case-files.md) through the same unified
-path: the case sets the initial condition, mesh grading, scheme, time settings and γ, and may give an exact solution
-for `reference.csv` and L1 errors. Uniform grading keeps the implicit uniform mesh and the E1/E1S eligibility.
+WENO-JS5 uses regularization `1e-6` and wraps the stencil when it contains fewer than five distinct cells.
+Euler WENO uses separate nonlinear weights for each conserved variable. If either Euler reconstructed endpoint has
+nonfinite components or nonpositive density or pressure, both endpoints of that cell revert to its mean.
+The driver also checks admissibility at the FE stage inputs and after each whole step.
 
 Unified updates call `burgersStep` or `eulerStep`. For stage checks the driver evaluates
 the intermediate FE inputs with the same operators and coefficients, then calls the
@@ -117,3 +69,16 @@ the [timestep guide](../../docs/guides/time-integrator.md) for driver behavior.
 | Euler WENO-JS5 | FE | E-F, G-P | E-F |
 | Euler first order, minmod or WENO-JS5 | SSPRK2/3 | U-S1 | U-S1 |
 | Euler MUSCL, other limiters | SSPRK2/3 | U-L2, U-S1 | U-L2, U-S1 |
+
+
+## Periodic 2D driver
+
+```sh
+lake exe fv2d --case cases/advection2d-sine-cosine-sheared-bj.json --cells 32 --dump
+```
+
+Version 2 case files select the advection velocity, periodic parallelogram mesh, scalar field, first-order or MUSCL
+reconstruction and time policy. The driver uses the accepted [periodic mesh generator](PeriodicMesh2D.lean) and
+[Forward Euler and SSP kernels](PeriodicMUSCL.lean). The triangle and patch fixture invocations are retained as
+single-step regression controls. [2D case guide](../../docs/guides/case-files.md#periodic-2d-schema-version-2) ·
+[Driver amendment](../../specifications/MD-muscl-exec-driver-amendment-1.md)

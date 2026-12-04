@@ -25,7 +25,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CASECHECK = os.environ.get("CASECHECK", str(ROOT / ".lake/build/bin/caseCheck"))
-FV1D = ROOT / ".lake/build/bin/fv1d"
 ULP_BOUND = 4
 MAX_ULP_SEEN = [0]
 
@@ -523,7 +522,7 @@ class SchemaTests(unittest.TestCase):
         self.rejects(self.mutated(base, ["time", "cfl"], 0), "$.time.cfl: must be greater than zero")
         self.rejects(json.dumps(self.mutated(base, ["time", "cfl"], 12345)).replace("12345", "1e999"),
                      "$.time.cfl: number is out of the binary64 range")
-        self.rejects(self.mutated(base, ["schema_version"], 2), "$.schema_version: unsupported schema version 2")
+        self.rejects(self.mutated(base, ["schema_version"], 3), "$.schema_version: unsupported schema version 3")
         self.rejects(self.mutated(base, ["mesh"], []), "$.mesh: expected an object, found an array")
         self.rejects(self.mutated(base, ["description"], 3), "$.description: expected a string")
         self.rejects(self.mutated(base, ["constants"], {}), "$.constants: expected an array")
@@ -560,6 +559,15 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(out["scheme"]["weno_epsilon_word"], word(1e-6))
         self.assertEqual(out["time"]["policy"], "fixed")
         self.assertEqual(out["time"]["cfl_word"], word(0.4))
+        self.assertEqual(out["time"]["cfl_max_word"], word(1.0))
+        code, out = run(self.mutated(base, ["time", "cfl_max"], .4000000000000001))
+        self.assertEqual((code, out["time"]["cfl_max_word"]), (0, word(.4000000000000001)))
+        for value in (0, -1):
+            self.rejects(self.mutated(base, ["time", "cfl_max"], value), "$.time.cfl_max: must be greater than zero")
+        self.rejects(self.mutated(base, ["time", "cfl_max"], .2),
+                     "$.time.cfl_max: must be greater than or equal to $.time.cfl")
+        self.rejects(json.dumps(self.mutated(base, ["time", "cfl_max"], 12345)).replace("12345", "1e999"),
+                     "$.time.cfl_max: number is out of the binary64 range")
         for integrator in ["fe", "ssprk2", "ssprk3"]:
             self.assertEqual(run(self.mutated(base, ["time", "integrator"], integrator))[0], 0)
         self.rejects(self.mutated(base, ["time", "integrator"], "rk4"), "$.time.integrator: must be one of")
@@ -570,7 +578,12 @@ class SchemaTests(unittest.TestCase):
         self.rejects(self.mutated(base, ["time"], {**time, "steps": 10, "final_time": 1}),
                      "$.time: give exactly one of final_time and steps, not both")
         self.rejects(self.mutated(base, ["time"], time), "$.time: give exactly one of final_time and steps")
-        self.rejects(self.mutated(base, ["time"], {**time, "steps": 0}), "$.time.steps: must be an integer >= 1")
+        code, out = run(self.mutated(base, ["time"], {**time, "steps": 0}))
+        self.assertEqual((code, out["time"]["steps"]), (0, 0))
+        self.rejects(self.mutated(base, ["time"], {**time, "policy": "adaptive", "steps": 0}),
+                     "$.time.steps: steps is only allowed with the fixed policy")
+        for value in (-1, 1.5):
+            self.rejects(self.mutated(base, ["time"], {**time, "steps": value}), "$.time.steps: must be an integer >= 0")
         code, out = run(self.mutated(base, ["time"], {**time, "steps": 10}))
         self.assertEqual(out["time"]["steps"], 10)
         self.rejects(self.mutated(base, ["output"], {"snapshot_every": 0}),
@@ -599,6 +612,77 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         result = subprocess.run([CASECHECK, "/nonexistent/case.json"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 1)
+
+
+class PlanarSchemaTests(unittest.TestCase):
+    def setUp(self):
+        self.case = json.loads((ROOT / "cases/advection2d-sine-cosine-sheared.json").read_text())
+        self.case["mesh"]["cells"] = 3
+
+    def test_planar_rejections(self):
+        variants = [
+            ("mesh", "grading", {"kind": "uniform"}, "$.mesh.grading"),
+            ("mesh", "cells", 1, "$.mesh.cells"),
+            ("mesh", "cells", 4000, "squared cell count"),
+            ("mesh", "shear", "nan", "$.mesh.shear"),
+            ("mesh", "shear", 1e200, "invalid periodic geometry"),
+            ("model", "velocity", None, "$.model.velocity"),
+            ("model", "velocity", [1], "$.model.velocity"),
+            ("model", "name", "burgers", "advection"),
+            ("scheme", "reconstruction", "weno-js5", "first-order, muscl"),
+            ("scheme", "limiter", "barth-jespersen", "limiter is only used with muscl"),
+            ("initial_condition", "u", "xi", "physical x and y"),
+            ("initial_condition", "u", "t", "only available in exact_solution"),
+            ("exact_solution", "u", "eta", "unknown name 'eta'"),
+            ("initial_condition", "sampling", {"kind": "composite", "subcells": 10000, "points": 8},
+             "cells × points per cell"),
+        ]
+        for section, key, value, message in variants:
+            with self.subTest(section=section, key=key, value=value):
+                case = self.case | {section: self.case[section] | {key: value}}
+                if key == "velocity" and value is None:
+                    del case[section][key]
+                code, err = run(case, "--time", "0")
+                self.assertEqual(code, 1)
+                self.assertIn(message, err)
+        for limiter in ("minmod", "mc", "superbee", "vanleer", "vanalbada", "bj"):
+            case = self.case | {"scheme": {"reconstruction": "muscl", "limiter": limiter}}
+            code, err = run(case, "--time", "0")
+            self.assertEqual(code, 1)
+            self.assertIn("none, barth-jespersen", err)
+        case = burgers() | {"scheme": {"reconstruction": "muscl", "limiter": "barth-jespersen"}}
+        code, err = run(case)
+        self.assertEqual(code, 1)
+        self.assertIn("none, minmod, mc, superbee, vanleer, vanalbada", err)
+        code, err = run(burgers() | {"mesh": self.case["mesh"]})
+        self.assertEqual(code, 1)
+        self.assertIn("$.mesh.kind", err)
+
+    def test_geometry_and_tensor_sampling(self):
+        q = 1 / 3
+        shear = self.case["mesh"]["shear"]
+        def point(i, j):
+            return i * q + shear * (j * q), j * q
+
+        for sampling in ({"kind": "center"}, {"kind": "gauss", "points": 3},
+                         {"kind": "composite", "subcells": 3, "points": 2}):
+            with self.subTest(sampling=sampling):
+                field = "y^2 + (x-0.5*y)^2"
+                case = self.case | {"initial_condition": {"sampling": sampling, "u": field},
+                                    "exact_solution": {"sampling": sampling, "u": field + " + t"}}
+                code, out = run(case, "--time", "1/8")
+                self.assertEqual(code, 0, out)
+                self.assertEqual((out["mesh"]["cells"], out["mesh"]["total_cells"]), (3, 9))
+                for i, center in enumerate(out["centers"]):
+                    row, col = divmod(i, 3)
+                    self.assertEqual(center, list(map(word, point(col + 0.5, row + 0.5))))
+                    self.assertEqual(out["vertices"][i], [list(map(word, point(x, y))) for x, y in (
+                        (col, row), (col + 1, row), (col + 1, row + 1), (col, row + 1))])
+                    mean = ((col + .5)*q)**2 + ((row + .5)*q)**2
+                    if sampling["kind"] != "center":
+                        mean += q*q/6
+                    self.assertAlmostEqual(f64(out["initial_condition"]["state"][i][0]), mean, delta=2e-15)
+                    self.assertAlmostEqual(f64(out["exact_solution"]["state"][i][0]), mean + .125, delta=2e-15)
 
 
 class MeshTests(unittest.TestCase):
@@ -694,12 +778,6 @@ class MeshTests(unittest.TestCase):
                         left += w
                     self.assertEqual(out["centers"], expected)
                     self.assertEqual(out["widths"], [word(w) for w in ws])
-                if FV1D.exists() and all(w >= 0 for w in ws):
-                    csv = ",".join(repr(w) if "e" not in repr(w) else f"{w:.13f}" for w in ws)
-                    n = "10" if len(ws) == 10 else "3"
-                    result = subprocess.run([str(FV1D), "--model", "burgers", n, "1", "0.1", "--widths", csv],
-                                            capture_output=True, text=True)
-                    self.assertEqual(result.returncode == 0, code == 0, (csv, result.stderr))
 
 
 def gauss_decimal(n):

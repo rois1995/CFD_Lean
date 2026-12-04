@@ -379,6 +379,39 @@
       ]
     },
     {
+      "id": "e1i_b",
+      "label": "E1I-B dyadic trajectory certificate for first-order Burgers",
+      "parent": "machine_arithmetic",
+      "kind": "certificate",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "E1I-B"
+        ]
+      },
+      "docs": [
+        "references/E1I-B.md",
+        "reviews/E1I-B/Acceptance.md"
+      ]
+    },
+    {
+      "id": "e1i_m",
+      "label": "E1I-M dyadic trajectory certificate for Burgers MUSCL",
+      "parent": "machine_arithmetic",
+      "kind": "certificate",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "E1I-M"
+        ]
+      },
+      "docs": [
+        "references/E1I-M.md",
+        "reviews/E1I-M/Contract_Freeze.md",
+        "reviews/E1I-M/Acceptance.md"
+      ]
+    },
+    {
       "id": "multidimensional",
       "label": "Multidimensional",
       "parent": "cfd_lean",

@@ -18,3 +18,18 @@ For a future FV1D run, initialize with cell averages and compare at time 1/8. Th
 diffuses a smooth wave. Measure that error for each conserved component using
 `dx * sum_i abs(numerical_avg[i] - exact_avg[i])`. Compare the domain integrals separately, since a reversed
 translation would also conserve all three totals.
+
+## Uniform Burgers transcripts
+
+The [historical transcript](burgers-uniform.txt) records stdout from the standalone driver at
+`f537bea481ffe58337f1627ac6ab8d0a4c2d2af0`, with command headings rewritten for amendment 1. The
+[unified transcript](burgers-uniform-unified.txt) combines command headings and stdout with mesh spacing and
+timestep from the saved run data and initial and final diagnostics recomputed from the saved binary64 states
+using the historical formulas. [Driver amendment 2](../../specifications/FV1D-driver-amendment-2.md)
+
+
+The [case transcript](burgers-uniform-case.txt) uses the same layout with JSON case invocations. It records
+one unlimited MUSCL run for the two historical spellings. For the generated limiter cases, copy
+[the minmod fixture](../../cases/burgers-sine-minmod.json) and change `scheme.limiter` to the limiter in the
+command heading. The [transcript regression](../../scripts/test_fv1d.py) checks numerical continuity
+against the unified transcript. [Driver amendment 3 and measured bounds](../../specifications/FV1D-driver-amendment-3.md)

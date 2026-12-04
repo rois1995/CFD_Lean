@@ -1,7 +1,7 @@
 # MD-BURGERS-2D proposal for periodic Burgers
 
 **Decision requested.** Independently freeze MD-BURGERS-2D-C/K/R/Z/E/S and the driver requirements at the reviewed
-proposal revision. Base `e15de8b9f8281032fd24206ff04305270f847b8e`. Reuse the accepted
+proposal revision. Base `49145dc33c8c0eb490ab1dc7830247561d16566e`. Reuse the accepted
 [MD-MESH family](../reviews/MD-MESH/Acceptance.md), [LR-A1 seam reconstruction](../reviews/LR/Amendment-1_Acceptance.md),
 [MD-MUSCL](../reviews/MD-MUSCL/Acceptance.md), and [MD-MUSCL-X kernel](../reviews/MD-MUSCL-X/Acceptance.md)
 and [driver](../reviews/MD-MUSCL-X/Driver_Acceptance.md).
@@ -70,48 +70,119 @@ amount at every stage, relabeling on both mesh families, forced zero factors, an
 the initial limiting factors. At implementation, replay the controls through the production
 definitions, including the indexed `ℚ` specialization for the stage results.
 
-## Native driver and empirical studies
+## Native schema version 2
 
-Expose `fv2d --model burgers --mesh cartesian|sheared --n N` with the existing periodic options and
-validation. Sheared requires explicit finite `--shear S`; Cartesian uses zero and rejects this flag.
-Require `N ≥ 2`; default to `--recon first --limiter none --time fe --final-time 0.5 --cfl 0.25`.
-Barth–Jespersen requires `--recon muscl`. Require finite `T > 0` and finite `0 < C ≤ 1`.
-Use the existing output and snapshot options. Reject invalid combinations and certification budgets.
-Preserve existing scalar and Euler fixture outputs and the existing periodic scalar outputs byte for byte.
-Document the Burgers options and diagnostics in the [run-output guide](../docs/guides/run-output.md).
+Extend the [periodic case route](MD-muscl-exec-driver-amendment-1.md) and
+[case-file schema](../docs/guides/case-files.md#periodic-2d-schema-version-2). Select Burgers with
+`"model": {"name": "burgers"}`. The physical and numerical fluxes are specified above. The direction
+`(1,1)` is fixed and the model has no parameters. A Burgers case rejects `model.velocity`.
 
-At the start of each timestep compute `A = maxₖ |uₖ|` from the current cell means and
-`rate = A (|1 − s| + 1) / q`. Choose `dt = min(T − t, C / rate)` when the rate is positive, and
-`dt = T − t` for the all-zero field. Supply this single clipped `dt` to the chosen integrator.
-Fail on invalid geometry, nonfinite stage inputs or outputs, invalid rates, or nonpositive, nonfinite
-or nonadvancing timesteps. In particular a zero computed rate with a nonzero field is an invalid rate.
-Record the start-of-step diagnostic `dt * rate` with the usual amount, zero boundary rate, and provenance.
-This policy sets a reproducible timestep from cell means. A bound on reconstructed stage Courant
-numbers or stability is outside its scope.
+Use `mesh.kind: "periodic-2d"`, `mesh.cells: N` cells per direction, and optional finite `mesh.shear: s`
+(default zero). Retain the schema's geometry, cell-count and sampling limits. Read
+`initial_condition.u` in physical coordinates `x,y` using the existing `center`, `gauss` or `composite`
+sampling. Optional `exact_solution.u` also accepts `t` and uses the existing reference sampling and output.
+Use `scheme.reconstruction: "first-order"` with no limiter field or `"muscl"` with
+`scheme.limiter: "none"` (default) or `"barth-jespersen"`.
 
-Use logical coordinates `ξ = x − s y`, `η = y` and phase `z = ξ + η` modulo one. Set
-`w₀(z) = 1 + sin(2πz)/4`. Initialize with exact cell means evaluated in binary64, given by
-`1 + (sin(πq)/(πq))² sin(2πz_c)/4` at each cell's logical center phase `z_c`.
-This profile supplies the initial condition for both studies. Add a native regression for the three
-modes and integrators on both mesh families, including a one-step control, analytic initial means,
-final-time clipping, finite outputs and rejection of invalid options.
+Use `fv2d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR]`, including the existing
+override semantics. Extend `caseCheck` to validate and report the Burgers model and sampled fields.
+Preserve existing periodic advection output and the pinned fixture runs byte for byte.
 
-- **Empirical smooth study.** Use `s = 0, 1/2`, `N = 16,32,64,128`, SSPRK3, `C = 1/4`, `T = 1/8`,
-  and all three reconstruction modes. The smooth exact solution is `w(t,z) = w₀(a)` with
-  `z = a + (2 − s)t w₀(a)` on the lifted line. The first characteristic crossing is at
-  `2/(π |2 − s|)` for `s ≠ 2`, and the profile is stationary for `s = 2`. For comparison integrate
-  the characteristic solution against the triangular weight `(q − |r|)/q²` on `r ∈ [−q,q]` at
-  `z = z_c + r`. This is the exact cell-mean integral because the shear has determinant one and
-  the phase is the sum of the two uniform logical coordinates. Evaluate it by bracketed inversion
-  and quadrature split at `r = 0`. Check that increasing quadrature accuracy leaves reported errors
-  unchanged at their reported precision. Report volume-weighted L¹, L∞ and observed rates versus
-  the accepted edge scale `q√(1+s²)` within each family and method.
-- **Empirical shock-forming run.** Use `s = 1/2`, `N = 64`, MUSCL with Barth–Jespersen, SSPRK3,
-  `C = 1/4` and `T = 3/4` to pass the first crossing time. Record saved frames before and after the
-  crossing. Use the [existing VTK exporter](../tools/export_vtk.py) for the selected snapshots and render
-  the saved cell data as 2D frames. Treat the results qualitatively.
-  Only use smooth characteristic reference data before the crossing.
+## Timestep and stage checks
 
-Record enough inputs, commands and revision provenance to reproduce both studies. PDE convergence,
-entropy, a maximum principle or order preservation for updated means, binary64 error bounds,
-boundaries, Euler changes and `fv2d --case` are outside the proposed freeze.
+Let `q = 1/N` and `Vₖ = q²`. For an FE input `v`, reconstruct the selected ordered face pairs from
+`v`, then use the very same `α_f(v)` from the Rusanov transfer for the speed check. Put
+
+```text
+rateₖ(v) = (Σ over the four faces incident to k of α_f(v)) / (2 Vₖ)
+speed(v) = q maxₖ rateₖ(v)
+ν(v, dt) = dt * speed(v) / q.
+```
+
+Sum over incident face records even when opposite labels coincide. Both cells use the coefficient
+from the same face pair. The factor of two pairs the two sides of each logical direction. For a
+constant field `K`, this gives `speed = |K| (|1 − s| + 1)`. The formula uses the local projected
+dissipation of the selected reconstruction.
+
+Use `time.integrator: "fe" | "ssprk2" | "ssprk3"` and the shared `time` schema. Write
+`C = time.cfl` and `C_max = time.cfl_max` (default 1), with finite `0 < C ≤ C_max`.
+The planning speed is `speed(u₀)` computed from the sampled initial means with the selected
+reconstruction. For positive speed the initial cap is `dt₀ = C q / speed(u₀)`.
+
+- With fixed policy (the default) and `time.final_time: T`, take `max(1, ceil(T / dt₀))` equal steps
+  of length `T` divided by that count. With zero initial speed take one step to `T`.
+- With fixed policy and positive `time.steps`, take that many steps of length `dt₀`.
+  Zero initial speed requires a final-time target for a positive step count. Fixed zero steps
+  validate and save the initial state at time zero with no FE call.
+- With adaptive policy, require `time.final_time: T`. For each timestep, recompute the cap
+  `C q / speed(u)` from the current input and clip to the remaining time. Zero speed uses the
+  remaining time. Keep that timestep for the entire SSP step. All schedules use the shared
+  `10^9` step cap and reject nonfinite, nonpositive or nonadvancing timesteps for actual steps.
+
+At every FE input, validate the cell states, reconstructed traces and dissipation coefficients for
+finiteness, then recompute `speed(v)` and the effective CFL from that FE input. This includes the
+first two stages and the blended input `w` when the selected SSP method uses them. Check the final
+state for finiteness before saving a completed step. Use the existing driver stop rule, which
+reports the failing step and stage and exits 2 on invalid stage data or a CFL above `C_max`,
+with the existing binary64 comparison allowance of `1e-12` relative. Keep diagnostics and
+snapshots from the last successful step on a stage stop and leave the completion manifest absent.
+These checks define driver behavior. Stability and bounds on updated means are outside their scope.
+
+Use the existing run writer. Record case provenance and resolved parameters, the Rusanov flux,
+scheme and schedule, planning CFL and stop threshold, per-step maximum effective CFL, and the
+usual amount and zero boundary rate. Report the maximum stage CFL and the count of FE inputs
+above the planning CFL in `run_summary` using the existing convention. In `exact_real_refinement`
+record MD-BURGERS-2D-C, MD-BURGERS-2D-K, MD-BURGERS-2D-R and MD-BURGERS-2D-E for every
+combination. Add MD-BURGERS-2D-S for SSPRK2 and SSPRK3. MD-BURGERS-2D-Z is the auxiliary
+zero-factor reduction. The refinement field identifies exact-real results.
+
+## Native regression and empirical studies
+
+Commit the benchmark inputs as schema version 2 cases and document the new model in the
+[case-file guide](../docs/guides/case-files.md#periodic-2d-schema-version-2) and
+[run-output guide](../docs/guides/run-output.md). The native regression covers both meshes, all
+three reconstruction modes and integrators, fixed-step and fixed-final-time schedules, adaptive
+clipping and zero steps, invalid cases, and a CFL stop triggered at a later SSP stage.
+Compare a nonconstant one-step control against an independently evaluated update within
+`2e-13` absolute per cell. Verify the manifest claims, stop diagnostics and preservation of the
+existing advection and fixture regressions.
+
+Use the phase `z = x − s*y + y` modulo one and profile `w₀(z) = 1 + sin(2πz)/4`. Encode it as
+`1 + sin(2*pi*(x - s*y + y))/4`, with the case constant `s` equal to `mesh.shear`, and use
+eight-by-eight Gauss sampling. For the study grids, check the sampled initial means against
+`1 + (sin(πq)/(πq))² sin(2πz_c)/4` within `5e-15` absolute, with `z_c` the logical
+cell-center phase. The characteristic relation is `z = a + (2 − s)t w₀(a)` on the lifted
+line. Its first crossing is at `2/(π |2 − s|)` for `s ≠ 2`. The smooth solution for the
+study profile needs an implicit inversion outside the case expression language. Omit
+`exact_solution` in these benchmark cases.
+
+- **Empirical smooth self-convergence.** Commit six cases, one per combination of
+  `s = 0, 1/2` and first order, unlimited MUSCL and Barth–Jespersen. Use SSPRK3,
+  adaptive `time.cfl = 1/4`, `time.cfl_max = 1` and `time.final_time = 1/8`,
+  before crossing on either mesh. Run `N = 16,32,64,128` at the same final time. Extend
+  [the periodic study tool](../tools/periodic_convergence.py) to select nested-grid self
+  comparison when a Burgers case has no exact solution. For each adjacent doubling,
+  volume-average the four fine means covering each coarse cell in the same logical mesh
+  and compare against that coarse run. Require nested doubling within a series.
+  Report volume-weighted L¹, L∞ and observed rates versus `q√(1+s²)` from successive
+  comparisons. Keep the existing exact-solution comparison when a case supplies one.
+  For recorded study replay, use `1e-12` absolute for each reported norm and `1e-9`
+  absolute for each reported order. These tolerances compare recorded measurements.
+- **Empirical shock-forming run.** Commit a sheared `s = 1/2` case with `N = 64`,
+  Barth–Jespersen MUSCL, SSPRK3, adaptive `time.cfl = 1/4`, `time.cfl_max = 1`
+  and `time.final_time = 3/4`. Save snapshots before and after the crossing.
+  Export the selected snapshots with the [existing VTK exporter](../tools/export_vtk.py)
+  and render the saved cell data as 2D frames. Treat the results qualitatively.
+
+Use the established command forms, for example:
+
+```sh
+fv2d --case cases/burgers2d-sine-sheared-bj.json --cells 32 --output runs/burgers2d-smooth
+python3 tools/periodic_convergence.py runs/burgers2d-study --case cases/burgers2d-sine-sheared-bj.json --resolutions 16,32,64,128
+fv2d --case cases/burgers2d-shock-sheared-bj.json --cells 64 --snapshot-every 20 --output runs/burgers2d-shock
+```
+
+Record case files, run commands and revision provenance. The study has no convergence-rate pass
+condition. PDE convergence, entropy, updated-mean maximum principles or order preservation,
+2D certificates, binary64 error bounds, non-periodic domains, unstructured case meshes, Euler
+changes and fixture route changes are outside the proposed freeze.

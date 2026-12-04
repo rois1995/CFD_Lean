@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "description": "Reconstructed Euler density-wave smoke case.",
+  "model": {"name": "euler", "gamma": 2},
+  "mesh": {"cells": 8, "grading": {"kind": "uniform"}},
+  "initial_condition": {"sampling": {"kind": "gauss", "points": 5}, "density": "1 + (pi/8)*sin(2*pi*x)", "velocity": "2", "pressure": "1"},
+  "exact_solution": {"sampling": {"kind": "gauss", "points": 5}, "density": "1 + (pi/8)*sin(2*pi*(x - 2*t))", "velocity": "2", "pressure": "1"},
+  "scheme": {"reconstruction": "muscl", "limiter": "vanleer"},
+  "time": {"integrator": "ssprk3", "cfl": 0.4, "policy": "fixed", "final_time": 0.02}
+}

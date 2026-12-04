@@ -4,7 +4,7 @@ Use the Lean version in the repository's [toolchain file](../lean-toolchain) and
 
 ```bash
 lake build
-lake exe fv1d --model burgers 200 200 0.4
+lake exe fv1d --case cases/burgers-sine.json
 ```
 
 The [execution guide](../CFDLean/Exec/README.md) lists the driver arguments and refinement modules. The [FV1D benchmarks](../benchmarks/fv1d/README.md) describe an independent Euler density-wave control. Read the [Lean performance guide](LEAN_PERFORMANCE.md#6-run-lean-under-a-memory-cap) before a local Lean run.

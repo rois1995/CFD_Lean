@@ -53,32 +53,6 @@ def limiterCfl : Limiter → Float × String
   | .vanAlbada => (6.5, "2/13")
   | _ => (8, "1/8")
 
-/-- Parsed options: `--dump`, `--muscl`, the last `--limiter NAME`, the positional arguments. -/
-structure Opts where
-  dump : Bool := false
-  weno : Bool := false
-  muscl : Bool := false
-  limiter : Option Limiter := none
-  widths : Option String := none
-  pos : List String := []
-
-def parseArgs : List String → Opts → Except String Opts
-  | [], o => .ok { o with pos := o.pos.reverse }
-  | "--dump" :: r, o => parseArgs r { o with dump := true }
-  | "--weno" :: r, o => parseArgs r { o with weno := true }
-  | "--muscl" :: r, o => parseArgs r { o with muscl := true }
-  | ["--limiter"], _ => .error "--limiter needs a name"
-  | "--limiter" :: s :: r, o =>
-    match limiterOfName? s with
-    | some L => parseArgs r { o with limiter := some L }
-    | none => .error s!"unknown limiter '{s}'"
-  | "--widths" :: r, o =>
-    if o.widths.isSome then .error "specify --widths only once"
-    else match r with
-      | [] => .error "--widths needs a comma-separated list"
-      | csv :: rest => parseArgs rest { o with widths := some csv }
-  | s :: r, o => parseArgs r { o with pos := s :: o.pos }
-
 def schemeName (muscl : Option Limiter) : String :=
   match muscl with
   | none => "first-order"

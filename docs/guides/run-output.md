@@ -1,7 +1,7 @@
 # Saved finite-volume runs
 
 ```sh
-CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model euler 80 --weno \
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --case cases/euler-density-wave.json \
   --output runs/wave --snapshot-every 10
 lake exe fv2d --model euler --mesh triangles --output runs/triangles
 ```
@@ -14,8 +14,7 @@ always written. Diagnostics are written at every step.
 ## Format version 1
 
 - `run.json` marks a completed run. It records the executable, model, flux, reconstruction, limiter, time integrator,
-  timestep policy, parameters, mesh, component names, snapshot cadence and time range. The arguments include inline
-  inputs such as custom widths. `fv1d --case FILE` reads a case file and records it in the `case` object
+  timestep policy, parameters, mesh, component names, snapshot cadence and time range. The arguments record the command options used to configure the run. `fv1d` records the case file in the `case` object
   ([case files](#case-files)). Set
   `CFDLEAN_REVISION` to the revision used to build the executable when known. Otherwise `revision` is null.
 - `mesh.csv` lists zero-based stable cell IDs in solver order, centroid coordinates `x,y`, and cell `measure`.
@@ -23,13 +22,11 @@ always written. Diagnostics are written at every step.
   `x y` pairs joined with `|` for the native 2D fixtures.
 - `snapshots/solution_000000.csv` and subsequent step-numbered files contain `step,time,cell_id,x,y,measure`
   followed by the component columns listed in the manifest. Euler stores density, momentum density and total
-  energy density. The 1D Euler density-wave runs also include `reference.csv` with the same schema and the
-  driver's analytic cell-average reference at the final recorded time.
+  energy density. A case with an exact solution also includes
+  `reference.csv` with the same schema and the reference sampled at the final recorded time.
 - `diagnostics.csv` records timestep and CFL information alongside the volume-weighted integrals, drift from the
-  initial integrals and component extrema. In unified `fv1d` runs, `cfl_used` is the maximum of
-  `dt * s(v) / h` over the step's FE inputs. Legacy Burgers records the CFL used to choose its
-  fixed timestep, and legacy Euler reports the realized step CFL from the cell or reconstructed
-  face speed. An empty value indicates an unavailable diagnostic.
+  initial integrals and component extrema. In `fv1d`, `cfl_used` is the maximum of
+  `dt * s(v) / h` over the step's FE inputs. An empty value indicates an unavailable diagnostic.
   The 2D final row also gives the realized outward boundary rate for each component.
 
 CSV numeric values use decimal output suitable for round-tripping finite binary64 values, with signed zeros
@@ -43,12 +40,18 @@ mathematical and refinement layers. Native output and its diagnostics are binary
 ## Unified `fv1d` manifests
 
 The [unified timestep interface](time-integrator.md#choose-a-timestep-in-fv1d) uses the same
-format version. `time_integrator` is `forward-euler`, `ssprk2` or `ssprk3`, and
+format version as the [driver amendment](../../specifications/FV1D-driver-amendment-3.md) describes. `time_integrator` is `forward-euler`, `ssprk2` or `ssprk3`, and
 `timestep_policy` is `fixed-to-final-time`, `fixed-steps` or `adaptive-clipped`.
-The `parameters` object records `cfl`, the target `final_time` (null for fixed steps),
+The `parameters` object records the planning CFL `cfl`, the stage stop threshold `cfl_max`, the target `final_time` (null for fixed steps),
 `steps_planned` (null for adaptive), `reconstruction`, `limiter` and `weno_epsilon`.
 Fields for an unused limiter or WENO regularization are null. The top-level `final_time`
-records the actual completed time.
+records the actual completed time. The existing `cfl_limit` manifest and CSV fields retain the planning CFL.
+
+- `run_summary.max_stage_cfl` is the maximum effective CFL over all FE inputs in the completed run.
+- `run_summary.stage_cfl_above_planned` counts FE inputs with `NU * (1 + 1e-12) < nu_eff ≤ NUMAX`.
+
+Both fields are zero for an initial-state run. When the count is positive, the driver writes one stderr warning at
+completion, with or without `--output`. The stdout format and `diagnostics.csv` columns stay the same.
 
 `exact_real_refinement` names the accepted results from the
 [FV1D-U coverage table](../../specifications/FV1D-unified-proposal.md), including `U-I`
@@ -84,15 +87,14 @@ whose decimals round-trip to the same words.
 for Euler. `parameters.gamma` records γ for Euler. `mesh.kind` is `uniform` for uniform grading and `case-<grading>`
 otherwise. With an exact solution, the run writes `reference.csv`, sampled at the actual final time.
 
-Trust boundary: expression evaluation, mesh resolution and sampling are trusted driver code outside the proofs, like
-the built-in sine initialization. A `gauss` or `composite` sample is a quadrature approximation of the cell mean, not an
-exact mean. A case file changes only where the initial words come from. The time steps go through the accepted
+Expression evaluation, mesh resolution and sampling are trusted driver code outside the proofs. A `gauss` or
+`composite` sample approximates the cell mean by quadrature. The time steps go through the accepted
 `burgersStep` and `eulerStep` dispatch with the usual stage checks.
 
 ## E1 evidence for the first Burgers stage
 
 ```sh
-CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model burgers 4 2 .12 \
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --case cases/burgers-sine-e1.json \
   --output runs/burgers-e1 --e1-budget 1/1000000000000
 ```
 
@@ -119,7 +121,7 @@ outside E1. [E1 contract and proof map](../../references/E1.md)
 ## E1S evidence for the Burgers SSPRK3 trajectory
 
 ```sh
-CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --model burgers 4 2 .2 \
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv1d --case cases/burgers-sine-e1s.json \
   --output runs/burgers-e1s --e1s-budget 1/1000000000000
 ```
 
@@ -127,7 +129,7 @@ Use a clean build from the stated full commit. The rational supplied to `--e1s-b
 is used for all five local comparisons at every step. The implicit uniform first-order
 Burgers path is eligible. Certification requires an explicit CFL of `0.25` or less.
 Choose a value below `0.25` for margin, since the checker applies `4 A dt ≤ dx` to the
-actual represented values. The driver's usual timestep policy defaults to CFL `0.4`.
+actual represented values.
 
 The driver sets the box radius to `A = max |u0|`, the maximum absolute initial cell
 value. Machine rounding at the extremes can push an observed stage outside `[−A, A]`.
@@ -148,13 +150,32 @@ logic, diagnostics and discretization error are outside the bound. A case file c
 only where the initial words come from.
 [E1S proof map](../../references/E1S.md)
 
+## E1I-M evidence for uniform Burgers MUSCL
+
+Pass both `--e1i-budget NUM/DEN` and `--e1i-width NUM/DEN` with `--output` on
+`fv1d --case FILE`. Set `CFDLEAN_REVISION` to the full executable build commit for in-scope
+requests. The existing E1 and E1S flags may be used independently in the same invocation.
+
+The version-1 manifest includes an `interval_trajectory_certification` object for the
+request. It records the scope, executable provenance, decoded word trace, precision 80,
+and both budgets. Each accepted prefix bounds every native cell against the exact-real
+discrete trajectory at the represented inputs. The final summaries give the largest width
+and arithmetic discrepancy bound across the run.
+
+The scope is uniform periodic Burgers MUSCL with any E0c limiter and FE, SSPRK2 or SSPRK3.
+An undecided guard, excessive width or discrepancy, or another checker failure yields an
+explicit rejection and prefix. Unsupported cases record an out-of-scope reason. An in-scope run near the resource
+limits can spend minutes in the post-run certificate, as observed on the hosted van Albada
+SSPRK3 benchmark.
+[Proof and replay map](../../references/E1I-M.md)
+
 ## Plot snapshots, compare runs and export polygons
 
 ```sh
 python3 tools/plot_run.py runs/wave --time 0 --time 0.125 --variable density
 python3 tools/plot_run.py runs/wave --frames runs/wave-frames --variable pressure
 python3 tools/plot_run.py runs/wave --diagnostic drift_density
-lake exe fv1d --model euler 160 --weno --output runs/wave-fine --snapshot-every 10
+lake exe fv1d --case cases/euler-density-wave.json --cells 160 --output runs/wave-fine --snapshot-every 10
 python3 tools/plot_run.py runs/wave --compare runs/wave-fine --variable velocity --save comparison.svg
 python3 tools/export_vtk.py runs/triangles --save triangles.vtk
 ```
@@ -169,57 +190,70 @@ Euler plots derive velocity, transverse velocity, speed or pressure from the sav
 manifest γ. Open the legacy ASCII VTK file in a VTK-compatible viewer. The exporter uses saved polygons and
 writes the conservative components as cell data.
 
-## Run a convergence study
+## Convergence study of your own case
 
-With the simulation and temporal SVG sequence above, run a resolution sweep using the same executable.
+Build the solver and its case validator, then sweep a JSON case over multiple resolutions.
 
 ```sh
-lake build fv1d
-python3 tools/convergence.py runs/wave-study --case euler --method weno-js5 \
-  --resolutions 20,40,80,160 --revision "$(git rev-parse HEAD)"
-python3 tools/convergence.py runs/burgers-study --case burgers --method muscl \
-  --resolutions 20,40,80,160 --time 0.04 --cfl 0.12
+lake build fv1d caseCheck
+python3 tools/convergence.py runs/wave-exact --case cases/euler-density-wave.json \
+  --reference exact --resolutions 16,32,64 --revision "$(git rev-parse HEAD)"
+python3 tools/convergence.py runs/shock-self --case cases/euler-shock-tube-adaptive.json \
+  --reference self --resolutions 16,32,64
+python3 tools/convergence.py runs/burgers-study --case cases/burgers-sine-characteristics.json \
+  --reference burgers-characteristics --resolutions 20,40,80,160
 ```
 
-The study prints a table and writes `convergence.csv` and `convergence.json`. Each resolution has a complete
-run directory. The JSON includes exact argument vectors, optional source revisions, the solver executable
-SHA-256 and informational wall-clock runtimes. The order between two resolutions is
-`log(E_coarse / E_fine) / log(h_coarse / h_fine)`. An unavailable order is blank in CSV and null in JSON.
-L1 is the volume-weighted mean absolute error, L2 is the volume-weighted root-mean-square error, and Linf is
-the largest absolute cell-mean error. All three use the final snapshot. Mesh scale is the largest cell width.
+The study takes every numerical setting from the case. Use `time.final_time` so every resolution reaches the
+same time. Fixed `widths` grading fixes the cell count and cannot be swept. `--solver PATH` uses the
+`caseCheck` executable beside that solver. The validator checks the case at the first resolution, and
+`fv1d` validates each run independently.
 
-The Euler experiment uses the driver's existing analytic density-wave cell averages at its fixed final time
-of 0.125. The Burgers reference uses the smooth characteristic map `x = a + t u0(a)`, with
-`u0(a) = 0.5 + sin(2πa)`, before the first shock at `1/(2π)`. It integrates the reference over
-each cell using the primitive of `u0(a) (1 + t u0'(a))`. Measured Burgers errors include the driver's
-existing midpoint initialization error. The runner chooses a step count and an input CFL below the requested
-cap to reach the same target time with the original fixed-timestep policy.
+- `exact` is the default when the case declares an `exact_solution`. Each final snapshot is compared with its
+  own `reference.csv`, using the case's declared sampling. Uniform, map and geometric meshes are supported.
+  The observed order is `log(E_coarse / E_fine) / log(h_coarse / h_fine)`, where `h` is the largest cell width.
+- `burgers-characteristics` compares with pre-shock characteristic cell averages for a Burgers case whose
+  `initial_condition.u` is `0.5 + sin(2*pi*x)` and whose `time.final_time` is below `1/(2*pi)`.
+  The characteristic map is `x = a + t u0(a)`. The reference integrates `u0(a) (1 + t u0'(a))` between
+  the characteristic feet of each cell. The observed orders use the same formula as exact mode.
+- `self` is the default without an exact solution and is available for cases with one. Use uniform or map
+  grading and resolutions that double, for example `16,32,64`. Each pair of fine cells is averaged using
+  their widths and compared with its coarse cell. The row at `N` measures the difference between `N` and
+  `2N`. The order on the next row is `log2(e_N / e_2N)`. The finest run supplies the reference for the
+  last comparison. Two levels give a single self-convergence difference. An order requires three or more levels.
 
-These are empirical convergence measurements from native binary64 runs. They are separate from a formal
-convergence theorem. Forward Euler in the Euler driver can limit the observed rate even with higher-order
-spatial reconstruction.
+The table reports L1 (width-weighted mean absolute difference), L2 (width-weighted root mean square), Linf
+(largest absolute cell difference), and L1 order for each component. The table's `N` is the run's resolution in
+exact and characteristic modes and the coarse resolution of each pair in self mode. `convergence.csv` and `convergence.json`
+also report L2 and Linf orders. An unavailable order is blank in CSV and null in JSON.
+
+Case runs are saved in `N<N>` directories. The report records the case path, SHA-256, embedded JSON, reference
+mode, solver hash, and each resolution's argv, revision, `cfl_max` and stage CFL summary. A solver stop ends
+the study at that resolution and prints the driver error. If a completed run exceeded its planning CFL, the
+table is followed by a note pointing to the stage summaries.
+
+These orders are empirical binary64 measurements. A convergence theorem requires separate hypotheses and a proof.
 
 ## Periodic scalar advection in fv2d
 
 ```sh
-CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv2d --model scalar --mesh sheared --n 32 \
-  --shear 0.5 --recon muscl --limiter bj --time ssprk3 --output runs/sheared --snapshot-every 20
+CFDLEAN_REVISION="$(git rev-parse HEAD)" lake exe fv2d --case cases/advection2d-sine-cosine-sheared-bj.json \
+  --cells 32 --output runs/sheared --snapshot-every 20
 python3 tools/export_vtk.py runs/sheared
-python3 tools/periodic_convergence.py runs/periodic-study --revision "$(git rev-parse HEAD)"
+python3 tools/periodic_convergence.py runs/periodic-study --case cases/advection2d-sine-cosine-sheared-bj.json \
+  --resolutions 16,32,64,128 --revision "$(git rev-parse HEAD)"
 ```
 
-The periodic routes require `--n N` with `N ≥ 2`. Cartesian geometry uses zero shear.
-The sheared route requires a finite signed decimal `--shear S`. The defaults are
-`--recon first --limiter none --time fe --final-time 0.5 --cfl 0.25`.
-Choose `--recon muscl` for unlimited linear reconstruction or add `--limiter bj` for
-Barth–Jespersen limiting. The supported time choices are `fe`, `ssprk2`, and `ssprk3`.
-Use a positive decimal final time and a CFL input in `(0, 1]`.
+The [version 2 case](case-files.md#periodic-2d-schema-version-2) supplies the velocity, shear, sampling, scheme
+and time policy. The manifest uses the same `case` provenance layout as `fv1d`. Its resolved geometry records
+logical widths and hashes of centre and vertex words. `mesh.n` is the per-direction count, `mesh.cells` is
+the total, and `mesh.edge_scale` is `sqrt(1+s²)/N`. Saved polygons are the canonical lifts of the periodic mesh.
+The parameters record velocity, planning and stop CFLs, and the planned target time or step count.
 
-The solver uses velocity `(1, −1)` and the step cap `C q / (|1 + S| + 1)` for `q = 1/N`.
-It clips the step to the remaining time and gives all SSP stages that same step.
-Saved cell polygons are the canonical lifts of the periodic mesh. The run includes
-`reference.csv` with the transported closed-form cell averages. The convergence script
-uses those averages to compute volume-weighted L¹ and L∞ errors and observed orders
-within each mesh and method family. The rates are empirical binary64 measurements.
-[Benchmark and exact-real contract](../../specifications/MD-muscl-exec-proposal.md)
-[Recorded 24-run study](../../reviews/MD-MUSCL-X/Driver_Study.md)
+A declared exact solution is sampled into `reference.csv` at completion, and stdout reports the area-weighted
+L1 error. The convergence tool requires that exact solution and a common `time.final_time`. It reports area-weighted
+L1 and maximum errors and the observed orders using `mesh.edge_scale`. These are empirical binary64 measurements.
+[Case-file study](../../reviews/MD-MUSCL-X/Driver_Case_Study.md) ·
+[Driver amendment](../../specifications/MD-muscl-exec-driver-amendment-1.md)
+
+The triangles and patch fixture commands remain available for the frozen single-step scalar and Euler controls.
