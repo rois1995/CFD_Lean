@@ -173,7 +173,7 @@ private theorem eulerFits {L : Limiter} {dx dt : Eval p} {x t : ℝ}
   have minus := subFits center centerSlope
   have right := subFits (cellFits h _ _ next) (divFits (slopeAtFits h done _ _ next) two)
   have left := addFits (cellFits h _ _ prev) (divFits (slopeAtFits h done _ _ prev) two)
-  simpa only [limiterEulerStepArray, Array.getElem_ofFn, a, b] using
+  simpa only [limiterEulerStepArray, Array.getElem_ofFn, limFacePlus, limFaceMinus, a, b] using
     addFits center (mulFits hdt (divFits (negFits (subFits (fluxFits plus right) (fluxFits left minus))) hdx))
 
 private theorem blendFits {a b : Eval p} {c d : ℝ} {xs ys : Array (Eval p)} {us vs : Array ℝ}
@@ -227,10 +227,12 @@ private theorem stageFits {L : Limiter} {dx dt : Eval p} {x t : ℝ}
 
 theorem auditedStep_eq {L : Limiter} {method : TimeIntegrator} {dx dt : Eval p}
     {u out : Array (Eval p)} (success : auditedStep L method dx dt u = .ok out) :
-    out = burgersStep (.muscl L) method (.uniform dx) dt u := by
+    out = match method with
+      | .forwardEuler => limiterEulerStepArray L dx dt u
+      | .ssprk2 => limiterSsprk2StepArray L dx dt u
+      | .ssprk3 => limiterSsprk3StepArray L dx dt u := by
   obtain ⟨first, hfirst, tail⟩ := bindOk success
   obtain ⟨_, _, rfl⟩ := stage_eq hfirst
-  rw [burgersStep_dispatch]
   cases method
   · exact (Except.ok.inj tail).symm
   · obtain ⟨_, hsecond, result⟩ := bindOk tail

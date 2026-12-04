@@ -141,12 +141,41 @@ def run_cases(driver, revision, root):
     print("E1I-M case-only driver controls passed")
 
 
+def compare_legacy(driver, revision, baseline, lean, root):
+    case = Path("cases/burgers-sine-e1s.json")
+    manifests = []
+    baseline_revision = "f380a64a615e035c7b071a01c9c461ffe8253057"
+    for label, runner, build in (
+        ("legacy-baseline", [lean, f"--root={baseline.parent}", "--run", baseline], baseline_revision),
+        ("legacy-current", [driver], revision),
+    ):
+        output = root / label
+        result = subprocess.run([*runner, "--case", case, "--output", output, *LEGACY],
+                                env={**os.environ, "CFDLEAN_REVISION": build},
+                                capture_output=True, text=True, timeout=180)
+        assert result.returncode == 0, (label, result.stdout, result.stderr)
+        manifests.append(json.loads((output / "run.json").read_text()))
+    for key in ("certification", "trajectory_certification"):
+        baseline_payload, current_payload = (m[key] for m in manifests)
+        for payload in (baseline_payload, current_payload):
+            assert payload["status"] == "accepted", payload
+            payload["claimed_build_revision"] = baseline_revision
+            payload["executable_sha256"] = ""
+        assert json.dumps(baseline_payload, separators=(",", ":"), ensure_ascii=False) == json.dumps(
+            current_payload, separators=(",", ":"), ensure_ascii=False), key
+    print("Both legacy certificate payloads match the pinned driver after provenance substitution.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fv1d", required=True, type=Path)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--replay-output", required=True, type=Path)
+    parser.add_argument("--baseline", required=True, type=Path)
+    parser.add_argument("--lean", required=True, type=Path)
     options = parser.parse_args()
     verify_native_replay(options.replay_output)
     with TemporaryDirectory() as directory:
         run_cases(options.fv1d.resolve(), options.revision, Path(directory))
+        compare_legacy(options.fv1d.resolve(), options.revision, options.baseline.resolve(),
+                       options.lean.absolute(), Path(directory))

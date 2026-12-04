@@ -129,8 +129,15 @@ jobs:
           sha256sum .lake/build/bin/e1IntervalLimiterReplay
           e1im_replay=$(mktemp)
           .lake/build/bin/e1IntervalLimiterReplay --measure | tee "$e1im_replay"
-          python3 benchmarks/ReviewCases/e1im_driver_replay.py --fv1d .lake/build/bin/fv1d \
-            --revision "$(git rev-parse HEAD)" --replay-output "$e1im_replay"
+          e1im_baseline=$(mktemp -d)
+          git show f380a64a615e035c7b071a01c9c461ffe8253057:RunOutput.lean > "$e1im_baseline/RunOutput.lean"
+          git show f380a64a615e035c7b071a01c9c461ffe8253057:FVMain.lean > "$e1im_baseline/FVMain.lean"
+          e1im_lean_path=$(~/.elan/bin/lake env printenv LEAN_PATH)
+          LEAN_PATH="$e1im_lean_path" ~/.elan/bin/lean --root="$e1im_baseline" \
+            -o "$e1im_baseline/RunOutput.olean" "$e1im_baseline/RunOutput.lean"
+          LEAN_PATH="$e1im_baseline:$e1im_lean_path" python3 benchmarks/ReviewCases/e1im_driver_replay.py \
+            --fv1d .lake/build/bin/fv1d --revision "$(git rev-parse HEAD)" --replay-output "$e1im_replay" \
+            --baseline "$e1im_baseline/FVMain.lean" --lean "$HOME/.elan/bin/lean"
       - name: Build Burgers modules
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Schemes.Burgers.Controls CFDLean.Schemes.Burgers.GridControls CFDLean.Schemes.Burgers.StabilityControls CFDLean.Schemes.Burgers.SSPControls CFDLean.Schemes.Burgers.MusclControls CFDLean.Schemes.Burgers.LimiterControls CFDLean.Entropy.Scalar.Controls CFDLean.Discrete.Periodic.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformControls CFDLean.Schemes.Euler.NonuniformControls CFDLean.Exec.NonuniformControls CFDLean.Exec.NonuniformKernelSmoke

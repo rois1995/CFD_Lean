@@ -16,13 +16,15 @@ lake build fv1d caseCheck
 The CLI requires a JSON case file. [Driver amendment 3](../../specifications/FV1D-driver-amendment-3.md)
 
 ```text
-fv1d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR] [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN]
+fv1d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR] [--e1-budget NUM/DEN] [--e1s-budget NUM/DEN] [--e1i-budget NUM/DEN --e1i-width NUM/DEN]
 ```
 
 - `--cells N` overrides `mesh.cells`. With `widths` grading it must equal the number of values.
 - `--snapshot-every K` overrides `output.snapshot_every` for a saved run. Use `--output DIR` to save a run.
 - `--dump` prints the final cell values. The [certificate budgets](run-output.md#e1-evidence-for-the-first-burgers-stage)
   require `--output` and apply to eligible runs.
+- The [E1I-M budgets](run-output.md#e1i-m-evidence-for-uniform-burgers-muscl) are a pair.
+  They apply to uniform Burgers MUSCL and require `--output`.
 - The case is loaded and fully checked before the output directory is created: schema, mesh, sampling of the initial
   condition and of the exact solution at `t = 0`, Euler admissibility at every point and cell mean, finiteness and
   resource limits. Invalid input exits with code 1 and the `CaseFile` message, and writes nothing.
