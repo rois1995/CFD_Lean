@@ -75,7 +75,9 @@ def localRates (mesh : Grid α N) (coefficients : Values α (2 * (N * N))) :
   let sums := Fin.foldl (2 * (N * N)) (fun (acc : Values α (N * N)) f =>
       let face := mesh.interior[f]
       let a := coefficients[f]
-      (acc.set face.owner (acc[face.owner] + a)).set face.neighbor (acc[face.neighbor] + a))
+      let owner := acc[face.owner] + a
+      let neighbor := acc[face.neighbor] + a
+      (acc.set face.owner owner).set face.neighbor neighbor)
     (Vector.replicate (N * N) 0)
   Vector.ofFn fun i => sums[i] / (Scalar.two * mesh.volume[i])
 

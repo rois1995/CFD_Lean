@@ -45,6 +45,8 @@ def render(run, snapshot, target):
 def compare_table(records, expected_path):
     with expected_path.open(newline="") as file:
         expected = list(csv.DictReader(file))
+    names = {row["case"] for row in records}
+    expected = [row for row in expected if row["case"] in names]
     if len(records) != len(expected):
         raise ValueError("study replay row count changed")
     for row, frozen in zip(records, expected, strict=True):
@@ -59,23 +61,37 @@ def compare_table(records, expected_path):
                 raise ValueError(f"{row['case']}: study replay {key} exceeded {tolerance}")
 
 
-def run_study(directory, solver, revision):
+def run_study(directory, solver, revision, selected=None):
     directory.mkdir()
+    smooth = sorted((ROOT / "cases").glob("burgers2d-sine*.json"))
+    shock_case = ROOT / "cases/burgers2d-shock-sheared-bj.json"
+    if selected is not None and selected not in [*smooth, shock_case]:
+        raise ValueError(f"{selected}: expected a committed Burgers study case")
     records = []
-    for case in sorted((ROOT / "cases").glob("burgers2d-sine*.json")):
+    for case in smooth if selected is None else [case for case in smooth if case == selected]:
         target = directory / case.stem
         study(target, solver, case, SIZES, revision)
         report = json.loads((target / "convergence.json").read_text())
         records.extend({"case": case.stem, **row} for row in report["results"])
-    baseline = ROOT / "reviews/MD-BURGERS-2D/Study.csv"
-    if baseline.is_file():
-        compare_table(records, baseline)
-    with (directory / "study.csv").open("w", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=records[0])
-        writer.writeheader()
-        writer.writerows(records)
+    if records:
+        baseline = ROOT / "reviews/MD-BURGERS-2D/Study.csv"
+        if baseline.is_file():
+            compare_table(records, baseline)
+        with (directory / "study.csv").open("w", newline="") as file:
+            writer = csv.DictWriter(file, fieldnames=records[0])
+            writer.writeheader()
+            writer.writerows(records)
 
-    case = ROOT / "cases/burgers2d-shock-sheared-bj.json"
+    info = {"revision": revision, "runner": platform.platform(),
+            "runner_image": os.environ.get("ImageVersion"),
+            "toolchain": subprocess.check_output(["lean", "--version"], text=True).strip(),
+            "solver_sha256": hashlib.sha256(solver.read_bytes()).hexdigest()}
+    if selected is None or selected == shock_case:
+        info.update(shock_study(directory, solver, revision, shock_case))
+    (directory / "provenance.json").write_text(json.dumps(info, indent=2) + "\n")
+
+
+def shock_study(directory, solver, revision, case):
     shock = directory / "shock"
     args = [str(solver), "--case", str(case), "--cells", "64", "--snapshot-every", "20", "--output", str(shock)]
     subprocess.run(args, check=True, env=os.environ | {"CFDLEAN_REVISION": revision})
@@ -89,13 +105,10 @@ def run_study(directory, solver, revision):
         export(run, frame, directory / f"{label}.vtk")
         render(run, frame, directory / f"{label}.svg")
         frames.append({"name": label, "step": step, "time": frame.time})
-    info = {"revision": revision, "argv": args, "frames": frames, "crossing_time": crossing,
-            "runner": platform.platform(), "runner_image": os.environ.get("ImageVersion"),
-            "toolchain": subprocess.check_output(["lean", "--version"], text=True).strip(),
-            "solver_sha256": hashlib.sha256(solver.read_bytes()).hexdigest(),
+    return {"argv": args, "frames": frames, "crossing_time": crossing,
             "shock_case_sha256": hashlib.sha256(case.read_bytes()).hexdigest(),
             "shock_run_summary": run.manifest["run_summary"]}
-    (directory / "provenance.json").write_text(json.dumps(info, indent=2) + "\n")
+
 
 
 if __name__ == "__main__":
@@ -103,5 +116,7 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--solver", type=Path, default=ROOT / ".lake/build/bin/fv2d")
     parser.add_argument("--revision", required=True)
+    parser.add_argument("--case", type=Path, help="run one committed Burgers study case")
     args = parser.parse_args()
-    run_study(args.directory.resolve(), args.solver.resolve(), args.revision)
+    run_study(args.directory.resolve(), args.solver.resolve(), args.revision,
+              args.case.resolve() if args.case else None)

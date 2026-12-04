@@ -13,6 +13,11 @@ jobs:
     if: github.event.label.name == 'burgers2d-study'
     runs-on: ubuntu-latest
     timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [burgers2d-sine, burgers2d-sine-muscl, burgers2d-sine-bj, burgers2d-sine-sheared,
+               burgers2d-sine-sheared-muscl, burgers2d-sine-sheared-bj, burgers2d-shock-sheared-bj]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -24,10 +29,15 @@ jobs:
           use-github-cache: false
           use-mathlib-cache: true
       - run: lake build --wfail fv2d caseCheck
-      - run: python3 tools/burgers2d_study.py "$RUNNER_TEMP/study" --revision "$(git rev-parse HEAD)"
+      - name: Run the frozen case study
+        env:
+          CASE_NAME: ${{ matrix.case }}
+        run: |
+          python3 tools/burgers2d_study.py "$RUNNER_TEMP/study" --case "cases/$CASE_NAME.json" \
+            --revision "$(git rev-parse HEAD)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: periodic-burgers-study
+          name: periodic-burgers-study-${{ matrix.case }}
           path: |
             ${{ runner.temp }}/study/study.csv
             ${{ runner.temp }}/study/provenance.json
