@@ -144,10 +144,19 @@ def check():
         if method == "fe":
             assert q == [Q(1, 2), Q(1, 2), Q(-1, 2), Q(-1, 2)] and bound == 0
 
+        for n in (1, 2):
+            plateau = [1.] * n
+            records = trace(method, 1., plateau, [0.5])
+            assert list(certify(method, 1., plateau, records, 1, Q(0))) == [(0, 0)]
+
         initial = [-1., 2., -1.]
         records = trace(method, 1., initial, [0.25])
         rejects(("contraction-guard", 1), method, 1., initial, records, 1, BUDGET)
 
+    lower, upper = [Q(-1), Q(7, 4), Q(-1)], [Q(-1), Q(2), Q(-1)]
+    lower_next, upper_next = [step(Q(1), Q(1, 4), u) for u in (lower, upper)]
+    assert lower[1] < upper[1] and lower_next[1] > upper_next[1]
+    assert weighted_distance(1, lower_next, upper_next) > weighted_distance(1, lower, upper)
     assert list(certify("fe", 1., [-0.], [(0., ([-0.],))], 1, Q(0))) == [(0, 0)]
     rejects(("word-binding", 1), "fe", 1., [-0.], [(0., ([0.],))], 1, Q(0))
     print("Exact, word-binding, budget and contraction controls passed.", flush=True)
@@ -174,7 +183,7 @@ def measure(details):
                 json.dump({"case": kind, "method": method, "dx_word": words([dx])[0],
                            "dt_word": words([dt])[0], "initial_words": words(initial),
                            "failure": failure, "checker_seconds": elapsed,
-                           "prefixes": [[str(r), str(d)] for r, d in rows]}, details)
+                           "prefixes": [[str(r), str(r / Q(dx)), str(d)] for r, d in rows]}, details)
                 details.write("\n")
 
 
