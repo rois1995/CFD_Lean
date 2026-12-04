@@ -164,7 +164,9 @@ and arithmetic discrepancy bound across the run.
 
 The scope is uniform periodic Burgers MUSCL with any E0c limiter and FE, SSPRK2 or SSPRK3.
 An undecided guard, excessive width or discrepancy, or another checker failure yields an
-explicit rejection and prefix. Unsupported cases record an out-of-scope reason.
+explicit rejection and prefix. Unsupported cases record an out-of-scope reason. An in-scope run near the resource
+limits can spend minutes in the post-run certificate, as observed on the hosted van Albada
+SSPRK3 benchmark.
 [Proof and replay map](../../references/E1I-M.md)
 
 ## Plot snapshots, compare runs and export polygons

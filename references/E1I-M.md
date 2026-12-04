@@ -14,7 +14,10 @@
   at every prefix. [MUSCL specialization](../CFDLean/Exec/E1/IntervalLimiter.lean) ·
   [Generic checker](../CFDLean/Exec/E1/IntervalTrajectory.lean)
 - E1I-M-3 adds opt-in case-only evidence with precision, scope, provenance, both budgets,
-  every observed word and the acceptance or rejection. [Run evidence](../docs/guides/run-output.md)
+  every observed word and the acceptance or rejection. The Lean binding characterizes the
+  scope predicate. Independent replay controls witness flag pairing, payload fields, full
+  step capture, provenance, and legacy byte-identity in the trusted driver.
+  [Run evidence](../docs/guides/run-output.md) · [Driver controls](../benchmarks/ReviewCases/e1im_driver_replay.py)
 - E1I-M-4 exercises all six limiters and three integrators with compiled and independent
   rational and native replays. Hosted case controls exercise the scope predicate, sign rejection,
   provenance, word binding, and legacy flag coexistence.
@@ -25,4 +28,4 @@
 Acceptance bounds arithmetic discrepancy relative to the exact-real discrete trajectory of the
 decoded inputs. The result assumes faithful compiled kernel and checker execution, agreement of
 native Float with Float.Model, faithful word recovery and accurate build provenance.
-Implementation acceptance is pending independent review.
+The [independent implementation review](../reviews/E1I-M/Acceptance.md) accepted E1I-M-1 through E1I-M-4.

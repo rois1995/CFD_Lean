@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "pending"}
+                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1308,11 +1308,11 @@ def main(record_raw_types=False):
                 source = read_source(path)
                 if source != git_blob(revision, path) or hashlib.sha256(source).hexdigest() != digest:
                     raise ValueError(f"E1I-M reviewed input differs from its pin: {path}")
-            implemented = record["status"] == "implemented"
+            accepted = record["status"] == "accepted"
             for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
                 for path, digest in reviewed[group].items():
                     source = read_source(path)
-                    if implemented and path == "CFDLean/Exec/E1/DyadicInterval.lean":
+                    if accepted and path == "CFDLean/Exec/E1/DyadicInterval.lean":
                         constructor = b"  | undecidedSign\n"
                         preceding = b"  | endpointLimit | wordBinding | widthBudget | errorBudget\n"
                         if source.count(constructor) != 1 or preceding + constructor not in source:
@@ -1322,7 +1322,7 @@ def main(record_raw_types=False):
                         raise ValueError(f"E1I-M source differs from its pinned revision: {path}")
             for path, digest in reviewed["driver_baseline_sha256"].items():
                 baseline = git_blob(reviewed["driver_revision"], path)
-                if hashlib.sha256(baseline).hexdigest() != digest or (not implemented and read_source(path) != baseline):
+                if hashlib.sha256(baseline).hexdigest() != digest or (not accepted and read_source(path) != baseline):
                     raise ValueError(f"E1I-M driver differs from its pinned baseline: {path}")
             if record["status"] == "frozen":
                 if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
@@ -1340,7 +1340,11 @@ def main(record_raw_types=False):
                 for result, declarations in zip(reviewed["results"], names, strict=True)
             ]
             executed[-1]["controls"] = executed[-1]["controls"] + list(e1im_replays)
-            if record != (reviewed | {"status": "implemented", "freeze_record": freeze, "results": executed}):
+            acceptance = "reviews/E1I-M/Acceptance.md"
+            if "040d7e568955800d29c7a53ce83442591e089346".encode() not in read_source(acceptance):
+                raise ValueError("E1I-M acceptance lacks its reviewed implementation revision")
+            if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
+                                     "acceptance": acceptance, "results": executed}):
                 raise ValueError("Incomplete E1I-M implementation bindings or changed frozen scope")
             for replay in e1im_replays:
                 read_source(replay)
@@ -1501,7 +1505,7 @@ def main(record_raw_types=False):
     if "E1I-B" in fv_indices:
         files.extend(ROOT / path for path in ("benchmarks/E1IntervalReplay.lean", "reviews/E1I-B/Acceptance.md"))
     if "E1I-M" in fv_indices:
-        files.extend(ROOT / path for path in e1im_replays)
+        files.extend(ROOT / path for path in (*e1im_replays, "reviews/E1I-M/Acceptance.md"))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

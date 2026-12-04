@@ -239,12 +239,12 @@
       <data key="node_status">accepted</data>
     </node>
     <node id="e1i_m">
-      <data key="node_docs">["references/E1I-M.md", "reviews/E1I-M/Contract_Freeze.md"]</data>
-      <data key="node_evidence">[{"id": "E1I-M", "paths": ["specifications/E1I-M-results.json"], "status": "pending", "type": "milestones"}]</data>
+      <data key="node_docs">["references/E1I-M.md", "reviews/E1I-M/Contract_Freeze.md", "reviews/E1I-M/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "E1I-M", "paths": ["specifications/E1I-M-results.json"], "status": "accepted", "type": "milestones"}]</data>
       <data key="node_kind">certificate</data>
       <data key="node_label">E1I-M dyadic trajectory certificate for Burgers MUSCL</data>
       <data key="node_parent">machine_arithmetic</data>
-      <data key="node_status">implemented</data>
+      <data key="node_status">accepted</data>
     </node>
     <node id="multidimensional">
       <data key="node_docs">[]</data>

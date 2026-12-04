@@ -667,12 +667,12 @@
       "label": "E1I-M dyadic trajectory certificate for Burgers MUSCL",
       "parent": "machine_arithmetic",
       "kind": "certificate",
-      "status": "implemented",
+      "status": "accepted",
       "evidence": [
         {
           "id": "E1I-M",
           "type": "milestones",
-          "status": "pending",
+          "status": "accepted",
           "paths": [
             "specifications/E1I-M-results.json"
           ]
@@ -680,7 +680,8 @@
       ],
       "docs": [
         "references/E1I-M.md",
-        "reviews/E1I-M/Contract_Freeze.md"
+        "reviews/E1I-M/Contract_Freeze.md",
+        "reviews/E1I-M/Acceptance.md"
       ]
     },
     {
