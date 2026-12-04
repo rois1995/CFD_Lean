@@ -17,11 +17,11 @@ The full reviewed SHA is `80ad81ad38fa9ffecc635690d7d417c6dcddce07`, based on
 [Documentation CI on the reviewed revision](https://github.com/rois1995/CFD_Lean/actions/runs/47327611120)
 
 The follow-up added a bitwise stage replay for all three integrators and reconstruction modes on both mesh
-families. The hosted study reran all 24 cases on follow-up revision
-`f8ddc49559a4fd80bebfcc85c7d057b513244cf3`.
-[Hosted study](https://github.com/rois1995/CFD_Lean/actions/runs/47337860690) ·
+families. The hosted study reran all 24 cases after integrating E1I-M, at
+`73b267b6e6fa05d133d9e9c8c86b4f4eaa5682bf` on the `1cc3a42` base.
+[Hosted study](https://github.com/rois1995/CFD_Lean/actions/runs/47348776164) ·
 [Case study record](Driver_Case_Study.md) ·
 [Former driver pins](../../benchmarks/fv2d/periodic-case-baseline.json)
 
-The shared timestep diagnostic remains at its byte-pinned E1I-M baseline.
-[E1I-M contract freeze](../E1I-M/Contract_Freeze.md)
+The shared timestep diagnostic retains the spelling checked by the existing
+[1D stage replay](../../benchmarks/FV1DDriverStageReplay.lean).
