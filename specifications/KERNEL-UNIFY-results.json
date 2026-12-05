@@ -1,0 +1,32 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-proposal.md",
+  "status": "proposed",
+  "baseline": "d83304f2c86598f68da839b4a7f364038d33a14d",
+  "results": [
+    {
+      "id": "U0-ARCH",
+      "claim": "Six FV layer contracts and wider library interfaces, with four method and adaptation paper checks",
+      "declarations": []
+    },
+    {
+      "id": "U0-COMPAT",
+      "claim": "Verified develop inventory, compatibility expressions and accepted-result equality plan",
+      "declarations": []
+    },
+    {
+      "id": "U0-PINS",
+      "claim": "One scoped re-pin amendment for each accepted E1 milestone",
+      "declarations": []
+    },
+    {
+      "id": "U0-STAGES",
+      "claim": "Independent gates for U1–U4, including byte-identical legacy driver replay",
+      "declarations": []
+    },
+    {
+      "id": "U0-PRINCIPLES",
+      "claim": "Required principles compliance declaration and independent freeze checklist",
+      "declarations": []
+    }
+  ]
+}
