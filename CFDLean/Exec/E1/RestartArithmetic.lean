@@ -6,7 +6,7 @@ namespace CFDLean.Exec.E1.Restart
 
 open CFDLean.Burgers.Rusanov CFDLean.Time
 open scoped CFDLean.Exec.E1 BigOperators
-open Interval (Method)
+open CFDLean.Exec.E1.Interval (Method)
 
 def view {α : Type} [Inhabited α] (n : ℕ) (u : Array α) : Fin n → α :=
   fun i => u[i.val]!
@@ -18,7 +18,7 @@ def ratDistance {n : ℕ} (u v : Fin n → ℚ) : ℚ :=
 
 theorem cast_distance {n : ℕ} (u v : Fin n → ℚ) :
     (ratDistance u v : ℝ) = l1Distance (real u) (real v) := by
-  simp [ratDistance, real, l1Distance, Rat.cast_list_sum, List.sum_ofFn, List.map_ofFn]
+  simp [ratDistance, real, l1Distance, List.sum_ofFn]
 
 def ratMix {n : ℕ} (a : ℚ) (u : Fin n → ℚ) (b : ℚ) (v : Fin n → ℚ) : Fin n → ℚ :=
   fun i => a*u i + b*v i
@@ -34,13 +34,14 @@ def ratEuler {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) : Fin n → ℚ :=
 theorem cast_euler {n : ℕ} [NeZero n] (dx dt : ℚ) (u : Fin n → ℚ) :
     real (ratEuler dx dt u) = eulerStep (finGrid n) (dx : ℝ) (dt : ℝ) (real u) := by
   have rep := eulerStepArray_refines (dx : ℝ) (dt : ℝ) (represents_ofFn (real u))
-  have arr := (represents_iff_eq_ofFn.mp rep)
+  have arr := ((represents_iff_eq_ofFn _ _).mp rep)
   have fcast : (Array.ofFn u).map (fun q : ℚ => (q : ℝ)) = Array.ofFn (real u) := by
-    simp [real]
+    simp only [Array.map_ofFn]
+    rfl
   rw [← fcast, ← cast_step] at arr
   funext i
   have hi : i.val < (eulerStepArray dx dt (Array.ofFn u)).size := by
-    simpa [eulerStepArray] using i.isLt
+    simp [eulerStepArray]
   have h := congrArg (fun a : Array ℝ => a[i.val]!) arr
   simpa [real, ratEuler, view, getElem!_pos, hi] using h
 
@@ -67,7 +68,8 @@ theorem halfCFL_mem {n : ℕ} [NeZero n] (method : Method) {dx dt A : ℚ}
     (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (cap : 2*A*dt ≤ dx)
     {u : Fin n → ℝ} (hu : u ∈ Set.Icc (fun _ => -(A : ℝ)) (fun _ => (A : ℝ))) :
     realStep method dx dt u ∈ Set.Icc (fun _ => -(A : ℝ)) (fun _ => (A : ℝ)) := by
-  have mem v (hv : v ∈ Set.Icc (fun _ => -(A : ℝ)) (fun _ => (A : ℝ))) :=
+  have mem (v : Fin n → ℝ) (hv : v ∈ Set.Icc (fun _ => -(A : ℝ)) (fun _ => (A : ℝ))) :
+      eulerStep (finGrid n) (dx : ℝ) (dt : ℝ) v ∈ Set.Icc (fun _ => -(A : ℝ)) (fun _ => (A : ℝ)) :=
     halfCFL_euler_mem (finGrid n) (by exact_mod_cast hdx) (by exact_mod_cast hdt)
       (by exact_mod_cast hA) (by exact_mod_cast cap) hv
   cases method

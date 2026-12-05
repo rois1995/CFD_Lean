@@ -10678,6 +10678,84 @@
       ],
       "summary": "The resolved scope predicate selects uniform first-order Euler FE and SSPRK3.",
       "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Rusanov.guarded_euler_monotone",
+      "id": "E1W-B-1",
+      "milestone": "E1W-B",
+      "module": "CFDLean.Schemes.Burgers.RestartContraction",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Local center-slope bounds and face monotonicity imply order preservation on the product box.",
+      "source": "references/E1W-B.md"
+    },
+    {
+      "name": "CFDLean.Burgers.Rusanov.product_l1_contraction",
+      "id": "E1W-B-1",
+      "milestone": "E1W-B",
+      "module": "CFDLean.Schemes.Burgers.RestartContraction",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Any order preserving conservative map contracts L¹ on the product box.",
+      "source": "references/E1W-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Restart.guard_contraction",
+      "id": "E1W-B-1",
+      "milestone": "E1W-B",
+      "module": "CFDLean.Exec.E1.RestartGuard",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A rational local guard proves contraction for the exact periodic Burgers Euler map.",
+      "source": "references/E1W-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Restart.local_ssprk3_contraction",
+      "id": "E1W-B-2",
+      "milestone": "E1W-B",
+      "module": "CFDLean.Exec.E1.RestartTrajectory",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Three checked stage rectangles give L¹ contraction for the Shu–Osher step.",
+      "source": "references/E1W-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Restart.exact_local_defect",
+      "id": "E1W-B-2",
+      "milestone": "E1W-B",
+      "module": "CFDLean.Exec.E1.RestartSoundness",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The rational restart defect equals the corresponding exact-real L¹ discrepancy.",
+      "source": "references/E1W-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Restart.check_sound",
+      "id": "E1W-B-3",
+      "milestone": "E1W-B",
+      "module": "CFDLean.Exec.E1.RestartSoundness",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Accepted traces bind native words and bound the weighted and per-cell error at each prefix.",
+      "source": "references/E1W-B.md"
     }
   ]
 }

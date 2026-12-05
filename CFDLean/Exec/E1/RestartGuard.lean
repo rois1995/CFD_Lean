@@ -13,7 +13,7 @@ theorem absRange_sound {lo hi : ℚ} {r : Interval.Dyadic} (h : absRange lo hi =
   unfold absRange at h
   have lower : (↑(if lo ≤ 0 ∧ 0 ≤ hi then (0 : ℚ) else min |lo| |hi|) : ℝ) ≤ |x| := by
     split
-    · simpa using abs_nonneg x
+    · simp
     next hc =>
       push Not at hc
       simp only [Rat.cast_min, Rat.cast_abs]
@@ -26,10 +26,10 @@ theorem absRange_sound {lo hi : ℚ} {r : Interval.Dyadic} (h : absRange lo hi =
           rw [abs_of_nonneg hl', abs_of_nonneg (hl'.trans hx.1)]; exact hx.1)
   have upper : |x| ≤ (↑(max |lo| |hi|) : ℝ) := by
     simp only [Rat.cast_max, Rat.cast_abs]
-    exact abs_le.mpr ⟨by linarith [neg_abs_le_self (lo : ℝ), le_max_left |(lo : ℝ)| |(hi : ℝ)|, hx.1],
+    exact abs_le.mpr ⟨(abs_le.mp (le_max_left |(lo : ℝ)| |(hi : ℝ)|)).1.trans hx.1,
       hx.2.trans ((le_abs_self _).trans (le_max_right _ _))⟩
   have enc := Interval.round_encloses 80 lower upper
-  cases hrs : Interval.round 80 _ _ with
+  cases hrs : Interval.round 80 (if lo ≤ 0 ∧ 0 ≤ hi then 0 else min |lo| |hi|) (max |lo| |hi|) with
   | error e => simp [hrs, Except.toOption] at h
   | ok r' =>
     simp [hrs, Except.toOption] at h
@@ -76,36 +76,36 @@ theorem edgeBound_sound {lo hi left right bound : ℚ}
         exact (absRange_sound ha hx).2.trans (lt.le.trans (absRange_sound hb hz).1)
       next =>
         cases hd : Interval.round 80 (lo-right) (hi-left) with
-        | error e => simp [hd, Except.toOption, bind, Option.bind] at h
+        | error e => simp [hd, Except.toOption] at h
         | ok d =>
-          simp only [hd, Except.toOption, bind, Option.bind, Option.some.injEq] at h
+          simp only [hd, Except.toOption, Option.some.injEq] at h
           rw [← h, Rat.cast_add]
-          apply centerSlope_of_bounds _ speed
+          refine centerSlope_of_bounds ?_ speed ?_
           · unfold tilt
             exact_mod_cast (le_max_left (0:ℚ) _).trans (le_max_left _ _)
-          intro z hz
-          right
-          have hd' (x : ℝ) (hx : x ∈ Set.Icc (lo : ℝ) (hi : ℝ)) : d.Contains (x-z) := by
-            have enc := Interval.round_encloses 80 (v := x-z)
-              (by simp only [Rat.cast_sub]; linarith [hx.1, hz.2])
-              (by simp only [Rat.cast_sub]; linarith [hx.2, hz.1])
-            simpa [hd, Interval.Encloses] using enc
-          constructor
-          · intro x hx hp
-            have hh : 0 ≤ hi := by exact_mod_cast hp.trans hx.2
-            have t : d.hi ≤ tilt lo hi d := by
-              unfold tilt
-              simp only [if_pos hh]
-              exact le_max_right _ _
-            exact (hd' x hx).2.trans (by exact_mod_cast t)
-          · intro x hx hn
-            have hl : lo ≤ 0 := by exact_mod_cast hx.1.trans hn
-            have t : -d.lo ≤ tilt lo hi d := by
-              unfold tilt
-              simp only [if_pos hl]
-              exact (le_max_right _ _).trans (le_max_left _ _)
-            have t' : (-(d.lo : ℝ)) ≤ (tilt lo hi d : ℝ) := by exact_mod_cast t
-            linarith [(hd' x hx).1]
+          · intro z hz
+            right
+            have hd' (x : ℝ) (hx : x ∈ Set.Icc (lo : ℝ) (hi : ℝ)) : d.Contains (x-z) := by
+              have enc := Interval.round_encloses 80 (lo := lo-right) (hi := hi-left) (v := x-z)
+                (by simp only [Rat.cast_sub]; linarith [hx.1, hz.2])
+                (by simp only [Rat.cast_sub]; linarith [hx.2, hz.1])
+              simpa [hd, Interval.Encloses] using enc
+            constructor
+            · intro x hx hp
+              have hh : 0 ≤ hi := by exact_mod_cast hp.trans hx.2
+              have t : d.hi ≤ tilt lo hi d := by
+                unfold tilt
+                simp only [ite_eq_left hh]
+                exact le_max_right _ _
+              exact (hd' x hx).2.trans (by exact_mod_cast t)
+            · intro x hx hn
+              have hl : lo ≤ 0 := by exact_mod_cast hx.1.trans hn
+              have t : -d.lo ≤ tilt lo hi d := by
+                unfold tilt
+                simp only [ite_eq_left hl]
+                exact (le_max_right _ _).trans (le_max_left _ _)
+              have t' : (-(d.lo : ℝ)) ≤ (tilt lo hi d : ℝ) := by exact_mod_cast t
+              linarith [(hd' x hx).1]
 
 def cellGuard {n : ℕ} (g : Grid (Fin n)) (rate : ℚ)
     (lo hi : Fin n → ℚ) (i : Fin n) : Option Bool := do
@@ -121,7 +121,7 @@ theorem guard_monotone {n : ℕ} (g : Grid (Fin n)) {dx dt : ℚ}
     (h : guard g (dt/dx) lo hi = true) :
     MonotoneOn (eulerStep g (dx : ℝ) (dt : ℝ))
       (Set.Icc (fun i => (lo i : ℝ)) (fun i => (hi i : ℝ))) := by
-  have all := of_decide_eq_true h
+  have all : ∀ i, cellGuard g (dt/dx) lo hi i = some true := of_decide_eq_true h
   let left (i : Fin n) := edgeBound (lo i) (hi i) (lo (g.prev i)) (hi (g.prev i))
   let right (i : Fin n) := edgeBound (lo i) (hi i) (lo (g.next i)) (hi (g.next i))
   have ok i : ∃ l r, left i = some l ∧ right i = some r ∧ dt/dx*(l+r) ≤ 2 := by

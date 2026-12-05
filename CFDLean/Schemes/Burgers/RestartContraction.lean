@@ -46,7 +46,8 @@ theorem centerSlope_of_bounds {lo hi left right speed jump : ℝ} (hj : 0 ≤ ju
           calc
             _ ≤ (max b |z| - max a |z|) * jump :=
               mul_le_mul_of_nonneg_left (pos a ha ha₀) (sub_nonneg.mpr order)
-            _ ≤ _ := mul_le_mul_of_nonneg_right (show max b |z| - max a |z| ≤ b-a by linarith only [gap]) hj
+            _ ≤ (b-a)*jump := mul_le_mul_of_nonneg_right (show max b |z| - max a |z| ≤ b-a by linarith only [gap]) hj
+            _ = _ := mul_comm _ _
         · have ha₀ := hab.trans hb₀
           have order : max (-b) |z| ≤ max (-a) |z| := max_le_max (neg_le_neg hab) le_rfl
           have gap : max (-a) |z| ≤ max (-b) |z| + (b-a) :=
@@ -56,7 +57,8 @@ theorem centerSlope_of_bounds {lo hi left right speed jump : ℝ} (hj : 0 ≤ ju
             _ = (max (-a) |z| - max (-b) |z|) * (z-a) := by ring
             _ ≤ (max (-a) |z| - max (-b) |z|) * jump :=
               mul_le_mul_of_nonneg_left (neg a ha ha₀) (sub_nonneg.mpr order)
-            _ ≤ _ := mul_le_mul_of_nonneg_right (show max (-a) |z| - max (-b) |z| ≤ b-a by linarith only [gap]) hj
+            _ ≤ (b-a)*jump := mul_le_mul_of_nonneg_right (show max (-a) |z| - max (-b) |z| ≤ b-a by linarith only [gap]) hj
+            _ = _ := mul_comm _ _
       unfold viscosity
       linarith only [main, extra]
     by_cases hpos : 0 ≤ x
@@ -105,8 +107,6 @@ theorem guarded_euler_monotone {n : ℕ} (g : Grid (Fin n)) {dx dt : ℝ}
   change eulerStep g dx dt u i ≤ eulerStep g dx dt v i
   simp only [eulerStep, Time.ForwardEuler.step, Scalar.FiniteVolume.rhs,
     Scalar.FiniteVolume.interfaceFlux, Grid.next_prev, numericalFlux]
-  change u i + dt * (-(eval (u i) (u (g.next i)) - eval (u (g.prev i)) (u i)) / dx) ≤
-    v i + dt * (-(eval (v i) (v (g.next i)) - eval (v (g.prev i)) (v i)) / dx)
   simp only [show ∀ f : ℝ, dt * (-f / dx) = -(dt/dx)*f from fun f => by ring]
   linarith only [hscaled, hc]
 

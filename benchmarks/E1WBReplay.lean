@@ -1,7 +1,7 @@
 import CFDLean.Exec.E1.RestartSoundness
 
 open CFDLean.Exec.E1.Restart
-open CFDLean.Exec.E1 (SSPRK3)
+open CFDLean.Exec.E1
 open CFDLean.Exec.E1.Interval (Method)
 
 def observeTrace (method : Method) (dx : Float) (initial : Array Float)
@@ -80,7 +80,7 @@ def controls : IO Unit := do
   | .ok r => unless r.reports == [⟨0, 0, 0⟩] do throw (IO.userError "zero has a defect")
   | .error e => throw (IO.userError s!"signed-zero trace rejected: {repr e}")
   expectError (runCheck .forwardEuler 1 0 #[negZero] #[⟨0, #[#[0]]⟩]) .wordBinding 1
-  match stageGuard 1 (1/2) (by decide) (by decide) (fun _ : Fin 256 => 1) 1 2 with
+  match stageGuard 1 (1/2) (by norm_num) (by norm_num) (fun _ : Fin 256 => 1) 1 2 with
   | .error (.contractionGuard 2 .radiusSensitive) => pure ()
   | _ => throw (IO.userError "expected a radius-sensitive rejection at the second FE stage")
   IO.println "exact controls passed"
@@ -92,10 +92,13 @@ def replay (name : String) (dx dt : Float) (u : Array Float) (method : Method)
   let started ← IO.monoNanosNow
   let result := runCheck method dx budget u records
   let elapsed := (← IO.monoNanosNow) - started
-  when (elapsed ≥ 60000000000) do throw (IO.userError s!"checker exceeded time limit: {name}-{label}")
+  if elapsed ≥ 60000000000 then throw (IO.userError s!"checker exceeded time limit: {name}-{label}")
   if name = "rough" then
     expectError result (.contractionGuard 1 .failsAtCenter) 1
     IO.println s!"gate {name}-{label} rejected contraction-guard 1 0 {elapsed}"
+  else if name = "cfl-cap" then
+    expectError result .cflCap 1
+    IO.println s!"gate {name}-{label} rejected cfl-cap 1 0 {elapsed}"
   else
     match result with
     | .error e => throw (IO.userError s!"{name}-{label} rejected: {repr e}")
@@ -125,3 +128,5 @@ def main (args : List String) : IO Unit := do
   for (name, dx, dt, initial) in cases do
     replay name dx dt initial .forwardEuler "fe"
     unless name = "rough" do replay name dx dt initial .ssprk3 "ssprk3"
+    if name = "square" then
+      replay "cfl-cap" dx (Float.ofBits (dt.toBits + 1)) initial .forwardEuler "fe"

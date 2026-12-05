@@ -103,6 +103,7 @@ import CFDLean.Exec.E1.IntervalTrajectory
 import CFDLean.Exec.E1.IntervalLimiter
 import CFDLean.Exec.E1.EulerInterval
 import CFDLean.Exec.E1.EulerIntervalTrajectory
+import CFDLean.Exec.E1.RestartSoundness
 import CFDLean.Exec.EulerTraces
 import CFDLean.Exec.Kernel
 import CFDLean.Exec.RealScalar

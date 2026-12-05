@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-819 promised theorems, grouped by layer.
+825 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -69,15 +69,15 @@ that this file equals the generated text. Do not edit by hand.
 | Discrete operators | 142 | 10 | 113 | 19 | 0 |
 | Entropy framework | 32 | 0 | 26 | 0 | 6 |
 | Physics models | 93 | 0 | 0 | 0 | 93 |
-| Schemes | 144 | 7 | 119 | 7 | 11 |
+| Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 192 | 0 | 174 | 0 | 18 |
-| **Total** | 819 | 17 | 583 | 30 | 189 |
+| Execution | 196 | 0 | 178 | 0 | 18 |
+| **Total** | 825 | 17 | 589 | 30 | 189 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 613 |
+| FVM | 619 |
 | method-free | 189 |
 
 | Milestone | Status | Theorems |
@@ -510,7 +510,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.JST1.Proofs.p5_20_3` | P5-20.3 | method-free | candidate | The paper's Euler flux on a vector y equals M1's integrated physical flux on the area vector y, for every state. |
 | `CFDLean.JST1.Proofs.p5_20_4` | P5-20.4 | method-free | candidate | The paper's entropy −ρs/(γ−1) and its entropy variables written in M1's primitive variables (ρ, v, p). |
 
-## Schemes (144)
+## Schemes (146)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -658,6 +658,8 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.PeriodicScalarMUSCL.rawGradient_affine` | MD-MUSCL-A | FVM | accepted | Affine samples on a nonwrapping cardinal stencil recover the affine gradient. |
 | `CFDLean.PeriodicScalarMUSCL.factor_affine` | MD-MUSCL-A | FVM | accepted | The periodic limiter stays inactive on nonwrapping cardinal affine samples. |
 | `CFDLean.PeriodicScalarMUSCL.traces_affine` | MD-MUSCL-A | FVM | accepted | Both chart-local limited traces reproduce the affine midpoint value. |
+| `CFDLean.Burgers.Rusanov.guarded_euler_monotone` | E1W-B-1 | FVM | pending | Local center-slope bounds and face monotonicity imply order preservation on the product box. |
+| `CFDLean.Burgers.Rusanov.product_l1_contraction` | E1W-B-1 | FVM | pending | Any order preserving conservative map contracts L¹ on the product box. |
 
 ## Time (111)
 
@@ -775,7 +777,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (192)
+## Execution (196)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -971,3 +973,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.eulerAdapter_sound` | E1E-2 | FVM | accepted | The Euler adapter encloses the exact step on its flattened component array. |
 | `CFDLean.Exec.E1.Interval.checkEuler_sound` | E1E-2 | FVM | accepted | An accepted trajectory binds all step words and bounds every component discrepancy. |
 | `CFDLean.Exec.E1.Interval.eulerScopeReason_none_iff` | E1E-3 | FVM | accepted | The resolved scope predicate selects uniform first-order Euler FE and SSPRK3. |
+| `CFDLean.Exec.E1.Restart.guard_contraction` | E1W-B-1 | FVM | pending | A rational local guard proves contraction for the exact periodic Burgers Euler map. |
+| `CFDLean.Exec.E1.Restart.local_ssprk3_contraction` | E1W-B-2 | FVM | pending | Three checked stage rectangles give L¹ contraction for the Shu–Osher step. |
+| `CFDLean.Exec.E1.Restart.exact_local_defect` | E1W-B-2 | FVM | pending | The rational restart defect equals the corresponding exact-real L¹ discrepancy. |
+| `CFDLean.Exec.E1.Restart.check_sound` | E1W-B-3 | FVM | pending | Accepted traces bind native words and bound the weighted and per-cell error at each prefix. |

@@ -48,15 +48,17 @@ theorem stage_radius {n : ℕ} {H : (Fin n → ℝ) → Fin n → ℝ}
     (h : l1Distance u X ≤ s) (hc : contractsOn H (near X s)) :
     l1Distance (H u) Y ≤ s + l1Distance (H X) Y := by
   have hx : l1Distance X X ≤ s := by rw [distance_self]; exact (distance_nonneg _ _).trans h
-  exact (E1.distance_triangle _ _ _).trans
-    (add_le_add_right ((hc (near_of_distance h) (near_of_distance hx)).trans h) _)
+  have contracted : l1Distance (H u) (H X) ≤ l1Distance u X :=
+    hc (near_of_distance h) (near_of_distance hx)
+  have triangle := E1.distance_triangle (H u) (H X) Y
+  linarith only [contracted, h, triangle]
 
 theorem stage_blend_radius {n : ℕ} (u X v Y Z : Fin n → ℝ) {r s : ℝ}
     (hu : l1Distance u X ≤ r) (hv : l1Distance v Y ≤ s) :
     l1Distance (mix (3/4) u (1/4) v) Z ≤
       (3/4)*r + (1/4)*s + l1Distance (mix (3/4) X (1/4) Y) Z := by
   apply (E1.distance_triangle _ (mix (3/4) X (1/4) Y) _).trans
-  apply add_le_add_right
+  apply add_le_add_left
   exact (mix_distance (by norm_num) (by norm_num) u X v Y).trans
     (add_le_add (mul_le_mul_of_nonneg_left hu (by norm_num)) (mul_le_mul_of_nonneg_left hv (by norm_num)))
 
@@ -70,11 +72,11 @@ theorem local_ssprk3_contraction {n : ℕ} (H : (Fin n → ℝ) → Fin n → �
     l1Distance (SSP.ssprk3 H u) (SSP.ssprk3 H X) ≤ l1Distance u X := by
   have self : l1Distance X X ≤ s := by rw [distance_self]; exact (distance_nonneg _ _).trans initial
   have h₁ := first (near_of_distance initial) (near_of_distance self)
-  have hy₁ := stage_radius initial first
-  have hx₁ := stage_radius self first
+  have hy₁ := stage_radius (Y := Y₁) initial first
+  have hx₁ := stage_radius (Y := Y₁) self first
   have h₂ := second (near_of_distance hy₁) (near_of_distance hx₁)
-  have hy₂ := stage_radius hy₁ second
-  have hx₂ := stage_radius hx₁ second
+  have hy₂ := stage_radius (Y := Y₂) hy₁ second
+  have hx₂ := stage_radius (Y := Y₂) hx₁ second
   have hz₁ := stage_blend_radius u X (H (H u)) Y₂ Z initial hy₂
   have hz₂ := stage_blend_radius X X (H (H X)) Y₂ Z self hx₂
   have h₃ := third (near_of_distance hz₁) (near_of_distance hz₂)

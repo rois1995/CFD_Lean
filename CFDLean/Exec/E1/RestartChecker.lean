@@ -4,7 +4,7 @@ import CFDLean.Exec.E1.RestartGuard
 namespace CFDLean.Exec.E1.Restart
 
 open CFDLean.Burgers.Rusanov CFDLean.Time
-open Interval (Method)
+open CFDLean.Exec.E1.Interval (Method)
 
 inductive Diagnosis where
   | radiusSensitive | failsAtCenter | endpointLimit
@@ -19,7 +19,7 @@ inductive Failure where
 
 structure Rejection where
   reason : Failure
-  prefix : Nat
+  atStep : Nat
   deriving DecidableEq, Repr
 
 structure Record where
@@ -65,12 +65,12 @@ theorem shared_real {n : Nat} {u : Fin n → ℚ} {A : ℚ} (h : shared u A) :
   exact ⟨fun i => (abs_le.mp (hc i)).1, fun i => (abs_le.mp (hc i)).2⟩
 
 def ensureShared {n : Nat} (u : Fin n → ℚ) (A : ℚ) :
-    Except Failure {ok : Unit // shared u A} :=
+    Except Failure {_ok : Unit // shared u A} :=
   if h : shared u A then .ok ⟨(), h⟩ else .error .contractionDomain
 
 def stageGuard {n : Nat} [NeZero n] (dx dt : ℚ) (hdx : 0 < dx) (hdt : 0 ≤ dt)
     (u : Fin n → ℚ) (radius : ℚ) (stage : Nat) :
-    Except Failure {ok : Unit //
+    Except Failure {_ok : Unit //
       contractsOn (eulerStep (finGrid n) (dx : ℝ) (dt : ℝ)) (near (real u) (radius : ℝ))} :=
   let g := finGrid n
   let lo := fun i => u i - radius
@@ -79,8 +79,8 @@ def stageGuard {n : Nat} [NeZero n] (dx dt : ℚ) (hdx : 0 < dx) (hdt : 0 ≤ dt
     .ok ⟨(), by
       intro a b ha hb
       exact guard_contraction g hdx hdt lo hi h
-        (by simpa only [lo, Rat.cast_sub] using ha)
-        (by simpa only [hi, Rat.cast_add] using hb)⟩
+        (by simpa only [near, real, lo, hi, Rat.cast_sub, Rat.cast_add] using ha)
+        (by simpa only [near, real, lo, hi, Rat.cast_sub, Rat.cast_add] using hb)⟩
   else
     .error (.contractionGuard stage
       (if guard g (dt/dx) u u then .radiusSensitive
@@ -96,7 +96,7 @@ def StepContraction {n : Nat} [NeZero n] (method : Method) (dx dt A radius : ℚ
 
 def feContract {n : Nat} [NeZero n] {dx dt A r : ℚ}
     (hdx : 0 < dx) (hdt : 0 ≤ dt) (w y : Fin n → ℚ) :
-    Except Failure {ok : Unit // StepContraction .forwardEuler dx dt A r w} := do
+    Except Failure {_ok : Unit // StepContraction .forwardEuler dx dt A r w} := do
   if h : 4*A*dt ≤ dx then
     let x ← ensureShared w A
     let _ ← ensureShared y A
@@ -112,9 +112,10 @@ def feContract {n : Nat} [NeZero n] {dx dt A r : ℚ}
         exact (distance_nonneg _ _).trans h
       exact c.property (near_of_distance h) (near_of_distance hw)⟩
 
+set_option maxHeartbeats 800000 in
 def sspContract {n : Nat} [NeZero n] {dx dt A r : ℚ}
     (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (w y₁ y₂ z y₃ : Fin n → ℚ) :
-    Except Failure {ok : Unit // StepContraction .ssprk3 dx dt A r w} := do
+    Except Failure {_ok : Unit // StepContraction .ssprk3 dx dt A r w} := do
   if h : 4*A*dt ≤ dx then
     let x ← ensureShared w A
     let _ ← ensureShared y₁ A
@@ -138,7 +139,21 @@ def sspContract {n : Nat} [NeZero n] {dx dt A r : ℚ}
       have third := h₃.property
       simp only [sz, s₂, s₁, Rat.cast_add, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat,
         cast_distance, cast_euler, cast_mix] at third
-      exact local_ssprk3_contraction _ q _ _ _ _ h h₁.property second third⟩
+      exact local_ssprk3_contraction (eulerStep (finGrid n) (dx : ℝ) (dt : ℝ))
+        q (real w) (real y₁) (real y₂) (real z) (r : ℝ) h h₁.property second third⟩
+
+def methodContract {n : Nat} [NeZero n] {dx dt A radius : ℚ} (method : Method)
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (old after : Fin n → ℚ)
+    (words : Array (Array Float)) :
+    Except Failure {_ok : Unit // StepContraction method dx dt A radius old} :=
+  match method with
+  | .forwardEuler => feContract hdx hdt old after
+  | .ssprk3 => do
+    let y₁ ← decodeFrame n words[0]!
+    let y₂ ← decodeFrame n words[1]!
+    let z ← decodeFrame n words[2]!
+    let y₃ ← decodeFrame n words[3]!
+    sspContract hdx hdt hA old y₁.vec y₂.vec z.vec y₃.vec
 
 structure ValidStep {n : Nat} [NeZero n] (method : Method) (dxWord : Float)
     (dx A radius : ℚ) (before : Array Float) (old : Frame n before) (s : Record) where
@@ -159,17 +174,12 @@ def certifyStep {n : Nat} [NeZero n] (method : Method) (dxWord : Float)
   | some dt =>
     if hdt : 0 ≤ dt then
       if cap : 2*A*dt ≤ dx then
-        if s.stages.size ≠ (if method = .ssprk3 then 5 else 1) then throw .shape
+        if s.stages.size ≠ (if method = .ssprk3 then 5 else 1) ∨
+            s.stages.any (fun stage => stage.size ≠ n) then throw .shape
+        if s.stages.any (fun stage => stage.any (!·.isFinite)) then throw .nonfinite
         let after ← decodeFrame n s.output
         if words : stageWords s.stages = stageWords (nativeStages method dxWord s.dt before) then
-          let contract ← match method with
-            | .forwardEuler => feContract (A := A) (r := radius) hdx hdt old.vec after.vec
-            | .ssprk3 => do
-              let y₁ ← decodeFrame n s.stages[0]!
-              let y₂ ← decodeFrame n s.stages[1]!
-              let z ← decodeFrame n s.stages[2]!
-              let y₃ ← decodeFrame n s.stages[3]!
-              sspContract (r := radius) hdx hdt hA old.vec y₁.vec y₂.vec z.vec y₃.vec
+          let contract ← methodContract (radius := radius) method hdx hdt hA old.vec after.vec s.stages
           return ⟨dt, ht, hdt, cap, after, words, contract.property⟩
         else throw .wordBinding
       else throw .cflCap
@@ -184,22 +194,22 @@ structure Prefix where
 def defect {n : Nat} (method : Method) (dx dt : ℚ) (u v : Fin n → ℚ) : ℚ :=
   ratDistance (ratStep method dx dt u) v
 
-def prefix (dx radius localDefect : ℚ) : Prefix :=
+def summarize (dx radius localDefect : ℚ) : Prefix :=
   ⟨dx * (radius + localDefect), radius + localDefect, dx * localDefect⟩
 
 /-- Each constructor links the exact timestep, the ordered native words, and the next radius. -/
 inductive CheckedTrace {n : Nat} [NeZero n] (method : Method) (dxWord : Float)
     (dx A budget : ℚ) : {before : Array Float} → Frame n before → ℚ →
       List Record → List Prefix → Prop
-  | nil (old : Frame n before) (r : ℚ) : CheckedTrace method dxWord dx A budget old r [] []
-  | cons {old : Frame n before} {r : ℚ} {s : Record}
+  | nil {before : Array Float} (old : Frame n before) (r : ℚ) : CheckedTrace method dxWord dx A budget old r [] []
+  | cons {before : Array Float} {old : Frame n before} {r : ℚ} {s : Record}
       (checked : ValidStep method dxWord dx A r before old s) {tail : List Record}
       {reports : List Prefix}
-      (within : (prefix dx r (defect method dx checked.dt old.vec checked.after.vec)).weighted ≤ budget)
+      (within : (summarize dx r (defect method dx checked.dt old.vec checked.after.vec)).weighted ≤ budget)
       (rest : CheckedTrace method dxWord dx A budget checked.after
         (r + defect method dx checked.dt old.vec checked.after.vec) tail reports) :
       CheckedTrace method dxWord dx A budget old r (s :: tail)
-        (prefix dx r (defect method dx checked.dt old.vec checked.after.vec) :: reports)
+        (summarize dx r (defect method dx checked.dt old.vec checked.after.vec) :: reports)
 
 def scan {n : Nat} [NeZero n] (method : Method) (dxWord : Float) {dx A : ℚ}
     (hdx : 0 < dx) (hA : 0 ≤ A) (budget : ℚ) (k : Nat)
@@ -210,7 +220,7 @@ def scan {n : Nat} [NeZero n] (method : Method) (dxWord : Float) {dx A : ℚ}
   | s :: tail => do
     let checked ← (certifyStep method dxWord hdx hA (radius := r) old s).mapError (⟨·, k⟩)
     let d := defect method dx checked.dt old.vec checked.after.vec
-    let p := prefix dx r d
+    let p := summarize dx r d
     if within : p.weighted ≤ budget then
       let rest ← scan method dxWord hdx hA budget (k+1) checked.after (r+d) tail
       return ⟨p :: rest.val, .cons checked within rest.property⟩
@@ -237,11 +247,20 @@ theorem maxAbs_nonneg {n : Nat} (u : Fin n → ℚ) : 0 ≤ maxAbs u := by
 theorem maxAbs_shared {n : Nat} (u : Fin n → ℚ) : shared u (maxAbs u) :=
   fun i => le_foldMax _ _ (by simp)
 
-structure CheckedRun (method : Method) (dxWord : Float) (budget : ℚ)
+def CoefficientsOK (method : Method) (coeffs : Array UInt64) : Prop :=
+  method = .ssprk3 → coeffs = SSPRK3.coefficientWords ∧
+    SSPRK3.kernelCoefficientWords = SSPRK3.coefficientWords
+
+instance (method : Method) (coeffs : Array UInt64) : Decidable (CoefficientsOK method coeffs) :=
+  inferInstanceAs (Decidable (method = .ssprk3 → coeffs = SSPRK3.coefficientWords ∧
+    SSPRK3.kernelCoefficientWords = SSPRK3.coefficientWords))
+
+structure CheckedRun (method : Method) (dxWord : Float) (budget : ℚ) (coeffs : Array UInt64)
     (initial : Array Float) (steps : List Record) where
   dx : ℚ
   widthDecoded : value dxWord = some dx
   widthPos : 0 < dx
+  coefficientBinding : CoefficientsOK method coeffs
   n : Nat
   nonzero : NeZero n
   first : Frame n initial
@@ -250,7 +269,7 @@ structure CheckedRun (method : Method) (dxWord : Float) (budget : ℚ)
 
 def check (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
     (coeffs : Array UInt64) (initial : Array Float) (steps : Array Record) :
-    Except Rejection (CheckedRun method dxWord budget initial steps.toList) := do
+    Except Rejection (CheckedRun method dxWord budget coeffs initial steps.toList) := do
   let n := initial.size
   if n > 4096 ∨ count = 0 ∨ count > 4096 ∨ n*count > 262144 then throw ⟨.resourceLimit, 0⟩
   if steps.size ≠ count then throw ⟨.shape, 0⟩
@@ -262,12 +281,11 @@ def check (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
       if hdx : 0 < dx then
         if budget < 0 ∨ budget.num.natAbs ≥ 2^2048 ∨ budget.den ≥ 2^2048 then
           throw ⟨.invalidParameters, 0⟩
-        if method = .ssprk3 ∧ (coeffs ≠ SSPRK3.coefficientWords ∨
-            SSPRK3.kernelCoefficientWords ≠ SSPRK3.coefficientWords) then
-          throw ⟨.coefficientWords, 0⟩
-        let first ← (decodeFrame n initial).mapError (⟨·, 0⟩)
-        let res ← scan method dxWord hdx (maxAbs_nonneg first.vec) budget 1 first 0 steps.toList
-        return ⟨dx, hx, hdx, n, inferInstance, first, res.val, res.property⟩
+        if hcoeff : CoefficientsOK method coeffs then
+          let first ← (decodeFrame n initial).mapError (⟨·, 0⟩)
+          let res ← scan method dxWord hdx (maxAbs_nonneg first.vec) budget 1 first 0 steps.toList
+          return ⟨dx, hx, hdx, hcoeff, n, inferInstance, first, res.val, res.property⟩
+        else throw ⟨.coefficientWords, 0⟩
       else throw ⟨.invalidParameters, 0⟩
   else throw ⟨.resourceLimit, 0⟩
 

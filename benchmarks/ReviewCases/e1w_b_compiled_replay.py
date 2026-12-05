@@ -29,9 +29,11 @@ def compare(log, fixtures):
             assert case not in gates
             gates[case] = row
             print(line)
-    assert set(gates) == {"sine-fe", "sine-ssprk3", "square-fe", "square-ssprk3", "rough-fe"}
+    assert set(gates) == {"sine-fe", "sine-ssprk3", "square-fe", "square-ssprk3", "rough-fe",
+                          "cfl-cap-fe"}
     assert gates["rough-fe"][:4] == ["rejected", "contraction-guard", "1", "0"]
-    assert "rough-fe" not in prefixes
+    assert gates["cfl-cap-fe"][:4] == ["rejected", "cfl-cap", "1", "0"]
+    assert not ({"rough-fe", "cfl-cap-fe"} & prefixes.keys())
     for case, (dx, dt, initial) in fixtures.items():
         for method in ("fe", "ssprk3"):
             label = f"{case}-{method}"
