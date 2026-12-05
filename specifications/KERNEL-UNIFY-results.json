@@ -6,27 +6,70 @@
     {
       "id": "U0-ARCH",
       "claim": "Six FV layer contracts and wider library interfaces, with four method and adaptation paper checks",
-      "declarations": []
+      "declarations": [],
+      "principles": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        9,
+        10,
+        16,
+        17
+      ]
     },
     {
       "id": "U0-COMPAT",
       "claim": "Verified develop inventory, compatibility expressions and accepted-result equality plan",
-      "declarations": []
+      "declarations": [],
+      "principles": [
+        2,
+        3,
+        7,
+        8,
+        11,
+        17,
+        18
+      ]
     },
     {
       "id": "U0-PINS",
       "claim": "One scoped re-pin amendment for each accepted E1 milestone",
-      "declarations": []
+      "declarations": [],
+      "principles": [
+        1,
+        7,
+        11,
+        14,
+        18
+      ]
     },
     {
       "id": "U0-STAGES",
       "claim": "Independent gates for U1–U4, including byte-identical legacy driver replay",
-      "declarations": []
+      "declarations": [],
+      "principles": [
+        1,
+        7,
+        12,
+        14,
+        16
+      ]
     },
     {
       "id": "U0-PRINCIPLES",
       "claim": "Required principles compliance declaration and independent freeze checklist",
-      "declarations": []
+      "declarations": [],
+      "principles": [
+        3,
+        4,
+        6,
+        9,
+        10,
+        16,
+        17
+      ]
     }
   ]
 }

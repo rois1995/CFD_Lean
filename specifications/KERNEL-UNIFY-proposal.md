@@ -40,7 +40,9 @@ method/mesh in Principles §§3, 9 and the instance extension rule in §17.
 | Surface | Shipped code and duplication |
 | --- | --- |
 | 1D Burgers | [FV1DUnifiedSSP](../CFDLean/Exec/FV1DUnifiedSSP.lean) has 15 dispatch arms. Uniform and graded first order and MUSCL each supply FE, SSPRK2 and SSPRK3. WENO shares one width-based route across both mesh selectors. [Kernel](../CFDLean/Exec/Kernel.lean), [LimiterKernel](../CFDLean/Exec/LimiterKernel.lean), [NonuniformKernel](../CFDLean/Exec/NonuniformKernel.lean), [ReconstructedKernel](../CFDLean/Exec/ReconstructedKernel.lean) and [UnifiedMUSCL](../CFDLean/Exec/UnifiedMUSCL.lean) hold the individual kernels. FV1D-U connects them via dispatch and refinement theorems. |
+| Original 1D Burgers MUSCL | [MusclKernel](../CFDLean/Exec/MusclKernel.lean) predates the 15 selector arms. E0b-K has separate minmod slopes, traces, FE, SSPRK2 and SSPRK3 over `Scalar` alone. LimiterKernel, EulerTraces and the E0b/E0c/FVNA verification paths depend on this module. |
 | 1D Euler | First order uses [FV1D.Model](../CFDLean/Exec/FV1D.lean) and its uniform/graded updates. [EulerReconstruction](../CFDLean/Exec/EulerReconstruction.lean) has the minmod width expression and WENO via `wenoCell`, then explicit reconstruction of three columns. `UnifiedMUSCL` separately builds three columns for other limiters and already proves a minmod correspondence. Both feed `reconstructedStep` with paired fallback. `eulerBlend`, `eulerSsprk2Step` and `eulerSsprk3Step` repeat the scalar SSP structure. [FV1DDriverStages](../FV1DDriverStages.lean) also spells out composition to observe intermediate states before the driver dispatches the full step. |
+| Time and interval checkers | [IntervalLimiter.auditedStep](../CFDLean/Exec/E1/IntervalLimiter.lean) repeats FE, SSPRK2 and SSPRK3 in `Except Failure`. [EulerInterval.auditedEulerStep](../CFDLean/Exec/E1/EulerInterval.lean) repeats FE and SSPRK3 in that monad and stores each FE and blend output. Both audit each FE input. [IntervalTrajectory](../CFDLean/Exec/E1/IntervalTrajectory.lean) adapts the existing first-order Burgers FE and SSPRK3 to the interval backend. These paths share the timetable and keep backend-specific checks and storage at its operations. |
 | 1D advection | [ScalarAdvection](../CFDLean/Schemes/ScalarAdvection.lean) and `ScalarMUSCL` provide mathematics. `fv1d` only dispatches Burgers and Euler. The executable advection instance is new. |
 | Periodic 2D | [PeriodicMUSCL](../CFDLean/Exec/PeriodicMUSCL.lean) couples advection upwind to LR-A1 gradients, Barth–Jespersen factors, traces, transfers, scatter and SSP. [PeriodicBurgers](../CFDLean/Exec/PeriodicBurgers.lean) reuses the gradient/trace helpers, repeats explicit-factor trace assembly and transfer/FE wiring, and exposes `ssprk2With` and `ssprk3With`. Its Rusanov dissipation also feeds the stage CFL rate calculation. |
 | Indexed 2D fixtures | [FixedMesh](../CFDLean/Exec/FixedMesh.lean) already shares transfer, scatter and update for upwind scalar and first-order Euler on triangles and patch, including prescribed exterior states. [Euler2D](../CFDLean/Exec/Euler2D.lean) already adapts `FV1D.face` to an oriented area using a four-component state. Periodic Euler has no accepted executable branch. |
@@ -51,7 +53,8 @@ The inventory includes [both 2D adapters](../FV2Main.lean) and [Burgers CFL obse
 
 ## Six FV layers and their contracts
 
-The signatures below describe data flow. U1 introduces the pieces needed by 1D, and U2 tests the same interfaces in
+The [signature appendix](#signature-appendix) fixes the interface shapes. U1 introduces the pieces needed by 1D,
+and U2 tests the same interfaces in
 2D. Let `m` be a runtime mesh, `s` its cell-mean space, `I = Dof(m,s)`, and `Field S = I → S`.
 Finite arrays and vectors refine this indexed view. Let `Area` be the mesh's oriented area representation.
 
@@ -63,8 +66,11 @@ Finite arrays and vectors refine this indexed view. Let `Area` be the mesh's ori
    differences or the LR-A1 gradient with offsets and optional Barth–Jespersen factors in 2D. WENO-JS5 in 1D reuses
    the reflected `wenoCell` stencil and epsilon. Periodic 2D also accepts supplied factors. Preserve distinct
    incidence slots even when two slots refer to the same neighbor at `N = 2`.
-3. **State lift and admissibility.** Represent the current states by `Fin d → α`, with scalar pack/read-back
-   at `d = 1`. Reconstruct each component once per stage and assemble the state before evaluating flux.
+3. **State lift and admissibility.** Keep `S` abstract and require a finite component view for
+   reconstruction. Its pack/unpack laws identify the chosen coordinates with the original state. A scalar uses
+   `Fin 1 → α`, 1D Euler uses `Fin 3 → α`, fixed 2D Euler uses `Fin 4 → α`, and future 3D Euler would
+   use `Fin 5 → α`. Structured states can supply the same view. Reconstruct each component at each stage and
+   assemble the state before evaluating flux.
    The current variable map is identity on conserved variables. A future model map may supply a forward and inverse
    transform plus its stencil context. The same transform must be used consistently for a cell's reconstruction,
    and admissibility is decided after the inverse map. The model supplies the admissibility predicate, its executable test and its soundness
@@ -77,37 +83,57 @@ Finite arrays and vectors refine this indexed view. Let `Area` be the mesh's ori
    Rusanov subtracts half the integrated speed times the state jump from the central convective term. A mesh supplies
    orientation. The model supplies the projected physical flux and integrated pair speed, with orientation and
    consistency laws stated explicitly on the real reference. All operations remain over `Scalar α`, with
-   `ScalarSign α`, comparisons and square root only where required. The same trace pair and dissipation feed the
+   `ScalarSign α`, comparisons and square root only where required. In particular minmod uses `Scalar` alone. The same trace pair and dissipation feed the
    Burgers CFL observer. Future flux alternatives plug into this layer.
 5. **Residual and scatter.** Iterate the mesh's ordered faces, obtain one transfer per face, then accumulate each
    interior transfer with opposite signs at owner and neighbor and each boundary transfer with its outward sign.
    The mesh view supplies incidences, measures, stencil data and boundary tags. Boundary realization gets the
-   interior trace and prescribed exterior data. Return integrated residual `R : Field S → Field S`. Division by
-   volume belongs to the FV inverse mass. Use the existing periodic gather difference in 1D and ordered fixed-mesh
+   interior trace and prescribed exterior data. Return integrated residual `R : Time → Field S → Field S`. Time reaches
+   the boundary realization and later source terms. Current instances ignore it. Division by volume belongs to the
+   FV inverse mass. Use the existing periodic gather difference in 1D and ordered fixed-mesh
    scatter in 2D as implementations of the signed incidence reduction. The algorithm consumes the same contract in
-   each dimension and sees no coordinate count.
-6. **Time.** Expose `R` and inverse mass to form the FE step, and feed the step to common Shu–Osher FE,
-   SSPRK2 and SSPRK3 combinators over a fixed context. SSPRK2 blends `half*u + half*E(E(u))`. SSPRK3 forms
-   `w = threeQuarters*u + quarter*E(E(u))` and returns `third*u + twoThirds*E(w)`. Every FE call reconstructs from
-   its input. Stage observation shares this schedule, including early abort, and sees the same stages and output
-   arrays as the legacy driver and certificate consumers. Adaptive/fixed timestep policy, clocks, CFL validation,
-   diagnostics and I/O consume the operator and stage observations from above. Given supplied 2D factors, reuse that
-   same input field at every FE stage.
+   each dimension and sees no coordinate count. Preserve both incidence contributions for a periodic self-face
+   when a legacy 1D kernel admits a single cell.
+6. **Time.** Expose `R` and inverse mass to form FE. The common monadic schedule runs FE,
+   SSPRK2 and SSPRK3 on fields of one fixed context. SSPRK2 blends `half*u + half*E(E(u))`. SSPRK3 forms
+   `w = threeQuarters*u + quarter*E(E(u))` and returns `third*u + twoThirds*E(w)`. For time-dependent operators,
+   FE stage times are `t` for FE, `t, t + dt` for SSPRK2 and `t, t + dt, t + dt/2` for SSPRK3. Each stage
+   uses the same `dt` and reconstructs its input anew. An FE or blend hook may observe, store or validate its
+   result, and a failed input audit stops the schedule before that FE evaluation and all later work. Use `Id`
+   for pure execution, the driver's state/error monad for CFL checks, and `Except Failure` for interval audits.
+   Hook labels distinguish FE inputs/outputs and intermediate/final blends, including all five SSPRK3 outputs.
+   Keep `storeEuler` around both FE and blend results in E1E. Compare failure values and observation order as well
+   as successful results. The legacy driver's deferred final FE and separate final state check remain observable
+   at the same points. Adaptive/fixed timestep policy, clocks, CFL validation, diagnostics and I/O sit above the schedule.
 
 ### Arithmetic and proof boundary
 
-Equality under abstract executable operations requires the accepted evaluation expressions. Factor their
-differences at the operation that differs. Uniform Burgers first order and MUSCL use
-`u + dt * (-(out - in) / dx)`. The other 1D routes and fixed 2D use `u - scale(dt / volume, R)`.
-The 1D gather retains `out - in` without a leading zero. The 2D scatter retains its initial zero and face order.
-Uniform Burgers MUSCL uses unscaled differences. Explicit widths, even equal widths, keep width scaling where
-the existing route uses it, including uniform Euler MUSCL. Scalar Burgers first order on a uniform mesh and scalar
-Burgers MUSCL divide by two in their Rusanov expression. The generic FV1D face uses multiplication by a supplied
-half, with its current operand order. Periodic Burgers applies area projection after averaging the physical fluxes
-and divides integrated dissipation by two. Upwind retains its signed branch including the zero tie. Use shared
-transfer algebra with the required averaging/projection expressions, and shared FE with the required cell update
-expression. These are compatibility inputs at the flux, reduction or arithmetic layers. Model/reconstruction/mesh
-selection constructs these inputs once and never selects a separate face loop or time loop.
+Use a closed `ArithmeticProfile` enum. Internal layer selectors are determined by its cases. The generic loops
+never branch on model names, dimensions or reconstruction selectors to pick arithmetic expressions. The legacy
+compatibility adapter picks one enum case for an accepted route. New instances use `.canonical`, including 1D
+advection, periodic 2D Euler and future 3D instances, on every supported mesh. Upwind is a transfer algorithm,
+so its `0 ≤ a · S` tie test is the same wherever that algorithm is selected.
+
+| Profile constructor | Frozen routes | MUSCL stencil arithmetic | Rusanov ordering | Residual and FE ordering |
+| --- | --- | --- | --- | --- |
+| `.canonical` | All new instances, existing periodic 2D upwind and fixed 2D scalar upwind | Geometry-aware | `half * (F(l) + F(r)) - (speed * half) * (r - l)` componentwise on projected physical fluxes | Ordered signed scatter from zero, followed by `u - scale(dt / volume, R)` |
+| `.uniformBurgers` | Uniform Burgers first order and MUSCL, including E0b-K and the matching E1 baselines | Unscaled value differences | Divide the sum of physical fluxes and the speed by `two` | Gather `out - in` without leading zero, followed by `u + dt * (-R / dx)` |
+| `.gradedBurgersMUSCL` | Explicit-width Burgers MUSCL, including explicit equal widths | Scale each difference by the legacy adjacent-width expression | Divide the sum of physical fluxes and the speed by `two` | Gather `out - in`, followed by `u - scale(dt / volume, R)` |
+| `.fv1d` | Burgers explicit-width first order and WENO on either selector, plus 1D Euler on both selectors for all reconstructions and the generic FV1D/FVA and reconstructed wrappers at their original assumptions | Width-scaled differences for Euler MUSCL, even with implicit uniform widths | `FV1D.face` multiplication by the supplied half and `speed * half` with that operand order | Gather `out - in`, followed by `u - scale(dt / volume, R)` |
+| `.periodicBurgers2D` | Periodic 2D Burgers in all modes including supplied factors | LR-A1 and Barth–Jespersen with scale before the trace dot product | Project along the supplied Burgers direction after dividing the sum of unprojected fluxes by `two`. Divide integrated dissipation by `two`. | Canonical scatter and update |
+| `.fixedEuler2D` | First-order Euler triangles and patch, including exterior transfers and E2 flux | First order reads the means | `FV1D.face` with half evaluated as `1 / 2` at the legacy arithmetic assumptions | Canonical scatter and update |
+
+First order and WENO ignore the MUSCL column. The legacy unit-area `FV1D.face` API supplies its original
+`half` as a coefficient through its adapter. The periodic Burgers projection gets the pre-projection scalar
+flux and oriented direction from its existing physical model, with the placement of that projection fixed by the
+enum. These compatibility cases preserve signed zeros, operation and operand order, and interval evaluation.
+Where the old signatures have weaker assumptions than the driver (such as minmod without `ScalarSign`, and the
+generic FV1D and E2 operations with individually required primitives), equality is stated at those assumptions.
+Use only the capabilities consumed by the chosen operation.
+
+Publish the profile crosswalk with the U1/U2 equalities. Adding an enum case requires its own design amendment and
+Principles compliance review before freeze. U4 may retire cases as their callers and pins are removed, and may
+only retire cases. Profile values are internal compatibility selections, outside driver options and user input.
 
 Prove signed cancellation and boundary amount balance once over exact-real scatter with valid incidence and
 positive volumes. Prove constant preservation given constant traces, consistent flux, compatible exterior
@@ -135,9 +161,9 @@ admissible traces from admissible means. Positivity of an update still needs its
 | 10. Adaptation | Indicators read the operator and model above level 4, with later access to adjoints. Marking chooses changes to connectivity, local degree or geometry for h, p, hp or r adaptation. First-class transfer relates two mesh/space pairs and carries conservation/admissibility certificates as applicable. FV/DG can use conservative remap, and FEM projection or interpolation. Transfer at an adaptation event and restart time stepping in the new context. An SSP stage never mixes spaces. |
 
 - **M1–M5 median-dual Euler.** The primal mesh retains its nodes and cells. The nodal space associates one
-  conservative state with each vertex's median-dual volume. Its local kernels assemble dual interface and
-  boundary-patch transfers into the nodal residual, with dual volume mass and the existing conservation bookkeeping.
-  It consumes Euler physical capabilities and the common time interface without adopting the primal cell stencil.
+  conservative state with each vertex's median-dual volume. M1–M5 provides a level 4 operator directly. Its
+  local kernels assemble on dual faces and boundary patches, with dual volume mass and the existing conservation
+  bookkeeping. This operator consumes Euler physical capabilities and the common time interface.
   See the accepted [M5 conservation contract](M5.md) and [result map](M5-results.json).
 - **DG p = 0.** Give each cell one constant test/trial basis function equal to one, with matching boundaries,
   face quadrature integrating the same transfer, and the same oriented numerical flux. The volume flux term
@@ -153,15 +179,17 @@ admissible traces from admissible means. Positivity of an update still needs its
   coarse/fine faces and corresponding periodic seam subfaces. For a conservative piecewise-constant transfer
   copy the old mean to each child and keep untouched means. Positive child measures sum to the parent's measure,
   so the componentwise sum of volume times mean is preserved, and copied admissible means remain admissible.
-  Rebuild seam, incidence and stencil geometry, obtain a new space/field pair, recompute the timestep limit and
-  restart on that pair. A future adaptive FV proposal supplies its own reconstruction and CFL laws.
+  U2's periodic sheared mesh is a runtime mesh value with a derived finite index view. The nonuniform refined mesh
+  with subfaces is a second value of the same mesh view type. Rebuild seam and incidence data, obtain a new space
+  and field, recompute the timestep limit and restart on that pair. Second-order adaptive LR-A1 needs a defined
+  stencil and correspondence across coarse/fine subfaces before its first step. A future adaptive FV proposal supplies its own reconstruction and CFL laws.
 
 ## Instances, equality witnesses and inherited claims
 
 | Stage | Instance coverage |
 | --- | --- |
-| U1 | Periodic 1D implicit uniform and explicit-width meshes, including explicit equal widths. Burgers and Euler with first order, accepted MUSCL limiter family and WENO-JS5, with FE/SSPRK2/SSPRK3. Add constant-velocity scalar advection using the same options and a case-file route; scope its new scientific claims and controls in U1. |
-| U2 | Periodic Cartesian and sheared 2D with upwind advection or Rusanov Burgers. Cover first order, unlimited and Barth–Jespersen MUSCL, FE/SSPRK2/SSPRK3 and the supplied-factor view. Fixed 2D triangles and patch use the existing first-order upwind and Euler Rusanov fixture paths, including their prescribed exterior states. |
+| U1 | Periodic 1D implicit uniform and explicit-width meshes, including explicit equal widths. Burgers and Euler with first order, accepted MUSCL limiter family and WENO-JS5, with FE/SSPRK2/SSPRK3. Add constant-velocity scalar advection using the same options and a case-file route. U1 scopes its new scientific claims and controls. |
+| U2 | Periodic Cartesian and sheared 2D with upwind advection or Rusanov Burgers. Cover first order, unlimited and Barth–Jespersen MUSCL, FE/SSPRK2/SSPRK3 and the supplied-factor view, which retains the same caller-supplied factor field at every FE evaluation. Fixed 2D triangles and patch use the existing first-order upwind and Euler Rusanov fixture paths, including their prescribed exterior states. |
 
 For each row below, U1/U2 freeze a named crosswalk of every legacy entry point to its instance arguments, index and
 state maps, equality declaration and inherited result IDs. The source modules and result maps below define the
@@ -177,7 +205,7 @@ or aliases for the old names, including any needed packing or indexing.
 
 | Legacy proof and execution surfaces | Equality and transfer plan |
 | --- | --- |
-| Burgers B*/E0* and FVN/FVNA | Cover `rusanov`, periodic and explicit-width first-order and limiter slopes/traces/fluxes, original FE and SSP arrays and their iterations. Use the layer equalities for [Burgers accepted statements](Burgers-B0-results.json) through B1/B2/B3/B3b/B4 and E0/E0b/E0c, and [FVN](FV1D-nonuniform-results.json) and [FVNA](FV1D-nonuniform-array-results.json). Keep model-specific stability, TVD, contraction and restart hypotheses, weighted amounts and uniform reductions. |
+| Burgers B*/E0* and FVN/FVNA | Cover `rusanov`, periodic and explicit-width first-order and limiter slopes/traces/fluxes, original FE and SSP arrays and their iterations. In particular, prove `CFDLean.Exec.slopeAt`/trace and `musclEulerStepArray`/`musclSsprk2StepArray`/`musclSsprk3StepArray` witness equalities at the uniform minmod instance, under `Scalar` alone. Use the layer equalities for [Burgers accepted statements](Burgers-B0-results.json) through B1/B2/B3/B3b/B4 and E0/E0b/E0c, and [FVN](FV1D-nonuniform-results.json) and [FVNA](FV1D-nonuniform-array-results.json). Keep model-specific stability, TVD, contraction and restart hypotheses, weighted amounts and uniform reductions. |
 | FV1D, FVA, FVP, FVT, WENO and FV1D-U | Bridge `FV1D.face`, `stepArray`, `nonuniformStepArray` and `reconstructedStep` with their admitted callbacks; `wenoCell`, `burgersWenoStep` and both WENO SSP updates; FVT's `EulerTraces.faceStates` and paired selection; `eulerComponent`, `eulerCell`, `eulerMusclCell` and `eulerMusclStep`; all Burgers/Euler selectors, blends, stage observations and CFL inputs. Cover [FV1D](FV1D-results.json), [FVA](FV1D-array-results.json), [FVP](FV1D-positivity-results.json), [FVT](FV1D-euler-traces-results.json), [WENO](FV1D-WENO-reconstruction-results.json) and [FV1D-U](FV1D-unified-results.json), including the amended width alignment. |
 | Fixed mesh, LR, MD and E2 | Bridge fixed geometry, indexing, gradient and seam helpers, fixed transfers/scatter/step and Euler2D flux and fixture step, and the periodic raw gradients, factors, traces, dissipation, transfers, residual, FE and both SSP schemes. Include Burgers supplied factors, their zero-factor reduction over ℝ, stage dissipation pairs, rate aggregation and tie-breaking. Use [fixed geometry](MD-fixed-geometry-results.json), [assembly](MD-fixed-mesh-assembly-results.json), [LR](MD-linear-reconstruction-results.json), [LR-A1](MD-linear-reconstruction-amendment-1-results.json), [MD-MESH](MD-periodic-mesh-results.json), [upwind](MD-scalar-advection-results.json), [indexed scalar](MD-scalar-array-results.json), [MD-MUSCL](MD-muscl-results.json), [MD-MUSCL-X](MD-muscl-exec-results.json), [MD-BURGERS-2D](MD-burgers-2d-results.json) and [E2](MD-euler-fv2d-results.json). Use the same generic real refinement for all matching instances, with instance transfer and reconstruction premises. |
 | E1 and its successors | Transport accepted statements and certificates through the equality of the precise legacy operations and stages they use. For audited/checked executions prove the existing trace/pack/enclosure correspondence on the accepted domain, including rejection and the admissibility premise where required. Exact-real equality alone cannot move a binary64 or interval pin. |
@@ -204,10 +232,10 @@ their pins until the applicable amendment clears them.
 | E1 baseline | [One-step results](E1-results.json) and [acceptance](../reviews/E1/Acceptance.md), plus the separately scoped [trajectory experiment](E1-trajectory-experiment-results.json). Preserve the historical experiment checkpoint. Bridge the accepted uniform Burgers FE and its operation-level native comparison. |
 | E1P | [Results](E1P-results.json). Uniform first-order Burgers FE, each accepted step word, exact reference and accumulated weighted L¹ propagation. Include the verifier's inherited revision/source checks. |
 | E1S | [Results](E1S-results.json). Reuse E1P FE correspondence and bridge the five SSPRK3 stage/combination outputs and checker/structured evidence with one frozen timestep. |
-| E1M | [Results](E1M-results.json). Replace kernel and inherited E1 source pins via equality of the existing uniform limiter, traces, flux and FE arithmetic on its accepted scope. |
-| E1I-B | [Results](E1I-B-results.json). Re-pin first-order Burgers FE/SSPRK3 with a bridge for decoded words and audited/interval stages. Keep the comparison/decoder contract and failure behavior. |
-| E1I-M | [Results](E1I-M-results.json). Bridge uniform limiter FE/SSPRK3 and stage enclosures, and verify pinned case generator, driver and oracle dependencies against the same case-only evidence boundary. |
-| E1E | [Results](E1E-results.json). Bridge first-order uniform Euler Rusanov FE/SSPRK3, including speed and square root, state packing and the public enclosure admissibility premise. Verify driver, interval, toolchain and oracle pins at the original domain. |
+| E1M | [Results](E1M-results.json). Replace kernel and inherited E1 source pins via equality of the existing uniform limiter, traces, flux and FE arithmetic. Relate the one-step checker to the shared FE schedule with its current preconditions, arithmetic audit and native comparison. |
+| E1I-B | [Results](E1I-B-results.json). Re-pin first-order Burgers FE/SSPRK3 with a bridge from `IntervalTrajectory.Method.step` and its interval adapter to the shared schedule, preserving decoded words, stage enclosures, comparison/decoder checks and rejected steps. |
+| E1I-M | [Results](E1I-M-results.json). Bridge uniform limiter FE/SSPRK3 (and the internal SSPRK2 schedule witness) through `auditedStep` with equality in `Except Failure` and stage enclosures at the accepted hypotheses, and verify pinned case generator, driver and oracle dependencies against the same case-only evidence boundary. |
+| E1E | [Results](E1E-results.json). Bridge `auditedEulerStep` for first-order uniform Euler Rusanov FE/SSPRK3 with equality in `Except Failure` and the same output storage, including speed and square root, state packing and the public enclosure admissibility premise. Verify driver, interval, toolchain and oracle pins at the original domain. |
 | E1W-B | [Results](E1W-B-results.json). Bridge uniform first-order Burgers FE and SSPRK3, including five stage outputs, weighted budget and gate fixtures. Verify the pinned dependency set and compiled checker. The Euler characteristic-basis work on develop is a [study](../references/E1W-E-study.md) with its own archived replay, outside the accepted certificate amendments. |
 
 ## Stages and acceptance gates
@@ -215,8 +243,8 @@ their pins until the applicable amendment clears them.
 | Stage | Proposed gate |
 | --- | --- |
 | U0 · Architecture | Review the map, paper checks, arithmetic expressions, crosswalk requirements and staging at the exact proposal head. Freeze only after CI and independent review confirm the architecture can support all listed instances and pins. |
-| U1 · 1D | Implement the six layers exercised by the 1D instances, their equalities and generic/model proof routes. Migrate `fv1d` dispatch and its stage observations. Compare baseline and candidate binaries on every committed runnable 1D case from the frozen baseline, including benchmark cases, covering all supported legacy mesh/reconstruction/time routes and failure controls from the existing regression suite. Exercise the new advection case through the driver with an independent exact reference. |
-| U2 · 2D | Extend those layers to the periodic and fixed indexed meshes and migrate both `fv2d` routes. Run inherited controls and the coupled ℚ control above. Extend the [native replay](../scripts/replay_fv2d_continuity.py) to compare eight advection, seven Burgers and four indexed fixture cases at this baseline, plus the later-stage Burgers CFL stop including partial output. Freeze the complete case list against U2's implementation baseline. |
+| U1 · 1D | Compile the 2D-facing interface shapes in the appendix for oriented areas, face iteration and dependent run state, even with only 1D instances. Implement the six layers exercised by 1D, their equalities and generic/model proof routes. Migrate `fv1d` dispatch and its stage observations. Compare baseline and candidate binaries on every committed runnable 1D case from the frozen baseline, including benchmark cases, covering all supported legacy mesh/reconstruction/time routes and failure controls from the existing regression suite. Exercise the new advection case through the driver with an independent exact reference. |
+| U2 · 2D | Instantiate the frozen interfaces for periodic and fixed indexed meshes. Flag any interface change as a U0 amendment for independent review before implementation. Migrate both `fv2d` routes. Run inherited controls and the coupled ℚ control above. Extend the [native replay](../scripts/replay_fv2d_continuity.py) to compare eight advection, seven Burgers and four indexed fixture cases at this baseline, plus the later-stage Burgers CFL stop including partial output. Freeze the complete case list against U2's implementation baseline. |
 | U3 · Certificates | One independently reviewed re-pin amendment per E1 milestone above, after its kernel equalities exist. |
 | U4 · Cleanup | Remove superseded bodies after checking imports, native call sites, bridges, trust pins and verifier references. Preserve compatibility names as thin definitions wherever required by accepted statement types. Update [ARCHITECTURE](../ARCHITECTURE.md), [AGENTS](../AGENTS.md), [CONCEPTS](../docs/CONCEPTS.md), Principles and Sequencing to document adding an instance instead of a copy. |
 
@@ -231,3 +259,148 @@ revision SHAs. Native replay is additional evidence to executable equivalence an
 Later milestones cover new fluxes beyond existing Rusanov/upwind, primitive or characteristic limiting, 3D,
 non-periodic BC development beyond the fixed fixture inputs, periodic reconstructed Euler, DG/FEM, viscous or
 implicit solvers, ALE/remap/AMR implementation, and widened machine-arithmetic certificate scope.
+
+## Signature appendix
+
+These are Lean-style interface sketches. Universes, finite enumeration laws, validity proofs, backend typeclass
+arguments and concrete array representations are omitted here. The runtime dependencies and operator arguments
+are part of the U0 freeze. Names in the sketches describe interfaces and reserve no theorem declarations.
+
+### Runtime mesh, space and field
+
+```lean
+structure Mesh (α : Type) where
+  Cell Face Edge Node Incidence Point Area BoundaryTag : Type
+  cells : Array Cell
+  orderedFaces : Array Face
+  nodePosition : Node → Point
+  cellNodes : Cell → Array Node
+  faceEdges : Face → Array Edge
+  measure : Cell → α
+  area : Face → Area
+  incidentCell : Incidence → Cell
+  incidences : Cell → Array Incidence
+  owner : Face → Incidence
+  neighbor : Face → Sum Incidence BoundaryTag
+
+structure Space {α : Type} (m : Mesh α) where
+  Dof : Type
+  LocalDof : m.Cell → Type
+  localDofs : (c : m.Cell) → Array (LocalDof c)
+  restriction : (c : m.Cell) → LocalDof c → Array (Dof × α)
+
+abbrev Field (m : Mesh α) (s : Space m) (U : Type) := s.Dof → U
+abbrev RunState (α U : Type) := Σ m : Mesh α, Σ s : Space m, Field m s U
+
+structure Stencil (m : Mesh α) (Geom : Type) where
+  samples : m.Cell → Array m.Cell
+  geometry : m.Cell → Geom
+```
+
+The left incidence fixes orientation. Each interior face carries its right incidence as a separate slot even when
+another slot references the same cell. A boundary face carries its tag. Mesh witnesses establish enumeration coverage,
+ownership, orientation and measure assumptions and relate stencil/offset data to geometry. Concrete 1D and 2D
+views derive their `Fin` indices from values and can omit entities unused by their operators. Cell-centered FV fixes
+one DoF per cell with identity restriction. Other spaces may supply several local DoFs per cell, shared global
+DoFs, or a weighted restriction for constraints. A stencil is mesh-indexed geometry data, with a payload specific
+to the reconstruction method (for example 1D widths and neighbor order or LR-A1 seam samples and offsets).
+
+### Explicit finite volume and the model
+
+```lean
+structure Components (α S : Type) where
+  count : Nat
+  pack : (Fin count → α) → S
+  unpack : S → Fin count → α
+
+abbrev VariableMap (α S : Type) := Components α S
+-- The map's packing and unpacking are evaluated in the target cell's frozen stencil context.
+
+structure Model (α Area S : Type) where
+  zero : S
+  add sub : S → S → S
+  scale : α → S → S
+  flux : Area → S → S                   -- integrated physical flux
+  speed : Area → S → S → α              -- integrated pair speed
+  admissible : S → Prop
+  testAdmissible : S → Bool
+  variableMap : Option (Array S → S → VariableMap α S)
+
+abbrev CellField (m : Mesh α) (S : Type) := m.Cell → S
+
+limiterSlope : Limiter → α → α → α
+bjCandidate : (one lo mean hi increment : α) → α
+
+-- A scalar method is an instance. Configuration includes its stencil and method parameters.
+-- Return the scalar traces on the target cell's incidences, in that cell's slot order.
+abbrev ScalarReconstruction (m : Mesh α) :=
+  (u : CellField m α) → (c : m.Cell) → (i : m.Incidence) → α
+muscl1D : ArithmeticProfile → Stencil m WidthGeometry → Limiter → ScalarReconstruction m
+wenoJS5 : Stencil m WidthGeometry → (epsilon : α) → ScalarReconstruction m
+muscl2D : Stencil m SeamGeometry → FactorMode → ScalarReconstruction m
+
+lift : Model α m.Area S → Components α S → ScalarReconstruction m →
+  (stencilCells : m.Cell → Array m.Cell) → CellField m S → m.Incidence → S
+
+abbrev NumericalTransfer (α Area S : Type) := Area → S → S → S
+rusanov : ArithmeticProfile → Model α Area S → NumericalTransfer α Area S
+upwind : (normalVelocity : Area → α) → NumericalTransfer α Area α
+
+abbrev ExteriorTrace (T : Type) (m : Mesh α) (S : Type) :=
+  T → (f : m.Face) → m.BoundaryTag → (interior : S) → S
+transfers : NumericalTransfer α m.Area S → ExteriorTrace T m S →
+  T → (m.Incidence → S) → m.Face → S
+scatter : ArithmeticProfile → Model α m.Area S → (m.Face → S) → CellField m S
+fvResidual : ArithmeticProfile → Model α m.Area S →
+  (CellField m S → m.Incidence → S) → NumericalTransfer α m.Area S →
+  ExteriorTrace T m S → T → CellField m S → CellField m S
+```
+
+The lift evaluates only slots belonging to the target cell, and runs its model test on assembled state traces
+before choosing which set to return. The optional model map takes the ordered stencil states and target mean,
+then supplies coordinates for that whole stencil. It has the same pack/unpack contract as the default view. Legacy coefficient and projection data in the
+profile table are supplied by the relevant compatibility adapters. Transfer and scatter share the face-indexed
+result, so CFL and other observations can read the same ordered traces or transfers. Current FV needs only the
+model fields above. Other physics capabilities and operator terms can be introduced with a consumer.
+
+### Semi-discrete operator, time and adaptation
+
+```lean
+structure SemiDiscrete (T X : Type) where
+  residual : T → X → X
+  solveMass : T → X → X
+
+abbrev FEAction (M : Type → Type) (T X : Type) :=
+  (stage : Fin 3) → (time dt : T) → X → M X
+abbrev BlendAction (M : Type → Type) (α X : Type) :=
+  (stage : BlendStage) → α → X → α → X → M X
+advanceFE : SemiDiscrete T X → (time dt : T) → X → X
+advanceFV : ArithmeticProfile → (m : Mesh α) → Model α m.Area S →
+  SemiDiscrete α (CellField m S) → (time dt : α) → CellField m S → CellField m S
+fe     [Monad M] : FEAction M T X → (time dt : T) → X → M X
+ssprk2 [Monad M] : FEAction M T X → BlendAction M α X → (time dt : T) → X → M X
+ssprk3 [Monad M] : FEAction M T X → BlendAction M α X → (time dt : T) → X → M X
+
+abbrev Transfer (m n : Mesh α) (s : Space m) (r : Space n) (U : Type) :=
+  Field m s U → Field n r U
+```
+
+Here `X` is the field on the current mesh/space and `T` supports the time operations of the selected integrator.
+The reference FE update applies `dt` to the mass-solved residual and subtracts it from the input. `advanceFV`
+implements that law over the real reference using its fixed arithmetic profile for the executable form.
+`solveMass` divides by cell volumes for FV and can solve a coupled mass matrix for FEM. `FEAction` can observe or
+validate the labelled input and output and call the appropriate FE operator. `BlendStage` distinguishes the
+intermediate and final combinations. The blend action evaluates and observes the labelled combination once.
+Failure in either action short-circuits the schedule. The driver owns timestep choice and the final post-step
+check, and the interval backends own their audit and storage operations. Indicators can query `SemiDiscrete` and
+the model. The adaptation action selects a new mesh/space and uses a transfer whose conservation or admissibility
+certificate relates the two fields. Time stepping resumes with an operator on the resulting dependent run state.
+
+### Paper checks against the signatures
+
+| Check | Fields and operations used | FV interfaces unused in the check |
+| --- | --- | --- |
+| M1–M5 | Primal nodes/cells and incidence geometry identify nodal DoFs and dual boundary patches. Euler supplies physical flux and state operations. Dual transfers implement `SemiDiscrete.residual` directly and dual volumes supply `solveMass`. Time hooks consume that operator. | The primal FV stencil, scalar lift, FV scatter and the compatibility profiles. The check requires no adaptation transfer. |
+| DG p = 0 | Cell faces, oriented area, measure and boundary tags, one local DoF with identity restriction, and the same model, transfer and exterior data. DG instantiates `SemiDiscrete` with element mass and the constant-test residual. The common time hooks run the equality witness at each stage. | Limiter and variable map hooks are unused. DG assembles its residual directly. FV first-order traces and scatter appear on the comparison side. |
+| Continuous P1 FEM | Mesh nodes, element connectivity and boundary tags, local basis DoFs with shared global indices and weighted restrictions where constrained. Scalar advection supplies the physical capability, element integrals implement `residual`, and the assembled mass solve feeds the time hooks. | The FV stencil, lift, interface transfer profile and scatter. Weak boundary terms are internal to the FEM residual. |
+| Periodic 2D h-refinement | Two runtime `Mesh` values use the same cell/face/incidence, measure and area fields with updated seam data. The two cell-mean spaces give the domain and codomain of `Transfer`. Its certified result builds a new `RunState` for FV residual, mass and time. | The first step on the refined mesh can use first-order traces. LR-A1 stencil data across coarse/fine subfaces and its second-order correspondence are deferred. |
