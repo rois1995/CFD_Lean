@@ -5,6 +5,9 @@ decoded binary64 trace and the exact-real first-order periodic Burgers trajector
 at the decoded initial data and recorded timesteps. It reports the exact
 weighted bound, the implied per-cell bound and the weighted local defect at
 every accepted prefix. The acceptance budget applies to the weighted bound.
+The checker uses shared-box contraction through CFL 0.25 and requires the
+local stage guards above CFL 0.25 through 0.5. It rejects a decoded timestep
+above the 0.5 cap.
 [Contract](../specifications/E1W-B-proposal.md) ·
 [Freeze](../reviews/E1W-B/Contract_Freeze.md) ·
 [Result bindings](../specifications/E1W-B-results.json)
@@ -29,6 +32,12 @@ A future E1W-B case-file integration would bind the offline checker to
 step in the E1S trace order. [E1S reference](E1S.md)
 
 ## Reproduction
+
+The replay prints each exact prefix and its native trace using `record` rows.
+Each record has the case and method, the unsigned binary64 timestep word,
+and all consumed output words in stage order. The negative rows record the
+first attempted step. Timing covers checking and excludes record generation
+and output.
 
 ```sh
 lake build --wfail e1WBReplay
