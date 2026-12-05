@@ -72,6 +72,8 @@ digraph {
   "CFDLean.Exec.NonuniformKernelSmoke" [label="CFDLean.Exec.NonuniformKernelSmoke", layer="Exec", module="CFDLean.Exec.NonuniformKernelSmoke", path="CFDLean/Exec/NonuniformKernelSmoke.lean"];
   "CFDLean.Exec.NonuniformRefinement" [label="CFDLean.Exec.NonuniformRefinement", layer="Exec", module="CFDLean.Exec.NonuniformRefinement", path="CFDLean/Exec/NonuniformRefinement.lean"];
   "CFDLean.Exec.NonuniformTransfer" [label="CFDLean.Exec.NonuniformTransfer", layer="Exec", module="CFDLean.Exec.NonuniformTransfer", path="CFDLean/Exec/NonuniformTransfer.lean"];
+  "CFDLean.Exec.PeriodicBurgers" [label="CFDLean.Exec.PeriodicBurgers", layer="Exec", module="CFDLean.Exec.PeriodicBurgers", path="CFDLean/Exec/PeriodicBurgers.lean"];
+  "CFDLean.Exec.PeriodicBurgersRefinement" [label="CFDLean.Exec.PeriodicBurgersRefinement", layer="Exec", module="CFDLean.Exec.PeriodicBurgersRefinement", path="CFDLean/Exec/PeriodicBurgersRefinement.lean"];
   "CFDLean.Exec.PeriodicMUSCL" [label="CFDLean.Exec.PeriodicMUSCL", layer="Exec", module="CFDLean.Exec.PeriodicMUSCL", path="CFDLean/Exec/PeriodicMUSCL.lean"];
   "CFDLean.Exec.PeriodicMUSCLRefinement" [label="CFDLean.Exec.PeriodicMUSCLRefinement", layer="Exec", module="CFDLean.Exec.PeriodicMUSCLRefinement", path="CFDLean/Exec/PeriodicMUSCLRefinement.lean"];
   "CFDLean.Exec.PeriodicMesh2D" [label="CFDLean.Exec.PeriodicMesh2D", layer="Exec", module="CFDLean.Exec.PeriodicMesh2D", path="CFDLean/Exec/PeriodicMesh2D.lean"];
@@ -280,6 +282,7 @@ digraph {
   "Driver" [label="Driver", layer="Entry points", module="Driver", path="Driver.lean"];
   "FV1DDriverStages" [label="FV1DDriverStages", layer="Entry points", module="FV1DDriverStages", path="FV1DDriverStages.lean"];
   "FV1DUnifiedDriver" [label="FV1DUnifiedDriver", layer="Entry points", module="FV1DUnifiedDriver", path="FV1DUnifiedDriver.lean"];
+  "FV2Burgers" [label="FV2Burgers", layer="Entry points", module="FV2Burgers", path="FV2Burgers.lean"];
   "FV2Main" [label="FV2Main", layer="Entry points", module="FV2Main", path="FV2Main.lean"];
   "FVMain" [label="FVMain", layer="Entry points", module="FVMain", path="FVMain.lean"];
   "Integrity" [label="Integrity", layer="Verification", module="Integrity", path="Integrity.lean"];
@@ -314,6 +317,7 @@ digraph {
   "benchmarks.ReviewCases.FixedMeshReconstruction" [label="benchmarks.ReviewCases.FixedMeshReconstruction", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshReconstruction", path="benchmarks/ReviewCases/FixedMeshReconstruction.lean"];
   "benchmarks.ReviewCases.GradedWeno" [label="benchmarks.ReviewCases.GradedWeno", layer="Benchmarks", module="benchmarks.ReviewCases.GradedWeno", path="benchmarks/ReviewCases/GradedWeno.lean"];
   "benchmarks.ReviewCases.OrientedTriangles" [label="benchmarks.ReviewCases.OrientedTriangles", layer="Benchmarks", module="benchmarks.ReviewCases.OrientedTriangles", path="benchmarks/ReviewCases/OrientedTriangles.lean"];
+  "benchmarks.ReviewCases.PeriodicBurgers" [label="benchmarks.ReviewCases.PeriodicBurgers", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicBurgers", path="benchmarks/ReviewCases/PeriodicBurgers.lean"];
   "benchmarks.ReviewCases.PeriodicMUSCL" [label="benchmarks.ReviewCases.PeriodicMUSCL", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMUSCL", path="benchmarks/ReviewCases/PeriodicMUSCL.lean"];
   "benchmarks.ReviewCases.PeriodicMesh2D" [label="benchmarks.ReviewCases.PeriodicMesh2D", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMesh2D", path="benchmarks/ReviewCases/PeriodicMesh2D.lean"];
   "benchmarks.ReviewCases.PeriodicMeshSeam" [label="benchmarks.ReviewCases.PeriodicMeshSeam", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMeshSeam", path="benchmarks/ReviewCases/PeriodicMeshSeam.lean"];
@@ -440,6 +444,10 @@ digraph {
   "CFDLean.Exec.NonuniformRefinement" -> "CFDLean.Schemes.Burgers.Nonuniform" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.NonuniformRefinement" -> "CFDLean.Schemes.Euler.Nonuniform" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.NonuniformTransfer" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.PeriodicBurgers" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.PeriodicBurgersRefinement" -> "CFDLean.Exec.PeriodicBurgers" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.PeriodicBurgersRefinement" -> "CFDLean.Exec.PeriodicMUSCLRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.PeriodicBurgersRefinement" -> "CFDLean.Physics.Burgers.Flux" [kind="import", source_layer="Exec", target_layer="Physics"];
   "CFDLean.Exec.PeriodicMUSCL" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicMUSCLRefinement" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicMUSCLRefinement" -> "CFDLean.Schemes.PeriodicScalarMUSCL" [kind="import", source_layer="Exec", target_layer="Schemes"];
@@ -959,6 +967,8 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.NonuniformKernelSmoke" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.NonuniformTransfer" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.PeriodicBurgers" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.PeriodicBurgersRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.PeriodicMUSCLRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1087,9 +1097,13 @@ digraph {
   "FV1DUnifiedDriver" -> "CaseFile.Schema" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV1DUnifiedDriver" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV1DUnifiedDriver" -> "FV1DDriverStages" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "FV2Burgers" -> "CFDLean.Exec.PeriodicBurgers" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV2Burgers" -> "CaseFile.Planar" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "FV2Burgers" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CaseFile.Indexed" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "FV2Main" -> "FV2Burgers" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Entry points", target_layer="Exec"];
@@ -1145,6 +1159,7 @@ digraph {
   "benchmarks.ReviewCases.FixedMeshAssembly" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.FixedMeshReconstruction" -> "CFDLean.Discrete.FixedMeshReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.GradedWeno" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
+  "benchmarks.ReviewCases.PeriodicBurgers" -> "CFDLean.Exec.PeriodicBurgers" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMUSCL" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMesh2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMeshSeam" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

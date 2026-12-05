@@ -1,0 +1,10 @@
+{
+  "schema_version": 2,
+  "model": {"name": "burgers"},
+  "constants": [{"name": "s", "value": "0.5"}],
+  "mesh": {"kind": "periodic-2d", "cells": 64, "shear": 0.5},
+  "initial_condition": {"sampling": {"kind": "gauss", "points": 8}, "u": "1 + sin(2*pi*(x - s*y + y))/4"},
+  "scheme": {"reconstruction": "muscl", "limiter": "barth-jespersen"},
+  "time": {"integrator": "ssprk3", "policy": "adaptive", "cfl": 0.25, "cfl_max": 1, "final_time": 0.75},
+  "output": {"snapshot_every": 20}
+}

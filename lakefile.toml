@@ -48,6 +48,9 @@ name = "e1NativeReplay"
 srcDir = "benchmarks"
 root = "E1NativeReplay"
 
+[[lean_lib]]
+name = "FV2Burgers"
+
 [[lean_exe]]
 name = "fv2d"
 root = "FV2Main"

@@ -354,9 +354,10 @@ bounds can depend on that precision.
 
 Keep this PR as a study. A future E1W-E proposal can use the Xeon
 result as evidence that the route can meet the wall-time target.
-Specify the qualification runner and whether the gate applies to a
-compiled checker. Treat the Python timings as indicative for a
-compiled implementation. Profile the three stage bounds and their
+Use a compiled Lean checker as the future contract's timing vehicle,
+following E1W-B, and specify the qualification runner. The timing
+measurements in this study are for Python oracles and are indicative
+of compiled performance. Profile the three stage bounds and their
 restart composition in each SSPRK3 step. For these fixtures, use fixed
 per-case precision at the measured threshold plus 12 bits as the
 starting policy. Keep decreasing precision experimental.
