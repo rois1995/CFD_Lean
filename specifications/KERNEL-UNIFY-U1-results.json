@@ -50,6 +50,7 @@
       "claim": "Executable advection instance with exact-real correspondence and first-order bounds and L1 nonexpansion",
       "declarations": [],
       "principles": [
+        3,
         7,
         8,
         16,
@@ -58,7 +59,7 @@
     },
     {
       "id": "KU1-D",
-      "claim": "fv1d generic dispatch, native byte replay, advection controls and preserved pin boundaries",
+      "claim": "Generic fv1d dispatch and speed reduction, native byte replay, advection controls and preserved pin boundaries",
       "declarations": [],
       "principles": [
         1,
