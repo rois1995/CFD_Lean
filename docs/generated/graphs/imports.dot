@@ -58,6 +58,7 @@ digraph {
   "CFDLean.Exec.EulerReconstruction" [label="CFDLean.Exec.EulerReconstruction", layer="Exec", module="CFDLean.Exec.EulerReconstruction", path="CFDLean/Exec/EulerReconstruction.lean"];
   "CFDLean.Exec.EulerReconstructionRefinement" [label="CFDLean.Exec.EulerReconstructionRefinement", layer="Exec", module="CFDLean.Exec.EulerReconstructionRefinement", path="CFDLean/Exec/EulerReconstructionRefinement.lean"];
   "CFDLean.Exec.EulerTraces" [label="CFDLean.Exec.EulerTraces", layer="Exec", module="CFDLean.Exec.EulerTraces", path="CFDLean/Exec/EulerTraces.lean"];
+  "CFDLean.Exec.FV.AdvectionRefinement" [label="CFDLean.Exec.FV.AdvectionRefinement", layer="Exec", module="CFDLean.Exec.FV.AdvectionRefinement", path="CFDLean/Exec/FV/AdvectionRefinement.lean"];
   "CFDLean.Exec.FV.EulerCompatibility" [label="CFDLean.Exec.FV.EulerCompatibility", layer="Exec", module="CFDLean.Exec.FV.EulerCompatibility", path="CFDLean/Exec/FV/EulerCompatibility.lean"];
   "CFDLean.Exec.FV.Instances.Advection" [label="CFDLean.Exec.FV.Instances.Advection", layer="Exec", module="CFDLean.Exec.FV.Instances.Advection", path="CFDLean/Exec/FV/Instances/Advection.lean"];
   "CFDLean.Exec.FV.Instances.Burgers" [label="CFDLean.Exec.FV.Instances.Burgers", layer="Exec", module="CFDLean.Exec.FV.Instances.Burgers", path="CFDLean/Exec/FV/Instances/Burgers.lean"];
@@ -65,6 +66,7 @@ digraph {
   "CFDLean.Exec.FV.Kernel" [label="CFDLean.Exec.FV.Kernel", layer="Exec", module="CFDLean.Exec.FV.Kernel", path="CFDLean/Exec/FV/Kernel.lean"];
   "CFDLean.Exec.FV.Mesh" [label="CFDLean.Exec.FV.Mesh", layer="Exec", module="CFDLean.Exec.FV.Mesh", path="CFDLean/Exec/FV/Mesh.lean"];
   "CFDLean.Exec.FV.Periodic1D" [label="CFDLean.Exec.FV.Periodic1D", layer="Exec", module="CFDLean.Exec.FV.Periodic1D", path="CFDLean/Exec/FV/Periodic1D.lean"];
+  "CFDLean.Exec.FV.PeriodicConservation" [label="CFDLean.Exec.FV.PeriodicConservation", layer="Exec", module="CFDLean.Exec.FV.PeriodicConservation", path="CFDLean/Exec/FV/PeriodicConservation.lean"];
   "CFDLean.Exec.FV.PeriodicRefinement" [label="CFDLean.Exec.FV.PeriodicRefinement", layer="Exec", module="CFDLean.Exec.FV.PeriodicRefinement", path="CFDLean/Exec/FV/PeriodicRefinement.lean"];
   "CFDLean.Exec.FV.Reconstruction1D" [label="CFDLean.Exec.FV.Reconstruction1D", layer="Exec", module="CFDLean.Exec.FV.Reconstruction1D", path="CFDLean/Exec/FV/Reconstruction1D.lean"];
   "CFDLean.Exec.FV.SpatialCompatibility" [label="CFDLean.Exec.FV.SpatialCompatibility", layer="Exec", module="CFDLean.Exec.FV.SpatialCompatibility", path="CFDLean/Exec/FV/SpatialCompatibility.lean"];
@@ -438,10 +440,12 @@ digraph {
   "CFDLean.Exec.EulerTraces" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.EulerTraces" -> "CFDLean.Exec.MusclKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.EulerTraces" -> "CFDLean.Schemes.Euler.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
+  "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.Instances.Euler" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.FV.Instances.Advection" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Instances.Advection" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Euler" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -449,7 +453,11 @@ digraph {
   "CFDLean.Exec.FV.Kernel" -> "CFDLean.Exec.FV.Mesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Kernel" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Periodic1D" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Periodic1D" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Periodic1D" -> "CFDLean.Exec.MusclKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.PeriodicConservation" -> "CFDLean.Exec.FV.PeriodicRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.PeriodicConservation" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.PeriodicConservation" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.PeriodicRefinement" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Reconstruction1D" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Reconstruction1D" -> "CFDLean.Exec.ReconstructedKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1003,8 +1011,8 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.Euler2DRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.EulerReconstructionRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.FV.AdvectionRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Library", target_layer="Exec"];
-  "CFDLean" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Instances.Burgers" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Instances.Euler" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.PeriodicRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1234,6 +1242,7 @@ digraph {
   "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.FV.Instances.Euler" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.FV.Reconstruction1D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "scripts.FV1DSmoke" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.JST1Dump" -> "CFDLean" [kind="import", source_layer="Tooling", target_layer="Library"];
   "scripts.MCNStatementDump" -> "CFDLean" [kind="import", source_layer="Tooling", target_layer="Library"];

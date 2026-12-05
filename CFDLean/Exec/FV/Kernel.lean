@@ -75,28 +75,38 @@ def Internal.cellTraces (model : Model α m.Area S) (components : Components α 
     coordinate.pack fun k => reconstruct (fun i => coordinate.unpack (u i) k) c (m.incidences c)[j.val]
   if raw.toArray.all model.testAdmissible then raw else Vector.replicate _ (u c)
 
+structure LiftedTraces (m : Mesh α) (S : Type) where
+  columns : Vector (Array S) m.cells.size
+  size_eq : ∀ j : Fin m.cells.size, columns[j.val].size = (m.incidences m.cells[j]).size
+
+def liftCells (model : Model α m.Area S) (components : Components α S)
+    (reconstruct : ScalarReconstruction m) (stencilCells : m.Cell → Array m.Cell)
+    (u : CellField m S) : LiftedTraces m S where
+  columns := Vector.ofFn fun j : Fin m.cells.size =>
+    (Internal.cellTraces model components reconstruct stencilCells u m.cells[j]).toArray
+  size_eq j := by simp only [Vector.getElem_ofFn, Vector.size_toArray]
+
+def LiftedTraces.get (traces : LiftedTraces m S) (indices : CellIndex m)
+    (incidenceIndex : IncidenceIndex m) (i : m.Incidence) : S :=
+  let owner := m.incidentCell i
+  let j := indices.slot owner
+  let size_eq : traces.columns[j.val].size = (m.incidences owner).size := by
+    rw [traces.size_eq j, indices.cell_at_slot]
+  traces.columns[j.val][(incidenceIndex.slot i).val]'(by rw [size_eq]; exact (incidenceIndex.slot i).isLt)
+
 /-- Apply the selected coordinate map to a whole scalar stencil, then select all cell traces together. -/
 def lift (model : Model α m.Area S) (components : Components α S)
     (reconstruct : ScalarReconstruction m) (stencilCells : m.Cell → Array m.Cell)
     (indices : CellIndex m) (incidenceIndex : IncidenceIndex m)
     (u : CellField m S) : m.Incidence → S :=
-  let cellTraces := Internal.cellTraces model components reconstruct stencilCells u
-  let columns := Vector.ofFn fun j : Fin m.cells.size => (cellTraces m.cells[j]).toArray
-  fun i =>
-    let owner := m.incidentCell i
-    let j := indices.slot owner
-    let size_eq : columns[j.val].size = (m.incidences owner).size := by
-      simp only [columns, Vector.getElem_ofFn, Vector.size_toArray]
-      change (m.incidences m.cells[indices.slot owner]).size = (m.incidences owner).size
-      rw [indices.cell_at_slot]
-    columns[j.val][(incidenceIndex.slot i).val]'(by rw [size_eq]; exact (incidenceIndex.slot i).isLt)
+  (liftCells model components reconstruct stencilCells u).get indices incidenceIndex
 
 theorem lift_apply (model : Model α m.Area S) (components : Components α S)
     (reconstruct : ScalarReconstruction m) (stencilCells : m.Cell → Array m.Cell)
     (indices : CellIndex m) (incidenceIndex : IncidenceIndex m) (u : CellField m S) (i : m.Incidence) :
     lift model components reconstruct stencilCells indices incidenceIndex u i =
       (Internal.cellTraces model components reconstruct stencilCells u (m.incidentCell i)).get (incidenceIndex.slot i) := by
-  unfold lift
+  unfold lift LiftedTraces.get liftCells
   simp only [Vector.getElem_ofFn]
   have same : (Internal.cellTraces model components reconstruct stencilCells u
     (m.cells[indices.slot (m.incidentCell i)])).toArray =
@@ -186,9 +196,13 @@ def Internal.addFace (model : Model α m.Area S) (indices : CellIndex m)
   | .inr _ => updated
 
 /-- Use one transfer per ordered face. For a self-face, subtract from the updated owner slot. -/
-def scatter (model : Model α m.Area S) (indices : CellIndex m) (flux : m.Face → S) : CellField m S :=
-  let sums := m.orderedFaces.foldl (fun acc f => Internal.addFace model indices acc f (flux f))
+def scatterSlots (model : Model α m.Area S) (indices : CellIndex m) (flux : m.Face → S) :
+    Vector S m.cells.size :=
+  m.orderedFaces.foldl (fun acc f => Internal.addFace model indices acc f (flux f))
     (Vector.replicate _ model.zero)
+
+def scatter (model : Model α m.Area S) (indices : CellIndex m) (flux : m.Face → S) : CellField m S :=
+  let sums := scatterSlots model indices flux
   fun c => sums[indices.slot c]
 
 def Internal.assemble (reduce : (m.Face → S) → CellField m S)

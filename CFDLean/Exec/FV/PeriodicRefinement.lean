@@ -59,7 +59,7 @@ theorem scatter_eq_gather (hZero : model.zero = 0) (hAdd : model.add = (· + ·)
     (hSub : model.sub = (· - ·)) (flux : Fin n → S) :
     scatter (m := mesh width one) model (cellIndex width one) flux = gather model.sub flux := by
   funext c
-  unfold scatter
+  unfold scatter scatterSlots
   rw [← Array.foldl_toList]
   change (((Array.ofFn (id : Fin n → Fin n)).toList).foldl
     (fun (acc : Vector S (mesh width one).cells.size) f =>

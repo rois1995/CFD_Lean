@@ -4,6 +4,7 @@ import CFDLean.Exec.FV.Instances.Burgers
 import CFDLean.Exec.FV.Instances.Euler
 import CFDLean.Exec.FV.Reconstruction1D
 import CFDLean.Exec.FV.Tableau
+import CFDLean.Exec.LimiterKernel
 
 namespace CFDLean.ReviewCases.UnifiedFV
 
@@ -19,26 +20,39 @@ local instance : Scalar Rat where
   quarter := 1 / 4
   threeQuarters := 3 / 4
 
+local instance : ScalarSign Rat where
+  isPos x := decide (0 < x)
+
 private def widths : Vector Rat 3 := #v[1 / 4, 1 / 2, 1 / 4]
 private def initial : Vector Rat 3 := #v[1, 2, -1]
 
-private def advectionFE {n : Nat} (widths u : Vector Rat n) (velocity : Rat) : Vector Rat n :=
-  let width (i : Fin n) := widths[i]
-  let mesh := Periodic1D.mesh width (1 : Rat)
-  let cells := Periodic1D.cellIndex width 1
-  let sides := Periodic1D.incidenceIndex width 1
-  let model := Instances.advection velocity
-  let traces := lift (m := mesh) model (scalarComponents Rat) firstOrder
-    (fun c => #[c]) cells sides
-  let residual := fvResidual (m := mesh) model cells traces (upwind (fun area : Rat => velocity * area))
-    (fun _ _ tag _ => nomatch tag)
-  let op := fvOperator (m := mesh) model 1 residual
-  Vector.ofFn (advanceFV (m := mesh) model op 0 (1 / 8) (fun i => u.get i))
+private def advection {n : Nat} (widths u : Vector Rat n) (velocity : Rat)
+    (scheme : ShuOsherTableau Rat) : Vector Rat n :=
+  Periodic1D.advectionRun (fun i => widths[i]) velocity firstOrder scheme 0 (1 / 8) (fun i => u[i])
 
-#guard advectionFE widths initial 1 == #v[0, 7 / 4, 1 / 2]
-#guard advectionFE widths initial (-1) == #v[3 / 2, 5 / 4, 0]
-#guard advectionFE widths initial 0 == initial
-#guard advectionFE #v[1] #v[2] 1 == #v[2]
+#guard advection widths initial 1 feTableau == #v[0, 7 / 4, 1 / 2]
+#guard advection widths initial (-1) feTableau == #v[3 / 2, 5 / 4, 0]
+#guard advection widths initial 0 feTableau == initial
+#guard advection #v[1] #v[2] 1 feTableau == #v[2]
+#guard advection widths initial 1 (ssprk2Tableau 1) == #v[5 / 8, 53 / 32, 1 / 16]
+#guard advection widths initial (-1) (ssprk2Tableau 1) == #v[19 / 16, 47 / 32, -1 / 8]
+#guard advection widths initial 1 (ssprk3Tableau 1) == #v[43 / 96, 659 / 384, 23 / 192]
+#guard advection widths initial (-1) (ssprk3Tableau 1) == #v[245 / 192, 553 / 384, -5 / 32]
+#guard advection widths initial 0 (ssprk3Tableau 1) == initial
+
+private def advectionPreservesConstants (width : Fin 5 → Rat) : Bool :=
+  let limiters : List Limiter := [.none, .minmod, .mc, .superbee, .vanLeer, .vanAlbada]
+  let reconstructions : List (ScalarReconstruction (Periodic1D.mesh width 1)) :=
+    firstOrder :: Periodic1D.wenoJS5 (width := width) (unitArea := 1) 1 :: limiters.map (fun limiter =>
+      Periodic1D.muscl (width := width) (unitArea := 1) (limiterSlope limiter))
+  let schedules := [feTableau (α := Rat), ssprk2Tableau 1, ssprk3Tableau 1]
+  [-1, 0, 1].all fun velocity =>
+    reconstructions.all fun reconstruct => schedules.all fun scheme =>
+      Periodic1D.advectionRun width velocity reconstruct scheme 0 (1 / 16) (fun _ => 2) ==
+        #v[2, 2, 2, 2, 2]
+
+#guard advectionPreservesConstants (fun i => (#v[1 / 8, 1 / 4, 1 / 8, 1 / 4, 1 / 4] : Vector Rat 5)[i])
+#guard advectionPreservesConstants (fun _ => 1 / 5)
 
 #guard rusanov (Instances.burgers (α := Rat)) (1 / 2) 1 1 2 == Scalar.rusanov (1 : Rat) 2
 
