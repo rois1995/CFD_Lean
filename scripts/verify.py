@@ -1610,6 +1610,7 @@ def main(record_raw_types=False):
                                      "benchmarks/FV1DDriverStageReplay.lean", "benchmarks/FV2DDriverStageReplay.lean",
                                      "benchmarks/FV2DIndexedCaseReplay.lean",
                                      "benchmarks/ReviewCases/e1w_study_oracle.py",
+                                     "benchmarks/ReviewCases/e1w_euler_basis_oracle.py",
                                      "benchmarks/fv2d/indexed-case-output-baseline.json",
                                      "benchmarks/fv1d/burgers-uniform.txt",
                                      "benchmarks/fv1d/burgers-uniform-unified.txt",

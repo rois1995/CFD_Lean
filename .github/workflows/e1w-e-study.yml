@@ -1,0 +1,103 @@
+name: E1W-E study replay
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - .github/workflows/e1w-e-study.yml
+      - benchmarks/ReviewCases/e1*.py
+      - benchmarks/fv1d/euler-density-wave.json
+      - references/E1W-E-study.md
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e1w-e-study-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {suite: gate, case: both, n: 64, cfl: 0.5, method: both}
+          - {suite: qualify, case: reference-wave, n: 64, cfl: 0.5, method: fe}
+          - {suite: qualify, case: reference-wave, n: 64, cfl: 0.5, method: ssprk3}
+          - {suite: qualify, case: perturbed-wave, n: 64, cfl: 0.5, method: fe}
+          - {suite: qualify, case: perturbed-wave, n: 64, cfl: 0.5, method: ssprk3}
+          - {suite: qualify, case: shock, n: 16, cfl: 0.5, method: fe}
+          - {suite: qualify, case: shock, n: 16, cfl: 0.5, method: ssprk3}
+          - {suite: qualify, case: shock, n: 64, cfl: 0.5, method: fe}
+          - {suite: qualify, case: shock, n: 64, cfl: 0.5, method: ssprk3}
+          - {suite: scaling, case: reference-wave, n: 16, cfl: 0.5, method: fe}
+          - {suite: scaling, case: reference-wave, n: 64, cfl: 0.5, method: fe}
+          - {suite: scaling, case: reference-wave, n: 256, cfl: 0.5, method: fe}
+          - {suite: baseline, case: reference-wave, n: 64, cfl: 0.5, method: both}
+          - {suite: baseline, case: reference-wave, n: 64, cfl: 0.1, method: both}
+          - {suite: baseline, case: shock, n: 16, cfl: 0.5, method: both}
+          - {suite: baseline, case: shock, n: 64, cfl: 0.5, method: both}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Record revision and runtime
+        run: |
+          mkdir e1w-e-replay
+          {
+            git rev-parse HEAD
+            sha256sum benchmarks/ReviewCases/e1{e_euler,i_burgers,p_propagation,s_ssprk3,w_study,w_euler_basis}_oracle.py
+            sha256sum benchmarks/fv1d/euler-density-wave.json
+            python3 --version
+            uname -sm
+            lscpu | awk -F: '/^Model name/ {print $2}'
+          } | tee e1w-e-replay/environment.txt
+      - name: Check controls
+        run: python3 benchmarks/ReviewCases/e1w_euler_basis_oracle.py check | tee e1w-e-replay/check.txt
+      - name: Replay study fixture
+        env:
+          STUDY_SUITE: ${{ matrix.suite }}
+          STUDY_CASE: ${{ matrix.case }}
+          STUDY_N: ${{ matrix.n }}
+          STUDY_CFL: ${{ matrix.cfl }}
+          STUDY_METHOD: ${{ matrix.method }}
+        run: |
+          oracle=benchmarks/ReviewCases/e1w_euler_basis_oracle.py
+          {
+            case "$STUDY_SUITE" in
+              gate)
+                python3 "$oracle" reference-wave 64 0.5 fe shadow --bits 105
+                python3 "$oracle" reference-wave 64 0.5 ssprk3 shadow --bits 103
+                python3 "$oracle" shock 64 0.5 fe shadow --bits 222
+                python3 "$oracle" shock 64 0.5 ssprk3 shadow --bits 167
+                ;;
+              qualify)
+                python3 "$oracle" "$STUDY_CASE" "$STUDY_N" "$STUDY_CFL" "$STUDY_METHOD" qualify
+                ;;
+              scaling)
+                for steps in 250 500 1000 2000; do
+                  python3 "$oracle" "$STUDY_CASE" "$STUDY_N" "$STUDY_CFL" fe shadow --steps "$steps"
+                done
+                ;;
+              baseline)
+                for method in fe ssprk3; do
+                  for technique in naive a c characteristic; do
+                    python3 "$oracle" "$STUDY_CASE" "$STUDY_N" "$STUDY_CFL" "$method" "$technique"
+                  done
+                done
+                ;;
+            esac
+          } | tee e1w-e-replay/results.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: e1w-e-${{ matrix.suite }}-${{ matrix.case }}-${{ matrix.n }}-${{ matrix.cfl }}-${{ matrix.method }}
+          path: e1w-e-replay
+          if-no-files-found: error
