@@ -269,6 +269,9 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
 - [x] Record the [independent E1E scope freeze](../reviews/E1E/Contract_Freeze.md).
 - [x] Implement the [E1E Euler trajectory checker and case evidence](../references/E1E.md).
 - [x] Record [independent E1E implementation acceptance](../reviews/E1E/Acceptance.md).
+- [x] Record [independent E1W-B implementation acceptance](../reviews/E1W-B/Acceptance.md).
+- [ ] Scope E1W-B case-file integration for `fv1d`, including all five SSPRK3 stage-output
+  arrays per step. Consider an optional per-cell budget for fine grids.
 
 The Burgers array kernels already use `Scalar α`, with `ScalarSign α` where a limiter needs a sign test. The current
 refinement theorems cover the kernel interpreted over `ℝ`. The native driver selects Lean `Float` (binary64). E1 starts

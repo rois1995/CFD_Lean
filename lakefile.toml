@@ -106,3 +106,8 @@ root = "CaseCheckMain"
 name = "fv1dStageReplay"
 srcDir = "benchmarks"
 root = "FV1DDriverStageReplay"
+
+[[lean_exe]]
+name = "e1WBReplay"
+srcDir = "benchmarks"
+root = "E1WBReplay"

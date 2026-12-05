@@ -330,6 +330,41 @@
       "path": "CFDLean/Exec/E1/PropagationChecker.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.RestartArithmetic",
+      "label": "CFDLean.Exec.E1.RestartArithmetic",
+      "module": "CFDLean.Exec.E1.RestartArithmetic",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/RestartArithmetic.lean"
+    },
+    {
+      "id": "CFDLean.Exec.E1.RestartChecker",
+      "label": "CFDLean.Exec.E1.RestartChecker",
+      "module": "CFDLean.Exec.E1.RestartChecker",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/RestartChecker.lean"
+    },
+    {
+      "id": "CFDLean.Exec.E1.RestartGuard",
+      "label": "CFDLean.Exec.E1.RestartGuard",
+      "module": "CFDLean.Exec.E1.RestartGuard",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/RestartGuard.lean"
+    },
+    {
+      "id": "CFDLean.Exec.E1.RestartSoundness",
+      "label": "CFDLean.Exec.E1.RestartSoundness",
+      "module": "CFDLean.Exec.E1.RestartSoundness",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/RestartSoundness.lean"
+    },
+    {
+      "id": "CFDLean.Exec.E1.RestartTrajectory",
+      "label": "CFDLean.Exec.E1.RestartTrajectory",
+      "module": "CFDLean.Exec.E1.RestartTrajectory",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/RestartTrajectory.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.SSPRK3",
       "label": "CFDLean.Exec.E1.SSPRK3",
       "module": "CFDLean.Exec.E1.SSPRK3",
@@ -1415,6 +1450,13 @@
       "path": "CFDLean/Schemes/Burgers/NonuniformControls.lean"
     },
     {
+      "id": "CFDLean.Schemes.Burgers.RestartContraction",
+      "label": "CFDLean.Schemes.Burgers.RestartContraction",
+      "module": "CFDLean.Schemes.Burgers.RestartContraction",
+      "layer": "Schemes",
+      "path": "CFDLean/Schemes/Burgers/RestartContraction.lean"
+    },
+    {
       "id": "CFDLean.Schemes.Burgers.Rusanov",
       "label": "CFDLean.Schemes.Burgers.Rusanov",
       "module": "CFDLean.Schemes.Burgers.Rusanov",
@@ -2085,6 +2127,13 @@
       "module": "benchmarks.E1TrajectoryReplay",
       "layer": "Benchmarks",
       "path": "benchmarks/E1TrajectoryReplay.lean"
+    },
+    {
+      "id": "benchmarks.E1WBReplay",
+      "label": "benchmarks.E1WBReplay",
+      "module": "benchmarks.E1WBReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1WBReplay.lean"
     },
     {
       "id": "benchmarks.FV1DDriverStageReplay",
@@ -2763,6 +2812,69 @@
     {
       "source": "CFDLean.Exec.E1.PropagationChecker",
       "target": "CFDLean.Exec.E1.Budget",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.RestartArithmetic",
+      "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.RestartArithmetic",
+      "target": "CFDLean.Exec.E1.IntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.RestartArithmetic",
+      "target": "CFDLean.Exec.E1.RestartTrajectory",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.RestartChecker",
+      "target": "CFDLean.Exec.E1.RestartArithmetic",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.RestartChecker",
+      "target": "CFDLean.Exec.E1.RestartGuard",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.RestartGuard",
+      "target": "CFDLean.Exec.E1.DyadicInterval",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.RestartGuard",
+      "target": "CFDLean.Schemes.Burgers.RestartContraction",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Exec.E1.RestartSoundness",
+      "target": "CFDLean.Exec.E1.RestartChecker",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.RestartTrajectory",
+      "target": "CFDLean.Exec.E1.Propagation",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -5316,6 +5428,13 @@
       "target_layer": "Schemes"
     },
     {
+      "source": "CFDLean.Schemes.Burgers.RestartContraction",
+      "target": "CFDLean.Schemes.Burgers.RusanovContraction",
+      "kind": "import",
+      "source_layer": "Schemes",
+      "target_layer": "Schemes"
+    },
+    {
       "source": "CFDLean.Schemes.Burgers.Rusanov",
       "target": "CFDLean.Physics.Burgers.Flux",
       "kind": "import",
@@ -6647,6 +6766,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.E1.RestartSoundness",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.E1.SSPRK3",
       "kind": "import",
       "source_layer": "Library",
@@ -7971,6 +8097,13 @@
     {
       "source": "benchmarks.E1SSPRK3Replay",
       "target": "CFDLean.Exec.E1.SSPRK3Checker",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.E1WBReplay",
+      "target": "CFDLean.Exec.E1.RestartSoundness",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
