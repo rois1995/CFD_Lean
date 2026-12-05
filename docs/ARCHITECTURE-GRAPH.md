@@ -3,7 +3,7 @@
 
 An arrow points from the importing layer to the layer it depends on. Layer edges summarize direct imports between distinct layers.
 
-The module graph contains 336 modules and 856 direct imports from the library, entry points, verification, benchmarks and tooling. The generator checks that the mathematical layers have no direct imports from Exec.
+The module graph contains 345 modules and 878 direct imports from the library, entry points, verification, benchmarks and tooling. The generator checks that the mathematical layers have no direct imports from Exec.
 
 [Architecture guide](../ARCHITECTURE.md) · [GRAPHML](generated/graphs/imports.graphml) · [DOT](generated/graphs/imports.dot) · [JSON](generated/graphs/imports.json) · [Layer data](generated/imports.json) · [Mermaid source](generated/imports.mmd)
 
@@ -79,7 +79,7 @@ flowchart TD
 | --- | --- | ---: |
 | Benchmarks | Discrete | 6 |
 | Benchmarks | Entry points | 4 |
-| Benchmarks | Exec | 29 |
+| Benchmarks | Exec | 34 |
 | Benchmarks | Schemes | 2 |
 | Discrete | Geometry | 1 |
 | Discrete | Schemes | 4 |
@@ -99,7 +99,7 @@ flowchart TD
 | Geometry | Schemes | 1 |
 | Library | Discrete | 24 |
 | Library | Entropy | 6 |
-| Library | Exec | 42 |
+| Library | Exec | 47 |
 | Library | Foundations | 3 |
 | Library | Geometry | 11 |
 | Library | Papers | 1 |
