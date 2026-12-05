@@ -38,6 +38,36 @@ where
         | .blend a left b right => blendAction label a previous[left] b previous[right]
       return previous.push value
 
+/-- Transport the pure tableau through a representation that preserves FE and blend. -/
+theorem runTableau_id_map {α T X Y : Type} (tab : ShuOsherTableau α)
+    (stageTime : α → T → T → T) (observe : X → Y)
+    (feX : FEAction Id (Fin tab.count) T X) (blendX : BlendAction Id (Fin tab.count) α X)
+    (feY : FEAction Id (Fin tab.count) T Y) (blendY : BlendAction Id (Fin tab.count) α Y)
+    (mapFE : ∀ label time dt x, observe (feX label time dt x) = feY label time dt (observe x))
+    (mapBlend : ∀ label a x b y, observe (blendX label a x b y) =
+      blendY label a (observe x) b (observe y)) (time dt : T) (initial : X) :
+    observe (runTableau tab stageTime feX blendX time dt initial) =
+      runTableau tab stageTime feY blendY time dt (observe initial) := by
+  have readMap {count : Nat} (values : Vector X count) (index : Fin count) :
+      (values.map observe)[index] = observe values[index] := by
+    change (values.map observe)[index.val] = observe values[index.val]
+    exact Vector.getElem_map observe index.isLt
+  have mapped (count : Nat) (bound : count ≤ tab.count) :
+      (runTableau.evaluate tab stageTime feX blendX time dt initial count bound : Vector X (count + 1)).map observe =
+        runTableau.evaluate tab stageTime feY blendY time dt (observe initial) count bound := by
+    induction count with
+    | zero => simp only [runTableau.evaluate, pure, Vector.map_singleton]
+    | succ k ih =>
+      simp only [runTableau.evaluate, pure, bind, Id.instMonad]
+      have previous := ih (Nat.le_trans (Nat.le_succ k) bound)
+      rw [← previous]
+      cases tab.instruction ⟨k, bound⟩
+      · simp only [Vector.map_push, readMap, mapFE]
+      · simp only [Vector.map_push, readMap, mapBlend]
+  simpa only [runTableau, pure, bind, Id.instMonad, readMap] using
+    congrArg (fun values : Vector Y (tab.count + 1) => values[tab.output])
+      (mapped tab.count (Nat.le_refl _))
+
 open Scalar
 
 def feTableau {α : Type} [Zero α] : ShuOsherTableau α where

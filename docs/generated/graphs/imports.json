@@ -414,6 +414,20 @@
       "path": "CFDLean/Exec/EulerTraces.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Advection1D",
+      "label": "CFDLean.Exec.FV.Advection1D",
+      "module": "CFDLean.Exec.FV.Advection1D",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Advection1D.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.AdvectionRefinement",
+      "label": "CFDLean.Exec.FV.AdvectionRefinement",
+      "module": "CFDLean.Exec.FV.AdvectionRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/AdvectionRefinement.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.EulerCompatibility",
       "label": "CFDLean.Exec.FV.EulerCompatibility",
       "module": "CFDLean.Exec.FV.EulerCompatibility",
@@ -461,6 +475,13 @@
       "module": "CFDLean.Exec.FV.Periodic1D",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Periodic1D.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.PeriodicConservation",
+      "label": "CFDLean.Exec.FV.PeriodicConservation",
+      "module": "CFDLean.Exec.FV.PeriodicConservation",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/PeriodicConservation.lean"
     },
     {
       "id": "CFDLean.Exec.FV.PeriodicRefinement",
@@ -3076,6 +3097,41 @@
       "target_layer": "Schemes"
     },
     {
+      "source": "CFDLean.Exec.FV.Advection1D",
+      "target": "CFDLean.Exec.FV.Instances.Advection",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Advection1D",
+      "target": "CFDLean.Exec.FV.Periodic1D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Advection1D",
+      "target": "CFDLean.Exec.FV.Tableau",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.AdvectionRefinement",
+      "target": "CFDLean.Exec.FV.Advection1D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.AdvectionRefinement",
+      "target": "CFDLean.Exec.FV.PeriodicConservation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.EulerCompatibility",
       "target": "CFDLean.Exec.FV.Instances.Euler",
       "kind": "import",
@@ -3155,6 +3211,27 @@
     {
       "source": "CFDLean.Exec.FV.Periodic1D",
       "target": "CFDLean.Exec.MusclKernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.PeriodicConservation",
+      "target": "CFDLean.Exec.FV.PeriodicRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.PeriodicConservation",
+      "target": "CFDLean.Exec.FV.Tableau",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.PeriodicConservation",
+      "target": "CFDLean.Exec.RealScalar",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7032,14 +7109,14 @@
     },
     {
       "source": "CFDLean",
-      "target": "CFDLean.Exec.FV.EulerCompatibility",
+      "target": "CFDLean.Exec.FV.AdvectionRefinement",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"
     },
     {
       "source": "CFDLean",
-      "target": "CFDLean.Exec.FV.Instances.Advection",
+      "target": "CFDLean.Exec.FV.EulerCompatibility",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"
@@ -8614,7 +8691,7 @@
     },
     {
       "source": "benchmarks.ReviewCases.UnifiedFV",
-      "target": "CFDLean.Exec.FV.Instances.Advection",
+      "target": "CFDLean.Exec.FV.Advection1D",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
@@ -8643,6 +8720,13 @@
     {
       "source": "benchmarks.ReviewCases.UnifiedFV",
       "target": "CFDLean.Exec.FV.Tableau",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.UnifiedFV",
+      "target": "CFDLean.Exec.LimiterKernel",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

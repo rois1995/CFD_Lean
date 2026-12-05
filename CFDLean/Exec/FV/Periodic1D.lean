@@ -60,17 +60,32 @@ def gather {S : Type} (sub : S → S → S) (transfer : Fin n → S) : Fin n →
   simp [gather, Vector.get]
   rfl
 
+def _root_.CFDLean.Exec.FV.Internal.periodicOperator [Div α] {S : Type}
+    (profile : Internal.ArithmeticProfile) (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) : SemiDiscrete α (Fin n → S) :=
+  let m := mesh width one
+  let indices := cellIndex width one
+  let traces := lift (m := m) model coordinates reconstruct stencilCells indices (incidenceIndex width one)
+  let residual := Internal.fvResidualProfile (m := m) profile model indices (gather model.sub) traces flux
+    (fun _ _ tag _ => nomatch tag)
+  fvOperator (m := m) model one residual
+
+/-- Assemble the canonical periodic FV operator with the caller's numerical transfer. -/
+def periodicOperator [Div α] {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) : SemiDiscrete α (Fin n → S) :=
+  Internal.periodicOperator .canonical width one model coordinates reconstruct stencilCells flux
+
 def _root_.CFDLean.Exec.FV.Internal.periodicStep [Scalar α] {S : Type} (profile : Internal.ArithmeticProfile)
     (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
     (reconstruct : ScalarReconstruction (mesh width one))
     (stencilCells : Fin n → Array (Fin n)) (half time dt : α) (u : Fin n → S) : Fin n → S :=
-  let m := mesh width one
-  let indices := cellIndex width one
-  let traces := lift (m := m) model coordinates reconstruct stencilCells indices (incidenceIndex width one)
   let flux := Internal.rusanovProfile profile model coordinates half
-  let residual := Internal.fvResidualProfile (m := m) profile model indices (gather model.sub) traces flux
-    (fun _ _ tag _ => nomatch tag)
-  Internal.advanceProfile (m := m) profile model coordinates (fvOperator (m := m) model one residual) time dt u
+  let op := Internal.periodicOperator profile width one model coordinates reconstruct stencilCells flux
+  Internal.advanceProfile (m := mesh width one) profile model coordinates op time dt u
 
 theorem lift_pair {S : Type} (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
     (reconstruct : ScalarReconstruction (mesh width one)) (stencil : Fin n → Array (Fin n))

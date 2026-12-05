@@ -91,7 +91,7 @@ theorem advanceGather_eq_profile (model : FV1D.Model α S) (zero : S) (valid : S
   apply congrArg (Array.ofFn (n := u.size))
   funext i
   rw [gatherTracePairs]
-  simp only [Internal.periodicStep, Internal.advanceProfile, advanceFV, fvOperator, Internal.fvResidualProfile,
+  simp only [Internal.periodicStep, Internal.periodicOperator, Internal.advanceProfile, advanceFV, fvOperator, Internal.fvResidualProfile,
     Internal.assemble, Periodic1D.gather_apply, transfers, facePair]
   rw [hTrace, hTrace, hTrace, hTrace, nextOfPrevious]
   rfl
@@ -120,7 +120,7 @@ private theorem uniformStep {n : Nat} (dx one half time dt : α) (u : Fin n → 
     u i + dt * (-(Scalar.rusanov (reconstruct u i (i, true)) (reconstruct u (nextIdx i) (nextIdx i, false)) -
       Scalar.rusanov (reconstruct u (prevIdx i) (prevIdx i, true))
         (reconstruct u (nextIdx (prevIdx i)) (nextIdx (prevIdx i), false))) / dx) := by
-  simp only [Internal.periodicStep, Internal.advanceProfile, fvOperator,
+  simp only [Internal.periodicStep, Internal.periodicOperator, Internal.advanceProfile, fvOperator,
     Internal.fvResidualProfile, Internal.assemble, Periodic1D.gather_apply, transfers, facePair]
   rw [liftedScalar, liftedScalar, liftedScalar, liftedScalar]
   rw [legacyRusanov _ rfl, legacyRusanov _ rfl]
@@ -168,7 +168,7 @@ private theorem gradedStep {n : Nat} (width : Fin n → α) (one half time dt : 
     u i - dt / width i * (Scalar.rusanov (reconstruct u i (i, true)) (reconstruct u (nextIdx i) (nextIdx i, false)) -
       Scalar.rusanov (reconstruct u (prevIdx i) (prevIdx i, true))
         (reconstruct u (nextIdx (prevIdx i)) (nextIdx (prevIdx i), false))) := by
-  simp only [Internal.periodicStep, Internal.advanceProfile, advanceFV, fvOperator,
+  simp only [Internal.periodicStep, Internal.periodicOperator, Internal.advanceProfile, advanceFV, fvOperator,
     Internal.fvResidualProfile, Internal.assemble, Periodic1D.gather_apply, transfers, facePair]
   rw [liftedScalar, liftedScalar, liftedScalar, liftedScalar]
   rw [legacyRusanov _ rfl, legacyRusanov _ rfl]
