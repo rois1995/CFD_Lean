@@ -75,6 +75,13 @@ def controls : IO Unit := do
       match runCheck method 1 0 plateau records with
       | .error e => throw (IO.userError s!"plateau rejected: {repr e}")
       | .ok r => unless r.reports == [⟨0, 0, 0⟩] do throw (IO.userError "plateau has a defect")
+  let lo := view 3 (#[-1, 7/4, -1] : Array ℚ)
+  let hi := view 3 (#[-1, 2, -1] : Array ℚ)
+  let loNext := ratEuler 1 (1/4) lo
+  let hiNext := ratEuler 1 (1/4) hi
+  unless loNext 1 = 35/64 && hiNext 1 = 1/2 &&
+      ratDistance loNext hiNext > ratDistance lo hi do
+    throw (IO.userError "the half-CFL counterexample must expand L¹")
   let negZero := Float.ofBits 0x8000000000000000
   match runCheck .forwardEuler 1 0 #[negZero] #[⟨0, #[#[negZero]]⟩] with
   | .ok r => unless r.reports == [⟨0, 0, 0⟩] do throw (IO.userError "zero has a defect")
