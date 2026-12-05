@@ -7,7 +7,7 @@ namespace CFDLean.Exec.FV.Periodic1D
 
 variable {α : Type} {n : Nat} [Add α] [Zero α]
 
-def mesh (width : Fin n → α) (unitArea : α) : Mesh α where
+abbrev mesh (width : Fin n → α) (unitArea : α) : Mesh α where
   Cell := Fin n
   Face := Fin n
   Edge := Empty
@@ -30,10 +30,10 @@ def mesh (width : Fin n → α) (unitArea : α) : Mesh α where
   neighbor := fun i => .inl (nextIdx i, false)
 
 def cellIndex (width : Fin n → α) (unitArea : α) : CellIndex (mesh width unitArea) where
-  slot := fun i => ⟨i.val, by simpa [mesh] using i.isLt⟩
+  slot := fun i => ⟨i.val, by simp⟩
   cell_at_slot := by
     intro i
-    change (Array.ofFn (id : Fin n → Fin n))[i.val]'(by simpa using i.isLt) = i
+    change (Array.ofFn (id : Fin n → Fin n))[i.val]'(by simp) = i
     rw [Array.getElem_ofFn]
     exact Fin.ext rfl
   slot_of_cell := by
@@ -59,5 +59,42 @@ def gather {S : Type} (sub : S → S → S) (transfer : Fin n → S) : Fin n →
     gather sub transfer i = sub (transfer i) (transfer (prevIdx i)) := by
   simp [gather, Vector.get]
   rfl
+
+def _root_.CFDLean.Exec.FV.Internal.periodicStep [Scalar α] {S : Type} (profile : Internal.ArithmeticProfile)
+    (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one))
+    (stencilCells : Fin n → Array (Fin n)) (half time dt : α) (u : Fin n → S) : Fin n → S :=
+  let m := mesh width one
+  let indices := cellIndex width one
+  let traces := lift (m := m) model coordinates reconstruct stencilCells indices (incidenceIndex width one)
+  let flux := Internal.rusanovProfile profile model coordinates half
+  let residual := Internal.fvResidualProfile (m := m) profile model indices (gather model.sub) traces flux
+    (fun _ _ tag _ => nomatch tag)
+  Internal.advanceProfile (m := m) profile model coordinates (fvOperator (m := m) model one residual) time dt u
+
+theorem lift_pair {S : Type} (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencil : Fin n → Array (Fin n))
+    (u : Fin n → S) (cell : Fin n) (side : Bool) (hMap : model.variableMap = none) :
+    let raw (b : Bool) := coordinates.pack fun k =>
+      reconstruct (fun j => coordinates.unpack (u j) k) cell (cell, b)
+    lift (m := mesh width one) model coordinates reconstruct stencil
+      (cellIndex width one) (incidenceIndex width one) u (cell, side) =
+      if model.testAdmissible (raw false) && model.testAdmissible (raw true)
+        then raw side else u cell := by
+  rw [lift_apply]
+  unfold Internal.cellTraces
+  rw [hMap]
+  let raw (b : Bool) := coordinates.pack fun k =>
+    reconstruct (fun j => coordinates.unpack (u j) k) cell (cell, b)
+  have both : (#[raw false, raw true] : Array S).all model.testAdmissible =
+      (model.testAdmissible (raw false) && model.testAdmissible (raw true)) := by
+    change ([raw false, raw true].toArray).all model.testAdmissible = _
+    simp
+  change (if (#[raw false, raw true] : Array S).all model.testAdmissible then
+      #v[raw false, raw true] else Vector.replicate 2 (u cell)).get
+      ⟨if side then 1 else 0, by cases side <;> decide⟩ =
+    if model.testAdmissible (raw false) && model.testAdmissible (raw true) then raw side else u cell
+  rw [both]
+  cases side <;> split <;> rfl
 
 end CFDLean.Exec.FV.Periodic1D

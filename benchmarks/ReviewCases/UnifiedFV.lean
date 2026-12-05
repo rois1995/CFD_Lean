@@ -28,7 +28,7 @@ private def advectionFE {n : Nat} (widths u : Vector Rat n) (velocity : Rat) : V
   let cells := Periodic1D.cellIndex width 1
   let sides := Periodic1D.incidenceIndex width 1
   let model := Instances.advection velocity
-  let traces := lift (m := mesh) model (scalarComponents Rat) Periodic1D.firstOrder
+  let traces := lift (m := mesh) model (scalarComponents Rat) firstOrder
     (fun c => #[c]) cells sides
   let residual := fvResidual (m := mesh) model cells traces (upwind (fun area : Rat => velocity * area))
     (fun _ _ tag _ => nomatch tag)
@@ -47,7 +47,7 @@ private def eulerFallback : Rat × Rat :=
   let mesh := Periodic1D.mesh width 1
   let cells := Periodic1D.cellIndex width 1
   let sides := Periodic1D.incidenceIndex width 1
-  let model := Instances.euler (7 / 5 : Rat) id (fun u => 0 < u 0) (fun u => decide (0 < u 0))
+  let model := Instances.euler (7 / 5 : Rat) id
   let mean (_ : mesh.Cell) := FV1D.triple (1 : Rat) 0 2
   let reconstruct : ScalarReconstruction mesh := fun values cell side =>
     if side.2 then 0 else values cell + 2

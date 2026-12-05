@@ -414,6 +414,13 @@
       "path": "CFDLean/Exec/EulerTraces.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.EulerCompatibility",
+      "label": "CFDLean.Exec.FV.EulerCompatibility",
+      "module": "CFDLean.Exec.FV.EulerCompatibility",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/EulerCompatibility.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Instances.Advection",
       "label": "CFDLean.Exec.FV.Instances.Advection",
       "module": "CFDLean.Exec.FV.Instances.Advection",
@@ -454,6 +461,13 @@
       "module": "CFDLean.Exec.FV.Periodic1D",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Periodic1D.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.PeriodicRefinement",
+      "label": "CFDLean.Exec.FV.PeriodicRefinement",
+      "module": "CFDLean.Exec.FV.PeriodicRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/PeriodicRefinement.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Reconstruction1D",
@@ -3062,6 +3076,27 @@
       "target_layer": "Schemes"
     },
     {
+      "source": "CFDLean.Exec.FV.EulerCompatibility",
+      "target": "CFDLean.Exec.FV.Instances.Euler",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.EulerCompatibility",
+      "target": "CFDLean.Exec.FV.SpatialCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.EulerCompatibility",
+      "target": "CFDLean.Exec.FV.TimeCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Instances.Advection",
       "target": "CFDLean.Exec.FV.Kernel",
       "kind": "import",
@@ -3125,6 +3160,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.PeriodicRefinement",
+      "target": "CFDLean.Exec.FV.Periodic1D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Reconstruction1D",
       "target": "CFDLean.Exec.FV.Periodic1D",
       "kind": "import",
@@ -3140,14 +3182,14 @@
     },
     {
       "source": "CFDLean.Exec.FV.SpatialCompatibility",
-      "target": "CFDLean.Exec.FV.Periodic1D",
+      "target": "CFDLean.Exec.FV.Reconstruction1D",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV.SpatialCompatibility",
-      "target": "CFDLean.Exec.ReconstructedKernel",
+      "target": "CFDLean.Exec.FV.TimeCompatibility",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6990,6 +7032,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.FV.EulerCompatibility",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.FV.Instances.Advection",
       "kind": "import",
       "source_layer": "Library",
@@ -7005,6 +7054,13 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Exec.FV.Instances.Euler",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.FV.PeriodicRefinement",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"
