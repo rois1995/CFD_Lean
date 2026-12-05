@@ -1,3 +1,4 @@
+import FV2Burgers
 import RunOutput
 import CFDLean.Exec.PeriodicMUSCL
 import CaseFile.Indexed
@@ -133,10 +134,7 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
   let fail (code : UInt32) (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv2d: {msg}"
     return code
-  let .advection velocity := c.model
   let q := CaseFile.Planar.spacing n
-  let speed := Float.abs (velocity.1 - c.shear * velocity.2) + Float.abs velocity.2
-  if !speed.isFinite then return ← fail 1 "$.model.velocity: non-finite logical speed for this shear"
   let (mode, spatial, limiter) := match c.scheme with
     | .muscl l => (if l == "barth-jespersen" then PeriodicMUSCL.Mode.musclBJ else .musclNone,
         "muscl", toJson l)
@@ -150,7 +148,20 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     | .finalTime t, "adaptive" => .adaptive t
     | .finalTime t, _ => .fixedTime t
   let options : NumericalOptions := ⟨c.time.cfl, c.time.cflMax, integrator, schedule⟩
-  let physics := FV2Driver.physics mode r velocity speed integrator
+  let advectionSpeed := match c.model with
+    | .advection (ax, ay) => Float.abs (ax - c.shear * ay) + Float.abs ay
+    | .burgers => 0
+  if !advectionSpeed.isFinite then return ← fail 1 "$.model.velocity: non-finite logical speed for this shear"
+  let (physics, model, flux, modelParams, claims) := match c.model with
+    | .advection velocity =>
+      let params := [("velocity", Json.arr #[RunOutput.number velocity.1, RunOutput.number velocity.2])]
+      let claims := (if spatial == "muscl" then ["MD-MUSCL-X-I"] else []) ++ ["MD-MUSCL-X-E"]
+      (FV2Driver.physics mode r velocity advectionSpeed integrator, "advection", "upwind", params,
+        claims ++ if c.time.integrator == "fe" then [] else ["MD-MUSCL-X-S"])
+    | .burgers =>
+      (FV2Driver.burgersPhysics mode r q integrator, "burgers", "rusanov", [],
+        ["MD-BURGERS-2D-C", "MD-BURGERS-2D-K", "MD-BURGERS-2D-R", "MD-BURGERS-2D-E"] ++
+          if c.time.integrator == "fe" then [] else ["MD-BURGERS-2D-S"])
   let plan ← match planRun options q physics r.initial with
     | .ok plan => pure plan
     | .error msg => return ← fail 2 (msg.replace "--final-time" "time.final_time")
@@ -165,16 +176,13 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
   let cells := r.grid.centers.toArray.mapIdx fun i (x, y) =>
     ({ x, y, measure := q * q, vertices := r.vertices[i]! } : RunOutput.Cell)
   let writer ← output.mapM fun opts => do
-    let ids := (if spatial == "muscl" then ["MD-MUSCL-X-I"] else []) ++ ["MD-MUSCL-X-E"] ++
-      (if c.time.integrator == "fe" then [] else ["MD-MUSCL-X-S"])
     let out ← RunOutput.start opts cells ["u"] (rows r.initial) [
-      ("executable", toJson "fv2d"), ("model", toJson "advection"), ("arguments", toJson args),
-      ("flux", toJson "upwind"), ("reconstruction", toJson spatial), ("limiter", limiter),
+      ("executable", toJson "fv2d"), ("model", toJson model), ("arguments", toJson args),
+      ("flux", toJson flux), ("reconstruction", toJson spatial), ("limiter", limiter),
       ("time_integrator", toJson (integratorName integrator)), ("cfl_limit", RunOutput.number options.cfl),
-      ("timestep_policy", toJson schedule.name), ("case", caseJson), ("exact_real_refinement", toJson ids),
-      ("parameters", Json.mkObj [("velocity", Json.arr #[RunOutput.number velocity.1, RunOutput.number velocity.2]),
-        ("cfl", RunOutput.number options.cfl), ("cfl_max", RunOutput.number options.cflMax),
-        ("final_time", schedule.target.elim Json.null RunOutput.number), ("steps_planned", toJson plan.count)]),
+      ("timestep_policy", toJson schedule.name), ("case", caseJson), ("exact_real_refinement", toJson claims),
+      ("parameters", Json.mkObj (modelParams ++ [("cfl", RunOutput.number options.cfl), ("cfl_max", RunOutput.number options.cflMax),
+        ("final_time", schedule.target.elim Json.null RunOutput.number), ("steps_planned", toJson plan.count)])),
       ("mesh", Json.mkObj [("dimension", toJson (2 : Nat)), ("kind", toJson "periodic-2d"),
         ("boundary", toJson "periodic"), ("cells", toJson (n * n)), ("n", toJson n),
         ("shear", RunOutput.number c.shear), ("edge_scale", RunOutput.number (Float.sqrt r.grid.scaleSquared))])]
@@ -275,8 +283,8 @@ def main (args : List String) : IO UInt32 := do
     else
       IO.eprintln s!"fv2d: {flag} was retired; see the fixed-mesh cases (docs/guides/case-files.md)"
     return 1
-  let certOptions := ["--e1-budget", "--e1s-budget", "--e1i-budget", "--e1i-width"]
-  if caseRun && args.any (fun arg => certOptions.contains ((arg.splitOn "=").headD arg)) then
+  if caseRun && args.any (fun arg =>
+      ["--e1-", "--e1s-", "--e1i-", "--e1e-"].any (fun start => arg.startsWith start)) then
     IO.eprintln "fv2d: 2D cases do not support certification budgets"
     return 1
   let (args, output) ← match RunOutput.parse args with

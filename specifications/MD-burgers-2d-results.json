@@ -1,48 +1,85 @@
 {
   "scope": "specifications/MD-burgers-2d-proposal.md",
-  "status": "frozen",
+  "status": "accepted",
+  "acceptance": "reviews/MD-BURGERS-2D/Implementation_Acceptance.md",
   "freeze_record": "reviews/MD-BURGERS-2D/Contract_Freeze.md",
   "results": [
     {
       "id": "MD-BURGERS-2D-C",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_balance",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_balance",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_balance"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_burgers_2d_oracle.py"
+        "benchmarks/ReviewCases/md_burgers_2d_oracle.py",
+        "benchmarks/ReviewCases/PeriodicBurgers.lean"
       ]
     },
     {
       "id": "MD-BURGERS-2D-K",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_constant",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_constant",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_constant",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_constant"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_burgers_2d_oracle.py"
+        "benchmarks/ReviewCases/md_burgers_2d_oracle.py",
+        "benchmarks/ReviewCases/PeriodicBurgers.lean"
       ]
     },
     {
       "id": "MD-BURGERS-2D-R",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_reindex",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_reindex",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_reindex",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_reindex",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_reindex"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_burgers_2d_oracle.py"
+        "benchmarks/ReviewCases/md_burgers_2d_oracle.py",
+        "benchmarks/ReviewCases/PeriodicBurgers.lean"
       ]
     },
     {
       "id": "MD-BURGERS-2D-Z",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith_zero",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.sspWith_zero"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_burgers_2d_oracle.py"
+        "benchmarks/ReviewCases/md_burgers_2d_oracle.py",
+        "benchmarks/ReviewCases/PeriodicBurgers.lean"
       ]
     },
     {
       "id": "MD-BURGERS-2D-E",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_burgers_2d_oracle.py"
+        "benchmarks/ReviewCases/md_burgers_2d_oracle.py",
+        "benchmarks/ReviewCases/PeriodicBurgers.lean"
       ]
     },
     {
       "id": "MD-BURGERS-2D-S",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine"
+      ],
       "controls": [
-        "benchmarks/ReviewCases/md_burgers_2d_oracle.py"
+        "benchmarks/ReviewCases/md_burgers_2d_oracle.py",
+        "benchmarks/ReviewCases/PeriodicBurgers.lean"
       ]
     }
   ]

@@ -621,6 +621,21 @@
       ]
     },
     {
+      "id": "indexed_periodic_burgers",
+      "label": "Periodic 2D Burgers and exact-real SSP refinement",
+      "parent": "multidimensional",
+      "kind": "execution",
+      "status": "accepted",
+      "evidence": {
+        "milestones": ["MD-BURGERS-2D"]
+      },
+      "docs": [
+        "references/MD-burgers-2d.md",
+        "reviews/MD-BURGERS-2D/Contract_Freeze.md",
+        "reviews/MD-BURGERS-2D/Implementation_Acceptance.md"
+      ]
+    },
+    {
       "id": "fixed_mesh_fv2d",
       "label": "Shared fixed-mesh execution and refinement",
       "parent": "multidimensional",

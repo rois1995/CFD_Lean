@@ -84,7 +84,7 @@ jobs:
       - name: Check the native fv1d and fv2d drivers and reference fixtures
         if: steps.docs.outputs.only != 'true'
         run: |
-          ~/.elan/bin/lake build --wfail fv1d fv2d fv1dStageReplay
+          ~/.elan/bin/lake build --wfail fv1d fv2d fv1dStageReplay CFDLean.Exec.FixedMeshFixtures
           ./.lake/build/bin/fv1dStageReplay
           ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DDriverStageReplay.lean
           ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DIndexedCaseReplay.lean
@@ -96,6 +96,7 @@ jobs:
           python3 scripts/test_case_runs.py -v
           ./.lake/build/bin/fv2d --case cases/advection2d-sine-cosine-sheared-bj.json --cells 8
           python3 scripts/test_fv2d.py -v
+          python3 scripts/test_fv2d_burgers.py -v
           python3 scripts/test_run_output.py -v
           python3 -m unittest discover -s tools -v
       - name: Check proposed arithmetic and finite-volume controls
@@ -115,6 +116,7 @@ jobs:
           python3 benchmarks/ReviewCases/lr_periodic_seam_oracle.py
           python3 benchmarks/ReviewCases/md_muscl_oracle.py
           python3 benchmarks/ReviewCases/md_muscl_exec_oracle.py
+          python3 benchmarks/ReviewCases/md_burgers_2d_oracle.py
           python3 benchmarks/ReviewCases/e1s_ssprk3_oracle.py
           python3 benchmarks/ReviewCases/e1m_limiter_oracle.py
           python3 benchmarks/ReviewCases/e1i_burgers_oracle.py
