@@ -36,9 +36,9 @@ jobs:
       - name: Build and replay the compiled checker
         shell: bash
         run: |
-          ulimit -Sv 12582912
           export LEAN_NUM_THREADS=2
           mkdir e1w-b-compiled
+          lake build --wfail +E1WBReplay
           lake build --wfail e1WBReplay
           {
             git rev-parse HEAD

@@ -30,6 +30,12 @@ def printPrefixes (label : String) (rows : List Prefix) : IO Unit := do
   for p in rows do
     IO.println s!"prefix {label} {p.weighted} {p.perCell} {p.defect}"
 
+def printRecords (label : String) (records : List Record) : IO Unit := do
+  for record in records do
+    let stages := (stageWords record.stages).toList.flatMap (·.toList)
+    let words := String.intercalate " " ((record.dt.toBits :: stages).map toString)
+    IO.println s!"record {label} {words}"
+
 def controls : IO Unit := do
   let budget : Rat := 1/2^38
   for (label, method) in [("fe", Method.forwardEuler), ("ssprk3", .ssprk3)] do
@@ -43,6 +49,7 @@ def controls : IO Unit := do
       unless (runCheck method 3 r.reports.getLast!.weighted u low).isOk do
         throw (IO.userError "exact budget equality should accept")
       printPrefixes s!"short-{label}" r.reports
+      printRecords s!"short-{label}" low.toList
     expectError (runCheck method 3 0 u low) .errorBudget 1
     expectError (check method 3 budget 1 SSPRK3.coefficientWords u low) .shape 0
     expectError (check method 3 budget 4097 SSPRK3.coefficientWords u low) .resourceLimit 0
@@ -60,7 +67,9 @@ def controls : IO Unit := do
     let mixed := observeTrace method 1 square #[0.5, 0.25]
     match runCheck method 1 budget square mixed with
     | .error e => throw (IO.userError s!"mixed-CFL case failed: {repr e}")
-    | .ok r => printPrefixes s!"mixed-{label}" r.reports
+    | .ok r =>
+      printPrefixes s!"mixed-{label}" r.reports
+      printRecords s!"mixed-{label}" mixed.toList
     if method = .forwardEuler then
       unless stageWords mixed[0]!.stages = stageWords #[#[0.5, 0.5, -0.5, -0.5]] do
         throw (IO.userError "unexpected exact square-wave FE step")
@@ -103,9 +112,11 @@ def replay (name : String) (dx dt : Float) (u : Array Float) (method : Method)
   if name = "rough" then
     expectError result (.contractionGuard 1 .failsAtCenter) 1
     IO.println s!"gate {name}-{label} rejected contraction-guard 1 0 {elapsed}"
+    printRecords s!"{name}-{label}" [records[0]!]
   else if name = "cfl-cap" then
     expectError result .cflCap 1
     IO.println s!"gate {name}-{label} rejected cfl-cap 1 0 {elapsed}"
+    printRecords s!"{name}-{label}" [records[0]!]
   else
     match result with
     | .error e => throw (IO.userError s!"{name}-{label} rejected: {repr e}")
@@ -117,6 +128,7 @@ def replay (name : String) (dx dt : Float) (u : Array Float) (method : Method)
       let p := r.reports.getLast!
       IO.println s!"gate {name}-{label} accepted 1000 {p.weighted} {p.perCell} {elapsed}"
       printPrefixes s!"{name}-{label}" r.reports
+      printRecords s!"{name}-{label}" records.toList
 
 def word (s : String) : IO Float := do
   let some w := s.toNat? | throw (IO.userError s!"invalid word: {s}")
