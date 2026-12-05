@@ -50,4 +50,14 @@ def incidenceIndex (width : Fin n → α) (unitArea : α) : IncidenceIndex (mesh
     rintro ⟨cell, side⟩
     cases side <;> rfl
 
+/-- The legacy periodic reduction reads outgoing and incoming transfers without an initial zero. -/
+def gather {S : Type} (sub : S → S → S) (transfer : Fin n → S) : Fin n → S :=
+  let values := Vector.ofFn transfer
+  fun i => sub (values.get i) (values.get (prevIdx i))
+
+@[simp] theorem gather_apply {S : Type} (sub : S → S → S) (transfer : Fin n → S) (i : Fin n) :
+    gather sub transfer i = sub (transfer i) (transfer (prevIdx i)) := by
+  simp [gather, Vector.get]
+  rfl
+
 end CFDLean.Exec.FV.Periodic1D

@@ -57,6 +57,21 @@ private def eulerFallback : Rat × Rat :=
 
 #guard eulerFallback == (1, 1)
 
+private def speedMaximum (values : Vector Rat 3) (valid : Rat → Bool) : Except Nat (Rat × Nat) :=
+  let width (i : Fin 3) := widths[i]
+  let mesh := Periodic1D.mesh width (1 : Rat)
+  let indices := Periodic1D.cellIndex width 1
+  let traces (side : mesh.Incidence) := values.get side.1
+  let pairs := facePair (m := mesh) (fun _ _ tag _ => nomatch tag) () traces
+  faceSpeedMaximum (m := mesh) Instances.burgers indices valid pairs
+
+#guard match speedMaximum #v[0, 2, -2] (fun _ => true) with
+  | .ok (speed, owner) => speed == 2 && owner == 0
+  | .error _ => false
+#guard match speedMaximum #v[1, 2, 3] (fun speed => speed != 3) with
+  | .error owner => owner == 1
+  | .ok _ => false
+
 private inductive AuditFailure where
   | rejectedInput
   | unexpectedEvaluation

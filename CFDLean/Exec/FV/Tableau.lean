@@ -61,4 +61,41 @@ def ssprk3Tableau {α : Type} [Scalar α] (one : α) : ShuOsherTableau α where
           (Fin.cases (.fe half 3) (Fin.cases (.blend third 0 twoThirds 4) (fun i => Fin.elim0 i))))) k
   output := 5
 
+theorem feTableau_autonomous {α X : Type} [Zero α] (step : X → X) (u : X) :
+    runTableau (M := Id) (feTableau (α := α)) (T := Unit) (fun _ _ _ => ())
+      (fun _ _ _ => step) (fun _ _ left _ _ => left) () () u = step u := by
+  rfl
+
+theorem ssprk2Tableau_autonomous {α X : Type} [Scalar α] (one : α)
+    (step : X → X) (blend : α → X → α → X → X) (u : X) :
+    runTableau (M := Id) (ssprk2Tableau one) (T := Unit) (fun _ _ _ => ())
+      (fun _ _ _ => step) (fun _ => blend) () () u =
+      blend half u half (step (step u)) := by
+  rfl
+
+theorem ssprk3Tableau_autonomous {α X : Type} [Scalar α] (one : α)
+    (step : X → X) (blend : α → X → α → X → X) (u : X) :
+    runTableau (M := Id) (ssprk3Tableau one) (T := Unit) (fun _ _ _ => ())
+      (fun _ _ _ => step) (fun _ => blend) () () u =
+      blend third u twoThirds (step (blend threeQuarters u quarter (step (step u)))) := by
+  rfl
+
+theorem ssprk3Tableau_autonomousM {M : Type → Type} [Monad M] [LawfulMonad M] {α X : Type}
+    [Scalar α] (one : α) (step : X → M X) (blend : α → X → α → X → M X) (u : X) :
+    runTableau (ssprk3Tableau one) (T := Unit) (fun _ _ _ => ())
+      (fun _ _ _ => step) (fun _ => blend) () () u = (do
+      let first ← step u
+      let second ← step first
+      let stage ← blend threeQuarters u quarter second
+      let thirdStage ← step stage
+      blend third u twoThirds thirdStage) := by
+  simp [runTableau, runTableau.evaluate, ssprk3Tableau, Fin.cases, Fin.induction, Fin.induction.go]
+  change (do
+    let first ← step u
+    let second ← step first
+    let stage ← blend threeQuarters u quarter second
+    let thirdStage ← step stage
+    id <$> blend third u twoThirds thirdStage) = _
+  simp
+
 end CFDLean.Exec.FV

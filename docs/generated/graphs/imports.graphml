@@ -404,11 +404,23 @@
       <data key="node_module">CFDLean.Exec.FV.Reconstruction1D</data>
       <data key="node_path">CFDLean/Exec/FV/Reconstruction1D.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="node_label">CFDLean.Exec.FV.SpatialCompatibility</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.SpatialCompatibility</data>
+      <data key="node_path">CFDLean/Exec/FV/SpatialCompatibility.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Tableau">
       <data key="node_label">CFDLean.Exec.FV.Tableau</data>
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Tableau</data>
       <data key="node_path">CFDLean/Exec/FV/Tableau.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.TimeCompatibility">
+      <data key="node_label">CFDLean.Exec.FV.TimeCompatibility</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.TimeCompatibility</data>
+      <data key="node_path">CFDLean/Exec/FV/TimeCompatibility.lean</data>
     </node>
     <node id="CFDLean.Exec.FV1D">
       <data key="node_label">CFDLean.Exec.FV1D</data>
@@ -2583,7 +2595,27 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.FV.Periodic1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.ReconstructedKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Tableau" target="CFDLean.Exec.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.TimeCompatibility" target="CFDLean.Exec.FV.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.TimeCompatibility" target="CFDLean.Exec.FV1DUnifiedSSP">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5333,7 +5365,17 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.FV.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.TimeCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>

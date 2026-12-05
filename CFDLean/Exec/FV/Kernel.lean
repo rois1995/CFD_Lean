@@ -81,13 +81,36 @@ def upwind {Area : Type} [Zero α] [LE α] [DecidableLE α] [Mul α]
 abbrev ExteriorTrace (T : Type) (m : Mesh α) (S : Type) :=
   T → m.Face → m.BoundaryTag → S → S
 
-def transfers (flux : NumericalTransfer m.Area S) (exterior : ExteriorTrace T m S)
-    (time : T) (traces : m.Incidence → S) (f : m.Face) : S :=
+def facePair (exterior : ExteriorTrace T m S) (time : T) (traces : m.Incidence → S)
+    (f : m.Face) : S × S :=
   let left := traces (m.owner f)
   let right := match m.neighbor f with
     | .inl i => traces i
     | .inr tag => exterior time f tag left
+  (left, right)
+
+def transfers (flux : NumericalTransfer m.Area S) (exterior : ExteriorTrace T m S)
+    (time : T) (traces : m.Incidence → S) (f : m.Face) : S :=
+  let (left, right) := facePair exterior time traces f
   flux (m.area f) left right
+
+/-- Validate each endpoint before reducing its speed. A tie keeps the first owner. -/
+def faceSpeedMaximum [Zero α] [Max α] [LT α] [DecidableLT α]
+    (model : Model α m.Area S) (indices : CellIndex m) (validSpeed : α → Bool)
+    (pair : m.Face → S × S) : Except Nat (α × Nat) := do
+  let mut result := (0, 0)
+  for face in m.orderedFaces do
+    let (left, right) := pair face
+    let area := m.area face
+    let leftSpeed := model.speed area left left
+    let rightSpeed := model.speed area right right
+    let owner := (indices.slot (m.incidentCell (m.owner face))).val
+    if !validSpeed leftSpeed || !validSpeed rightSpeed || leftSpeed < 0 || rightSpeed < 0 then
+      throw owner
+    let speed := max leftSpeed rightSpeed
+    if result.1 < speed then
+      result := (speed, owner)
+  return result
 
 /-- Use one transfer per ordered face. For a self-face, subtract from the updated owner slot. -/
 def scatter (model : Model α m.Area S) (indices : CellIndex m) (flux : m.Face → S) : CellField m S :=
