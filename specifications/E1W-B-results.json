@@ -1,7 +1,8 @@
 {
   "scope": "specifications/E1W-B-proposal.md",
   "scope_sha256": "4a9a808aff848a9db2cd0a1e2a87ea668d5f2792bbda3997404b2c393143740b",
-  "status": "frozen",
+  "status": "accepted",
+  "acceptance": "reviews/E1W-B/Acceptance.md",
   "kernel_revision": "1be86f2990fa3a67151d2ad77ea1f92a7389c0c6",
   "toolchain": "leanprover/lean4:v4.36.0",
   "kernels": [
@@ -282,7 +283,11 @@
     {
       "id": "E1W-B-1",
       "claim": "Local FE monotonicity and weighted L1 contraction on checked interval products",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Burgers.Rusanov.guarded_euler_monotone",
+        "CFDLean.Burgers.Rusanov.product_l1_contraction",
+        "CFDLean.Exec.E1.Restart.guard_contraction"
+      ],
       "controls": [
         "benchmarks/ReviewCases/e1w_b_burgers_oracle.py"
       ]
@@ -290,7 +295,10 @@
     {
       "id": "E1W-B-2",
       "claim": "Native word binding, exact rational defect, and stage-local SSPRK3 contraction",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.E1.Restart.local_ssprk3_contraction",
+        "CFDLean.Exec.E1.Restart.exact_local_defect"
+      ],
       "controls": [
         "benchmarks/ReviewCases/e1w_b_burgers_oracle.py"
       ]
@@ -298,7 +306,9 @@
     {
       "id": "E1W-B-3",
       "claim": "Discrepancy-only prefix checker soundness and implied per-cell bound",
-      "declarations": [],
+      "declarations": [
+        "CFDLean.Exec.E1.Restart.check_sound"
+      ],
       "controls": [
         "benchmarks/ReviewCases/e1w_b_burgers_oracle.py"
       ]
@@ -308,7 +318,9 @@
       "claim": "Exact controls and fixed long-horizon qualification matrix",
       "declarations": [],
       "controls": [
-        "benchmarks/ReviewCases/e1w_b_burgers_oracle.py"
+        "benchmarks/ReviewCases/e1w_b_burgers_oracle.py",
+        "benchmarks/E1WBReplay.lean",
+        "benchmarks/ReviewCases/e1w_b_compiled_replay.py"
       ]
     }
   ],

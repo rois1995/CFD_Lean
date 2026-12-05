@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted"}
+                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -255,7 +255,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "2efb2f44442bea36d8752601e65b8a2087d0d1d202ef84c74315c40d12c01d50"
+RAW_TYPES_SHA256 = "ed5280cdf912eaad469851c407baf8a05e700c78faf0f596c2080c2dc7de8154"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1183,6 +1183,8 @@ def main(record_raw_types=False):
          ["E1I-M-1", "E1I-M-2", "E1I-M-3", "E1I-M-4"]),
         ("E1E", "E1E-euler", "E1E", "aff45e8749c0068c22e80e5b5c8e348fff3dad29",
          ["E1E-1", "E1E-2", "E1E-3", "E1E-4"]),
+        ("E1W-B", "E1W-B", "E1W-B", "bf34b22a0908043f3ca8d9e0e60bab56626c49d7",
+         ["E1W-B-1", "E1W-B-2", "E1W-B-3", "E1W-B-4"]),
         ("FP-1", "FP1-binary64-standard-model", "FP1", "f4189f7c9bac3723235934942a00aed3821f778f",
          ["FP-1a", "FP-1b", "FP-1c", "FP-1d"]),
     ]:
@@ -1417,6 +1419,36 @@ def main(record_raw_types=False):
                     raise ValueError(f"E1E changed an accepted theorem type: {name}")
             fv_indices[milestone] = catalog_index(milestone, record)
             continue
+        if milestone == "E1W-B":
+            frozen = json.loads(git_blob(revision, "specifications/E1W-B-results.json"))
+            for key, pinned in frozen.items():
+                if key not in {"results", "status"} and record.get(key) != pinned:
+                    raise ValueError(f"E1W-B changed frozen metadata: {key}")
+            acceptance = "reviews/E1W-B/Acceptance.md"
+            reviewed_revision = "8e6c8ffcdb3ee8190e0814a222bb443d1f0acd8c"
+            reviewed = json.loads(git_blob(reviewed_revision, "specifications/E1W-B-results.json"))
+            if record != (reviewed | {"status": "accepted", "acceptance": acceptance}):
+                raise ValueError("E1W-B acceptance must retain the reviewed bindings")
+            if reviewed_revision.encode() not in read_source(acceptance):
+                raise ValueError("E1W-B acceptance is missing the reviewed revision")
+            for r, original in zip(results, frozen["results"], strict=True):
+                if r["claim"] != original["claim"] or any(
+                        path not in r.get("controls", []) for path in original.get("controls", [])):
+                    raise ValueError(f"E1W-B changed frozen claim or control: {r['id']}")
+                for path in r.get("controls", []):
+                    read_source(path)
+            for path, digest in {**frozen["dependency_sha256"], scope: frozen["scope_sha256"],
+                                 frozen["proposal_oracle"]: frozen["proposal_oracle_sha256"]}.items():
+                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                    raise ValueError(f"E1W-B source differs from its pin: {path}")
+            if read_source(frozen["freeze_record"]) != git_blob(revision, frozen["freeze_record"]):
+                raise ValueError("E1W-B freeze record changed")
+            baseline_types = json.loads(git_blob(revision, RAW_TYPES))["theorems"]
+            current_types = json.loads(read_source(RAW_TYPES))["theorems"]
+            if any(current_types.get(name) != previous for name, previous in baseline_types.items()):
+                raise ValueError("E1W-B changed an accepted theorem type")
+            fv_indices[milestone] = catalog_index(milestone, record)
+            continue
         if milestone == "FP-1":
             # FP-1 builds in the separate package fp/ (FP verification workflow), so its declarations are not in the
             # root inventory or the root catalog. The FP job checks each binding against the built environment, the
@@ -1597,6 +1629,11 @@ def main(record_raw_types=False):
         files.extend(ROOT / path for path in (*e1im_replays, "reviews/E1I-M/Acceptance.md"))
     if "E1E" in fv_indices:
         files.extend(ROOT / path for path in (*e1e_controls, "reviews/E1E/Acceptance.md"))
+    if "E1W-B" in fv_indices:
+        files.extend(ROOT / path for path in ("reviews/E1W-B/Contract_Freeze.md",
+            "reviews/E1W-B/Acceptance.md",
+            "benchmarks/E1WBReplay.lean", "benchmarks/ReviewCases/e1w_b_burgers_oracle.py",
+            "benchmarks/ReviewCases/e1w_b_compiled_replay.py"))
     if "MD-BURGERS-2D" in fv_indices:
         files.extend(ROOT / path for path in ("reviews/MD-BURGERS-2D/Implementation_Acceptance.md",
                                               "reviews/MD-BURGERS-2D/Implementation_Evidence.md"))

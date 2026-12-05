@@ -290,6 +290,36 @@
       <data key="node_module">CFDLean.Exec.E1.PropagationChecker</data>
       <data key="node_path">CFDLean/Exec/E1/PropagationChecker.lean</data>
     </node>
+    <node id="CFDLean.Exec.E1.RestartArithmetic">
+      <data key="node_label">CFDLean.Exec.E1.RestartArithmetic</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.RestartArithmetic</data>
+      <data key="node_path">CFDLean/Exec/E1/RestartArithmetic.lean</data>
+    </node>
+    <node id="CFDLean.Exec.E1.RestartChecker">
+      <data key="node_label">CFDLean.Exec.E1.RestartChecker</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.RestartChecker</data>
+      <data key="node_path">CFDLean/Exec/E1/RestartChecker.lean</data>
+    </node>
+    <node id="CFDLean.Exec.E1.RestartGuard">
+      <data key="node_label">CFDLean.Exec.E1.RestartGuard</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.RestartGuard</data>
+      <data key="node_path">CFDLean/Exec/E1/RestartGuard.lean</data>
+    </node>
+    <node id="CFDLean.Exec.E1.RestartSoundness">
+      <data key="node_label">CFDLean.Exec.E1.RestartSoundness</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.RestartSoundness</data>
+      <data key="node_path">CFDLean/Exec/E1/RestartSoundness.lean</data>
+    </node>
+    <node id="CFDLean.Exec.E1.RestartTrajectory">
+      <data key="node_label">CFDLean.Exec.E1.RestartTrajectory</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.RestartTrajectory</data>
+      <data key="node_path">CFDLean/Exec/E1/RestartTrajectory.lean</data>
+    </node>
     <node id="CFDLean.Exec.E1.SSPRK3">
       <data key="node_label">CFDLean.Exec.E1.SSPRK3</data>
       <data key="node_layer">Exec</data>
@@ -1220,6 +1250,12 @@
       <data key="node_module">CFDLean.Schemes.Burgers.NonuniformControls</data>
       <data key="node_path">CFDLean/Schemes/Burgers/NonuniformControls.lean</data>
     </node>
+    <node id="CFDLean.Schemes.Burgers.RestartContraction">
+      <data key="node_label">CFDLean.Schemes.Burgers.RestartContraction</data>
+      <data key="node_layer">Schemes</data>
+      <data key="node_module">CFDLean.Schemes.Burgers.RestartContraction</data>
+      <data key="node_path">CFDLean/Schemes/Burgers/RestartContraction.lean</data>
+    </node>
     <node id="CFDLean.Schemes.Burgers.Rusanov">
       <data key="node_label">CFDLean.Schemes.Burgers.Rusanov</data>
       <data key="node_layer">Schemes</data>
@@ -1796,6 +1832,12 @@
       <data key="node_module">benchmarks.E1TrajectoryReplay</data>
       <data key="node_path">benchmarks/E1TrajectoryReplay.lean</data>
     </node>
+    <node id="benchmarks.E1WBReplay">
+      <data key="node_label">benchmarks.E1WBReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.E1WBReplay</data>
+      <data key="node_path">benchmarks/E1WBReplay.lean</data>
+    </node>
     <node id="benchmarks.FV1DDriverStageReplay">
       <data key="node_label">benchmarks.FV1DDriverStageReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -2308,6 +2350,51 @@
       <data key="edge_target_layer">Schemes</data>
     </edge>
     <edge source="CFDLean.Exec.E1.PropagationChecker" target="CFDLean.Exec.E1.Budget">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.RestartArithmetic" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.RestartArithmetic" target="CFDLean.Exec.E1.IntervalTrajectory">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.RestartArithmetic" target="CFDLean.Exec.E1.RestartTrajectory">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.RestartChecker" target="CFDLean.Exec.E1.RestartArithmetic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.RestartChecker" target="CFDLean.Exec.E1.RestartGuard">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.RestartGuard" target="CFDLean.Exec.E1.DyadicInterval">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.RestartGuard" target="CFDLean.Schemes.Burgers.RestartContraction">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.RestartSoundness" target="CFDLean.Exec.E1.RestartChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.RestartTrajectory" target="CFDLean.Exec.E1.Propagation">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -4132,6 +4219,11 @@
       <data key="edge_source_layer">Schemes</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
+    <edge source="CFDLean.Schemes.Burgers.RestartContraction" target="CFDLean.Schemes.Burgers.RusanovContraction">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Schemes</data>
+      <data key="edge_target_layer">Schemes</data>
+    </edge>
     <edge source="CFDLean.Schemes.Burgers.Rusanov" target="CFDLean.Physics.Burgers.Flux">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Schemes</data>
@@ -5082,6 +5174,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.E1.RestartSoundness">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.E1.SSPRK3">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -6028,6 +6125,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1SSPRK3Replay" target="CFDLean.Exec.E1.SSPRK3Checker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.E1WBReplay" target="CFDLean.Exec.E1.RestartSoundness">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

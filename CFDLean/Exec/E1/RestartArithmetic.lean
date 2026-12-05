@@ -1,0 +1,90 @@
+import CFDLean.Exec.E1.RestartTrajectory
+import CFDLean.Exec.E1.ExactStep
+import CFDLean.Exec.E1.IntervalTrajectory
+
+namespace CFDLean.Exec.E1.Restart
+
+open CFDLean.Burgers.Rusanov CFDLean.Time
+open scoped CFDLean.Exec.E1 BigOperators
+open CFDLean.Exec.E1.Interval (Method)
+
+def view {α : Type} [Inhabited α] (n : ℕ) (u : Array α) : Fin n → α :=
+  fun i => u[i.val]!
+
+@[simp] theorem view_ofFn {α : Type} [Inhabited α] {n : ℕ} (u : Fin n → α) :
+    view n (Array.ofFn u) = u := by
+  funext i
+  simp [view, getElem!_pos, i.isLt]
+
+def real {n : ℕ} (u : Fin n → ℚ) : Fin n → ℝ := fun i => u i
+
+def ratDistance {n : ℕ} (u v : Fin n → ℚ) : ℚ :=
+  (List.ofFn fun i => |u i - v i|).sum
+
+theorem cast_distance {n : ℕ} (u v : Fin n → ℚ) :
+    (ratDistance u v : ℝ) = l1Distance (real u) (real v) := by
+  simp [ratDistance, real, l1Distance, List.sum_ofFn]
+
+def ratMix {n : ℕ} (a : ℚ) (u : Fin n → ℚ) (b : ℚ) (v : Fin n → ℚ) : Fin n → ℚ :=
+  fun i => a*u i + b*v i
+
+theorem cast_mix {n : ℕ} (a : ℚ) (u : Fin n → ℚ) (b : ℚ) (v : Fin n → ℚ) :
+    real (ratMix a u b v) = mix (a : ℝ) (real u) (b : ℝ) (real v) := by
+  funext i
+  simp [real, ratMix, mix]
+
+-- Materialize each stage once so a cell lookup does not recompute the whole stencil.
+def ratEuler {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=
+  eulerStepArray dx dt (Array.ofFn u)
+
+theorem cast_euler {n : ℕ} [NeZero n] (dx dt : ℚ) (u : Fin n → ℚ) :
+    real (view n (ratEuler dx dt u)) = eulerStep (finGrid n) (dx : ℝ) (dt : ℝ) (real u) := by
+  have rep := eulerStepArray_refines (dx : ℝ) (dt : ℝ) (represents_ofFn (real u))
+  have arr := ((represents_iff_eq_ofFn _ _).mp rep)
+  have fcast : (Array.ofFn u).map (fun q : ℚ => (q : ℝ)) = Array.ofFn (real u) := by
+    simp only [Array.map_ofFn]
+    rfl
+  rw [← fcast, ← cast_step] at arr
+  funext i
+  have hi : i.val < (eulerStepArray dx dt (Array.ofFn u)).size := by
+    simp [eulerStepArray]
+  have h := congrArg (fun a : Array ℝ => a[i.val]!) arr
+  simpa [real, ratEuler, view, getElem!_pos, hi] using h
+
+def ratStep {n : ℕ} (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=
+  let H := ratEuler dx dt
+  let y₁ := H u
+  match method with
+  | .forwardEuler => y₁
+  | .ssprk3 =>
+    let y₂ := H (view n y₁)
+    let z := ratMix (3/4) u (1/4) (view n y₂)
+    let y₃ := H z
+    Array.ofFn (ratMix (1/3) u (2/3) (view n y₃))
+
+noncomputable def realStep {n : ℕ} [NeZero n] (method : Method) (dx dt : ℚ) :
+    (Fin n → ℝ) → Fin n → ℝ :=
+  match method with
+  | .forwardEuler => eulerStep (finGrid n) (dx : ℝ) (dt : ℝ)
+  | .ssprk3 => ssprk3Step (finGrid n) (dx : ℝ) (dt : ℝ)
+
+theorem cast_ratStep {n : ℕ} [NeZero n] (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) :
+    real (view n (ratStep method dx dt u)) = realStep method dx dt (real u) := by
+  cases method
+  · exact cast_euler _ _ _
+  · simp only [ratStep, view_ofFn, cast_mix, cast_euler, Rat.cast_div, Rat.cast_ofNat, realStep]
+    rfl
+
+theorem halfCFL_mem {n : ℕ} [NeZero n] (method : Method) {dx dt A : ℚ}
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (cap : 2*A*dt ≤ dx)
+    {u : Fin n → ℝ} (hu : u ∈ Set.Icc (fun _ => -(A : ℝ)) (fun _ => (A : ℝ))) :
+    realStep method dx dt u ∈ Set.Icc (fun _ => -(A : ℝ)) (fun _ => (A : ℝ)) := by
+  have mem (v : Fin n → ℝ) (hv : v ∈ Set.Icc (fun _ => -(A : ℝ)) (fun _ => (A : ℝ))) :
+      eulerStep (finGrid n) (dx : ℝ) (dt : ℝ) v ∈ Set.Icc (fun _ => -(A : ℝ)) (fun _ => (A : ℝ)) :=
+    halfCFL_euler_mem (finGrid n) (by exact_mod_cast hdx) (by exact_mod_cast hdt)
+      (by exact_mod_cast hA) (by exact_mod_cast cap) hv
+  cases method
+  · exact mem _ hu
+  · exact SSP.ssprk3_mem _ _ (convex_Icc _ _) mem u hu
+
+end CFDLean.Exec.E1.Restart
