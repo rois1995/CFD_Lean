@@ -61,6 +61,19 @@ release builds under versioned paths. Artifact links can require repository acce
 
 ## Milestone workflow
 
+Every milestone proposal must include a **Principles compliance** section. Name the generic layers it
+instantiates or extends, cite each affected [principle](roadmap/PRINCIPLES.md) and relevant
+[sequencing section](roadmap/SEQUENCING.md), and explain how the milestone complies or identify the design
+change submitted for review. Where no generic layer is affected, record why.
+
+Before recording any independent freeze, the reviewer must complete these checklist items in the freeze record.
+
+- [ ] Principles compliance checked against the exact proposal head. The proposal identifies the layers and
+  affected principles, justifies any exceptions, and records the disposition of each proposed design change.
+- [ ] Every new model is a capability instance and every new mesh is a mesh instance. Check for per-model,
+  per-mesh or per-dimension copies of any generic limiter, reconstruction, lift, transfer, residual/scatter or
+  time layer. List and approve each exception before freeze.
+
 1. Read the current contract, result map, traceability and review record. For a new milestone or a change in scientific
    scope, record the proposed claims, hypotheses and exclusions, then freeze the approved scope and review checkpoint.
    Follow the [standing authorization](reviews/Standing_Authorization.md) and the approval record for the milestone.
