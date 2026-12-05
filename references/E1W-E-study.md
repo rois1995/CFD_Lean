@@ -1,12 +1,11 @@
 # E1W-E Euler stability in a characteristic basis
 
-**All four cases met the error and horizon requirements. The
-dedicated hosted job still missed the fixed wall-time gate.**
-Wall times were 28.586 s and 71.065 s for wave FE and SSPRK3,
-and 35.018 s and 81.054 s for shock FE and SSPRK3. The
-full matrix showed that SSPRK3 wall time depends on the runner.
-The first passing grid for N=64 shock FE was 210 bits. The 192-bit
-control accepted 530 steps.
+**All four cases met the error and horizon requirements on both
+dedicated runners. The Python oracle met the fixed wall-time gate on
+the Xeon 6975P-C.** SSPRK3 took 44.769 s on the wave and 51.571 s on
+the shock on that runner. On the EPYC 7763, SSPRK3 took 71.065 s and
+81.054 s respectively. The first passing grid for N=64 shock FE was
+210 bits. The 192-bit control accepted 530 steps.
 
 The direct binary64 characteristic restart reached 55 FE and 50 SSPRK3
 steps at CFL 0.5. Its measured factor was `1 + C·dt`, with peak `C`
@@ -164,8 +163,9 @@ checker includes both checks, the rational distance, and the budget
 comparison. Generation of both successor states is timed separately.
 The fixed gate is 1,000 accepted steps at CFL 0.5 with a binary64
 error budget of `2^-38` and total wall time below 60 seconds for
-both methods on the N=64 repository wave and N=64 shock tube. Wall
-time includes successor generation and checking. The artifacts report
+both methods on the N=64 repository wave and N=64 shock tube. The
+timed vehicle for this study is the Python oracle. Wall time includes
+successor generation and checking. The artifacts report
 both components separately and include the stop reason for every run.
 
 The effective growth is `log₂(E_peak / E₁) / (A−1)` bits per step
@@ -197,7 +197,15 @@ thresholds from that search. The 64-bit search floor and the potential
 for nonmonotone results limit any claim of a global minimum.
 The model column is `ceil(Kg + 38 + 16)`, using the effective growth
 `g` measured at the indicated passing pilot precision and a 16-bit
-allowance for defects, accumulation, and conversion.
+allowance for defects, accumulation, and conversion. Confirm that a
+seed precision passes the horizon and error tests before using its
+measured `g` to size another run.
+
+On N=64 shock FE, the 192-bit run averaged 0.284 bits per step through
+its 530 accepted steps, while the 210-bit run averaged 0.168 through
+1,000. A wider propagated enclosure can loosen the mean-value bounds
+on the restart factors, amplifying later radii at low precision. The
+two rates also average over different horizons.
 
 | Fixture | N | Method | Lower bracket | First passing p | Pilot p | Model p | Peak binary64 bound | Peak shadow error | Bits/step | Checker s | Wall s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -215,7 +223,9 @@ this matrix. The full matrix also repeats each passing threshold
 with an extra 12 bits to check a fixed per-case policy. Every case
 passes the error and horizon tests at that precision. The matrix
 N=64 SSPRK3 wave and shock runs exceed 60 s wall on their individual
-runner assignments, at 71.058 s and 65.779 s respectively.
+runner assignments, at 71.058 s and 65.779 s respectively. Use the
+dedicated jobs for comparisons across fixtures and methods within one
+runner. Matrix rows have per-job CPU provenance in their artifacts.
 
 | Fixture | N | Method | Fixed p | Accepted | Peak binary64 bound | Peak shadow error | Bits/step | Checker s | Wall s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -242,6 +252,24 @@ hashes as the full matrix.
 
 Artifact digest `sha256:6c762bdc60c9e029fa197f8daeab9ca8be4b68d5031398d97711dad5084e1e5b`.
 [Dedicated gate job](https://github.com/rois1995/CFD_Lean/actions/runs/47541247895/job/145739779659) · [Gate artifact](https://github.com/rois1995/CFD_Lean/actions/runs/47541247895/artifacts/15941397888)
+
+
+The same four cases ran sequentially again at
+`e63d7fe98ed070d21f0e55e29553f8008f9100ff` on Python 3.14.4,
+Linux x86_64, Intel Xeon 6975P-C, with matching oracle and input hashes.
+All four accepted 1,000 steps under the same error budget. The peak
+bounds matched the EPYC rows above at the reported precision.
+
+| Fixture | Method | Fixed p | Checker s | Generation s | Wall s |
+| --- | --- | --- | --- | --- | --- |
+| Wave | FE | 105 | 15.830 | 2.106 | 17.946 |
+| Wave | SSPRK3 | 103 | 38.844 | 5.914 | 44.769 |
+| Shock | FE | 222 | 20.368 | 2.679 | 23.058 |
+| Shock | SSPRK3 | 167 | 44.841 | 6.718 | 51.571 |
+
+Artifact digest `sha256:dc7812944fe5bbbcf39484d1f21b7417d4de3fff97d897b5da5805713bd13245`.
+[Xeon gate job](https://github.com/rois1995/CFD_Lean/actions/runs/47541696041/job/145741249781) ·
+[Xeon gate artifact](https://github.com/rois1995/CFD_Lean/actions/runs/47541696041/artifacts/15942245401)
 
 #### Decreasing precision
 
@@ -324,11 +352,15 @@ bounds can depend on that precision.
 
 ## Recommendation
 
-Keep E1W-E at the study stage until the SSPRK3 wall-time gate is met
-on a hosted qualification runner. Use fixed per-case precision with
-the measured threshold plus 12 bits as the starting policy. Use the
-growth model to seed new cases and keep decreasing precision
-experimental while measuring the cost of the checker.
+Keep this PR as a study. A future E1W-E proposal can use the Xeon
+result as evidence that the route can meet the wall-time target.
+Specify the qualification runner and whether the gate applies to a
+compiled checker. Treat the Python timings as indicative for a
+compiled implementation. Profile the three stage bounds and their
+restart composition in each SSPRK3 step. For these fixtures, use fixed
+per-case precision at the measured threshold plus 12 bits as the
+starting policy. Keep decreasing precision experimental.
+
 
 ## Replay
 
