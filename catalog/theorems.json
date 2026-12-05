@@ -10678,6 +10678,318 @@
       ],
       "summary": "The resolved scope predicate selects uniform first-order Euler FE and SSPRK3.",
       "source": "references/E1E.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_balance",
+      "id": "MD-BURGERS-2D-C",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Closed residual balance and conservation of the volume-weighted amount.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_balance",
+      "id": "MD-BURGERS-2D-C",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Closed residual balance and conservation of the volume-weighted amount.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_balance",
+      "id": "MD-BURGERS-2D-C",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Closed residual balance and conservation of the volume-weighted amount.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_constant",
+      "id": "MD-BURGERS-2D-K",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Constant traces and preservation under Forward Euler and SSP.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_constant",
+      "id": "MD-BURGERS-2D-K",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Constant traces and preservation under Forward Euler and SSP.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_constant",
+      "id": "MD-BURGERS-2D-K",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Constant traces and preservation under Forward Euler and SSP.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_constant",
+      "id": "MD-BURGERS-2D-K",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Constant traces and preservation under Forward Euler and SSP.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_reindex",
+      "id": "MD-BURGERS-2D-R",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Equivariance under independent cell and oriented-face relabeling.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_reindex",
+      "id": "MD-BURGERS-2D-R",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Equivariance under independent cell and oriented-face relabeling.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_reindex",
+      "id": "MD-BURGERS-2D-R",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Equivariance under independent cell and oriented-face relabeling.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.step_reindex",
+      "id": "MD-BURGERS-2D-R",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Equivariance under independent cell and oriented-face relabeling.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssp_reindex",
+      "id": "MD-BURGERS-2D-R",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Equivariance under independent cell and oriented-face relabeling.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero",
+      "id": "MD-BURGERS-2D-Z",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Explicit zero reconstruction factors recover first order.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero",
+      "id": "MD-BURGERS-2D-Z",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Explicit zero reconstruction factors recover first order.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero",
+      "id": "MD-BURGERS-2D-Z",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Explicit zero reconstruction factors recover first order.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith_zero",
+      "id": "MD-BURGERS-2D-Z",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Explicit zero reconstruction factors recover first order.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.sspWith_zero",
+      "id": "MD-BURGERS-2D-Z",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Explicit zero reconstruction factors recover first order.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine",
+      "id": "MD-BURGERS-2D-E",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Pointwise indexed and exact-real correspondence.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines",
+      "id": "MD-BURGERS-2D-E",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Pointwise indexed and exact-real correspondence.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine",
+      "id": "MD-BURGERS-2D-E",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Pointwise indexed and exact-real correspondence.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine",
+      "id": "MD-BURGERS-2D-E",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Pointwise indexed and exact-real correspondence.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine",
+      "id": "MD-BURGERS-2D-E",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Pointwise indexed and exact-real correspondence.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine",
+      "id": "MD-BURGERS-2D-S",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Exact-real Shu\u2013Osher refinement of the indexed SSP maps.",
+      "source": "references/MD-burgers-2d.md"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine",
+      "id": "MD-BURGERS-2D-S",
+      "milestone": "MD-BURGERS-2D",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Exact-real Shu\u2013Osher refinement of the indexed SSP maps.",
+      "source": "references/MD-burgers-2d.md"
     }
   ]
 }

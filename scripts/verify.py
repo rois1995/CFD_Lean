@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted"}
+                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -255,7 +255,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "31c09861e7a9f57cfb33c93eb17c2ea99604f9469de7809ef6124c674b01374e"
+RAW_TYPES_SHA256 = "2efb2f44442bea36d8752601e65b8a2087d0d1d202ef84c74315c40d12c01d50"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1161,6 +1161,8 @@ def main(record_raw_types=False):
          ["LR-A1-K", "LR-A1-A", "LR-A1-O", "LR-A1-R", "LR-A1-Z", "MD-MESH-LR"]),
         ("MD-MUSCL-X", "MD-muscl-exec", "MD-muscl-exec", "8585f8006b93be9bacb14a7dce0fbd50daf78127",
          ["MD-MUSCL-X-I", "MD-MUSCL-X-E", "MD-MUSCL-X-S"]),
+        ("MD-BURGERS-2D", "MD-burgers-2d", "MD-burgers-2d", "84307852031243252f4e1829253e5b3a6c758364",
+         ["MD-BURGERS-2D-" + suffix for suffix in "CKRZES"]),
         ("FV1D-U", "FV1D-unified", "FV1D-unified", "d7ff84b2575ea8b736b902f651081304f32853ce",
          ["U-L1", "U-L2", "U-L3", "U-L4", "U-L5", "U-L6", "U-S1", "U-S2", "U-S3", "U-S4",
           "U-B1", "U-B2", "U-B3", "U-I"]),
@@ -1440,6 +1442,27 @@ def main(record_raw_types=False):
                             or not re.search(pattern, fp_challenge, re.M)):
                         raise ValueError(f"FP-1 binding not declared in fp/ or not in its challenge: {name}")
             continue
+        if milestone == "MD-BURGERS-2D":
+            freeze = "reviews/MD-BURGERS-2D/Contract_Freeze.md"
+            acceptance = "reviews/MD-BURGERS-2D/Implementation_Acceptance.md"
+            reviewed_revision = "ca7be1bed0447764aeea490ba38e8849c139b646"
+            reviewed = json.loads(git_blob(reviewed_revision, "specifications/MD-burgers-2d-results.json"))
+            if record != (reviewed | {"status": "accepted", "acceptance": acceptance}):
+                raise ValueError("MD-BURGERS-2D acceptance must retain the reviewed bindings")
+            if reviewed_revision.encode() not in read_source(acceptance):
+                raise ValueError("MD-BURGERS-2D acceptance is missing the reviewed revision")
+            if read_source(freeze) != git_blob("5c1afb862e9e16e27b955d1e96028da609436431", freeze):
+                raise ValueError("MD-BURGERS-2D freeze record differs from its pinned revision")
+            for path in ("benchmarks/ReviewCases/md_burgers_2d_oracle.py", "CFDLean/Exec/PeriodicMUSCL.lean",
+                         "CFDLean/Exec/PeriodicMUSCLRefinement.lean", "CFDLean/Exec/FixedMesh.lean",
+                         "FV1DUnifiedDriver.lean"):
+                if read_source(path) != git_blob(revision, path):
+                    raise ValueError(f"MD-BURGERS-2D inherited source differs from its pin: {path}")
+            for result in results:
+                for name in result["declarations"]:
+                    entry = rows[name]
+                    if "✝" in entry["type"] or "_private." in json.dumps(entry["raw_type"]):
+                        raise ValueError(f"MD-BURGERS-2D binding exposes a private definition: {name}")
         if milestone == "MD-MUSCL-X":
             for control in ("md_muscl_exec_oracle.py", "md_muscl_oracle.py", "lr_periodic_seam_oracle.py",
                             "periodic_mesh_oracle.py", "fixed_mesh_linear_oracle.py"):
@@ -1551,7 +1574,7 @@ def main(record_raw_types=False):
     files = [ROOT / name for name in [".gitignore", "README.md", "lean-toolchain", "lakefile.toml",
                                      "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
                                      "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean",
-                                     "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FV2Main.lean",
+                                     "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FV2Main.lean", "FV2Burgers.lean",
                                      "benchmarks/FV1DDriverStageReplay.lean", "benchmarks/FV2DDriverStageReplay.lean",
                                      "benchmarks/FV2DIndexedCaseReplay.lean",
                                      "benchmarks/ReviewCases/e1w_study_oracle.py",
@@ -1574,6 +1597,9 @@ def main(record_raw_types=False):
         files.extend(ROOT / path for path in (*e1im_replays, "reviews/E1I-M/Acceptance.md"))
     if "E1E" in fv_indices:
         files.extend(ROOT / path for path in (*e1e_controls, "reviews/E1E/Acceptance.md"))
+    if "MD-BURGERS-2D" in fv_indices:
+        files.extend(ROOT / path for path in ("reviews/MD-BURGERS-2D/Implementation_Acceptance.md",
+                                              "reviews/MD-BURGERS-2D/Implementation_Evidence.md"))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

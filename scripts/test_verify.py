@@ -477,6 +477,7 @@ class CatalogTests(unittest.TestCase):
                                 ("MD-MESH", "specifications/MD-periodic-mesh-results.json"),
                                 ("MD-MUSCL", "specifications/MD-muscl-results.json"),
                                 ("MD-MUSCL-X", "specifications/MD-muscl-exec-results.json"),
+                                ("MD-BURGERS-2D", "specifications/MD-burgers-2d-results.json"),
                                 ("FV1D-U", "specifications/FV1D-unified-results.json")] + [
                                     (m, stem + "-results.json") for m, stem, _ in verify.FV_CONTRACTS] + [
                                     (m, pins["results"]) for m, pins in verify.BURGERS.items()]:
@@ -492,8 +493,10 @@ class CatalogTests(unittest.TestCase):
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVA"], ['FVA-B', 'FVA-E'])
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVP"], ['FVP-P'])
         self.assertEqual(len(expected), 15 + verify.MC_PORT_COUNT + verify.MC_N_COUNT + len(fv1d_claims) + 3
-                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "FV1D-U"} for milestone, _ in expected.values())
+                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "MD-BURGERS-2D", "FV1D-U"} for milestone, _ in expected.values())
                          + sum(pins["count"] for pins in verify.BURGERS.values()) + verify.JST1_COUNT)
+        self.assertEqual({rid for m, rid in expected.values() if m == "MD-BURGERS-2D"},
+                         {f"MD-BURGERS-2D-{suffix}" for suffix in "CKRZES"})
         rows = json.loads((root / "evidence/verification.json").read_text())["declarations"]
         self.assertEqual(verify.check_catalog(catalog, expected, rows), len(expected))
         verify.check_catalog_readme(catalog, (root / verify.CATALOG_README).read_text(encoding="utf-8"),

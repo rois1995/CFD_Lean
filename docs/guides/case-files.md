@@ -303,6 +303,7 @@ The exact solution uses the same rules at the requested time `t`. Its expression
 
 ```sh
 lake build fv2d caseCheck
+.lake/build/bin/fv2d --case cases/burgers2d-sine-sheared-bj.json --cells 32 --output runs/burgers2d
 .lake/build/bin/fv2d --case cases/advection2d-sine-cosine.json --cells 32 --output runs/cartesian
 .lake/build/bin/fv2d --case cases/advection2d-sine-cosine-sheared-bj.json --cells 32 --output runs/sheared
 .lake/build/bin/caseCheck cases/advection2d-sine-cosine-sheared-bj.json --cells 4 --time 0.5
@@ -311,7 +312,7 @@ lake build fv2d caseCheck
 | Key | Rule |
 | --- | --- |
 | `schema_version` | `2`. Version 1 retains the 1D schema above. |
-| `model` | `{"name":"advection","velocity":[ax,ay]}`, with two finite binary64 components. |
+| `model` | `{"name":"advection","velocity":[ax,ay]}` with finite components, or `{"name":"burgers"}`. Burgers fixes the flux direction to `(1,1)` and rejects `velocity`. |
 | `mesh` | `{"kind":"periodic-2d","cells":N,"shear":s}`. `N ≥ 2` is the count in each direction and `s` defaults to 0. The domain is the affine image of the periodic unit square. |
 | `initial_condition`, `exact_solution` | The initial condition is required and the exact solution is optional. Each has `sampling` and a scalar expression `u`. |
 | `scheme.reconstruction` | `first-order` or `muscl`. |
@@ -321,7 +322,8 @@ lake build fv2d caseCheck
 The affine map sends the logical point `(ξ, η)` to `(ξ + s*η, η)`. Expressions use physical `x` and `y`,
 and exact solutions may use `t`. Write `x - s*y` to recover the logical first coordinate from a case constant
 `s`. The benchmark files keep this constant equal to the mesh shear. Cases reject 1D grading and the 1D limiter names.
-The generated geometry and logical wave speed must be finite.
+The generated geometry and logical wave speed must be finite. The Burgers study cases use
+`1 + sin(2*pi*(x - s*y + y))/4` with `s` equal to `mesh.shear`, as checked by the native regression.
 
 - `center` evaluates at the affine image of the logical centre.
 - `gauss` with `points: n` takes the tensor product of the 1D Gauss rule at `n × n` mapped points.
@@ -331,7 +333,10 @@ The generated geometry and logical wave speed must be finite.
 The limits apply to all `N²` cells and the total quadrature points per condition. A case allows up to `10^7`
 cells and `10^8` points per condition. The reader validates geometry, samples and the represented timestep plan
 before creating output. The length in the CFL formula is the logical spacing `q = 1/N`, and the speed is
-`|ax - s*ay| + |ay|`. Adaptive runs clip to the remaining time. For a fixed final time, the driver divides the
+`|ax - s*ay| + |ay|` for advection. Burgers computes the speed from the Rusanov dissipation
+on each reconstructed face pair at every Forward Euler input. It sums those coefficients over
+the four incident records of each cell, divides by twice its volume, takes the maximum, and
+multiplies by `q`. Adaptive runs recompute the starting speed each step and clip to the remaining time. For a fixed final time, the driver divides the
 target by the number of steps needed to respect the initial cap. Fixed zero-step runs validate and save step zero.
 [Driver amendment and continuity bounds](../../specifications/MD-muscl-exec-driver-amendment-1.md)
 

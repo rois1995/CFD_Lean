@@ -512,6 +512,20 @@
       "path": "CFDLean/Exec/NonuniformTransfer.lean"
     },
     {
+      "id": "CFDLean.Exec.PeriodicBurgers",
+      "label": "CFDLean.Exec.PeriodicBurgers",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/PeriodicBurgers.lean"
+    },
+    {
+      "id": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "label": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/PeriodicBurgersRefinement.lean"
+    },
+    {
       "id": "CFDLean.Exec.PeriodicMUSCL",
       "label": "CFDLean.Exec.PeriodicMUSCL",
       "module": "CFDLean.Exec.PeriodicMUSCL",
@@ -1968,6 +1982,13 @@
       "path": "FV1DUnifiedDriver.lean"
     },
     {
+      "id": "FV2Burgers",
+      "label": "FV2Burgers",
+      "module": "FV2Burgers",
+      "layer": "Entry points",
+      "path": "FV2Burgers.lean"
+    },
+    {
       "id": "FV2Main",
       "label": "FV2Main",
       "module": "FV2Main",
@@ -2204,6 +2225,13 @@
       "module": "benchmarks.ReviewCases.OrientedTriangles",
       "layer": "Benchmarks",
       "path": "benchmarks/ReviewCases/OrientedTriangles.lean"
+    },
+    {
+      "id": "benchmarks.ReviewCases.PeriodicBurgers",
+      "label": "benchmarks.ReviewCases.PeriodicBurgers",
+      "module": "benchmarks.ReviewCases.PeriodicBurgers",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/PeriodicBurgers.lean"
     },
     {
       "id": "benchmarks.ReviewCases.PeriodicMUSCL",
@@ -3088,6 +3116,34 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicBurgers",
+      "target": "CFDLean.Exec.PeriodicMUSCL",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "target": "CFDLean.Exec.PeriodicBurgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "target": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "target": "CFDLean.Physics.Burgers.Flux",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Physics"
     },
     {
       "source": "CFDLean.Exec.PeriodicMUSCL",
@@ -6724,6 +6780,20 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.PeriodicBurgers",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.PeriodicMUSCL",
       "kind": "import",
       "source_layer": "Library",
@@ -7619,6 +7689,27 @@
       "target_layer": "Entry points"
     },
     {
+      "source": "FV2Burgers",
+      "target": "CFDLean.Exec.PeriodicBurgers",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FV2Burgers",
+      "target": "CaseFile.Planar",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "FV2Burgers",
+      "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
       "source": "FV2Main",
       "target": "CFDLean.Exec.PeriodicMUSCL",
       "kind": "import",
@@ -7635,6 +7726,13 @@
     {
       "source": "FV2Main",
       "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Entry points"
+    },
+    {
+      "source": "FV2Main",
+      "target": "FV2Burgers",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Entry points"
@@ -8023,6 +8121,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Discrete"
+    },
+    {
+      "source": "benchmarks.ReviewCases.PeriodicBurgers",
+      "target": "CFDLean.Exec.PeriodicBurgers",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.PeriodicMUSCL",
