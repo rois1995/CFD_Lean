@@ -3,7 +3,7 @@
 **Decision requested.** Independently freeze this architecture and its [result map](KERNEL-UNIFY-results.json)
 against the PR head after Integration CI passes. The source inventory is based on
 [`develop` at `d83304f2c86598f68da839b4a7f364038d33a14d`](https://github.com/rois1995/CFD_Lean/tree/d83304f2c86598f68da839b4a7f364038d33a14d).
-U0 authorizes a design review. U1–U4 each require a scoped proposal, independent freeze, implementation and
+U0 authorizes a design review. U1–U5 each require a scoped proposal, independent freeze, implementation and
 independent acceptance, with CI evidence at the reviewed revision. The earlier [MD-UNIFY-2D draft](https://github.com/rois1995/CFD_Lean/pull/147)
 supplies U2's periodic compatibility and replay requirements. Periodic reconstructed MD-EULER-2D stays paused until U2 is accepted.
 
@@ -18,7 +18,7 @@ supplies U2's periodic compatibility and replay requirements. Periodic reconstru
 | [§10 Time](../roadmap/PRINCIPLES.md#10-time-evolution-is-more-general-than-one-fixed-explicit-step) | `Time.SSP` already gives the mathematical composition. Earlier executable milestones added blends beside each independently refined FE route. Share the tableau and stage order, and keep planning and observation above it. |
 | [§16 Concrete milestones](../roadmap/PRINCIPLES.md#16-stress-test-abstractions-with-concrete-milestones) | Exercise the interfaces on the existing mesh/model combinations and new 1D advection. The four paper checks below constrain the design. Implementation scope is explicit cell-centered FV. |
 | [§17 Model capabilities](../roadmap/PRINCIPLES.md#17-new-equation-systems-enter-through-capabilities-not-solver-clones) | Generalize the existing `FV1D.Model` capability boundary. FV1D-U unified selection around accepted executable kernels first. That made options orthogonal at the API but left the Burgers branches and the Euler lift and time composition in place. |
-| [§2](../roadmap/PRINCIPLES.md#2-separate-pde-semantics-discretization-execution-and-machine-arithmetic), [§7](../roadmap/PRINCIPLES.md#7-certificates-should-remain-composable), [§8](../roadmap/PRINCIPLES.md#8-conservation-and-admissibility-are-first-class-global-invariants), [§11](../roadmap/PRINCIPLES.md#11-exact-real-floating-point-and-optimized-results-are-different-claims), [§13–14](../roadmap/PRINCIPLES.md#13-parallelism-and-repartitioning-live-below-numerical-semantics), [§18](../roadmap/PRINCIPLES.md#18-arithmetic-precision-belongs-to-the-execution-backend) | Separate layer laws, exact-real refinement, operation-order equality and backend certificates. Preserve the provenance of each run and the accepted hypotheses of each certificate. |
+| [§2](../roadmap/PRINCIPLES.md#2-separate-pde-semantics-discretization-execution-and-machine-arithmetic), [§7](../roadmap/PRINCIPLES.md#7-certificates-should-remain-composable), [§8](../roadmap/PRINCIPLES.md#8-conservation-and-admissibility-are-first-class-global-invariants), [§11](../roadmap/PRINCIPLES.md#11-exact-real-floating-point-and-optimized-results-are-different-claims), [§13–14](../roadmap/PRINCIPLES.md#13-parallelism-and-repartitioning-live-below-numerical-semantics), [§18](../roadmap/PRINCIPLES.md#18-arithmetic-precision-belongs-to-the-execution-backend) | Separate layer laws, exact-real refinement, operation-order equality and backend certificates. U5 composes layer enclosure laws and keeps each certificate's accepted hypotheses and run provenance. |
 
 The [geometry and execution spines](../roadmap/SEQUENCING.md#summary-dependency-spine) still govern prerequisites.
 [§4](../roadmap/SEQUENCING.md#4-general-fixed-control-volume-geometry) supplies explicit measures and incidence,
@@ -94,8 +94,8 @@ Finite arrays and vectors refine this indexed view. Let `Area` be the mesh's ori
    scatter in 2D as implementations of the signed incidence reduction. The algorithm consumes the same contract in
    each dimension and sees no coordinate count. Preserve both incidence contributions for a periodic self-face
    when a legacy 1D kernel admits a single cell.
-6. **Time.** Expose `R` and inverse mass to form FE. The common monadic schedule runs FE,
-   SSPRK2 and SSPRK3 on fields of one fixed context. SSPRK2 blends `half*u + half*E(E(u))`. SSPRK3 forms
+6. **Time.** Expose `R` and inverse mass to form FE. One monadic interpreter runs the FE, SSPRK2 and
+   SSPRK3 Shu–Osher tableaux on fields of one fixed context. Each tableau defines its own stage labels. SSPRK2 blends `half*u + half*E(E(u))`. SSPRK3 forms
    `w = threeQuarters*u + quarter*E(E(u))` and returns `third*u + twoThirds*E(w)`. For time-dependent operators,
    FE stage times are `t` for FE, `t, t + dt` for SSPRK2 and `t, t + dt, t + dt/2` for SSPRK3. Each stage
    uses the same `dt` and reconstructs its input anew. An FE or blend hook may observe, store or validate its
@@ -111,8 +111,10 @@ Finite arrays and vectors refine this indexed view. Let `Area` be the mesh's ori
 Use a closed `ArithmeticProfile` enum. Internal layer selectors are determined by its cases. The generic loops
 never branch on model names, dimensions or reconstruction selectors to pick arithmetic expressions. The legacy
 compatibility adapter picks one enum case for an accepted route. New instances use `.canonical`, including 1D
-advection, periodic 2D Euler and future 3D instances, on every supported mesh. Upwind is a transfer algorithm,
-so its `0 ≤ a · S` tie test is the same wherever that algorithm is selected.
+advection, periodic 2D Euler and future 3D instances, on every supported mesh. Public constructors select
+`.canonical` and expose no profile argument. The profile type, selectors and entry points that accept legacy cases
+are internal to the kernel and its compatibility adapters. New instances use only the public constructors.
+Upwind is a transfer algorithm, so its `0 ≤ a · S` tie test is the same wherever that algorithm is selected.
 
 | Profile constructor | Frozen routes | MUSCL stencil arithmetic | Rusanov ordering | Residual and FE ordering |
 | --- | --- | --- | --- | --- |
@@ -157,7 +159,7 @@ admissible traces from admissible means. Positivity of an update still needs its
 | 6. Boundary conditions | Physical data and semantics feed a method-specific discrete realization, such as exterior states, dual transfers or weak boundary terms. |
 | 7. Time and solvers | Explicit RK consumes an operator and mass action or an induced step on one space. Later implicit, pseudo-time and steady methods consume residuals, Jacobian actions, linear and nonlinear solves and stopping criteria through this boundary. |
 | 8. Execution and provenance | `Scalar` arithmetic backends, serial/parallel refinements, output and provenance. Allocation, partitioning and reduction schedules stay below the operator semantics. |
-| 9. Certificates | Generic layer properties, instance hypotheses and specialized results, and backend-specific E1 bridges. |
+| 9. Certificates | Generic layer laws, instance hypotheses and specialized results. The U5 engine composes backend enclosure laws and runs interval, restart or shadow drivers over the operator and monadic time schedule. Model-specific stability bounds and existing E1 statements stay at their instance boundaries. |
 | 10. Adaptation | Indicators read the operator and model above level 4, with later access to adjoints. Marking chooses changes to connectivity, local degree or geometry for h, p, hp or r adaptation. First-class transfer relates two mesh/space pairs and carries conservation/admissibility certificates as applicable. FV/DG can use conservative remap, and FEM projection or interpolation. Transfer at an adaptation event and restart time stepping in the new context. An SSP stage never mixes spaces. |
 
 - **M1–M5 median-dual Euler.** The primal mesh retains its nodes and cells. The nodal space associates one
@@ -225,7 +227,10 @@ the equality witnesses (including each required stage output), and the unchanged
 and exclusions. Regenerate active verifier evidence and manifests on the amended head. Retain the original
 contract, raw-type pins, archived evidence and verdict. Independently freeze and accept each amendment, including
 compiled replays and negative controls for its existing certificate. Keep protected files in use as required by
-their pins until the applicable amendment clears them.
+their pins until the applicable amendment clears them. U3 re-pins kernels by equality. U5 rebinds checkers to
+the engine. If both changes are ready for a milestone, submit them together in its single amendment and replay
+both sets of controls on that head. Use a separate checker-binding amendment only if the kernel migration must
+land first. The phased path still preserves the statement and archived evidence at both reviews.
 
 | Amendment | Pin inventory and required bridge |
 | --- | --- |
@@ -238,6 +243,43 @@ their pins until the applicable amendment clears them.
 | E1E | [Results](E1E-results.json). Bridge `auditedEulerStep` for first-order uniform Euler Rusanov FE/SSPRK3 with equality in `Except Failure` and the same output storage, including speed and square root, state packing and the public enclosure admissibility premise. Verify driver, interval, toolchain and oracle pins at the original domain. |
 | E1W-B | [Results](E1W-B-results.json). Bridge uniform first-order Burgers FE and SSPRK3, including five stage outputs, weighted budget and gate fixtures. Verify the pinned dependency set and compiled checker. The Euler characteristic-basis work on develop is a [study](../references/E1W-E-study.md) with its own archived replay, outside the accepted certificate amendments. |
 
+## U5 generic certificate engine
+
+**Backends.** Reuse the dyadic interval `Scalar (Eval p)` and its checked `ScalarSign` adapter. Add a
+high-precision shadow backend implementing the same `Scalar` and checked `ScalarSign` capabilities. Its point
+values use a specified finite dyadic
+precision and rounding rule. The interval evaluation of its scalar operations bounds each local defect against
+the real expression. Branch decisions use the checked enclosure, since the rounded point alone does not
+certify the reference sign. The [E1W-E study](../references/E1W-E-study.md)
+provides the candidate shadow method and controls for a later compiled Lean implementation.
+
+**Layer laws.** Parameterize inclusion by the backend relation to the real reference. Prove once per generic
+layer that successful evaluation preserves enclosure when its scalar primitives, constants and checked decisions
+do. State the instance premises for geometry data, model operations (including square root and admissibility),
+boundary data and coordinate maps. Lift the scalar relation componentwise through reconstruction and state
+assembly. Compose flux, residual/scatter and mass/FE inclusion with the labelled tableau. At sign-dependent
+branches, audit the actual operand before using the Boolean `ScalarSign` result, as
+[`auditSign` does in E1I-M](../CFDLean/Exec/E1/IntervalLimiter.lean). A returned decision must agree with the
+reference throughout the input enclosure. Reject undecided signs and unsupported arithmetic domains, including
+uncertain decisions affecting upwind or fallback selection. A failed stage emits no success certificate.
+
+**Drivers.** The checker consumes a `SemiDiscrete` operator through its FE and tableau actions, or any step
+operator with the same successful-step inclusion contract. The monadic schedule in the appendix already exposes
+all the stages needed for audit, evidence and replay. Drivers own the following policies, with backend precision,
+budget and the operator's admissibility domain explicit.
+
+| Technique | Required checker evidence |
+| --- | --- |
+| Direct interval | Propagate the full input enclosure through the shared step and check the claimed bound or successor enclosure. |
+| Restart | Enclose the one-step image at the supplied restart center to bound the local defect. The model/operator instance must supply a checked contraction or Lipschitz bound in the chosen norm on the applicable box, with any norm change and SSP stage premises. Add the defect to the propagated prior radius. |
+| Shadow | Check each supplied high-precision successor with local interval defects and a certified restart or propagation bound. Compare the decoded binary64 state to the checked shadow, add the certified shadow error, and validate the claimed budget and native successor replay at the required prefixes. |
+
+Move accepted E1 checkers onto the relevant engine drivers through the U3/U5 amendments. Keep their statement
+types, budgets, accepted domains, failure behavior and word/stage evidence. Rebind the checker and pins through
+the equality and inclusion witnesses. E1W-E implementation may start after U1 once the required engine pieces are
+available, on those generic pieces and under its own freeze. Its study evidence does not freeze a certificate or
+extend the scope of any accepted E1 result.
+
 ## Stages and acceptance gates
 
 | Stage | Proposed gate |
@@ -245,8 +287,23 @@ their pins until the applicable amendment clears them.
 | U0 · Architecture | Review the map, paper checks, arithmetic expressions, crosswalk requirements and staging at the exact proposal head. Freeze only after CI and independent review confirm the architecture can support all listed instances and pins. |
 | U1 · 1D | Compile the 2D-facing interface shapes in the appendix for oriented areas, face iteration and dependent run state, even with only 1D instances. Implement the six layers exercised by 1D, their equalities and generic/model proof routes. Migrate `fv1d` dispatch and its stage observations. Compare baseline and candidate binaries on every committed runnable 1D case from the frozen baseline, including benchmark cases, covering all supported legacy mesh/reconstruction/time routes and failure controls from the existing regression suite. Exercise the new advection case through the driver with an independent exact reference. |
 | U2 · 2D | Instantiate the frozen interfaces for periodic and fixed indexed meshes. Flag any interface change as a U0 amendment for independent review before implementation. Migrate both `fv2d` routes. Run inherited controls and the coupled ℚ control above. Extend the [native replay](../scripts/replay_fv2d_continuity.py) to compare eight advection, seven Burgers and four indexed fixture cases at this baseline, plus the later-stage Burgers CFL stop including partial output. Freeze the complete case list against U2's implementation baseline. |
-| U3 · Certificates | One independently reviewed re-pin amendment per E1 milestone above, after its kernel equalities exist. |
-| U4 · Cleanup | Remove superseded bodies after checking imports, native call sites, bridges, trust pins and verifier references. Preserve compatibility names as thin definitions wherever required by accepted statement types. Update [ARCHITECTURE](../ARCHITECTURE.md), [AGENTS](../AGENTS.md), [CONCEPTS](../docs/CONCEPTS.md), Principles and Sequencing to document adding an instance instead of a copy. |
+| U3 · Kernel pins | Re-pin each E1 milestone through its kernel equalities and independent amendment review. Combine the U5 checker rebind in that amendment when both are ready. |
+| U4 · Cleanup and documentation | Remove superseded bodies after checking imports, native call sites, bridges, trust pins and verifier references, including any pending checker rebinds. Preserve compatibility names required by accepted statement types. Fold in the documentation deliverables below. |
+| U5 · Certificate engine | Implement and independently verify interval and shadow arithmetic, layer inclusion and generic direct interval, restart and shadow drivers. Accept the E1 checker rebindings on unchanged statements with original and negative replays. Build E1W-E on the engine after U1 under a separate frozen scope. |
+
+The dedicated model-extension documentation work is part of U4.
+
+- Add a paragraph to [Principles §17](../roadmap/PRINCIPLES.md#17-new-equation-systems-enter-through-capabilities-not-solver-clones)
+  for dimensions. Each dimension uses one generic kernel for all models, with the shared layers across
+  dimensions and a geometry view for each mesh. Explain that 2D periodic advection packaged the flux with
+  reconstruction and Burgers repeated transfer and update wiring, which motivated extracting the generic layers.
+- Add a **Models and dimensions** heading in [AGENTS.md](../AGENTS.md). Name the actual generic kernel and
+  instance modules landed in U1/U2, then require contributors to generalize the existing path first with equality
+  theorems when a capability is missing and add the model as an instance.
+- Record in [Sequencing §4](../roadmap/SEQUENCING.md#4-general-fixed-control-volume-geometry) that the first
+  3D kernel PR uses the generic layers and includes advection, Burgers and Euler as instances from that PR.
+  Update [ARCHITECTURE](../ARCHITECTURE.md) and [CONCEPTS](../docs/CONCEPTS.md) to show where those extension
+  points live. The contributor freeze gate is part of U0.
 
 For the U1/U2 byte gates, build the frozen baseline and implementation candidate separately with the same pinned
 toolchain and runner. Use the same case content, paths, flags, working/output paths and deterministic provenance
@@ -302,7 +359,8 @@ another slot references the same cell. A boundary face carries its tag. Mesh wit
 ownership, orientation and measure assumptions and relate stencil/offset data to geometry. Concrete 1D and 2D
 views derive their `Fin` indices from values and can omit entities unused by their operators. Cell-centered FV fixes
 one DoF per cell with identity restriction. Other spaces may supply several local DoFs per cell, shared global
-DoFs, or a weighted restriction for constraints. A stencil is mesh-indexed geometry data, with a payload specific
+DoFs, or a weighted restriction for constraints. Later spaces can index the same local DoF and weighted restriction
+mechanism by faces or edges as needed. A stencil is mesh-indexed geometry data, with a payload specific
 to the reconstruction method (for example 1D widths and neighbor order or LR-A1 seam samples and offsets).
 
 ### Explicit finite volume and the model
@@ -356,6 +414,7 @@ fvResidual : ArithmeticProfile → Model α m.Area S →
   ExteriorTrace T m S → T → CellField m S → CellField m S
 ```
 
+The signatures with an explicit profile describe internal kernel and compatibility-adapter calls.
 The lift evaluates only slots belonging to the target cell, and runs its model test on assembled state traces
 before choosing which set to return. The optional model map takes the ordered stencil states and target mean,
 then supplies coordinates for that whole stencil. It has the same pack/unpack contract as the default view. Legacy coefficient and projection data in the
@@ -370,31 +429,56 @@ structure SemiDiscrete (T X : Type) where
   residual : T → X → X
   solveMass : T → X → X
 
-abbrev FEAction (M : Type → Type) (T X : Type) :=
-  (stage : Fin 3) → (time dt : T) → X → M X
-abbrev BlendAction (M : Type → Type) (α X : Type) :=
-  (stage : BlendStage) → α → X → α → X → M X
+inductive StageOp (α : Type) (prior : Nat) where
+  | fe (abscissa : α) (input : Fin prior)
+  | blend (a : α) (left : Fin prior) (b : α) (right : Fin prior)
+
+structure ShuOsherTableau (α : Type) where
+  count : Nat
+  instruction : (k : Fin count) → StageOp α (k.val + 1)
+  output : Fin (count + 1)
+
+abbrev FEAction (M : Type → Type) (Stage T X : Type) :=
+  Stage → (time dt : T) → X → M X
+abbrev BlendAction (M : Type → Type) (Stage α X : Type) :=
+  Stage → α → X → α → X → M X
 advanceFE : SemiDiscrete T X → (time dt : T) → X → X
 advanceFV : ArithmeticProfile → (m : Mesh α) → Model α m.Area S →
   SemiDiscrete α (CellField m S) → (time dt : α) → CellField m S → CellField m S
-fe     [Monad M] : FEAction M T X → (time dt : T) → X → M X
-ssprk2 [Monad M] : FEAction M T X → BlendAction M α X → (time dt : T) → X → M X
-ssprk3 [Monad M] : FEAction M T X → BlendAction M α X → (time dt : T) → X → M X
+runTableau [Monad M] : (tab : ShuOsherTableau α) →
+  FEAction M (Fin tab.count) T X → BlendAction M (Fin tab.count) α X →
+  (time dt : T) → X → M X
+feTableau ssprk2Tableau ssprk3Tableau : ShuOsherTableau α
+-- fe, ssprk2 and ssprk3 specialize runTableau to these values.
 
 abbrev Transfer (m n : Mesh α) (s : Space m) (r : Space n) (U : Type) :=
   Field m s U → Field n r U
+
+structure CertifiedTransfer
+    (beforeAmount : Field m s U → V) (afterAmount : Field n r U → V)
+    (beforeAdmissible : Field m s U → Prop) (afterAdmissible : Field n r U → Prop) where
+  apply : Transfer m n s r U
+  preservesAmount : ∀ u, afterAmount (apply u) = beforeAmount u
+  preservesAdmissibility : Option (PLift (∀ u, beforeAdmissible u → afterAdmissible (apply u)))
 ```
 
-Here `X` is the field on the current mesh/space and `T` supports the time operations of the selected integrator.
+Here `X` is the field on the current mesh/space and `T` supports addition and scaling by the tableau's
+coefficients. The autonomous legacy adapters can ignore stage time.
 The reference FE update applies `dt` to the mass-solved residual and subtracts it from the input. `advanceFV`
 implements that law over the real reference using its fixed arithmetic profile for the executable form.
-`solveMass` divides by cell volumes for FV and can solve a coupled mass matrix for FEM. `FEAction` can observe or
-validate the labelled input and output and call the appropriate FE operator. `BlendStage` distinguishes the
-intermediate and final combinations. The blend action evaluates and observes the labelled combination once.
-Failure in either action short-circuits the schedule. The driver owns timestep choice and the final post-step
-check, and the interval backends own their audit and storage operations. Indicators can query `SemiDiscrete` and
-the model. The adaptation action selects a new mesh/space and uses a transfer whose conservation or admissibility
-certificate relates the two fields. Time stepping resumes with an operator on the resulting dependent run state.
+`solveMass` divides by cell volumes for FV and can solve a coupled mass matrix for FEM. Tableau slot zero is the
+input. Each instruction produces one labelled output and may read only previous slots. FE calls use the specified
+stage time and the fixed step size. The interpreter evaluates each listed blend once, with the given coefficients
+and operand order. Hook actions can audit or store those inputs and outputs, and failure short-circuits the
+schedule. The five SSPRK3 outputs are three FE results and two blends. Drivers own timestep choice and final
+post-step checks. U5 can use the same hooks for stage enclosures, local defects and rejection without a second
+stage loop.
+
+Indicators can query `SemiDiscrete` and the model. The adaptation action selects a new mesh/space and uses a
+first-class transfer. For conservative FV/DG transfer the amount functional is the componentwise sum of
+measure times mean, or the corresponding integral of DG polynomials. FEM can supply the applicable integral
+functional. An interpolation that makes no conservation claim uses the underlying `Transfer` type. Time stepping
+resumes with an operator on the resulting dependent run state.
 
 ### Paper checks against the signatures
 

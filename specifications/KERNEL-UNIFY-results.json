@@ -47,14 +47,19 @@
     },
     {
       "id": "U0-STAGES",
-      "claim": "Independent gates for U1–U4, including byte-identical legacy driver replay",
+      "claim": "Independent gates for U1–U5, including byte-identical legacy driver replay, the model-extension documentation and generic certificate engine",
       "declarations": [],
       "principles": [
         1,
+        3,
         7,
+        10,
+        11,
         12,
         14,
-        16
+        16,
+        17,
+        18
       ]
     },
     {
