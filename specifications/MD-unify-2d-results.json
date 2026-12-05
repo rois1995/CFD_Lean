@@ -1,0 +1,34 @@
+{
+  "scope": "specifications/MD-unify-2d-proposal.md",
+  "status": "proposed",
+  "results": [
+    {
+      "id": "MD-UNIFY-2D-P",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_unify_2d_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-UNIFY-2D-E",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_unify_2d_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-UNIFY-2D-S",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_unify_2d_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-UNIFY-2D-L",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/md_unify_2d_oracle.py"
+      ]
+    }
+  ]
+}

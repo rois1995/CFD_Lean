@@ -117,6 +117,7 @@ jobs:
           python3 benchmarks/ReviewCases/md_muscl_oracle.py
           python3 benchmarks/ReviewCases/md_muscl_exec_oracle.py
           python3 benchmarks/ReviewCases/md_burgers_2d_oracle.py
+          python3 benchmarks/ReviewCases/md_unify_2d_oracle.py
           python3 benchmarks/ReviewCases/e1s_ssprk3_oracle.py
           python3 benchmarks/ReviewCases/e1m_limiter_oracle.py
           python3 benchmarks/ReviewCases/e1i_burgers_oracle.py

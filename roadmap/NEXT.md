@@ -325,6 +325,9 @@ mathematics.
      [frozen scope](../reviews/MD-BURGERS-2D/Contract_Freeze.md) on the 2D case interface.
      [Proof and replay map](../references/MD-burgers-2d.md) ·
      [Independent implementation acceptance](../reviews/MD-BURGERS-2D/Implementation_Acceptance.md).
+   - [MD-UNIFY-2D](../specifications/MD-unify-2d-proposal.md) proposes a shared periodic 2D
+     kernel for advection and Burgers. Its independent implementation acceptance precedes
+     the MD-EULER-2D proposal for an Euler instance, admissibility fallback and case execution.
    - Follow up with **MD-BURGERS-2D-M** before 2D binary64 certification. Freeze and prove a first-order
      maximum principle, monotonicity and L¹ contraction under an explicit, provable 2D CFL condition.
      [FP feasibility study](../references/FP-a-priori-feasibility.md#45-2d-burgers-first-order-rusanov-on-the-refinable-periodic-mesh--conditional-estimate)
