@@ -28,6 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {suite: gate, case: both, n: 64, cfl: 0.5, method: both}
           - {suite: qualify, case: reference-wave, n: 64, cfl: 0.5, method: fe}
           - {suite: qualify, case: reference-wave, n: 64, cfl: 0.5, method: ssprk3}
           - {suite: qualify, case: perturbed-wave, n: 64, cfl: 0.5, method: fe}
@@ -72,6 +73,12 @@ jobs:
           oracle=benchmarks/ReviewCases/e1w_euler_basis_oracle.py
           {
             case "$STUDY_SUITE" in
+              gate)
+                python3 "$oracle" reference-wave 64 0.5 fe shadow --bits 105
+                python3 "$oracle" reference-wave 64 0.5 ssprk3 shadow --bits 103
+                python3 "$oracle" shock 64 0.5 fe shadow --bits 222
+                python3 "$oracle" shock 64 0.5 ssprk3 shadow --bits 167
+                ;;
               qualify)
                 python3 "$oracle" "$STUDY_CASE" "$STUDY_N" "$STUDY_CFL" "$STUDY_METHOD" qualify
                 ;;
