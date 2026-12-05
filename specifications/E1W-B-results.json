@@ -1,7 +1,8 @@
 {
   "scope": "specifications/E1W-B-proposal.md",
   "scope_sha256": "4a9a808aff848a9db2cd0a1e2a87ea668d5f2792bbda3997404b2c393143740b",
-  "status": "pending",
+  "status": "accepted",
+  "acceptance": "reviews/E1W-B/Acceptance.md",
   "kernel_revision": "1be86f2990fa3a67151d2ad77ea1f92a7389c0c6",
   "toolchain": "leanprover/lean4:v4.36.0",
   "kernels": [

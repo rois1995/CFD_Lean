@@ -10,7 +10,8 @@ local stage guards above CFL 0.25 through 0.5. It rejects a decoded timestep
 above the 0.5 cap.
 [Contract](../specifications/E1W-B-proposal.md) ·
 [Freeze](../reviews/E1W-B/Contract_Freeze.md) ·
-[Result bindings](../specifications/E1W-B-results.json)
+[Result bindings](../specifications/E1W-B-results.json) ·
+[Independent acceptance](../reviews/E1W-B/Acceptance.md)
 
 | Result | Proof and replay |
 | --- | --- |
@@ -19,6 +20,8 @@ above the 0.5 cap.
 | E1W-B-3 | [Checker](../CFDLean/Exec/E1/RestartChecker.lean) binds trace words, checks the half-CFL cap and uses the E1P/E1S shared-box route through CFL 0.25. [Soundness](../CFDLean/Exec/E1/RestartSoundness.lean) proves prefix induction, budget validity and the reported per-cell corollary. |
 | E1W-B-4 | [Compiled replay](../benchmarks/E1WBReplay.lean) checks the exact controls and frozen gate, with [independent rational comparison](../benchmarks/ReviewCases/e1w_b_compiled_replay.py) against the frozen oracle. |
 
+`CheckedRun` carries a proof of its trace, so `check_sound` holds for any run the checker can return.
+
 A local guard rejection records its FE stage. Rechecking that stage with
 radius zero diagnoses whether widening the native point by the full
 unweighted L¹ radius caused the guard failure. A passing zero-radius probe
@@ -26,6 +29,11 @@ gives `radiusSensitive`. A failing center probe gives `failsAtCenter`
 when the range calculations succeeded. `endpointLimit` reports a failed
 range calculation. The zero-radius probe is diagnostic and leaves the
 rejection in force.
+
+The compiled replay generates the stage words with Lean `Float` operations
+in E1S order. The checker recomputes those words, and Python's independent
+`trace` supplies reference words for comparison. The certificate binds the
+compiled Lean binary64 execution.
 
 A future E1W-B case-file integration would bind the offline checker to
 `fv1d` runs and capture all five native SSPRK3 stage-output arrays per
@@ -56,6 +64,12 @@ The `e1w-b-compiled-replay` artifact SHA-256 is
 [Hosted run](https://github.com/rois1995/CFD_Lean/actions/runs/47545664302) ·
 [Job `compiled`](https://github.com/rois1995/CFD_Lean/actions/runs/47545664302/job/145753601585) ·
 [Artifact](https://github.com/rois1995/CFD_Lean/actions/runs/47545664302/artifacts/15944270228)
+
+The reviewed head `8e6c8ffcdb3ee8190e0814a222bb443d1f0acd8c` adds only
+this reference and manifest update to the measured revision. Its replay
+produced the same executable SHA-256, exact prefixes, and native records.
+The checker took 2.91–12.62 seconds on that runner.
+[Reviewed replay](https://github.com/rois1995/CFD_Lean/actions/runs/47546821790/job/145757192217)
 
 The theorem evidence was regenerated in Integration CI. Comparing
 `evidence/raw-types.json` against the integrated develop base retained all 843

@@ -658,8 +658,8 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.PeriodicScalarMUSCL.rawGradient_affine` | MD-MUSCL-A | FVM | accepted | Affine samples on a nonwrapping cardinal stencil recover the affine gradient. |
 | `CFDLean.PeriodicScalarMUSCL.factor_affine` | MD-MUSCL-A | FVM | accepted | The periodic limiter stays inactive on nonwrapping cardinal affine samples. |
 | `CFDLean.PeriodicScalarMUSCL.traces_affine` | MD-MUSCL-A | FVM | accepted | Both chart-local limited traces reproduce the affine midpoint value. |
-| `CFDLean.Burgers.Rusanov.guarded_euler_monotone` | E1W-B-1 | FVM | pending | Local center-slope bounds and face monotonicity imply order preservation on the product box. |
-| `CFDLean.Burgers.Rusanov.product_l1_contraction` | E1W-B-1 | FVM | pending | Any order preserving conservative map contracts L¹ on the product box. |
+| `CFDLean.Burgers.Rusanov.guarded_euler_monotone` | E1W-B-1 | FVM | accepted | Local center-slope bounds and face monotonicity imply order preservation on the product box. |
+| `CFDLean.Burgers.Rusanov.product_l1_contraction` | E1W-B-1 | FVM | accepted | Any order preserving conservative map contracts L¹ on the product box. |
 
 ## Time (111)
 
@@ -997,7 +997,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine` | MD-BURGERS-2D-S | FVM | accepted | Exact-real Shu–Osher refinement of the indexed SSP maps. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine` | MD-BURGERS-2D-S | FVM | accepted | Exact-real Shu–Osher refinement of the indexed SSP maps. |
-| `CFDLean.Exec.E1.Restart.guard_contraction` | E1W-B-1 | FVM | pending | A rational local guard proves contraction for the exact periodic Burgers Euler map. |
-| `CFDLean.Exec.E1.Restart.local_ssprk3_contraction` | E1W-B-2 | FVM | pending | Three checked stage rectangles give L¹ contraction for the Shu–Osher step. |
-| `CFDLean.Exec.E1.Restart.exact_local_defect` | E1W-B-2 | FVM | pending | The rational restart defect equals the corresponding exact-real L¹ discrepancy. |
-| `CFDLean.Exec.E1.Restart.check_sound` | E1W-B-3 | FVM | pending | Accepted traces bind native words and bound the weighted and per-cell error at each prefix. |
+| `CFDLean.Exec.E1.Restart.guard_contraction` | E1W-B-1 | FVM | accepted | A rational local guard proves contraction for the exact periodic Burgers Euler map. |
+| `CFDLean.Exec.E1.Restart.local_ssprk3_contraction` | E1W-B-2 | FVM | accepted | Three checked stage rectangles give L¹ contraction for the Shu–Osher step. |
+| `CFDLean.Exec.E1.Restart.exact_local_defect` | E1W-B-2 | FVM | accepted | The rational restart defect equals the corresponding exact-real L¹ discrepancy. |
+| `CFDLean.Exec.E1.Restart.check_sound` | E1W-B-3 | FVM | accepted | Accepted traces bind native words and bound the weighted and per-cell error at each prefix. |

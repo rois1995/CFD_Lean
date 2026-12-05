@@ -10996,7 +10996,7 @@
       "id": "E1W-B-1",
       "milestone": "E1W-B",
       "module": "CFDLean.Schemes.Burgers.RestartContraction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -11009,7 +11009,7 @@
       "id": "E1W-B-1",
       "milestone": "E1W-B",
       "module": "CFDLean.Schemes.Burgers.RestartContraction",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -11022,7 +11022,7 @@
       "id": "E1W-B-1",
       "milestone": "E1W-B",
       "module": "CFDLean.Exec.E1.RestartGuard",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -11035,7 +11035,7 @@
       "id": "E1W-B-2",
       "milestone": "E1W-B",
       "module": "CFDLean.Exec.E1.RestartTrajectory",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -11048,7 +11048,7 @@
       "id": "E1W-B-2",
       "milestone": "E1W-B",
       "module": "CFDLean.Exec.E1.RestartSoundness",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -11061,7 +11061,7 @@
       "id": "E1W-B-3",
       "milestone": "E1W-B",
       "module": "CFDLean.Exec.E1.RestartSoundness",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

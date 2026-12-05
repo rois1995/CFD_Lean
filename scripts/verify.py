@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "pending"}
+                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1424,8 +1424,13 @@ def main(record_raw_types=False):
             for key, pinned in frozen.items():
                 if key not in {"results", "status"} and record.get(key) != pinned:
                     raise ValueError(f"E1W-B changed frozen metadata: {key}")
-            if record["status"] != "pending" or not all(r["declarations"] for r in results[:3]):
-                raise ValueError("Incomplete E1W-B implementation candidate")
+            acceptance = "reviews/E1W-B/Acceptance.md"
+            reviewed_revision = "8e6c8ffcdb3ee8190e0814a222bb443d1f0acd8c"
+            reviewed = json.loads(git_blob(reviewed_revision, "specifications/E1W-B-results.json"))
+            if record != (reviewed | {"status": "accepted", "acceptance": acceptance}):
+                raise ValueError("E1W-B acceptance must retain the reviewed bindings")
+            if reviewed_revision.encode() not in read_source(acceptance):
+                raise ValueError("E1W-B acceptance is missing the reviewed revision")
             for r, original in zip(results, frozen["results"], strict=True):
                 if r["claim"] != original["claim"] or any(
                         path not in r.get("controls", []) for path in original.get("controls", [])):
@@ -1626,6 +1631,7 @@ def main(record_raw_types=False):
         files.extend(ROOT / path for path in (*e1e_controls, "reviews/E1E/Acceptance.md"))
     if "E1W-B" in fv_indices:
         files.extend(ROOT / path for path in ("reviews/E1W-B/Contract_Freeze.md",
+            "reviews/E1W-B/Acceptance.md",
             "benchmarks/E1WBReplay.lean", "benchmarks/ReviewCases/e1w_b_burgers_oracle.py",
             "benchmarks/ReviewCases/e1w_b_compiled_replay.py"))
     if "MD-BURGERS-2D" in fv_indices:
