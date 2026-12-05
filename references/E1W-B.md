@@ -31,6 +31,37 @@ A future E1W-B case-file integration would bind the offline checker to
 `fv1d` runs and capture all five native SSPRK3 stage-output arrays per
 step in the E1S trace order. [E1S reference](E1S.md)
 
+## Hosted compiled qualification
+
+The N = 64 sine and discontinuous square wave each met the fixed gate for
+both methods at planning CFL 0.5. The weighted budget was `2^-38` and the
+per-run checker limit was 60 seconds. The artifact records every prefix
+bound and defect as exact rationals. The comparison checked all 4,000
+accepted prefixes, the short exact traces, and the recorded binary64 words.
+
+| Fixture | Method | Accepted prefix | Failure | Weighted bound | Per-cell bound | Checker seconds |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+| Sine | FE | 1000 | — | 2.163738e-14 | 1.384792e-12 | 3.397 |
+| Sine | SSPRK3 | 1000 | — | 4.033133e-14 | 2.581205e-12 | 14.198 |
+| Square wave | FE | 1000 | — | 5.058195e-15 | 3.237245e-13 | 3.424 |
+| Square wave | SSPRK3 | 1000 | — | 1.034192e-14 | 6.618831e-13 | 14.370 |
+| Over CFL cap | FE | 0 | `cfl-cap` at 1 | — | — | 0.000125 |
+| Rough wave | FE | 0 | `contraction-guard` at 1 | — | — | 0.001721 |
+
+Measured revision `f1d97ad3fb39920b32d6706681896de8c3706f8e`, Lean v4.36.0
+(`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`), Linux x86_64, AMD EPYC 9V74 80-Core Processor.
+The executable SHA-256 is `b2505bce463a0454ccfa99d96e62f11ae0acd3dd444688b0997006dcbc7c6d4f`.
+The `e1w-b-compiled-replay` artifact SHA-256 is
+`abfa126a79147a8d48c52a436e9e0d557ffd979aab400dca5520e83ace16e19a`.
+[Hosted run](https://github.com/rois1995/CFD_Lean/actions/runs/47545664302) ·
+[Job `compiled`](https://github.com/rois1995/CFD_Lean/actions/runs/47545664302/job/145753601585) ·
+[Artifact](https://github.com/rois1995/CFD_Lean/actions/runs/47545664302/artifacts/15944270228)
+
+The theorem evidence was regenerated in Integration CI. Comparing
+`evidence/raw-types.json` against the integrated develop base retained all 843
+inherited type entries and added the six E1W-B bindings.
+[Integration evidence job](https://github.com/rois1995/CFD_Lean/actions/runs/47543574964/job/145747137541)
+
 ## Reproduction
 
 The replay prints each exact prefix and its native trace using `record` rows.
