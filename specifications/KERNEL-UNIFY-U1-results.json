@@ -1,0 +1,75 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U1-proposal.md",
+  "status": "proposed",
+  "baseline": "ab7976a057b94e028db196fe02139593192d35e3",
+  "results": [
+    {
+      "id": "KU1-L",
+      "claim": "Compiled runtime interfaces and one shared six-layer implementation for 1D",
+      "declarations": [],
+      "principles": [
+        3,
+        4,
+        5,
+        6,
+        9,
+        10,
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "KU1-G",
+      "claim": "Exact-real conservation, constants, relabeling, refinement and SSP transfer",
+      "declarations": [],
+      "principles": [
+        1,
+        5,
+        7,
+        8,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "KU1-E",
+      "claim": "Legacy executable equality witnesses and preserved accepted statements",
+      "declarations": [],
+      "principles": [
+        1,
+        2,
+        7,
+        11,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "KU1-A",
+      "claim": "Executable advection instance with exact-real correspondence and first-order bounds and L1 nonexpansion",
+      "declarations": [],
+      "principles": [
+        3,
+        7,
+        8,
+        16,
+        17
+      ]
+    },
+    {
+      "id": "KU1-D",
+      "claim": "Generic fv1d dispatch and speed reduction, native byte replay, advection controls and preserved pin boundaries",
+      "declarations": [],
+      "principles": [
+        1,
+        2,
+        11,
+        12,
+        14,
+        16,
+        18
+      ]
+    }
+  ]
+}
