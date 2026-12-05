@@ -362,6 +362,78 @@
       <data key="node_module">CFDLean.Exec.EulerTraces</data>
       <data key="node_path">CFDLean/Exec/EulerTraces.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.EulerCompatibility">
+      <data key="node_label">CFDLean.Exec.FV.EulerCompatibility</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.EulerCompatibility</data>
+      <data key="node_path">CFDLean/Exec/FV/EulerCompatibility.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Instances.Advection">
+      <data key="node_label">CFDLean.Exec.FV.Instances.Advection</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Instances.Advection</data>
+      <data key="node_path">CFDLean/Exec/FV/Instances/Advection.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Instances.Burgers">
+      <data key="node_label">CFDLean.Exec.FV.Instances.Burgers</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Instances.Burgers</data>
+      <data key="node_path">CFDLean/Exec/FV/Instances/Burgers.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Instances.Euler">
+      <data key="node_label">CFDLean.Exec.FV.Instances.Euler</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Instances.Euler</data>
+      <data key="node_path">CFDLean/Exec/FV/Instances/Euler.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Kernel">
+      <data key="node_label">CFDLean.Exec.FV.Kernel</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Kernel</data>
+      <data key="node_path">CFDLean/Exec/FV/Kernel.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Mesh">
+      <data key="node_label">CFDLean.Exec.FV.Mesh</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Mesh</data>
+      <data key="node_path">CFDLean/Exec/FV/Mesh.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Periodic1D">
+      <data key="node_label">CFDLean.Exec.FV.Periodic1D</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Periodic1D</data>
+      <data key="node_path">CFDLean/Exec/FV/Periodic1D.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.PeriodicRefinement">
+      <data key="node_label">CFDLean.Exec.FV.PeriodicRefinement</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.PeriodicRefinement</data>
+      <data key="node_path">CFDLean/Exec/FV/PeriodicRefinement.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Reconstruction1D">
+      <data key="node_label">CFDLean.Exec.FV.Reconstruction1D</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Reconstruction1D</data>
+      <data key="node_path">CFDLean/Exec/FV/Reconstruction1D.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="node_label">CFDLean.Exec.FV.SpatialCompatibility</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.SpatialCompatibility</data>
+      <data key="node_path">CFDLean/Exec/FV/SpatialCompatibility.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Tableau">
+      <data key="node_label">CFDLean.Exec.FV.Tableau</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Tableau</data>
+      <data key="node_path">CFDLean/Exec/FV/Tableau.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.TimeCompatibility">
+      <data key="node_label">CFDLean.Exec.FV.TimeCompatibility</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.TimeCompatibility</data>
+      <data key="node_path">CFDLean/Exec/FV/TimeCompatibility.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV1D">
       <data key="node_label">CFDLean.Exec.FV1D</data>
       <data key="node_layer">Exec</data>
@@ -2000,6 +2072,12 @@
       <data key="node_module">benchmarks.ReviewCases.ScalarAdvection</data>
       <data key="node_path">benchmarks/ReviewCases/ScalarAdvection.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.UnifiedFV">
+      <data key="node_label">benchmarks.ReviewCases.UnifiedFV</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.UnifiedFV</data>
+      <data key="node_path">benchmarks/ReviewCases/UnifiedFV.lean</data>
+    </node>
     <node id="scripts.FV1DSmoke">
       <data key="node_label">scripts.FV1DSmoke</data>
       <data key="node_layer">Tooling</data>
@@ -2473,6 +2551,106 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.EulerCompatibility" target="CFDLean.Exec.FV.Instances.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.EulerCompatibility" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.EulerCompatibility" target="CFDLean.Exec.FV.TimeCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.Advection" target="CFDLean.Exec.FV.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.Burgers" target="CFDLean.Exec.FV.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.Burgers" target="CFDLean.Exec.FV1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.Euler" target="CFDLean.Exec.FV.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.Euler" target="CFDLean.Exec.FV1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.FV.Mesh">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Periodic1D" target="CFDLean.Exec.FV.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Periodic1D" target="CFDLean.Exec.MusclKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.PeriodicRefinement" target="CFDLean.Exec.FV.Periodic1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Reconstruction1D" target="CFDLean.Exec.FV.Periodic1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Reconstruction1D" target="CFDLean.Exec.ReconstructedKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.FV.Reconstruction1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.FV.TimeCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Tableau" target="CFDLean.Exec.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.TimeCompatibility" target="CFDLean.Exec.FV.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.TimeCompatibility" target="CFDLean.Exec.FV1DUnifiedSSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV1D" target="CFDLean.Exec.Kernel">
       <data key="edge_kind">import</data>
@@ -5199,6 +5377,51 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.EulerCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.Instances.Advection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.Instances.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.Instances.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.PeriodicRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.Reconstruction1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.TimeCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.FV1DControls">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -6283,6 +6506,31 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.UnifiedFV" target="CFDLean.Exec.FV.Instances.Advection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.UnifiedFV" target="CFDLean.Exec.FV.Instances.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.UnifiedFV" target="CFDLean.Exec.FV.Instances.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.UnifiedFV" target="CFDLean.Exec.FV.Reconstruction1D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.UnifiedFV" target="CFDLean.Exec.FV.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="scripts.FV1DSmoke" target="CFDLean.Exec.FV1D">
       <data key="edge_kind">import</data>

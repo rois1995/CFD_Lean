@@ -138,3 +138,12 @@ import CFDLean.Exec.PeriodicBurgers
 import CFDLean.Exec.PeriodicBurgersRefinement
 import CFDLean.Exec.FixedMeshFixtures
 import CFDLean.Exec.Euler2DRefinement
+import CFDLean.Exec.FV.Instances.Advection
+import CFDLean.Exec.FV.Instances.Burgers
+import CFDLean.Exec.FV.Instances.Euler
+import CFDLean.Exec.FV.Reconstruction1D
+import CFDLean.Exec.FV.Tableau
+import CFDLean.Exec.FV.TimeCompatibility
+import CFDLean.Exec.FV.SpatialCompatibility
+import CFDLean.Exec.FV.PeriodicRefinement
+import CFDLean.Exec.FV.EulerCompatibility
