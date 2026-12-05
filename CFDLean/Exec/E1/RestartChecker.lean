@@ -127,9 +127,9 @@ def sspContract {n : Nat} [NeZero n] {dx dt A r : ℚ}
       (by exact_mod_cast h) hq (shared_real x.property)⟩
   else
     let h₁ ← stageGuard dx dt hdx hdt w r 1
-    let s₁ := r + ratDistance (ratEuler dx dt w) y₁
+    let s₁ := r + ratDistance (view n (ratEuler dx dt w)) y₁
     let h₂ ← stageGuard dx dt hdx hdt y₁ s₁ 2
-    let s₂ := s₁ + ratDistance (ratEuler dx dt y₁) y₂
+    let s₂ := s₁ + ratDistance (view n (ratEuler dx dt y₁)) y₂
     let sz := (3/4)*r + (1/4)*s₂ + ratDistance (ratMix (3/4) w (1/4) y₂) z
     let h₃ ← stageGuard dx dt hdx hdt z sz 3
     return ⟨(), by
@@ -192,7 +192,7 @@ structure Prefix where
   deriving DecidableEq, Repr, Inhabited
 
 def defect {n : Nat} (method : Method) (dx dt : ℚ) (u v : Fin n → ℚ) : ℚ :=
-  ratDistance (ratStep method dx dt u) v
+  ratDistance (view n (ratStep method dx dt u)) v
 
 def summarize (dx radius localDefect : ℚ) : Prefix :=
   ⟨dx * (radius + localDefect), radius + localDefect, dx * localDefect⟩

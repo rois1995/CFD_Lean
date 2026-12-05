@@ -77,8 +77,8 @@ def controls : IO Unit := do
       | .ok r => unless r.reports == [⟨0, 0, 0⟩] do throw (IO.userError "plateau has a defect")
   let lo := view 3 (#[-1, 7/4, -1] : Array ℚ)
   let hi := view 3 (#[-1, 2, -1] : Array ℚ)
-  let loNext := ratEuler 1 (1/4) lo
-  let hiNext := ratEuler 1 (1/4) hi
+  let loNext := view 3 (ratEuler 1 (1/4) lo)
+  let hiNext := view 3 (ratEuler 1 (1/4) hi)
   unless loNext 1 = 35/64 && hiNext 1 = 1/2 &&
       ratDistance loNext hiNext > ratDistance lo hi do
     throw (IO.userError "the half-CFL counterexample must expand L¹")
