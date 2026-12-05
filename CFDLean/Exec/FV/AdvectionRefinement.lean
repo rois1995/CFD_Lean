@@ -1,4 +1,4 @@
-import CFDLean.Exec.FV.Advection1D
+import CFDLean.Exec.FV.Instances.Advection
 import CFDLean.Exec.FV.PeriodicConservation
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -19,7 +19,7 @@ theorem advectionStep_refines (reconstruct : ScalarReconstruction (mesh width 1)
       then reconstruct u f (f, true) else reconstruct u (nextIdx f) (nextIdx f, false))
     (advectionStep width velocity reconstruct time dt u).get c =
       u c - dt / width c * (transfer c - transfer (prevIdx c)) := by
-  rw [advectionStep_get]
+  rw [advectionStep, advancePeriodic_get]
   let model := Instances.advection velocity
   let traces := lift (m := mesh width 1) model (scalarComponents ℝ) reconstruct
     (fun c => #[c]) (cellIndex width 1) (incidenceIndex width 1)
@@ -102,7 +102,7 @@ theorem advectionStep_firstOrder_bounds (time dt lo hi : ℝ) (positive : ∀ c,
 theorem advectionStep_weightedAmount (reconstruct : ScalarReconstruction (mesh width 1))
     (time dt : ℝ) (positive : ∀ c, 0 < width c) (u : Fin n → ℝ) :
     ∑ c, width c * (advectionStep width velocity reconstruct time dt u).get c = ∑ c, width c * u c := by
-  rw [advectionStep_get]
+  rw [advectionStep, advancePeriodic_get]
   let model := Instances.advection velocity
   let traces := lift (m := mesh width 1) model (scalarComponents ℝ) reconstruct
     (fun c => #[c]) (cellIndex width 1) (incidenceIndex width 1)
@@ -156,7 +156,7 @@ theorem advectionSSPRK2_firstOrder_monotone (time dt : ℝ) (positive : ∀ c, 0
     Monotone (fun u => (advectionRun width velocity firstOrder (ssprk2Tableau 1) time dt u).get) := by
   have fe := advectionStep_firstOrder_monotone width velocity time dt positive forward cfl
   intro u v huv
-  simp only [advectionRun_get, ssprk2Tableau_autonomous]
+  simp only [advectionRun, periodicRun_get, ssprk2Tableau_autonomous]
   apply advectionBlend_monotone width velocity (show 0 ≤ (1/2 : ℝ) by norm_num)
     (show 0 ≤ (1/2 : ℝ) by norm_num) huv (fe (fe huv))
 
@@ -165,7 +165,7 @@ theorem advectionSSPRK3_firstOrder_monotone (time dt : ℝ) (positive : ∀ c, 0
     Monotone (fun u => (advectionRun width velocity firstOrder (ssprk3Tableau 1) time dt u).get) := by
   have fe := advectionStep_firstOrder_monotone width velocity time dt positive forward cfl
   intro u v huv
-  simp only [advectionRun_get, ssprk3Tableau_autonomous]
+  simp only [advectionRun, periodicRun_get, ssprk3Tableau_autonomous]
   exact advectionBlend_monotone width velocity (show 0 ≤ (1/3 : ℝ) by norm_num)
     (show 0 ≤ (2/3 : ℝ) by norm_num) huv
     (fe (advectionBlend_monotone width velocity (show 0 ≤ (3/4 : ℝ) by norm_num)
@@ -179,7 +179,7 @@ theorem advectionSSPRK2_firstOrder_nonexpansion (time dt : ℝ) (positive : ∀ 
     (advectionSSPRK2_firstOrder_monotone width velocity time dt positive forward cfl)
     (by
       intro state
-      rw [advectionRun_get]
+      rw [advectionRun, periodicRun_get]
       exact weightedAmount_ssprk2 width (Instances.advection velocity) rfl rfl LinearMap.id _
         (advectionStep_weightedAmount width velocity firstOrder time dt positive) state) u v
 
@@ -191,19 +191,19 @@ theorem advectionSSPRK3_firstOrder_nonexpansion (time dt : ℝ) (positive : ∀ 
     (advectionSSPRK3_firstOrder_monotone width velocity time dt positive forward cfl)
     (by
       intro state
-      rw [advectionRun_get]
+      rw [advectionRun, periodicRun_get]
       exact weightedAmount_ssprk3 width (Instances.advection velocity) rfl rfl LinearMap.id _
         (advectionStep_weightedAmount width velocity firstOrder time dt positive) state) u v
 
 theorem advectionSSPRK2_firstOrder_constants (time dt value : ℝ) :
     (advectionRun width velocity firstOrder (ssprk2Tableau 1) time dt (fun _ => value)).get = fun _ => value := by
-  rw [advectionRun_get]
+  rw [advectionRun, periodicRun_get]
   exact ssprk2_fixedPoint width (Instances.advection velocity) rfl rfl _ _
     (advectionStep_firstOrder_constants width velocity time dt value)
 
 theorem advectionSSPRK3_firstOrder_constants (time dt value : ℝ) :
     (advectionRun width velocity firstOrder (ssprk3Tableau 1) time dt (fun _ => value)).get = fun _ => value := by
-  rw [advectionRun_get]
+  rw [advectionRun, periodicRun_get]
   exact ssprk3_fixedPoint width (Instances.advection velocity) rfl rfl _ _
     (advectionStep_firstOrder_constants width velocity time dt value)
 

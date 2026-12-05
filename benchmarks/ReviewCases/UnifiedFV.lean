@@ -1,5 +1,5 @@
 import Std
-import CFDLean.Exec.FV.Advection1D
+import CFDLean.Exec.FV.Instances.Advection
 import CFDLean.Exec.FV.Instances.Burgers
 import CFDLean.Exec.FV.Instances.Euler
 import CFDLean.Exec.FV.Reconstruction1D

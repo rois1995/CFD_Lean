@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Kernel
+import CFDLean.Exec.FV.Tableau
 import CFDLean.Exec.MusclKernel
 
 /-! The periodic line as a runtime mesh with separate left and right incidence slots. -/
@@ -107,6 +108,36 @@ theorem advancePeriodic_get [Div α] {S : Type} (width : Fin n → α) (one : α
   funext c
   simp only [advancePeriodic, lookup, periodicOperator, Internal.periodicOperator, Internal.fvResidualProfile,
     fvResidual, Internal.assemble, scatter, lift, advanceFV, fvOperator]
+
+/-- Store the evaluated cell values so the next stencil reads each stage by index. -/
+def periodicRun [Div α] {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (scheme : ShuOsherTableau α) (time dt : α) (u : Fin n → S) : Vector S n :=
+  runTableau (M := Id) scheme (T := Unit) (fun _ _ _ => ())
+    (fun _ _ _ v => advancePeriodic width one model coordinates reconstruct stencilCells flux time dt v.get)
+    (fun _ a l b r => Vector.ofFn (blend (m := mesh width one) model a l.get b r.get))
+    () () (Vector.ofFn u)
+
+theorem periodicRun_get [Div α] {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (scheme : ShuOsherTableau α) (time dt : α) (u : Fin n → S) :
+    (periodicRun width one model coordinates reconstruct stencilCells flux scheme time dt u).get =
+      runTableau (M := Id) scheme (T := Unit) (fun _ _ _ => ())
+        (fun _ _ _ v => (advancePeriodic width one model coordinates reconstruct stencilCells flux time dt v).get)
+        (fun _ => blend (m := mesh width one) model) () () u := by
+  have readBack (field : Fin n → S) : (Vector.ofFn field).get = field := by
+    funext c
+    change (Vector.ofFn field)[c.val] = field c
+    rw [Vector.getElem_ofFn]
+  unfold periodicRun
+  simpa only [readBack] using runTableau_id_map scheme (T := Unit) (fun _ _ _ => ())
+    (fun values : Vector S n => values.get) _ _
+    (fun _ _ _ v => (advancePeriodic width one model coordinates reconstruct stencilCells flux time dt v).get)
+    (fun _ => blend (m := mesh width one) model)
+    (fun _ _ _ _ => rfl) (fun _ a l b r => readBack (blend (m := mesh width one) model a l.get b r.get))
+    () () (Vector.ofFn u)
 
 def _root_.CFDLean.Exec.FV.Internal.periodicStep [Scalar α] {S : Type} (profile : Internal.ArithmeticProfile)
     (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
