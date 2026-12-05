@@ -1,0 +1,58 @@
+name: E1W-B compiled replay
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - .github/workflows/e1w-b-compiled.yml
+      - CFDLean/Exec/E1/Restart*.lean
+      - CFDLean/Schemes/Burgers/RestartContraction.lean
+      - benchmarks/E1WBReplay.lean
+      - benchmarks/ReviewCases/e1w_b_compiled_replay.py
+      - specifications/E1W-B-results.json
+      - references/E1W-B.md
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e1w-b-compiled-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  compiled:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build and replay the compiled checker
+        shell: bash
+        run: |
+          ulimit -Sv 12582912
+          export LEAN_NUM_THREADS=2
+          mkdir e1w-b-compiled
+          lake build --wfail e1WBReplay
+          {
+            git rev-parse HEAD
+            lean --version
+            uname -sm
+            lscpu | awk -F: '/^Model name/ {print $2}'
+            sha256sum .lake/build/bin/e1WBReplay
+          } | tee e1w-b-compiled/environment.txt
+          python3 benchmarks/ReviewCases/e1w_b_compiled_replay.py --write-words e1w-b-compiled/words.txt
+          .lake/build/bin/e1WBReplay e1w-b-compiled/words.txt > e1w-b-compiled/prefixes.txt
+          python3 benchmarks/ReviewCases/e1w_b_compiled_replay.py --compare e1w-b-compiled/prefixes.txt \
+            | tee e1w-b-compiled/results.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: e1w-b-compiled-replay
+          path: e1w-b-compiled
+          if-no-files-found: error
