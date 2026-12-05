@@ -1,12 +1,12 @@
 # E1W-E Euler stability in a characteristic basis
 
-**The 192-bit shadow with characteristic restart is the first technique
-in the E1W studies to certify 1,000 FE and SSPRK3 steps on the
-off-family repository Euler density wave.** The binary64 error bounds
-are about `4.53e-15` for FE and `1.94e-13` for SSPRK3, both below
-`2^-38`. The shadow checker uses the full Euler stencil on these
-decoded inputs. The GitHub-hosted checker took 18.536 s for FE and
-46.399 s for SSPRK3. Both met the 60 s checker-time gate on that runner.
+**All four cases met the error and horizon requirements. The
+dedicated hosted job still missed the fixed wall-time gate.**
+Wall times were 28.586 s and 71.065 s for wave FE and SSPRK3,
+and 35.018 s and 81.054 s for shock FE and SSPRK3. The
+full matrix showed that SSPRK3 wall time depends on the runner.
+The first passing grid for N=64 shock FE was 210 bits. The 192-bit
+control accepted 530 steps.
 
 The direct binary64 characteristic restart reached 55 FE and 50 SSPRK3
 steps at CFL 0.5. Its measured factor was `1 + C·dt`, with peak `C`
@@ -37,6 +37,10 @@ trajectory with these inputs. [E1W study](E1W-study.md) ·
 | Density wave | 64 | 0.1 | 0.0004096971291229098 |
 | Shock tube | 16 | 0.5 | 0.026411070460266143 |
 | Shock tube | 64 | 0.5 | 0.006602767615066536 |
+
+The pressure-perturbed wave keeps the benchmark density and velocity.
+It uses cell averages of pressure `1 + 0.02 cos(2πx)` at N=64 and
+recomputes the fixed timestep from that initial state.
 
 The baseline rows reuse E1W's naive interval step, centered enclosure (a)
 and componentwise restart (c) at p=80. Each is rerun with the same
@@ -90,7 +94,7 @@ conservative-component discrepancy is at most `||T||∞ r_new`.
 
 All enclosures, changes of basis and budget comparisons use integer
 arithmetic and exact rationals with outward rounding. The characteristic
-checker stores endpoints as integers in units of `2^-192`, with integer
+checker stores endpoints as integers in units of `2^-p`, with integer
 square roots and exact conversion of the decoded inputs. Input generation,
 machine replay and display use binary64. In the direct runs, the
 binary64 successor is generated outside the checker and its words are
@@ -158,28 +162,139 @@ coordinates, bounds the binary64 error by the triangle inequality.
 The checker also replays the binary64 successor words. The timed
 checker includes both checks, the rational distance, and the budget
 comparison. Generation of both successor states is timed separately.
-All shadow rows use p=192 and CFL 0.5.
+The fixed gate is 1,000 accepted steps at CFL 0.5 with a binary64
+error budget of `2^-38` and total wall time below 60 seconds for
+both methods on the N=64 repository wave and N=64 shock tube. Wall
+time includes successor generation and checking. The artifacts report
+both components separately and include the stop reason for every run.
 
-| Fixture | N | CFL | Method | Accepted | Stop | Peak shadow error | Peak distance | Peak certificate | Checker s | Generation s |
-| --- | ---: | ---: | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| Wave | 64 | 0.5 | FE | 1000 | step-limit | 4.717972e-42 | 4.522711e-15 | 4.522711e-15 | 18.536 | 2.279 |
-| Wave | 64 | 0.5 | SSPRK3 | 1000 | step-limit | 1.226469e-42 | 1.934391e-13 | 1.934391e-13 | 46.399 | 6.452 |
-| Shock | 16 | 0.5 | FE | 1000 | step-limit | 1.807716e-46 | 9.669074e-16 | 9.669074e-16 | 4.737 | 0.596 |
-| Shock | 16 | 0.5 | SSPRK3 | 1000 | step-limit | 2.186039e-49 | 6.001358e-14 | 6.001358e-14 | 11.514 | 1.650 |
-| Shock | 64 | 0.5 | FE | 530 | error-budget | 3.553556e-12 | 1.315144e-15 | 3.553999e-12 | 9.611 | 1.191 |
-| Shock | 64 | 0.5 | SSPRK3 | 1000 | step-limit | 1.764277e-23 | 7.569727e-14 | 7.569727e-14 | 45.475 | 6.373 |
+The effective growth is `log₂(E_peak / E₁) / (A−1)` bits per step
+for `A > 1` accepted steps. Here `E₁` is the first shadow enclosure
+error in conserved coordinates, and `E_peak` is the peak over accepted
+prefixes. The rate includes new defects and conversion from the
+characteristic norm. Peak certificate and shadow columns likewise
+cover accepted prefixes.
 
-Peak errors are over accepted prefixes. The 64-cell shock FE row
-stopped at its next step because the shadow radius exhausted the
-error budget. The peak binary64-to-shadow distance remained
-small over its accepted prefix.
+#### Fixed 192-bit control
 
-The earlier local run on Python 3.12.3 and an Intel Core i7-9700 measured
-49.6 s for FE and 127.8 s for SSPRK3 on the wave, including trajectory
-generation with the shared point-image calculation. The independent
-reviewer replayed those commands in 21.9 s and 52.8 s respectively,
-also including generation. The hosted replay uses the separate timers
-defined above.
+| Fixture | N | Method | Accepted | Peak binary64 bound | Peak shadow error | Bits/step | Checker s | Wall s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wave | 64 | FE | 1000 | 4.522711e-15 | 4.717972e-42 | 0.048791 | 19.089 | 21.638 |
+| Wave | 64 | SSPRK3 | 1000 | 1.934391e-13 | 1.226469e-42 | 0.044410 | 72.861 | 83.732 |
+| Pressure wave | 64 | FE | 1000 | 4.802885e-15 | 5.121264e-42 | 0.048909 | 19.112 | 21.672 |
+| Pressure wave | 64 | SSPRK3 | 1000 | 1.976017e-13 | 1.317905e-42 | 0.044568 | 41.709 | 48.149 |
+| Shock | 16 | FE | 1000 | 9.669074e-16 | 1.807716e-46 | 0.036274 | 5.424 | 6.168 |
+| Shock | 16 | SSPRK3 | 1000 | 6.001358e-14 | 2.186039e-49 | 0.023870 | 18.439 | 21.260 |
+| Shock | 64 | FE | 530 | 3.553999e-12 | 3.553556e-12 | 0.283854 | 8.540 | 9.707 |
+| Shock | 64 | SSPRK3 | 1000 | 7.569727e-14 | 1.764277e-23 | 0.110017 | 60.726 | 69.905 |
+
+#### Sizing and qualification runs
+
+The oracle records 192 bits for every fixture and searches 64, 96, 128,
+192, 256, 384, and 512 bits up to the first passing grid. It bisects the
+passing and failing bracket to adjacent integers. These are empirical
+thresholds from that search. The 64-bit search floor and the potential
+for nonmonotone results limit any claim of a global minimum.
+The model column is `ceil(Kg + 38 + 16)`, using the effective growth
+`g` measured at the indicated passing pilot precision and a 16-bit
+allowance for defects, accumulation, and conversion.
+
+| Fixture | N | Method | Lower bracket | First passing p | Pilot p | Model p | Peak binary64 bound | Peak shadow error | Bits/step | Checker s | Wall s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wave | 64 | FE | 92 (953 steps) | 93 | 192 | 103 | 3.017602e-12 | 3.015511e-12 | 0.048803 | 15.919 | 18.031 |
+| Wave | 64 | SSPRK3 | 90 (927 steps) | 91 | 192 | 99 | 3.338487e-12 | 3.145048e-12 | 0.044274 | 62.647 | 72.102 |
+| Pressure wave | 64 | FE | 92 (948 steps) | 93 | 192 | 103 | 3.248076e-12 | 3.245987e-12 | 0.048909 | 16.022 | 18.160 |
+| Pressure wave | 64 | SSPRK3 | 90 (919 steps) | 91 | 192 | 99 | 3.536629e-12 | 3.339028e-12 | 0.044409 | 35.769 | 41.377 |
+| Shock | 16 | FE | 78 (244 steps) | 79 | 192 | 91 | 2.096231e-12 | 2.095264e-12 | 0.036433 | 4.423 | 5.045 |
+| Shock | 16 | SSPRK3 | 68 (90 steps) | 69 | 192 | 78 | 2.582475e-12 | 2.522474e-12 | 0.023688 | 15.230 | 17.620 |
+| Shock | 64 | FE | 209 (970 steps) | 210 | 210 | 222 | 2.757946e-12 | 2.756874e-12 | 0.167961 | 17.049 | 19.359 |
+| Shock | 64 | SSPRK3 | 154 (940 steps) | 155 | 192 | 165 | 2.451502e-12 | 2.375805e-12 | 0.110229 | 57.621 | 66.265 |
+
+The model estimates are 8–12 bits above the first passing grid in
+this matrix. The full matrix also repeats each passing threshold
+with an extra 12 bits to check a fixed per-case policy. Every case
+passes the error and horizon tests at that precision. The matrix
+N=64 SSPRK3 wave and shock runs exceed 60 s wall on their individual
+runner assignments, at 71.058 s and 65.779 s respectively.
+
+| Fixture | N | Method | Fixed p | Accepted | Peak binary64 bound | Peak shadow error | Bits/step | Checker s | Wall s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wave | 64 | FE | 105 | 1000 | 4.522711e-15 | 7.362088e-16 | 0.048803 | 15.777 | 17.881 |
+| Wave | 64 | SSPRK3 | 103 | 1000 | 1.942054e-13 | 7.662904e-16 | 0.044320 | 61.632 | 71.058 |
+| Pressure wave | 64 | FE | 105 | 1000 | 4.821933e-15 | 7.924773e-16 | 0.048909 | 15.910 | 18.041 |
+| Pressure wave | 64 | SSPRK3 | 103 | 1000 | 1.984158e-13 | 8.140531e-16 | 0.044510 | 35.640 | 41.214 |
+| Shock | 16 | FE | 91 | 1000 | 1.480939e-15 | 5.140316e-16 | 0.036440 | 4.614 | 5.256 |
+| Shock | 16 | SSPRK3 | 81 | 1000 | 6.06592e-14 | 6.456156e-16 | 0.023669 | 15.403 | 17.822 |
+| Shock | 64 | FE | 222 | 1000 | 2.030365e-15 | 6.986306e-16 | 0.168014 | 17.072 | 19.387 |
+| Shock | 64 | SSPRK3 | 167 | 1000 | 7.629738e-14 | 6.001128e-16 | 0.110037 | 57.128 | 65.779 |
+
+The four fixed-precision cases also ran sequentially in one hosted job
+on Python 3.14.4, Linux x86_64, AMD EPYC 7763 64-Core Processor.
+The job executed `b3fee5c7f0b9f4f87cfc14a7dba8b9305ab735c9` with the same oracle and input
+hashes as the full matrix.
+
+| Fixture | Method | Fixed p | Accepted | Peak binary64 bound | Peak shadow error | Bits/step | Checker s | Generation s | Wall s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wave | FE | 105 | 1000 | 4.522711e-15 | 7.362088e-16 | 0.048803 | 25.198 | 3.370 | 28.586 |
+| Wave | SSPRK3 | 103 | 1000 | 1.942054e-13 | 7.662904e-16 | 0.044320 | 61.587 | 9.458 | 71.065 |
+| Shock | FE | 222 | 1000 | 2.030365e-15 | 6.986306e-16 | 0.168014 | 30.976 | 4.022 | 35.018 |
+| Shock | SSPRK3 | 167 | 1000 | 7.629738e-14 | 6.001128e-16 | 0.110037 | 70.466 | 10.564 | 81.054 |
+
+Artifact digest `sha256:6c762bdc60c9e029fa197f8daeab9ca8be4b68d5031398d97711dad5084e1e5b`.
+[Dedicated gate job](https://github.com/rois1995/CFD_Lean/actions/runs/47541247895/job/145739779659) · [Gate artifact](https://github.com/rois1995/CFD_Lean/actions/runs/47541247895/artifacts/15941397888)
+
+#### Decreasing precision
+
+The schedule uses `p_j = min(p_start, p_floor + ceil((K−j)g))` with
+`g` from the passing high-precision pilot. The starting precision
+is the measured threshold plus 12 bits. The floor is the larger of
+64 and `p_start − ceil((K−1)g)`. When precision changes, the checker
+rounds the previous basis intervals outward onto the new grid and
+keeps the propagated radius as an exact rational. It encloses the
+earlier shadow state on the new grid and rechecks the local defect
+at the new precision. It applies the same error test at every step.
+
+| Fixture | N | Method | Precision | Accepted | Peak binary64 bound | Peak shadow error | Bits/step | Checker s | Wall s | Wall saved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wave | 64 | FE | 105–64 | 1000 | 4.522711e-15 | 8.570566e-16 | 0.049023 | 15.509 | 17.588 | 1.64% |
+| Wave | 64 | SSPRK3 | 103–64 | 1000 | 1.947202e-13 | 1.28144e-15 | 0.045063 | 60.628 | 69.871 | 1.67% |
+| Pressure wave | 64 | FE | 105–64 | 1000 | 4.821954e-15 | 9.154337e-16 | 0.049117 | 15.621 | 17.720 | 1.78% |
+| Pressure wave | 64 | SSPRK3 | 103–64 | 1000 | 1.989182e-13 | 1.316912e-15 | 0.045205 | 34.662 | 40.099 | 2.71% |
+| Shock | 16 | FE | 91–64 | 1000 | 1.498627e-15 | 5.676883e-16 | 0.036583 | 4.504 | 5.133 | 2.33% |
+| Shock | 16 | SSPRK3 | 81–64 | 1000 | 6.073499e-14 | 8.76763e-16 | 0.024111 | 15.164 | 17.546 | 1.55% |
+| Shock | 64 | FE | 222–64 | 1000 | 2.030386e-15 | 7.124182e-16 | 0.168043 | 15.085 | 17.164 | 11.46% |
+| Shock | 64 | SSPRK3 | 167–64 | 1000 | 7.635754e-14 | 6.603854e-16 | 0.110175 | 52.954 | 60.981 | 7.29% |
+
+All eight schedules reached 1,000 steps.
+Median wall-time saving was 2.1% against fixed runs at the same
+starting precision, with a range of 1.6% to 11.5%.
+7 schedules reached the horizon faster than the smallest tested passing
+fixed precision for their fixture. Times are single measurements.
+
+#### FE smooth-wave scaling
+
+Every row uses p=192 and CFL 0.5. Each run generates and checks every
+prefix up to its target `K`.
+
+| N | K | Accepted | Peak binary64 bound | Peak shadow error | Bits/step | Checker s | Wall s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 16 | 250 | 250 | 2.303466e-15 | 3.298175e-52 | 0.061606 | 1.859 | 2.112 |
+| 16 | 500 | 500 | 2.95111e-15 | 3.341781e-52 | 0.030779 | 3.703 | 4.205 |
+| 16 | 1000 | 1000 | 3.238524e-15 | 3.394433e-52 | 0.015397 | 7.441 | 8.451 |
+| 16 | 2000 | 2000 | 3.569273e-15 | 3.492121e-52 | 0.007715 | 14.803 | 16.798 |
+| 64 | 250 | 250 | 3.30549e-15 | 1.981952e-49 | 0.097339 | 4.762 | 5.404 |
+| 64 | 500 | 500 | 4.522711e-15 | 8.948613e-46 | 0.072902 | 9.502 | 10.775 |
+| 64 | 1000 | 1000 | 4.522711e-15 | 4.717972e-42 | 0.048791 | 18.983 | 21.527 |
+| 64 | 2000 | 2000 | 4.522711e-15 | 5.692799e-40 | 0.027842 | 38.315 | 43.432 |
+| 256 | 250 | 250 | 5.227429e-15 | 6.391004e-53 | 0.050756 | 29.064 | 32.854 |
+| 256 | 500 | 500 | 7.105995e-15 | 4.988886e-51 | 0.037925 | 57.810 | 65.338 |
+| 256 | 1000 | 1000 | 7.105995e-15 | 1.859877e-47 | 0.030820 | 115.406 | 130.480 |
+| 256 | 2000 | 2000 | 9.760195e-15 | 4.959319e-41 | 0.026081 | 230.466 | 260.625 |
+
+An eightfold increase in steps took 7.93–8.04×
+as long across the three mesh sizes. At fixed K the 16-fold increase
+in cells took 15.44–15.56× as long across the hosted jobs. These ratios are descriptive because
+the matrix can assign different CPUs to different mesh sizes.
 
 ### Precision cost
 
@@ -209,28 +324,52 @@ bounds can depend on that precision.
 
 ## Recommendation
 
-Carry the shadow plus characteristic restart forward as a candidate for
-long-horizon Euler arithmetic certification. It applies to the full
-Euler state and meets the wave gate on the hosted runner. Keep
-centered full-box (a) available for short cases and as a fallback.
-The 192-bit FE cutoff on the 64-cell shock leaves the choice of a
-general mode open. Test per-run precision on that case and confirm
-both the horizon and checker time before choosing a default.
+Keep E1W-E at the study stage until the SSPRK3 wall-time gate is met
+on a hosted qualification runner. Use fixed per-case precision with
+the measured threshold plus 12 bits as the starting policy. Use the
+growth model to seed new cases and keep decreasing precision
+experimental while measuring the cost of the checker.
 
 ## Replay
 
-The baseline and direct-restart timings are the original local
-measurements on Python 3.12.3 and an Intel Core i7-9700. They include
-replay and enclosure checks through the first failing prefix. The
-shadow timing and platform are recorded by the path-filtered hosted
-workflow, including the executing head and the oracle hashes.
-[Hosted workflow](../.github/workflows/e1w-e-study.yml)
+The hosted matrix repeats the local E1W baseline and direct-restart
+cases as well as the shadow, precision, and scaling studies. The
+baseline and direct-restart tables above retain the original local
+measurements on Python 3.12.3 and Intel Core i7-9700. The earlier hosted
+192-bit replay is archived alongside the extended study.
+[Hosted workflow](../.github/workflows/e1w-e-study.yml) ·
+[Earlier 192-bit replay](https://github.com/rois1995/CFD_Lean/actions/runs/47408874194/artifacts/15881227310)
 
-The hosted replay used `dcf677d4c50392648905a2a3f83c722dbb22ea8a` with
-Python 3.14.4 on Linux x86_64, AMD EPYC 9V45 96-Core Processor. The replay
-artifact digest is `sha256:45f8d6d7a61bbfa6a11213f3a019842914f5afeb0d87325ce9d282d5a6d980e3`.
-[Hosted replay](https://github.com/rois1995/CFD_Lean/actions/runs/47408874194/job/145306721740) ·
-[Replay artifact](https://github.com/rois1995/CFD_Lean/actions/runs/47408874194/artifacts/15881227310)
+The `ubuntu-latest` replay jobs executed commit
+`2febdcb8ae29fd443980a35b30e6d044685e9363`. Each artifact
+contains the exact runtime environment, input and oracle hashes,
+control log, and individual attempt results. Runner environments:
+
+- Python 3.14.4, Linux x86_64, AMD EPYC 7763 64-Core Processor
+- Python 3.14.4, Linux x86_64, AMD EPYC 9V45 96-Core Processor
+- Python 3.14.4, Linux x86_64, AMD EPYC 9V74 80-Core Processor
+- Python 3.14.4, Linux x86_64, INTEL(R) XEON(R) PLATINUM 8573C
+- Python 3.14.4, Linux x86_64, Intel(R) Xeon(R) 6975P-C
+
+[Full hosted run and job list](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800)
+
+| Matrix artifact | SHA-256 digest |
+| --- | --- |
+| [baseline-reference-wave-64-0.1-both](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15891217969) | `sha256:df9fbcc7afcf0480c6f337b3e375b16c88895f8ca0eb6c8e525f0f291934486b` |
+| [baseline-reference-wave-64-0.5-both](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15889474449) | `sha256:1d3e99760455c01a1191964f3d22f4bd5c65430da39fdf215014a0312c638613` |
+| [baseline-shock-16-0.5-both](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15891970804) | `sha256:b3df058426cdea95ebc5e7b7071dcbcbd4fb2ddc02ecbf2b2d0e122fda7e7dad` |
+| [baseline-shock-64-0.5-both](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15891040490) | `sha256:571d5642805f6ba4b60455edc32e41ec8d12150a294d6990a97b7248610770ca` |
+| [qualify-perturbed-wave-64-0.5-fe](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15889534566) | `sha256:5ec8d8189429b7fee8a013d857a80026bc074c43a7b7596205365dc4fb7241b7` |
+| [qualify-perturbed-wave-64-0.5-ssprk3](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15891117736) | `sha256:a0376f453c6d4416abad237806fb5fdf65cdc9496c47f34517047d8519debe25` |
+| [qualify-reference-wave-64-0.5-fe](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15891007171) | `sha256:ffaedbf55e18528ce5b94ec18199a61ad70f82a0708d87a818ec93d41c98398d` |
+| [qualify-reference-wave-64-0.5-ssprk3](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15892305739) | `sha256:73ceeb7379a484dea47a219eeca7e413a29d527e64e1bdd88d19fc77e5228b01` |
+| [qualify-shock-16-0.5-fe](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15891181621) | `sha256:305a91e67c5777a8c1bf21170ce9e9a4f9c25a59942f0a2c6827479dc8162ead` |
+| [qualify-shock-16-0.5-ssprk3](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15891032203) | `sha256:e100424abf4fd971c2b15761c4720966052ed0bec783af03b3ec59e6f693d0e5` |
+| [qualify-shock-64-0.5-fe](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15890962482) | `sha256:f2ff0b26f4e728c9a9ed3d7070b9f832da467a77e6670e1b1959924799a0c77c` |
+| [qualify-shock-64-0.5-ssprk3](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15890778879) | `sha256:31d76458432c2b14f9be56aee369c079b5085a391868741a664c515cca547bac` |
+| [scaling-reference-wave-16-0.5-fe](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15890845578) | `sha256:d51441eccf5bd7563c49a5670193f04442f0698d9e54bc385c619b537ec45f03` |
+| [scaling-reference-wave-256-0.5-fe](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15891428113) | `sha256:c981c86b1b30b331e1167565b5773250dcfff819c63decdf85bfb8a0dbd7df92` |
+| [scaling-reference-wave-64-0.5-fe](https://github.com/rois1995/CFD_Lean/actions/runs/47426483800/artifacts/15889399461) | `sha256:fa6c643ae229d3afb11d3d514b0bce5061ee1f41bc3be26915c94840f24073ba` |
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
@@ -243,10 +382,15 @@ for fixture in 'reference-wave 64 0.5' 'reference-wave 64 0.1' 'shock 16 0.5' 's
     done
   done
 done
-for fixture in 'reference-wave 64' 'shock 16' 'shock 64'; do
+for fixture in 'reference-wave 64' 'perturbed-wave 64' 'shock 16' 'shock 64'; do
   read -r name n <<< "$fixture"
   for method in fe ssprk3; do
-    python3 "$oracle" "$name" "$n" 0.5 "$method" shadow
+    python3 "$oracle" "$name" "$n" 0.5 "$method" qualify
+  done
+done
+for n in 16 64 256; do
+  for k in 250 500 1000 2000; do
+    python3 "$oracle" reference-wave "$n" 0.5 fe shadow --steps "$k"
   done
 done
 ```
