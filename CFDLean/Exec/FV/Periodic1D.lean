@@ -79,6 +79,35 @@ def periodicOperator [Div α] {S : Type} (width : Fin n → α) (one : α)
     (flux : NumericalTransfer α S) : SemiDiscrete α (Fin n → S) :=
   Internal.periodicOperator .canonical width one model coordinates reconstruct stencilCells flux
 
+/-- Evaluate the canonical residual into indexed storage before carrying out the FE update. -/
+def advancePeriodic [Div α] {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (time dt : α) (u : Fin n → S) : Vector S n :=
+  let m := mesh width one
+  let indices := cellIndex width one
+  let sides := incidenceIndex width one
+  let traces := liftCells (m := m) model coordinates reconstruct stencilCells u
+  let faceFlux := transfers (m := m) flux (fun _ _ tag _ => nomatch tag) time (traces.get indices sides)
+  let distributed := scatterSlots model indices faceFlux
+  let op : SemiDiscrete α (CellField m S) := fvOperator (m := m) model one
+    (fun _ _ c => distributed[indices.slot c])
+  Vector.ofFn (advanceFV (m := m) model op time dt u)
+
+theorem advancePeriodic_get [Div α] {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (time dt : α) (u : Fin n → S) :
+    (advancePeriodic width one model coordinates reconstruct stencilCells flux time dt u).get =
+      advanceFV (m := mesh width one) model
+        (periodicOperator width one model coordinates reconstruct stencilCells flux) time dt u := by
+  have lookup (f : Fin n → S) (c : Fin n) : (Vector.ofFn f).get c = f c := by
+    change (Vector.ofFn f)[c.val] = f c
+    rw [Vector.getElem_ofFn]
+  funext c
+  simp only [advancePeriodic, lookup, periodicOperator, Internal.periodicOperator, Internal.fvResidualProfile,
+    fvResidual, Internal.assemble, scatter, lift, advanceFV, fvOperator]
+
 def _root_.CFDLean.Exec.FV.Internal.periodicStep [Scalar α] {S : Type} (profile : Internal.ArithmeticProfile)
     (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
     (reconstruct : ScalarReconstruction (mesh width one))

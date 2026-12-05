@@ -17,8 +17,9 @@ theorem advectionStep_refines (reconstruct : ScalarReconstruction (mesh width 1)
     (time dt : ℝ) (u : Fin n → ℝ) (c : Fin n) :
     let transfer (f : Fin n) := velocity * (if 0 ≤ velocity
       then reconstruct u f (f, true) else reconstruct u (nextIdx f) (nextIdx f, false))
-    advectionStep width velocity reconstruct time dt u c =
+    (advectionStep width velocity reconstruct time dt u).get c =
       u c - dt / width c * (transfer c - transfer (prevIdx c)) := by
+  rw [advectionStep_get]
   let model := Instances.advection velocity
   let traces := lift (m := mesh width 1) model (scalarComponents ℝ) reconstruct
     (fun c => #[c]) (cellIndex width 1) (incidenceIndex width 1)
@@ -35,12 +36,12 @@ theorem advectionStep_refines (reconstruct : ScalarReconstruction (mesh width 1)
 
 theorem advectionStep_constants (reconstruct : ScalarReconstruction (mesh width 1))
     (time dt value : ℝ) (constantTrace : ∀ c side, reconstruct (fun _ => value) c (c, side) = value) :
-    advectionStep width velocity reconstruct time dt (fun _ => value) = fun _ => value := by
+    (advectionStep width velocity reconstruct time dt (fun _ => value)).get = fun _ => value := by
   funext c
   simp [advectionStep_refines, constantTrace]
 
 theorem advectionStep_firstOrder (time dt : ℝ) (u : Fin n → ℝ) (c : Fin n) :
-    advectionStep width velocity firstOrder time dt u c = u c - dt / width c *
+    (advectionStep width velocity firstOrder time dt u).get c = u c - dt / width c *
       (velocity * (if 0 ≤ velocity then u c else u (nextIdx c)) -
         velocity * (if 0 ≤ velocity then u (prevIdx c) else u c)) := by
   have inverse : nextIdx (prevIdx c) = c := by
@@ -53,7 +54,7 @@ theorem advectionStep_firstOrder (time dt : ℝ) (u : Fin n → ℝ) (c : Fin n)
 
 theorem advectionStep_firstOrder_convex (time dt : ℝ) (u : Fin n → ℝ) (c : Fin n) :
     let courant := dt * |velocity| / width c
-    advectionStep width velocity firstOrder time dt u c =
+    (advectionStep width velocity firstOrder time dt u).get c =
       (1 - courant) * u c + courant * u (if 0 ≤ velocity then prevIdx c else nextIdx c) := by
   dsimp only
   rw [advectionStep_firstOrder]
@@ -67,8 +68,9 @@ theorem advectionStep_firstOrder_convex (time dt : ℝ) (u : Fin n → ℝ) (c :
 
 theorem advectionStep_firstOrder_monotone (time dt : ℝ) (positive : ∀ c, 0 < width c)
     (forward : 0 ≤ dt) (cfl : ∀ c, dt * |velocity| ≤ width c) :
-    Monotone (advectionStep width velocity firstOrder time dt) := by
+    Monotone (fun u => (advectionStep width velocity firstOrder time dt u).get) := by
   intro u v huv c
+  dsimp only
   rw [advectionStep_firstOrder_convex, advectionStep_firstOrder_convex]
   have courantNonneg : 0 ≤ dt * |velocity| / width c := div_nonneg (mul_nonneg forward (abs_nonneg _)) (positive c).le
   have courantLeOne : dt * |velocity| / width c ≤ 1 :=
@@ -77,7 +79,7 @@ theorem advectionStep_firstOrder_monotone (time dt : ℝ) (positive : ∀ c, 0 <
     (mul_le_mul_of_nonneg_left (huv _) courantNonneg)
 
 theorem advectionStep_firstOrder_constants (time dt value : ℝ) :
-    advectionStep width velocity firstOrder time dt (fun _ => value) = fun _ => value :=
+    (advectionStep width velocity firstOrder time dt (fun _ => value)).get = fun _ => value :=
   advectionStep_constants width velocity firstOrder time dt value (fun _ _ => rfl)
 
 private theorem bounds_of_monotone {step : (Fin n → ℝ) → Fin n → ℝ}
@@ -92,14 +94,15 @@ private theorem bounds_of_monotone {step : (Fin n → ℝ) → Fin n → ℝ}
 theorem advectionStep_firstOrder_bounds (time dt lo hi : ℝ) (positive : ∀ c, 0 < width c)
     (forward : 0 ≤ dt) (cfl : ∀ c, dt * |velocity| ≤ width c) {u : Fin n → ℝ}
     (bounds : ∀ c, lo ≤ u c ∧ u c ≤ hi) (c : Fin n) :
-    lo ≤ advectionStep width velocity firstOrder time dt u c ∧
-      advectionStep width velocity firstOrder time dt u c ≤ hi :=
+    lo ≤ (advectionStep width velocity firstOrder time dt u).get c ∧
+      (advectionStep width velocity firstOrder time dt u).get c ≤ hi :=
   bounds_of_monotone (advectionStep_firstOrder_monotone width velocity time dt positive forward cfl)
     (advectionStep_firstOrder_constants width velocity time dt) bounds c
 
 theorem advectionStep_weightedAmount (reconstruct : ScalarReconstruction (mesh width 1))
     (time dt : ℝ) (positive : ∀ c, 0 < width c) (u : Fin n → ℝ) :
-    ∑ c, width c * advectionStep width velocity reconstruct time dt u c = ∑ c, width c * u c := by
+    ∑ c, width c * (advectionStep width velocity reconstruct time dt u).get c = ∑ c, width c * u c := by
+  rw [advectionStep_get]
   let model := Instances.advection velocity
   let traces := lift (m := mesh width 1) model (scalarComponents ℝ) reconstruct
     (fun c => #[c]) (cellIndex width 1) (incidenceIndex width 1)
@@ -136,7 +139,7 @@ theorem weightedL1_nonexpansion (positive : ∀ c, 0 < width c) (step : (Fin n �
 
 theorem advectionStep_firstOrder_nonexpansion (time dt : ℝ) (positive : ∀ c, 0 < width c)
     (forward : 0 ≤ dt) (cfl : ∀ c, dt * |velocity| ≤ width c) (u v : Fin n → ℝ) :
-    let step := advectionStep width velocity firstOrder time dt
+    let step (u : Fin n → ℝ) := (advectionStep width velocity firstOrder time dt u).get
     ∑ c, width c * |step u c - step v c| ≤ ∑ c, width c * |u c - v c| :=
   weightedL1_nonexpansion width positive _
     (advectionStep_firstOrder_monotone width velocity time dt positive forward cfl)
@@ -150,19 +153,19 @@ private theorem advectionBlend_monotone {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b
 
 theorem advectionSSPRK2_firstOrder_monotone (time dt : ℝ) (positive : ∀ c, 0 < width c)
     (forward : 0 ≤ dt) (cfl : ∀ c, dt * |velocity| ≤ width c) :
-    Monotone (advectionRun width velocity firstOrder (ssprk2Tableau 1) time dt) := by
+    Monotone (fun u => (advectionRun width velocity firstOrder (ssprk2Tableau 1) time dt u).get) := by
   have fe := advectionStep_firstOrder_monotone width velocity time dt positive forward cfl
   intro u v huv
-  simp only [advectionRun_eq, ssprk2Tableau_autonomous]
+  simp only [advectionRun_get, ssprk2Tableau_autonomous]
   apply advectionBlend_monotone width velocity (show 0 ≤ (1/2 : ℝ) by norm_num)
     (show 0 ≤ (1/2 : ℝ) by norm_num) huv (fe (fe huv))
 
 theorem advectionSSPRK3_firstOrder_monotone (time dt : ℝ) (positive : ∀ c, 0 < width c)
     (forward : 0 ≤ dt) (cfl : ∀ c, dt * |velocity| ≤ width c) :
-    Monotone (advectionRun width velocity firstOrder (ssprk3Tableau 1) time dt) := by
+    Monotone (fun u => (advectionRun width velocity firstOrder (ssprk3Tableau 1) time dt u).get) := by
   have fe := advectionStep_firstOrder_monotone width velocity time dt positive forward cfl
   intro u v huv
-  simp only [advectionRun_eq, ssprk3Tableau_autonomous]
+  simp only [advectionRun_get, ssprk3Tableau_autonomous]
   exact advectionBlend_monotone width velocity (show 0 ≤ (1/3 : ℝ) by norm_num)
     (show 0 ≤ (2/3 : ℝ) by norm_num) huv
     (fe (advectionBlend_monotone width velocity (show 0 ≤ (3/4 : ℝ) by norm_num)
@@ -170,53 +173,53 @@ theorem advectionSSPRK3_firstOrder_monotone (time dt : ℝ) (positive : ∀ c, 0
 
 theorem advectionSSPRK2_firstOrder_nonexpansion (time dt : ℝ) (positive : ∀ c, 0 < width c)
     (forward : 0 ≤ dt) (cfl : ∀ c, dt * |velocity| ≤ width c) (u v : Fin n → ℝ) :
-    let step := advectionRun width velocity firstOrder (ssprk2Tableau 1) time dt
+    let step (u : Fin n → ℝ) := (advectionRun width velocity firstOrder (ssprk2Tableau 1) time dt u).get
     ∑ c, width c * |step u c - step v c| ≤ ∑ c, width c * |u c - v c| :=
   weightedL1_nonexpansion width positive _
     (advectionSSPRK2_firstOrder_monotone width velocity time dt positive forward cfl)
     (by
       intro state
-      rw [advectionRun_eq]
+      rw [advectionRun_get]
       exact weightedAmount_ssprk2 width (Instances.advection velocity) rfl rfl LinearMap.id _
         (advectionStep_weightedAmount width velocity firstOrder time dt positive) state) u v
 
 theorem advectionSSPRK3_firstOrder_nonexpansion (time dt : ℝ) (positive : ∀ c, 0 < width c)
     (forward : 0 ≤ dt) (cfl : ∀ c, dt * |velocity| ≤ width c) (u v : Fin n → ℝ) :
-    let step := advectionRun width velocity firstOrder (ssprk3Tableau 1) time dt
+    let step (u : Fin n → ℝ) := (advectionRun width velocity firstOrder (ssprk3Tableau 1) time dt u).get
     ∑ c, width c * |step u c - step v c| ≤ ∑ c, width c * |u c - v c| :=
   weightedL1_nonexpansion width positive _
     (advectionSSPRK3_firstOrder_monotone width velocity time dt positive forward cfl)
     (by
       intro state
-      rw [advectionRun_eq]
+      rw [advectionRun_get]
       exact weightedAmount_ssprk3 width (Instances.advection velocity) rfl rfl LinearMap.id _
         (advectionStep_weightedAmount width velocity firstOrder time dt positive) state) u v
 
 theorem advectionSSPRK2_firstOrder_constants (time dt value : ℝ) :
-    advectionRun width velocity firstOrder (ssprk2Tableau 1) time dt (fun _ => value) = fun _ => value := by
-  rw [advectionRun_eq]
+    (advectionRun width velocity firstOrder (ssprk2Tableau 1) time dt (fun _ => value)).get = fun _ => value := by
+  rw [advectionRun_get]
   exact ssprk2_fixedPoint width (Instances.advection velocity) rfl rfl _ _
     (advectionStep_firstOrder_constants width velocity time dt value)
 
 theorem advectionSSPRK3_firstOrder_constants (time dt value : ℝ) :
-    advectionRun width velocity firstOrder (ssprk3Tableau 1) time dt (fun _ => value) = fun _ => value := by
-  rw [advectionRun_eq]
+    (advectionRun width velocity firstOrder (ssprk3Tableau 1) time dt (fun _ => value)).get = fun _ => value := by
+  rw [advectionRun_get]
   exact ssprk3_fixedPoint width (Instances.advection velocity) rfl rfl _ _
     (advectionStep_firstOrder_constants width velocity time dt value)
 
 theorem advectionSSPRK2_firstOrder_bounds (time dt : ℝ) (positive : ∀ c, 0 < width c)
     (forward : 0 ≤ dt) (cfl : ∀ c, dt * |velocity| ≤ width c) {lo hi : ℝ} {u : Fin n → ℝ}
     (bounds : ∀ c, lo ≤ u c ∧ u c ≤ hi) (c : Fin n) :
-    lo ≤ advectionRun width velocity firstOrder (ssprk2Tableau 1) time dt u c ∧
-      advectionRun width velocity firstOrder (ssprk2Tableau 1) time dt u c ≤ hi :=
+    lo ≤ (advectionRun width velocity firstOrder (ssprk2Tableau 1) time dt u).get c ∧
+      (advectionRun width velocity firstOrder (ssprk2Tableau 1) time dt u).get c ≤ hi :=
   bounds_of_monotone (advectionSSPRK2_firstOrder_monotone width velocity time dt positive forward cfl)
     (advectionSSPRK2_firstOrder_constants width velocity time dt) bounds c
 
 theorem advectionSSPRK3_firstOrder_bounds (time dt : ℝ) (positive : ∀ c, 0 < width c)
     (forward : 0 ≤ dt) (cfl : ∀ c, dt * |velocity| ≤ width c) {lo hi : ℝ} {u : Fin n → ℝ}
     (bounds : ∀ c, lo ≤ u c ∧ u c ≤ hi) (c : Fin n) :
-    lo ≤ advectionRun width velocity firstOrder (ssprk3Tableau 1) time dt u c ∧
-      advectionRun width velocity firstOrder (ssprk3Tableau 1) time dt u c ≤ hi :=
+    lo ≤ (advectionRun width velocity firstOrder (ssprk3Tableau 1) time dt u).get c ∧
+      (advectionRun width velocity firstOrder (ssprk3Tableau 1) time dt u).get c ≤ hi :=
   bounds_of_monotone (advectionSSPRK3_firstOrder_monotone width velocity time dt positive forward cfl)
     (advectionSSPRK3_firstOrder_constants width velocity time dt) bounds c
 

@@ -28,8 +28,7 @@ private def initial : Vector Rat 3 := #v[1, 2, -1]
 
 private def advection {n : Nat} (widths u : Vector Rat n) (velocity : Rat)
     (scheme : ShuOsherTableau Rat) : Vector Rat n :=
-  Vector.ofFn (Periodic1D.advectionRun (fun i => widths[i]) velocity firstOrder scheme
-    0 (1 / 8) (fun i => u[i]))
+  Periodic1D.advectionRun (fun i => widths[i]) velocity firstOrder scheme 0 (1 / 8) (fun i => u[i])
 
 #guard advection widths initial 1 feTableau == #v[0, 7 / 4, 1 / 2]
 #guard advection widths initial (-1) feTableau == #v[3 / 2, 5 / 4, 0]
@@ -49,7 +48,7 @@ private def advectionPreservesConstants (width : Fin 5 → Rat) : Bool :=
   let schedules := [feTableau (α := Rat), ssprk2Tableau 1, ssprk3Tableau 1]
   [-1, 0, 1].all fun velocity =>
     reconstructions.all fun reconstruct => schedules.all fun scheme =>
-      Vector.ofFn (Periodic1D.advectionRun width velocity reconstruct scheme 0 (1 / 16) (fun _ => 2)) ==
+      Periodic1D.advectionRun width velocity reconstruct scheme 0 (1 / 16) (fun _ => 2) ==
         #v[2, 2, 2, 2, 2]
 
 #guard advectionPreservesConstants (fun i => (#v[1 / 8, 1 / 4, 1 / 8, 1 / 4, 1 / 4] : Vector Rat 5)[i])
