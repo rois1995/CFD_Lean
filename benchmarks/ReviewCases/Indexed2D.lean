@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Indexed2D
+import CFDLean.Exec.FV.Periodic2DRates
 import CFDLean.Exec.FV.Instances.Advection
 import CFDLean.Exec.FixedMeshFixtures
 import CFDLean.Exec.PeriodicMesh2D
@@ -76,5 +77,23 @@ private def coincidentSeams : Bool :=
       (slots.slot own).val != (slots.slot incoming).val
 
 #guard coincidentSeams
+
+private def burgersRatesAgree : Bool :=
+  let grid := (Mesh2D.Periodic.generate (N := 2) (by decide)
+    (fun i => (i : Rat)) (1 / 2)).mesh
+  let m := Indexed2D.mesh grid periodicTopology
+  let indices := Indexed2D.cellIndex grid periodicTopology
+  let coefficients : Mesh2D.Values Rat 8 := #v[1, 0, 3, 2, 1, 3, 1, 4]
+  let legacy := Mesh2D.PeriodicBurgers.localRates grid coefficients
+  let face := Indexed2D.faceValues coefficients.get Fin.elim0
+  let shared := cellRates (m := m) indices 2 face
+  let expected := Mesh2D.PeriodicBurgers.speed (1 / 2) legacy
+  shared.toArray == legacy.toArray &&
+    (match cellRateMaximum (m := m) indices 2 (fun _ => true)
+      (fun _ (rate : Rat) _ => some rate) (fun f => (face f, face f)) with
+    | .ok (maximum, slot) => (maximum / 2, slot) == expected
+    | .error _ => false)
+
+#guard burgersRatesAgree
 
 end CFDLean.ReviewCases.Indexed2D
