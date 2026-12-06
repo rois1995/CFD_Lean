@@ -11711,7 +11711,7 @@
       "id": "U3-E1P-B",
       "milestone": "U3-E1P",
       "module": "CFDLean.Exec.E1.SharedPropagation",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

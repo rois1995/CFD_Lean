@@ -1,6 +1,6 @@
 {
   "scope": "specifications/KERNEL-UNIFY-U3-E1P-pin-amendment.md",
-  "status": "pending",
+  "status": "accepted",
   "freeze_revision": "a11d5be3bd6feb60461e5db32767e99052f42c1e",
   "results": [
     {
@@ -25,5 +25,7 @@
         "evidence/E1/u3-shared-propagation-native-replay.json"
       ]
     }
-  ]
+  ],
+  "accepted_revision": "606ea22100ed0438b6f8a54a921e8ec57ee7d17e",
+  "acceptance": "reviews/KERNEL-UNIFY/U3-E1P-Acceptance.md"
 }
