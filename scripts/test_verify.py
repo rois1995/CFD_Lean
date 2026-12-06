@@ -488,13 +488,16 @@ class CatalogTests(unittest.TestCase):
             expected.update(index)
         expected.update(verify.jst1_catalog_index([json.loads((root / path).read_text())
                                                    for path, _ in verify.JST1_RESULTS]))
+        expected.update(verify.u2_catalog_index())
+        self.assertEqual({rid for m, rid in expected.values() if m == "KU2"},
+                         {"KU2-L", "KU2-E", "KU2-R"})
         catalog = json.loads((root / verify.CATALOG).read_text(encoding="utf-8"))
         fv1d_claims = {"FV1D-B", "FV1D-F", "FV1D-K", "FV1D-C"}
         self.assertCountEqual([rid for milestone, rid in expected.values() if milestone == "FV1D"], fv1d_claims)
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVA"], ['FVA-B', 'FVA-E'])
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVP"], ['FVP-P'])
         self.assertEqual(len(expected), 15 + verify.MC_PORT_COUNT + verify.MC_N_COUNT + len(fv1d_claims) + 3
-                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "MD-BURGERS-2D", "FV1D-U"} for milestone, _ in expected.values())
+                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "MD-BURGERS-2D", "FV1D-U", "KU2"} for milestone, _ in expected.values())
                          + sum(pins["count"] for pins in verify.BURGERS.values()) + verify.JST1_COUNT)
         self.assertEqual({rid for m, rid in expected.values() if m == "MD-BURGERS-2D"},
                          {f"MD-BURGERS-2D-{suffix}" for suffix in "CKRZES"})
