@@ -118,7 +118,7 @@ that this file equals the generated text. Do not edit by hand.
 | KU2 | accepted | 48 |
 | U3-E1 | accepted | 1 |
 | U3-E1P | accepted | 1 |
-| U3-E1S | pending | 1 |
+| U3-E1S | accepted | 1 |
 
 ## Foundations (12)
 
@@ -1058,4 +1058,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero` | KU2-R | FVM | accepted | Over the reals zero supplied Burgers factors recover the first-order step. |
 | `CFDLean.Exec.E1.real_shared_cell_bound` | U3-E1-B | FVM | accepted | The accepted E1 budget bounds the shared uniform Burgers step against its exact-real reference. |
 | `CFDLean.Exec.E1.checkPropagation_shared_sound` | U3-E1P-B | FVM | accepted | The accepted trace records the shared Burgers successor words and bounds the exact-real discrepancy at every prefix. |
-| `CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound` | U3-E1S-B | FVM | pending | The accepted trace records all five shared SSPRK3 stage observations and bounds the exact-real discrepancy at every prefix. |
+| `CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound` | U3-E1S-B | FVM | accepted | The accepted trace records all five shared SSPRK3 stage observations and bounds the exact-real discrepancy at every prefix. |
