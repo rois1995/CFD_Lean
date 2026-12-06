@@ -4,7 +4,8 @@ namespace FV1DDriver
 
 open CFDLean.Exec CFDLean.Exec.FV1D
 
-/-- The legacy driver labels only FE inputs, in their visit order. -/
+/-- The legacy driver labels only FE inputs, in their visit order.
+SSPRK3 visits tableau registers 0, 1 and 3, which carry legacy labels 1, 2 and 3. -/
 def observedStep {M : Type → Type} [Monad M] {α X : Type} [Scalar α]
     (method : TimeIntegrator) (observe : Nat → X → M Unit) (fe : X → X)
     (blend : α → X → α → X → X) (u : X) : M X :=

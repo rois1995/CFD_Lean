@@ -15,10 +15,13 @@ revision checks still verify the former driver bytes.
 | `FV1DDriver.stages` | `FV1DDriver.observedStep_eq_legacy` identifies the observation order and short-circuiting. `eulerStages_eq` and `burgersStages_eq` connect the pure schedule to the historical selectors. |
 | `FV1DDriver.burgersStageFE` | `FV1DDriver.stageMesh` fixes the WENO widths before executing the shared tableau. |
 
-`FV1DDriver.periodicPhysics_fe_eq` connects the executable indexed evaluation to the function-valued
-operator for each profile. The 1D stage replay compares the live bindings and tableau to the
-historical Burgers and Euler whole-step dispatch over the selector matrix. The 2D stage replay
-compares the shared observing schedule to the historical 2D steps used by both importers.
+`FV1DDriver.burgersPhysics_step_eq_legacy` and `FV1DDriver.eulerPhysics_step_eq_legacy`
+connect the live FE and blend fields to the historical steps for all reconstruction, mesh and
+time selectors. Their FE witnesses compose `periodicPhysics_fe_eq` with the historical generic
+profiles. Their blend witnesses use equal-size arrays, and the step proofs establish that FE and
+blend preserve the driver's cell count at every stage. The 1D stage replay compares the live
+bindings and tableau against the historical dispatch over the selector matrix. The 2D stage
+replay compares the shared observing schedule to the historical steps used by both importers.
 
 The advection case uses the canonical profile, an upwind flux, and one finite signed velocity.
 The real reference theorem `advectionFaceSpeedMaximum` identifies the reduction with the absolute

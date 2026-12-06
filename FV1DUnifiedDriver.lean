@@ -95,6 +95,8 @@ private def periodicReconstruction {n : Nat} (width : Fin n → Float)
   | .wenoJS5 epsilon => Periodic1D.wenoJS5 epsilon
 
 open FV in
+/-- Materialize conserved components before the next stage reads them, so indexed Euler
+components do not repeat earlier flux and blend evaluations. -/
 private def storeCells {S : Type} (coordinates : Components Float S) (cells : Array S) : Array S :=
   let packed := cells.map fun cell => Vector.ofFn (coordinates.unpack cell)
   packed.map fun cell => coordinates.pack cell.get
@@ -243,6 +245,159 @@ def advectionPhysics (r : ReconstructionOption Float) (mesh : MeshOption Float) 
   let width := stageWidths r mesh n
   periodicPhysics width (Instances.advection velocity) (scalarComponents Float) r
     (upwind fun area => velocity * area) .canonical Float.isFinite "non-finite advection state"
+
+open FV in
+private theorem periodicPhysics_fe_size {n : Nat} {S : Type} (width : Fin n → Float)
+    (model : FV.Model Float Float S) (coordinates : Components Float S)
+    (r : ReconstructionOption Float) (flux : NumericalTransfer Float S)
+    (profile : Internal.ArithmeticProfile) (valid : S → Bool) (invalid : String) (dt : Float) (u : Array S) :
+    ((periodicPhysics width model coordinates r flux profile valid invalid).fe dt u).size = n := by
+  simp [periodicPhysics, storeCells]
+
+open FV in
+private theorem periodicPhysics_blend_eq {n : Nat} {S : Type} (width : Fin n → Float)
+    (model : FV.Model Float Float S) (coordinates : Components Float S)
+    (r : ReconstructionOption Float) (flux : NumericalTransfer Float S)
+    (profile : Internal.ArithmeticProfile) (valid : S → Bool) (invalid : String)
+    (roundTrip : ∀ cell, coordinates.pack (coordinates.unpack cell) = cell)
+    (a b : Float) (u v : Array S) (hu : u.size = n) (hv : v.size = n) :
+    (periodicPhysics width model coordinates r flux profile valid invalid).blend a u b v =
+      Array.zipWith (fun p q => model.add (model.scale a p) (model.scale b q)) u v := by
+  unfold periodicPhysics
+  dsimp only
+  rw [storeCells_eq coordinates roundTrip]
+  apply Array.ext
+  · simp [hu, hv]
+  · intro i hi hj
+    have iu : i < u.size := by simpa [hu] using (show i < n by simpa using hi)
+    have iv : i < v.size := by simpa [hv] using (show i < n by simpa using hi)
+    simp [blend, Array.getElem?_eq_getElem iu, Array.getElem?_eq_getElem iv]
+
+private theorem uniformWidth (dx : Float) {n : Nat} :
+    (fun i : Fin n => widthAt ((MeshOption.uniform dx).toWidths n) i.val) = fun _ => dx := by
+  funext i
+  change widthAt (Array.replicate n dx) i.val = dx
+  rw [widthAt_of_lt _ (by simp)]
+  simp
+
+open FV FV1D.Compatibility in
+theorem burgersPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
+    (dt : Float) (u : Array Float) :
+    (burgersPhysics r mesh u.size).fe dt u =
+      burgersStep r .forwardEuler (stageMesh r mesh u.size) dt u := by
+  unfold burgersPhysics
+  rw [periodicPhysics_fe_eq _ _ _ _ _ _ _ _ _ _ (fun _ => rfl), burgersStep_eqGeneric]
+  have readState (j : Fin u.size) : u[j.val]?.getD (legacyBurgers (α := Float)).zero = u[j] := by
+    rw [Array.getElem?_eq_getElem j.isLt]
+    rfl
+  simp only [readState]
+  rw [stageWidths_eq]
+  cases r <;> cases mesh <;>
+    simp only [burgersProfileStep, stageMesh, burgersProfile, runLegacySchedule, runAutonomous_fe,
+      periodicReconstruction]
+  case wenoJS5.uniform =>
+    simp only [burgersWenoProfile, Internal.periodicStep, MeshOption.toWidths]
+    rfl
+  all_goals try rw [uniformWidth]
+  all_goals
+    simp only [uniformBurgersFirstOrder, uniformBurgersMUSCL, gradedBurgersMUSCL,
+      burgersFirstOrderProfile, burgersWenoProfile, Internal.periodicStep]
+  all_goals
+    apply congrArg Array.ofFn
+    funext i
+    simp only [Internal.periodicOperator, Internal.advanceProfile, advanceFV, fvOperator,
+      Internal.fvResidualProfile, Internal.assemble, Periodic1D.gather_apply, transfers, facePair]
+    repeat rw [lift_scalar _ _ _ _ _ _ _ rfl rfl]
+    rfl
+
+open FV FV1D.Compatibility in
+theorem eulerPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
+    (gamma : Float) (valid : EulerState Float → Bool) (dt : Float) (u : Array (EulerState Float)) :
+    (eulerPhysics r mesh u.size gamma valid).fe dt u =
+      eulerForwardEuler r mesh gamma Float.sqrt valid dt u := by
+  unfold eulerPhysics
+  rw [periodicPhysics_fe_eq _ _ _ _ _ _ _ _ _ _ (fun _ => rfl), eulerForwardEuler_eqGeneric]
+  have readState (j : Fin u.size) : u[j.val]?.getD (eulerProfileModel gamma Float.sqrt valid).zero = u[j] := by
+    rw [Array.getElem?_eq_getElem j.isLt]
+    rfl
+  simp only [readState]
+  rw [stageWidths_eq]
+  cases r with
+  | firstOrder =>
+    cases mesh <;> simp only [eulerProfileForward, periodicReconstruction]
+    all_goals try rw [uniformWidth]
+    all_goals rfl
+  | muscl limiter => cases limiter <;> rfl
+  | wenoJS5 epsilon => rfl
+
+open FV in
+theorem burgersPhysics_blend_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
+    (n : Nat) (a b : Float) (u v : Array Float) (hu : u.size = n) (hv : v.size = n) :
+    (burgersPhysics r mesh n).blend a u b v = axpby a u b v := by
+  unfold burgersPhysics
+  exact periodicPhysics_blend_eq _ _ _ _ _ _ _ _ (fun _ => rfl) a b u v hu hv
+
+open FV in
+theorem eulerPhysics_blend_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
+    (n : Nat) (gamma : Float) (valid : EulerState Float → Bool)
+    (a b : Float) (u v : Array (EulerState Float)) (hu : u.size = n) (hv : v.size = n) :
+    (eulerPhysics r mesh n gamma valid).blend a u b v = eulerBlend a u b v := by
+  unfold eulerPhysics
+  exact periodicPhysics_blend_eq _ _ _ _ _ _ _ _ (fun _ => rfl) a b u v hu hv
+
+private theorem observedStep_eq_on_size {S : Type} {n : Nat}
+    (s : TimeIntegrator) (step step' : Array S → Array S)
+    (mix mix' : Float → Array S → Float → Array S → Array S)
+    (stepEq : ∀ v, v.size = n → step v = step' v)
+    (stepSize : ∀ v, (step v).size = n)
+    (mixEq : ∀ a b v w, v.size = n → w.size = n → mix a v b w = mix' a v b w)
+    (mixSize : ∀ a b v w, (mix a v b w).size = n)
+    (u : Array S) (hu : u.size = n) :
+    observedStep (M := Id) s (fun _ _ => ()) step mix u =
+      observedStep (M := Id) s (fun _ _ => ()) step' mix' u := by
+  open Scalar in
+  cases s with
+  | forwardEuler => exact stepEq u hu
+  | ssprk2 =>
+    change mix half u half (step (step u)) = mix' half u half (step' (step' u))
+    rw [mixEq _ _ _ _ hu (stepSize _), stepEq _ (stepSize _), stepEq u hu]
+  | ssprk3 =>
+    change mix third u twoThirds (step (mix threeQuarters u quarter (step (step u)))) =
+      mix' third u twoThirds (step' (mix' threeQuarters u quarter (step' (step' u))))
+    rw [mixEq _ _ _ _ hu (stepSize _), stepEq _ (mixSize _ _ _ _),
+      mixEq _ _ _ _ hu (stepSize _), stepEq _ (stepSize _), stepEq u hu]
+
+theorem burgersPhysics_step_eq_legacy (r : ReconstructionOption Float) (s : TimeIntegrator)
+    (mesh : MeshOption Float) (dt : Float) (u : Array Float) :
+    observedStep (M := Id) s (fun _ _ => ()) ((burgersPhysics r mesh u.size).fe dt)
+      (burgersPhysics r mesh u.size).blend u = burgersStep r s mesh dt u := by
+  rw [← burgersStages_eq r s mesh dt u]
+  apply observedStep_eq_on_size (n := u.size)
+  · intro v hv
+    simpa only [hv] using burgersPhysics_fe_eq_legacy r mesh dt v
+  · intro v
+    exact periodicPhysics_fe_size _ _ _ _ _ _ _ _ _ v
+  · exact burgersPhysics_blend_eq_legacy r mesh u.size
+  · intro a b v w
+    simp [burgersPhysics, periodicPhysics, storeCells]
+  · rfl
+
+theorem eulerPhysics_step_eq_legacy (r : ReconstructionOption Float) (s : TimeIntegrator)
+    (mesh : MeshOption Float) (gamma : Float) (valid : EulerState Float → Bool)
+    (dt : Float) (u : Array (EulerState Float)) :
+    observedStep (M := Id) s (fun _ _ => ()) ((eulerPhysics r mesh u.size gamma valid).fe dt)
+      (eulerPhysics r mesh u.size gamma valid).blend u =
+      eulerStep r s mesh gamma Float.sqrt valid dt u := by
+  rw [← eulerStages_eq r s mesh gamma Float.sqrt valid dt u]
+  apply observedStep_eq_on_size (n := u.size)
+  · intro v hv
+    simpa only [hv] using eulerPhysics_fe_eq_legacy r mesh gamma valid dt v
+  · intro v
+    exact periodicPhysics_fe_size _ _ _ _ _ _ _ _ _ v
+  · exact eulerPhysics_blend_eq_legacy r mesh u.size gamma valid
+  · intro a b v w
+    simp [eulerPhysics, periodicPhysics, storeCells]
+  · rfl
 
 private def legacyBurgersPair (r : ReconstructionOption Float) (mesh : MeshOption Float)
     (u : Array Float) (i : Fin u.size) : Float × Float :=
