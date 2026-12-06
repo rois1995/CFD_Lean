@@ -1,0 +1,51 @@
+{
+  "candidate": "ce1bad7073e48fa9eb0d2013cb2c1c57950648aa",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "platform": "Linux x86_64",
+  "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "lake_manifest_sha256": "15607fa372b965d83bd80517c694e8dddf7ea9841212572e828ca8814c9f0f06",
+  "build_command": [
+    "lake",
+    "build",
+    "--wfail",
+    "e1NativeReplay",
+    "e1SharedReplay"
+  ],
+  "commands": {
+    "legacy": [
+      ".lake/build/bin/e1NativeReplay"
+    ],
+    "shared": [
+      ".lake/build/bin/e1SharedReplay"
+    ]
+  },
+  "executable_sha256": {
+    "legacy": "67c38d742b8d8ab98e1dd06a730784a72334b0f2ed749283cb63a2228c7ed3d4",
+    "shared": "ab9d2aedc41df967af9cb0195e0e16a50d3f585530dac51132cb3e233b60a317"
+  },
+  "exit_status": 0,
+  "output_bits_hex": [
+    "3feaaaaaaaaaaaab",
+    "3ff1555555555556",
+    "3ff1555555555555"
+  ],
+  "extra_cases": [
+    "singleton seam",
+    "signed zero",
+    "zero timestep",
+    "finite underflow"
+  ],
+  "rejected_cases": [
+    "too small",
+    "zero budget",
+    "underflow without budget",
+    "empty state",
+    "zero width",
+    "negative width",
+    "negative timestep",
+    "negative budget",
+    "nonfinite state",
+    "nonfinite width",
+    "overflow"
+  ]
+}

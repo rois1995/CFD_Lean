@@ -1,0 +1,25 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U3-E1-pin-amendment.md",
+  "status": "pending",
+  "freeze_revision": "5632c7a741158c35ae0a76077b04c14abc26e1ec",
+  "results": [
+    {
+      "id": "U3-E1-B",
+      "claim": "The accepted E1 checker gives its exact real per-cell bound for the shared uniform Burgers step.",
+      "declarations": [
+        "CFDLean.Exec.E1.real_shared_cell_bound"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ]
+    }
+  ]
+}

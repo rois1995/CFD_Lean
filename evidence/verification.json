@@ -261,6 +261,7 @@
     "CFDLean.Exec.E1.RestartTrajectory",
     "CFDLean.Exec.E1.SSPRK3",
     "CFDLean.Exec.E1.SSPRK3Checker",
+    "CFDLean.Exec.E1.SharedStep",
     "CFDLean.Exec.Euler2D",
     "CFDLean.Exec.Euler2DRefinement",
     "CFDLean.Exec.EulerReconstruction",
@@ -499,14 +500,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 9228,
+    "roots": 9229,
     "unsafe_reached": [],
-    "visited": 69531
+    "visited": 69532
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "0f076631143fd40ba7efdb96057661c01bdfac45eb2e6399a68f3f3287d6e272"
+      "sha256": "e64016c03b6a23cc1cb61d4946b516fafe8d02e16869ce996a7be87811518891"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -723,6 +724,10 @@
     "CFDLean.Exec.E1.SSPRK3Checker": {
       "path": "CFDLean/Exec/E1/SSPRK3Checker.lean",
       "sha256": "28a77b94a5510aee0b08d7e0dde8c7b33c13fc45a93c86b716883073d76fc804"
+    },
+    "CFDLean.Exec.E1.SharedStep": {
+      "path": "CFDLean/Exec/E1/SharedStep.lean",
+      "sha256": "aa447091242e23129457dd2fc3732baefdebc398f1b0bc8bb8124d07b6e6e679"
     },
     "CFDLean.Exec.Euler2D": {
       "path": "CFDLean/Exec/Euler2D.lean",
@@ -40281,6 +40286,30 @@
       "type": "\u2200 {dx dt : Float} {old : Array Float} {budget x t : \u211a} {qs : Array \u211a},\n  CFDLean.Exec.E1.checkStep dx dt old budget = true \u2192\n    CFDLean.Exec.E1.value dx = some x \u2192\n      CFDLean.Exec.E1.value dt = some t \u2192\n        Array.mapM CFDLean.Exec.E1.value old = some qs \u2192\n          \u2200 (i : \u2115) (r : \u211d),\n            (CFDLean.Exec.eulerStepArray (\u2191x) (\u2191t) (Array.map (fun q => \u2191q) qs))[i]? = some r \u2192\n              \u2203 q, (CFDLean.Exec.eulerStepArray dx dt old)[i]?.bind CFDLean.Exec.E1.value = some q \u2227 |\u2191q - r| \u2264 \u2191budget",
       "unsafe": false
     },
+    "CFDLean.Exec.E1.real_shared_cell_bound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric",
+        "CFDLean.Exec.E1.real_cell_bound",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.eulerStepArray",
+        "CFDLean.Exec.E1.checkStep",
+        "CFDLean.Exec.instScalarFloat",
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.SharedStep",
+      "name": "CFDLean.Exec.E1.real_shared_cell_bound",
+      "raw_type": "\u2200 {dx dt : Float} {old : Array Float} {budget x t : Rat} {qs : Array Rat},\n  Eq (CFDLean.Exec.E1.checkStep dx dt old budget) true \u2192\n    Eq (CFDLean.Exec.E1.value dx) (some x) \u2192\n      Eq (CFDLean.Exec.E1.value dt) (some t) \u2192\n        Eq (Array.mapM CFDLean.Exec.E1.value old) (some qs) \u2192\n          \u2200 (i : Nat) (r : Real),\n            Eq\n                (getElem?\n                  (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder x.cast t.cast\n                    (Array.map (fun q => q.cast) qs))\n                  i)\n                (some r) \u2192\n              Exists fun q =>\n                And\n                  (Eq\n                    ((getElem? (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt old) i).bind\n                      CFDLean.Exec.E1.value)\n                    (some q))\n                  (LE.le (abs (HSub.hSub q.cast r)) budget.cast)",
+      "root": true,
+      "type": "\u2200 {dx dt : Float} {old : Array Float} {budget x t : \u211a} {qs : Array \u211a},\n  CFDLean.Exec.E1.checkStep dx dt old budget = true \u2192\n    CFDLean.Exec.E1.value dx = some x \u2192\n      CFDLean.Exec.E1.value dt = some t \u2192\n        Array.mapM CFDLean.Exec.E1.value old = some qs \u2192\n          \u2200 (i : \u2115) (r : \u211d),\n            (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder (\u2191x) (\u2191t) (Array.map (fun q => \u2191q) qs))[i]? =\n                some r \u2192\n              \u2203 q,\n                (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt old)[i]?.bind CFDLean.Exec.E1.value =\n                    some q \u2227\n                  |\u2191q - r| \u2264 \u2191budget",
+      "unsafe": false
+    },
     "CFDLean.Exec.E1.stateOK_sound": {
       "axioms": [
         "propext",
@@ -58512,7 +58541,7 @@
         "CFDLean.Exec.FV.Mesh.neighbor"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.FV.PeriodicConservation",
+      "module": "CFDLean.Exec.FV.SpatialCompatibility",
       "name": "CFDLean.Exec.FV.facePair.eq_1",
       "raw_type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T)\n  (traces : m.Incidence \u2192 S) (f : m.Face),\n  Eq (CFDLean.Exec.FV.facePair exterior time traces f)\n    (Prod.mk (traces (m.owner f))\n      (CFDLean.Exec.FV.facePair.match_1 (fun x => S) (m.neighbor f) (fun i => traces i) fun tag =>\n        exterior time f tag (traces (m.owner f))))",
       "root": true,
@@ -61258,7 +61287,7 @@
         "CFDLean.Exec.FV.transfers.match_1"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.FV.PeriodicConservation",
+      "module": "CFDLean.Exec.FV.SpatialCompatibility",
       "name": "CFDLean.Exec.FV.transfers.eq_1",
       "raw_type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (traces : m.Incidence \u2192 S) (f : m.Face),\n  Eq (CFDLean.Exec.FV.transfers flux exterior time traces f)\n    (CFDLean.Exec.FV.transfers.match_1 (fun x => S) (CFDLean.Exec.FV.facePair exterior time traces f) fun left right =>\n      flux (m.area f) left right)",
       "root": true,
@@ -64261,7 +64290,7 @@
         "CFDLean.Exec.FV1D.Compatibility.runAutonomous"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "module": "CFDLean.Exec.FV.SpatialCompatibility",
       "name": "CFDLean.Exec.FV1D.Compatibility.runLegacySchedule.eq_1",
       "raw_type": "\u2200 {\u03b1 X : Type} [inst : CFDLean.Exec.Scalar \u03b1] (step : X \u2192 X) (blend : \u03b1 \u2192 X \u2192 \u03b1 \u2192 X \u2192 X) (u : X),\n  Eq (CFDLean.Exec.FV1D.Compatibility.runLegacySchedule CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler step blend u)\n    (CFDLean.Exec.FV1D.Compatibility.runAutonomous CFDLean.Exec.FV.feTableau step blend u)",
       "root": true,
@@ -64282,7 +64311,7 @@
         "CFDLean.Exec.FV1D.Compatibility.runAutonomous"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "module": "CFDLean.Exec.FV.SpatialCompatibility",
       "name": "CFDLean.Exec.FV1D.Compatibility.runLegacySchedule.eq_2",
       "raw_type": "\u2200 {\u03b1 X : Type} [inst : CFDLean.Exec.Scalar \u03b1] (step : X \u2192 X) (blend : \u03b1 \u2192 X \u2192 \u03b1 \u2192 X \u2192 X) (u : X),\n  Eq (CFDLean.Exec.FV1D.Compatibility.runLegacySchedule CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 step blend u)\n    (CFDLean.Exec.FV1D.Compatibility.runAutonomous (CFDLean.Exec.FV.ssprk2Tableau Zero.zero) step blend u)",
       "root": true,
@@ -64303,7 +64332,7 @@
         "CFDLean.Exec.FV1D.Compatibility.runAutonomous"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "module": "CFDLean.Exec.FV.SpatialCompatibility",
       "name": "CFDLean.Exec.FV1D.Compatibility.runLegacySchedule.eq_3",
       "raw_type": "\u2200 {\u03b1 X : Type} [inst : CFDLean.Exec.Scalar \u03b1] (step : X \u2192 X) (blend : \u03b1 \u2192 X \u2192 \u03b1 \u2192 X \u2192 X) (u : X),\n  Eq (CFDLean.Exec.FV1D.Compatibility.runLegacySchedule CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 step blend u)\n    (CFDLean.Exec.FV1D.Compatibility.runAutonomous (CFDLean.Exec.FV.ssprk3Tableau Zero.zero) step blend u)",
       "root": true,
@@ -89227,7 +89256,7 @@
         "CFDLean.Exec.axpby"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
+      "module": "CFDLean.Exec.NonuniformKernel",
       "name": "CFDLean.Exec.axpby.eq_1",
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (a : \u03b1) (x : Array \u03b1) (b : \u03b1) (y : Array \u03b1),\n  Eq (CFDLean.Exec.axpby a x b y) (Array.zipWith (fun p q => HAdd.hAdd (HMul.hMul a p) (HMul.hMul b q)) x y)",
       "root": true,
@@ -93420,7 +93449,7 @@
         "CFDLean.Exec.limiterSlope"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.E1.Limiter",
+      "module": "CFDLean.Exec.UnifiedMUSCL",
       "name": "CFDLean.Exec.limiterSlope.eq_1",
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] (a b : \u03b1),\n  Eq (CFDLean.Exec.limiterSlope CFDLean.Exec.Limiter.none a b) (HDiv.hDiv (HAdd.hAdd a b) CFDLean.Exec.Scalar.two)",
       "root": true,
@@ -93437,7 +93466,7 @@
         "CFDLean.Exec.limiterSlope"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.E1.Limiter",
+      "module": "CFDLean.Exec.UnifiedMUSCL",
       "name": "CFDLean.Exec.limiterSlope.eq_2",
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] (a b : \u03b1),\n  Eq (CFDLean.Exec.limiterSlope CFDLean.Exec.Limiter.minmod a b) (CFDLean.Exec.Scalar.minmod a b)",
       "root": true,
@@ -93458,7 +93487,7 @@
         "CFDLean.Exec.limiterSlope"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.E1.Limiter",
+      "module": "CFDLean.Exec.UnifiedMUSCL",
       "name": "CFDLean.Exec.limiterSlope.eq_3",
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] (a b : \u03b1),\n  Eq (CFDLean.Exec.limiterSlope CFDLean.Exec.Limiter.mc a b)\n    (CFDLean.Exec.Scalar.minmod\n      (CFDLean.Exec.Scalar.minmod (HMul.hMul CFDLean.Exec.Scalar.two a) (HMul.hMul CFDLean.Exec.Scalar.two b))\n      (HDiv.hDiv (HAdd.hAdd a b) CFDLean.Exec.Scalar.two))",
       "root": true,
@@ -93478,7 +93507,7 @@
         "CFDLean.Exec.limiterSlope"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.E1.Limiter",
+      "module": "CFDLean.Exec.UnifiedMUSCL",
       "name": "CFDLean.Exec.limiterSlope.eq_4",
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] (a b : \u03b1),\n  Eq (CFDLean.Exec.limiterSlope CFDLean.Exec.Limiter.superbee a b)\n    (CFDLean.Exec.Scalar.maxmodSame (CFDLean.Exec.Scalar.minmod (HMul.hMul CFDLean.Exec.Scalar.two a) b)\n      (CFDLean.Exec.Scalar.minmod a (HMul.hMul CFDLean.Exec.Scalar.two b)))",
       "root": true,
@@ -93500,7 +93529,7 @@
         "CFDLean.Exec.limiterSlope"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.E1.Limiter",
+      "module": "CFDLean.Exec.UnifiedMUSCL",
       "name": "CFDLean.Exec.limiterSlope.eq_5",
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] (a b : \u03b1),\n  Eq (CFDLean.Exec.limiterSlope CFDLean.Exec.Limiter.vanLeer a b)\n    (ite (Eq (CFDLean.Exec.ScalarSign.isPos (HMul.hMul a b)) true)\n      (HDiv.hDiv (HMul.hMul CFDLean.Exec.Scalar.two (HMul.hMul a b)) (HAdd.hAdd a b)) (OfNat.ofNat 0))",
       "root": true,
@@ -93521,7 +93550,7 @@
         "CFDLean.Exec.limiterSlope"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.E1.Limiter",
+      "module": "CFDLean.Exec.UnifiedMUSCL",
       "name": "CFDLean.Exec.limiterSlope.eq_6",
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] (a b : \u03b1),\n  Eq (CFDLean.Exec.limiterSlope CFDLean.Exec.Limiter.vanAlbada a b)\n    (ite (Eq (CFDLean.Exec.ScalarSign.isPos (HMul.hMul a b)) true)\n      (HDiv.hDiv (HMul.hMul (HMul.hMul a b) (HAdd.hAdd a b)) (HAdd.hAdd (HMul.hMul a a) (HMul.hMul b b)))\n      (OfNat.ofNat 0))",
       "root": true,
@@ -94954,7 +94983,7 @@
         "CFDLean.Exec.succ_mod_lt"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.E1.Limiter",
+      "module": "CFDLean.Exec.UnifiedMUSCL",
       "name": "CFDLean.Exec.nextIdx.eq_1",
       "raw_type": "\u2200 {n : Nat} (i : Fin n), Eq (CFDLean.Exec.nextIdx i) \u27e8HMod.hMod (HAdd.hAdd i.val (OfNat.ofNat 1)) n, \u22ef\u27e9",
       "root": true,
@@ -95334,7 +95363,7 @@
         "CFDLean.Exec.nuFaceFlux"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.NonuniformRefinement",
+      "module": "CFDLean.Exec.FV.SpatialCompatibility",
       "name": "CFDLean.Exec.nuFaceFlux.eq_1",
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] (L : CFDLean.Exec.Limiter)\n  (widths u : Array \u03b1) (i : Fin u.size),\n  Eq (CFDLean.Exec.nuFaceFlux L widths u i)\n    (CFDLean.Exec.Scalar.rusanov (CFDLean.Exec.nuLeftState L widths u i) (CFDLean.Exec.nuRightState L widths u i))",
       "root": true,
@@ -95660,7 +95689,7 @@
         "CFDLean.Exec.Limiter"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.NonuniformRefinement",
+      "module": "CFDLean.Exec.FV.SpatialCompatibility",
       "name": "CFDLean.Exec.nuLeftState.eq_1",
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] (L : CFDLean.Exec.Limiter)\n  (widths u : Array \u03b1) (i : Fin u.size),\n  Eq (CFDLean.Exec.nuLeftState L widths u i)\n    (HAdd.hAdd (getElem u i \u22ef) (HDiv.hDiv (CFDLean.Exec.nuSlopeAt L widths u i) CFDLean.Exec.Scalar.two))",
       "root": true,
@@ -96454,7 +96483,7 @@
         "CFDLean.Exec.nuFwdDiff._proof_2"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.NonuniformRefinement",
+      "module": "CFDLean.Exec.FV.SpatialCompatibility",
       "name": "CFDLean.Exec.nuRightState.eq_1",
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] (L : CFDLean.Exec.Limiter)\n  (widths u : Array \u03b1) (i : Fin u.size),\n  Eq (CFDLean.Exec.nuRightState L widths u i)\n    (HSub.hSub (getElem u (CFDLean.Exec.nextIdx i) \u22ef)\n      (HDiv.hDiv (CFDLean.Exec.nuSlopeAt L widths u (CFDLean.Exec.nextIdx i)) CFDLean.Exec.Scalar.two))",
       "root": true,
@@ -96601,7 +96630,7 @@
         "CFDLean.Exec.prevIdx"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.E1.Limiter",
+      "module": "CFDLean.Exec.UnifiedMUSCL",
       "name": "CFDLean.Exec.prevIdx.eq_1",
       "raw_type": "\u2200 {n : Nat} (i : Fin n), Eq (CFDLean.Exec.prevIdx i) \u27e8HMod.hMod (HSub.hSub (HAdd.hAdd i.val n) (OfNat.ofNat 1)) n, \u22ef\u27e9",
       "root": true,
@@ -248877,7 +248906,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 897,
+  "catalog_entries": 898,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -249481,5 +249510,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 897
+  "raw_types_checked": 898
 }
