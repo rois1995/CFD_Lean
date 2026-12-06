@@ -58,6 +58,10 @@ variable {α S T : Type} {m : Mesh α}
 abbrev ScalarReconstruction (m : Mesh α) :=
   CellField m α → m.Cell → m.Incidence → α
 
+/-- Select a scalar reconstruction in the coordinate view actually used for the cell. -/
+abbrev ComponentReconstruction (m : Mesh α) (S : Type) :=
+  (coordinates : Components α S) → Fin coordinates.count → ScalarReconstruction m
+
 def firstOrder : ScalarReconstruction m := fun values cell _ => values cell
 
 /-- Each face-side incidence is indexed within its owner's stencil. -/
@@ -65,26 +69,43 @@ structure IncidenceIndex (m : Mesh α) where
   slot : (i : m.Incidence) → Fin (m.incidences (m.incidentCell i)).size
   incidence_at_slot : ∀ i, (m.incidences (m.incidentCell i))[slot i] = i
 
-def Internal.cellTraces (model : Model α m.Area S) (components : Components α S)
-    (reconstruct : ScalarReconstruction m) (stencilCells : m.Cell → Array m.Cell)
+def Internal.cellTracesWithComponents (model : Model α m.Area S) (components : Components α S)
+    (reconstruct : ComponentReconstruction m S) (stencilCells : m.Cell → Array m.Cell)
     (u : CellField m S) (c : m.Cell) : Vector S (m.incidences c).size :=
   let coordinate := match model.variableMap with
     | none => components
     | some atCell => atCell ((stencilCells c).map u) (u c)
   let raw : Vector S (m.incidences c).size := Vector.ofFn fun j : Fin (m.incidences c).size =>
-    coordinate.pack fun k => reconstruct (fun i => coordinate.unpack (u i) k) c (m.incidences c)[j.val]
+    coordinate.pack fun k =>
+      reconstruct coordinate k (fun i => coordinate.unpack (u i) k) c (m.incidences c)[j.val]
   if raw.toArray.all model.testAdmissible then raw else Vector.replicate _ (u c)
+
+def Internal.cellTraces (model : Model α m.Area S) (components : Components α S)
+    (reconstruct : ScalarReconstruction m) (stencilCells : m.Cell → Array m.Cell)
+    (u : CellField m S) (c : m.Cell) : Vector S (m.incidences c).size :=
+  Internal.cellTracesWithComponents model components (fun _ _ => reconstruct) stencilCells u c
 
 structure LiftedTraces (m : Mesh α) (S : Type) where
   columns : Vector (Array S) m.cells.size
   size_eq : ∀ j : Fin m.cells.size, columns[j.val].size = (m.incidences m.cells[j]).size
 
-def liftCells (model : Model α m.Area S) (components : Components α S)
-    (reconstruct : ScalarReconstruction m) (stencilCells : m.Cell → Array m.Cell)
+def liftCellsWithComponents (model : Model α m.Area S) (components : Components α S)
+    (reconstruct : ComponentReconstruction m S) (stencilCells : m.Cell → Array m.Cell)
     (u : CellField m S) : LiftedTraces m S where
   columns := Vector.ofFn fun j : Fin m.cells.size =>
-    (Internal.cellTraces model components reconstruct stencilCells u m.cells[j]).toArray
+    (Internal.cellTracesWithComponents model components reconstruct stencilCells u m.cells[j]).toArray
   size_eq j := by simp only [Vector.getElem_ofFn, Vector.size_toArray]
+
+def liftCells (model : Model α m.Area S) (components : Components α S)
+    (reconstruct : ScalarReconstruction m) (stencilCells : m.Cell → Array m.Cell)
+    (u : CellField m S) : LiftedTraces m S :=
+  liftCellsWithComponents model components (fun _ _ => reconstruct) stencilCells u
+
+theorem liftCells_eq_withComponents_const (model : Model α m.Area S) (components : Components α S)
+    (reconstruct : ScalarReconstruction m) (stencilCells : m.Cell → Array m.Cell)
+    (u : CellField m S) :
+    liftCells model components reconstruct stencilCells u =
+      liftCellsWithComponents model components (fun _ _ => reconstruct) stencilCells u := rfl
 
 def LiftedTraces.get (traces : LiftedTraces m S) (indices : CellIndex m)
     (incidenceIndex : IncidenceIndex m) (i : m.Incidence) : S :=
@@ -94,19 +115,37 @@ def LiftedTraces.get (traces : LiftedTraces m S) (indices : CellIndex m)
     rw [traces.size_eq j, indices.cell_at_slot]
   traces.columns[j.val][(incidenceIndex.slot i).val]'(by rw [size_eq]; exact (incidenceIndex.slot i).isLt)
 
+def liftWithComponents (model : Model α m.Area S) (components : Components α S)
+    (reconstruct : ComponentReconstruction m S) (stencilCells : m.Cell → Array m.Cell)
+    (indices : CellIndex m) (incidenceIndex : IncidenceIndex m)
+    (u : CellField m S) : m.Incidence → S :=
+  (liftCellsWithComponents model components reconstruct stencilCells u).get indices incidenceIndex
+
 /-- Apply the selected coordinate map to a whole scalar stencil, then select all cell traces together. -/
 def lift (model : Model α m.Area S) (components : Components α S)
     (reconstruct : ScalarReconstruction m) (stencilCells : m.Cell → Array m.Cell)
     (indices : CellIndex m) (incidenceIndex : IncidenceIndex m)
     (u : CellField m S) : m.Incidence → S :=
-  (liftCells model components reconstruct stencilCells u).get indices incidenceIndex
+  liftWithComponents model components (fun _ _ => reconstruct) stencilCells indices incidenceIndex u
+
+theorem lift_eq_withComponents_const (model : Model α m.Area S) (components : Components α S)
+    (reconstruct : ScalarReconstruction m) (stencilCells : m.Cell → Array m.Cell)
+    (indices : CellIndex m) (incidenceIndex : IncidenceIndex m) (u : CellField m S) :
+    lift model components reconstruct stencilCells indices incidenceIndex u =
+      liftWithComponents model components (fun _ _ => reconstruct) stencilCells indices incidenceIndex u := rfl
+
+theorem liftCells_get_eq_withComponents_const (model : Model α m.Area S) (components : Components α S)
+    (reconstruct : ScalarReconstruction m) (stencilCells : m.Cell → Array m.Cell)
+    (indices : CellIndex m) (incidenceIndex : IncidenceIndex m) (u : CellField m S) (i : m.Incidence) :
+    (liftCells model components reconstruct stencilCells u).get indices incidenceIndex i =
+      (liftCellsWithComponents model components (fun _ _ => reconstruct) stencilCells u).get indices incidenceIndex i := rfl
 
 theorem lift_apply (model : Model α m.Area S) (components : Components α S)
     (reconstruct : ScalarReconstruction m) (stencilCells : m.Cell → Array m.Cell)
     (indices : CellIndex m) (incidenceIndex : IncidenceIndex m) (u : CellField m S) (i : m.Incidence) :
     lift model components reconstruct stencilCells indices incidenceIndex u i =
       (Internal.cellTraces model components reconstruct stencilCells u (m.incidentCell i)).get (incidenceIndex.slot i) := by
-  unfold lift LiftedTraces.get liftCells
+  unfold lift liftWithComponents LiftedTraces.get liftCellsWithComponents
   simp only [Vector.getElem_ofFn]
   have same : (Internal.cellTraces model components reconstruct stencilCells u
     (m.cells[indices.slot (m.incidentCell i)])).toArray =
@@ -121,7 +160,7 @@ theorem lift_scalar (model : Model α m.Area α) (reconstruct : ScalarReconstruc
     lift model (scalarComponents α) reconstruct stencilCells indices incidenceIndex u i =
       reconstruct u (m.incidentCell i) i := by
   rw [lift_apply]
-  unfold Internal.cellTraces
+  unfold Internal.cellTraces Internal.cellTracesWithComponents
   rw [hMap, hValid]
   simp [Array.all_iff_forall, scalarComponents, Vector.get]
   exact congrArg (reconstruct u (m.incidentCell i)) (incidenceIndex.incidence_at_slot i)

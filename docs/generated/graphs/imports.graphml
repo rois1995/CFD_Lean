@@ -452,6 +452,12 @@
       <data key="node_module">CFDLean.Exec.FV.Reconstruction1D</data>
       <data key="node_path">CFDLean/Exec/FV/Reconstruction1D.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Reconstruction2D">
+      <data key="node_label">CFDLean.Exec.FV.Reconstruction2D</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Reconstruction2D</data>
+      <data key="node_path">CFDLean/Exec/FV/Reconstruction2D.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.SpatialCompatibility">
       <data key="node_label">CFDLean.Exec.FV.SpatialCompatibility</data>
       <data key="node_layer">Exec</data>
@@ -2735,6 +2741,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Reconstruction1D" target="CFDLean.Exec.ReconstructedKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Reconstruction2D" target="CFDLean.Exec.FV.Indexed2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Reconstruction2D" target="CFDLean.Exec.FV.Periodic2DRates">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5539,6 +5555,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.Reconstruction2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.FV.SpatialCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -6619,6 +6640,16 @@
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="benchmarks.ReviewCases.Indexed2D" target="CFDLean.Exec.FV.Reconstruction2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.Indexed2D" target="CFDLean.Exec.FV.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="benchmarks.ReviewCases.Indexed2D" target="CFDLean.Exec.FixedMeshFixtures">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
@@ -6628,6 +6659,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.Indexed2D" target="CaseFile.Sha256">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="benchmarks.ReviewCases.PeriodicBurgers" target="CFDLean.Exec.PeriodicBurgers">
       <data key="edge_kind">import</data>

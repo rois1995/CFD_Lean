@@ -281,6 +281,7 @@
     "CFDLean.Exec.FV.PeriodicConservation",
     "CFDLean.Exec.FV.PeriodicRefinement",
     "CFDLean.Exec.FV.Reconstruction1D",
+    "CFDLean.Exec.FV.Reconstruction2D",
     "CFDLean.Exec.FV.SpatialCompatibility",
     "CFDLean.Exec.FV.Tableau",
     "CFDLean.Exec.FV.TimeCompatibility",
@@ -495,14 +496,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 9081,
+    "roots": 9123,
     "unsafe_reached": [],
-    "visited": 69384
+    "visited": 69426
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "9512416cc9a9f470f912521cffd35b93f46b1269e978a4a1eab7b3b233f7554c"
+      "sha256": "7e494ab2d036b4ebca0ce87e9dffa9e57e80be1728c779bb5da21b4306a05a90"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -770,7 +771,7 @@
     },
     "CFDLean.Exec.FV.Kernel": {
       "path": "CFDLean/Exec/FV/Kernel.lean",
-      "sha256": "65f0e0e45f9e10f8d2d6695c47640dc8f11dcf36798ea4ccb091082e45ecc8cf"
+      "sha256": "bbb99bc7a707700e0b4d2bd2196e851084878c7b50f6558682cbe4e964af8acf"
     },
     "CFDLean.Exec.FV.Mesh": {
       "path": "CFDLean/Exec/FV/Mesh.lean",
@@ -778,7 +779,7 @@
     },
     "CFDLean.Exec.FV.Periodic1D": {
       "path": "CFDLean/Exec/FV/Periodic1D.lean",
-      "sha256": "2b0f078a859636ad651032c62123ff11f85085de87cec702fc23440338a49aba"
+      "sha256": "303d4731cb5f922e21adc116fdc5a48bf1198bbc03d836fa9898f57d069c51a5"
     },
     "CFDLean.Exec.FV.Periodic2DAdvectionRate": {
       "path": "CFDLean/Exec/FV/Periodic2DAdvectionRate.lean",
@@ -799,6 +800,10 @@
     "CFDLean.Exec.FV.Reconstruction1D": {
       "path": "CFDLean/Exec/FV/Reconstruction1D.lean",
       "sha256": "d1fde328b1107edd091135cd731afa647ff78bb4a8a141a204bbdc7b1f5581ba"
+    },
+    "CFDLean.Exec.FV.Reconstruction2D": {
+      "path": "CFDLean/Exec/FV/Reconstruction2D.lean",
+      "sha256": "22ee51ddd549a1f1a2c4b2b61d60a9db0a8157ef86b10d2d777c62731603c2e7"
     },
     "CFDLean.Exec.FV.SpatialCompatibility": {
       "path": "CFDLean/Exec/FV/SpatialCompatibility.lean",
@@ -41514,6 +41519,22 @@
       "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (self : CFDLean.Exec.FV.CellIndex m) (slotIndex : Fin m.cells.size),\n  self.slot m.cells[slotIndex] = slotIndex",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.ComponentReconstruction": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Components"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.ComponentReconstruction",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 CFDLean.Exec.FV.Mesh \u03b1 \u2192 Type \u2192 Type",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Components": {
       "axioms": [],
       "direct": [
@@ -43296,6 +43317,71 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidentCell.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell._proof_1",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidentCell.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (f : Fin ni),\n  Eq (CFDLean.Exec.FV.Indexed2D.incidentCell records (Sum.inl (Prod.mk f false))) (getElem records.interior f \u22ef).owner",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (f : Fin ni),\n  CFDLean.Exec.FV.Indexed2D.incidentCell records (Sum.inl (f, false)) = records.interior[f].owner",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidentCell.eq_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell._proof_1",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidentCell.eq_2",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (f : Fin ni),\n  Eq (CFDLean.Exec.FV.Indexed2D.incidentCell records (Sum.inl (Prod.mk f true))) (getElem records.interior f \u22ef).neighbor",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (f : Fin ni),\n  CFDLean.Exec.FV.Indexed2D.incidentCell records (Sum.inl (f, true)) = records.interior[f].neighbor",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidentCell.eq_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell._proof_1",
+        "CFDLean.Exec.Mesh2D.Mesh.boundary",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidentCell.eq_3",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (f : Fin nb),\n  Eq (CFDLean.Exec.FV.Indexed2D.incidentCell records (Sum.inr f)) (getElem records.boundary f \u22ef).1",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (f : Fin nb),\n  CFDLean.Exec.FV.Indexed2D.incidentCell records (Sum.inr f) = records.boundary[f].1",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Indexed2D.incidentCell.match_1": {
       "axioms": [],
@@ -45389,20 +45475,14 @@
         "CFDLean.Exec.FV.Mesh.Cell",
         "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.FV.ScalarReconstruction",
-        "CFDLean.Exec.FV.Model.variableMap",
         "CFDLean.Exec.FV.Mesh.incidences",
         "CFDLean.Exec.FV.Mesh.Incidence",
-        "CFDLean.Exec.FV.Components.pack",
-        "CFDLean.Exec.FV.Internal.cellTraces._proof_1",
-        "CFDLean.Exec.FV.Model.testAdmissible",
         "CFDLean.Exec.FV.Components.count",
-        "CFDLean.Exec.FV.VariableMap",
-        "CFDLean.Exec.FV.Internal.cellTraces.match_1",
         "CFDLean.Exec.FV.Mesh.Area",
         "CFDLean.Exec.FV.CellField",
         "CFDLean.Exec.FV.Mesh",
         "CFDLean.Exec.FV.Components",
-        "CFDLean.Exec.FV.Components.unpack"
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Kernel",
@@ -45410,45 +45490,6 @@
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    CFDLean.Exec.FV.Model \u03b1 m.Area S \u2192\n      CFDLean.Exec.FV.Components \u03b1 S \u2192\n        CFDLean.Exec.FV.ScalarReconstruction m \u2192\n          (m.Cell \u2192 Array m.Cell) \u2192 CFDLean.Exec.FV.CellField m S \u2192 (c : m.Cell) \u2192 Vector S (m.incidences c).size",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.cellTraces._proof_1": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Mesh.Cell",
-        "CFDLean.Exec.FV.Internal.cellTraces._proof_3",
-        "CFDLean.Exec.FV.Mesh.incidences",
-        "CFDLean.Exec.FV.Mesh.Incidence",
-        "CFDLean.Exec.FV.Mesh"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.cellTraces._proof_1",
-      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (c : m.Cell) (j : Fin (m.incidences c).size),\n  LT.lt j.val (m.incidences c).size",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (c : m.Cell) (j : Fin (m.incidences c).size), \u2191j < (m.incidences c).size",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.cellTraces._proof_3": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Mesh.Cell",
-        "CFDLean.Exec.FV.Mesh.incidences",
-        "CFDLean.Exec.FV.Mesh.Incidence",
-        "CFDLean.Exec.FV.Mesh"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.cellTraces._proof_3",
-      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (c : m.Cell) (j : Fin (m.incidences c).size),\n  Not (LT.lt j.val (m.incidences c).size) \u2192 False",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (c : m.Cell) (j : Fin (m.incidences c).size),\n  \u00ac\u2191j < (m.incidences c).size \u2192 False",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Internal.cellTraces._redArg": {
@@ -45473,47 +45514,151 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Internal.cellTraces._redArg._lam_1": {
+    "CFDLean.Exec.FV.Internal.cellTraces._redArg._lam_0._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.cellTraces._redArg._lam_1",
+      "name": "CFDLean.Exec.FV.Internal.cellTraces._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Internal.cellTraces._redArg._lam_1._boxed": {
+    "CFDLean.Exec.FV.Internal.cellTracesWithComponents": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "CFDLean.Exec.FV.Mesh.incidences",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.FV.Model.testAdmissible",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents._proof_1",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.Components.unpack",
+        "CFDLean.Exec.FV.ComponentReconstruction",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents.match_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.Internal.cellTracesWithComponents",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    CFDLean.Exec.FV.Model \u03b1 m.Area S \u2192\n      CFDLean.Exec.FV.Components \u03b1 S \u2192\n        CFDLean.Exec.FV.ComponentReconstruction m S \u2192\n          (m.Cell \u2192 Array m.Cell) \u2192 CFDLean.Exec.FV.CellField m S \u2192 (c : m.Cell) \u2192 Vector S (m.incidences c).size",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Internal.cellTracesWithComponents._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents._proof_3",
+        "CFDLean.Exec.FV.Mesh.incidences",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.Internal.cellTracesWithComponents._proof_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (c : m.Cell) (j : Fin (m.incidences c).size),\n  LT.lt j.val (m.incidences c).size",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (c : m.Cell) (j : Fin (m.incidences c).size), \u2191j < (m.incidences c).size",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Internal.cellTracesWithComponents._proof_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.incidences",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.Internal.cellTracesWithComponents._proof_3",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (c : m.Cell) (j : Fin (m.incidences c).size),\n  Not (LT.lt j.val (m.incidences c).size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (c : m.Cell) (j : Fin (m.incidences c).size),\n  \u00ac\u2191j < (m.incidences c).size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Internal.cellTracesWithComponents._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.cellTraces._redArg._lam_1._boxed",
+      "name": "CFDLean.Exec.FV.Internal.cellTracesWithComponents._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Internal.cellTraces._redArg._lam_2": {
+    "CFDLean.Exec.FV.Internal.cellTracesWithComponents._redArg._lam_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.cellTraces._redArg._lam_2",
+      "name": "CFDLean.Exec.FV.Internal.cellTracesWithComponents._redArg._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Internal.cellTraces.match_1": {
+    "CFDLean.Exec.FV.Internal.cellTracesWithComponents._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.Internal.cellTracesWithComponents._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.cellTracesWithComponents._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.Internal.cellTracesWithComponents._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.cellTracesWithComponents._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.Internal.cellTracesWithComponents._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.cellTracesWithComponents.match_1": {
       "axioms": [],
       "direct": [
         "CFDLean.Exec.FV.VariableMap"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.cellTraces.match_1",
+      "name": "CFDLean.Exec.FV.Internal.cellTracesWithComponents.match_1",
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 S : Type} \u2192\n  (motive : Option (Array S \u2192 S \u2192 CFDLean.Exec.FV.VariableMap \u03b1 S) \u2192 Sort u_1) \u2192\n    (x : Option (Array S \u2192 S \u2192 CFDLean.Exec.FV.VariableMap \u03b1 S)) \u2192\n      (Unit \u2192 motive none) \u2192\n        ((atCell : Array S \u2192 S \u2192 CFDLean.Exec.FV.VariableMap \u03b1 S) \u2192 motive (some atCell)) \u2192 motive x",
@@ -48180,6 +48325,7 @@
         "CFDLean.Exec.FV.scatter._proof_2",
         "CFDLean.Exec.FV.Internal.periodicScatter",
         "CFDLean.Exec.FV.Periodic1D.cellIndex",
+        "CFDLean.Exec.FV.liftWithComponents",
         "CFDLean.Exec.FV.Model.sub",
         "CFDLean.Exec.FV.Internal.advanceProfile",
         "CFDLean.Exec.FV.LiftedTraces.get"
@@ -48283,11 +48429,13 @@
         "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
         "CFDLean.Exec.FV.SemiDiscrete.residual",
         "CFDLean.Exec.FV.fvOperator",
+        "CFDLean.Exec.FV.Components.count",
         "CFDLean.Exec.FV.transfers",
         "CFDLean.Exec.FV.NumericalTransfer",
         "CFDLean.Exec.FV.CellIndex.slot",
         "CFDLean.Exec.FV.lift",
         "CFDLean.Exec.FV.Internal.periodicScatter._proof_2",
+        "CFDLean.Exec.FV.liftCellsWithComponents",
         "CFDLean.Exec.FV.Mesh.Area",
         "CFDLean.Exec.FV.CellField",
         "CFDLean.Exec.FV.Internal.periodicOperator.match_1",
@@ -49680,12 +49828,11 @@
         "CFDLean.Exec.FV.Mesh.incidences",
         "CFDLean.Exec.FV.Mesh.Incidence",
         "CFDLean.Exec.FV.Components.pack",
-        "CFDLean.Exec.FV.Internal.cellTraces._proof_1",
         "CFDLean.Exec.FV.Model.testAdmissible",
         "CFDLean.Exec.FV.IncidenceIndex.slot",
         "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents._proof_1",
         "CFDLean.Exec.FV.VariableMap",
-        "CFDLean.Exec.FV.Internal.cellTraces.match_1",
         "CFDLean.Exec.FV.lift",
         "CFDLean.Exec.FV.Mesh.Area",
         "CFDLean.Exec.FV.Components",
@@ -49693,7 +49840,9 @@
         "CFDLean.Exec.FV.Mesh.incidentCell",
         "CFDLean.Exec.FV.Components.unpack",
         "CFDLean.Exec.FV.Periodic1D.mesh",
-        "CFDLean.Exec.FV.Periodic1D.cellIndex"
+        "CFDLean.Exec.FV.Periodic1D.cellIndex",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents.match_1",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Periodic1D",
@@ -50823,6 +50972,802 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.barthJespersen": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.candidate",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.maxFour",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.minScalar",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.incidences",
+        "CFDLean.Exec.Scalar.max",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.minFour"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.barthJespersen",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      [inst : LT \u03b1] \u2192\n        [DecidableLT \u03b1] \u2192\n          \u03b1 \u2192\n            CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192 (Fin (N * N) \u2192 \u03b1) \u2192 Fin (N * N) \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Reconstruction2D.barthJespersen",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.candidate",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient._proof_1",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.readFn._proof_1",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.maxFour",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.minScalar",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors.eq_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.incidences",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors._proof_2",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric",
+        "CFDLean.Exec.Scalar.max",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.readFn",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.incidences._proof_7",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.minFour"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1] (one : \u03b1)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N))\n  (i : Fin (HMul.hMul N N)),\n  Eq\n    (getElem\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors one seam u (CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients seam u)) i\n      \u22ef)\n    (CFDLean.Exec.FV.Reconstruction2D.barthJespersen one seam (fun j => getElem u j \u22ef) i\n      (CFDLean.Exec.FV.Reconstruction2D.rawGradient seam (fun j => getElem u j \u22ef) i))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1] (one : \u03b1)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)) (i : Fin (N * N)),\n  (CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors one seam u (CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients seam u))[i] =\n    CFDLean.Exec.FV.Reconstruction2D.barthJespersen one seam (fun j => u[j]) i\n      (CFDLean.Exec.FV.Reconstruction2D.rawGradient seam (fun j => u[j]) i)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradient": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData.samples",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData.displacements",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient._proof_2",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.solve"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradient",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192 (Fin (N * N) \u2192 \u03b1) \u2192 Fin (N * N) \u2192 CFDLean.Exec.Mesh2D.Area \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradient._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradient._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradient._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradient._proof_1",
+      "raw_type": "\u2200 {N : Nat} (cell : Fin (HMul.hMul N N)), Not (LT.lt cell.val (HMul.hMul N N)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (cell : Fin (N * N)), \u00ac\u2191cell < N * N \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradient._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradient._proof_2",
+      "raw_type": "\u2200 {N : Nat} (cell : Fin (HMul.hMul N N)), LT.lt cell.val (HMul.hMul N N)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (cell : Fin (N * N)), \u2191cell < N * N",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradient._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradient._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradient._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradient._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients._proof_3",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData.samples",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData.displacements",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient._proof_1",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.readFn._proof_1",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients._proof_4",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.solve",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.readFn",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients.eq_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.incidences._proof_7",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N)\n  (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)) (i : Fin (HMul.hMul N N)),\n  Eq (getElem (CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients seam u) i \u22ef)\n    (CFDLean.Exec.FV.Reconstruction2D.rawGradient seam (fun j => getElem u j \u22ef) i)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N)\n  (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)) (i : Fin (N * N)),\n  (CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients seam u)[i] =\n    CFDLean.Exec.FV.Reconstruction2D.rawGradient seam (fun j => u[j]) i",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Reconstruction2D.barthJespersen",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct.match_1",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      [inst : LT \u03b1] \u2192\n        [DecidableLT \u03b1] \u2192\n          (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) \u2192\n            (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0) \u2192\n              CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192\n                CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192\n                  \u03b1 \u2192 CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Indexed2D.mesh grid topology)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (one : \u03b1),\n  Eq (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first one)\n    CFDLean.Exec.FV.firstOrder",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (one : \u03b1),\n  CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first one =\n    CFDLean.Exec.FV.firstOrder",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct.eq_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclNone",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct.eq_2",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (one : \u03b1),\n  Eq\n    (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclNone\n      one)\n    (CFDLean.Exec.FV.Reconstruction2D.reconstructWith\u271d grid topology seam fun x x_1 x_2 => one)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (one : \u03b1),\n  CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclNone one =\n    CFDLean.Exec.FV.Reconstruction2D.reconstructWith\u271d grid topology seam fun x x_1 x_2 => one",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct.eq_3": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Reconstruction2D.barthJespersen",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclBJ",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct.eq_3",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (one : \u03b1),\n  Eq\n    (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclBJ one)\n    (CFDLean.Exec.FV.Reconstruction2D.reconstructWith\u271d grid topology seam\n      (CFDLean.Exec.FV.Reconstruction2D.barthJespersen one seam))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (one : \u03b1),\n  CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclBJ one =\n    CFDLean.Exec.FV.Reconstruction2D.reconstructWith\u271d grid topology seam\n      (CFDLean.Exec.FV.Reconstruction2D.barthJespersen one seam)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.casesOn",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclNone",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclBJ"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192 Sort u_1) \u2192\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) \u2192\n    (Unit \u2192 motive CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first) \u2192\n      (Unit \u2192 motive CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclNone) \u2192\n        (Unit \u2192 motive CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclBJ) \u2192 motive mode",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Reconstruction2D.barthJespersen",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces.match_3",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Mesh2D.Area",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_1",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient._proof_1",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy._proof_1",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._proof_1",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_3",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData.offsets",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.casesOn",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._proof_2",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclNone",
+        "CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclBJ",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._proof_3",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.readFn",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.incidences._proof_7",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1)\n  (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)) (face : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)))\n  (side : Bool),\n  have i := Sum.inl (Prod.mk face side);\n  have cell := CFDLean.Exec.FV.Indexed2D.incidentCell grid i;\n  have pair := getElem (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces mode one grid seam u) face \u22ef;\n  Eq (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode one (fun j => getElem u j \u22ef) cell i)\n    (ite (Eq side true) pair.2 pair.1)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1)\n  (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)) (face : Fin (2 * (N * N))) (side : Bool),\n  have i := Sum.inl (face, side);\n  have cell := CFDLean.Exec.FV.Indexed2D.incidentCell grid i;\n  have pair := (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces mode one grid seam u)[face];\n  CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode one (fun j => u[j]) cell i =\n    if side = true then pair.2 else pair.1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy._proof_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (j : (CFDLean.Exec.FV.Indexed2D.mesh grid topology).Cell), Not (LT.lt j.val (HMul.hMul N N)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (j : (CFDLean.Exec.FV.Indexed2D.mesh grid topology).Cell), \u00ac\u2191j < N * N \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.facePair",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.cellIndex",
+        "CFDLean.Exec.FV.Indexed2D.incidenceIndex",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations",
+        "CFDLean.Exec.FV.Model.testAdmissible",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_3",
+        "CFDLean.Exec.FV.Reconstruction2D.stencilCells",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.FV.scalarComponents"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) \u03b1),\n  Eq model.variableMap none \u2192\n    (Eq model.testAdmissible fun x => true) \u2192\n      \u2200 (valid : \u03b1 \u2192 Bool) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N))\n        (face : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n        let m := CFDLean.Exec.FV.Indexed2D.mesh grid topology;\n        have traces :=\n          CFDLean.Exec.FV.lift model (CFDLean.Exec.FV.scalarComponents \u03b1)\n            (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode one)\n            (CFDLean.Exec.FV.Reconstruction2D.stencilCells seam) (CFDLean.Exec.FV.Indexed2D.cellIndex grid topology)\n            (CFDLean.Exec.FV.Indexed2D.incidenceIndex grid topology) fun j => getElem u j \u22ef;\n        have pair := CFDLean.Exec.FV.facePair (fun x x_1 tag x_2 => Fin.elim0 tag) Unit.unit traces (Sum.inl face);\n        have saved := getElem (CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations mode one grid seam u) face \u22ef;\n        Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate valid (getElem grid.interior face \u22ef).area pair.1 pair.2)\n          (ite (Eq (((valid saved.1).and (valid saved.2.1)).and (valid saved.2.2)) true) (some saved.2.2) none)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) \u03b1),\n  model.variableMap = none \u2192\n    (model.testAdmissible = fun x => true) \u2192\n      \u2200 (valid : \u03b1 \u2192 Bool) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)) (face : Fin (2 * (N * N))),\n        let m := CFDLean.Exec.FV.Indexed2D.mesh grid topology;\n        have traces :=\n          CFDLean.Exec.FV.lift model (CFDLean.Exec.FV.scalarComponents \u03b1)\n            (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode one)\n            (CFDLean.Exec.FV.Reconstruction2D.stencilCells seam) (CFDLean.Exec.FV.Indexed2D.cellIndex grid topology)\n            (CFDLean.Exec.FV.Indexed2D.incidenceIndex grid topology) fun j => u[j];\n        have pair := CFDLean.Exec.FV.facePair (fun x x_1 tag x_2 => Fin.elim0 tag) () traces (Sum.inl face);\n        have saved := (CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations mode one grid seam u)[face];\n        CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate valid grid.interior[face].area pair.1 pair.2 =\n          if (valid saved.1 && valid saved.2.1 && valid saved.2.2) = true then some saved.2.2 else none",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.stencilCells": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData.samples",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.incidences",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient._proof_2",
+        "CFDLean.Exec.Mesh2D.Values"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.stencilCells",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {N : \u2115} \u2192 CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192 Fin (N * N) \u2192 Array (Fin (N * N))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.stencilCells._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.stencilCells._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.stencilCells._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.stencilCells._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.stencilCells._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.stencilCells._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.supplied": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.supplied",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) \u2192\n        (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0) \u2192\n          CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192\n            (Fin (N * N) \u2192 \u03b1) \u2192 CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Indexed2D.mesh grid topology)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.supplied._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.supplied._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.supplied._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.supplied._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.supplied._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.supplied._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.supplied._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.supplied._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.supplied._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.supplied._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.supplied.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith",
+        "CFDLean.Exec.FV.Reconstruction2D.supplied"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.supplied.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (factor : Fin (HMul.hMul N N) \u2192 \u03b1),\n  Eq (CFDLean.Exec.FV.Reconstruction2D.supplied grid topology seam factor)\n    (CFDLean.Exec.FV.Reconstruction2D.reconstructWith\u271d grid topology seam fun x cell x_1 => factor cell)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (factor : Fin (N * N) \u2192 \u03b1),\n  CFDLean.Exec.FV.Reconstruction2D.supplied grid topology seam factor =\n    CFDLean.Exec.FV.Reconstruction2D.reconstructWith\u271d grid topology seam fun x cell x_1 => factor cell",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_4",
+        "CFDLean.Exec.Mesh2D.Area",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_1",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient._proof_1",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy._proof_1",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_3",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData.offsets",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_5",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell._proof_1",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.readFn",
+        "CFDLean.Exec.FV.Reconstruction2D.supplied",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_6",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (factors u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N))\n  (face : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) (side : Bool),\n  have i := Sum.inl (Prod.mk face side);\n  have cell := CFDLean.Exec.FV.Indexed2D.incidentCell grid i;\n  have pair := getElem (CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith grid seam factors u) face \u22ef;\n  Eq\n    (CFDLean.Exec.FV.Reconstruction2D.supplied grid topology seam (fun j => getElem factors j \u22ef)\n      (fun j => getElem u j \u22ef) cell i)\n    (ite (Eq side true) pair.2 pair.1)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (factors u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N))\n  (face : Fin (2 * (N * N))) (side : Bool),\n  have i := Sum.inl (face, side);\n  have cell := CFDLean.Exec.FV.Indexed2D.incidentCell grid i;\n  have pair := (CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith grid seam factors u)[face];\n  CFDLean.Exec.FV.Reconstruction2D.supplied grid topology seam (fun j => factors[j]) (fun j => u[j]) cell i =\n    if side = true then pair.2 else pair.1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.facePair",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient._proof_1",
+        "CFDLean.Exec.FV.Indexed2D.cellIndex",
+        "CFDLean.Exec.FV.Indexed2D.incidenceIndex",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy._proof_1",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.FV.Model.testAdmissible",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_3",
+        "CFDLean.Exec.FV.Reconstruction2D.stencilCells",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy",
+        "CFDLean.Exec.FV.Mesh.incidentCell",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.Exec.FV.lift_scalar",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) \u03b1),\n  Eq model.variableMap none \u2192\n    (Eq model.testAdmissible fun x => true) \u2192\n      \u2200 (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)) (face : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n        let m := CFDLean.Exec.FV.Indexed2D.mesh grid topology;\n        have traces :=\n          CFDLean.Exec.FV.lift model (CFDLean.Exec.FV.scalarComponents \u03b1)\n            (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode one)\n            (CFDLean.Exec.FV.Reconstruction2D.stencilCells seam) (CFDLean.Exec.FV.Indexed2D.cellIndex grid topology)\n            (CFDLean.Exec.FV.Indexed2D.incidenceIndex grid topology) fun j => getElem u j \u22ef;\n        Eq (CFDLean.Exec.FV.facePair (fun x x_1 tag x_2 => Fin.elim0 tag) Unit.unit traces (Sum.inl face))\n          (getElem (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces mode one grid seam u) face \u22ef)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) \u03b1),\n  model.variableMap = none \u2192\n    (model.testAdmissible = fun x => true) \u2192\n      \u2200 (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)) (face : Fin (2 * (N * N))),\n        let m := CFDLean.Exec.FV.Indexed2D.mesh grid topology;\n        have traces :=\n          CFDLean.Exec.FV.lift model (CFDLean.Exec.FV.scalarComponents \u03b1)\n            (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode one)\n            (CFDLean.Exec.FV.Reconstruction2D.stencilCells seam) (CFDLean.Exec.FV.Indexed2D.cellIndex grid topology)\n            (CFDLean.Exec.FV.Indexed2D.incidenceIndex grid topology) fun j => u[j];\n        CFDLean.Exec.FV.facePair (fun x x_1 tag x_2 => Fin.elim0 tag) () traces (Sum.inl face) =\n          (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces mode one grid seam u)[face]",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.RunState": {
       "axioms": [],
@@ -53873,13 +54818,13 @@
         "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.FV.ScalarReconstruction",
         "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Components.count",
         "CFDLean.Exec.FV.Mesh.Area",
         "CFDLean.Exec.FV.CellField",
         "CFDLean.Exec.FV.Mesh",
         "CFDLean.Exec.FV.Components",
-        "CFDLean.Exec.FV.liftCells",
         "CFDLean.Exec.FV.CellIndex",
-        "CFDLean.Exec.FV.LiftedTraces.get"
+        "CFDLean.Exec.FV.liftWithComponents"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Kernel",
@@ -53912,21 +54857,21 @@
         "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.FV.ScalarReconstruction",
         "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Components.count",
         "CFDLean.Exec.FV.lift",
         "CFDLean.Exec.FV.Mesh.Area",
         "CFDLean.Exec.FV.CellField",
         "CFDLean.Exec.FV.Mesh",
         "CFDLean.Exec.FV.Components",
-        "CFDLean.Exec.FV.liftCells",
         "CFDLean.Exec.FV.CellIndex",
-        "CFDLean.Exec.FV.LiftedTraces.get"
+        "CFDLean.Exec.FV.liftWithComponents"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Periodic1D",
       "name": "CFDLean.Exec.FV.lift.eq_1",
-      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (indices : CFDLean.Exec.FV.CellIndex m)\n  (incidenceIndex : CFDLean.Exec.FV.IncidenceIndex m) (u : CFDLean.Exec.FV.CellField m S),\n  Eq (CFDLean.Exec.FV.lift model components reconstruct stencilCells indices incidenceIndex u)\n    ((CFDLean.Exec.FV.liftCells model components reconstruct stencilCells u).get indices incidenceIndex)",
+      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (indices : CFDLean.Exec.FV.CellIndex m)\n  (incidenceIndex : CFDLean.Exec.FV.IncidenceIndex m) (u : CFDLean.Exec.FV.CellField m S),\n  Eq (CFDLean.Exec.FV.lift model components reconstruct stencilCells indices incidenceIndex u)\n    (CFDLean.Exec.FV.liftWithComponents model components (fun x x_1 => reconstruct) stencilCells indices incidenceIndex\n      u)",
       "root": true,
-      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (indices : CFDLean.Exec.FV.CellIndex m)\n  (incidenceIndex : CFDLean.Exec.FV.IncidenceIndex m) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.lift model components reconstruct stencilCells indices incidenceIndex u =\n    (CFDLean.Exec.FV.liftCells model components reconstruct stencilCells u).get indices incidenceIndex",
+      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (indices : CFDLean.Exec.FV.CellIndex m)\n  (incidenceIndex : CFDLean.Exec.FV.IncidenceIndex m) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.lift model components reconstruct stencilCells indices incidenceIndex u =\n    CFDLean.Exec.FV.liftWithComponents model components (fun x x_1 => reconstruct) stencilCells indices incidenceIndex u",
       "unsafe": false
     },
     "CFDLean.Exec.FV.liftCells": {
@@ -53937,20 +54882,15 @@
       ],
       "direct": [
         "CFDLean.Exec.FV.Mesh.Cell",
-        "CFDLean.Exec.FV.Mesh.cells",
         "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.FV.ScalarReconstruction",
-        "CFDLean.Exec.FV.Mesh.incidences",
-        "CFDLean.Exec.FV.liftCells._proof_2",
-        "CFDLean.Exec.FV.Mesh.Incidence",
-        "CFDLean.Exec.FV.liftCells._proof_1",
+        "CFDLean.Exec.FV.Components.count",
         "CFDLean.Exec.FV.LiftedTraces",
-        "CFDLean.Exec.FV.LiftedTraces.mk",
+        "CFDLean.Exec.FV.liftCellsWithComponents",
         "CFDLean.Exec.FV.Mesh.Area",
         "CFDLean.Exec.FV.CellField",
         "CFDLean.Exec.FV.Mesh",
-        "CFDLean.Exec.FV.Components",
-        "CFDLean.Exec.FV.Internal.cellTraces"
+        "CFDLean.Exec.FV.Components"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Kernel",
@@ -53958,54 +54898,6 @@
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    CFDLean.Exec.FV.Model \u03b1 m.Area S \u2192\n      CFDLean.Exec.FV.Components \u03b1 S \u2192\n        CFDLean.Exec.FV.ScalarReconstruction m \u2192\n          (m.Cell \u2192 Array m.Cell) \u2192 CFDLean.Exec.FV.CellField m S \u2192 CFDLean.Exec.FV.LiftedTraces m S",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.liftCells._proof_1": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Mesh.Cell",
-        "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.FV.LiftedTraces._proof_1",
-        "CFDLean.Exec.FV.Mesh"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.liftCells._proof_1",
-      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (j : Fin m.cells.size), LT.lt j.val m.cells.size",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (j : Fin m.cells.size), \u2191j < m.cells.size",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.liftCells._proof_2": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Mesh.Cell",
-        "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.FV.Model",
-        "CFDLean.Exec.FV.ScalarReconstruction",
-        "CFDLean.Exec.FV.Mesh.incidences",
-        "CFDLean.Exec.FV.Mesh.Incidence",
-        "CFDLean.Exec.FV.liftCells._proof_1",
-        "CFDLean.Exec.FV.LiftedTraces._proof_1",
-        "CFDLean.Exec.FV.Mesh.Area",
-        "CFDLean.Exec.FV.CellField",
-        "CFDLean.Exec.FV.Mesh",
-        "CFDLean.Exec.FV.Components",
-        "CFDLean.Exec.FV.Internal.cellTraces"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.liftCells._proof_2",
-      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (u : CFDLean.Exec.FV.CellField m S) (j : Fin m.cells.size),\n  Eq\n    (getElem\n        (Vector.ofFn fun j =>\n          (CFDLean.Exec.FV.Internal.cellTraces model components reconstruct stencilCells u\n              (getElem m.cells j \u22ef)).toArray)\n        j.val \u22ef).size\n    (m.incidences (getElem m.cells j \u22ef)).size",
-      "root": true,
-      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (u : CFDLean.Exec.FV.CellField m S) (j : Fin m.cells.size),\n  (Vector.ofFn fun j =>\n          (CFDLean.Exec.FV.Internal.cellTraces model components reconstruct stencilCells u\n              m.cells[j]).toArray)[\u2191j].size =\n    (m.incidences m.cells[j]).size",
       "unsafe": false
     },
     "CFDLean.Exec.FV.liftCells._redArg": {
@@ -54019,27 +54911,269 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.liftCells._redArg._lam_0": {
+    "CFDLean.Exec.FV.liftCells.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.LiftedTraces",
+        "CFDLean.Exec.FV.liftCellsWithComponents",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.liftCells"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic1D",
+      "name": "CFDLean.Exec.FV.liftCells.eq_1",
+      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (u : CFDLean.Exec.FV.CellField m S),\n  Eq (CFDLean.Exec.FV.liftCells model components reconstruct stencilCells u)\n    (CFDLean.Exec.FV.liftCellsWithComponents model components (fun x x_1 => reconstruct) stencilCells u)",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.liftCells model components reconstruct stencilCells u =\n    CFDLean.Exec.FV.liftCellsWithComponents model components (fun x x_1 => reconstruct) stencilCells u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.liftCellsWithComponents": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Mesh.incidences",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.LiftedTraces",
+        "CFDLean.Exec.FV.LiftedTraces.mk",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.liftCellsWithComponents._proof_2",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.ComponentReconstruction",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents",
+        "CFDLean.Exec.FV.liftCellsWithComponents._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.liftCellsWithComponents",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    CFDLean.Exec.FV.Model \u03b1 m.Area S \u2192\n      CFDLean.Exec.FV.Components \u03b1 S \u2192\n        CFDLean.Exec.FV.ComponentReconstruction m S \u2192\n          (m.Cell \u2192 Array m.Cell) \u2192 CFDLean.Exec.FV.CellField m S \u2192 CFDLean.Exec.FV.LiftedTraces m S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.liftCellsWithComponents._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.LiftedTraces._proof_1",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.liftCellsWithComponents._proof_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (j : Fin m.cells.size), LT.lt j.val m.cells.size",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (j : Fin m.cells.size), \u2191j < m.cells.size",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.liftCellsWithComponents._proof_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Mesh.incidences",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.LiftedTraces._proof_1",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.ComponentReconstruction",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents",
+        "CFDLean.Exec.FV.liftCellsWithComponents._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.liftCellsWithComponents._proof_2",
+      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ComponentReconstruction m S)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (u : CFDLean.Exec.FV.CellField m S) (j : Fin m.cells.size),\n  Eq\n    (getElem\n        (Vector.ofFn fun j =>\n          (CFDLean.Exec.FV.Internal.cellTracesWithComponents model components reconstruct stencilCells u\n              (getElem m.cells j \u22ef)).toArray)\n        j.val \u22ef).size\n    (m.incidences (getElem m.cells j \u22ef)).size",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ComponentReconstruction m S)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (u : CFDLean.Exec.FV.CellField m S) (j : Fin m.cells.size),\n  (Vector.ofFn fun j =>\n          (CFDLean.Exec.FV.Internal.cellTracesWithComponents model components reconstruct stencilCells u\n              m.cells[j]).toArray)[\u2191j].size =\n    (m.incidences m.cells[j]).size",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.liftCellsWithComponents._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.liftCells._redArg._lam_0",
+      "name": "CFDLean.Exec.FV.liftCellsWithComponents._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.liftCells._redArg._lam_0._boxed": {
+    "CFDLean.Exec.FV.liftCellsWithComponents._redArg._lam_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.liftCells._redArg._lam_0._boxed",
+      "name": "CFDLean.Exec.FV.liftCellsWithComponents._redArg._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.liftCellsWithComponents._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.liftCellsWithComponents._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.liftCells_eq_withComponents_const": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.LiftedTraces",
+        "CFDLean.Exec.FV.liftCellsWithComponents",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.liftCells"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.liftCells_eq_withComponents_const",
+      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (u : CFDLean.Exec.FV.CellField m S),\n  Eq (CFDLean.Exec.FV.liftCells model components reconstruct stencilCells u)\n    (CFDLean.Exec.FV.liftCellsWithComponents model components (fun x x_1 => reconstruct) stencilCells u)",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.liftCells model components reconstruct stencilCells u =\n    CFDLean.Exec.FV.liftCellsWithComponents model components (fun x x_1 => reconstruct) stencilCells u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.liftCells_get_eq_withComponents_const": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.liftCellsWithComponents",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.liftCells",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.LiftedTraces.get"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.liftCells_get_eq_withComponents_const",
+      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (indices : CFDLean.Exec.FV.CellIndex m)\n  (incidenceIndex : CFDLean.Exec.FV.IncidenceIndex m) (u : CFDLean.Exec.FV.CellField m S) (i : m.Incidence),\n  Eq ((CFDLean.Exec.FV.liftCells model components reconstruct stencilCells u).get indices incidenceIndex i)\n    ((CFDLean.Exec.FV.liftCellsWithComponents model components (fun x x_1 => reconstruct) stencilCells u).get indices\n      incidenceIndex i)",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (indices : CFDLean.Exec.FV.CellIndex m)\n  (incidenceIndex : CFDLean.Exec.FV.IncidenceIndex m) (u : CFDLean.Exec.FV.CellField m S) (i : m.Incidence),\n  (CFDLean.Exec.FV.liftCells model components reconstruct stencilCells u).get indices incidenceIndex i =\n    (CFDLean.Exec.FV.liftCellsWithComponents model components (fun x x_1 => reconstruct) stencilCells u).get indices\n      incidenceIndex i",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.liftWithComponents": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.liftCellsWithComponents",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.ComponentReconstruction",
+        "CFDLean.Exec.FV.LiftedTraces.get"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.liftWithComponents",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    CFDLean.Exec.FV.Model \u03b1 m.Area S \u2192\n      CFDLean.Exec.FV.Components \u03b1 S \u2192\n        CFDLean.Exec.FV.ComponentReconstruction m S \u2192\n          (m.Cell \u2192 Array m.Cell) \u2192\n            CFDLean.Exec.FV.CellIndex m \u2192\n              CFDLean.Exec.FV.IncidenceIndex m \u2192 CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.liftWithComponents._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.liftWithComponents._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.liftWithComponents.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.liftCellsWithComponents",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.ComponentReconstruction",
+        "CFDLean.Exec.FV.liftWithComponents",
+        "CFDLean.Exec.FV.LiftedTraces.get"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic1D",
+      "name": "CFDLean.Exec.FV.liftWithComponents.eq_1",
+      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ComponentReconstruction m S)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (indices : CFDLean.Exec.FV.CellIndex m)\n  (incidenceIndex : CFDLean.Exec.FV.IncidenceIndex m) (u : CFDLean.Exec.FV.CellField m S),\n  Eq (CFDLean.Exec.FV.liftWithComponents model components reconstruct stencilCells indices incidenceIndex u)\n    ((CFDLean.Exec.FV.liftCellsWithComponents model components reconstruct stencilCells u).get indices incidenceIndex)",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ComponentReconstruction m S)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (indices : CFDLean.Exec.FV.CellIndex m)\n  (incidenceIndex : CFDLean.Exec.FV.IncidenceIndex m) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.liftWithComponents model components reconstruct stencilCells indices incidenceIndex u =\n    (CFDLean.Exec.FV.liftCellsWithComponents model components reconstruct stencilCells u).get indices incidenceIndex",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.lift_apply": {
       "axioms": [
@@ -54057,27 +55191,30 @@
         "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.FV.ScalarReconstruction",
         "CFDLean.Exec.FV.Mesh.incidences",
-        "CFDLean.Exec.FV.liftCells._proof_2",
         "CFDLean.Exec.FV.Mesh.Incidence",
         "CFDLean.Exec.FV.LiftedTraces.get._proof_4",
         "CFDLean.Exec.FV.LiftedTraces.get._proof_6",
         "CFDLean.Exec.FV.IncidenceIndex.slot",
-        "CFDLean.Exec.FV.liftCells._proof_1",
+        "CFDLean.Exec.FV.Components.count",
         "CFDLean.Exec.FV.CellIndex._proof_1",
         "CFDLean.Exec.FV.LiftedTraces.columns",
         "CFDLean.Exec.FV.LiftedTraces.mk",
         "CFDLean.Exec.FV.CellIndex.slot",
         "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.FV.liftCellsWithComponents",
         "CFDLean.Exec.FV.Mesh.Area",
         "CFDLean.Exec.FV.CellField",
         "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.liftCellsWithComponents._proof_2",
         "CFDLean.Exec.FV.Components",
-        "CFDLean.Exec.FV.liftCells",
         "CFDLean.Exec.FV.Internal.cellTraces",
         "CFDLean.Exec.FV.Mesh.incidentCell",
         "CFDLean.Exec.FV.LiftedTraces.get._proof_5",
         "CFDLean.Exec.FV.CellIndex",
-        "CFDLean.Exec.FV.LiftedTraces.get"
+        "CFDLean.Exec.FV.liftWithComponents",
+        "CFDLean.Exec.FV.LiftedTraces.get",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents",
+        "CFDLean.Exec.FV.liftCellsWithComponents._proof_1"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Kernel",
@@ -54085,6 +55222,35 @@
       "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (indices : CFDLean.Exec.FV.CellIndex m)\n  (incidenceIndex : CFDLean.Exec.FV.IncidenceIndex m) (u : CFDLean.Exec.FV.CellField m S) (i : m.Incidence),\n  Eq (CFDLean.Exec.FV.lift model components reconstruct stencilCells indices incidenceIndex u i)\n    ((CFDLean.Exec.FV.Internal.cellTraces model components reconstruct stencilCells u (m.incidentCell i)).get\n      (incidenceIndex.slot i))",
       "root": true,
       "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (indices : CFDLean.Exec.FV.CellIndex m)\n  (incidenceIndex : CFDLean.Exec.FV.IncidenceIndex m) (u : CFDLean.Exec.FV.CellField m S) (i : m.Incidence),\n  CFDLean.Exec.FV.lift model components reconstruct stencilCells indices incidenceIndex u i =\n    (CFDLean.Exec.FV.Internal.cellTraces model components reconstruct stencilCells u (m.incidentCell i)).get\n      (incidenceIndex.slot i)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.lift_eq_withComponents_const": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.liftWithComponents"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.lift_eq_withComponents_const",
+      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (indices : CFDLean.Exec.FV.CellIndex m)\n  (incidenceIndex : CFDLean.Exec.FV.IncidenceIndex m) (u : CFDLean.Exec.FV.CellField m S),\n  Eq (CFDLean.Exec.FV.lift model components reconstruct stencilCells indices incidenceIndex u)\n    (CFDLean.Exec.FV.liftWithComponents model components (fun x x_1 => reconstruct) stencilCells indices incidenceIndex\n      u)",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (components : CFDLean.Exec.FV.Components \u03b1 S) (reconstruct : CFDLean.Exec.FV.ScalarReconstruction m)\n  (stencilCells : m.Cell \u2192 Array m.Cell) (indices : CFDLean.Exec.FV.CellIndex m)\n  (incidenceIndex : CFDLean.Exec.FV.IncidenceIndex m) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.lift model components reconstruct stencilCells indices incidenceIndex u =\n    CFDLean.Exec.FV.liftWithComponents model components (fun x x_1 => reconstruct) stencilCells indices incidenceIndex u",
       "unsafe": false
     },
     "CFDLean.Exec.FV.lift_scalar": {
@@ -54105,13 +55271,12 @@
         "CFDLean.Exec.FV.Mesh.Incidence",
         "CFDLean.Exec.FV.scalarComponents._proof_1",
         "CFDLean.Exec.FV.Components.pack",
-        "CFDLean.Exec.FV.Internal.cellTraces._proof_1",
         "CFDLean.Exec.FV.Model.testAdmissible",
         "CFDLean.Exec.FV.IncidenceIndex.slot",
         "CFDLean.Exec.FV.Components.mk",
         "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents._proof_1",
         "CFDLean.Exec.FV.VariableMap",
-        "CFDLean.Exec.FV.Internal.cellTraces.match_1",
         "CFDLean.Exec.FV.lift_scalar._simp_1_1",
         "CFDLean.Exec.FV.lift",
         "CFDLean.Exec.FV.Mesh.Area",
@@ -54122,7 +55287,9 @@
         "CFDLean.Exec.FV.Mesh.incidentCell",
         "CFDLean.Exec.FV.scalarComponents",
         "CFDLean.Exec.FV.Components.unpack",
-        "CFDLean.Exec.FV.CellIndex"
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents.match_1",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Kernel",
@@ -231257,6 +232424,288 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_1",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset.match_1",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData.offsets",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Indexed2D.Incidence"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192\n      CFDLean.Exec.FV.Indexed2D.Incidence (2 * (N * N)) 0 \u2192 CFDLean.Exec.Mesh2D.Area \u03b1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_3"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_1",
+      "raw_type": "\u2200 {N : Nat} (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (f : Fin (2 * (N * N))), \u2191f < 2 * (N * N)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_3",
+      "raw_type": "\u2200 {N : Nat} (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Not (LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (f : Fin (2 * (N * N))), \u00ac\u2191f < 2 * (N * N) \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_1",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData.offsets",
+        "CFDLean.Exec.Mesh2D.Values",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N)\n  (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Eq (CFDLean.Exec.FV.Reconstruction2D.offset\u271d seam (Sum.inl (Prod.mk f false))) (getElem seam.offsets f \u22ef).1",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (f : Fin (2 * (N * N))),\n  CFDLean.Exec.FV.Reconstruction2D.offset\u271d seam (Sum.inl (f, false)) = seam.offsets[f].1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset.eq_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset._proof_1",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData.offsets",
+        "CFDLean.Exec.Mesh2D.Values",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset.eq_2",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N)\n  (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Eq (CFDLean.Exec.FV.Reconstruction2D.offset\u271d seam (Sum.inl (Prod.mk f true))) (getElem seam.offsets f \u22ef).2",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (f : Fin (2 * (N * N))),\n  CFDLean.Exec.FV.Reconstruction2D.offset\u271d seam (Sum.inl (f, true)) = seam.offsets[f].2",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset.eq_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset.eq_3",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (f : Fin (OfNat.ofNat 0)),\n  Eq (CFDLean.Exec.FV.Reconstruction2D.offset\u271d seam (Sum.inr f)) f.elim0",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (f : Fin 0),\n  CFDLean.Exec.FV.Reconstruction2D.offset\u271d seam (Sum.inr f) = f.elim0",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Indexed2D.Incidence"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192\n  (motive : CFDLean.Exec.FV.Indexed2D.Incidence (2 * (N * N)) 0 \u2192 Sort u_1) \u2192\n    (x : CFDLean.Exec.FV.Indexed2D.Incidence (2 * (N * N)) 0) \u2192\n      ((f : Fin (2 * (N * N))) \u2192 motive (Sum.inl (f, false))) \u2192\n        ((f : Fin (2 * (N * N))) \u2192 motive (Sum.inl (f, true))) \u2192 ((f : Fin 0) \u2192 motive (Sum.inr f)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.readFn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.readFn._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.readFn",
+      "raw_type": "\u2200 {X : Type} {n : Nat} (field : Fin n \u2192 X) (i : Fin n), Eq (getElem (Vector.ofFn field) i \u22ef) (field i)",
+      "root": true,
+      "type": "\u2200 {X : Type} {n : \u2115} (field : Fin n \u2192 X) (i : Fin n), (Vector.ofFn field)[i] = field i",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.readFn._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.readFn._proof_1",
+      "raw_type": "\u2200 {n : Nat} (i : Fin n), Not (LT.lt i.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (i : Fin n), \u00ac\u2191i < n \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) \u2192\n        (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0) \u2192\n          CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192\n            ((Fin (N * N) \u2192 \u03b1) \u2192 Fin (N * N) \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 \u03b1) \u2192\n              CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Indexed2D.mesh grid topology)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradient",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith",
+        "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.offset"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N)\n  (factor : (Fin (HMul.hMul N N) \u2192 \u03b1) \u2192 Fin (HMul.hMul N N) \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 \u03b1)\n  (values : CFDLean.Exec.FV.CellField (CFDLean.Exec.FV.Indexed2D.mesh grid topology) \u03b1)\n  (cell : (CFDLean.Exec.FV.Indexed2D.mesh grid topology).Cell)\n  (side : (CFDLean.Exec.FV.Indexed2D.mesh grid topology).Incidence),\n  Eq (CFDLean.Exec.FV.Reconstruction2D.reconstructWith\u271d grid topology seam factor values cell side)\n    (HAdd.hAdd (values cell)\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair\n          (factor values cell (CFDLean.Exec.FV.Reconstruction2D.rawGradient seam values cell))\n          (CFDLean.Exec.FV.Reconstruction2D.rawGradient seam values cell))\n        (CFDLean.Exec.FV.Reconstruction2D.offset\u271d seam side)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N)\n  (factor : (Fin (N * N) \u2192 \u03b1) \u2192 Fin (N * N) \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 \u03b1)\n  (values : CFDLean.Exec.FV.CellField (CFDLean.Exec.FV.Indexed2D.mesh grid topology) \u03b1)\n  (cell : (CFDLean.Exec.FV.Indexed2D.mesh grid topology).Cell)\n  (side : (CFDLean.Exec.FV.Indexed2D.mesh grid topology).Incidence),\n  CFDLean.Exec.FV.Reconstruction2D.reconstructWith\u271d grid topology seam factor values cell side =\n    values cell +\n      CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair\n          (factor values cell (CFDLean.Exec.FV.Reconstruction2D.rawGradient seam values cell))\n          (CFDLean.Exec.FV.Reconstruction2D.rawGradient seam values cell))\n        (CFDLean.Exec.FV.Reconstruction2D.offset\u271d seam side)",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter": {
       "axioms": [
         "propext"
@@ -240727,45 +242176,45 @@
       "type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b c : \u03b1}, (min a b \u2264 c) = (a \u2264 c \u2228 b \u2264 c)",
       "unsafe": false
     },
-    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_0": {
+    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_0",
+      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_0._boxed": {
+    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_0._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_0._boxed",
+      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_0._redArg": {
+    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_0._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_0._redArg",
+      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_0._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_0._redArg._boxed": {
+    "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_0._redArg._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_0._redArg._boxed",
+      "name": "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_0._redArg._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -241343,45 +242792,45 @@
       "type": null,
       "unsafe": null
     },
-    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_1": {
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_1",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_1._boxed": {
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_1._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_1._boxed",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_1._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_1._redArg": {
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_1._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_1._redArg",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_1._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_1._redArg._boxed": {
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_1._redArg._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Kernel",
-      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTraces.spec_1._redArg._boxed",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_1._redArg._boxed",
       "raw_type": null,
       "root": false,
       "type": null,

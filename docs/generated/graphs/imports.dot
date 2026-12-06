@@ -73,6 +73,7 @@ digraph {
   "CFDLean.Exec.FV.PeriodicConservation" [label="CFDLean.Exec.FV.PeriodicConservation", layer="Exec", module="CFDLean.Exec.FV.PeriodicConservation", path="CFDLean/Exec/FV/PeriodicConservation.lean"];
   "CFDLean.Exec.FV.PeriodicRefinement" [label="CFDLean.Exec.FV.PeriodicRefinement", layer="Exec", module="CFDLean.Exec.FV.PeriodicRefinement", path="CFDLean/Exec/FV/PeriodicRefinement.lean"];
   "CFDLean.Exec.FV.Reconstruction1D" [label="CFDLean.Exec.FV.Reconstruction1D", layer="Exec", module="CFDLean.Exec.FV.Reconstruction1D", path="CFDLean/Exec/FV/Reconstruction1D.lean"];
+  "CFDLean.Exec.FV.Reconstruction2D" [label="CFDLean.Exec.FV.Reconstruction2D", layer="Exec", module="CFDLean.Exec.FV.Reconstruction2D", path="CFDLean/Exec/FV/Reconstruction2D.lean"];
   "CFDLean.Exec.FV.SpatialCompatibility" [label="CFDLean.Exec.FV.SpatialCompatibility", layer="Exec", module="CFDLean.Exec.FV.SpatialCompatibility", path="CFDLean/Exec/FV/SpatialCompatibility.lean"];
   "CFDLean.Exec.FV.Tableau" [label="CFDLean.Exec.FV.Tableau", layer="Exec", module="CFDLean.Exec.FV.Tableau", path="CFDLean/Exec/FV/Tableau.lean"];
   "CFDLean.Exec.FV.TimeCompatibility" [label="CFDLean.Exec.FV.TimeCompatibility", layer="Exec", module="CFDLean.Exec.FV.TimeCompatibility", path="CFDLean/Exec/FV/TimeCompatibility.lean"];
@@ -474,6 +475,8 @@ digraph {
   "CFDLean.Exec.FV.PeriodicRefinement" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Reconstruction1D" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Reconstruction1D" -> "CFDLean.Exec.ReconstructedKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Reconstruction2D" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Reconstruction2D" -> "CFDLean.Exec.FV.Periodic2DRates" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.SpatialCompatibility" -> "CFDLean.Exec.FV.Reconstruction1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.SpatialCompatibility" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Tableau" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1034,6 +1037,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.FV.Periodic2DRates" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.PeriodicRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Reconstruction1D" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.FV.Reconstruction2D" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1250,8 +1254,11 @@ digraph {
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Periodic2DRates" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Reconstruction2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.Indexed2D" -> "CaseFile.Sha256" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.PeriodicBurgers" -> "CFDLean.Exec.PeriodicBurgers" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMUSCL" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMesh2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

@@ -122,7 +122,7 @@ theorem advancePeriodic_get [Div α] {S : Type} (width : Fin n → α) (one : α
     rw [Vector.getElem_ofFn]
   funext c
   simp only [advancePeriodic, Internal.advancePeriodicWith, Internal.periodicScatter, lookup, periodicOperator,
-    Internal.periodicOperator, Internal.fvResidualProfile, fvResidual, Internal.assemble, scatter, lift, advanceFV, fvOperator]
+    Internal.periodicOperator, Internal.fvResidualProfile, fvResidual, Internal.assemble, scatter, lift, liftWithComponents, liftCells, advanceFV, fvOperator]
 
 /-- Store the evaluated cell values so the next stencil reads each stage by index. -/
 def periodicRun [Div α] {S : Type} (width : Fin n → α) (one : α)
@@ -209,7 +209,7 @@ theorem lift_pair {S : Type} (width : Fin n → α) (one : α) (model : Model α
       if model.testAdmissible (raw false) && model.testAdmissible (raw true)
         then raw side else u cell := by
   rw [lift_apply]
-  unfold Internal.cellTraces
+  unfold Internal.cellTraces Internal.cellTracesWithComponents
   rw [hMap]
   let raw (b : Bool) := coordinates.pack fun k =>
     reconstruct (fun j => coordinates.unpack (u j) k) cell (cell, b)

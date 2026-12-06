@@ -1,4 +1,7 @@
+import CaseFile.Sha256
 import CFDLean.Exec.FV.Indexed2D
+import CFDLean.Exec.FV.Reconstruction2D
+import CFDLean.Exec.FV.Tableau
 import CFDLean.Exec.FV.Periodic2DRates
 import CFDLean.Exec.FV.Instances.Advection
 import CFDLean.Exec.FixedMeshFixtures
@@ -48,13 +51,13 @@ private def indexedTriangles : Bool := Id.run do
 
 #guard indexedTriangles
 
-private def periodicTopology : Indexed2D.Topology Rat 4 8 0 where
+private def periodicTopology (shear : Rat) : Indexed2D.Topology Rat 4 8 0 where
   Node := Fin 4
   Edge := Indexed2D.Face 8 0
   nodePosition i :=
     let x := ((i.val % 2 : Nat) : Rat) / 2
     let y := ((i.val / 2 : Nat) : Rat) / 2
-    (x + y / 2, y)
+    (x + shear * y, y)
   cellNodes i :=
     let east : Fin 4 := if i.val % 2 = 0 then i + 1 else i - 1
     let north := i + 2
@@ -64,8 +67,8 @@ private def periodicTopology : Indexed2D.Topology Rat 4 8 0 where
 private def coincidentSeams : Bool :=
   let records := (Mesh2D.Periodic.generate (N := 2) (by decide)
     (fun i => (i : Rat)) (1 / 2)).mesh
-  let m := Indexed2D.mesh records periodicTopology
-  let slots := Indexed2D.incidenceIndex records periodicTopology
+  let m := Indexed2D.mesh records (periodicTopology (1 / 2))
+  let slots := Indexed2D.incidenceIndex records (periodicTopology (1 / 2))
   let own := m.owner (.inl 0)
   let other := (m.incidences 0).filter fun side => match side with
     | .inl (f, true) => records.interior[f].owner == records.interior[0].neighbor
@@ -81,8 +84,8 @@ private def coincidentSeams : Bool :=
 private def burgersRatesAgree : Bool :=
   let grid := (Mesh2D.Periodic.generate (N := 2) (by decide)
     (fun i => (i : Rat)) (1 / 2)).mesh
-  let m := Indexed2D.mesh grid periodicTopology
-  let indices := Indexed2D.cellIndex grid periodicTopology
+  let m := Indexed2D.mesh grid (periodicTopology (1 / 2))
+  let indices := Indexed2D.cellIndex grid (periodicTopology (1 / 2))
   let seam := Mesh2D.Periodic.generateSeam (N := 2) (by decide)
     (fun i => (i : Rat)) (1 / 2)
   let means : Mesh2D.Values Rat 4 := #v[1, 2, -1, 3]
@@ -103,8 +106,8 @@ private def burgersRatesAgree : Bool :=
 private def shearedAdvectionRate : Rat × Nat :=
   let grid := (Mesh2D.Periodic.generate (N := 2) (by decide)
     (fun i => (i : Rat)) (1 / 2)).mesh
-  let m := Indexed2D.mesh grid periodicTopology
-  let indices := Indexed2D.cellIndex grid periodicTopology
+  let m := Indexed2D.mesh grid (periodicTopology (1 / 2))
+  let indices := Indexed2D.cellIndex grid (periodicTopology (1 / 2))
   let coefficients (face : m.Face) :=
     let area := m.area face
     Scalar.abs (2 * area.1 - 3 * area.2)
@@ -112,5 +115,146 @@ private def shearedAdvectionRate : Rat × Nat :=
   ((1 / 2) * maximum.1, maximum.2)
 
 #guard shearedAdvectionRate == (13 / 2, 0)
+
+private def selectedViewTrace (accept : Bool) : Rat :=
+  let width (_ : Fin 1) := (1 : Rat)
+  let m := Periodic1D.mesh width 1
+  let coordinates : Components Rat Rat :=
+    { count := 2, pack := fun values => values 1, unpack := fun value _ => value }
+  let model := { Instances.advection (1 : Rat) with
+    variableMap := some (fun _ _ => coordinates)
+    testAdmissible := fun _ => accept }
+  let reconstruction : ComponentReconstruction m Rat :=
+    fun view k values cell _ => values cell + view.count + k.val
+  liftWithComponents model (scalarComponents Rat) reconstruction (fun c => #[c])
+    (Periodic1D.cellIndex width 1) (Periodic1D.incidenceIndex width 1) (fun _ => 2) (0, false)
+
+#guard selectedViewTrace true == 5
+#guard selectedViewTrace false == 2
+
+private inductive CoupledMode where
+  | first
+  | unlimited
+  | bj
+  | zero
+  | supplied
+
+private abbrev CoupledState := Fin 2 → Rat
+private abbrev CoupledField := Fin 4 → CoupledState
+private abbrev CoupledValues := _root_.Vector CoupledState 4
+
+private def coupledModel : Model Rat (Rat × Rat) CoupledState where
+  zero := fun _ => 0
+  add := fun l r k => l k + r k
+  sub := fun l r k => l k - r k
+  scale := fun a v k => a * v k
+  flux := fun area u k => (area.1 + 2 * area.2) * u (1 - k)
+  speed := fun area _ _ => Scalar.abs (area.1 + 2 * area.2)
+  admissible := fun _ => True
+  testAdmissible := fun _ => true
+
+private def initialCoupled : CoupledField :=
+  fun i k =>
+    let pair := (#v[(-2, -1), (0, 3), (-1, 7), (4, 0)] : _root_.Vector (Rat × Rat) 4)[i]
+    if k = 0 then pair.1 else pair.2
+
+private def suppliedFactor (component : Nat) (i : Fin 4) : Rat :=
+  if component = 0 then (if i = 3 then 1 else 0) else (if i = 1 then 1 else 0)
+
+private def coupledReconstruct (grid : Mesh2D.PeriodicMUSCL.Grid Rat 2)
+    (topology : Indexed2D.Topology Rat 4 8 0)
+    (seam : Mesh2D.Periodic.SeamData Rat 2) (mode : CoupledMode) :
+    ComponentReconstruction (Indexed2D.mesh grid topology) CoupledState :=
+  fun _ k => match mode with
+    | .first => firstOrder
+    | .unlimited => Reconstruction2D.reconstruct grid topology seam .musclNone 1
+    | .bj => Reconstruction2D.reconstruct grid topology seam .musclBJ 1
+    | .zero => Reconstruction2D.supplied grid topology seam (fun _ => 0)
+    | .supplied => Reconstruction2D.supplied grid topology seam (suppliedFactor k.val)
+
+-- Materialize both coordinates once so later stages read values without repeating the reconstruction.
+private def storeCoupled (field : CoupledField) : CoupledValues :=
+  let values := _root_.Vector.ofFn fun i =>
+    let cell := field i
+    (cell 0, cell 1)
+  values.map fun point k => if k = 0 then point.1 else point.2
+
+private def words (u : CoupledState) : List Rat := [u 0, u 1]
+
+private def fieldWords (u : CoupledField) : List Rat :=
+  (List.finRange 4).flatMap fun i => words (u i)
+
+private def scalarWords (value : Rat) : String := s!"{value.num}/{value.den}"
+
+private def initialFactors (seam : Mesh2D.Periodic.SeamData Rat 2) (mode : CoupledMode) : List Rat :=
+  (List.finRange 2).flatMap fun k => (List.finRange 4).map fun i =>
+    match mode with
+    | .first | .zero => 0
+    | .unlimited => 1
+    | .supplied => suppliedFactor k.val i
+    | .bj =>
+      let values := fun j => initialCoupled j k
+      Reconstruction2D.barthJespersen 1 seam values i (Reconstruction2D.rawGradient seam values i)
+
+private def snapshotCoupled (shear : Rat) (mode : CoupledMode) : String × Bool := Id.run do
+  let grid := (Mesh2D.Periodic.generate (N := 2) (by decide)
+    (fun i => (i : Rat)) shear).mesh
+  let seam := Mesh2D.Periodic.generateSeam (N := 2) (by decide) (fun i => (i : Rat)) shear
+  let topology := periodicTopology shear
+  let m := Indexed2D.mesh grid topology
+  let cells := Indexed2D.cellIndex grid topology
+  let sides := Indexed2D.incidenceIndex grid topology
+  let traces := liftWithComponents (m := m) coupledModel (conservedComponents Rat 2)
+    (coupledReconstruct grid topology seam mode) (Reconstruction2D.stencilCells seam) cells sides
+  let exterior (_ : Rat) (_ : m.Face) (tag : m.BoundaryTag) (_ : CoupledState) := Fin.elim0 tag
+  let numerical := rusanov coupledModel (1 / 2)
+  let pairs := facePair exterior 0 (traces initialCoupled)
+  let fluxes := transfers numerical exterior 0 (traces initialCoupled)
+  let residual := fvResidual coupledModel cells traces numerical exterior
+  let op := fvOperator (m := m) coupledModel 1 residual
+  let faces := m.orderedFaces.toList
+  let spatial := (faces.flatMap fun f => words (pairs f).1 ++ words (pairs f).2) ++
+    initialFactors seam mode ++ (faces.flatMap fun f => words (fluxes f)) ++ fieldWords (residual 0 initialCoupled)
+  let run (tableau : ShuOsherTableau Rat) :=
+    runTableau (M := StateM (Array CoupledValues)) tableau (T := Rat) (X := CoupledField) (fun offset time dt => time + offset * dt)
+      (fun _ time dt field => do
+        let next := storeCoupled (advanceFV (m := m) coupledModel op time dt field)
+        modify (·.push next)
+        pure (fun i => next[i]))
+      (fun _ a l b r => do
+        let mixed := storeCoupled (blend (m := m) coupledModel a l b r)
+        modify (·.push mixed)
+        pure (fun i => mixed[i])) 0 (1 / 32) initialCoupled
+  let (ssp2, _) := (run (ssprk2Tableau 1)).run #[]
+  let (_, ssp3) := (run (ssprk3Tableau 1)).run #[]
+  let stages : Array CoupledValues := ssp3.extract 0 4 ++ #[storeCoupled ssp2] ++ ssp3.extract 4 5
+  let amountOK := stages.all fun row =>
+    ((List.finRange 4).map (fun i => grid.volume[i] * row[i] 0)).sum == 1 / 4 &&
+      ((List.finRange 4).map (fun i => grid.volume[i] * row[i] 1)).sum == 9 / 4
+  let allValues := spatial ++ stages.toList.flatMap (fun row => fieldWords (fun i => row[i]))
+  return (CaseFile.Sha256.hash (String.intercalate "," (allValues.map scalarWords)).toUTF8, amountOK)
+
+-- Full spatial and stage snapshots from md_unify_2d_oracle.py at 4c9db75.
+-- The digest covers each rational numerator/denominator in face and cell order.
+#guard snapshotCoupled (0) .first ==
+  ("7e3ca3a3c515cc2f2e52441ba05caf0e00c3f692d84f24b949601c0cf98211fe", true)
+#guard snapshotCoupled (0) .unlimited ==
+  ("cf1f5f3bb3bab53dc0a4aa1aec2b1f754410711b78d8af8898069caa70e783bd", true)
+#guard snapshotCoupled (0) .bj ==
+  ("d774cb9c93d456bdaa5c538e6e42dc0bfb742355649b499e23dc965c34a316ef", true)
+#guard snapshotCoupled (0) .zero ==
+  ("7e3ca3a3c515cc2f2e52441ba05caf0e00c3f692d84f24b949601c0cf98211fe", true)
+#guard snapshotCoupled (0) .supplied ==
+  ("bcf8ad8b980d53e10d88e23adc2051a262a078b3fd762ace7b984cf859b8e06f", true)
+#guard snapshotCoupled (1/2) .first ==
+  ("1c47286ddcbdd9d3589f0c1d40a218654e388aa607f2021e3b2eb20c98e391f8", true)
+#guard snapshotCoupled (1/2) .unlimited ==
+  ("1270798a9ccb54f01d8052a67e1526e07c3d137bb2c20e0a06e94148b11af328", true)
+#guard snapshotCoupled (1/2) .bj ==
+  ("13a62ad068e0631bf973aee5a58752e58042ae9ebb2952556a740e6b8c99a1c8", true)
+#guard snapshotCoupled (1/2) .zero ==
+  ("1c47286ddcbdd9d3589f0c1d40a218654e388aa607f2021e3b2eb20c98e391f8", true)
+#guard snapshotCoupled (1/2) .supplied ==
+  ("d7cf9464b4495f8f5a42312247f00257df85dc255bacf5333374cba218db7612", true)
 
 end CFDLean.ReviewCases.Indexed2D

@@ -519,6 +519,13 @@
       "path": "CFDLean/Exec/FV/Reconstruction1D.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Reconstruction2D",
+      "label": "CFDLean.Exec.FV.Reconstruction2D",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Reconstruction2D.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.SpatialCompatibility",
       "label": "CFDLean.Exec.FV.SpatialCompatibility",
       "module": "CFDLean.Exec.FV.SpatialCompatibility",
@@ -3323,6 +3330,20 @@
     {
       "source": "CFDLean.Exec.FV.Reconstruction1D",
       "target": "CFDLean.Exec.ReconstructedKernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Reconstruction2D",
+      "target": "CFDLean.Exec.FV.Indexed2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Reconstruction2D",
+      "target": "CFDLean.Exec.FV.Periodic2DRates",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7249,6 +7270,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.FV.Reconstruction2D",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.FV.SpatialCompatibility",
       "kind": "import",
       "source_layer": "Library",
@@ -8761,6 +8789,20 @@
     },
     {
       "source": "benchmarks.ReviewCases.Indexed2D",
+      "target": "CFDLean.Exec.FV.Reconstruction2D",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.Indexed2D",
+      "target": "CFDLean.Exec.FV.Tableau",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.Indexed2D",
       "target": "CFDLean.Exec.FixedMeshFixtures",
       "kind": "import",
       "source_layer": "Benchmarks",
@@ -8772,6 +8814,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.Indexed2D",
+      "target": "CaseFile.Sha256",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
     },
     {
       "source": "benchmarks.ReviewCases.PeriodicBurgers",
