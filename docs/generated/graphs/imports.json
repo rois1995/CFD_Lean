@@ -484,6 +484,13 @@
       "path": "CFDLean/Exec/FV/Periodic1D.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Periodic2DRates",
+      "label": "CFDLean.Exec.FV.Periodic2DRates",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Periodic2DRates.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.PeriodicConservation",
       "label": "CFDLean.Exec.FV.PeriodicConservation",
       "module": "CFDLean.Exec.FV.PeriodicConservation",
@@ -3232,6 +3239,27 @@
     {
       "source": "CFDLean.Exec.FV.Periodic1D",
       "target": "CFDLean.Exec.MusclKernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Periodic2DRates",
+      "target": "CFDLean.Exec.FV.CellRates",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Periodic2DRates",
+      "target": "CFDLean.Exec.FV.Indexed2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Periodic2DRates",
+      "target": "CFDLean.Exec.PeriodicBurgers",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7172,6 +7200,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.FV.Periodic2DRates",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.FV.PeriodicRefinement",
       "kind": "import",
       "source_layer": "Library",
@@ -8685,6 +8720,13 @@
     {
       "source": "benchmarks.ReviewCases.Indexed2D",
       "target": "CFDLean.Exec.FV.Instances.Advection",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.Indexed2D",
+      "target": "CFDLean.Exec.FV.Periodic2DRates",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

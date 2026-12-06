@@ -10,6 +10,8 @@ abbrev Face (ni nb : Nat) := Fin ni ⊕ Fin nb
 /-- Each interior face has two incidences and each exterior face has one. -/
 abbrev Incidence (ni nb : Nat) := (Fin ni × Bool) ⊕ Fin nb
 
+/-- The caller provides topology consistent with the accepted face areas and volumes.
+Geometric refinement and mesh readers establish that correspondence. -/
 structure Topology (α : Type) (n ni nb : Nat) where
   Node : Type
   Edge : Type
@@ -133,64 +135,93 @@ def incidenceIndex (records : Mesh2D.Mesh α n ni nb) (topology : Topology α n 
 
 private theorem insideFold {X : Type}
     (records : Mesh2D.Mesh α n ni nb) (topology : Topology α n ni nb)
-    (model : Model α (Mesh2D.Area α) X) (v : Vector X (mesh records topology).cells.size)
+    (ownerOp neighborOp : X → X → X) (v : Vector X (mesh records topology).cells.size)
     (f : Fin ni) (x : X) :
-    Internal.addFace (m := mesh records topology) model (cellIndex records topology) v (.inl f) x =
+    Internal.updateIncidentCells (m := mesh records topology) ownerOp neighborOp
+      (cellIndex records topology) v (.inl f) x =
       let inside := records.interior[f]
-      (v.set inside.owner (model.add v[inside.owner] x)).set
-        inside.neighbor (model.sub v[inside.neighbor] x) := by
+      (v.set inside.owner (ownerOp v[inside.owner] x)).set
+        inside.neighbor (neighborOp v[inside.neighbor] x) := by
   let inside := records.interior[f]
-  change ((v.set inside.owner (model.add v[inside.owner] x)).set inside.neighbor
-    (model.sub (v.set inside.owner (model.add v[inside.owner] x))[inside.neighbor] x)) = _
+  change ((v.set inside.owner (ownerOp v[inside.owner] x)).set inside.neighbor
+    (neighborOp (v.set inside.owner (ownerOp v[inside.owner] x))[inside.neighbor] x)) = _
   simp only [Fin.getElem_fin, Vector.getElem_set, Fin.val_ne_of_ne inside.distinct, ite_false]
   rfl
 
 private theorem outsideFold {X : Type}
     (records : Mesh2D.Mesh α n ni nb) (topology : Topology α n ni nb)
-    (model : Model α (Mesh2D.Area α) X) (v : Vector X (mesh records topology).cells.size)
+    (ownerOp neighborOp : X → X → X) (v : Vector X (mesh records topology).cells.size)
     (f : Fin nb) (x : X) :
-    Internal.addFace (m := mesh records topology) model (cellIndex records topology) v (.inr f) x =
-      v.set records.boundary[f].1 (model.add v[records.boundary[f].1] x) := rfl
+    Internal.updateIncidentCells (m := mesh records topology) ownerOp neighborOp
+      (cellIndex records topology) v (.inr f) x =
+      v.set records.boundary[f].1 (ownerOp v[records.boundary[f].1] x) := rfl
 
-/-- The shared signed scatter preserves the complete legacy face fold without a commutativity premise. -/
+/-- Attach values in the two legacy face slot types to the combined face view. -/
+def faceValues {X : Type} (inside : Fin ni → X) (outside : Fin nb → X) : Face ni nb → X
+  | .inl f => inside f
+  | .inr f => outside f
+
+/-- Image of the shared incidence fold on the legacy distinct-owner/neighbor records. -/
+theorem incidenceFold_eq {X : Type}
+    (records : Mesh2D.Mesh α n ni nb) (topology : Topology α n ni nb)
+    (ownerOp neighborOp : X → X → X) (initialValue : X)
+    (inside : Fin ni → X) (outside : Fin nb → X) :
+    let m := mesh records topology
+    let result := m.orderedFaces.foldl (fun values face =>
+      Internal.updateIncidentCells (m := m) ownerOp neighborOp (cellIndex records topology) values face
+        (faceValues inside outside face))
+      (Vector.replicate m.cells.size initialValue)
+    let interior := Fin.foldl ni (fun (values : Vector X n) f =>
+      let face := records.interior[f]
+      (values.set face.owner (ownerOp values[face.owner] (inside f))).set
+        face.neighbor (neighborOp values[face.neighbor] (inside f))) (Vector.replicate n initialValue)
+    let exterior := Fin.foldl nb (fun values f =>
+      let owner := records.boundary[f].1
+      values.set owner (ownerOp values[owner] (outside f))) interior
+    result.toArray = exterior.toArray := by
+  dsimp only
+  change Vector.toArray ((faces ni nb).foldl _ (_ : Vector X (mesh records topology).cells.size)) = _
+  simp only [faces, ← Array.foldl_toList, Array.toList_append, Array.toList_map,
+    Array.toList_ofFn, List.foldl_append, List.foldl_map, Fin.foldl_eq_finRange_foldl, List.finRange]
+  simp only [insideFold, outsideFold, faceValues]
+  let slotCount : (mesh records topology).cells.size = n := by simp
+  let castSlots (v : Vector X n) := v.cast slotCount.symm
+  let initial : Vector X n := Vector.replicate n initialValue
+  have castStart : castSlots initial = Vector.replicate (mesh records topology).cells.size initialValue := by
+    apply Vector.ext
+    intro i hi
+    simp [castSlots, initial]
+  let interiorUpdate (v : Vector X n) (f : Fin ni) :=
+    let face := records.interior[f]
+    (v.set face.owner (ownerOp v[face.owner] (inside f))).set face.neighbor (neighborOp v[face.neighbor] (inside f))
+  let exteriorUpdate (v : Vector X n) (f : Fin nb) :=
+    let owner := records.boundary[f].1
+    v.set owner (ownerOp v[owner] (outside f))
+  have insideCommutes (v : Vector X n) (f : Fin ni) :
+      let face := records.interior[f]
+      ((castSlots v).set face.owner (ownerOp (castSlots v)[face.owner] (inside f))).set
+        face.neighbor (neighborOp (castSlots v)[face.neighbor] (inside f)) = castSlots (interiorUpdate v f) := by
+    cases v
+    rfl
+  have outsideCommutes (v : Vector X n) (f : Fin nb) :
+      let owner := records.boundary[f].1
+      (castSlots v).set owner (ownerOp (castSlots v)[owner] (outside f)) = castSlots (exteriorUpdate v f) := by
+    cases v
+    rfl
+  rw [← castStart, List.foldl_hom castSlots insideCommutes, List.foldl_hom castSlots outsideCommutes]
+  rfl
+
+/-- The shared signed scatter preserves the legacy fold on records with distinct interior endpoints.
+The equality does not assume commutativity. -/
 theorem scatter_eqGeneric {X : Type} [Zero X] [Add X] [Sub X]
     (records : Mesh2D.Mesh α n ni nb) (topology : Topology α n ni nb)
     (model : Model α (Mesh2D.Area α) X)
     (hZero : model.zero = 0) (hAdd : model.add = (· + ·)) (hSub : model.sub = (· - ·))
     (inside : Vector X ni) (outside : Vector X nb) :
     (scatterSlots (m := mesh records topology) model (cellIndex records topology)
-      (fun | .inl f => inside[f] | .inr f => outside[f])).toArray =
+      (faceValues (fun f => inside[f]) (fun f => outside[f]))).toArray =
         (Mesh2D.scatter records inside outside).toArray := by
-  unfold scatterSlots Mesh2D.scatter
-  change Vector.toArray ((faces ni nb).foldl _ (_ : Vector X (mesh records topology).cells.size)) = _
-  simp only [faces, ← Array.foldl_toList, Array.toList_append, Array.toList_map,
-    Array.toList_ofFn, List.foldl_append, List.foldl_map, Fin.foldl_eq_finRange_foldl, List.finRange]
-  simp only [insideFold, outsideFold, hZero, hAdd, hSub]
-  let slotCount : (mesh records topology).cells.size = n := by simp
-  let castSlots (v : Vector X n) := v.cast slotCount.symm
-  let initial : Vector X n := Vector.replicate n 0
-  have castStart : castSlots initial = Vector.replicate (mesh records topology).cells.size 0 := by
-    apply Vector.ext
-    intro i hi
-    simp [castSlots, initial]
-  let interiorUpdate (v : Vector X n) (f : Fin ni) :=
-    let face := records.interior[f]
-    (v.set face.owner (v[face.owner] + inside[f])).set face.neighbor (v[face.neighbor] - inside[f])
-  let exteriorUpdate (v : Vector X n) (f : Fin nb) :=
-    let owner := records.boundary[f].1
-    v.set owner (v[owner] + outside[f])
-  have insideCommutes (v : Vector X n) (f : Fin ni) :
-      let face := records.interior[f]
-      ((castSlots v).set face.owner ((castSlots v)[face.owner] + inside[f])).set
-        face.neighbor ((castSlots v)[face.neighbor] - inside[f]) = castSlots (interiorUpdate v f) := by
-    cases v
-    rfl
-  have outsideCommutes (v : Vector X n) (f : Fin nb) :
-      let owner := records.boundary[f].1
-      (castSlots v).set owner ((castSlots v)[owner] + outside[f]) = castSlots (exteriorUpdate v f) := by
-    cases v
-    rfl
-  rw [← castStart, List.foldl_hom castSlots insideCommutes, List.foldl_hom castSlots outsideCommutes]
-  rfl
+  simp only [scatterSlots, Internal.addFace, hZero, hAdd, hSub]
+  exact incidenceFold_eq records topology (· + ·) (· - ·) 0 (fun f => inside[f]) (fun f => outside[f])
 
 end CFDLean.Exec.FV.Indexed2D

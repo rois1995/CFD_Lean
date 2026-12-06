@@ -422,6 +422,12 @@
       <data key="node_module">CFDLean.Exec.FV.Periodic1D</data>
       <data key="node_path">CFDLean/Exec/FV/Periodic1D.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Periodic2DRates">
+      <data key="node_label">CFDLean.Exec.FV.Periodic2DRates</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Periodic2DRates</data>
+      <data key="node_path">CFDLean/Exec/FV/Periodic2DRates.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.PeriodicConservation">
       <data key="node_label">CFDLean.Exec.FV.PeriodicConservation</data>
       <data key="node_layer">Exec</data>
@@ -2668,6 +2674,21 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Periodic1D" target="CFDLean.Exec.MusclKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Periodic2DRates" target="CFDLean.Exec.FV.CellRates">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Periodic2DRates" target="CFDLean.Exec.FV.Indexed2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Periodic2DRates" target="CFDLean.Exec.PeriodicBurgers">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5482,6 +5503,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.Periodic2DRates">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.FV.PeriodicRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -6563,6 +6589,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.Indexed2D" target="CFDLean.Exec.FV.Instances.Advection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.Indexed2D" target="CFDLean.Exec.FV.Periodic2DRates">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
