@@ -11724,7 +11724,7 @@
       "id": "U3-E1S-B",
       "milestone": "U3-E1S",
       "module": "CFDLean.Exec.E1.SharedSSPRK3",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
