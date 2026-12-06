@@ -123,11 +123,13 @@ private def parseCaseArgs : List String → Option String → Option Nat → Boo
   | "--dump" :: rest, file, cells, _ => parseCaseArgs rest file cells true
   | arg :: _, _, _, _ => .error s!"unexpected case argument '{arg}'"
 
+/-- The case route supplies the once-validated binary64 logical speed. -/
 def FV2Driver.physics {n : Nat} (mode : PeriodicMUSCL.Mode) (r : CaseFile.Planar.Resolved n)
     (shear : Float) (velocity : Area Float) (speed : Float) : FV1DDriver.Physics Float :=
+  let radius := constantCellRateMaximum (fun _ => true) speed
   periodicPhysics (Periodic2D.advectionModel velocity) .periodicAdvection2D
     (fun _ => CFDLean.Exec.FV.upwind (PeriodicMUSCL.dotPair velocity)) mode r shear
-    (fun _ _ => Periodic2D.advectionRadius speed)
+    (fun _ _ => radius)
 
 open FV1DDriver in
 private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
