@@ -23,13 +23,14 @@ The [result map](KERNEL-UNIFY-U2-results.json) reserves the proposed claims.
   refinement, arithmetic-polymorphic equality and same-runner binary64 replay. Keep numerical operations
   behind selected capabilities. A single model registry at the case decode supplies the data decoder,
   transfer and speed capabilities, state validation and output encoding for the supported routes.
+  The multidimensional CFL bound uses the shared cell-rate reduction defined below.
 
 ## Scope and claims
 
 | ID | Required result |
 | --- | --- |
-| KU2-L | Instantiate the shared path on periodic Cartesian and sheared meshes and fixed indexed triangles and patches. Periodic scalar advection and Burgers support first order, unlimited and Barth–Jespersen MUSCL, and FE, SSPRK2 and SSPRK3. Reuse the scalar raw gradient and limiter. The supplied-factor path uses the same componentwise factor field at every FE evaluation and recomputes raw gradients on that stage state. Fixed fixtures retain first-order upwind and Euler Rusanov with their recorded exterior states. |
-| KU2-E | Prove equality through the shared lift, transfer, scatter, update and tableau for the legacy surfaces below under their original arithmetic, indexing and admissibility hypotheses. Retain the old operation and fold order and preserve exposed stage, transfer and diagnostic observations. |
+| KU2-L | Instantiate the shared path on periodic Cartesian and sheared meshes and fixed indexed triangles and patches. Periodic scalar advection and Burgers support first order, unlimited and Barth–Jespersen MUSCL, and FE, SSPRK2 and SSPRK3. Reuse the scalar raw gradient and limiter. The supplied-factor path uses the same componentwise factor field at every FE evaluation and recomputes raw gradients on that stage state. Fixed fixtures retain first-order upwind and Euler Rusanov with their recorded exterior states. The shared cell-rate reduction serves both periodic drivers. |
+| KU2-E | Prove equality through the shared lift, transfer, scatter, update and tableau for the legacy surfaces below under their original arithmetic, indexing and admissibility hypotheses. Retain the old operation and fold order and preserve exposed stage, transfer and CFL observations, including the cell-rate equality witnesses below. |
 | KU2-R | Give a generic indexed-to-exact-real refinement with matching oriented areas, positive volumes, ordered incidences, component maps, reconstruction and transfer. Prove the singleton component equality and lift residual and mass correspondence through each FE/SSP readout, including supplied factors. Recover periodic conservation and fixed boundary amount balance and the accepted scalar and Euler corollaries at their original hypotheses. |
 | KU2-D | Migrate both `fv2d` routes after their source-pin amendment. Compile the coupled rational control through the production path, run inherited controls and replay the frozen cases and the later-stage CFL stop with saved partial output. Preserve validity checks, time plans, emitted fields and scientific result bindings. |
 
@@ -54,14 +55,62 @@ and at exterior states.
 | Periodic Burgers | `PeriodicBurgers.dissipation`, `flux`, `transfersFrom`, `transfersWith`, `scatterInterior`, `forwardEulerWith`, both supplied-step SSP compositions, `transfers`, `residual`, `forwardEuler`, `ssprk2`, `ssprk3` and `FV2Driver.burgersPhysics`. Relate `stageDissipations`, `localRates` and `speed` to the same oriented traces used by the transfer. Preserve stage-local validity failures, rate fold order, speed scaling and first-cell tie. Carry [MD-BURGERS-2D](MD-burgers-2d-results.json), including zero supplied factors over ℝ. |
 | Fixed scalar and Euler fixtures | `Mesh2D.transfers`, `scatter`, `advance`, `step`, `upwind`, `Euler2D.physical` and `flux` and the indexed driver report. Use the existing exterior state at each boundary face. Compare both transfer arrays, signed boundary amount, and final means. Carry the fixed and [E2](MD-euler-fv2d-results.json) results. |
 
-The 2D Burgers compatibility transfer uses its existing central and dissipative arithmetic order, and
-its CFL bound sums integrated face rates per cell before taking the maximum. Reuse the generic ordered
-traces and reduction where the legacy operation is the same. Put any necessary closed profile and its
-equality under the U0 compatibility boundary for review before adding it. Canonical instances and clients
-select no legacy profile. Keep the existing protected implementations available until amendments authorize
-any replacement. In particular, account for the inherited [MD-BURGERS-2D pin and source scope](../reviews/MD-BURGERS-2D/Contract_Freeze.md)
-and any fixed fixture pins discovered by the verifier. Keep accepted Lean types, result maps, source
-witnesses and checker provenance.
+## Multidimensional CFL reduction
+
+For each ordered face, compute one non-negative integrated rate from its oriented area and lifted
+left/right pair. The default capability takes the maximum of the two diagonal `Model.speed` values
+after validating both. A flux with its own integrated coefficient may provide that rate and its
+validation, as periodic Burgers does. Traverse `Mesh.orderedFaces` and add the rate to both incident
+cell slots through `CellIndex`, owner first. A tagged exterior face contributes only to its owner.
+Two incidences of a self-face contribute twice to their one cell. Start with zero and complete face
+validation before the cell pass. An invalid pair or rate reports the first offending face's owner.
+
+Divide each sum by `two * volume` in cell-slot order and reject the first invalid cell measure
+or resulting rate. Reduce from `(0, 0)` by strict increase, so positive ties retain the first cell
+and zero rates return the initial slot. The result is a rate per unit time. The CFL policy uses
+`dt * maximumRate`; a compatibility driver can expose its old speed by multiplying the maximum
+by its characteristic length `q`. This reduction defines a rate used for planning and stage
+observations. Each model retains its own stability hypotheses. U1's `faceSpeedMaximum` remains
+a separate 1D rule and keeps its checked endpoint and owner-tie semantics.
+
+- **Periodic Burgers.** Supply the exact `stageDissipations` coefficient
+  `abs(area.x + area.y) * max(abs(left), abs(right))`. The two finite scans in the legacy
+  driver validate the face pairs and their coefficients before the rates. Prove
+  `PeriodicBurgers.localRates_eqGeneric` by equality of the ordered rate fold and
+  `PeriodicBurgers.speed_eqGeneric` by equality of the cell scan and its final multiplication
+  by `q`. The result includes the old first-cell tie and any non-finite result after scaling.
+  The reduction over distinct neighbors uses the original owner/neighbor order and divides by
+  `Scalar.two * volume`. Decoded legacy meshes already have finite positive volumes.
+- **Periodic advection.** The rate uses `abs(v · area)`. On a periodic sheared mesh with
+  spacing `q > 0`, each cell sees an east/west pair with rate `q * abs(ax - shear * ay)`
+  and a north/south pair with rate `q * abs(ay)`. The normalized result is uniform and
+  `q * maximumRate = abs(ax - shear * ay) + abs(ay)` over ℝ, including zero speed and the
+  initial slot for ties. Prove that specialization as `PeriodicMUSCL.advectionRate_eqGeneric`.
+  Preserve the driver’s preflight finite check and evaluate the final logical-speed expression
+  in its original binary64 order through the constant-rate specialization of the shared reducer.
+  A Float equality must compare this specialization to `FV2Driver.physics`; the real identity
+  does not justify replacing the binary64 expression by summed physical-area rates.
+
+## U0 compatibility review
+
+The freeze covers the following 2D cases of the closed `ArithmeticProfile` and the explicitly
+proposed advection extension. Select the profile inside the compatibility adapter and keep the
+spatial and time paths shared. Canonical new instances use oriented rates and the shared cell-rate fold.
+
+| Profile | Scope and arithmetic |
+| --- | --- |
+| `.periodicBurgers2D` | Already specified by U0. Retain the scalar sum divided by `two` before projecting the central flux in direction `(1,1)`, and divide the integrated dissipation by `two` before multiplying the state jump. Keep the existing incidence offsets and scale-before-dot trace. Use the shared signed scatter, cell-volume update, and the face/cell rate folds specified above, with the old `q` multiplication at the driver boundary. |
+| `.fixedEuler2D` | Already specified by U0. Fixed first-order fixtures read cell means and oriented exterior states. Preserve legacy `FV1D.face` multiplication with half computed as `1 / 2` at the original arithmetic assumptions. Retain the generic scatter and update. This fixed one-step path has no adaptive CFL estimate. |
+| `.periodicAdvection2D` | Proposed U0 amendment for the native CFL readout only. Compute the uniform logical-speed value in its historical order, validate it before planning, and return slot zero through the constant-rate specialization. This uses the shared maximum policy without numerically resumming projected binary64 face rates. The spatial transfer, scatter and update remain canonical. Fixed scalar fixtures need no additional profile. |
+
+Any further profile or shared signature change needs its own independent amendment before use.
+The active MD-BURGERS-2D hashes include `PeriodicMUSCL.lean`, `PeriodicMUSCLRefinement.lean` and
+`FixedMesh.lean`; keep them unless an amendment clears the exact replacements. The U2 driver
+amendment will identify the replacement revisions of `FV2Main.lean` and `FV2Burgers.lean`
+against the historical driver evidence and fixed-fixture replays. The
+[MD-BURGERS-2D freeze](../reviews/MD-BURGERS-2D/Contract_Freeze.md) records `FV2Main.lean` and
+`CaseFile/Planar.lean` at its reviewed revision. Keep both accepted fixture and periodic replay
+artifacts, the original contracts, and the approved Lean types and checker provenance.
 
 ## Fifth U0 paper check · SU2 mesh with physical boundary conditions
 
@@ -96,7 +145,10 @@ orientation, incidence, positive measures and a unique marker for each exterior 
   before implementation.
 - **Operator and time.** Build `fvResidual` with the ordered face pairs and tagged exterior
   realization. Compose the resulting residual and volume mass with `SemiDiscrete`, then use
-  `runTableau` on one mesh/space pair. This fits the frozen interface for the specified one-sided
+  `runTableau` on one mesh/space pair. The shared cell-rate reduction reads the same oriented area
+  and boundary/interior pairs. In the square example, both cells see integrated absolute rates
+  summing to two, so each rate divided by twice its volume is two. In 3D only the area projection
+  changes. This fits the frozen interface for the specified one-sided
   reconstruction and supplied exterior states. Any interface change discovered by the paper review
   must be frozen as a U0 amendment before the affected code lands.
 

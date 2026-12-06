@@ -5,13 +5,13 @@
   "results": [
     {
       "id": "KU2-L",
-      "claim": "Shared production FV layers for periodic and fixed indexed 2D instances",
+      "claim": "Shared production FV layers for periodic and fixed indexed 2D instances, including the shared cell-rate CFL reduction",
       "declarations": [],
       "principles": [3, 4, 5, 6, 9, 10, 16, 17]
     },
     {
       "id": "KU2-E",
-      "claim": "Legacy executable equality with preserved arithmetic and accepted bindings",
+      "claim": "Legacy executable equality including localRates, speed and the advection rate specialization, with preserved profiles and accepted bindings",
       "declarations": [],
       "principles": [1, 2, 7, 11, 17, 18]
     },
