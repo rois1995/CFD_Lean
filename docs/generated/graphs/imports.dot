@@ -61,7 +61,9 @@ digraph {
   "CFDLean.Exec.FV.AdvectionRefinement" [label="CFDLean.Exec.FV.AdvectionRefinement", layer="Exec", module="CFDLean.Exec.FV.AdvectionRefinement", path="CFDLean/Exec/FV/AdvectionRefinement.lean"];
   "CFDLean.Exec.FV.CellRates" [label="CFDLean.Exec.FV.CellRates", layer="Exec", module="CFDLean.Exec.FV.CellRates", path="CFDLean/Exec/FV/CellRates.lean"];
   "CFDLean.Exec.FV.EulerCompatibility" [label="CFDLean.Exec.FV.EulerCompatibility", layer="Exec", module="CFDLean.Exec.FV.EulerCompatibility", path="CFDLean/Exec/FV/EulerCompatibility.lean"];
+  "CFDLean.Exec.FV.Fixed2DCompatibility" [label="CFDLean.Exec.FV.Fixed2DCompatibility", layer="Exec", module="CFDLean.Exec.FV.Fixed2DCompatibility", path="CFDLean/Exec/FV/Fixed2DCompatibility.lean"];
   "CFDLean.Exec.FV.Indexed2D" [label="CFDLean.Exec.FV.Indexed2D", layer="Exec", module="CFDLean.Exec.FV.Indexed2D", path="CFDLean/Exec/FV/Indexed2D.lean"];
+  "CFDLean.Exec.FV.Indexed2DRefinement" [label="CFDLean.Exec.FV.Indexed2DRefinement", layer="Exec", module="CFDLean.Exec.FV.Indexed2DRefinement", path="CFDLean/Exec/FV/Indexed2DRefinement.lean"];
   "CFDLean.Exec.FV.Instances.Advection" [label="CFDLean.Exec.FV.Instances.Advection", layer="Exec", module="CFDLean.Exec.FV.Instances.Advection", path="CFDLean/Exec/FV/Instances/Advection.lean"];
   "CFDLean.Exec.FV.Instances.Burgers" [label="CFDLean.Exec.FV.Instances.Burgers", layer="Exec", module="CFDLean.Exec.FV.Instances.Burgers", path="CFDLean/Exec/FV/Instances/Burgers.lean"];
   "CFDLean.Exec.FV.Instances.Euler" [label="CFDLean.Exec.FV.Instances.Euler", layer="Exec", module="CFDLean.Exec.FV.Instances.Euler", path="CFDLean/Exec/FV/Instances/Euler.lean"];
@@ -69,6 +71,7 @@ digraph {
   "CFDLean.Exec.FV.Mesh" [label="CFDLean.Exec.FV.Mesh", layer="Exec", module="CFDLean.Exec.FV.Mesh", path="CFDLean/Exec/FV/Mesh.lean"];
   "CFDLean.Exec.FV.Periodic1D" [label="CFDLean.Exec.FV.Periodic1D", layer="Exec", module="CFDLean.Exec.FV.Periodic1D", path="CFDLean/Exec/FV/Periodic1D.lean"];
   "CFDLean.Exec.FV.Periodic2DAdvectionRate" [label="CFDLean.Exec.FV.Periodic2DAdvectionRate", layer="Exec", module="CFDLean.Exec.FV.Periodic2DAdvectionRate", path="CFDLean/Exec/FV/Periodic2DAdvectionRate.lean"];
+  "CFDLean.Exec.FV.Periodic2DCompatibility" [label="CFDLean.Exec.FV.Periodic2DCompatibility", layer="Exec", module="CFDLean.Exec.FV.Periodic2DCompatibility", path="CFDLean/Exec/FV/Periodic2DCompatibility.lean"];
   "CFDLean.Exec.FV.Periodic2DRates" [label="CFDLean.Exec.FV.Periodic2DRates", layer="Exec", module="CFDLean.Exec.FV.Periodic2DRates", path="CFDLean/Exec/FV/Periodic2DRates.lean"];
   "CFDLean.Exec.FV.PeriodicConservation" [label="CFDLean.Exec.FV.PeriodicConservation", layer="Exec", module="CFDLean.Exec.FV.PeriodicConservation", path="CFDLean/Exec/FV/PeriodicConservation.lean"];
   "CFDLean.Exec.FV.PeriodicRefinement" [label="CFDLean.Exec.FV.PeriodicRefinement", layer="Exec", module="CFDLean.Exec.FV.PeriodicRefinement", path="CFDLean/Exec/FV/PeriodicRefinement.lean"];
@@ -452,8 +455,15 @@ digraph {
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.Instances.Euler" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Fixed2DCompatibility" -> "CFDLean.Exec.Euler2D" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Fixed2DCompatibility" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Indexed2D" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Indexed2D" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Indexed2DRefinement" -> "CFDLean.Exec.Euler2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Indexed2DRefinement" -> "CFDLean.Exec.FV.Fixed2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Indexed2DRefinement" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Indexed2DRefinement" -> "CFDLean.Exec.PeriodicBurgersRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Indexed2DRefinement" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Advection" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -466,6 +476,9 @@ digraph {
   "CFDLean.Exec.FV.Periodic1D" -> "CFDLean.Exec.MusclKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Periodic2DAdvectionRate" -> "CFDLean.Exec.FV.Periodic2DRates" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Periodic2DAdvectionRate" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Periodic2DCompatibility" -> "CFDLean.Exec.FV.Fixed2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Periodic2DCompatibility" -> "CFDLean.Exec.FV.Reconstruction2D" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Periodic2DCompatibility" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Periodic2DRates" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Periodic2DRates" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Periodic2DRates" -> "CFDLean.Exec.PeriodicBurgers" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1031,6 +1044,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Instances.Burgers" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Instances.Euler" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Periodic2DAdvectionRate" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1253,6 +1267,7 @@ digraph {
   "benchmarks.ReviewCases.GradedWeno" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Periodic2DRates" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Reconstruction2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

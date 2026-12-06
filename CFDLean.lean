@@ -141,6 +141,7 @@ import CFDLean.Exec.Euler2DRefinement
 import CFDLean.Exec.FV.AdvectionRefinement
 import CFDLean.Exec.FV.CellRates
 import CFDLean.Exec.FV.Indexed2D
+import CFDLean.Exec.FV.Indexed2DRefinement
 import CFDLean.Exec.FV.Instances.Burgers
 import CFDLean.Exec.FV.Instances.Euler
 import CFDLean.Exec.FV.Reconstruction1D
