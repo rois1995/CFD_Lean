@@ -276,6 +276,7 @@
     "CFDLean.Exec.FV.Kernel",
     "CFDLean.Exec.FV.Mesh",
     "CFDLean.Exec.FV.Periodic1D",
+    "CFDLean.Exec.FV.Periodic2DRates",
     "CFDLean.Exec.FV.PeriodicConservation",
     "CFDLean.Exec.FV.PeriodicRefinement",
     "CFDLean.Exec.FV.Reconstruction1D",
@@ -493,14 +494,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 9021,
+    "roots": 9049,
     "unsafe_reached": [],
-    "visited": 69323
+    "visited": 69351
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "150ebf4d4cb47661663dc2d6a26b34df36bcf5f8798b46e14e6bf894ddc76de5"
+      "sha256": "95eb18f4d13741f3d441e0303b7f6839e0cb043b8337a77e48386de5d4dfbb51"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -744,7 +745,7 @@
     },
     "CFDLean.Exec.FV.CellRates": {
       "path": "CFDLean/Exec/FV/CellRates.lean",
-      "sha256": "308adf37219636882eb9355a1c611bd4910a56fd05b33034db9a8af0f690a12c"
+      "sha256": "98078576ed31d27e2d8996180e69d1b5045aa45236190a5f002dc67f9168ca0d"
     },
     "CFDLean.Exec.FV.EulerCompatibility": {
       "path": "CFDLean/Exec/FV/EulerCompatibility.lean",
@@ -752,7 +753,7 @@
     },
     "CFDLean.Exec.FV.Indexed2D": {
       "path": "CFDLean/Exec/FV/Indexed2D.lean",
-      "sha256": "842943aef80a54b8bf859bbe42f597bcd07868e5d750c383bf9ddabdf7a24f40"
+      "sha256": "319f9ab51031d4670455fbf4daf4e54c46525c003853f543d0a55112e6f10cdc"
     },
     "CFDLean.Exec.FV.Instances.Advection": {
       "path": "CFDLean/Exec/FV/Instances/Advection.lean",
@@ -777,6 +778,10 @@
     "CFDLean.Exec.FV.Periodic1D": {
       "path": "CFDLean/Exec/FV/Periodic1D.lean",
       "sha256": "2b0f078a859636ad651032c62123ff11f85085de87cec702fc23440338a49aba"
+    },
+    "CFDLean.Exec.FV.Periodic2DRates": {
+      "path": "CFDLean/Exec/FV/Periodic2DRates.lean",
+      "sha256": "54d6a774c915bc20bde430e7dfda1ba45d7752c818f2de3dc376c7ce98abc94b"
     },
     "CFDLean.Exec.FV.PeriodicConservation": {
       "path": "CFDLean/Exec/FV/PeriodicConservation.lean",
@@ -42756,6 +42761,305 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Indexed2D.faceValues": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Indexed2D.Face",
+        "CFDLean.Exec.FV.Indexed2D.mesh.match_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.faceValues",
+      "raw_type": null,
+      "root": true,
+      "type": "{ni nb : \u2115} \u2192 {X : Type} \u2192 (Fin ni \u2192 X) \u2192 (Fin nb \u2192 X) \u2192 CFDLean.Exec.FV.Indexed2D.Face ni nb \u2192 X",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.faceValues._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.faceValues._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Indexed2D.faceValues._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.faceValues._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Indexed2D.faceValues.eq_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Indexed2D.faceValues"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.faceValues.eq_1",
+      "raw_type": "\u2200 {ni nb : Nat} {X : Type} (inside : Fin ni \u2192 X) (outside : Fin nb \u2192 X) (f : Fin ni),\n  Eq (CFDLean.Exec.FV.Indexed2D.faceValues inside outside (Sum.inl f)) (inside f)",
+      "root": true,
+      "type": "\u2200 {ni nb : \u2115} {X : Type} (inside : Fin ni \u2192 X) (outside : Fin nb \u2192 X) (f : Fin ni),\n  CFDLean.Exec.FV.Indexed2D.faceValues inside outside (Sum.inl f) = inside f",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.faceValues.eq_2": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Indexed2D.faceValues"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.faceValues.eq_2",
+      "raw_type": "\u2200 {ni nb : Nat} {X : Type} (inside : Fin ni \u2192 X) (outside : Fin nb \u2192 X) (f : Fin nb),\n  Eq (CFDLean.Exec.FV.Indexed2D.faceValues inside outside (Sum.inr f)) (outside f)",
+      "root": true,
+      "type": "\u2200 {ni nb : \u2115} {X : Type} (inside : Fin ni \u2192 X) (outside : Fin nb \u2192 X) (f : Fin nb),\n  CFDLean.Exec.FV.Indexed2D.faceValues inside outside (Sum.inr f) = outside f",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_7",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_6",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "CFDLean.Exec.FV.Indexed2D.cellIndex",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.faces",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell._proof_3",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_2",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_5",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_8",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_3",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_9",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._simp_1_2",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.Mesh2D.Mesh.boundary",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.FV.Indexed2D.Face",
+        "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.insideFold",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.Exec.FV.Indexed2D.faceValues",
+        "CFDLean.Exec.FV.Internal.updateIncidentCells"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} {X : Type} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (ownerOp neighborOp : X \u2192 X \u2192 X) (initialValue : X)\n  (inside : Fin ni \u2192 X) (outside : Fin nb \u2192 X),\n  let m := CFDLean.Exec.FV.Indexed2D.mesh records topology;\n  have result :=\n    Array.foldl\n      (fun values face =>\n        CFDLean.Exec.FV.Internal.updateIncidentCells ownerOp neighborOp\n          (CFDLean.Exec.FV.Indexed2D.cellIndex records topology) values face\n          (CFDLean.Exec.FV.Indexed2D.faceValues inside outside face))\n      (Vector.replicate m.cells.size initialValue) m.orderedFaces;\n  have interior :=\n    Fin.foldl ni\n      (fun values f =>\n        let face := getElem records.interior f \u22ef;\n        (values.set face.owner.val (ownerOp (getElem values face.owner \u22ef) (inside f)) \u22ef).set face.neighbor.val\n          (neighborOp (getElem values face.neighbor \u22ef) (inside f)) \u22ef)\n      (Vector.replicate n initialValue);\n  have exterior :=\n    Fin.foldl nb\n      (fun values f =>\n        let owner := (getElem records.boundary f \u22ef).1;\n        values.set owner.val (ownerOp (getElem values owner \u22ef) (outside f)) \u22ef)\n      interior;\n  Eq result.toArray exterior.toArray",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} {X : Type} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (ownerOp neighborOp : X \u2192 X \u2192 X) (initialValue : X)\n  (inside : Fin ni \u2192 X) (outside : Fin nb \u2192 X),\n  let m := CFDLean.Exec.FV.Indexed2D.mesh records topology;\n  have result :=\n    Array.foldl\n      (fun values face =>\n        CFDLean.Exec.FV.Internal.updateIncidentCells ownerOp neighborOp\n          (CFDLean.Exec.FV.Indexed2D.cellIndex records topology) values face\n          (CFDLean.Exec.FV.Indexed2D.faceValues inside outside face))\n      (Vector.replicate m.cells.size initialValue) m.orderedFaces;\n  have interior :=\n    Fin.foldl ni\n      (fun values f =>\n        let face := records.interior[f];\n        (values.set (\u2191face.owner) (ownerOp values[face.owner] (inside f)) \u22ef).set (\u2191face.neighbor)\n          (neighborOp values[face.neighbor] (inside f)) \u22ef)\n      (Vector.replicate n initialValue);\n  have exterior :=\n    Fin.foldl nb\n      (fun values f =>\n        let owner := records.boundary[f].1;\n        values.set (\u2191owner) (ownerOp values[owner] (outside f)) \u22ef)\n      interior;\n  result.toArray = exterior.toArray",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell._proof_3",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (f : Fin ni),\n  Not (LT.lt (getElem records.interior f \u22ef).owner.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (f : Fin ni),\n  \u00ac\u2191records.interior[f].owner < n \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_5": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Indexed2D.Topology"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_5",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin ni), Not (LT.lt f.val ni) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin ni), \u00ac\u2191f < ni \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_6": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_5",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_6",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin ni),\n  Not (LT.lt (getElem records.interior f \u22ef).owner.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin ni), \u00ac\u2191records.interior[f].owner < n \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_7": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_5",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_7",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin ni),\n  Not (LT.lt (getElem records.interior f \u22ef).neighbor.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin ni), \u00ac\u2191records.interior[f].neighbor < n \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_8": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Indexed2D.Topology"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_8",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin nb), Not (LT.lt f.val nb) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin nb), \u00ac\u2191f < nb \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_9": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_8",
+        "CFDLean.Exec.Mesh2D.Mesh.boundary",
+        "CFDLean.Exec.Mesh2D.Values"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_1_9",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin nb),\n  Not (LT.lt (getElem records.boundary f \u22ef).1.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin nb), \u00ac\u2191records.boundary[f].1 < n \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell._proof_3",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_2",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (f : Fin ni),\n  Not (LT.lt (getElem records.interior f \u22ef).neighbor.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (f : Fin ni),\n  \u00ac\u2191records.interior[f].neighbor < n \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.incidentCell._proof_3",
+        "CFDLean.Exec.Mesh2D.Mesh.boundary",
+        "CFDLean.Exec.Mesh2D.Values"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._proof_3",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (f : Fin nb),\n  Not (LT.lt (getElem records.boundary f \u22ef).1.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (f : Fin nb),\n  \u00ac\u2191records.boundary[f].1 < n \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._simp_1_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq._simp_1_2",
+      "raw_type": "\u2200 {\u03b2 : Type u_1} {\u03b1 : Type u_2} (f : \u03b2 \u2192 \u03b1 \u2192 \u03b2) {init : \u03b2} {xs : Array \u03b1},\n  Eq (Array.foldl f init xs) (List.foldl f init xs.toList)",
+      "root": true,
+      "type": "\u2200 {\u03b2 : Type u_1} {\u03b1 : Type u_2} (f : \u03b2 \u2192 \u03b1 \u2192 \u03b2) {init : \u03b2} {xs : Array \u03b1},\n  Array.foldl f init xs = List.foldl f init xs.toList",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Indexed2D.incidenceIndex": {
       "axioms": [
         "propext",
@@ -43177,36 +43481,24 @@
         "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.Mesh2D.Area",
         "CFDLean.Exec.FV.Mesh.orderedFaces",
-        "CFDLean.Exec.Mesh2D.transfers._proof_6",
         "CFDLean.Exec.FV.Internal.addFace",
         "CFDLean.Exec.FV.Indexed2D.cellIndex",
-        "CFDLean.Exec.Mesh2D.Interior.owner",
         "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.faces",
         "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq",
         "CFDLean.Exec.FV.Indexed2D.incidentCell._proof_3",
         "CFDLean.Exec.FV.Indexed2D.Topology",
         "CFDLean.Exec.FV.Model.add",
-        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_8",
-        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._simp_1_2",
-        "CFDLean.Exec.Mesh2D.transfers._proof_8",
-        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_5",
-        "CFDLean.Exec.Mesh2D.Interior",
-        "CFDLean.Exec.Mesh2D.transfers._proof_5",
         "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
         "CFDLean.Exec.FV.Mesh.Face",
-        "CFDLean.Exec.Mesh2D.Mesh.boundary",
-        "CFDLean.Exec.Mesh2D.Values",
-        "CFDLean.Exec.Mesh2D.Mesh.interior",
         "CFDLean.Exec.Mesh2D.scatter",
         "CFDLean.Exec.FV.Indexed2D.Face",
-        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_7",
-        "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.insideFold",
-        "CFDLean.Exec.Mesh2D.Interior.neighbor",
         "CFDLean.Exec.FV.Model.zero",
-        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_6",
-        "CFDLean.Exec.Mesh2D.transfers._proof_7",
-        "CFDLean.Exec.FV.Model.sub",
-        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_4"
+        "CFDLean.Exec.FV.Indexed2D.faceValues",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.Internal.updateIncidentCells",
+        "CFDLean.Exec.FV.Model.sub"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Indexed2D",
@@ -43214,134 +43506,6 @@
       "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} {X : Type} [inst : Zero X] [inst_1 : Add X] [inst_2 : Sub X]\n  (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) X),\n  Eq model.zero (OfNat.ofNat 0) \u2192\n    (Eq model.add fun x1 x2 => HAdd.hAdd x1 x2) \u2192\n      (Eq model.sub fun x1 x2 => HSub.hSub x1 x2) \u2192\n        \u2200 (inside : Vector X ni) (outside : Vector X nb),\n          Eq\n            (CFDLean.Exec.FV.scatterSlots model (CFDLean.Exec.FV.Indexed2D.cellIndex records topology) fun x =>\n                CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1 records topology (fun x => X) x\n                  (fun f => getElem inside f \u22ef) fun f => getElem outside f \u22ef).toArray\n            (CFDLean.Exec.Mesh2D.scatter records inside outside).toArray",
       "root": true,
       "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} {X : Type} [inst : Zero X] [inst_1 : Add X] [inst_2 : Sub X]\n  (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) X),\n  model.zero = 0 \u2192\n    (model.add = fun x1 x2 => x1 + x2) \u2192\n      (model.sub = fun x1 x2 => x1 - x2) \u2192\n        \u2200 (inside : Vector X ni) (outside : Vector X nb),\n          (CFDLean.Exec.FV.scatterSlots model (CFDLean.Exec.FV.Indexed2D.cellIndex records topology) fun x =>\n                match x with\n                | Sum.inl f => inside[f]\n                | Sum.inr f => outside[f]).toArray =\n            (CFDLean.Exec.Mesh2D.scatter records inside outside).toArray",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_4": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Mesh.Cell",
-        "CFDLean.Exec.FV.Indexed2D.mesh",
-        "CFDLean.Exec.Mesh2D.Mesh",
-        "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.FV.Indexed2D.Topology"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Indexed2D",
-      "name": "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_4",
-      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin ni), Not (LT.lt f.val ni) \u2192 False",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin ni), \u00ac\u2191f < ni \u2192 False",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_5": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Mesh.Cell",
-        "CFDLean.Exec.FV.Indexed2D.mesh",
-        "CFDLean.Exec.Mesh2D.Mesh",
-        "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.Mesh2D.Interior.owner",
-        "CFDLean.Exec.FV.Indexed2D.Topology",
-        "CFDLean.Exec.Mesh2D.Interior",
-        "CFDLean.Exec.Mesh2D.Values",
-        "CFDLean.Exec.Mesh2D.Mesh.interior",
-        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_4"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Indexed2D",
-      "name": "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_5",
-      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin ni),\n  Not (LT.lt (getElem records.interior f \u22ef).owner.val n) \u2192 False",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin ni), \u00ac\u2191records.interior[f].owner < n \u2192 False",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_6": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Mesh.Cell",
-        "CFDLean.Exec.FV.Indexed2D.mesh",
-        "CFDLean.Exec.Mesh2D.Mesh",
-        "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.FV.Indexed2D.Topology",
-        "CFDLean.Exec.Mesh2D.Interior",
-        "CFDLean.Exec.Mesh2D.Values",
-        "CFDLean.Exec.Mesh2D.Mesh.interior",
-        "CFDLean.Exec.Mesh2D.Interior.neighbor",
-        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_4"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Indexed2D",
-      "name": "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_6",
-      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin ni),\n  Not (LT.lt (getElem records.interior f \u22ef).neighbor.val n) \u2192 False",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin ni), \u00ac\u2191records.interior[f].neighbor < n \u2192 False",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_7": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Mesh.Cell",
-        "CFDLean.Exec.FV.Indexed2D.mesh",
-        "CFDLean.Exec.Mesh2D.Mesh",
-        "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.FV.Indexed2D.Topology"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Indexed2D",
-      "name": "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_7",
-      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin nb), Not (LT.lt f.val nb) \u2192 False",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin nb), \u00ac\u2191f < nb \u2192 False",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_8": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Mesh.Cell",
-        "CFDLean.Exec.FV.Indexed2D.mesh",
-        "CFDLean.Exec.Mesh2D.Mesh",
-        "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.Mesh2D.Area",
-        "CFDLean.Exec.FV.Indexed2D.Topology",
-        "CFDLean.Exec.Mesh2D.Mesh.boundary",
-        "CFDLean.Exec.Mesh2D.Values",
-        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_7"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Indexed2D",
-      "name": "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._proof_1_8",
-      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin nb),\n  Not (LT.lt (getElem records.boundary f \u22ef).1.val n) \u2192 False",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (f : Fin nb), \u00ac\u2191records.boundary[f].1 < n \u2192 False",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._simp_1_2": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Indexed2D",
-      "name": "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric._simp_1_2",
-      "raw_type": "\u2200 {\u03b2 : Type u_1} {\u03b1 : Type u_2} (f : \u03b2 \u2192 \u03b1 \u2192 \u03b2) {init : \u03b2} {xs : Array \u03b1},\n  Eq (Array.foldl f init xs) (List.foldl f init xs.toList)",
-      "root": true,
-      "type": "\u2200 {\u03b2 : Type u_1} {\u03b1 : Type u_2} (f : \u03b2 \u2192 \u03b1 \u2192 \u03b2) {init : \u03b2} {xs : Array \u03b1},\n  Array.foldl f init xs = List.foldl f init xs.toList",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1": {
@@ -52452,20 +52616,17 @@
       "direct": [
         "CFDLean.Exec.FV.Mesh.Cell",
         "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.FV.cellRateMaximum.match_1",
-        "CFDLean.Exec.FV.Mesh.area",
-        "CFDLean.Exec.FV.cellRateMaximum.match_3",
-        "CFDLean.Exec.FV.cellRates._proof_2",
-        "CFDLean.Exec.FV.Mesh.owner",
-        "CFDLean.Exec.FV.CellIndex.slot",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_2",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.selectRate",
         "CFDLean.Exec.FV.Mesh.Area",
         "CFDLean.Exec.FV.Mesh",
         "CFDLean.Exec.FV.Mesh.Face",
-        "CFDLean.Exec.FV.Mesh.incidentCell",
         "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.accumulate",
         "CFDLean.Exec.FV.FaceRate",
         "CFDLean.Exec.FV.Mesh.measure",
-        "CFDLean.Exec.FV.CellIndex"
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate",
+        "CFDLean.Exec.FV.CellIndex",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.CellRates",
@@ -52607,48 +52768,247 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.cellRateMaximum._redArg._lam_1": {
+    "CFDLean.Exec.FV.cellRateMaximum._redArg._lam_0._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRateMaximum._redArg._lam_1",
+      "name": "CFDLean.Exec.FV.cellRateMaximum._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.cellRateMaximum._redArg._lam_1._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
+    "CFDLean.Exec.FV.cellRateMaximum_eq_ok": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.cellRateSums_eq_fold",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate.match_1",
+        "CFDLean.Exec.FV.maximumCellRate._proof_2",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_2",
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "CFDLean.Exec.FV.Mesh.area",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_1",
+        "CFDLean.Exec.FV.maximumCellRate",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.checkedFold",
+        "CFDLean.Exec.FV.cellRates_get",
+        "CFDLean.Exec.FV.cellRates",
+        "CFDLean.Exec.FV.Mesh.owner",
+        "CFDLean.Exec.FV.CellIndex.slot",
+        "CFDLean.Exec.FV.cellRateMaximum",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.selectRate",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Mesh.incidentCell",
+        "CFDLean.Exec.FV.cellRateSums",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.accumulate",
+        "CFDLean.Exec.FV.FaceRate",
+        "CFDLean.Exec.FV.Mesh.measure",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.Internal.updateIncidentCells",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate"
+      ],
+      "kind": "theorem",
       "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRateMaximum._redArg._lam_1._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.cellRateMaximum.match_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRateMaximum.match_1",
-      "raw_type": null,
+      "name": "CFDLean.Exec.FV.cellRateMaximum_eq_ok",
+      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : Add \u03b1] [inst_2 : Mul \u03b1] [inst_3 : Div \u03b1]\n  [inst_4 : LT \u03b1] [inst_5 : DecidableLT \u03b1] (indices : CFDLean.Exec.FV.CellIndex m) (two : \u03b1) (valid : \u03b1 \u2192 Bool)\n  (rate : CFDLean.Exec.FV.FaceRate m.Area S \u03b1) (pair : m.Face \u2192 Prod S S) (coefficient : m.Face \u2192 \u03b1),\n  (\u2200 (face : m.Face),\n      Membership.mem m.orderedFaces face \u2192\n        And (Eq (rate (m.area face) (pair face).1 (pair face).2) (some (coefficient face)))\n          (And (Eq (valid (coefficient face)) true) (Not (LT.lt (coefficient face) (OfNat.ofNat 0))))) \u2192\n    (\u2200 (i : Fin m.cells.size),\n        And (Eq (valid (m.measure (getElem m.cells i \u22ef))) true)\n          (LT.lt (OfNat.ofNat 0) (m.measure (getElem m.cells i \u22ef)))) \u2192\n      (\u2200 (i : Fin m.cells.size),\n          have r := getElem (CFDLean.Exec.FV.cellRates indices two coefficient) i \u22ef;\n          And (Eq (valid r) true) (Not (LT.lt r (OfNat.ofNat 0)))) \u2192\n        Eq (CFDLean.Exec.FV.cellRateMaximum indices two valid rate pair)\n          (Except.ok (CFDLean.Exec.FV.maximumCellRate (CFDLean.Exec.FV.cellRates indices two coefficient)))",
       "root": true,
-      "type": "{\u03b1 : Type} \u2192\n  (motive : Option \u03b1 \u2192 Sort u_1) \u2192\n    (x : Option \u03b1) \u2192 (Unit \u2192 motive none) \u2192 ((value : \u03b1) \u2192 motive (some value)) \u2192 motive x",
+      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : Add \u03b1] [inst_2 : Mul \u03b1] [inst_3 : Div \u03b1]\n  [inst_4 : LT \u03b1] [inst_5 : DecidableLT \u03b1] (indices : CFDLean.Exec.FV.CellIndex m) (two : \u03b1) (valid : \u03b1 \u2192 Bool)\n  (rate : CFDLean.Exec.FV.FaceRate m.Area S \u03b1) (pair : m.Face \u2192 S \u00d7 S) (coefficient : m.Face \u2192 \u03b1),\n  (\u2200 face \u2208 m.orderedFaces,\n      rate (m.area face) (pair face).1 (pair face).2 = some (coefficient face) \u2227\n        valid (coefficient face) = true \u2227 \u00accoefficient face < 0) \u2192\n    (\u2200 (i : Fin m.cells.size), valid (m.measure m.cells[i]) = true \u2227 0 < m.measure m.cells[i]) \u2192\n      (\u2200 (i : Fin m.cells.size),\n          have r := (CFDLean.Exec.FV.cellRates indices two coefficient)[i];\n          valid r = true \u2227 \u00acr < 0) \u2192\n        CFDLean.Exec.FV.cellRateMaximum indices two valid rate pair =\n          Except.ok (CFDLean.Exec.FV.maximumCellRate (CFDLean.Exec.FV.cellRates indices two coefficient))",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.cellRateMaximum.match_3": {
-      "axioms": [],
-      "direct": [],
+    "CFDLean.Exec.FV.cellRateSums": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.accumulate",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRateMaximum.match_3",
+      "name": "CFDLean.Exec.FV.cellRateSums",
       "raw_type": null,
       "root": true,
-      "type": "{S : Type} \u2192 (motive : S \u00d7 S \u2192 Sort u_1) \u2192 (x : S \u00d7 S) \u2192 ((left right : S) \u2192 motive (left, right)) \u2192 motive x",
+      "type": "{\u03b1 : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192 [Zero \u03b1] \u2192 [Add \u03b1] \u2192 CFDLean.Exec.FV.CellIndex m \u2192 (m.Face \u2192 \u03b1) \u2192 Vector \u03b1 m.cells.size",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.cellRateSums._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.cellRateSums._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.cellRateSums._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.cellRateSums._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.cellRateSums._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.cellRateSums._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.cellRateSums._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.cellRateSums._redArg._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums._redArg._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.cellRateSums._redArg._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums._redArg._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.cellRateSums._redArg._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums._redArg._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.cellRateSums._redArg._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums._redArg._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.cellRateSums.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.cellRateSums",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.accumulate",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : Add \u03b1] (indices : CFDLean.Exec.FV.CellIndex m)\n  (coefficient : m.Face \u2192 \u03b1),\n  Eq (CFDLean.Exec.FV.cellRateSums indices coefficient) (CFDLean.Exec.FV.accumulate\u271d indices coefficient).run",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : Add \u03b1] (indices : CFDLean.Exec.FV.CellIndex m)\n  (coefficient : m.Face \u2192 \u03b1),\n  CFDLean.Exec.FV.cellRateSums indices coefficient = (CFDLean.Exec.FV.accumulate\u271d indices coefficient).run",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.cellRateSums_eq_fold": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.cellRateSums",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.Internal.updateIncidentCells"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.cellRateSums_eq_fold",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : Add \u03b1] (indices : CFDLean.Exec.FV.CellIndex m)\n  (coefficient : m.Face \u2192 \u03b1),\n  Eq (CFDLean.Exec.FV.cellRateSums indices coefficient)\n    (Array.foldl\n      (fun acc face =>\n        CFDLean.Exec.FV.Internal.updateIncidentCells (fun x1 x2 => HAdd.hAdd x1 x2) (fun x1 x2 => HAdd.hAdd x1 x2)\n          indices acc face (coefficient face))\n      (Vector.replicate m.cells.size (OfNat.ofNat 0)) m.orderedFaces)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : Add \u03b1] (indices : CFDLean.Exec.FV.CellIndex m)\n  (coefficient : m.Face \u2192 \u03b1),\n  CFDLean.Exec.FV.cellRateSums indices coefficient =\n    Array.foldl\n      (fun acc face =>\n        CFDLean.Exec.FV.Internal.updateIncidentCells (fun x1 x2 => x1 + x2) (fun x1 x2 => x1 + x2) indices acc face\n          (coefficient face))\n      (Vector.replicate m.cells.size 0) m.orderedFaces",
       "unsafe": false
     },
     "CFDLean.Exec.FV.cellRates": {
@@ -52659,11 +53019,10 @@
       "direct": [
         "CFDLean.Exec.FV.Mesh.Cell",
         "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.FV.cellRates._proof_2",
         "CFDLean.Exec.FV.Mesh",
         "CFDLean.Exec.FV.Mesh.Face",
-        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.accumulate",
-        "CFDLean.Exec.FV.Mesh.measure",
+        "CFDLean.Exec.FV.cellRateSums",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate",
         "CFDLean.Exec.FV.CellIndex"
       ],
       "kind": "definition",
@@ -52672,43 +53031,6 @@
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    [Zero \u03b1] \u2192 [Add \u03b1] \u2192 [Mul \u03b1] \u2192 [Div \u03b1] \u2192 CFDLean.Exec.FV.CellIndex m \u2192 \u03b1 \u2192 (m.Face \u2192 \u03b1) \u2192 Vector \u03b1 m.cells.size",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.cellRates._proof_1": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Mesh.Cell",
-        "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.FV.Mesh"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._proof_1",
-      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (i : Fin m.cells.size), Not (LT.lt i.val m.cells.size) \u2192 False",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (i : Fin m.cells.size), \u00ac\u2191i < m.cells.size \u2192 False",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.cellRates._proof_2": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Mesh.Cell",
-        "CFDLean.Exec.FV.cellRates._proof_1",
-        "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.FV.Mesh"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._proof_2",
-      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (i : Fin m.cells.size), LT.lt i.val m.cells.size",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (i : Fin m.cells.size), \u2191i < m.cells.size",
       "unsafe": false
     },
     "CFDLean.Exec.FV.cellRates._redArg": {
@@ -52722,137 +53044,55 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.cellRates._redArg._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
+    "CFDLean.Exec.FV.cellRates.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.cellRates",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.cellRateSums",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "theorem",
       "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._redArg._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
+      "name": "CFDLean.Exec.FV.cellRates.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : Add \u03b1] [inst_2 : Mul \u03b1] [inst_3 : Div \u03b1]\n  (indices : CFDLean.Exec.FV.CellIndex m) (two : \u03b1) (coefficient : m.Face \u2192 \u03b1),\n  Eq (CFDLean.Exec.FV.cellRates indices two coefficient)\n    (Vector.ofFn (CFDLean.Exec.FV.normalizedRate\u271d two (CFDLean.Exec.FV.cellRateSums indices coefficient)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : Add \u03b1] [inst_2 : Mul \u03b1] [inst_3 : Div \u03b1]\n  (indices : CFDLean.Exec.FV.CellIndex m) (two : \u03b1) (coefficient : m.Face \u2192 \u03b1),\n  CFDLean.Exec.FV.cellRates indices two coefficient =\n    Vector.ofFn (CFDLean.Exec.FV.normalizedRate\u271d two (CFDLean.Exec.FV.cellRateSums indices coefficient))",
+      "unsafe": false
     },
-    "CFDLean.Exec.FV.cellRates._redArg._closed_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
+    "CFDLean.Exec.FV.cellRates_get": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_2",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_1",
+        "CFDLean.Exec.FV.cellRates",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.cellRateSums",
+        "CFDLean.Exec.FV.Mesh.measure",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "theorem",
       "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._redArg._closed_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.cellRates._redArg._closed_2": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._redArg._closed_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.cellRates._redArg._closed_3": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._redArg._closed_3",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.cellRates._redArg._closed_4": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._redArg._closed_4",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.cellRates._redArg._closed_5": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._redArg._closed_5",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.cellRates._redArg._closed_6": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._redArg._closed_6",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.cellRates._redArg._closed_7": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._redArg._closed_7",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.cellRates._redArg._closed_8": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._redArg._closed_8",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.cellRates._redArg._closed_9": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._redArg._closed_9",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.cellRates._redArg._lam_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._redArg._lam_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.cellRates._redArg._lam_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.CellRates",
-      "name": "CFDLean.Exec.FV.cellRates._redArg._lam_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
+      "name": "CFDLean.Exec.FV.cellRates_get",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : Add \u03b1] [inst_2 : Mul \u03b1] [inst_3 : Div \u03b1]\n  (indices : CFDLean.Exec.FV.CellIndex m) (two : \u03b1) (coefficient : m.Face \u2192 \u03b1) (i : Fin m.cells.size),\n  Eq (getElem (CFDLean.Exec.FV.cellRates indices two coefficient) i \u22ef)\n    (HDiv.hDiv (getElem (CFDLean.Exec.FV.cellRateSums indices coefficient) i \u22ef)\n      (HMul.hMul two (m.measure (getElem m.cells i \u22ef))))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : Add \u03b1] [inst_2 : Mul \u03b1] [inst_3 : Div \u03b1]\n  (indices : CFDLean.Exec.FV.CellIndex m) (two : \u03b1) (coefficient : m.Face \u2192 \u03b1) (i : Fin m.cells.size),\n  (CFDLean.Exec.FV.cellRates indices two coefficient)[i] =\n    (CFDLean.Exec.FV.cellRateSums indices coefficient)[i] / (two * m.measure m.cells[i])",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.cellSpace": {
       "axioms": [],
@@ -53901,6 +54141,108 @@
       "type": "\u2200 {\u03b1 : Type u_1} {p : \u03b1 \u2192 Bool} {as : Array \u03b1} {start stop : \u2115},\n  (as.all p start stop = true) = \u2200 (i : \u2115) (x : i < as.size), start \u2264 i \u2227 i < stop \u2192 p as[i] = true",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.maximumCellRate": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.maximumCellRate._proof_2",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.selectRate"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.maximumCellRate",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 [Zero \u03b1] \u2192 [inst : LT \u03b1] \u2192 [DecidableLT \u03b1] \u2192 {n : \u2115} \u2192 Vector \u03b1 n \u2192 \u03b1 \u00d7 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.maximumCellRate._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.maximumCellRate._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.maximumCellRate._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.maximumCellRate._proof_1",
+      "raw_type": "\u2200 {n : Nat} (i : Fin n), Not (LT.lt i.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (i : Fin n), \u00ac\u2191i < n \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.maximumCellRate._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.maximumCellRate._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.maximumCellRate._proof_2",
+      "raw_type": "\u2200 {n : Nat} (i : Fin n), LT.lt i.val n",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (i : Fin n), \u2191i < n",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.maximumCellRate._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.maximumCellRate._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.maximumCellRate._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.maximumCellRate._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.maximumCellRate._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.maximumCellRate._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.maximumCellRate._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "CFDLean.Exec.FV.maximumCellRate._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.runTableau": {
       "axioms": [
         "propext",
@@ -54790,6 +55132,32 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.scatterSlots.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.scatterSlots",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "CFDLean.Exec.FV.Internal.addFace",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "name": "CFDLean.Exec.FV.scatterSlots.eq_1",
+      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (flux : m.Face \u2192 S),\n  Eq (CFDLean.Exec.FV.scatterSlots model indices flux)\n    (Array.foldl (fun acc f => CFDLean.Exec.FV.Internal.addFace model indices acc f (flux f))\n      (Vector.replicate m.cells.size model.zero) m.orderedFaces)",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (flux : m.Face \u2192 S),\n  CFDLean.Exec.FV.scatterSlots model indices flux =\n    Array.foldl (fun acc f => CFDLean.Exec.FV.Internal.addFace model indices acc f (flux f))\n      (Vector.replicate m.cells.size model.zero) m.orderedFaces",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.ssprk2Tableau": {
       "axioms": [
@@ -72554,6 +72922,169 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_3",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.cellRateSums_eq_fold",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "CFDLean.Exec.FV.Indexed2D.cellIndex",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_1",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_4",
+        "CFDLean.Exec.FV.cellRates_get",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_1",
+        "CFDLean.Exec.FV.cellRates",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.FV.cellRateSums",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_2",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.Exec.FV.Mesh.measure",
+        "CFDLean.Exec.FV.Indexed2D.faceValues",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.Internal.updateIncidentCells",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (coefficients : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  let m := CFDLean.Exec.FV.Indexed2D.mesh grid topology;\n  have indices := CFDLean.Exec.FV.Indexed2D.cellIndex grid topology;\n  Eq\n    (CFDLean.Exec.FV.cellRates indices CFDLean.Exec.Scalar.two\n        (CFDLean.Exec.FV.Indexed2D.faceValues (fun f => getElem coefficients f \u22ef) Fin.elim0)).toArray\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates grid coefficients).toArray",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (coefficients : CFDLean.Exec.Mesh2D.Values \u03b1 (2 * (N * N))),\n  let m := CFDLean.Exec.FV.Indexed2D.mesh grid topology;\n  have indices := CFDLean.Exec.FV.Indexed2D.cellIndex grid topology;\n  (CFDLean.Exec.FV.cellRates indices CFDLean.Exec.Scalar.two\n        (CFDLean.Exec.FV.Indexed2D.faceValues (fun f => coefficients[f]) Fin.elim0)).toArray =\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates grid coefficients).toArray",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1",
+      "raw_type": "\u2200 {N : Nat} (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Not (LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (f : Fin (2 * (N * N))), \u00ac\u2191f < 2 * (N * N) \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Not (LT.lt (getElem grid.interior f \u22ef).owner.val (HMul.hMul N N)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) (f : Fin (2 * (N * N))),\n  \u00ac\u2191grid.interior[f].owner < N * N \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_2",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Not (LT.lt (getElem grid.interior f \u22ef).neighbor.val (HMul.hMul N N)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) (f : Fin (2 * (N * N))),\n  \u00ac\u2191grid.interior[f].neighbor < N * N \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_3",
+      "raw_type": "\u2200 {N : Nat} (i : Fin (HMul.hMul N N)), Not (LT.lt i.val (HMul.hMul N N)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (i : Fin (N * N)), \u00ac\u2191i < N * N \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_4": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_3",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.FV.Indexed2D.cellIndex",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_1",
+        "CFDLean.Exec.FV.cellRates",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_2",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.Exec.FV.Indexed2D.faceValues",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_4",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [CFDLean.Exec.Scalar \u03b1] (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (coefficients : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) (j : Nat)\n  (i : Fin (HMul.hMul N N)), Not (LT.lt i.val (HMul.hMul N N)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [CFDLean.Exec.Scalar \u03b1] (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (coefficients : CFDLean.Exec.Mesh2D.Values \u03b1 (2 * (N * N))) (j : \u2115) (i : Fin (N * N)), \u00ac\u2191i < N * N \u2192 False",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.movedResidual": {
       "axioms": [
         "propext",
@@ -73521,6 +74052,27 @@
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 : Type} \u2192 (motive : \u03b1 \u00d7 \u2115 \u2192 Sort u_1) \u2192 (x : \u03b1 \u00d7 \u2115) \u2192 ((best : \u03b1) \u2192 (cell : \u2115) \u2192 motive (best, cell)) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed",
+        "CFDLean.Exec.FV.maximumCellRate",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Scalar.toZero"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1] (q : \u03b1)\n  (rates : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.speed q rates)\n    (have result := CFDLean.Exec.FV.maximumCellRate rates;\n    Prod.mk (HMul.hMul q result.1) result.2)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1] (q : \u03b1)\n  (rates : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.speed q rates =\n    have result := CFDLean.Exec.FV.maximumCellRate rates;\n    (q * result.1, result.2)",
       "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.sspWith_zero": {
@@ -228302,6 +228854,265 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.accumulate.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.accumulate",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.Internal.updateIncidentCells"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.accumulate.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : Add \u03b1] {M : Type \u2192 Type} [inst_2 : Monad M]\n  (indices : CFDLean.Exec.FV.CellIndex m) (rate : m.Face \u2192 M \u03b1),\n  Eq (CFDLean.Exec.FV.accumulate\u271d indices rate)\n    (Array.foldlM\n      (fun acc face =>\n        bind (rate face) fun value =>\n          pure\n            (CFDLean.Exec.FV.Internal.updateIncidentCells (fun x1 x2 => HAdd.hAdd x1 x2) (fun x1 x2 => HAdd.hAdd x1 x2)\n              indices acc face value))\n      (Vector.replicate m.cells.size (OfNat.ofNat 0)) m.orderedFaces)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : Add \u03b1] {M : Type \u2192 Type} [inst_2 : Monad M]\n  (indices : CFDLean.Exec.FV.CellIndex m) (rate : m.Face \u2192 M \u03b1),\n  CFDLean.Exec.FV.accumulate\u271d indices rate =\n    Array.foldlM\n      (fun acc face => do\n        let value \u2190 rate face\n        pure\n            (CFDLean.Exec.FV.Internal.updateIncidentCells (fun x1 x2 => x1 + x2) (fun x1 x2 => x1 + x2) indices acc face\n              value))\n      (Vector.replicate m.cells.size 0) m.orderedFaces",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.checkedFold": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.checkedFold",
+      "raw_type": "\u2200 {X Y E : Type} (items : List X) (start : Y) (checked : Y \u2192 X \u2192 Except E Y) (step : Y \u2192 X \u2192 Y),\n  (\u2200 (i : X), Membership.mem items i \u2192 \u2200 (b : Y), Eq (checked b i) (Except.ok (step b i))) \u2192\n    Eq (List.foldlM checked start items) (Except.ok (List.foldl step start items))",
+      "root": true,
+      "type": "\u2200 {X Y E : Type} (items : List X) (start : Y) (checked : Y \u2192 X \u2192 Except E Y) (step : Y \u2192 X \u2192 Y),\n  (\u2200 i \u2208 items, \u2200 (b : Y), checked b i = Except.ok (step b i)) \u2192\n    List.foldlM checked start items = Except.ok (List.foldl step start items)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_2",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.measure"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192 [Mul \u03b1] \u2192 [Div \u03b1] \u2192 \u03b1 \u2192 Vector \u03b1 m.cells.size \u2192 Fin m.cells.size \u2192 \u03b1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (i : Fin m.cells.size), Not (LT.lt i.val m.cells.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (i : Fin m.cells.size), \u00ac\u2191i < m.cells.size \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_1",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_2",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (i : Fin m.cells.size), LT.lt i.val m.cells.size",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (i : Fin m.cells.size), \u2191i < m.cells.size",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate._proof_2",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.measure",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.normalizedRate.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Mul \u03b1] [inst_1 : Div \u03b1] (two : \u03b1) (sums : Vector \u03b1 m.cells.size)\n  (i : Fin m.cells.size),\n  Eq (CFDLean.Exec.FV.normalizedRate\u271d two sums i)\n    (HDiv.hDiv (getElem sums i \u22ef) (HMul.hMul two (m.measure (getElem m.cells i \u22ef))))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Mul \u03b1] [inst_1 : Div \u03b1] (two : \u03b1) (sums : Vector \u03b1 m.cells.size)\n  (i : Fin m.cells.size), CFDLean.Exec.FV.normalizedRate\u271d two sums i = sums[i] / (two * m.measure m.cells[i])",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.selectRate": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.selectRate",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 [inst : LT \u03b1] \u2192 [DecidableLT \u03b1] \u2192 \u03b1 \u00d7 \u2115 \u2192 \u2115 \u2192 \u03b1 \u2192 \u03b1 \u00d7 \u2115",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.selectRate._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.selectRate._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate.match_1",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Mesh.area",
+        "CFDLean.Exec.FV.Mesh.owner",
+        "CFDLean.Exec.FV.CellIndex.slot",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate.match_3",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Mesh.incidentCell",
+        "CFDLean.Exec.FV.FaceRate",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    [Zero \u03b1] \u2192\n      [inst : LT \u03b1] \u2192\n        [DecidableLT \u03b1] \u2192\n          CFDLean.Exec.FV.CellIndex m \u2192\n            (\u03b1 \u2192 Bool) \u2192 CFDLean.Exec.FV.FaceRate m.Area S \u03b1 \u2192 (m.Face \u2192 S \u00d7 S) \u2192 m.Face \u2192 Except \u2115 \u03b1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate.match_1",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Mesh.area",
+        "CFDLean.Exec.FV.Mesh.owner",
+        "CFDLean.Exec.FV.CellIndex.slot",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate.match_3",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Mesh.incidentCell",
+        "CFDLean.Exec.FV.FaceRate",
+        "CFDLean.Exec.FV.CellIndex",
+        "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate.eq_1",
+      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (indices : CFDLean.Exec.FV.CellIndex m) (valid : \u03b1 \u2192 Bool) (rate : CFDLean.Exec.FV.FaceRate m.Area S \u03b1)\n  (pair : m.Face \u2192 Prod S S) (face : m.Face),\n  Eq (CFDLean.Exec.FV.validatedFaceRate\u271d indices valid rate pair face)\n    (CFDLean.Exec.FV.validatedFaceRate.match_3\u271d (fun x => Except Nat \u03b1) (pair face) fun left right =>\n      CFDLean.Exec.FV.validatedFaceRate.match_1\u271d (fun x => Except Nat \u03b1) (rate (m.area face) left right)\n        (fun _ => throw (indices.slot (m.incidentCell (m.owner face))).val) fun value =>\n        have __do_jp := fun __r => pure value;\n        ite (Eq ((valid value).not.or (decide (LT.lt value (OfNat.ofNat 0)))) true)\n          (bind (throw (indices.slot (m.incidentCell (m.owner face))).val) fun __r => __do_jp __r) (__do_jp Unit.unit))",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : Zero \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (indices : CFDLean.Exec.FV.CellIndex m) (valid : \u03b1 \u2192 Bool) (rate : CFDLean.Exec.FV.FaceRate m.Area S \u03b1)\n  (pair : m.Face \u2192 S \u00d7 S) (face : m.Face),\n  CFDLean.Exec.FV.validatedFaceRate\u271d indices valid rate pair face =\n    match pair face with\n    | (left, right) =>\n      match rate (m.area face) left right with\n      | none => throw \u2191(indices.slot (m.incidentCell (m.owner face)))\n      | some value =>\n        have __do_jp := fun __r => pure value;\n        if (!valid value || decide (value < 0)) = true then do\n          let __r \u2190 throw \u2191(indices.slot (m.incidentCell (m.owner face)))\n          __do_jp __r\n        else __do_jp ()",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate.match_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  (motive : Option \u03b1 \u2192 Sort u_1) \u2192\n    (x : Option \u03b1) \u2192 (Unit \u2192 motive none) \u2192 ((value : \u03b1) \u2192 motive (some value)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate.match_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "name": "_private.CFDLean.Exec.FV.CellRates.0.CFDLean.Exec.FV.validatedFaceRate.match_3",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192 (motive : S \u00d7 S \u2192 Sort u_1) \u2192 (x : S \u00d7 S) \u2192 ((left right : S) \u2192 motive (left, right)) \u2192 motive x",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.FV.EulerCompatibility.0.CFDLean.Exec.FV1D.Compatibility.eulerMUSCLReconstruction": {
       "axioms": [
         "propext"
@@ -228963,27 +229774,23 @@
         "CFDLean.Exec.FV.Indexed2D.mesh",
         "CFDLean.Exec.Mesh2D.Mesh",
         "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.FV.Model",
-        "CFDLean.Exec.Mesh2D.Area",
-        "CFDLean.Exec.FV.Internal.addFace",
         "CFDLean.Exec.FV.Indexed2D.cellIndex",
         "CFDLean.Exec.Mesh2D.Interior.owner",
         "CFDLean.Exec.FV.Indexed2D.incidentCell._proof_3",
         "CFDLean.Exec.FV.Indexed2D.Topology",
-        "CFDLean.Exec.FV.Model.add",
         "CFDLean.Exec.Mesh2D.Interior",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.Mesh2D.Mesh.interior",
         "CFDLean.Exec.Mesh2D.Interior.neighbor",
         "CFDLean.Exec.Mesh2D.Interior.distinct",
-        "CFDLean.Exec.FV.Model.sub"
+        "CFDLean.Exec.FV.Internal.updateIncidentCells"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Indexed2D",
       "name": "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.insideFold",
-      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} {X : Type} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) X)\n  (v : Vector X (CFDLean.Exec.FV.Indexed2D.mesh records topology).cells.size) (f : Fin ni) (x : X),\n  Eq (CFDLean.Exec.FV.Internal.addFace model (CFDLean.Exec.FV.Indexed2D.cellIndex records topology) v (Sum.inl f) x)\n    (have inside := getElem records.interior f \u22ef;\n    (v.set inside.owner.val (model.add (getElem v inside.owner \u22ef) x) \u22ef).set inside.neighbor.val\n      (model.sub (getElem v inside.neighbor \u22ef) x) \u22ef)",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} {X : Type} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (ownerOp neighborOp : X \u2192 X \u2192 X)\n  (v : Vector X (CFDLean.Exec.FV.Indexed2D.mesh records topology).cells.size) (f : Fin ni) (x : X),\n  Eq\n    (CFDLean.Exec.FV.Internal.updateIncidentCells ownerOp neighborOp\n      (CFDLean.Exec.FV.Indexed2D.cellIndex records topology) v (Sum.inl f) x)\n    (have inside := getElem records.interior f \u22ef;\n    (v.set inside.owner.val (ownerOp (getElem v inside.owner \u22ef) x) \u22ef).set inside.neighbor.val\n      (neighborOp (getElem v inside.neighbor \u22ef) x) \u22ef)",
       "root": true,
-      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} {X : Type} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) X)\n  (v : Vector X (CFDLean.Exec.FV.Indexed2D.mesh records topology).cells.size) (f : Fin ni) (x : X),\n  CFDLean.Exec.FV.Internal.addFace model (CFDLean.Exec.FV.Indexed2D.cellIndex records topology) v (Sum.inl f) x =\n    have inside := records.interior[f];\n    (v.set (\u2191inside.owner) (model.add v[inside.owner] x) \u22ef).set (\u2191inside.neighbor) (model.sub v[inside.neighbor] x) \u22ef",
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} {X : Type} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (ownerOp neighborOp : X \u2192 X \u2192 X)\n  (v : Vector X (CFDLean.Exec.FV.Indexed2D.mesh records topology).cells.size) (f : Fin ni) (x : X),\n  CFDLean.Exec.FV.Internal.updateIncidentCells ownerOp neighborOp (CFDLean.Exec.FV.Indexed2D.cellIndex records topology)\n      v (Sum.inl f) x =\n    have inside := records.interior[f];\n    (v.set (\u2191inside.owner) (ownerOp v[inside.owner] x) \u22ef).set (\u2191inside.neighbor) (neighborOp v[inside.neighbor] x) \u22ef",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.mem_allIncidences": {
@@ -229176,22 +229983,20 @@
         "CFDLean.Exec.FV.Indexed2D.mesh",
         "CFDLean.Exec.Mesh2D.Mesh",
         "CFDLean.Exec.FV.Mesh.cells",
-        "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.Mesh2D.Area",
-        "CFDLean.Exec.FV.Internal.addFace",
         "CFDLean.Exec.FV.Indexed2D.cellIndex",
         "CFDLean.Exec.FV.Indexed2D.incidentCell._proof_3",
         "CFDLean.Exec.FV.Indexed2D.Topology",
-        "CFDLean.Exec.FV.Model.add",
         "CFDLean.Exec.Mesh2D.Mesh.boundary",
-        "CFDLean.Exec.Mesh2D.Values"
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Internal.updateIncidentCells"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Indexed2D",
       "name": "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.outsideFold",
-      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} {X : Type} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) X)\n  (v : Vector X (CFDLean.Exec.FV.Indexed2D.mesh records topology).cells.size) (f : Fin nb) (x : X),\n  Eq (CFDLean.Exec.FV.Internal.addFace model (CFDLean.Exec.FV.Indexed2D.cellIndex records topology) v (Sum.inr f) x)\n    (v.set (getElem records.boundary f \u22ef).1.val (model.add (getElem v (getElem records.boundary f \u22ef).1 \u22ef) x) \u22ef)",
+      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} {X : Type} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (ownerOp neighborOp : X \u2192 X \u2192 X)\n  (v : Vector X (CFDLean.Exec.FV.Indexed2D.mesh records topology).cells.size) (f : Fin nb) (x : X),\n  Eq\n    (CFDLean.Exec.FV.Internal.updateIncidentCells ownerOp neighborOp\n      (CFDLean.Exec.FV.Indexed2D.cellIndex records topology) v (Sum.inr f) x)\n    (v.set (getElem records.boundary f \u22ef).1.val (ownerOp (getElem v (getElem records.boundary f \u22ef).1 \u22ef) x) \u22ef)",
       "root": true,
-      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} {X : Type} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) X)\n  (v : Vector X (CFDLean.Exec.FV.Indexed2D.mesh records topology).cells.size) (f : Fin nb) (x : X),\n  CFDLean.Exec.FV.Internal.addFace model (CFDLean.Exec.FV.Indexed2D.cellIndex records topology) v (Sum.inr f) x =\n    v.set (\u2191records.boundary[f].1) (model.add v[records.boundary[f].1] x) \u22ef",
+      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} {X : Type} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) (ownerOp neighborOp : X \u2192 X \u2192 X)\n  (v : Vector X (CFDLean.Exec.FV.Indexed2D.mesh records topology).cells.size) (f : Fin nb) (x : X),\n  CFDLean.Exec.FV.Internal.updateIncidentCells ownerOp neighborOp (CFDLean.Exec.FV.Indexed2D.cellIndex records topology)\n      v (Sum.inr f) x =\n    v.set (\u2191records.boundary[f].1) (ownerOp v[records.boundary[f].1] x) \u22ef",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.pushIncidence": {
@@ -229278,88 +230083,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Indexed2D",
       "name": "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.pushIncidence._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1.eq_1": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Indexed2D.mesh",
-        "CFDLean.Exec.Mesh2D.Mesh",
-        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1",
-        "CFDLean.Exec.FV.Indexed2D.Topology",
-        "CFDLean.Exec.FV.Mesh.Face"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Indexed2D",
-      "name": "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1.eq_1",
-      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (motive : (CFDLean.Exec.FV.Indexed2D.mesh records topology).Face \u2192 Sort u_1) (f : Fin ni)\n  (h_1 : (f : Fin ni) \u2192 motive (Sum.inl f)) (h_2 : (f : Fin nb) \u2192 motive (Sum.inr f)),\n  Eq (CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1 records topology motive (Sum.inl f) h_1 h_2) (h_1 f)",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (motive : (CFDLean.Exec.FV.Indexed2D.mesh records topology).Face \u2192 Sort u_1) (f : Fin ni)\n  (h_1 : (f : Fin ni) \u2192 motive (Sum.inl f)) (h_2 : (f : Fin nb) \u2192 motive (Sum.inr f)),\n  (match Sum.inl f with\n    | Sum.inl f => h_1 f\n    | Sum.inr f => h_2 f) =\n    h_1 f",
-      "unsafe": false
-    },
-    "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1.eq_2": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Indexed2D.mesh",
-        "CFDLean.Exec.Mesh2D.Mesh",
-        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1",
-        "CFDLean.Exec.FV.Indexed2D.Topology",
-        "CFDLean.Exec.FV.Mesh.Face"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Indexed2D",
-      "name": "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1.eq_2",
-      "raw_type": "\u2200 {\u03b1 : Type} {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (motive : (CFDLean.Exec.FV.Indexed2D.mesh records topology).Face \u2192 Sort u_1) (f : Fin nb)\n  (h_1 : (f : Fin ni) \u2192 motive (Sum.inl f)) (h_2 : (f : Fin nb) \u2192 motive (Sum.inr f)),\n  Eq (CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1 records topology motive (Sum.inr f) h_1 h_2) (h_2 f)",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (motive : (CFDLean.Exec.FV.Indexed2D.mesh records topology).Face \u2192 Sort u_1) (f : Fin nb)\n  (h_1 : (f : Fin ni) \u2192 motive (Sum.inl f)) (h_2 : (f : Fin nb) \u2192 motive (Sum.inr f)),\n  (match Sum.inr f with\n    | Sum.inl f => h_1 f\n    | Sum.inr f => h_2 f) =\n    h_2 f",
-      "unsafe": false
-    },
-    "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1.splitter": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Indexed2D.mesh",
-        "CFDLean.Exec.Mesh2D.Mesh",
-        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1",
-        "CFDLean.Exec.FV.Indexed2D.Topology",
-        "CFDLean.Exec.FV.Mesh.Face"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV.Indexed2D",
-      "name": "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1.splitter",
-      "raw_type": null,
-      "root": true,
-      "type": "{\u03b1 : Type} \u2192\n  {n ni nb : \u2115} \u2192\n    (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb) \u2192\n      (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb) \u2192\n        (motive : (CFDLean.Exec.FV.Indexed2D.mesh records topology).Face \u2192 Sort u_1) \u2192\n          (x : (CFDLean.Exec.FV.Indexed2D.mesh records topology).Face) \u2192\n            ((f : Fin ni) \u2192 motive (Sum.inl f)) \u2192 ((f : Fin nb) \u2192 motive (Sum.inr f)) \u2192 motive x",
-      "unsafe": false
-    },
-    "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1.splitter._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Indexed2D",
-      "name": "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1.splitter._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1.splitter._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Indexed2D",
-      "name": "_private.CFDLean.Exec.FV.Indexed2D.0.CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric.match_1.splitter._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
