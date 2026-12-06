@@ -15,8 +15,8 @@ private def replay : IO Unit := do
         let physics := match c.model with
           | .advection velocity =>
             let speed := Float.abs (velocity.1 - c.shear * velocity.2) + Float.abs velocity.2
-            FV2Driver.physics mode r velocity speed integrator
-          | .burgers => FV2Driver.burgersPhysics mode r q integrator
+            FV2Driver.physics mode r c.shear velocity speed
+          | .burgers => FV2Driver.burgersPhysics mode r c.shear q
         let (speed, _) ← IO.ofExcept ((physics.radius r.initial).mapError fun cell =>
           s!"invalid starting speed in {file}, cell {cell}")
         let dt := c.time.cfl * q / speed

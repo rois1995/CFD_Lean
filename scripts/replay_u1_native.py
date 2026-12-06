@@ -103,6 +103,8 @@ def replay_pair(binaries, digests, arguments, label, directory, env, exit_status
     print(json.dumps({"case": label, "commands": commands, "exit": exit_status, "files": len(actual),
                       "checked_executable_identity": certified}), flush=True)
 
+    return actual
+
 
 def replay(legacy_dir, candidate_dir, candidate_revision):
     env = os.environ | {"CFDLEAN_REVISION": BASELINE}

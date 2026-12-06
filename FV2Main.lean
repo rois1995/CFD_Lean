@@ -6,22 +6,30 @@ import FV1DUnifiedDriver
 
 open CFDLean.Exec.Mesh2D Lean
 
-local instance : Zero (Euler.State Float) := ⟨fun _ => 0⟩
-local instance : Add (Euler.State Float) := ⟨fun x y k => x k + y k⟩
-local instance : Sub (Euler.State Float) := ⟨fun x y k => x k - y k⟩
+open CFDLean.Exec.FV
+
+private def indexedTopology (r : CaseFile.Indexed.Records) :
+    Indexed2D.Topology Float r.cells.size r.faces.size r.boundaries.size where
+  Node := Fin r.cells.size × Nat
+  Edge := Indexed2D.Face r.faces.size r.boundaries.size
+  nodePosition := fun (cell, vertex) => r.cells[cell].vertices[vertex]!
+  cellNodes := fun cell => Array.ofFn fun vertex : Fin r.cells[cell].vertices.size => (cell, vertex.val)
+  faceEdges := fun face => #[face]
 
 private def line (label : String) (xs : List Float) : IO Unit :=
   IO.println (String.intercalate " " (label :: xs.map toString))
 
-private def report2d (c : CaseFile.Indexed.Case) {S : Type} [Zero S] [Add S] [Sub S]
-    (scale : Float → S → S) (flux : Area Float → S → S → S) (coords : S → List Float)
+private def report2d (c : CaseFile.Indexed.Case) {S : Type}
+    (operations : Model Float (Area Float) S) (coordinates : Components Float S)
+    (flux : NumericalTransfer (Area Float) S) (coords : S → List Float)
     (u : Values S c.records.cells.size)
     (exterior : Values S c.records.cells.size → Values S c.records.boundaries.size)
     (valid : S → Bool) (dump : Bool) (output : Option RunOutput.Options) (model : String) (args : List String)
     (parameters : List (String × Json)) (components : List String) : IO Unit := do
   let m := c.mesh
+  let topology := indexedTopology c.records
   let amount := fun (state : Values S c.records.cells.size) =>
-    Fin.foldl c.records.cells.size (fun acc i => acc + scale m.volume[i] state[i]) 0
+    Fin.foldl c.records.cells.size (fun acc i => operations.add acc (operations.scale m.volume[i] state[i])) operations.zero
   let writer ← output.mapM fun options => do
     let cells := c.records.cells.map fun cell =>
       { x := cell.center.1, y := cell.center.2, measure := cell.volume, vertices := cell.vertices.toList }
@@ -37,16 +45,15 @@ private def report2d (c : CaseFile.Indexed.Case) {S : Type} [Zero S] [Add S] [Su
     return writer
   let mut state := u
   let mut faces := #[]
-  let mut boundary : S := 0
+  let mut boundary := operations.zero
   for i in [:c.steps] do
-    let (fs, bs) := transfers m flux state (exterior state)
-    let next := advance m scale c.dt state (scatter m fs bs)
+    let (next, fs, bs) := Fixed2D.firstOrderStep m topology operations coordinates flux 1 c.dt state (exterior state)
     for (value, j) in next.toArray.zipIdx do
       unless valid value do
         throw (IO.userError s!"run stopped at step {i + 1}: invalid updated state in cell {j}")
     state := next
     faces := fs.toArray
-    boundary := bs.toArray.foldl (· + ·) 0
+    boundary := bs.toArray.foldl operations.add operations.zero
     if let some w := writer then
       w.sample (i + 1) ((i + 1).toFloat * c.dt) c.dt (state.toArray.map coords) none none
         (i + 1 == c.steps) (coords boundary)
@@ -63,10 +70,14 @@ private def indexedRun (c : CaseFile.Indexed.Case) (dump : Bool)
     (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
   match c.input with
   | .scalar velocity u ext =>
-    report2d c (· * ·) (upwind velocity) (fun a => [a]) u (fun _ => ext) Float.isFinite dump output "scalar" args
+    report2d c (Periodic2D.advectionModel velocity) (scalarComponents Float)
+      (CFDLean.Exec.FV.upwind (PeriodicMUSCL.dotPair velocity)) (fun a => [a]) u (fun _ => ext) Float.isFinite dump output "scalar" args
       [("velocity", toJson [RunOutput.number velocity.1, RunOutput.number velocity.2])] ["u"]
   | .euler gamma u =>
-    report2d c (fun a s k => a * s k) (Euler.flux gamma Float.abs Float.sqrt max)
+    let valid := CaseFile.Indexed.admissible gamma
+    let operations := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
+    report2d c operations (conservedComponents Float 4)
+      (Fixed2D.eulerTransfer gamma Float.abs Float.sqrt max (fun u => valid u = true) valid)
       CaseFile.Indexed.eulerCoordinates u (CaseFile.Indexed.copyOwner c.mesh) (CaseFile.Indexed.admissible gamma)
       dump output "euler" args [("gamma", RunOutput.number gamma)] CaseFile.Indexed.eulerComponents
   return 0
@@ -113,15 +124,10 @@ private def parseCaseArgs : List String → Option String → Option Nat → Boo
   | arg :: _, _, _, _ => .error s!"unexpected case argument '{arg}'"
 
 def FV2Driver.physics {n : Nat} (mode : PeriodicMUSCL.Mode) (r : CaseFile.Planar.Resolved n)
-    (velocity : Area Float) (speed : Float) (_integrator : CFDLean.Exec.FV1D.TimeIntegrator) :
-    FV1DDriver.Physics Float :=
-  let mesh := r.grid.mesh
-  let field (u : Array Float) : Values Float (n * n) :=
-    Vector.ofFn fun i => u[i.val]!
-  let fe := PeriodicMUSCL.forwardEuler mode 1 mesh r.seam velocity
-  ⟨Float.isFinite, "non-finite periodic state", fun _ => .ok (speed, 0),
-    fun dt u => (fe dt (field u)).toArray,
-    fun a u b v => Array.zipWith (fun x y => a * x + b * y) u v⟩
+    (shear : Float) (velocity : Area Float) (speed : Float) : FV1DDriver.Physics Float :=
+  periodicPhysics (Periodic2D.advectionModel velocity) .periodicAdvection2D
+    (fun _ => CFDLean.Exec.FV.upwind (PeriodicMUSCL.dotPair velocity)) mode r shear
+    (fun _ _ => Periodic2D.advectionRadius speed)
 
 open FV1DDriver in
 private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
@@ -144,17 +150,17 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     | .finalTime t, _ => .fixedTime t
   let options : NumericalOptions := ⟨c.time.cfl, c.time.cflMax, integrator, schedule⟩
   let advectionSpeed := match c.model with
-    | .advection (ax, ay) => Float.abs (ax - c.shear * ay) + Float.abs ay
+    | .advection velocity => Periodic2D.advectionLogicalSpeed c.shear velocity
     | .burgers => 0
   if !advectionSpeed.isFinite then return ← fail 1 "$.model.velocity: non-finite logical speed for this shear"
   let (physics, model, flux, modelParams, claims) := match c.model with
     | .advection velocity =>
       let params := [("velocity", Json.arr #[RunOutput.number velocity.1, RunOutput.number velocity.2])]
       let claims := (if spatial == "muscl" then ["MD-MUSCL-X-I"] else []) ++ ["MD-MUSCL-X-E"]
-      (FV2Driver.physics mode r velocity advectionSpeed integrator, "advection", "upwind", params,
+      (FV2Driver.physics mode r c.shear velocity advectionSpeed, "advection", "upwind", params,
         claims ++ if c.time.integrator == "fe" then [] else ["MD-MUSCL-X-S"])
     | .burgers =>
-      (FV2Driver.burgersPhysics mode r q integrator, "burgers", "rusanov", [],
+      (FV2Driver.burgersPhysics mode r c.shear q, "burgers", "rusanov", [],
         ["MD-BURGERS-2D-C", "MD-BURGERS-2D-K", "MD-BURGERS-2D-R", "MD-BURGERS-2D-E"] ++
           if c.time.integrator == "fe" then [] else ["MD-BURGERS-2D-S"])
   let plan ← match planRun options q physics r.initial with

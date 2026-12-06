@@ -1,26 +1,30 @@
 import CaseFile.Planar
-import CFDLean.Exec.PeriodicBurgers
+import CFDLean.Exec.FV.Periodic2DCompatibility
 import FV1DUnifiedDriver
 
 namespace FV2Driver
-open CFDLean.Exec CFDLean.Exec.Mesh2D
+open CFDLean.Exec CFDLean.Exec.FV CFDLean.Exec.Mesh2D
+
+/-- Both periodic routes use the same field conversion, FE step and blend. -/
+def periodicPhysics {n : Nat} (model : FV.Model Float (Area Float) Float)
+    (profile : FV.Internal.ArithmeticProfile)
+    (transfer : FV.Internal.ArithmeticProfile → NumericalTransfer (Area Float) Float)
+    (mode : PeriodicMUSCL.Mode) (r : CaseFile.Planar.Resolved n) (shear : Float)
+    (readout : Indexed2D.Topology Float (n * n) (2 * (n * n)) 0 →
+      Values Float (n * n) → FV1DDriver.Radius) : FV1DDriver.Physics Float :=
+  let mesh := r.grid.mesh
+  let topology := Periodic2D.generatedTopology n Nat.toFloat shear
+  let reconstruction := Reconstruction2D.reconstruct mesh topology r.seam mode 1
+  let field (u : Array Float) : Values Float (n * n) := Vector.ofFn fun i => u[i.val]!
+  ⟨Float.isFinite, "non-finite periodic state", fun u => readout topology (field u),
+    fun dt u => (Periodic2D.step mesh topology r.seam model reconstruction (transfer profile) 1 dt (field u)).toArray,
+    fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v⟩
 
 def burgersPhysics {n : Nat} (mode : PeriodicMUSCL.Mode) (r : CaseFile.Planar.Resolved n)
-    (q : Float) (_integrator : FV1D.TimeIntegrator) : FV1DDriver.Physics Float :=
-  let mesh := r.grid.mesh
-  let field (u : Array Float) : Values Float (n * n) := Vector.ofFn fun i => u[i.val]!
-  let radius (u : Array Float) : FV1DDriver.Radius := do
-    let traces := PeriodicBurgers.stageDissipations mode 1 mesh r.seam (field u)
-    if let some bad := traces.toArray.findIdx? (fun (l, r, a) => !(l.isFinite && r.isFinite && a.isFinite)) then
-      return ← .error (((mesh.interior.toArray[bad]?).map (·.owner.val)).getD 0)
-    let rates := PeriodicBurgers.localRates mesh (Vector.ofFn fun j => traces[j].2.2)
-    if let some cell := rates.toArray.findIdx? (fun rate => !rate.isFinite) then return ← .error cell
-    let result := PeriodicBurgers.speed q rates
-    if !result.1.isFinite then return ← .error result.2
-    return result
-  let fe := PeriodicBurgers.forwardEuler mode 1 mesh r.seam
-  ⟨Float.isFinite, "non-finite periodic state", radius,
-    fun dt u => (fe dt (field u)).toArray,
-    fun a u b v => Array.zipWith (fun x y => a * x + b * y) u v⟩
+    (shear q : Float) : FV1DDriver.Physics Float :=
+  periodicPhysics Periodic2D.burgersModel .periodicBurgers2D
+    (fun profile => FV.Internal.rusanovScalar2DProfile profile Periodic2D.burgersModel Scalar.burgersFlux
+      (fun area value => (area.1 + area.2) * value))
+    mode r shear fun topology u => Periodic2D.burgersRadius r.grid.mesh topology r.seam Float.isFinite mode 1 q u
 
 end FV2Driver
