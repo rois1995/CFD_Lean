@@ -27,6 +27,7 @@ structure Constant where
 inductive Model
   | burgers
   | euler (gamma : Float)
+  | advection (velocity : Float)
 
 inductive Grading
   | uniform
@@ -171,11 +172,14 @@ def decodeModel (j : Json) : D Model := do
   let path := "$.model"
   let .obj m := j | err path s!"expected an object, found {kind j}"
   let name ← match m.toList.lookup "name" with
-    | some n => choice s!"{path}.name" ["burgers", "euler"] n
+    | some n => choice s!"{path}.name" ["burgers", "euler", "advection"] n
     | none => err s!"{path}.name" "missing required key"
   if name == "burgers" then
     _ ← obj path j ["name"] fun k => if k == "gamma" then some "gamma is only used by the euler model" else none
     return .burgers
+  if name == "advection" then
+    let o ← obj path j ["name", "velocity"]
+    return .advection (← number (o.at "velocity") (← o.req "velocity"))
   let o ← obj path j ["name", "gamma"]
   let g ← number (o.at "gamma") (← o.req "gamma")
   if g > 1 then return .euler g else err (o.at "gamma") "must be greater than one"
@@ -241,13 +245,14 @@ def decodeCondition (path : String) (model : Model) (scope : Expr.Scope) (j : Js
   let eulerKeys := ["density", "velocity", "pressure"]
   let (own, other, name) := match model with
     | .burgers => (burgersKeys, eulerKeys, "burgers")
+    | .advection _ => (burgersKeys, eulerKeys, "advection")
     | .euler _ => (eulerKeys, burgersKeys, "euler")
   let o ← obj path j ("sampling" :: own) fun k =>
     if other.contains k then some s!"not a field of the {name} model" else none
   let sampling ← decodeSampling (o.at "sampling") (← o.req "sampling")
   let field (k : String) : D Field := do expression (o.at k) scope (← o.req k)
   let fields ← match model with
-    | .burgers => pure (.burgers (← field "u"))
+    | .burgers | .advection _ => pure (.burgers (← field "u"))
     | .euler _ => pure (.euler (← field "density") (← field "velocity") (← field "pressure"))
   return ⟨sampling, fields⟩
 

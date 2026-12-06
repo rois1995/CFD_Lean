@@ -1,6 +1,8 @@
 import Driver
 import FV1DDriverStages
 import CaseFile.Schema
+import CFDLean.Exec.FV.EulerCompatibility
+import CFDLean.Exec.FV.Instances.Advection
 
 /-! Unified native driver options, CFL and stage checks. -/
 
@@ -39,10 +41,16 @@ def integratorName : TimeIntegrator → String
 inductive Model where
   | burgers
   | euler
+  | advection
 
 /-- The frozen FV1D-U coverage table, grouped only where the result IDs coincide. -/
 def refinementIds (model : Model) (r : ReconstructionOption Float) (s : TimeIntegrator)
     (mesh : MeshOption Float) : List String :=
+  match model with
+  | .advection => []
+  | _ => legacyRefinementIds model r s mesh
+where
+ legacyRefinementIds model r s mesh :=
   let ids := match model, r, s, mesh with
     | .burgers, .firstOrder, .forwardEuler, .uniform _ => ["FVA-B", "E0-S"]
     | .burgers, .firstOrder, .forwardEuler, .explicit _ => ["FVNA-F"]
@@ -64,13 +72,93 @@ def refinementIds (model : Model) (r : ReconstructionOption Float) (s : TimeInte
     | .euler, .wenoJS5 _, .forwardEuler, .uniform _ => ["E-F", "G-P"]
     | .euler, .wenoJS5 _, .forwardEuler, .explicit _ => ["E-F"]
     | .euler, _, _, _ => ["U-S1"]
+    | .advection, _, _, _ => []
   ids ++ ["U-I"]
 
 /-- Speed and the left owner of its face, or the owner of an invalid speed. -/
 abbrev Radius := Except Nat (Float × Nat)
 
-private def faceMaximum {S : Type} {n : Nat} (pair : Fin n → S × S)
-    (speed : S → Float) : Radius := do
+structure Physics (S : Type) where
+  valid : S → Bool
+  invalid : String
+  radius : Array S → Radius
+  fe : Float → Array S → Array S
+  blend : Float → Array S → Float → Array S → Array S
+
+open FV in
+private def periodicReconstruction {n : Nat} (width : Fin n → Float)
+    (r : ReconstructionOption Float) (profile : Internal.ArithmeticProfile) :
+    ScalarReconstruction (Periodic1D.mesh width 1) :=
+  match r with
+  | .firstOrder => firstOrder
+  | .muscl limiter => Internal.muscl1D profile (limiterSlope limiter)
+  | .wenoJS5 epsilon => Periodic1D.wenoJS5 epsilon
+
+open FV in
+private def storeCells {S : Type} (coordinates : Components Float S) (cells : Array S) : Array S :=
+  let packed := cells.map fun cell => Vector.ofFn (coordinates.unpack cell)
+  packed.map fun cell => coordinates.pack cell.get
+
+open FV in
+private theorem storeCells_eq {S : Type} (coordinates : Components Float S)
+    (roundTrip : ∀ cell, coordinates.pack (coordinates.unpack cell) = cell) (cells : Array S) :
+    storeCells coordinates cells = cells := by
+  have readBack (field : Fin coordinates.count → Float) : (Vector.ofFn field).get = field := by
+    funext c
+    change (Vector.ofFn field)[c.val] = field c
+    rw [Vector.getElem_ofFn]
+  simp [storeCells, Array.map_map, Function.comp_def, readBack, roundTrip]
+
+open FV in
+private def periodicPhysics {n : Nat} {S : Type} (width : Fin n → Float)
+    (model : FV.Model Float Float S) (coordinates : Components Float S)
+    (r : ReconstructionOption Float) (flux : NumericalTransfer Float S) (profile : Internal.ArithmeticProfile)
+    (validMean : S → Bool) (invalid : String) : Physics S :=
+  let mesh := Periodic1D.mesh width 1
+  let indices := Periodic1D.cellIndex width 1
+  let sides := Periodic1D.incidenceIndex width 1
+  let reconstruct := periodicReconstruction width r profile
+  let state (u : Array S) (i : Fin n) := u[i.val]?.getD model.zero
+  let stencil (i : Fin n) := #[i]
+  let radius (u : Array S) :=
+    let traces := liftCells (m := mesh) model coordinates reconstruct stencil (state u)
+    faceSpeedMaximum (m := mesh) model indices Float.isFinite
+      (facePair (m := mesh) (fun (_ : Unit) _ tag _ => nomatch tag) () (traces.get indices sides))
+  let fe dt u :=
+    storeCells coordinates
+      (Internal.advanceIndexedProfile profile width 1 model coordinates reconstruct stencil flux 0 dt (state u)).toArray
+  let blendCells a u b v :=
+    storeCells coordinates (Vector.ofFn (blend (m := mesh) model a (state u) b (state v))).toArray
+  ⟨validMean, invalid, radius, fe, blendCells⟩
+
+open FV in
+theorem periodicPhysics_fe_eq {n : Nat} {S : Type} (width : Fin n → Float)
+    (model : FV.Model Float Float S) (coordinates : Components Float S)
+    (r : ReconstructionOption Float) (flux : NumericalTransfer Float S)
+    (profile : Internal.ArithmeticProfile) (valid : S → Bool) (invalid : String) (dt : Float) (u : Array S)
+    (roundTrip : ∀ cell, coordinates.pack (coordinates.unpack cell) = cell) :
+    let op := Internal.periodicOperator profile width 1 model coordinates
+      (periodicReconstruction width r profile) (fun i => #[i]) flux
+    (periodicPhysics width model coordinates r flux profile valid invalid).fe dt u =
+      Array.ofFn (Internal.advanceProfile (m := Periodic1D.mesh width 1) profile
+        model coordinates op 0 dt (fun i => u[i.val]?.getD model.zero)) := by
+  let field := fun i : Fin n => u[i.val]?.getD model.zero
+  let advance := Internal.advanceIndexedProfile profile width 1 model coordinates
+    (periodicReconstruction width r profile) (fun i => #[i]) flux 0 dt field
+  change storeCells coordinates advance.toArray = _
+  rw [storeCells_eq coordinates roundTrip]
+  have cells : advance.toArray = Array.ofFn advance.get := by
+    apply Array.ext
+    · simp
+    · intro i first second
+      rw [Array.getElem_ofFn]
+      rfl
+  rw [cells]
+  exact congrArg Array.ofFn (Periodic1D.advanceIndexedProfile_get_with profile width 1 model coordinates
+    (periodicReconstruction width r profile) (fun i => #[i]) flux 0 dt field)
+
+/-- The frozen radius reduction, used as the specification for the driver bridge. -/
+def legacyRadius {n : Nat} {S : Type} (pair : Fin n → S × S) (speed : S → Float) : Radius := do
   let endpoints := Vector.ofFn pair
   let mut result := (0.0, 0)
   for i in List.finRange n do
@@ -81,28 +169,156 @@ private def faceMaximum {S : Type} {n : Nat} (pair : Fin n → S × S)
     if radius > result.1 then result := (radius, i.val)
   return result
 
-def burgersRadius (r : ReconstructionOption Float) (mesh : MeshOption Float)
-    (u : Array Float) : Radius :=
+open FV in
+private theorem periodicPhysics_radius_eq {n : Nat} {S : Type} (width : Fin n → Float)
+    (model : FV.Model Float Float S) (coordinates : Components Float S)
+    (r : ReconstructionOption Float) (flux : NumericalTransfer Float S)
+    (profile : Internal.ArithmeticProfile) (valid : S → Bool) (invalid : String) (u : Array S)
+    (pair : Fin n → S × S) (speed : S → Float) (sameSpeed : ∀ q, model.speed 1 q q = speed q)
+    (sameTraces : ∀ c side, lift (m := Periodic1D.mesh width 1) model coordinates
+      (periodicReconstruction width r profile) (fun i => #[i]) (Periodic1D.cellIndex width 1)
+      (Periodic1D.incidenceIndex width 1) (fun i => u[i.val]?.getD model.zero) (c, side) =
+        if side then (pair c).2 else (pair c).1) :
+    (periodicPhysics width model coordinates r flux profile valid invalid).radius u = legacyRadius pair speed := by
+  have pairs : facePair (m := Periodic1D.mesh width 1) (fun (_ : Unit) _ tag _ => nomatch tag) ()
+      (lift model coordinates (periodicReconstruction width r profile) (fun i => #[i])
+        (Periodic1D.cellIndex width 1) (Periodic1D.incidenceIndex width 1) (fun i => u[i.val]?.getD model.zero)) =
+      fun f => ((pair f).2, (pair (nextIdx f)).1) := by
+    funext f
+    simp [facePair, Periodic1D.mesh, sameTraces]
+  have readPair (i : Fin n) : (Vector.ofFn pair)[i] = pair i := by
+    change (Vector.ofFn pair)[i.val] = pair i
+    rw [Vector.getElem_ofFn]
+  unfold periodicPhysics legacyRadius
+  change faceSpeedMaximum (m := Periodic1D.mesh width 1) model (Periodic1D.cellIndex width 1) Float.isFinite
+    (facePair (fun (_ : Unit) _ tag _ => nomatch tag) ()
+      (lift model coordinates (periodicReconstruction width r profile) (fun i => #[i])
+        (Periodic1D.cellIndex width 1) (Periodic1D.incidenceIndex width 1)
+        (fun i => u[i.val]?.getD model.zero))) = _
+  rw [pairs]
+  simp only [faceSpeedMaximum, Periodic1D.mesh, Periodic1D.cellIndex, ← Array.forIn_toList, Array.toList_ofFn,
+    sameSpeed, readPair]
+  rfl
+
+private def stageWidths (r : ReconstructionOption Float) (mesh : MeshOption Float) (n : Nat) :
+    Fin n → Float :=
+  let widths := (stageMesh r mesh n).toWidths n
+  fun i => widthAt widths i.val
+
+private theorem stageWidths_eq (r : ReconstructionOption Float) (mesh : MeshOption Float) (n : Nat) :
+    stageWidths r mesh n = fun i => widthAt (mesh.toWidths n) i.val := by
+  cases r <;> rfl
+
+open FV in
+private def burgersProfile (r : ReconstructionOption Float) (mesh : MeshOption Float) :
+    Internal.ArithmeticProfile :=
+  match r, mesh with
+  | .firstOrder, .uniform _ | .muscl _, .uniform _ => .uniformBurgers
+  | .muscl _, .explicit _ => .gradedBurgersMUSCL
+  | _, _ => .fv1d
+
+open FV in
+def burgersPhysics (r : ReconstructionOption Float) (mesh : MeshOption Float) (n : Nat) : Physics Float :=
+  let width := stageWidths r mesh n
+  let profile := burgersProfile r mesh
+  let model := FV1D.Compatibility.legacyBurgers (α := Float)
+  let coordinates := scalarComponents Float
+  periodicPhysics width model coordinates r (Internal.rusanovProfile profile model coordinates Scalar.half)
+    profile Float.isFinite "non-finite Burgers state"
+
+open FV in
+def eulerPhysics (r : ReconstructionOption Float) (mesh : MeshOption Float) (n : Nat)
+    (gamma : Float) (valid : EulerState Float → Bool) : Physics (EulerState Float) :=
+  let width := stageWidths r mesh n
+  let fluxModel := FV1D.Compatibility.eulerProfileModel gamma Float.sqrt valid
+  let endpointModel := FV1D.euler (1 : Float) 2 gamma Float.abs Float.sqrt max
+  let model := { fluxModel with speed := fun _ => endpointModel.speed }
+  let coordinates := conservedComponents Float 3
+  periodicPhysics width model coordinates r
+    (Internal.rusanovProfile .fv1d fluxModel coordinates Scalar.half) .fv1d valid "inadmissible Euler state"
+
+open FV in
+def advectionPhysics (r : ReconstructionOption Float) (mesh : MeshOption Float) (n : Nat)
+    (velocity : Float) : Physics Float :=
+  let width := stageWidths r mesh n
+  periodicPhysics width (Instances.advection velocity) (scalarComponents Float) r
+    (upwind fun area => velocity * area) .canonical Float.isFinite "non-finite advection state"
+
+private def legacyBurgersPair (r : ReconstructionOption Float) (mesh : MeshOption Float)
+    (u : Array Float) (i : Fin u.size) : Float × Float :=
   let w := mesh.toWidths u.size
-  let pair (i : Fin u.size) := match r, mesh with
-    | .firstOrder, _ => (u[i], u[i])
-    | .muscl l, .uniform _ => (limFaceMinus l u i, limFacePlus l u i)
-    | .muscl l, .explicit _ => (nuRightState l w u (prevIdx i), nuLeftState l w u i)
-    | .wenoJS5 ε, _ => wenoCell ε (fun j => widthAt w j.val) (fun j => u[j]) i
-  faceMaximum pair Float.abs
+  match r, mesh with
+  | .firstOrder, _ => (u[i], u[i])
+  | .muscl l, .uniform _ => (limFaceMinus l u i, limFacePlus l u i)
+  | .muscl l, .explicit _ => (nuRightState l w u (prevIdx i), nuLeftState l w u i)
+  | .wenoJS5 epsilon, _ => wenoCell epsilon (fun j => widthAt w j.val) (fun j => u[j]) i
 
-def eulerRadius (r : ReconstructionOption Float) (mesh : MeshOption Float) (γ : Float)
-    (valid : EulerState Float → Bool) (u : Array (EulerState Float)) : Radius :=
-  let model := euler (1 : Float) 2 γ Float.abs Float.sqrt max
-  faceMaximum (eulerSelectedPair r valid (mesh.toWidths u.size) u) (fun q => model.speed q q)
+open FV in
+theorem burgersRadius_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float) (u : Array Float) :
+    (burgersPhysics r mesh u.size).radius u = legacyRadius (legacyBurgersPair r mesh u) Float.abs := by
+  unfold burgersPhysics
+  apply periodicPhysics_radius_eq
+  · intro q
+    change (if Float.abs q ≤ Float.abs q then Float.abs q else Float.abs q) = _
+    exact ite_self _
+  · intro i side
+    rw [lift_scalar _ _ _ _ _ _ _ rfl rfl]
+    have readState (j : Fin u.size) : u[j.val]?.getD (FV1D.Compatibility.legacyBurgers (α := Float)).zero = u[j] := by
+      rw [Array.getElem?_eq_getElem j.isLt]
+      rfl
+    simp only [readState]
+    have neighbor : nextIdx (prevIdx i) = i := by
+      apply Fin.ext
+      have inRange := i.isLt
+      simp only [nextIdx, prevIdx]
+      rw [Nat.mod_add_mod, show i.val + u.size - 1 + 1 = i.val + u.size by omega,
+        Nat.add_mod_right, Nat.mod_eq_of_lt inRange]
+    cases r <;> cases mesh <;> cases side <;>
+      simp [periodicReconstruction, legacyBurgersPair, burgersProfile, stageWidths, stageMesh,
+        nuRightState, neighbor, limFaceMinus, limFacePlus, limSlopeAt, nuLeftState, nuSlopeAt,
+        nuBackDiff, nuFwdDiff, Internal.muscl1D, Internal.ArithmeticProfile.unscaledDifferences,
+        MeshOption.toWidths, Periodic1D.wenoJS5, firstOrder]
 
-structure Physics (S : Type) where
-  valid : S → Bool
-  invalid : String
-  radius : Array S → Radius
-  fe : Float → Array S → Array S
-  blend : Float → Array S → Float → Array S → Array S
-  step : Float → Array S → Array S
+open FV in
+theorem eulerRadius_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float) (gamma : Float)
+    (valid : EulerState Float → Bool) (u : Array (EulerState Float)) :
+    let source := FV1D.euler (1 : Float) 2 gamma Float.abs Float.sqrt max
+    (eulerPhysics r mesh u.size gamma valid).radius u =
+      legacyRadius (eulerSelectedPair r valid (mesh.toWidths u.size) u) (fun q => source.speed q q) := by
+  dsimp only
+  unfold eulerPhysics
+  apply periodicPhysics_radius_eq
+  · intro q
+    rfl
+  · intro i side
+    rw [stageWidths_eq]
+    let w := mesh.toWidths u.size
+    let width (j : Fin u.size) := widthAt w j.val
+    let model := FV1D.Compatibility.eulerProfileModel gamma Float.sqrt valid
+    have readState (j : Fin u.size) : u[j.val]?.getD model.zero = u[j] := by
+      rw [Array.getElem?_eq_getElem j.isLt]
+      rfl
+    change lift (m := Periodic1D.mesh width 1) model (conservedComponents Float 3) (periodicReconstruction width r .fv1d)
+      (fun j => #[j]) (Periodic1D.cellIndex width 1) (Periodic1D.incidenceIndex width 1)
+      (fun j => u[j.val]?.getD model.zero) (i, side) = _
+    simp only [readState]
+    cases r with
+    | firstOrder =>
+      rw [Periodic1D.lift_pair width 1 model (conservedComponents Float 3) _ _ _ i side rfl]
+      simp [periodicReconstruction, firstOrder, conservedComponents, model, FV1D.Compatibility.eulerProfileModel,
+        FV1D.Compatibility.unitModel, eulerSelectedPair]
+    | muscl limiter =>
+      cases limiter
+      case minmod =>
+        have slope : limiterSlope (α := Float) .minmod = Scalar.minmod := by rfl
+        simpa [periodicReconstruction, eulerSelectedPair, width, model, w, slope] using
+          FV1D.Compatibility.eulerCell_eqSelectedReconstruction (α := Float) .minmod 0 w u gamma Float.sqrt valid i side
+      all_goals
+        simp only [periodicReconstruction, eulerSelectedPair]
+        exact FV1D.Compatibility.eulerMusclCell_eqLift (α := Float) _ w u gamma Float.sqrt valid i side
+    | wenoJS5 epsilon =>
+      simpa [periodicReconstruction, eulerSelectedPair, width, model, w] using
+        FV1D.Compatibility.eulerCell_eqSelectedReconstruction (α := Float) .weno epsilon w u gamma Float.sqrt valid i side
 
 private def checkState {S : Type} (physics : Physics S) (step : Nat) (stage : String)
     (u : Array S) : Except String Unit := do
@@ -170,8 +386,7 @@ private def advance {S : Type} (physics : Physics S) (options : NumericalOptions
       throw s!"step {step} stage {stage} cell {cell}: CFL stop (nu_eff={sci used}, NU={sci options.cfl}, NUMAX={sci options.cflMax})"
     let excess := if used > options.cfl * (1 + 1e-12) && used <= options.cflMax then 1 else 0
     modify fun summary => ⟨max used summary.maximum, summary.abovePlanned + excess⟩
-  let (_, summary) ← (stages options.integrator observe (physics.fe dt) physics.blend u).run {}
-  let next := physics.step dt u
+  let (next, summary) ← (observedStep options.integrator observe (physics.fe dt) physics.blend u).run {}
   checkState physics step "final" next
   return (next, summary)
 

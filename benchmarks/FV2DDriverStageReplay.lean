@@ -20,10 +20,20 @@ private def replay : IO Unit := do
         let (speed, _) ← IO.ofExcept ((physics.radius r.initial).mapError fun cell =>
           s!"invalid starting speed in {file}, cell {cell}")
         let dt := c.time.cfl * q / speed
-        let compose := FV1DDriver.stages (m := Id) integrator (fun _ _ => pure ())
-          (physics.fe dt) physics.blend r.initial
-        let observed := (compose ()).map Float.toBits
-        let accepted := (physics.step dt r.initial).map Float.toBits
+        let observed := (FV1DDriver.observedStep (M := Id) integrator (fun _ _ => ())
+          (physics.fe dt) physics.blend r.initial).map Float.toBits
+        let field : Values Float (8 * 8) := Vector.ofFn fun i => r.initial[i.val]!
+        let accepted := match c.model with
+          | .advection velocity =>
+            (match integrator with
+            | .forwardEuler => PeriodicMUSCL.forwardEuler mode 1 r.grid.mesh r.seam velocity dt field
+            | .ssprk2 => PeriodicMUSCL.ssprk2 mode 1 r.grid.mesh r.seam velocity dt field
+            | .ssprk3 => PeriodicMUSCL.ssprk3 mode 1 r.grid.mesh r.seam velocity dt field).toArray.map Float.toBits
+          | .burgers =>
+            (match integrator with
+            | .forwardEuler => PeriodicBurgers.forwardEuler mode 1 r.grid.mesh r.seam dt field
+            | .ssprk2 => PeriodicBurgers.ssprk2 mode 1 r.grid.mesh r.seam dt field
+            | .ssprk3 => PeriodicBurgers.ssprk3 mode 1 r.grid.mesh r.seam dt field).toArray.map Float.toBits
         unless observed == accepted do
           throw (IO.userError s!"stage replay mismatch: {file}, {spatial}, {temporal}")
   IO.println "fv2d stage replay: 36 bitwise matches"

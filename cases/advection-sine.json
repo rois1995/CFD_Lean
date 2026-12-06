@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "description": "Periodic scalar advection of a sine wave at unit velocity.",
+  "model": {"name": "advection", "velocity": 1},
+  "mesh": {"cells": 64, "grading": {"kind": "uniform"}},
+  "initial_condition": {"sampling": {"kind": "center"}, "u": "2 + sin(2*pi*x)"},
+  "exact_solution": {"sampling": {"kind": "center"}, "u": "2 + sin(2*pi*(x - t))"},
+  "scheme": {"reconstruction": "first-order"},
+  "time": {"integrator": "fe", "cfl": 0.4, "policy": "fixed", "final_time": 0.125}
+}

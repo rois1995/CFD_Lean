@@ -182,7 +182,7 @@ value of a duplicated key.
 | --- | --- | --- |
 | `schema_version` | yes | `1` |
 | `description` | no | string |
-| `model` | yes | `{"name": "burgers"}` or `{"name": "euler", "gamma": G}` with finite `G > 1` |
+| `model` | yes | `{"name": "burgers"}`, `{"name": "euler", "gamma": G}` with finite `G > 1`, or `{"name": "advection", "velocity": A}` with finite signed scalar `A` |
 | `constants` | no | array of `{"name": N, "value": E}`, evaluated in order; names are identifiers, not reserved, not duplicated; values must be finite |
 | `mesh.cells` | yes | integer from 1 to 10^7 |
 | `mesh.grading` | yes | see [grading](#grading) |
@@ -202,8 +202,12 @@ Resource limits stop a typo from exhausting memory: at most 10^7 cells, at most 
 condition at most 10^8 quadrature points in total (cells × points per cell, where `center` has 1 point, `gauss` n and
 `composite` m × n).
 
-The model fields are `u` for Burgers and `density`, `velocity`, `pressure` (primitive variables) for Euler. A field of
-the other model is an error. `sampling` is required for both conditions and has no default.
+The model fields are `u` for Burgers and advection, and `density`, `velocity`, `pressure` (primitive variables) for
+Euler. A field of another model is an error. `sampling` is required for both conditions and has no default.
+
+Advection uses the upwind flux, and its planning and checked-stage speed is `|A|`. With zero velocity and a
+positive final time, the run takes one step and its exact reference preserves the initial state. A positive fixed
+step count requires a nonzero initial speed. The [periodic sine case](../../cases/advection-sine.json) includes a translated exact solution.
 
 A missing limiter selects unlimited MUSCL. The limiter names map to the Lean constructors `.none`, `.minmod`,
 `.mc`, `.superbee`, `.vanLeer` and `.vanAlbada`.

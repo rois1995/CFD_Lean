@@ -223,4 +223,27 @@ theorem advectionSSPRK3_firstOrder_bounds (time dt : ℝ) (positive : ∀ c, 0 <
   bounds_of_monotone (advectionSSPRK3_firstOrder_monotone width velocity time dt positive forward cfl)
     (advectionSSPRK3_firstOrder_constants width velocity time dt) bounds c
 
+private theorem equalSpeedTail {n : Nat} (speed : ℝ) (faces : List (Fin n)) :
+    ForIn.forIn (m := Except Nat) faces (speed, (0 : Nat))
+      (fun face result => if result.1 < speed then pure (.yield (speed, face.val)) else pure (.yield result)) =
+      .ok (speed, 0) := by
+  induction faces with
+  | nil => rfl
+  | cons face rest ih =>
+    simpa [List.forIn_cons] using ih
+
+theorem advectionFaceSpeedMaximum {n : Nat} [NeZero n] (width : Fin n → ℝ) (velocity : ℝ)
+    (pair : Fin n → ℝ × ℝ) :
+    faceSpeedMaximum (m := mesh width 1) (Instances.advection velocity) (cellIndex width 1)
+      (fun _ => true) pair = .ok (|velocity|, 0) := by
+  cases n with
+  | zero => exact (NeZero.ne (0 : Nat) rfl).elim
+  | succ k =>
+    unfold faceSpeedMaximum
+    simp [mesh, cellIndex, ← Array.forIn_toList, Array.toList_ofFn, Instances.advection,
+      not_lt.mpr (abs_nonneg velocity), Scalar.abs]
+    by_cases zero : velocity = 0
+    · simpa [zero] using equalSpeedTail 0 (List.ofFn (Fin.succ : Fin k → Fin (k + 1)))
+    · simpa [zero] using equalSpeedTail |velocity| (List.ofFn (Fin.succ : Fin k → Fin (k + 1)))
+
 end CFDLean.Exec.FV.Periodic1D

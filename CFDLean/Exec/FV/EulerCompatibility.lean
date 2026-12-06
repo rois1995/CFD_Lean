@@ -75,6 +75,21 @@ theorem eulerCell_eqLift (scheme : EulerReconstruction) (epsilon : α) (w : Arra
   intro k right
   cases scheme <;> cases right <;> rfl
 
+theorem eulerCell_eqSelectedReconstruction (scheme : EulerReconstruction) (epsilon : α) (w : Array α)
+    (u : Array (EulerState α)) (gamma : α) (sqrt : α → α) (valid : EulerState α → Bool) (i : Fin u.size)
+    (side : Bool) :
+    let width (j : Fin u.size) := widthAt w j.val
+    let mesh := Periodic1D.mesh width (1 : α)
+    let reconstruct : ScalarReconstruction mesh := match scheme with
+      | .minmod => Internal.muscl1D (width := width) (unitArea := 1) .fv1d Scalar.minmod
+      | .weno => Periodic1D.wenoJS5 (width := width) (unitArea := 1) epsilon
+    lift (m := mesh) (eulerProfileModel gamma sqrt valid) (conservedComponents α 3)
+      reconstruct (fun j => #[j]) (Periodic1D.cellIndex width 1)
+      (Periodic1D.incidenceIndex width 1) (fun j => u[j]) (i, side) =
+      let pair := eulerCell scheme epsilon valid w u i
+      if side then pair.2 else pair.1 :=
+  eulerCell_eqLift scheme epsilon w u gamma sqrt valid i side
+
 def eulerProfileStep (scheme : EulerReconstruction) (epsilon gamma : α) (sqrt : α → α)
     (valid : EulerState α → Bool) (dt : α) (w : Array α) (u : Array (EulerState α)) : Array (EulerState α) :=
   Array.ofFn (Internal.periodicStep .fv1d (fun i : Fin u.size => widthAt w i.val) 1

@@ -80,20 +80,35 @@ def periodicOperator [Div α] {S : Type} (width : Fin n → α) (one : α)
     (flux : NumericalTransfer α S) : SemiDiscrete α (Fin n → S) :=
   Internal.periodicOperator .canonical width one model coordinates reconstruct stencilCells flux
 
-/-- Evaluate the canonical residual into indexed storage before carrying out the FE update. -/
-def advancePeriodic [Div α] {S : Type} (width : Fin n → α) (one : α)
-    (model : Model α α S) (coordinates : Components α S)
+/-- Use one indexed residual for all cell updates in the stage. -/
+def _root_.CFDLean.Exec.FV.Internal.advancePeriodicWith [Div α] {S : Type}
+    (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
     (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
-    (flux : NumericalTransfer α S) (time dt : α) (u : Fin n → S) : Vector S n :=
+    (flux : NumericalTransfer α S) (reduce : (Fin n → S) → Vector S n)
+    (update : SemiDiscrete α (Fin n → S) → α → α → (Fin n → S) → Fin n → S)
+    (time dt : α) (u : Fin n → S) : Vector S n :=
   let m := mesh width one
   let indices := cellIndex width one
   let sides := incidenceIndex width one
   let traces := liftCells (m := m) model coordinates reconstruct stencilCells u
   let faceFlux := transfers (m := m) flux (fun _ _ tag _ => nomatch tag) time (traces.get indices sides)
-  let distributed := scatterSlots model indices faceFlux
-  let op : SemiDiscrete α (CellField m S) := fvOperator (m := m) model one
-    (fun _ _ c => distributed[indices.slot c])
-  Vector.ofFn (advanceFV (m := m) model op time dt u)
+  let distributed := reduce faceFlux
+  let op : SemiDiscrete α (CellField m S) := fvOperator (m := m) model one (fun _ _ => distributed.get)
+  Vector.ofFn (update op time dt u)
+
+def _root_.CFDLean.Exec.FV.Internal.periodicScatter {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (flux : Fin n → S) : Vector S n :=
+  let indices := cellIndex width one
+  let distributed := scatterSlots model indices flux
+  Vector.ofFn fun c => distributed[indices.slot c]
+
+/-- Evaluate the canonical residual into indexed storage before carrying out the FE update. -/
+def advancePeriodic [Div α] {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (time dt : α) (u : Fin n → S) : Vector S n :=
+  Internal.advancePeriodicWith width one model coordinates reconstruct stencilCells flux
+    (Internal.periodicScatter width one model) (advanceFV (m := mesh width one) model) time dt u
 
 theorem advancePeriodic_get [Div α] {S : Type} (width : Fin n → α) (one : α)
     (model : Model α α S) (coordinates : Components α S)
@@ -106,8 +121,8 @@ theorem advancePeriodic_get [Div α] {S : Type} (width : Fin n → α) (one : α
     change (Vector.ofFn f)[c.val] = f c
     rw [Vector.getElem_ofFn]
   funext c
-  simp only [advancePeriodic, lookup, periodicOperator, Internal.periodicOperator, Internal.fvResidualProfile,
-    fvResidual, Internal.assemble, scatter, lift, advanceFV, fvOperator]
+  simp only [advancePeriodic, Internal.advancePeriodicWith, Internal.periodicScatter, lookup, periodicOperator,
+    Internal.periodicOperator, Internal.fvResidualProfile, fvResidual, Internal.assemble, scatter, lift, advanceFV, fvOperator]
 
 /-- Store the evaluated cell values so the next stencil reads each stage by index. -/
 def periodicRun [Div α] {S : Type} (width : Fin n → α) (one : α)
@@ -146,6 +161,43 @@ def _root_.CFDLean.Exec.FV.Internal.periodicStep [Scalar α] {S : Type} (profile
   let flux := Internal.rusanovProfile profile model coordinates half
   let op := Internal.periodicOperator profile width one model coordinates reconstruct stencilCells flux
   Internal.advanceProfile (m := mesh width one) profile model coordinates op time dt u
+
+def _root_.CFDLean.Exec.FV.Internal.advanceIndexedProfile [Scalar α] {S : Type}
+    (profile : Internal.ArithmeticProfile) (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (time dt : α) (u : Fin n → S) : Vector S n :=
+  let reduce (transfers : Fin n → S) := match profile with
+    | .canonical => Internal.periodicScatter width one model transfers
+    | .uniformBurgers | .gradedBurgersMUSCL | .fv1d =>
+      let values := Vector.ofFn transfers
+      Vector.ofFn fun c => model.sub (values.get c) (values.get (prevIdx c))
+  Internal.advancePeriodicWith width one model coordinates reconstruct stencilCells flux reduce
+    (Internal.advanceProfile (m := mesh width one) profile model coordinates) time dt u
+
+theorem advanceIndexedProfile_get_with [Scalar α] {S : Type} (profile : Internal.ArithmeticProfile)
+    (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (time dt : α) (u : Fin n → S) :
+    (Internal.advanceIndexedProfile profile width one model coordinates reconstruct stencilCells flux time dt u).get =
+      Internal.advanceProfile (m := mesh width one) profile model coordinates
+        (Internal.periodicOperator profile width one model coordinates reconstruct stencilCells flux) time dt u := by
+  have lookup (f : Fin n → S) (c : Fin n) : (Vector.ofFn f).get c = f c := by
+    change (Vector.ofFn f)[c.val] = f c
+    rw [Vector.getElem_ofFn]
+  funext c
+  cases profile <;> simp only [Internal.advanceIndexedProfile, Internal.advancePeriodicWith, Internal.periodicScatter,
+    lookup, Internal.periodicOperator, Internal.fvResidualProfile, fvResidual, Internal.assemble,
+    scatter, lift, Internal.advanceProfile, advanceFV, fvOperator, gather_apply] <;> rfl
+
+theorem advanceIndexedProfile_get [Scalar α] {S : Type} (profile : Internal.ArithmeticProfile)
+    (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (half time dt : α) (u : Fin n → S) :
+    (Internal.advanceIndexedProfile profile width one model coordinates reconstruct stencilCells
+      (Internal.rusanovProfile profile model coordinates half) time dt u).get =
+      Internal.periodicStep profile width one model coordinates reconstruct stencilCells half time dt u :=
+  advanceIndexedProfile_get_with _ _ _ _ _ _ _ _ _ _ _
 
 theorem lift_pair {S : Type} (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
     (reconstruct : ScalarReconstruction (mesh width one)) (stencil : Fin n → Array (Fin n))

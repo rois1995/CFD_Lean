@@ -6169,7 +6169,17 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="FV1DDriverStages" target="CFDLean.Exec.FV1DUnifiedSSP">
+    <edge source="FV1DDriverStages" target="CFDLean.Exec.FV.TimeCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="FV1DUnifiedDriver" target="CFDLean.Exec.FV.EulerCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="FV1DUnifiedDriver" target="CFDLean.Exec.FV.Instances.Advection">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
