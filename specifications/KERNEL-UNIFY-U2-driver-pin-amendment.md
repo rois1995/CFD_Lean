@@ -28,16 +28,28 @@ supplies the periodic and fixed spatial equivalences, shared tableau and exact-r
 
 | Path | Frozen U2 replay baseline SHA-256 | Replacement behavior |
 | --- | --- | --- |
-| `FV2Main.lean` | `672391bc34d42483e5720ebc17207e68e35b5d058104816da1adc0dac20f89a7` | Select the decoder and resolved model capabilities at the case route. Build periodic advection physics with the shared step and the frozen constant logical-speed specialization. Build indexed scalar and Euler calls with the common first-order lift, stored face transfers, ordered scatter and FV update. |
-| `FV2Burgers.lean` | `92089a06ecc540da28633319b508a0236f5d9f8f11746a9e76fd5b103091c6f4` | Build Burgers periodic physics with the same shared step and the Burgers profile. Read the integrated dissipation from the shared lifted pairs and apply the ordered cell-rate reduction and historic final multiplication by `q`. |
+| `FV2Main.lean` | `672391bc34d42483e5720ebc17207e68e35b5d058104816da1adc0dac20f89a7` | Select the decoder and resolved model capabilities at the case route. Bind periodic advection to the shared constructor with the frozen constant logical-speed specialization. Build indexed scalar and Euler calls with the common first-order lift, stored face transfers, ordered scatter and FV update. |
+| `FV2Burgers.lean` | `92089a06ecc540da28633319b508a0236f5d9f8f11746a9e76fd5b103091c6f4` | Host the shared periodic constructor and its Burgers binding so `FV2Main.lean` can use both through its existing import. |
+
+One periodic constructor in `FV2Burgers.lean` builds `Physics Float` from the model instance,
+`ArithmeticProfile`, numerical transfer, reconstruction mode, resolved mesh and seam, and a
+CFL readout. It supplies the common state check, field conversion, FE closure through the shared
+indexed step, blend, and radius closure. The readout is the sole model-dependent input to the
+radius. For `.periodicAdvection2D` it uses `constantCellRateMaximum` on the validated logical
+speed. For periodic Burgers it applies `cellRateMaximum` with `PeriodicBurgers.faceRate` on the
+lifted pairs and then multiplies the maximum by `q`. The shared validity scan preserves the first
+offending face owner or cell slot and the earliest maximum. The case route evaluates
+`|ax - shear * ay| + |ay|` and checks finiteness once, in the existing binary64 order, before
+passing the value to the advection readout. The constructor consumes capabilities selected by
+the case route. `FV2Driver.physics` and `FV2Driver.burgersPhysics` become bindings to it. Drop
+their unused integrator arguments and compare the bound closures against the baseline. The
+common `FV1DDriver` planner and fallible `runTableau` observation still own the schedule.
 
 Use `CaseFile.Planar` and `CaseFile.Indexed` decoding as accepted. Keep the route error messages,
-case provenance, snapshot cadence, effective CFL and result IDs. Resolve advection's finite
-logical speed before planning in the same binary64 order. Validate Burgers at the original
-stage inputs, preserving the first offending face owner or cell slot and the earliest maximum.
-Keep the common `FV1DDriver` planner and fallible `runTableau` observation. Fixed scalar exterior
-traces use prescribed values, and fixed Euler gets the accepted copy-owner states. Keep the
-transfer arrays used for `--dump` and the signed boundary amount.
+case provenance, snapshot cadence, effective CFL and result IDs. In `indexedRun`, both fixtures
+use one indexed step parametrized by the model capabilities, transfer profile and exterior
+trace. Fixed scalar uses prescribed exterior values and fixed Euler uses the accepted
+copy-owner states. Keep the transfer arrays used for `--dump` and the signed boundary amount.
 
 The historical [MD-BURGERS-2D freeze](../reviews/MD-BURGERS-2D/Contract_Freeze.md) reviewed
 `FV2Main.lean` and `CaseFile/Planar.lean` at
@@ -58,14 +70,15 @@ result statements, raw types, checker pins and archived review evidence.
    selections, the two fixed diagnostic arrays and the advection binary64 logical-speed
    specialization. Compose the lifted-face dissipation and ordered reduction witnesses to
    establish the legacy Burgers speed on valid stage inputs. Exercise first-in-order failures
-   at the native driver boundary. Retain the
-   accepted geometry, reconstruction, rational oracle and original failure regressions.
+   at the native driver boundary. Compile the coupled rational control through the production
+   path as required by KU2-D. Retain the accepted geometry, reconstruction, rational oracle
+   and original failure regressions.
 2. Build the baseline at `c376a0b3f3aefc415a21c23bd97d29cb7f965001` and the implementation
    candidate on the same runner. Replay all eight periodic advection, seven Burgers and four
    indexed fixture cases, and the synthesized three-by-three later-stage Burgers CFL stop from
    the [U2 inventory](KERNEL-UNIFY-U2-proposal.md#replay-gates). Expected stop status is 2,
-   with identical saved partial output and no completion manifest. Use `--cells 16` for the shock in both runs and retain
-   the separate larger study. Exercise the forbidden certification flags and the retained
+   with identical saved partial output and no completion manifest. Use `--cells 16` for the
+   shock in both runs and retain the separate larger study. Exercise the forbidden certification flags and the retained
    decoder preflight on the native path.
 3. Compare exit status, stdout, stderr, output set and file bytes under identical paths, case
    arguments, snapshot cadence and `CFDLEAN_REVISION`. Preserve the exact commands, both source
