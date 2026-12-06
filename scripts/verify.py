@@ -988,7 +988,7 @@ def git_blob(revision, path):
 U1_DRIVER_PROPOSAL = "specifications/KERNEL-UNIFY-U1-driver-pin-amendment.md"
 U1_DRIVER_FREEZE = "4400083fcc99bb8fc6a847ec32db318102ef5fdf"
 U1_DRIVER_BINDINGS = "specifications/KERNEL-UNIFY-U1-driver-pin-bindings.json"
-U1_DRIVER_BINDINGS_SHA256 = "df523725125a2a7416c5e1c7d2482a66ee237a17c80d10ab554165043dc51757"
+U1_DRIVER_BINDINGS_SHA256 = "f871a0a0f7923a7f91cd55cbab5bee31dd47009a7d098e223cb20018bed82c23"
 U1_DRIVER_PATHS = {"FV1DUnifiedDriver.lean", "FV1DDriverStages.lean", "CaseFile/Schema.lean",
                    "CaseFile/Sample.lean", "CaseFile.lean"}
 
