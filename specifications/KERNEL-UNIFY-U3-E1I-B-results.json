@@ -1,6 +1,6 @@
 {
   "scope": "specifications/KERNEL-UNIFY-U3-E1I-B-pin-amendment.md",
-  "status": "pending",
+  "status": "accepted",
   "freeze_revision": "a9b0735f79c3e5db74b02d6ae23c210344c9c95a",
   "results": [
     {
@@ -25,5 +25,7 @@
         "evidence/E1/u3-shared-interval-burgers-native-replay.json"
       ]
     }
-  ]
+  ],
+  "accepted_revision": "1e1bad71a020e355fe63e2f5541d77868104ce33",
+  "acceptance": "reviews/KERNEL-UNIFY/U3-E1I-B-Acceptance.md"
 }

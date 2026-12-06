@@ -120,7 +120,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1P | accepted | 1 |
 | U3-E1S | accepted | 1 |
 | U3-E1M | accepted | 1 |
-| U3-E1I-B | pending | 1 |
+| U3-E1I-B | accepted | 1 |
 
 ## Foundations (12)
 
@@ -1062,4 +1062,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.checkPropagation_shared_sound` | U3-E1P-B | FVM | accepted | The accepted trace records the shared Burgers successor words and bounds the exact-real discrepancy at every prefix. |
 | `CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound` | U3-E1S-B | FVM | accepted | The accepted trace records all five shared SSPRK3 stage observations and bounds the exact-real discrepancy at every prefix. |
 | `CFDLean.Exec.E1.E1M.checkSharedLimiterStep_sound` | U3-E1M-B | FVM | accepted | The shared periodic Burgers limiter checker binds output words and bounds per-cell arithmetic discrepancy. |
-| `CFDLean.Exec.E1.Interval.checkSharedBurgers_sound` | U3-E1I-B-B | FVM | pending | The shared Burgers interval checker binds native words and certifies the exact-real enclosure and every prefix bound. |
+| `CFDLean.Exec.E1.Interval.checkSharedBurgers_sound` | U3-E1I-B-B | FVM | accepted | The shared Burgers interval checker binds native words and certifies the exact-real enclosure and every prefix bound. |
