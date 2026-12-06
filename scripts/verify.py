@@ -1096,6 +1096,13 @@ U3_E1_DEPENDENCIES = {
 }
 
 
+U3_E1S_ENTRYPOINT_EXTENSIONS = {
+    "CFDLean.lean": b"import CFDLean.Exec.E1.SharedSSPRK3\n",
+    "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1SharedSSPRK3Replay"\n'
+                      b'srcDir = "benchmarks"\nroot = "E1SharedSSPRK3Replay"\n'),
+}
+
+
 def u3_e1_catalog_index():
     if read_source(U3_E1_PROPOSAL) != git_blob(U3_E1_FREEZE, U3_E1_PROPOSAL):
         raise ValueError("U3 E1 driver amendment differs from its frozen proposal")
@@ -1118,7 +1125,7 @@ def u3_e1_catalog_index():
         raise ValueError("U3 E1 active ledger differs from the frozen replay binding")
     if set(bindings["active_sha256"]) != U3_E1_DEPENDENCIES:
         raise ValueError("U3 E1 active dependency paths differ from the binding scope")
-    # The E1P freeze adds one umbrella import and one executable to the shared entry points.
+    # The E1P and E1S freezes each add one umbrella import and executable.
     extensions = {
         "CFDLean.lean": b"import CFDLean.Exec.E1.SharedPropagation\n",
         "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1SharedPropagationReplay"\n'
@@ -1126,7 +1133,8 @@ def u3_e1_catalog_index():
     }
     for path, digest in bindings["active_sha256"].items():
         source = git_blob(bindings["source_revision"], path)
-        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != source + extensions.get(path, b""):
+        active = source + extensions.get(path, b"") + U3_E1S_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
             raise ValueError(f"U3 E1 active dependency differs from its binding: {path}")
     replay_bytes = read_source(U3_E1_REPLAY)
     if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
@@ -1195,7 +1203,8 @@ def u3_e1p_catalog_index():
     revision = bindings["source_revision"]
     for path, digest in bindings["active_sha256"].items():
         source = git_blob(revision, path)
-        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != source:
+        active = source + U3_E1S_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
             raise ValueError(f"U3 E1P active dependency differs from its binding: {path}")
         if path in U3_E1P_INHERITED and source != git_blob(U3_E1P_FREEZE, path):
             raise ValueError(f"U3 E1P inherited dependency differs from the frozen source: {path}")
