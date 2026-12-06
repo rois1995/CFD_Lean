@@ -1,5 +1,6 @@
 import Std
 import CFDLean.Exec.FV.Instances.Advection
+import CFDLean.Exec.FV.CellRates
 import CFDLean.Exec.FV.Instances.Burgers
 import CFDLean.Exec.FV.Instances.Euler
 import CFDLean.Exec.FV.Reconstruction1D
@@ -85,6 +86,62 @@ private def speedMaximum (values : Vector Rat 3) (valid : Rat → Bool) : Except
 #guard match speedMaximum #v[1, 2, 3] (fun speed => speed != 3) with
   | .error owner => owner == 1
   | .ok _ => false
+
+#guard diagonalFaceRate (m := Periodic1D.mesh (fun (_ : Fin 1) => (1 : Rat)) 1)
+  Instances.burgers (· != 3) 1 1 3 == none
+
+private abbrev boundaryMesh (volumes : Vector Rat 2) : Mesh Rat where
+  Cell := Fin 2
+  Face := Bool
+  Edge := Empty
+  Node := Empty
+  Incidence := Fin 3
+  Point := Rat
+  Area := Rat
+  BoundaryTag := Unit
+  cells := #[0, 1]
+  orderedFaces := #[false, true]
+  nodePosition := Empty.elim
+  cellNodes := fun _ => #[]
+  faceEdges := fun _ => #[]
+  measure := volumes.get
+  area := fun face => if face then 3 else 1
+  incidentCell := fun incidence => if incidence = 0 then 0 else 1
+  incidences := fun cell => if cell = 0 then #[0] else #[1, 2]
+  owner := fun face => if face then 2 else 0
+  neighbor := fun face => if face then .inr () else .inl 1
+
+private theorem boundarySlot (i : Fin 2) : (#[0, 1] : Array (Fin 2))[i.val]'i.isLt = i := by
+  revert i
+  decide
+
+private def boundaryIndices (volumes : Vector Rat 2) : CellIndex (boundaryMesh volumes) where
+  slot := id
+  cell_at_slot := boundarySlot
+  slot_of_cell := boundarySlot
+
+private def boundaryRate (volumes : Vector Rat 2) (valid : Rat → Bool) : Except Nat (Rat × Nat) :=
+  cellRateMaximum (m := boundaryMesh volumes) (boundaryIndices volumes) 2 valid
+    (fun area (_ : Rat) _ => some area) (fun _ => (0, 0))
+
+#guard match boundaryRate #v[1 / 2, 1 / 2] (fun _ => true) with
+  | .ok (rate, cell) => rate == 4 && cell == 1
+  | .error _ => false
+#guard match boundaryRate #v[1 / 2, 2] (fun _ => true) with
+  | .ok (rate, cell) => rate == 1 && cell == 0
+  | .error _ => false
+#guard match boundaryRate #v[0, 2] (· != 3) with
+  | .error cell => cell == 1
+  | .ok _ => false
+#guard match boundaryRate #v[0, 2] (fun _ => true) with
+  | .error cell => cell == 0
+  | .ok _ => false
+
+private def selfRate : Vector Rat 1 :=
+  let width (_ : Fin 1) := (1 : Rat)
+  cellRates (m := Periodic1D.mesh width 1) (Periodic1D.cellIndex width 1) 2 (fun _ => 3)
+
+#guard selfRate == #v[3]
 
 private inductive AuditFailure where
   | rejectedInput

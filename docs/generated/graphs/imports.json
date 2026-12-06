@@ -421,6 +421,13 @@
       "path": "CFDLean/Exec/FV/AdvectionRefinement.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.CellRates",
+      "label": "CFDLean.Exec.FV.CellRates",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/CellRates.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.EulerCompatibility",
       "label": "CFDLean.Exec.FV.EulerCompatibility",
       "module": "CFDLean.Exec.FV.EulerCompatibility",
@@ -3099,6 +3106,13 @@
     {
       "source": "CFDLean.Exec.FV.AdvectionRefinement",
       "target": "CFDLean.Exec.FV.PeriodicConservation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.CellRates",
+      "target": "CFDLean.Exec.FV.Kernel",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7095,6 +7109,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.FV.CellRates",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.FV.EulerCompatibility",
       "kind": "import",
       "source_layer": "Library",
@@ -8681,6 +8702,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Schemes"
+    },
+    {
+      "source": "benchmarks.ReviewCases.UnifiedFV",
+      "target": "CFDLean.Exec.FV.CellRates",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.UnifiedFV",

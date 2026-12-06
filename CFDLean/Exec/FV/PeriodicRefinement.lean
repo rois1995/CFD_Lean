@@ -21,7 +21,7 @@ private theorem addFaceAt (hAdd : model.add = (· + ·)) (hSub : model.sub = (·
       ((cellIndex width one).slot c) =
     acc.get ((cellIndex width one).slot c) +
       (if f = c then flux f else 0) - (if nextIdx f = c then flux f else 0) := by
-  simp only [getAt, Internal.addFace, mesh, cellIndex, Vector.getElem_set, hAdd, hSub]
+  simp only [getAt, Internal.addFace, Internal.updateIncidentCells, mesh, cellIndex, Vector.getElem_set, hAdd, hSub]
   by_cases first : f.val = c.val <;> by_cases second : (nextIdx f).val = c.val
   all_goals
     simp only [Fin.ext_iff, first, second, ite_true, ite_false, add_zero, sub_zero, add_sub_cancel_right]

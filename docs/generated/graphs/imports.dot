@@ -59,6 +59,7 @@ digraph {
   "CFDLean.Exec.EulerReconstructionRefinement" [label="CFDLean.Exec.EulerReconstructionRefinement", layer="Exec", module="CFDLean.Exec.EulerReconstructionRefinement", path="CFDLean/Exec/EulerReconstructionRefinement.lean"];
   "CFDLean.Exec.EulerTraces" [label="CFDLean.Exec.EulerTraces", layer="Exec", module="CFDLean.Exec.EulerTraces", path="CFDLean/Exec/EulerTraces.lean"];
   "CFDLean.Exec.FV.AdvectionRefinement" [label="CFDLean.Exec.FV.AdvectionRefinement", layer="Exec", module="CFDLean.Exec.FV.AdvectionRefinement", path="CFDLean/Exec/FV/AdvectionRefinement.lean"];
+  "CFDLean.Exec.FV.CellRates" [label="CFDLean.Exec.FV.CellRates", layer="Exec", module="CFDLean.Exec.FV.CellRates", path="CFDLean/Exec/FV/CellRates.lean"];
   "CFDLean.Exec.FV.EulerCompatibility" [label="CFDLean.Exec.FV.EulerCompatibility", layer="Exec", module="CFDLean.Exec.FV.EulerCompatibility", path="CFDLean/Exec/FV/EulerCompatibility.lean"];
   "CFDLean.Exec.FV.Instances.Advection" [label="CFDLean.Exec.FV.Instances.Advection", layer="Exec", module="CFDLean.Exec.FV.Instances.Advection", path="CFDLean/Exec/FV/Instances/Advection.lean"];
   "CFDLean.Exec.FV.Instances.Burgers" [label="CFDLean.Exec.FV.Instances.Burgers", layer="Exec", module="CFDLean.Exec.FV.Instances.Burgers", path="CFDLean/Exec/FV/Instances/Burgers.lean"];
@@ -442,6 +443,7 @@ digraph {
   "CFDLean.Exec.EulerTraces" -> "CFDLean.Schemes.Euler.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.CellRates" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.Instances.Euler" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1012,6 +1014,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.EulerReconstructionRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.AdvectionRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Instances.Burgers" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Instances.Euler" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1239,6 +1242,7 @@ digraph {
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.MusclReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Reconstruction" -> "CFDLean.Discrete.Periodic.Weno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.ScalarAdvection" -> "CFDLean.Schemes.ScalarAdvectionGeometry" [kind="import", source_layer="Benchmarks", target_layer="Schemes"];
+  "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.FV.Instances.Burgers" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.FV.Instances.Euler" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

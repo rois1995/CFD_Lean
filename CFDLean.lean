@@ -139,6 +139,7 @@ import CFDLean.Exec.PeriodicBurgersRefinement
 import CFDLean.Exec.FixedMeshFixtures
 import CFDLean.Exec.Euler2DRefinement
 import CFDLean.Exec.FV.AdvectionRefinement
+import CFDLean.Exec.FV.CellRates
 import CFDLean.Exec.FV.Instances.Burgers
 import CFDLean.Exec.FV.Instances.Euler
 import CFDLean.Exec.FV.Reconstruction1D
