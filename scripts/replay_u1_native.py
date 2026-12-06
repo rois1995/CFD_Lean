@@ -121,7 +121,11 @@ def replay(legacy_dir, candidate_dir, candidate_revision):
                     continue
                 case = work / path.name
                 case.write_bytes(git("show", f"{BASELINE}:{path}"))
-                replay_pair(binaries, digests, ["--case", case], path.name, work, env)
+                arguments = ["--case", case]
+                # Keep the 2D shock replay on the same grid size as the periodic sine controls.
+                if path.name == "burgers2d-shock-sheared-bj.json":
+                    arguments.extend(("--cells", "16"))
+                replay_pair(binaries, digests, arguments, path.name, work, env)
             if executable == "fv1d":
                 for name, inputs, status in controls():
                     case = work / f"{name}.json"
