@@ -72,6 +72,7 @@ def Resolved.toJson (r : Resolved) : Json :=
   let model := match c.model with
     | .burgers => Json.mkObj [("name", Lean.toJson "burgers")]
     | .euler g => Json.mkObj [("name", Lean.toJson "euler"), ("gamma_word", w g)]
+    | .advection v => Json.mkObj [("name", Lean.toJson "advection"), ("velocity_word", w v)]
   let grading := match c.grading with
     | .uniform => Json.mkObj [("kind", Lean.toJson "uniform")]
     | .geometric q => Json.mkObj [("kind", Lean.toJson "geometric"), ("ratio_word", w q)]

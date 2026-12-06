@@ -82,7 +82,7 @@ def describe : Sampling → String × String
 
 /-- Conservative component names of a model. -/
 def components : Model → List String
-  | .burgers => ["u"]
+  | .burgers | .advection _ => ["u"]
   | .euler _ => ["density", "momentum", "energy"]
 
 private def at_ (i : Nat) (p : Point) : String := s!"cell {i}, {p.label} (x = {p.x})"
@@ -98,7 +98,7 @@ def sample (path : String) (model : Model) (consts : Array Float) (mesh : Mesh) 
       let v := Expr.eval { x := p.x, t, consts } f.expr
       if v.isFinite then pure v else throw s!"{path}.{name}: non-finite value at {at_ i p}"
     match model, cond.fields with
-    | .burgers, .burgers u =>
+    | .burgers, .burgers u | .advection _, .burgers u =>
       let vs ← pts.mapM (value u "u")
       let a := average cond.sampling pts vs
       if !a.isFinite then throw s!"{path}.u: non-finite average in cell {i}"

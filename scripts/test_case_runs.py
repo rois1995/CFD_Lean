@@ -15,6 +15,7 @@ Stated tolerances (measured on the regression cases, with margin):
 
 import csv
 import hashlib
+from itertools import product
 import json
 import math
 import os
@@ -294,6 +295,53 @@ class CaseRunTests(unittest.TestCase):
                 rho = 1 + math.sin(math.tau * (x - 2*time)) * (math.sin(math.pi * width) / width) / 8
                 for column, expected in zip(EULER, (rho, 2*rho, 1+2*rho), strict=True):
                     self.assertAlmostEqual(float(row[column]), expected, delta=1e-13)
+
+    def test_advection_signed_translation(self):
+        base = json.loads((CASES / "advection-sine.json").read_text())
+        plans = []
+        for velocity in [1, -1, 0]:
+            with self.subTest(velocity=velocity):
+                case = base | {"model": {"name": "advection", "velocity": velocity},
+                               "exact_solution": {"sampling": {"kind": "center"},
+                                                  "u": f"2 + sin(2*pi*(x - ({velocity})*t))"}}
+                path = self.write(case, f"advection-{velocity}.json")
+                directory, manifest, _ = self.run_case(path, name=f"advection-{velocity}")
+                self.assertEqual((manifest["model"], manifest["flux"], manifest["components"]),
+                                 ("advection", "upwind", ["u"]))
+                self.assertEqual(manifest["parameters"]["velocity"], velocity)
+                self.assertEqual(manifest["exact_real_refinement"], [])
+                snapshots = directory / "snapshots"
+                initial = rows(snapshots / "solution_000000.csv")
+                final = rows(max(snapshots.glob("*.csv")))
+                reference = rows(directory / "reference.csv")
+                time = manifest["final_time"]
+                for computed, expected in zip(final, reference, strict=True):
+                    value = 2 + math.sin(2 * math.pi * (float(computed["x"]) - velocity * time))
+                    self.assertAlmostEqual(float(expected["u"]), value, delta=2e-13)
+                    self.assertAlmostEqual(float(computed["u"]), value, delta=0.03)
+                history = rows(directory / "diagnostics.csv")
+                if velocity:
+                    plans.append((manifest["parameters"]["steps_planned"], [row["dt"] for row in history]))
+                else:
+                    self.assertEqual(manifest["steps"], 1)
+                    self.assertEqual([x["u"] for x in initial], [x["u"] for x in final])
+        self.assertEqual(plans[0], plans[1])
+
+    def test_advection_constant_selector_matrix(self):
+        schemes = [{"reconstruction": "first-order"}, {"reconstruction": "weno-js5"}]
+        schemes.extend({"reconstruction": "muscl", "limiter": limiter}
+                       for limiter in ["none", "minmod", "mc", "superbee", "vanleer", "vanalbada"])
+        meshes = [{"kind": "uniform"}, {"kind": "widths", "values": [.0625, .1875, .125, .25, .0625, .0625, .125, .125]}]
+        for i, (grading, scheme, method) in enumerate(product(meshes, schemes, ["fe", "ssprk2", "ssprk3"])):
+            with self.subTest(grading=grading["kind"], scheme=scheme, method=method):
+                case = burgers_case(u="2", grading=grading, scheme=scheme,
+                                    time={"integrator": method, "cfl": 0.2, "steps": 2})
+                case["model"] = {"name": "advection", "velocity": -1}
+                directory, manifest, _ = self.run_case(case, name=f"advection-selector-{i}")
+                self.assertEqual(manifest["steps"], 2)
+                final = rows(directory / "snapshots/solution_000002.csv")
+                for row in final:
+                    self.assertAlmostEqual(float(row["u"]), 2, delta=1e-12)
 
     def test_examples_run_small(self):
         overrides = {"burgers-sine.json": 16, "euler-density-wave.json": 16, "burgers-square-wave.json": 16,

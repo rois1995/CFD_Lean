@@ -99,6 +99,46 @@ jobs:
           python3 scripts/test_fv2d_burgers.py -v
           python3 scripts/test_run_output.py -v
           python3 -m unittest discover -s tools -v
+      - name: Stage the frozen U1 native baseline
+        if: steps.docs.outputs.only != 'true'
+        run: |
+          baseline="$RUNNER_TEMP/cfdlean-u1-baseline"
+          git worktree add --detach "$baseline" ab7976a057b94e028db196fe02139593192d35e3
+          cmp lean-toolchain "$baseline/lean-toolchain"
+          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          mkdir -p "$baseline/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
+      - name: Restore the frozen U1 baseline build
+        if: steps.docs.outputs.only != 'true'
+        id: u1-baseline-cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ${{ runner.temp }}/cfdlean-u1-baseline/.lake/build
+          key: cfdlean-u1-baseline-${{ runner.os }}-${{ runner.arch }}-ab7976a057b94e028db196fe02139593192d35e3
+      - name: Build the frozen U1 baseline
+        if: steps.docs.outputs.only != 'true'
+        working-directory: ${{ runner.temp }}/cfdlean-u1-baseline
+        run: ~/.elan/bin/lake build --wfail fv1d fv2d
+      - name: Save the frozen U1 baseline build
+        if: ${{ steps.docs.outputs.only != 'true' && steps.u1-baseline-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ${{ runner.temp }}/cfdlean-u1-baseline/.lake/build
+          key: cfdlean-u1-baseline-${{ runner.os }}-${{ runner.arch }}-ab7976a057b94e028db196fe02139593192d35e3
+      - name: Replay native U1 baseline bytes
+        if: steps.docs.outputs.only != 'true'
+        id: u1-native-replay
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/cfdlean-u1-baseline"
+          python3 scripts/replay_u1_native.py "$baseline/.lake/build/bin" .lake/build/bin "$(git rev-parse HEAD)" \
+            | tee "$RUNNER_TEMP/u1-native-replay.jsonl"
+      - name: Upload the U1 native replay report
+        if: ${{ always() && (steps.u1-native-replay.outcome == 'success' || steps.u1-native-replay.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u1-native-replay
+          path: ${{ runner.temp }}/u1-native-replay.jsonl
       - name: Check proposed arithmetic and finite-volume controls
         if: steps.docs.outputs.only != 'true'
         run: |
@@ -143,7 +183,7 @@ jobs:
           e1im_baseline=$(mktemp -d)
           git show f380a64a615e035c7b071a01c9c461ffe8253057:RunOutput.lean > "$e1im_baseline/RunOutput.lean"
           git show f380a64a615e035c7b071a01c9c461ffe8253057:FVMain.lean > "$e1im_baseline/FVMain.lean"
-          e1im_lean_path=$(~/.elan/bin/lake env printenv LEAN_PATH)
+          e1im_lean_path=$(cd "$RUNNER_TEMP/cfdlean-u1-baseline" && "$HOME/.elan/bin/lake" env printenv LEAN_PATH)
           LEAN_PATH="$e1im_lean_path" ~/.elan/bin/lean --root="$e1im_baseline" \
             -o "$e1im_baseline/RunOutput.olean" "$e1im_baseline/RunOutput.lean"
           LEAN_PATH="$e1im_baseline:$e1im_lean_path" python3 benchmarks/ReviewCases/e1im_driver_replay.py \
@@ -162,7 +202,7 @@ jobs:
           e1e_baseline=$(mktemp -d)
           git show 1cc3a42f38a24d7f77d655106a185441ac805ace:RunOutput.lean > "$e1e_baseline/RunOutput.lean"
           git show 1cc3a42f38a24d7f77d655106a185441ac805ace:FVMain.lean > "$e1e_baseline/FVMain.lean"
-          e1e_lean_path=$(~/.elan/bin/lake env printenv LEAN_PATH)
+          e1e_lean_path=$(cd "$RUNNER_TEMP/cfdlean-u1-baseline" && "$HOME/.elan/bin/lake" env printenv LEAN_PATH)
           LEAN_PATH="$e1e_lean_path" ~/.elan/bin/lean --root="$e1e_baseline" \
             -o "$e1e_baseline/RunOutput.olean" "$e1e_baseline/RunOutput.lean"
           LEAN_PATH="$e1e_baseline:$e1e_lean_path" python3 benchmarks/ReviewCases/e1e_driver_replay.py \

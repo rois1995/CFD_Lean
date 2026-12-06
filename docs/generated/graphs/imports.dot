@@ -1161,7 +1161,9 @@ digraph {
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item8" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Challenges.JST1" -> "CFDLean.Papers.JST1.Spec.Item9" [kind="import", source_layer="Verification", target_layer="Papers"];
   "Driver" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Entry points", target_layer="Exec"];
-  "FV1DDriverStages" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV1DDriverStages" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV1DUnifiedDriver" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV1DUnifiedDriver" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV1DUnifiedDriver" -> "CaseFile.Schema" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV1DUnifiedDriver" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV1DUnifiedDriver" -> "FV1DDriverStages" [kind="import", source_layer="Entry points", target_layer="Entry points"];

@@ -7,7 +7,7 @@ import CaseFile
 
 open CFDLean.Exec Lean
 open FV1DDriver
-open CFDLean.Exec.FV1D (burgersStep eulerStep eulerForwardEuler eulerBlend)
+open CFDLean.Exec.FV1D (burgersStep)
 
 private def usageFV : String :=
   "usage: fv1d --case FILE [--cells N] [--snapshot-every K] [--dump] [--output DIR] \
@@ -17,13 +17,13 @@ private def usageFV : String :=
 private def integral (w u : Array Float) : Float := (Array.zipWith (· * ·) w u).sum
 
 private def output1d (output : Option RunOutput.Options) (args : List String)
-    (model spatial integrator : String) (limiter : Option String) (widths xs : Array Float)
+    (model flux spatial integrator : String) (limiter : Option String) (widths xs : Array Float)
     (meshKind : String) (components : List String) (initial : Array (List Float))
     (cfl : Float) (policy : String) (parameters : List (String × Json))
     (extra : List (String × Json) := []) : IO (Option RunOutput.Writer) :=
   output.mapM fun options => RunOutput.start options
     (Array.zipWith (fun w x => { x := x, measure := w }) widths xs) components initial ([
-      ("executable", toJson "fv1d"), ("model", toJson model), ("flux", toJson "rusanov"),
+      ("executable", toJson "fv1d"), ("model", toJson model), ("flux", toJson flux),
       ("reconstruction", toJson spatial), ("time_integrator", toJson integrator),
       ("limiter", toJson limiter), ("arguments", toJson args), ("cfl_limit", RunOutput.number cfl),
       ("timestep_policy", toJson policy), ("parameters", Json.mkObj parameters),
@@ -165,11 +165,10 @@ private structure IntervalEvidence where
   finish : Nat → IO (String × Json)
 
 open E1.Interval in
-private def intervalEvidence (request : RunOutput.IntervalLimits) (model : FV1DDriver.Model)
+private def intervalEvidence (request : RunOutput.IntervalLimits) (burgers : Bool)
     (r : FV1D.ReconstructionOption Float) (mesh : FV1D.MeshOption Float) (method : FV1D.TimeIntegrator)
     (modelName spatial meshKind : String) (limiter : Option String)
     (widths : Array Float) (initialRows : Array (List Float)) : IO IntervalEvidence := do
-  let burgers := match model with | .burgers => true | .euler => false
   let scopeReason := musclScopeReason burgers r mesh
   let revision ← if scopeReason.isNone then some <$> e1Revision "--e1i-budget"
     else IO.getEnv "CFDLEAN_REVISION"
@@ -291,6 +290,9 @@ private structure RunSetup where
   extra : List (String × Json) := []
   /-- Print L1 errors against the reference at the final time. -/
   errors : Bool := false
+  burgers : Bool := false
+  flux : String := "rusanov"
+  fluxDisplay : String := "Rusanov"
 
 private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physics S)
     (initial : Array S) (columns : List String) (row : S → List Float)
@@ -320,12 +322,13 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
   let modelName := match model with
     | .burgers => "burgers"
     | .euler => "euler"
+    | .advection => "advection"
   let interval ← (output.bind (·.interval)).mapM fun request =>
-    intervalEvidence request model r mesh options.integrator modelName spatial setup.meshKind limiter w (rows initial)
+    intervalEvidence request setup.burgers r mesh options.integrator modelName spatial setup.meshKind limiter w (rows initial)
   let eulerInterval ← (output.bind (·.eulerInterval)).mapM fun request =>
     eulerIntervalEvidence request setup.gamma r mesh options modelName spatial setup.meshKind w.size (rows initial)
   let target := options.schedule.target.elim Json.null RunOutput.number
-  let writer ← output1d output args modelName spatial (integratorName options.integrator) limiter
+  let writer ← output1d output args modelName setup.flux spatial (integratorName options.integrator) limiter
     w xs setup.meshKind columns (rows initial) options.cfl options.schedule.name
     (setup.modelParameters ++ [("cfl", RunOutput.number options.cfl),
       ("cfl_max", RunOutput.number options.cflMax), ("final_time", target), ("steps_planned", toJson plan.count),
@@ -365,7 +368,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     IO.eprintln (s!"fv1d: warning: stage CFL exceeded the planned {sci options.cfl} " ++
       s!"at {summary.abovePlanned} FE inputs (max {sci summary.maximum}, cfl-max {sci options.cflMax})")
   let scheme := limiter.elim spatial (fun name => s!"muscl({name})")
-  IO.println s!"{modelName} Rusanov / {scheme} / {integratorName options.integrator}  N = {w.size}  steps = {steps}  time = {sci time}"
+  IO.println s!"{modelName} {setup.fluxDisplay} / {scheme} / {integratorName options.integrator}  N = {w.size}  steps = {steps}  time = {sci time}"
   if let (true, some ref) := (setup.errors, exact) then
     let errors := (List.range columns.length).map fun k =>
       integral w (Array.zipWith (fun q e => Float.abs ((row q)[k]! - e[k]!)) final ref)
@@ -373,22 +376,6 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
   if dump then
     for q in final do IO.println (String.intercalate " " ((row q).map sci))
   return 0
-
-private def burgersPhysics (r : FV1D.ReconstructionOption Float) (integrator : FV1D.TimeIntegrator)
-    (mesh : FV1D.MeshOption Float) (n : Nat) : Physics Float :=
-  ⟨Float.isFinite, "non-finite Burgers state", burgersRadius r mesh, burgersStageFE r mesh n, axpby,
-    burgersStep r integrator mesh⟩
-
-private def eulerPhysics (r : FV1D.ReconstructionOption Float) (integrator : FV1D.TimeIntegrator)
-    (mesh : FV1D.MeshOption Float) (γ : Float) : Physics State :=
-  let valid := admissibleWith γ
-  let step (dt : Float) (u : Array State) :=
-    -- As in legacy Euler, store the three values before converting back to a callable state.
-    let cells := (eulerStep r integrator mesh γ Float.sqrt valid dt u).map
-      (fun q : State => (#v[q 0, q 1, q 2] : Vector Float 3))
-    cells.map fun q k => q[k]
-  ⟨valid, "inadmissible Euler state", eulerRadius r mesh γ valid,
-    eulerForwardEuler r mesh γ Float.sqrt valid, eulerBlend, step⟩
 
 /-- E1/E1S eligibility: Burgers, first order, SSPRK3, uniform mesh, fixed policy. -/
 private def burgersEligible (r : FV1D.ReconstructionOption Float) (options : NumericalOptions)
@@ -491,30 +478,41 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
     ("fields", c.initial.fields.toJson), ("sampling", c.initial.sampling.toJson),
     ("constants", toJson (c.constants.map fun k => Json.mkObj [("name", toJson k.name), ("value", toJson k.source)]))]
     ++ extra)
-  match c.model with
-  | .burgers =>
+  let run {S : Type} (model : FV1DDriver.Model) (physics : Physics S) (initial : Array S)
+      (columns : List String) (row : S → List Float) (certificates : Certificates S) (setup : RunSetup) :=
+    driveUnified model physics initial columns row reference certificates r mesh w xs setup dump options output args
+  let dispatch : IO UInt32 ← match c.model with
+  | .burgers => do
     let initial := res.initial.map (·[0]!)
+    let physics := burgersPhysics r mesh n
     let eligible := burgersEligible r options mesh
     let radius := if eligible && (output.bind (·.e1sBudget)).isSome then
-      (burgersRadius r mesh initial).toOption.map Prod.fst |>.getD 0
+      (physics.radius initial).toOption.map Prod.fst |>.getD 0
       else 0
     let certificates ← burgersCertificates eligible output dx radius initial
     let setup : RunSetup :=
       { meshKind, modelParameters := [("initial_condition", initialCondition [])],
-          extra := [("case", caseJson)], errors := c.exact.isSome }
-    driveUnified .burgers (burgersPhysics r integrator mesh n) initial ["u"] (fun q => [q]) reference
-      certificates r mesh w xs setup dump options output args
-  | .euler γ =>
+        extra := [("case", caseJson)], errors := c.exact.isSome, burgers := true }
+    pure (run .burgers physics initial ["u"] (fun q => [q]) certificates setup)
+  | .euler γ => do
     let initial : Array State := res.initial.map fun q => FV1D.triple q[0]! q[1]! q[2]!
-    if let some i := initial.findIdx? (fun q => !admissibleWith γ q) then
+    let valid := admissibleWith γ
+    if let some i := initial.findIdx? (fun q => !valid q) then
       IO.eprintln s!"fv1d: $.initial_condition: cell {i} is not admissible for the solver (gamma = {sci γ})"
       return 1
     let setup : RunSetup :=
       { meshKind, gamma := some γ, extra := [("case", caseJson)], errors := c.exact.isSome,
-          modelParameters := [("gamma", RunOutput.number γ),
-            ("initial_condition", initialCondition [("gamma", RunOutput.number γ)])] }
-    driveUnified .euler (eulerPhysics r integrator mesh γ) initial eulerColumns
-      (fun q => [q 0, q 1, q 2]) reference {} r mesh w xs setup dump options output args
+        modelParameters := [("gamma", RunOutput.number γ),
+          ("initial_condition", initialCondition [("gamma", RunOutput.number γ)])] }
+    pure (run .euler (eulerPhysics r mesh n γ valid) initial eulerColumns
+      (fun q => [q 0, q 1, q 2]) {} setup)
+  | .advection velocity => do
+    let setup : RunSetup :=
+      { meshKind, flux := "upwind", fluxDisplay := "Upwind", extra := [("case", caseJson)], errors := c.exact.isSome,
+        modelParameters := [("velocity", RunOutput.number velocity), ("initial_condition", initialCondition [])] }
+    pure (run .advection (advectionPhysics r mesh n velocity) (res.initial.map (·[0]!))
+      ["u"] (fun q => [q]) {} setup)
+  dispatch
 
 /-- Load and fully validate a case before any output is written. Invalid input exits with code 1. -/
 private def caseMain (rawArgs args : List String) (output : Option RunOutput.Options) : IO UInt32 := do

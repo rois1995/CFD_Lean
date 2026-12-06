@@ -984,6 +984,32 @@ def git_blob(revision, path):
     return subprocess.check_output(["git", "show", f"{revision}:{path}"], stderr=subprocess.DEVNULL)
 
 
+
+U1_DRIVER_PROPOSAL = "specifications/KERNEL-UNIFY-U1-driver-pin-amendment.md"
+U1_DRIVER_FREEZE = "4400083fcc99bb8fc6a847ec32db318102ef5fdf"
+U1_DRIVER_BINDINGS = "specifications/KERNEL-UNIFY-U1-driver-pin-bindings.json"
+U1_DRIVER_BINDINGS_SHA256 = "f871a0a0f7923a7f91cd55cbab5bee31dd47009a7d098e223cb20018bed82c23"
+U1_DRIVER_PATHS = {"FV1DUnifiedDriver.lean", "FV1DDriverStages.lean", "CaseFile/Schema.lean",
+                   "CaseFile/Sample.lean", "CaseFile.lean"}
+
+
+def u1_driver_pins():
+    if read_source(U1_DRIVER_PROPOSAL) != git_blob(U1_DRIVER_FREEZE, U1_DRIVER_PROPOSAL):
+        raise ValueError("U1 driver amendment differs from its frozen proposal")
+    original = read_source(U1_DRIVER_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U1_DRIVER_BINDINGS_SHA256:
+        raise ValueError("U1 driver binding record differs from its reviewed bytes")
+    record = json.loads(original)
+    if record["proposal_revision"] != U1_DRIVER_FREEZE or set(record["active_sha256"]) != U1_DRIVER_PATHS:
+        raise ValueError("U1 driver binding record differs from its frozen path scope")
+    bindings = {}
+    for path, digest in record["active_sha256"].items():
+        source = git_blob(record["source_revision"], path)
+        if hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError(f"U1 driver binding differs from the recorded source: {path}")
+        bindings[path] = source
+    return bindings
+
 def main(record_raw_types=False):
     os.chdir(ROOT)
     evidence = ROOT / "evidence"
@@ -1102,6 +1128,7 @@ def main(record_raw_types=False):
     forbidden_scanned = check_forbidden_tokens(
         [path for path in lean_sources if path.startswith(FORBIDDEN_ROOT + "/")], read_source)
     fv_indices = {}
+    active_u1_driver = u1_driver_pins()
     for milestone, stem, freeze in FV_CONTRACTS:
         for suffix in (".md", "-approval.md"):
             path = stem + suffix
@@ -1379,8 +1406,9 @@ def main(record_raw_types=False):
             for path, digest in reviewed["driver_baseline_sha256"].items():
                 baseline = git_blob(reviewed["driver_revision"], path)
                 mutable = not frozen and path in {"FVMain.lean", "RunOutput.lean"}
-                if hashlib.sha256(baseline).hexdigest() != digest or (not mutable and read_source(path) != baseline):
-                    raise ValueError(f"E1E driver differs from its baseline: {path}")
+                active = baseline if frozen else active_u1_driver.get(path, baseline)
+                if hashlib.sha256(baseline).hexdigest() != digest or (not mutable and read_source(path) != active):
+                    raise ValueError(f"E1E driver differs from its verified source: {path}")
             lean_source = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "src/lean"
             for path, digest in reviewed["toolchain_source_sha256"].items():
                 if hashlib.sha256((lean_source / path).read_bytes()).hexdigest() != digest:
@@ -1488,7 +1516,12 @@ def main(record_raw_types=False):
             for path in ("benchmarks/ReviewCases/md_burgers_2d_oracle.py", "CFDLean/Exec/PeriodicMUSCL.lean",
                          "CFDLean/Exec/PeriodicMUSCLRefinement.lean", "CFDLean/Exec/FixedMesh.lean",
                          "FV1DUnifiedDriver.lean"):
-                if read_source(path) != git_blob(revision, path):
+                baseline = git_blob(revision, path)
+                if path == "FV1DUnifiedDriver.lean":
+                    if baseline != git_blob("1cc3a42f38a24d7f77d655106a185441ac805ace", path):
+                        raise ValueError("MD-BURGERS-2D historical driver differs from the shared E1E baseline")
+                    baseline = active_u1_driver[path]
+                if read_source(path) != baseline:
                     raise ValueError(f"MD-BURGERS-2D inherited source differs from its pin: {path}")
             for result in results:
                 for name in result["declarations"]:
@@ -1638,6 +1671,7 @@ def main(record_raw_types=False):
     if "MD-BURGERS-2D" in fv_indices:
         files.extend(ROOT / path for path in ("reviews/MD-BURGERS-2D/Implementation_Acceptance.md",
                                               "reviews/MD-BURGERS-2D/Implementation_Evidence.md"))
+    files.append(ROOT / "reviews/KERNEL-UNIFY/U1-driver-implementation.md")
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

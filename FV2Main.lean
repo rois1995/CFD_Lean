@@ -113,20 +113,15 @@ private def parseCaseArgs : List String → Option String → Option Nat → Boo
   | arg :: _, _, _, _ => .error s!"unexpected case argument '{arg}'"
 
 def FV2Driver.physics {n : Nat} (mode : PeriodicMUSCL.Mode) (r : CaseFile.Planar.Resolved n)
-    (velocity : Area Float) (speed : Float) (integrator : CFDLean.Exec.FV1D.TimeIntegrator) :
+    (velocity : Area Float) (speed : Float) (_integrator : CFDLean.Exec.FV1D.TimeIntegrator) :
     FV1DDriver.Physics Float :=
   let mesh := r.grid.mesh
   let field (u : Array Float) : Values Float (n * n) :=
     Vector.ofFn fun i => u[i.val]!
   let fe := PeriodicMUSCL.forwardEuler mode 1 mesh r.seam velocity
-  let step := match integrator with
-    | .forwardEuler => fe
-    | .ssprk2 => PeriodicMUSCL.ssprk2 mode 1 mesh r.seam velocity
-    | .ssprk3 => PeriodicMUSCL.ssprk3 mode 1 mesh r.seam velocity
   ⟨Float.isFinite, "non-finite periodic state", fun _ => .ok (speed, 0),
     fun dt u => (fe dt (field u)).toArray,
-    fun a u b v => Array.zipWith (fun x y => a * x + b * y) u v,
-    fun dt u => (step dt (field u)).toArray⟩
+    fun a u b v => Array.zipWith (fun x y => a * x + b * y) u v⟩
 
 open FV1DDriver in
 private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
