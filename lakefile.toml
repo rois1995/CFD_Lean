@@ -126,3 +126,8 @@ root = "E1SharedPropagationReplay"
 name = "e1SharedSSPRK3Replay"
 srcDir = "benchmarks"
 root = "E1SharedSSPRK3Replay"
+
+[[lean_exe]]
+name = "e1SharedLimiterReplay"
+srcDir = "benchmarks"
+root = "E1SharedLimiterReplay"

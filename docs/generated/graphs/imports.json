@@ -379,6 +379,13 @@
       "path": "CFDLean/Exec/E1/SSPRK3Checker.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.SharedLimiter",
+      "label": "CFDLean.Exec.E1.SharedLimiter",
+      "module": "CFDLean.Exec.E1.SharedLimiter",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/SharedLimiter.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.SharedPropagation",
       "label": "CFDLean.Exec.E1.SharedPropagation",
       "module": "CFDLean.Exec.E1.SharedPropagation",
@@ -2297,6 +2304,13 @@
       "path": "benchmarks/E1SSPRK3Replay.lean"
     },
     {
+      "id": "benchmarks.E1SharedLimiterReplay",
+      "label": "benchmarks.E1SharedLimiterReplay",
+      "module": "benchmarks.E1SharedLimiterReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1SharedLimiterReplay.lean"
+    },
+    {
       "id": "benchmarks.E1SharedPropagationReplay",
       "label": "benchmarks.E1SharedPropagationReplay",
       "module": "benchmarks.E1SharedPropagationReplay",
@@ -3106,6 +3120,20 @@
     {
       "source": "CFDLean.Exec.E1.SSPRK3Checker",
       "target": "CFDLean.Exec.E1.PropagationChecker",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SharedLimiter",
+      "target": "CFDLean.Exec.E1.LimiterChecker",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SharedLimiter",
+      "target": "CFDLean.Exec.FV.SpatialCompatibility",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7354,6 +7382,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.E1.SharedLimiter",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.E1.SharedPropagation",
       "kind": "import",
       "source_layer": "Library",
@@ -8811,6 +8846,13 @@
     {
       "source": "benchmarks.E1SSPRK3Replay",
       "target": "CFDLean.Exec.E1.SSPRK3Checker",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.E1SharedLimiterReplay",
+      "target": "CFDLean.Exec.E1.SharedLimiter",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
