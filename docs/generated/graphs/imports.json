@@ -386,6 +386,13 @@
       "path": "CFDLean/Exec/E1/SharedPropagation.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.SharedSSPRK3",
+      "label": "CFDLean.Exec.E1.SharedSSPRK3",
+      "module": "CFDLean.Exec.E1.SharedSSPRK3",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/SharedSSPRK3.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.SharedStep",
       "label": "CFDLean.Exec.E1.SharedStep",
       "module": "CFDLean.Exec.E1.SharedStep",
@@ -2304,6 +2311,13 @@
       "path": "benchmarks/E1SharedReplay.lean"
     },
     {
+      "id": "benchmarks.E1SharedSSPRK3Replay",
+      "label": "benchmarks.E1SharedSSPRK3Replay",
+      "module": "benchmarks.E1SharedSSPRK3Replay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1SharedSSPRK3Replay.lean"
+    },
+    {
       "id": "benchmarks.E1TrajectoryReplay",
       "label": "benchmarks.E1TrajectoryReplay",
       "module": "benchmarks.E1TrajectoryReplay",
@@ -3105,6 +3119,20 @@
     },
     {
       "source": "CFDLean.Exec.E1.SharedPropagation",
+      "target": "CFDLean.Exec.FV.SpatialCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SharedSSPRK3",
+      "target": "CFDLean.Exec.E1.SSPRK3",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SharedSSPRK3",
       "target": "CFDLean.Exec.FV.SpatialCompatibility",
       "kind": "import",
       "source_layer": "Exec",
@@ -7333,6 +7361,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.E1.SharedSSPRK3",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.E1.SharedStep",
       "kind": "import",
       "source_layer": "Library",
@@ -8797,6 +8832,13 @@
     {
       "source": "benchmarks.E1SharedReplay",
       "target": "CFDLean.Exec.E1.SharedStep",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.E1SharedSSPRK3Replay",
+      "target": "CFDLean.Exec.E1.SharedSSPRK3",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

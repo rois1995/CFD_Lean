@@ -11718,6 +11718,19 @@
       ],
       "summary": "The accepted trace records the shared Burgers successor words and bounds the exact-real discrepancy at every prefix.",
       "source": "specifications/KERNEL-UNIFY-U3-E1P-results.json U3-E1P-B"
+    },
+    {
+      "name": "CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound",
+      "id": "U3-E1S-B",
+      "milestone": "U3-E1S",
+      "module": "CFDLean.Exec.E1.SharedSSPRK3",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The accepted trace records all five shared SSPRK3 stage observations and bounds the exact-real discrepancy at every prefix.",
+      "source": "specifications/KERNEL-UNIFY-U3-E1S-results.json U3-E1S-B"
     }
   ]
 }

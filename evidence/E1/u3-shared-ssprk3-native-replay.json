@@ -1,0 +1,453 @@
+{
+  "candidate": "8696d4f79a9670330da17a53be0156c1247ed381",
+  "tested_tree": "0c1549a1dd6b5ca2f580de892d01f87467de5a1a",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "platform": "Linux x86_64",
+  "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "lake_manifest_sha256": "15607fa372b965d83bd80517c694e8dddf7ea9841212572e828ca8814c9f0f06",
+  "build_command": [
+    "lake",
+    "build",
+    "--wfail",
+    "e1SSPRK3Replay",
+    "e1SharedSSPRK3Replay",
+    "fv1d"
+  ],
+  "commands": {
+    "legacy": [
+      ".lake/build/bin/e1SSPRK3Replay"
+    ],
+    "shared": [
+      ".lake/build/bin/e1SharedSSPRK3Replay"
+    ],
+    "oracle": [
+      "python3",
+      "benchmarks/ReviewCases/e1s_ssprk3_oracle.py"
+    ],
+    "driver": [
+      ".lake/build/bin/fv1d",
+      "--case",
+      "cases/burgers-sine-e1s.json",
+      "--e1s-budget",
+      "1/1000000000000",
+      "--output",
+      "{output_dir}",
+      "--snapshot-every",
+      "1"
+    ],
+    "structured_replay": [
+      ".lake/build/bin/e1SharedSSPRK3Replay",
+      "{structured_input}"
+    ]
+  },
+  "executable_sha256": {
+    "legacy": "3d26b2070c8843bda3fb757fe9776abe829bd5bf7dd722f3595e47950dd8a187",
+    "shared": "4a4955c1cb50ec622440b0e5a7acd56fb8afdf918f8a3242ab504364afac7d20",
+    "driver": "be451e4e568bd1a6be2b74bc508a8e630c448b2988d0a64a21b6f6cf9297c51b"
+  },
+  "exit_status": 0,
+  "oracle": {
+    "timestep_words": [
+      "3fd0000000000000",
+      "3fc0000000000000"
+    ],
+    "stage_words": [
+      [
+        [
+          "3feeaaaaaaaaaaab",
+          "3ffc555555555555",
+          "3fd1555555555555"
+        ],
+        [
+          "3fedaa38e38e38e4",
+          "3ff9e28e38e38e39",
+          "3fdd215555555555"
+        ],
+        [
+          "3fef6a8e38e38e39",
+          "3ffe78a38e38e38e",
+          "3fbd215555555555"
+        ],
+        [
+          "3fee36b50e699cf9",
+          "3ffb57de579d4ce8",
+          "3fd6331c84b7926f"
+        ],
+        [
+          "3feecf235ef11350",
+          "3ffce53ee513889a",
+          "3fcd997b5b9f6de9"
+        ]
+      ],
+      [
+        [
+          "3fee4910fd65f030",
+          "3ffb95e4853df10f",
+          "3fd5164bf03c5b60"
+        ],
+        [
+          "3fedd5db13ae5d75",
+          "3ffa77e2982c68b1",
+          "3fda74bf77f1a24d"
+        ],
+        [
+          "3fee90d14c2065d9",
+          "3ffc49e7d1d9c0a0",
+          "3fd1b6be205831cb"
+        ],
+        [
+          "3fee134afc1ccd96",
+          "3ffb11eef8e9fbf1",
+          "3fd791ae241e750e"
+        ],
+        [
+          "3fee51e872638f7e",
+          "3ffbadb447a28028",
+          "3fd4a55dfcaee05a"
+        ]
+      ]
+    ],
+    "prefix_bounds": [
+      "0/1",
+      "57/9007199254740992",
+      "57/4503599627370496"
+    ]
+  },
+  "shared": {
+    "coefficient_words": [
+      "3fe8000000000000",
+      "3fd0000000000000",
+      "3fd5555555555555",
+      "3fe5555555555555"
+    ],
+    "timestep_words": [
+      "3fd0000000000000",
+      "3fc0000000000000"
+    ],
+    "stage_words": [
+      [
+        [
+          "3feeaaaaaaaaaaab",
+          "3ffc555555555555",
+          "3fd1555555555555"
+        ],
+        [
+          "3fedaa38e38e38e4",
+          "3ff9e28e38e38e39",
+          "3fdd215555555555"
+        ],
+        [
+          "3fef6a8e38e38e39",
+          "3ffe78a38e38e38e",
+          "3fbd215555555555"
+        ],
+        [
+          "3fee36b50e699cf9",
+          "3ffb57de579d4ce8",
+          "3fd6331c84b7926f"
+        ],
+        [
+          "3feecf235ef11350",
+          "3ffce53ee513889a",
+          "3fcd997b5b9f6de9"
+        ]
+      ],
+      [
+        [
+          "3fee4910fd65f030",
+          "3ffb95e4853df10f",
+          "3fd5164bf03c5b60"
+        ],
+        [
+          "3fedd5db13ae5d75",
+          "3ffa77e2982c68b1",
+          "3fda74bf77f1a24d"
+        ],
+        [
+          "3fee90d14c2065d9",
+          "3ffc49e7d1d9c0a0",
+          "3fd1b6be205831cb"
+        ],
+        [
+          "3fee134afc1ccd96",
+          "3ffb11eef8e9fbf1",
+          "3fd791ae241e750e"
+        ],
+        [
+          "3fee51e872638f7e",
+          "3ffbadb447a28028",
+          "3fd4a55dfcaee05a"
+        ]
+      ]
+    ],
+    "prefix_bounds": [
+      "0/1",
+      "57/9007199254740992",
+      "57/4503599627370496"
+    ],
+    "per_cell_prefix_bounds": [
+      "0/1",
+      "19/9007199254740992",
+      "19/4503599627370496"
+    ]
+  },
+  "structured": {
+    "input": {
+      "dx": 4598175219545276416,
+      "radius": 4608115144822595046,
+      "initial": [
+        4608115144822595046,
+        4608115144822595046,
+        13820001865325932336,
+        13820001865325932344
+      ],
+      "coefficients": [
+        4604930618986332160,
+        4598175219545276416,
+        4599676419421066581,
+        4604180019048437077
+      ],
+      "steps": [
+        {
+          "dt": 4586130267580291318,
+          "budgets": [
+            [
+              1,
+              1000000000000
+            ],
+            [
+              1,
+              1000000000000
+            ],
+            [
+              1,
+              1000000000000
+            ],
+            [
+              1,
+              1000000000000
+            ],
+            [
+              1,
+              1000000000000
+            ]
+          ]
+        },
+        {
+          "dt": 4586130267580291318,
+          "budgets": [
+            [
+              1,
+              1000000000000
+            ],
+            [
+              1,
+              1000000000000
+            ],
+            [
+              1,
+              1000000000000
+            ],
+            [
+              1,
+              1000000000000
+            ],
+            [
+              1,
+              1000000000000
+            ]
+          ]
+        }
+      ]
+    },
+    "driver": {
+      "coefficient_words": [
+        "3fe8000000000000",
+        "3fd0000000000000",
+        "3fd5555555555555",
+        "3fe5555555555555"
+      ],
+      "timestep_words": [
+        "3fa5352e14ca58f6",
+        "3fa5352e14ca58f6"
+      ],
+      "stage_words": [
+        [
+          [
+            "3ff01d1c000c6ab3",
+            "3ff1fcfc51f2f857",
+            "bf7d1c000c6ab2e0",
+            "bfbfcfc51f2f857a"
+          ],
+          [
+            "3febe6b186067cc8",
+            "3ff0ccc23542f6f7",
+            "3fc30b1318a283ef",
+            "bfb217d5b5a85d8f"
+          ],
+          [
+            "3ff1f91197308606",
+            "3ff2af6bf3c0742a",
+            "bfbe3e2cdaaa24d0",
+            "bfc624d5ea32bf1c"
+          ],
+          [
+            "3fee74960f364676",
+            "3ff173e75ee6eca6",
+            "3faf19718dd80f9c",
+            "bfba6fdf2f0d05dc"
+          ],
+          [
+            "3ff096f716274c1e",
+            "3ff212b4a5af27bb",
+            "bf9d3a0232d7be5c",
+            "bfc1a61d9858a706"
+          ]
+        ],
+        [
+          [
+            "3fec8fe234ea4d9c",
+            "3ff0e98a97fc3295",
+            "3fc0b8f0f2ac15ee",
+            "bfb4899d0c6dc218"
+          ],
+          [
+            "3fe93fa96ff6eefb",
+            "3fefcd200da6de9e",
+            "3fd05a0183b4be8c",
+            "bfa39ca3f782ce0b"
+          ],
+          [
+            "3fef325cfd38adec",
+            "3ff187ab7df839a0",
+            "3fa5be42345895b6",
+            "bfbcecc0e375544a"
+          ],
+          [
+            "3feb2961660b5cf7",
+            "3ff0743360460135",
+            "3fc7c818e8922748",
+            "bfb01e7305df49aa"
+          ],
+          [
+            "3fed2ae5a821c60e",
+            "3ff0fe5e77690e0c",
+            "3fbd45f65c8639d8",
+            "bfb6830b14254b20"
+          ]
+        ]
+      ],
+      "prefix_bounds": [
+        "0/1",
+        "79230153356177160396522465961/29710560942849126597578981376000000000000",
+        "79230153356177160396522465961/14855280471424563298789490688000000000000"
+      ],
+      "per_cell_prefix_bounds": [
+        "0/1",
+        "79230153356177160396522465961/7427640235712281649394745344000000000000",
+        "79230153356177160396522465961/3713820117856140824697372672000000000000"
+      ]
+    },
+    "shared": {
+      "coefficient_words": [
+        "3fe8000000000000",
+        "3fd0000000000000",
+        "3fd5555555555555",
+        "3fe5555555555555"
+      ],
+      "timestep_words": [
+        "3fa5352e14ca58f6",
+        "3fa5352e14ca58f6"
+      ],
+      "stage_words": [
+        [
+          [
+            "3ff01d1c000c6ab3",
+            "3ff1fcfc51f2f857",
+            "bf7d1c000c6ab2e0",
+            "bfbfcfc51f2f857a"
+          ],
+          [
+            "3febe6b186067cc8",
+            "3ff0ccc23542f6f7",
+            "3fc30b1318a283ef",
+            "bfb217d5b5a85d8f"
+          ],
+          [
+            "3ff1f91197308606",
+            "3ff2af6bf3c0742a",
+            "bfbe3e2cdaaa24d0",
+            "bfc624d5ea32bf1c"
+          ],
+          [
+            "3fee74960f364676",
+            "3ff173e75ee6eca6",
+            "3faf19718dd80f9c",
+            "bfba6fdf2f0d05dc"
+          ],
+          [
+            "3ff096f716274c1e",
+            "3ff212b4a5af27bb",
+            "bf9d3a0232d7be5c",
+            "bfc1a61d9858a706"
+          ]
+        ],
+        [
+          [
+            "3fec8fe234ea4d9c",
+            "3ff0e98a97fc3295",
+            "3fc0b8f0f2ac15ee",
+            "bfb4899d0c6dc218"
+          ],
+          [
+            "3fe93fa96ff6eefb",
+            "3fefcd200da6de9e",
+            "3fd05a0183b4be8c",
+            "bfa39ca3f782ce0b"
+          ],
+          [
+            "3fef325cfd38adec",
+            "3ff187ab7df839a0",
+            "3fa5be42345895b6",
+            "bfbcecc0e375544a"
+          ],
+          [
+            "3feb2961660b5cf7",
+            "3ff0743360460135",
+            "3fc7c818e8922748",
+            "bfb01e7305df49aa"
+          ],
+          [
+            "3fed2ae5a821c60e",
+            "3ff0fe5e77690e0c",
+            "3fbd45f65c8639d8",
+            "bfb6830b14254b20"
+          ]
+        ]
+      ],
+      "prefix_bounds": [
+        "0/1",
+        "79230153356177160396522465961/29710560942849126597578981376000000000000",
+        "79230153356177160396522465961/14855280471424563298789490688000000000000"
+      ],
+      "per_cell_prefix_bounds": [
+        "0/1",
+        "79230153356177160396522465961/7427640235712281649394745344000000000000",
+        "79230153356177160396522465961/3713820117856140824697372672000000000000"
+      ]
+    },
+    "input_words_sha256": "ae5a2ff8c5f095702e3ca7b0d84913b0e63d74b31cc9ccf0f2000cb8ddbfa448",
+    "trace_sha256": "68ada18ef529180610908ddba3748cea010c75b41c7c77d946ed022e1ae227ce"
+  },
+  "rejected_cases": [
+    "CFL",
+    "box",
+    "nonfinite input",
+    "wrong coefficient word",
+    "wrong stage word",
+    "step count",
+    "cell size",
+    "zero Euler budget",
+    "zero affine budget"
+  ]
+}

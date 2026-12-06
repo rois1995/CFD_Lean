@@ -338,6 +338,12 @@
       <data key="node_module">CFDLean.Exec.E1.SharedPropagation</data>
       <data key="node_path">CFDLean/Exec/E1/SharedPropagation.lean</data>
     </node>
+    <node id="CFDLean.Exec.E1.SharedSSPRK3">
+      <data key="node_label">CFDLean.Exec.E1.SharedSSPRK3</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.SharedSSPRK3</data>
+      <data key="node_path">CFDLean/Exec/E1/SharedSSPRK3.lean</data>
+    </node>
     <node id="CFDLean.Exec.E1.SharedStep">
       <data key="node_label">CFDLean.Exec.E1.SharedStep</data>
       <data key="node_layer">Exec</data>
@@ -1982,6 +1988,12 @@
       <data key="node_module">benchmarks.E1SharedReplay</data>
       <data key="node_path">benchmarks/E1SharedReplay.lean</data>
     </node>
+    <node id="benchmarks.E1SharedSSPRK3Replay">
+      <data key="node_label">benchmarks.E1SharedSSPRK3Replay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.E1SharedSSPRK3Replay</data>
+      <data key="node_path">benchmarks/E1SharedSSPRK3Replay.lean</data>
+    </node>
     <node id="benchmarks.E1TrajectoryReplay">
       <data key="node_label">benchmarks.E1TrajectoryReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -2588,6 +2600,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.E1.SharedPropagation" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.SharedSSPRK3" target="CFDLean.Exec.E1.SSPRK3">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.SharedSSPRK3" target="CFDLean.Exec.FV.SpatialCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5607,6 +5629,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.E1.SharedSSPRK3">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.E1.SharedStep">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -6653,6 +6680,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1SharedReplay" target="CFDLean.Exec.E1.SharedStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.E1SharedSSPRK3Replay" target="CFDLean.Exec.E1.SharedSSPRK3">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
