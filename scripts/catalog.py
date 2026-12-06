@@ -14,7 +14,7 @@ README = "catalog/README.md"
 LAYERS = ("Foundations", "Geometry", "Discrete operators", "Entropy framework", "Physics models", "Schemes", "Time",
           "Execution")
 MILESTONES = ("M1", "M2", "M3", "M4", "M5", "MC-N", "B0", "B1", "B2", "B3", "B4", "E0", "E0b", "B3b", "E0c", "JST1", "FV1D", "FVP", "FVA", "FVN",
-              "FVNA", "E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "FV1D-U")
+              "FVNA", "E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "FV1D-U", "KU2")
 STATUSES = ("accepted", "pending", "candidate")
 METHOD_SETS = (("FEM",), ("FVM",), ("FEM", "FVM"), ("method-free",))
 
@@ -68,6 +68,9 @@ Burgers Rusanov flux (Schemes), the Forward Euler step, its stability under a CF
 Runge-Kutta composition and the multi-step results (Time), the entropy certificates of a two-point flux and the
 semidiscrete entropy inequalities (Entropy framework), the refinement of the executable array kernel (Execution). `FVM` marks the periodic finite-volume statements; the
 generic time-stepping statements are `method-free`.
+
+**U2.** KU2 lists the accepted indexed 2D layer, compatibility and exact-real refinement theorems.
+The binary replay and driver controls are recorded separately under KU2-D.
 
 **Shared results.** A theorem can support a second result ID. Both IDs appear on its catalog row
 and the declaration has one raw-type pin.

@@ -70,7 +70,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
-                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted"}
+                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -255,7 +255,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "ed5280cdf912eaad469851c407baf8a05e700c78faf0f596c2080c2dc7de8154"
+RAW_TYPES_SHA256 = "1d448aa6efcfa8917bfa0cb49e57a8b6f3b18ee5b7287ecadb6adc0154afeba7"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1041,6 +1041,40 @@ def check_u2_driver_pins():
             raise ValueError(f"U2 inherited decoder differs from its pin: {path}")
 
 
+U2_SCOPE = "specifications/KERNEL-UNIFY-U2-proposal.md"
+U2_SCOPE_FREEZE = "319a030f163cbc51c4377881148c8c39096b4cf4"
+U2_ACCEPTED_HEAD = "5b11896d58ef9f3bc23ab1e5e91e5b77cb30c42d"
+U2_RESULTS = "specifications/KERNEL-UNIFY-U2-results.json"
+U2_ACCEPTANCE = "reviews/KERNEL-UNIFY/U2-Acceptance.md"
+U2_REPLAY = "reviews/KERNEL-UNIFY/U2-native-replay.jsonl"
+
+
+def u2_catalog_index():
+    scope = read_source(U2_SCOPE)
+    if scope != git_blob(U2_SCOPE_FREEZE, U2_SCOPE):
+        raise ValueError("U2 contract differs from its frozen proposal")
+    record = json.loads(read_source(U2_RESULTS))
+    if (record["scope"], record["baseline"], record["status"], record["accepted_revision"],
+            record["acceptance"]) != (U2_SCOPE, U2_DRIVER_BASELINE, "accepted", U2_ACCEPTED_HEAD, U2_ACCEPTANCE):
+        raise ValueError("U2 acceptance record differs from the accepted scope")
+    if U2_ACCEPTED_HEAD.encode() not in read_source(U2_ACCEPTANCE):
+        raise ValueError("U2 acceptance is missing the reviewed head")
+    check_result_ids(record, scope.decode(), "KU2")
+    for result in record["results"]:
+        if bool(result["declarations"]) != (result["id"] != "KU2-D"):
+            raise ValueError("U2 requires theorem bindings for KU2-L/E/R and replay evidence for KU2-D")
+    report = read_source(U2_REPLAY)
+    if record["native_replay"] != {"path": U2_REPLAY, "sha256": hashlib.sha256(report).hexdigest()}:
+        raise ValueError("U2 replay archive differs from the accepted evidence")
+    provenance, *cases = (json.loads(line) for line in report.splitlines())
+    if (provenance["baseline"] != U2_DRIVER_BASELINE or
+            len(cases) != len({case["case"] for case in cases}) or
+            sum(case["exit"] == 0 for case in cases) != 19 or len(cases) != 20 or
+            cases[-1]["case"] != "burgers2d-stage-stop" or cases[-1]["exit"] != 2 or cases[-1]["files"] <= 0):
+        raise ValueError("U2 replay inventory or disposition differs from the frozen gate")
+    return catalog_index("KU2", record)
+
+
 def main(record_raw_types=False):
     os.chdir(ROOT)
     evidence = ROOT / "evidence"
@@ -1622,6 +1656,7 @@ def main(record_raw_types=False):
             fv_indices[milestone] = e1s_catalog_index(record, fv_indices["E1P"])
         else:
             fv_indices[milestone] = catalog_index(milestone, record)
+    fv_indices["KU2"] = u2_catalog_index()
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
     for milestone, index in [(m, catalog_index(m, r)) for m, r in
                              [("M2", contract), ("M3", m3), ("M4", m4), ("M5", m5), ("MC-N", mcn)] + list(
@@ -1703,7 +1738,7 @@ def main(record_raw_types=False):
     if "MD-BURGERS-2D" in fv_indices:
         files.extend(ROOT / path for path in ("reviews/MD-BURGERS-2D/Implementation_Acceptance.md",
                                               "reviews/MD-BURGERS-2D/Implementation_Evidence.md"))
-    files.append(ROOT / "reviews/KERNEL-UNIFY/U1-driver-implementation.md")
+    files.extend(ROOT / path for path in ("reviews/KERNEL-UNIFY/U1-driver-implementation.md", U2_ACCEPTANCE, U2_REPLAY))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

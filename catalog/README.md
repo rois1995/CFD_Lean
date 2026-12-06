@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-849 promised theorems, grouped by layer.
+897 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -52,6 +52,9 @@ Runge-Kutta composition and the multi-step results (Time), the entropy certifica
 semidiscrete entropy inequalities (Entropy framework), the refinement of the executable array kernel (Execution). `FVM` marks the periodic finite-volume statements; the
 generic time-stepping statements are `method-free`.
 
+**U2.** KU2 lists the accepted indexed 2D layer, compatibility and exact-real refinement theorems.
+The binary replay and driver controls are recorded separately under KU2-D.
+
 **Shared results.** A theorem can support a second result ID. Both IDs appear on its catalog row
 and the declaration has one raw-type pin.
 
@@ -71,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 220 | 0 | 202 | 0 | 18 |
-| **Total** | 849 | 17 | 613 | 30 | 189 |
+| Execution | 268 | 0 | 250 | 0 | 18 |
+| **Total** | 897 | 17 | 661 | 30 | 189 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 643 |
+| FVM | 691 |
 | method-free | 189 |
 
 | Milestone | Status | Theorems |
@@ -112,6 +115,7 @@ that this file equals the generated text. Do not edit by hand.
 | FGA | accepted | 4 |
 | E2 | accepted | 6 |
 | FV1D-U | accepted | 27 |
+| KU2 | accepted | 48 |
 
 ## Foundations (12)
 
@@ -777,7 +781,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (220)
+## Execution (268)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1001,3 +1005,51 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Restart.local_ssprk3_contraction` | E1W-B-2 | FVM | accepted | Three checked stage rectangles give L¹ contraction for the Shu–Osher step. |
 | `CFDLean.Exec.E1.Restart.exact_local_defect` | E1W-B-2 | FVM | accepted | The rational restart defect equals the corresponding exact-real L¹ discrepancy. |
 | `CFDLean.Exec.E1.Restart.check_sound` | E1W-B-3 | FVM | accepted | Accepted traces bind native words and bound the weighted and per-cell error at each prefix. |
+| `CFDLean.Exec.FV.liftCells_eq_withComponents_const` | KU2-L | FVM | accepted | The stored scalar lift equals the component lift with a constant reconstruction family. |
+| `CFDLean.Exec.FV.lift_eq_withComponents_const` | KU2-L | FVM | accepted | The scalar incidence trace is the constant-family specialization of the component lift. |
+| `CFDLean.Exec.FV.liftCells_get_eq_withComponents_const` | KU2-L | FVM | accepted | The stored trace lookup agrees with the constant-family component lift. |
+| `CFDLean.Exec.FV.Indexed2D.incidenceFold_eq` | KU2-L | FVM | accepted | The shared ordered incidence fold agrees with the indexed interior and boundary folds. |
+| `CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric` | KU2-L | FVM | accepted | The shared signed scatter preserves the legacy interior and boundary order. |
+| `CFDLean.Exec.FV.cellRateMaximum_eq_ok` | KU2-L | FVM | accepted | After face and cell validation, the checked scan reads the pure cell-rate maximum. |
+| `CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric` | KU2-E | FVM | accepted | The shared reconstruction uses the legacy indexed raw gradients. |
+| `CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric` | KU2-E | FVM | accepted | The shared Barth–Jespersen factors agree with the indexed factors. |
+| `CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy` | KU2-E | FVM | accepted | The per-incidence reconstruction agrees with the legacy scalar trace. |
+| `CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy` | KU2-E | FVM | accepted | Supplied factors give the legacy trace on each incidence. |
+| `CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric` | KU2-E | FVM | accepted | On the scalar instance, the shared lift gives the ordered legacy face pair. |
+| `CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric` | KU2-E | FVM | accepted | The face-rate capability reads the legacy Burgers dissipation on the shared traces. |
+| `CFDLean.Exec.FV.Fixed2D.transfers_eqGeneric` | KU2-E | FVM | accepted | The first-order shared lift gives the legacy interior and exterior transfer arrays. |
+| `CFDLean.Exec.FV.Fixed2D.advance_eqGeneric` | KU2-E | FVM | accepted | The shared update with supplied transfers agrees with the indexed legacy advance. |
+| `CFDLean.Exec.FV.Fixed2D.step_eqGeneric` | KU2-E | FVM | accepted | The shared first-order step agrees on cell values and both diagnostic transfer arrays. |
+| `CFDLean.Exec.FV.Fixed2D.flux_eqGeneric` | KU2-E | FVM | accepted | The generic Rusanov transfer gives the legacy fixed Euler flux. |
+| `CFDLean.Exec.FV.Fixed2D.eulerTransfer_eq_legacy` | KU2-E | FVM | accepted | The fixed Euler compatibility profile uses the legacy transfer. |
+| `CFDLean.Exec.FV.Periodic2D.flux_eqGeneric` | KU2-E | FVM | accepted | The periodic Burgers profile preserves the legacy flux operation order. |
+| `CFDLean.Exec.FV.Periodic2D.transfers_eqGeneric` | KU2-E | FVM | accepted | The shared lifted transfer array agrees with the array assembled from the legacy traces. |
+| `CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric` | KU2-E | FVM | accepted | Supplied factors give the legacy pair through the shared positioned lift. |
+| `CFDLean.Exec.FV.Periodic2D.advance_eqGeneric` | KU2-E | FVM | accepted | The periodic indexed update preserves the legacy scatter and advance. |
+| `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_eqGeneric` | KU2-E | FVM | accepted | The shared periodic advection FE step equals the legacy step. |
+| `CFDLean.Exec.FV.Periodic2D.advectionSSPRK2_eqGeneric` | KU2-E | FVM | accepted | The shared SSPRK2 tableau agrees with the legacy periodic advection schedule. |
+| `CFDLean.Exec.FV.Periodic2D.advectionSSPRK3_eqGeneric` | KU2-E | FVM | accepted | The shared SSPRK3 tableau agrees with the legacy periodic advection schedule. |
+| `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_eqGeneric` | KU2-E | FVM | accepted | The shared periodic Burgers FE step equals the legacy step. |
+| `CFDLean.Exec.FV.Periodic2D.burgersSSPRK2_eqGeneric` | KU2-E | FVM | accepted | The shared SSPRK2 tableau agrees with the legacy periodic Burgers schedule. |
+| `CFDLean.Exec.FV.Periodic2D.burgersSSPRK3_eqGeneric` | KU2-E | FVM | accepted | The shared SSPRK3 tableau agrees with the legacy periodic Burgers schedule. |
+| `CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric` | KU2-E | FVM | accepted | The shared Burgers transfer array agrees with the supplied-factor legacy array. |
+| `CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_eqGeneric` | KU2-E | FVM | accepted | The shared Burgers FE update agrees with the supplied-factor legacy step. |
+| `CFDLean.Exec.FV.Periodic2D.burgersSSPRK2With_eqGeneric` | KU2-E | FVM | accepted | A fixed supplied Burgers factor field gives the legacy SSPRK2 update. |
+| `CFDLean.Exec.FV.Periodic2D.burgersSSPRK3With_eqGeneric` | KU2-E | FVM | accepted | A fixed supplied Burgers factor field gives the legacy SSPRK3 update. |
+| `CFDLean.Exec.FV.Periodic2D.blend_eqGeneric` | KU2-E | FVM | accepted | The model blend agrees with the legacy periodic vector blend. |
+| `CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_legacy` | KU2-E | FVM | accepted | Valid face and cell data give the legacy Burgers speed and first maximizing slot. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric` | KU2-E | FVM | accepted | The shared fold gives the legacy cellwise normalized Burgers rates. |
+| `CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric` | KU2-E | FVM | accepted | The legacy speed uses the shared first-on-tie maximum followed by the same scaling. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric` | KU2-E | FVM | accepted | Over the reals the oriented cell rate gives the legacy logical speed on sheared periodic cells. |
+| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric` | KU2-E | FVM | accepted | The exact-real periodic advection reduction returns the logical speed and first slot. |
+| `CFDLean.Exec.FV.lift_scalar` | KU2-R | FVM | accepted | With the scalar coordinate view and accepted traces, lifting preserves scalar reconstruction. |
+| `CFDLean.Exec.FV.Fixed2D.scalarStep_refines` | KU2-R | FVM | accepted | The shared scalar fixture step refines the exact-real geometry step. |
+| `CFDLean.Exec.FV.Fixed2D.eulerStep_refines` | KU2-R | FVM | accepted | The shared Euler fixture step refines the exact-real fixed-mesh Euler step. |
+| `CFDLean.Exec.FV.Fixed2D.advance_refines` | KU2-R | FVM | accepted | The shared indexed update refines the exact-real fixed-mesh update. |
+| `CFDLean.Exec.FV.Fixed2D.advance_amount_balance` | KU2-R | FVM | accepted | The exact-real amount changes by the signed boundary transfer times the timestep. |
+| `CFDLean.Exec.FV.Periodic2D.generatedVertices_refine` | KU2-R | FVM | accepted | Generated indexed vertices agree with the exact-real periodic geometry in vertex order. |
+| `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines` | KU2-R | FVM | accepted | Periodic advection FE refines the exact-real reconstructed reference. |
+| `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines` | KU2-R | FVM | accepted | Both periodic advection SSP readouts refine the exact-real schedule. |
+| `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines` | KU2-R | FVM | accepted | Periodic Burgers FE refines the exact-real reconstructed reference. |
+| `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines` | KU2-R | FVM | accepted | Both periodic Burgers SSP readouts refine the exact-real schedule. |
+| `CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero` | KU2-R | FVM | accepted | Over the reals zero supplied Burgers factors recover the first-order step. |
