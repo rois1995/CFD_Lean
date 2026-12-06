@@ -53,6 +53,7 @@ digraph {
   "CFDLean.Exec.E1.RestartTrajectory" [label="CFDLean.Exec.E1.RestartTrajectory", layer="Exec", module="CFDLean.Exec.E1.RestartTrajectory", path="CFDLean/Exec/E1/RestartTrajectory.lean"];
   "CFDLean.Exec.E1.SSPRK3" [label="CFDLean.Exec.E1.SSPRK3", layer="Exec", module="CFDLean.Exec.E1.SSPRK3", path="CFDLean/Exec/E1/SSPRK3.lean"];
   "CFDLean.Exec.E1.SSPRK3Checker" [label="CFDLean.Exec.E1.SSPRK3Checker", layer="Exec", module="CFDLean.Exec.E1.SSPRK3Checker", path="CFDLean/Exec/E1/SSPRK3Checker.lean"];
+  "CFDLean.Exec.E1.SharedInterval" [label="CFDLean.Exec.E1.SharedInterval", layer="Exec", module="CFDLean.Exec.E1.SharedInterval", path="CFDLean/Exec/E1/SharedInterval.lean"];
   "CFDLean.Exec.E1.SharedLimiter" [label="CFDLean.Exec.E1.SharedLimiter", layer="Exec", module="CFDLean.Exec.E1.SharedLimiter", path="CFDLean/Exec/E1/SharedLimiter.lean"];
   "CFDLean.Exec.E1.SharedPropagation" [label="CFDLean.Exec.E1.SharedPropagation", layer="Exec", module="CFDLean.Exec.E1.SharedPropagation", path="CFDLean/Exec/E1/SharedPropagation.lean"];
   "CFDLean.Exec.E1.SharedSSPRK3" [label="CFDLean.Exec.E1.SharedSSPRK3", layer="Exec", module="CFDLean.Exec.E1.SharedSSPRK3", path="CFDLean/Exec/E1/SharedSSPRK3.lean"];
@@ -328,6 +329,7 @@ digraph {
   "benchmarks.E1NativeReplay" [label="benchmarks.E1NativeReplay", layer="Benchmarks", module="benchmarks.E1NativeReplay", path="benchmarks/E1NativeReplay.lean"];
   "benchmarks.E1PropagationReplay" [label="benchmarks.E1PropagationReplay", layer="Benchmarks", module="benchmarks.E1PropagationReplay", path="benchmarks/E1PropagationReplay.lean"];
   "benchmarks.E1SSPRK3Replay" [label="benchmarks.E1SSPRK3Replay", layer="Benchmarks", module="benchmarks.E1SSPRK3Replay", path="benchmarks/E1SSPRK3Replay.lean"];
+  "benchmarks.E1SharedIntervalReplay" [label="benchmarks.E1SharedIntervalReplay", layer="Benchmarks", module="benchmarks.E1SharedIntervalReplay", path="benchmarks/E1SharedIntervalReplay.lean"];
   "benchmarks.E1SharedLimiterReplay" [label="benchmarks.E1SharedLimiterReplay", layer="Benchmarks", module="benchmarks.E1SharedLimiterReplay", path="benchmarks/E1SharedLimiterReplay.lean"];
   "benchmarks.E1SharedPropagationReplay" [label="benchmarks.E1SharedPropagationReplay", layer="Benchmarks", module="benchmarks.E1SharedPropagationReplay", path="benchmarks/E1SharedPropagationReplay.lean"];
   "benchmarks.E1SharedReplay" [label="benchmarks.E1SharedReplay", layer="Benchmarks", module="benchmarks.E1SharedReplay", path="benchmarks/E1SharedReplay.lean"];
@@ -445,6 +447,8 @@ digraph {
   "CFDLean.Exec.E1.SSPRK3" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SSPRK3" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SSPRK3Checker" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.SharedInterval" -> "CFDLean.Exec.E1.IntervalTrajectory" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.SharedInterval" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedLimiter" -> "CFDLean.Exec.E1.LimiterChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedLimiter" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedPropagation" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1053,6 +1057,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.RestartSoundness" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.SSPRK3" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.E1.SharedInterval" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.SharedLimiter" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.SharedPropagation" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.E1.SharedSSPRK3" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1263,6 +1268,8 @@ digraph {
   "benchmarks.E1NativeReplay" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1PropagationReplay" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SSPRK3Replay" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.E1SharedIntervalReplay" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.E1SharedIntervalReplay" -> "CFDLean.Exec.E1.SharedInterval" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SharedLimiterReplay" -> "CFDLean.Exec.E1.SharedLimiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SharedPropagationReplay" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SharedPropagationReplay" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
