@@ -435,6 +435,13 @@
       "path": "CFDLean/Exec/FV/EulerCompatibility.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Indexed2D",
+      "label": "CFDLean.Exec.FV.Indexed2D",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Indexed2D.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Instances.Advection",
       "label": "CFDLean.Exec.FV.Instances.Advection",
       "module": "CFDLean.Exec.FV.Instances.Advection",
@@ -2374,6 +2381,13 @@
       "path": "benchmarks/ReviewCases/GradedWeno.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.Indexed2D",
+      "label": "benchmarks.ReviewCases.Indexed2D",
+      "module": "benchmarks.ReviewCases.Indexed2D",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/Indexed2D.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.OrientedTriangles",
       "label": "benchmarks.ReviewCases.OrientedTriangles",
       "module": "benchmarks.ReviewCases.OrientedTriangles",
@@ -3134,6 +3148,20 @@
     {
       "source": "CFDLean.Exec.FV.EulerCompatibility",
       "target": "CFDLean.Exec.FV.TimeCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Indexed2D",
+      "target": "CFDLean.Exec.FV.Kernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Indexed2D",
+      "target": "CFDLean.Exec.FixedMesh",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7123,6 +7151,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.FV.Indexed2D",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.FV.Instances.Burgers",
       "kind": "import",
       "source_layer": "Library",
@@ -8639,6 +8674,34 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Discrete"
+    },
+    {
+      "source": "benchmarks.ReviewCases.Indexed2D",
+      "target": "CFDLean.Exec.FV.Indexed2D",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.Indexed2D",
+      "target": "CFDLean.Exec.FV.Instances.Advection",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.Indexed2D",
+      "target": "CFDLean.Exec.FixedMeshFixtures",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.Indexed2D",
+      "target": "CFDLean.Exec.PeriodicMesh2D",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.PeriodicBurgers",
