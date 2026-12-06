@@ -149,4 +149,5 @@ import CFDLean.Exec.FV.TimeCompatibility
 import CFDLean.Exec.FV.SpatialCompatibility
 import CFDLean.Exec.FV.PeriodicRefinement
 import CFDLean.Exec.FV.Periodic2DRates
+import CFDLean.Exec.FV.Periodic2DAdvectionRate
 import CFDLean.Exec.FV.EulerCompatibility

@@ -83,17 +83,34 @@ private def burgersRatesAgree : Bool :=
     (fun i => (i : Rat)) (1 / 2)).mesh
   let m := Indexed2D.mesh grid periodicTopology
   let indices := Indexed2D.cellIndex grid periodicTopology
-  let coefficients : Mesh2D.Values Rat 8 := #v[1, 0, 3, 2, 1, 3, 1, 4]
+  let seam := Mesh2D.Periodic.generateSeam (N := 2) (by decide)
+    (fun i => (i : Rat)) (1 / 2)
+  let means : Mesh2D.Values Rat 4 := #v[1, 2, -1, 3]
+  let pairs := Mesh2D.PeriodicMUSCL.traces .musclBJ 1 grid seam means
+  let saved := Mesh2D.PeriodicBurgers.stageDissipations .musclBJ 1 grid seam means
+  let coefficients : Mesh2D.Values Rat 8 := _root_.Vector.ofFn fun f => saved[f].2.2
   let legacy := Mesh2D.PeriodicBurgers.localRates grid coefficients
-  let face := Indexed2D.faceValues coefficients.get Fin.elim0
-  let shared := cellRates (m := m) indices 2 face
+  let shared := cellRates (m := m) indices 2 (Indexed2D.faceValues coefficients.get Fin.elim0)
   let expected := Mesh2D.PeriodicBurgers.speed (1 / 2) legacy
   shared.toArray == legacy.toArray &&
     (match cellRateMaximum (m := m) indices 2 (fun _ => true)
-      (fun _ (rate : Rat) _ => some rate) (fun f => (face f, face f)) with
-    | .ok (maximum, slot) => (maximum / 2, slot) == expected
+      (Mesh2D.PeriodicBurgers.faceRate (fun _ => true)) (Indexed2D.faceValues pairs.get Fin.elim0) with
+    | .ok (maximum, slot) => ((1 / 2) * maximum, slot) == expected
     | .error _ => false)
 
 #guard burgersRatesAgree
+
+private def shearedAdvectionRate : Rat × Nat :=
+  let grid := (Mesh2D.Periodic.generate (N := 2) (by decide)
+    (fun i => (i : Rat)) (1 / 2)).mesh
+  let m := Indexed2D.mesh grid periodicTopology
+  let indices := Indexed2D.cellIndex grid periodicTopology
+  let coefficients (face : m.Face) :=
+    let area := m.area face
+    Scalar.abs (2 * area.1 - 3 * area.2)
+  let maximum := maximumCellRate (cellRates (m := m) indices 2 coefficients)
+  ((1 / 2) * maximum.1, maximum.2)
+
+#guard shearedAdvectionRate == (13 / 2, 0)
 
 end CFDLean.ReviewCases.Indexed2D

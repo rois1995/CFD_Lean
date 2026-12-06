@@ -484,6 +484,13 @@
       "path": "CFDLean/Exec/FV/Periodic1D.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "label": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Periodic2DAdvectionRate.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Periodic2DRates",
       "label": "CFDLean.Exec.FV.Periodic2DRates",
       "module": "CFDLean.Exec.FV.Periodic2DRates",
@@ -3239,6 +3246,20 @@
     {
       "source": "CFDLean.Exec.FV.Periodic1D",
       "target": "CFDLean.Exec.MusclKernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "target": "CFDLean.Exec.FV.Periodic2DRates",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "target": "CFDLean.Exec.PeriodicMesh2D",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7194,6 +7215,13 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Exec.FV.Instances.Euler",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"
