@@ -68,6 +68,7 @@ digraph {
   "CFDLean.Exec.FV.Kernel" [label="CFDLean.Exec.FV.Kernel", layer="Exec", module="CFDLean.Exec.FV.Kernel", path="CFDLean/Exec/FV/Kernel.lean"];
   "CFDLean.Exec.FV.Mesh" [label="CFDLean.Exec.FV.Mesh", layer="Exec", module="CFDLean.Exec.FV.Mesh", path="CFDLean/Exec/FV/Mesh.lean"];
   "CFDLean.Exec.FV.Periodic1D" [label="CFDLean.Exec.FV.Periodic1D", layer="Exec", module="CFDLean.Exec.FV.Periodic1D", path="CFDLean/Exec/FV/Periodic1D.lean"];
+  "CFDLean.Exec.FV.Periodic2DAdvectionRate" [label="CFDLean.Exec.FV.Periodic2DAdvectionRate", layer="Exec", module="CFDLean.Exec.FV.Periodic2DAdvectionRate", path="CFDLean/Exec/FV/Periodic2DAdvectionRate.lean"];
   "CFDLean.Exec.FV.Periodic2DRates" [label="CFDLean.Exec.FV.Periodic2DRates", layer="Exec", module="CFDLean.Exec.FV.Periodic2DRates", path="CFDLean/Exec/FV/Periodic2DRates.lean"];
   "CFDLean.Exec.FV.PeriodicConservation" [label="CFDLean.Exec.FV.PeriodicConservation", layer="Exec", module="CFDLean.Exec.FV.PeriodicConservation", path="CFDLean/Exec/FV/PeriodicConservation.lean"];
   "CFDLean.Exec.FV.PeriodicRefinement" [label="CFDLean.Exec.FV.PeriodicRefinement", layer="Exec", module="CFDLean.Exec.FV.PeriodicRefinement", path="CFDLean/Exec/FV/PeriodicRefinement.lean"];
@@ -462,6 +463,8 @@ digraph {
   "CFDLean.Exec.FV.Periodic1D" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Periodic1D" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Periodic1D" -> "CFDLean.Exec.MusclKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Periodic2DAdvectionRate" -> "CFDLean.Exec.FV.Periodic2DRates" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Periodic2DAdvectionRate" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Periodic2DRates" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Periodic2DRates" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Periodic2DRates" -> "CFDLean.Exec.PeriodicBurgers" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1027,6 +1030,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Instances.Burgers" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Instances.Euler" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.FV.Periodic2DAdvectionRate" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Periodic2DRates" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.PeriodicRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Reconstruction1D" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1245,6 +1249,7 @@ digraph {
   "benchmarks.ReviewCases.GradedWeno" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Periodic2DAdvectionRate" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Periodic2DRates" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

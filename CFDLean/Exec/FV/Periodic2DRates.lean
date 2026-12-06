@@ -10,6 +10,27 @@ open FV PeriodicMUSCL
 
 variable {α : Type} {N : Nat} [Scalar α]
 
+/-- Use the legacy integrated Burgers dissipation on the whole ordered pair of traces. -/
+def faceRate (valid : α → Bool) : FaceRate (Mesh2D.Area α) α α :=
+  fun area left right =>
+    let value := dissipation area left right
+    if valid left && valid right && valid value then some value else none
+
+/-- Identify the rate and its acceptance check with the legacy dissipation at each stage face.
+The trace equality is the input required from a reconstruction bound to the indexed view. -/
+theorem faceRate_eqStageDissipations [LT α] [DecidableLT α]
+    (grid : Grid α N) (seam : Periodic.SeamData α N) (mode : Mode) (one : α)
+    (u : Values α (N * N)) (valid : α → Bool) (pair : Fin (2 * (N * N)) → α × α)
+    (same : ∀ f, pair f = (PeriodicMUSCL.traces mode one grid seam u)[f])
+    (f : Fin (2 * (N * N))) :
+    let saved := (stageDissipations mode one grid seam u)[f]
+    faceRate valid grid.interior[f].area (pair f).1 (pair f).2 =
+      if valid saved.1 && valid saved.2.1 && valid saved.2.2 then some saved.2.2 else none := by
+  dsimp only
+  rw [same]
+  simp only [stageDissipations, Fin.getElem_fin, Vector.getElem_ofFn]
+  rfl
+
 /-- Every stored coefficient contributes in the historical face order and is normalized by the
 same twice-volume denominator. This equality uses the original arithmetic operations. -/
 theorem localRates_eqGeneric (grid : Grid α N)
