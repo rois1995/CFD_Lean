@@ -88,7 +88,7 @@
       "source": "Benchmarks",
       "target": "Exec",
       "kind": "import",
-      "count": 45
+      "count": 47
     },
     {
       "source": "Benchmarks",
@@ -208,7 +208,7 @@
       "source": "Library",
       "target": "Exec",
       "kind": "import",
-      "count": 58
+      "count": 59
     },
     {
       "source": "Library",

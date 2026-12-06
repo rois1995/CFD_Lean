@@ -116,3 +116,8 @@ root = "FV1DDriverStageReplay"
 name = "e1WBReplay"
 srcDir = "benchmarks"
 root = "E1WBReplay"
+
+[[lean_exe]]
+name = "e1SharedPropagationReplay"
+srcDir = "benchmarks"
+root = "E1SharedPropagationReplay"
