@@ -11731,6 +11731,19 @@
       ],
       "summary": "The accepted trace records all five shared SSPRK3 stage observations and bounds the exact-real discrepancy at every prefix.",
       "source": "specifications/KERNEL-UNIFY-U3-E1S-results.json U3-E1S-B"
+    },
+    {
+      "name": "CFDLean.Exec.E1.E1M.checkSharedLimiterStep_sound",
+      "id": "U3-E1M-B",
+      "milestone": "U3-E1M",
+      "module": "CFDLean.Exec.E1.SharedLimiter",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared periodic Burgers limiter checker binds output words and bounds per-cell arithmetic discrepancy.",
+      "source": "specifications/KERNEL-UNIFY-U3-E1M-results.json U3-E1M-B"
     }
   ]
 }
