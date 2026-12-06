@@ -40,8 +40,11 @@ def faceArrays (records : Mesh2D.Mesh α n ni nb) (topology : Indexed2D.Topology
 def firstTraces (records : Mesh2D.Mesh α n ni nb) (topology : Indexed2D.Topology α n ni nb)
     (model : Model α (Area α) S) (components : Components α S) (u : Values S n) :
     Trace records topology S :=
-  lift (m := Indexed2D.mesh records topology) model components firstOrder (fun cell => #[cell])
-    (Indexed2D.cellIndex records topology) (Indexed2D.incidenceIndex records topology) u.get
+  let m := Indexed2D.mesh records topology
+  let stored := liftCells (m := m) model components firstOrder (fun cell => #[cell]) u.get
+  let cells := Indexed2D.cellIndex records topology
+  let incidences := Indexed2D.incidenceIndex records topology
+  fun i => stored.get cells incidences i
 
 theorem transfers_eqGeneric (records : Mesh2D.Mesh α n ni nb)
     (topology : Indexed2D.Topology α n ni nb) (flux : NumericalTransfer (Area α) S)
@@ -76,9 +79,9 @@ def advanceFromTransfers [Div α] (records : Mesh2D.Mesh α n ni nb)
     (topology : Indexed2D.Topology α n ni nb) (model : Model α (Area α) S)
     (one dt : α) (u : Values S n) (inside : Values S ni) (outside : Values S nb) : Values S n :=
   let m := Indexed2D.mesh records topology
-  let residual := scatter (m := m) model (Indexed2D.cellIndex records topology)
-    (Indexed2D.faceValues inside.get outside.get)
-  let op := fvOperator (m := m) model one (fun _ _ => residual)
+  let cells := Indexed2D.cellIndex records topology
+  let stored := scatterSlots (m := m) model cells (Indexed2D.faceValues inside.get outside.get)
+  let op := fvOperator (m := m) model one (fun _ _ cell => stored[cells.slot cell])
   Vector.ofFn (advanceFV (m := m) model op dt dt u.get)
 
 theorem advance_eqGeneric [Div α] [Zero S] [Add S] [Sub S]
@@ -110,7 +113,10 @@ def firstOrderStep [Div α] (records : Mesh2D.Mesh α n ni nb)
     (components : Components α S) (flux : NumericalTransfer (Area α) S)
     (one dt : α) (u : Values S n) (ext : Values S nb) :
     Values S n × Values S ni × Values S nb :=
-  let (inside, outside) := faceArrays records topology flux (firstTraces records topology model components u) ext
+  let m := Indexed2D.mesh records topology
+  let stored := liftCells (m := m) model components firstOrder (fun cell => #[cell]) u.get
+  let (inside, outside) := stored.use (Indexed2D.cellIndex records topology)
+    (Indexed2D.incidenceIndex records topology) (fun traces => faceArrays records topology flux traces ext)
   (advanceFromTransfers records topology model one dt u inside outside, inside, outside)
 
 theorem step_eqGeneric [Div α] [Zero S] [Add S] [Sub S]
@@ -122,7 +128,10 @@ theorem step_eqGeneric [Div α] [Zero S] [Add S] [Sub S]
     (roundTrip : ∀ cell, components.pack (components.unpack cell) = cell) :
     firstOrderStep records topology model components flux one dt u ext =
       (Mesh2D.step records model.scale flux dt u ext, Mesh2D.transfers records flux u ext) := by
-  unfold firstOrderStep Mesh2D.step
+  change (let (inside, outside) :=
+      faceArrays records topology flux (firstTraces records topology model components u) ext
+    (advanceFromTransfers records topology model one dt u inside outside, inside, outside)) = _
+  unfold Mesh2D.step
   rw [transfers_eqGeneric records topology flux model components u ext noMap roundTrip]
   cases h : Mesh2D.transfers records flux u ext with
   | mk inside outside =>

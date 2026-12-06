@@ -6383,7 +6383,7 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
     </edge>
-    <edge source="FV2Burgers" target="CFDLean.Exec.PeriodicBurgers">
+    <edge source="FV2Burgers" target="CFDLean.Exec.FV.Periodic2DCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
