@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-900 promised theorems, grouped by layer.
+901 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 271 | 0 | 253 | 0 | 18 |
-| **Total** | 900 | 17 | 664 | 30 | 189 |
+| Execution | 272 | 0 | 254 | 0 | 18 |
+| **Total** | 901 | 17 | 665 | 30 | 189 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 694 |
+| FVM | 695 |
 | method-free | 189 |
 
 | Milestone | Status | Theorems |
@@ -119,6 +119,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1 | accepted | 1 |
 | U3-E1P | accepted | 1 |
 | U3-E1S | accepted | 1 |
+| U3-E1M | pending | 1 |
 
 ## Foundations (12)
 
@@ -784,7 +785,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (271)
+## Execution (272)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1059,3 +1060,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.real_shared_cell_bound` | U3-E1-B | FVM | accepted | The accepted E1 budget bounds the shared uniform Burgers step against its exact-real reference. |
 | `CFDLean.Exec.E1.checkPropagation_shared_sound` | U3-E1P-B | FVM | accepted | The accepted trace records the shared Burgers successor words and bounds the exact-real discrepancy at every prefix. |
 | `CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound` | U3-E1S-B | FVM | accepted | The accepted trace records all five shared SSPRK3 stage observations and bounds the exact-real discrepancy at every prefix. |
+| `CFDLean.Exec.E1.E1M.checkSharedLimiterStep_sound` | U3-E1M-B | FVM | pending | The shared periodic Burgers limiter checker binds output words and bounds per-cell arithmetic discrepancy. |
