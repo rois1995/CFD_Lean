@@ -8,6 +8,8 @@ Start with [current status](roadmap/CURRENT.md) and [next work](roadmap/NEXT.md)
 - For a milestone, read its contract, approval and result map in [specifications](specifications/), its proof map in
   [references](references/) and the latest applicable record in [reviews](reviews/). Frozen contracts, trusted
   statements and independent verdicts govern scope and acceptance. Roadmap prose summarizes them.
+- Use the [proposal template](specifications/PROPOSAL-TEMPLATE.md) and the
+  [Principles compliance section and no-copy freeze checklist](CONTRIBUTING.md#milestone-workflow).
 - Preserve accepted statements, source and revision pins, and the archived evidence. For a change to frozen scope, use
   the milestone amendment workflow in [CONTRIBUTING.md](CONTRIBUTING.md). Standing implementation authorization and
   independent acceptance are distinct decisions.

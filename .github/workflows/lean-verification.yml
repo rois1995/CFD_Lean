@@ -39,6 +39,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           python3 -m unittest discover -s .github/scripts
+          python3 .github/scripts/check_proposals.py "$BASE_SHA" HEAD
           docs_only=$(python3 .github/scripts/check_docs.py "$BASE_SHA" "$HEAD_SHA")
           echo "Documentation fast path: $docs_only" >&2
           echo "only=$docs_only" >> "$GITHUB_OUTPUT"

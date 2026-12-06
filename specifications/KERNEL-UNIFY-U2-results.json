@@ -1,0 +1,31 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U2-proposal.md",
+  "status": "proposed",
+  "baseline": "c376a0b3f3aefc415a21c23bd97d29cb7f965001",
+  "results": [
+    {
+      "id": "KU2-L",
+      "claim": "Shared production FV layers for periodic and fixed indexed 2D instances",
+      "declarations": [],
+      "principles": [3, 4, 5, 6, 9, 10, 16, 17]
+    },
+    {
+      "id": "KU2-E",
+      "claim": "Legacy executable equality with preserved arithmetic and accepted bindings",
+      "declarations": [],
+      "principles": [1, 2, 7, 11, 17, 18]
+    },
+    {
+      "id": "KU2-R",
+      "claim": "Generic exact-real indexed refinement, singleton equality, amount balance and SSP readouts",
+      "declarations": [],
+      "principles": [1, 5, 7, 8, 10, 11]
+    },
+    {
+      "id": "KU2-D",
+      "claim": "Native fv2d continuity, frozen byte replay, inherited and coupled rational controls",
+      "declarations": [],
+      "principles": [1, 2, 11, 12, 14, 16, 18]
+    }
+  ]
+}

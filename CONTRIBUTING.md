@@ -65,6 +65,8 @@ Every milestone proposal must include a **Principles compliance** section. Name 
 instantiates or extends, cite each affected [principle](roadmap/PRINCIPLES.md) and relevant
 [sequencing section](roadmap/SEQUENCING.md), and explain how the milestone complies or identify the design
 change submitted for review. Where no generic layer is affected, record why.
+Use the [proposal template](specifications/PROPOSAL-TEMPLATE.md). Integration CI checks the heading in
+new proposals and the non-empty `principles` list on every entry in new result maps.
 
 Before recording any independent freeze, the reviewer must complete these checklist items in the freeze record.
 
