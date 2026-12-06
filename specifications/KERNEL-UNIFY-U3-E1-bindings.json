@@ -1,0 +1,30 @@
+{
+  "proposal_revision": "5632c7a741158c35ae0a76077b04c14abc26e1ec",
+  "source_revision": "0e0f5eede35c7e0c9502a7d42f2c2560458e3350",
+  "control": "benchmarks/E1SharedReplay.lean",
+  "target": "e1SharedReplay",
+  "provenance": "evidence/E1/u3-shared-native-replay.json",
+  "replay_revision": "ce1bad7073e48fa9eb0d2013cb2c1c57950648aa",
+  "replay_sha256": "07c98bfe48ce6974a34a9272af2de010fde11745a70f1b165863e91914d266ea",
+  "active_sha256": {
+    "CFDLean.lean": "e64016c03b6a23cc1cb61d4946b516fafe8d02e16869ce996a7be87811518891",
+    "CFDLean/Exec/E1/Binary64.lean": "5741ec6216b01a748df80820180e7e2b058bba02666457a0d8dba84f294d5cbf",
+    "CFDLean/Exec/E1/Budget.lean": "5b42798dca6ff14d3d31b9f9bf7d727825fe116081707c805eb9626063402691",
+    "CFDLean/Exec/E1/ExactStep.lean": "6ed302bb09ef4d901bef77466ae82d53c8fd68cb931e4b2cb4a0c1d9ee673567",
+    "CFDLean/Exec/E1/SharedStep.lean": "aa447091242e23129457dd2fc3732baefdebc398f1b0bc8bb8124d07b6e6e679",
+    "CFDLean/Exec/FV/Kernel.lean": "43e3677fb6272479c97b49b65ccf7420d2cb03a6517cfa33736257fee0c414e1",
+    "CFDLean/Exec/FV/Mesh.lean": "5fe4f1150bc59ec3fd3b39dc32022905d225b307a3d4106412c4a9b3ce8f2609",
+    "CFDLean/Exec/FV/Periodic1D.lean": "b8da5fa3c18a990bda46285c5eb2b29a82b3487873e2d5d02319b44a61f02678",
+    "CFDLean/Exec/FV/Reconstruction1D.lean": "d1fde328b1107edd091135cd731afa647ff78bb4a8a141a204bbdc7b1f5581ba",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean": "a57058cd9af50e77dbf8a800cdf65f6e15b7f7b615aa500216d11b81490982f6",
+    "CFDLean/Exec/FV/TimeCompatibility.lean": "8f63e66b35e18841a5038a9d66ad967e53ff6e3e85365a0ddde92d8ae576407a",
+    "CFDLean/Exec/Kernel.lean": "5a01cf45d28ff448ef4a9e823d5c9c6ebb23819ebea49045139b953b90b692ac",
+    "CFDLean/Exec/RealScalar.lean": "1ffa874a796385474f160a5508233bf91d48a356d655477beacb78e9ca5ad17c",
+    "benchmarks/E1NativeReplay.lean": "5f149fb4c733eef115c58b51dc505eb582517320f13e29284ddaadfac0b80a67",
+    "benchmarks/E1SharedReplay.lean": "f6290a58348e10c9cb815829533c3637951fb23a9fdaa2c55b1328c425b576d3",
+    "lake-manifest.json": "15607fa372b965d83bd80517c694e8dddf7ea9841212572e828ca8814c9f0f06",
+    "lakefile.toml": "0dc45ae58182ee6425589ad2ba0eb7a78186726f727bf0d90d71b3ee3e6f628e",
+    "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "scripts/replay_e1_shared.py": "bc712d98b81a5d396d985bb0cdd8dbaec8353e86fe67155548c315f4396b245b"
+  }
+}

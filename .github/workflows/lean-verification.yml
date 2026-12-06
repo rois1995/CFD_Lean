@@ -160,6 +160,19 @@ jobs:
         with:
           name: u2-native-replay
           path: ${{ runner.temp }}/u2-native-replay.jsonl
+      - name: Replay the shared E1 native binding
+        if: steps.docs.outputs.only != 'true'
+        id: u3-e1-replay
+        run: |
+          set -euo pipefail
+          ~/.elan/bin/lake build --wfail e1NativeReplay e1SharedReplay
+          PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared.py | tee "$RUNNER_TEMP/u3-e1-native-replay.json"
+      - name: Upload the U3 E1 native replay report
+        if: ${{ always() && steps.u3-e1-replay.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u3-e1-native-replay
+          path: ${{ runner.temp }}/u3-e1-native-replay.json
       - name: Check proposed arithmetic and finite-volume controls
         if: steps.docs.outputs.only != 'true'
         run: |
