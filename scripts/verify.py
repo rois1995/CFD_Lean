@@ -1122,6 +1122,13 @@ U3_E1IB_ENTRYPOINT_EXTENSIONS = {
 }
 
 
+U3_E1IM_ENTRYPOINT_EXTENSIONS = {
+    "CFDLean.lean": b"import CFDLean.Exec.E1.SharedIntervalLimiter\n",
+    "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1SharedIntervalLimiterReplay"\n'
+                      b'srcDir = "benchmarks"\nroot = "E1SharedIntervalLimiterReplay"\n'),
+}
+
+
 def u3_e1_catalog_index():
     if read_source(U3_E1_PROPOSAL) != git_blob(U3_E1_FREEZE, U3_E1_PROPOSAL):
         raise ValueError("U3 E1 driver amendment differs from its frozen proposal")
@@ -1155,6 +1162,7 @@ def u3_e1_catalog_index():
         active = source + extensions.get(path, b"") + U3_E1S_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1M_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1IB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
         if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
             raise ValueError(f"U3 E1 active dependency differs from its binding: {path}")
     replay_bytes = read_source(U3_E1_REPLAY)
@@ -1227,6 +1235,7 @@ def u3_e1p_catalog_index():
         active = source + U3_E1S_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1M_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1IB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
         if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
             raise ValueError(f"U3 E1P active dependency differs from its binding: {path}")
         if path in U3_E1P_INHERITED and source != git_blob(U3_E1P_FREEZE, path):
@@ -1384,6 +1393,7 @@ def u3_e1s_catalog_index():
         source = git_blob(revision, path)
         active = source + U3_E1M_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1IB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
         if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
             raise ValueError(f"U3 E1S active dependency differs from its binding: {path}")
         if path in U3_E1S_INHERITED and source != git_blob(U3_E1S_FREEZE, path):
@@ -1485,6 +1495,7 @@ def u3_e1m_catalog_index():
     for path, digest in bindings["active_sha256"].items():
         source = git_blob(revision, path)
         active = source + U3_E1IB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
         if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
             raise ValueError(f"U3 E1M active dependency differs from its binding: {path}")
         if path in U3_E1M_INHERITED and source != git_blob(U3_E1M_FREEZE, path):
@@ -1584,7 +1595,8 @@ def u3_e1ib_catalog_index():
     revision = bindings["source_revision"]
     for path, digest in bindings["active_sha256"].items():
         source = git_blob(revision, path)
-        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != source:
+        active = source + U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
             raise ValueError(f"U3 E1I-B active dependency differs from its binding: {path}")
         if path in U3_E1IB_INHERITED and source != git_blob(U3_E1IB_FREEZE, path):
             raise ValueError(f"U3 E1I-B inherited dependency differs from the frozen source: {path}")

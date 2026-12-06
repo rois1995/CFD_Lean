@@ -338,6 +338,12 @@
       <data key="node_module">CFDLean.Exec.E1.SharedInterval</data>
       <data key="node_path">CFDLean/Exec/E1/SharedInterval.lean</data>
     </node>
+    <node id="CFDLean.Exec.E1.SharedIntervalLimiter">
+      <data key="node_label">CFDLean.Exec.E1.SharedIntervalLimiter</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.SharedIntervalLimiter</data>
+      <data key="node_path">CFDLean/Exec/E1/SharedIntervalLimiter.lean</data>
+    </node>
     <node id="CFDLean.Exec.E1.SharedLimiter">
       <data key="node_label">CFDLean.Exec.E1.SharedLimiter</data>
       <data key="node_layer">Exec</data>
@@ -1988,6 +1994,12 @@
       <data key="node_module">benchmarks.E1SSPRK3Replay</data>
       <data key="node_path">benchmarks/E1SSPRK3Replay.lean</data>
     </node>
+    <node id="benchmarks.E1SharedIntervalLimiterReplay">
+      <data key="node_label">benchmarks.E1SharedIntervalLimiterReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.E1SharedIntervalLimiterReplay</data>
+      <data key="node_path">benchmarks/E1SharedIntervalLimiterReplay.lean</data>
+    </node>
     <node id="benchmarks.E1SharedIntervalReplay">
       <data key="node_label">benchmarks.E1SharedIntervalReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -2624,6 +2636,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.E1.SharedInterval" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.SharedIntervalLimiter" target="CFDLean.Exec.E1.IntervalLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.SharedIntervalLimiter" target="CFDLean.Exec.E1.SharedLimiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5673,6 +5695,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.E1.SharedIntervalLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.E1.SharedLimiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -6719,6 +6746,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1SSPRK3Replay" target="CFDLean.Exec.E1.SSPRK3Checker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.E1SharedIntervalLimiterReplay" target="CFDLean.Exec.E1.Limiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.E1SharedIntervalLimiterReplay" target="CFDLean.Exec.E1.SharedIntervalLimiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
