@@ -1,31 +1,119 @@
 {
   "scope": "specifications/KERNEL-UNIFY-U2-proposal.md",
-  "status": "proposed",
+  "status": "accepted",
   "baseline": "c376a0b3f3aefc415a21c23bd97d29cb7f965001",
   "results": [
     {
       "id": "KU2-L",
       "claim": "Shared production FV layers for periodic and fixed indexed 2D instances, including the shared cell-rate CFL reduction",
-      "declarations": [],
-      "principles": [3, 4, 5, 6, 9, 10, 16, 17]
+      "declarations": [
+        "CFDLean.Exec.FV.liftCells_eq_withComponents_const",
+        "CFDLean.Exec.FV.lift_eq_withComponents_const",
+        "CFDLean.Exec.FV.liftCells_get_eq_withComponents_const",
+        "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq",
+        "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric",
+        "CFDLean.Exec.FV.cellRateMaximum_eq_ok"
+      ],
+      "principles": [
+        3,
+        4,
+        5,
+        6,
+        9,
+        10,
+        16,
+        17
+      ]
     },
     {
       "id": "KU2-E",
       "claim": "Legacy executable equality including localRates, speed and the advection rate specialization, with preserved profiles and accepted bindings",
-      "declarations": [],
-      "principles": [1, 2, 7, 11, 17, 18]
+      "declarations": [
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric",
+        "CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy",
+        "CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy",
+        "CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric",
+        "CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric",
+        "CFDLean.Exec.FV.Fixed2D.transfers_eqGeneric",
+        "CFDLean.Exec.FV.Fixed2D.advance_eqGeneric",
+        "CFDLean.Exec.FV.Fixed2D.step_eqGeneric",
+        "CFDLean.Exec.FV.Fixed2D.flux_eqGeneric",
+        "CFDLean.Exec.FV.Fixed2D.eulerTransfer_eq_legacy",
+        "CFDLean.Exec.FV.Periodic2D.flux_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.transfers_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.advance_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.advectionSSPRK2_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.advectionSSPRK3_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersSSPRK2_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersSSPRK3_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersSSPRK2With_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersSSPRK3With_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.blend_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_legacy",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        11,
+        17,
+        18
+      ]
     },
     {
       "id": "KU2-R",
       "claim": "Generic exact-real indexed refinement, singleton equality, amount balance and SSP readouts",
-      "declarations": [],
-      "principles": [1, 5, 7, 8, 10, 11]
+      "declarations": [
+        "CFDLean.Exec.FV.lift_scalar",
+        "CFDLean.Exec.FV.Fixed2D.scalarStep_refines",
+        "CFDLean.Exec.FV.Fixed2D.eulerStep_refines",
+        "CFDLean.Exec.FV.Fixed2D.advance_refines",
+        "CFDLean.Exec.FV.Fixed2D.advance_amount_balance",
+        "CFDLean.Exec.FV.Periodic2D.generatedVertices_refine",
+        "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines",
+        "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines",
+        "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines",
+        "CFDLean.Exec.FV.Periodic2D.burgersSSP_refines",
+        "CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero"
+      ],
+      "principles": [
+        1,
+        5,
+        7,
+        8,
+        10,
+        11
+      ]
     },
     {
       "id": "KU2-D",
       "claim": "Native fv2d continuity, frozen byte replay, inherited and coupled rational controls",
       "declarations": [],
-      "principles": [1, 2, 11, 12, 14, 16, 18]
+      "principles": [
+        1,
+        2,
+        11,
+        12,
+        14,
+        16,
+        18
+      ]
     }
-  ]
+  ],
+  "accepted_revision": "5b11896d58ef9f3bc23ab1e5e91e5b77cb30c42d",
+  "acceptance": "reviews/KERNEL-UNIFY/U2-Acceptance.md",
+  "native_replay": {
+    "path": "reviews/KERNEL-UNIFY/U2-native-replay.jsonl",
+    "sha256": "f802bec15a02f46ba9174657739d39b08d87d8ca8fa83ac945722535e0687beb"
+  }
 }

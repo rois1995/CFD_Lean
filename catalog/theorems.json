@@ -10975,7 +10975,7 @@
       "methods": [
         "FVM"
       ],
-      "summary": "Exact-real Shu\u2013Osher refinement of the indexed SSP maps.",
+      "summary": "Exact-real Shu–Osher refinement of the indexed SSP maps.",
       "source": "references/MD-burgers-2d.md"
     },
     {
@@ -10988,7 +10988,7 @@
       "methods": [
         "FVM"
       ],
-      "summary": "Exact-real Shu\u2013Osher refinement of the indexed SSP maps.",
+      "summary": "Exact-real Shu–Osher refinement of the indexed SSP maps.",
       "source": "references/MD-burgers-2d.md"
     },
     {
@@ -11068,6 +11068,630 @@
       ],
       "summary": "Accepted traces bind native words and bound the weighted and per-cell error at each prefix.",
       "source": "references/E1W-B.md"
+    },
+    {
+      "name": "CFDLean.Exec.FV.liftCells_eq_withComponents_const",
+      "id": "KU2-L",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The stored scalar lift equals the component lift with a constant reconstruction family.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-L"
+    },
+    {
+      "name": "CFDLean.Exec.FV.lift_eq_withComponents_const",
+      "id": "KU2-L",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The scalar incidence trace is the constant-family specialization of the component lift.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-L"
+    },
+    {
+      "name": "CFDLean.Exec.FV.liftCells_get_eq_withComponents_const",
+      "id": "KU2-L",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The stored trace lookup agrees with the constant-family component lift.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-L"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Indexed2D.incidenceFold_eq",
+      "id": "KU2-L",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared ordered incidence fold agrees with the indexed interior and boundary folds.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-L"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Indexed2D.scatter_eqGeneric",
+      "id": "KU2-L",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Indexed2D",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared signed scatter preserves the legacy interior and boundary order.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-L"
+    },
+    {
+      "name": "CFDLean.Exec.FV.cellRateMaximum_eq_ok",
+      "id": "KU2-L",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.CellRates",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "After face and cell validation, the checked scan reads the pure cell-rate maximum.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-L"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared reconstruction uses the legacy indexed raw gradients.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared Barth–Jespersen factors agree with the indexed factors.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The per-incidence reconstruction agrees with the legacy scalar trace.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Supplied factors give the legacy trace on each incidence.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "On the scalar instance, the shared lift gives the ordered legacy face pair.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The face-rate capability reads the legacy Burgers dissipation on the shared traces.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Fixed2D.transfers_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The first-order shared lift gives the legacy interior and exterior transfer arrays.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Fixed2D.advance_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared update with supplied transfers agrees with the indexed legacy advance.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Fixed2D.step_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared first-order step agrees on cell values and both diagnostic transfer arrays.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Fixed2D.flux_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The generic Rusanov transfer gives the legacy fixed Euler flux.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Fixed2D.eulerTransfer_eq_legacy",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The fixed Euler compatibility profile uses the legacy transfer.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.flux_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic Burgers profile preserves the legacy flux operation order.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.transfers_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared lifted transfer array agrees with the array assembled from the legacy traces.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Supplied factors give the legacy pair through the shared positioned lift.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.advance_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic indexed update preserves the legacy scatter and advance.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared periodic advection FE step equals the legacy step.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionSSPRK2_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared SSPRK2 tableau agrees with the legacy periodic advection schedule.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionSSPRK3_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared SSPRK3 tableau agrees with the legacy periodic advection schedule.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared periodic Burgers FE step equals the legacy step.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK2_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared SSPRK2 tableau agrees with the legacy periodic Burgers schedule.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK3_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared SSPRK3 tableau agrees with the legacy periodic Burgers schedule.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared Burgers transfer array agrees with the supplied-factor legacy array.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared Burgers FE update agrees with the supplied-factor legacy step.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK2With_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A fixed supplied Burgers factor field gives the legacy SSPRK2 update.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK3With_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A fixed supplied Burgers factor field gives the legacy SSPRK3 update.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.blend_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The model blend agrees with the legacy periodic vector blend.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_legacy",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Valid face and cell data give the legacy Burgers speed and first maximizing slot.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared fold gives the legacy cellwise normalized Burgers rates.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The legacy speed uses the shared first-on-tie maximum followed by the same scaling.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Over the reals the oriented cell rate gives the legacy logical speed on sheared periodic cells.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric",
+      "id": "KU2-E",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The exact-real periodic advection reduction returns the logical speed and first slot.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.lift_scalar",
+      "id": "KU2-R",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "With the scalar coordinate view and accepted traces, lifting preserves scalar reconstruction.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Fixed2D.scalarStep_refines",
+      "id": "KU2-R",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared scalar fixture step refines the exact-real geometry step.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Fixed2D.eulerStep_refines",
+      "id": "KU2-R",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared Euler fixture step refines the exact-real fixed-mesh Euler step.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Fixed2D.advance_refines",
+      "id": "KU2-R",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared indexed update refines the exact-real fixed-mesh update.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Fixed2D.advance_amount_balance",
+      "id": "KU2-R",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The exact-real amount changes by the signed boundary transfer times the timestep.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.generatedVertices_refine",
+      "id": "KU2-R",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Generated indexed vertices agree with the exact-real periodic geometry in vertex order.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines",
+      "id": "KU2-R",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Periodic advection FE refines the exact-real reconstructed reference.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines",
+      "id": "KU2-R",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both periodic advection SSP readouts refine the exact-real schedule.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines",
+      "id": "KU2-R",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Periodic Burgers FE refines the exact-real reconstructed reference.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSP_refines",
+      "id": "KU2-R",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both periodic Burgers SSP readouts refine the exact-real schedule.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero",
+      "id": "KU2-R",
+      "milestone": "KU2",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Over the reals zero supplied Burgers factors recover the first-order step.",
+      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
     }
   ]
 }
