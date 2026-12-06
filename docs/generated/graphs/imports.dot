@@ -61,6 +61,7 @@ digraph {
   "CFDLean.Exec.FV.AdvectionRefinement" [label="CFDLean.Exec.FV.AdvectionRefinement", layer="Exec", module="CFDLean.Exec.FV.AdvectionRefinement", path="CFDLean/Exec/FV/AdvectionRefinement.lean"];
   "CFDLean.Exec.FV.CellRates" [label="CFDLean.Exec.FV.CellRates", layer="Exec", module="CFDLean.Exec.FV.CellRates", path="CFDLean/Exec/FV/CellRates.lean"];
   "CFDLean.Exec.FV.EulerCompatibility" [label="CFDLean.Exec.FV.EulerCompatibility", layer="Exec", module="CFDLean.Exec.FV.EulerCompatibility", path="CFDLean/Exec/FV/EulerCompatibility.lean"];
+  "CFDLean.Exec.FV.Indexed2D" [label="CFDLean.Exec.FV.Indexed2D", layer="Exec", module="CFDLean.Exec.FV.Indexed2D", path="CFDLean/Exec/FV/Indexed2D.lean"];
   "CFDLean.Exec.FV.Instances.Advection" [label="CFDLean.Exec.FV.Instances.Advection", layer="Exec", module="CFDLean.Exec.FV.Instances.Advection", path="CFDLean/Exec/FV/Instances/Advection.lean"];
   "CFDLean.Exec.FV.Instances.Burgers" [label="CFDLean.Exec.FV.Instances.Burgers", layer="Exec", module="CFDLean.Exec.FV.Instances.Burgers", path="CFDLean/Exec/FV/Instances/Burgers.lean"];
   "CFDLean.Exec.FV.Instances.Euler" [label="CFDLean.Exec.FV.Instances.Euler", layer="Exec", module="CFDLean.Exec.FV.Instances.Euler", path="CFDLean/Exec/FV/Instances/Euler.lean"];
@@ -338,6 +339,7 @@ digraph {
   "benchmarks.ReviewCases.FixedMeshAssembly" [label="benchmarks.ReviewCases.FixedMeshAssembly", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshAssembly", path="benchmarks/ReviewCases/FixedMeshAssembly.lean"];
   "benchmarks.ReviewCases.FixedMeshReconstruction" [label="benchmarks.ReviewCases.FixedMeshReconstruction", layer="Benchmarks", module="benchmarks.ReviewCases.FixedMeshReconstruction", path="benchmarks/ReviewCases/FixedMeshReconstruction.lean"];
   "benchmarks.ReviewCases.GradedWeno" [label="benchmarks.ReviewCases.GradedWeno", layer="Benchmarks", module="benchmarks.ReviewCases.GradedWeno", path="benchmarks/ReviewCases/GradedWeno.lean"];
+  "benchmarks.ReviewCases.Indexed2D" [label="benchmarks.ReviewCases.Indexed2D", layer="Benchmarks", module="benchmarks.ReviewCases.Indexed2D", path="benchmarks/ReviewCases/Indexed2D.lean"];
   "benchmarks.ReviewCases.OrientedTriangles" [label="benchmarks.ReviewCases.OrientedTriangles", layer="Benchmarks", module="benchmarks.ReviewCases.OrientedTriangles", path="benchmarks/ReviewCases/OrientedTriangles.lean"];
   "benchmarks.ReviewCases.PeriodicBurgers" [label="benchmarks.ReviewCases.PeriodicBurgers", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicBurgers", path="benchmarks/ReviewCases/PeriodicBurgers.lean"];
   "benchmarks.ReviewCases.PeriodicMUSCL" [label="benchmarks.ReviewCases.PeriodicMUSCL", layer="Benchmarks", module="benchmarks.ReviewCases.PeriodicMUSCL", path="benchmarks/ReviewCases/PeriodicMUSCL.lean"];
@@ -447,6 +449,8 @@ digraph {
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.Instances.Euler" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Indexed2D" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Indexed2D" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Advection" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1016,6 +1020,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.FV.AdvectionRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Instances.Burgers" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Instances.Euler" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.PeriodicRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1233,6 +1238,10 @@ digraph {
   "benchmarks.ReviewCases.FixedMeshAssembly" -> "CFDLean.Discrete.FixedMesh" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.FixedMeshReconstruction" -> "CFDLean.Discrete.FixedMeshReconstruction" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
   "benchmarks.ReviewCases.GradedWeno" -> "CFDLean.Discrete.Periodic.GradedWeno" [kind="import", source_layer="Benchmarks", target_layer="Discrete"];
+  "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.Indexed2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicBurgers" -> "CFDLean.Exec.PeriodicBurgers" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMUSCL" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.PeriodicMesh2D" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
