@@ -17,17 +17,39 @@ where output words require them.
 
 [SEQUENCING](../roadmap/SEQUENCING.md) §4 and §5 separate the mesh and model data. §10 and §12
 retain the driver’s timestep planning, stage checks and stopping rules. §14 requires the
-case provenance and reproducible replay. The case decoder supplies the physical velocity and
-numerical options. The driver takes its planning and checked-stage speed from `Model.speed`
-reduced over shared face traces, with the frozen error and tie order. The Euler compatibility
-instance supplies the native endpoint speed with `Float.maximum`, as the former driver does.
+case provenance and reproducible replay.
+
+## Shared driver and stage execution
+
+One constructor builds `Physics S` from the model instance, components, scalar reconstruction,
+numerical transfer and `ArithmeticProfile`. The compatibility layer supplies the reviewed legacy
+profiles. The canonical profile serves advection through its instance and case decoder. The model
+name is inspected at the decode, provenance and `refinementIds` boundaries. The common driver
+receives the resolved capabilities and runs the same stage and CFL logic for every case.
+
+`radius` calls `faceSpeedMaximum` over `Model.speed` on the lifted face traces. The old
+`burgersRadius` and `eulerRadius` are removed from live dispatch. Their equality witnesses relate
+the shared result to the historical speed, owner tie rule and invalid-speed error. The `fv1d`
+compatibility profile supplies Euler's native endpoint speed using `Float.maximum`. The WENO
+explicit-width preparation from `burgersStageFE` is selected by the reconstruction and mesh/profile
+binding before the stages run.
+
+The amendment removes the hand-coded `FV1DDriver.stages` schedule. Observation runs in a
+stateful, fallible monad through `runTableau` and the frozen FE, SSPRK2 and SSPRK3 tableaux.
+The monadic `observedStep_eq_legacy` witness identifies the former FE input order, labels and
+failure propagation. The `eulerStages_eq` and `burgersStages_eq` driver witnesses are restated
+against `runTableau`. The 2D stage replay uses the same tableau and compares its bytes to the
+historical path.
+
+Existing cases retain their recorded refinement IDs. Advection reports an empty refinement list
+until its live driver binding is independently accepted and catalogued.
 
 ## Affected pins
 
 | Path | Active checks | Proposed change |
 | --- | --- | --- |
-| `FV1DUnifiedDriver.lean` | E1E, MD-BURGERS-2D | Select the shared profiled Burgers/Euler update, canonical advection, and the shared face-speed reduction. |
-| `FV1DDriverStages.lean` | E1E | Observe the input to each FE instruction of the shared tableau in the existing order and with the existing failure propagation. |
+| `FV1DUnifiedDriver.lean` | E1E, MD-BURGERS-2D | Build all `Physics` values through one constructor and obtain radius from the shared face reduction. |
+| `FV1DDriverStages.lean` | E1E | Remove the standalone schedule and observe each FE input through the fallible shared tableau. |
 | `CaseFile/Schema.lean` | E1E | Decode `model.name = "advection"`, a finite scalar `model.velocity`, and scalar initial and exact expressions. |
 | `CaseFile/Sample.lean` | E1E | Use the accepted scalar sampling and finite-value checks for advection. |
 | `CaseFile.lean` | E1E | Record the advection name and velocity word in resolved case provenance. |
@@ -51,9 +73,9 @@ ordinary native path.
 
 ## Required acceptance evidence
 
-1. Lean witnesses for Burgers and Euler connect the actual live dispatch to the profiled legacy
-   FE and SSP results and relate the observed stage inputs to the previous native order. Control
-   a failure at a later FE input and show the executor returns that failure before taking that FE
+1. The live Burgers and Euler dispatch witnesses identify the legacy-profile FE and SSP
+   results. `observedStep_eq_legacy` identifies the stage inputs and short-circuit order.
+   Inject a later FE input failure and prove the executor returns it before evaluating that FE
    stage or blending its result.
 2. Compare the frozen U1 baseline `ab7976a057b94e028db196fe02139593192d35e3` and the candidate
    as separately built binaries on the same runner, using the same working directory, inputs,
@@ -61,7 +83,10 @@ ordinary native path.
    exact invocations, and the comparison of exit status, stdout, stderr, output set and file bytes.
    Cover the case list, selector matrix, explicit equal widths, all accepted native failure controls,
    the later-stage CFL stop with saved partial output, and the E1I-M and E1E replays. Run the
-   existing MD-BURGERS-2D and native 2D regression controls on the candidate.
+   existing MD-BURGERS-2D and native 2D controls, comparing the legacy and candidate output
+   bytes for the `FV2Main.lean` and `FV2Burgers.lean` importers of the amended driver.
 3. Exercise new advection for both velocity signs and zero speed. Include the independent exact
    periodic translation oracle, constant-state runs, and the full mesh, reconstruction and time
-   selector coverage from U1. Preserve the frozen CFL planning and zero-speed behavior.
+   selector coverage from U1. Compare time plans for equal-magnitude positive and negative
+   velocities and verify that both use `|a|` from the shared face reduction. Exercise the
+   frozen zero-speed behavior.
