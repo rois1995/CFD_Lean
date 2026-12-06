@@ -61,6 +61,10 @@ private def selectRate (best : α × Nat) (i : Nat) (rate : α) : α × Nat :=
 def maximumCellRate {n : Nat} (rates : Vector α n) : α × Nat :=
   Fin.foldl n (fun best i => selectRate best i.val rates[i]) (0, 0)
 
+/-- All slots have the same supplied rate, so the first slot is the maximum. -/
+def constantCellRateMaximum (valid : α → Bool) (rate : α) : Except Nat (α × Nat) :=
+  if valid rate then .ok (rate, 0) else .error 0
+
 private def validatedFaceRate (indices : CellIndex m) (valid : α → Bool)
     (rate : FaceRate m.Area S α) (pair : m.Face → S × S) (face : m.Face) : Except Nat α := do
   let owner := indices.slot (m.incidentCell (m.owner face))

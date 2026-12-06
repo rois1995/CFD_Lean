@@ -35,21 +35,24 @@ structure Model (α Area S : Type) where
 
 namespace Internal
 
-/-- Executable arithmetic orders covered by the U1 compatibility contract. -/
+/-- Executable arithmetic orders covered by the U1 and U2 compatibility contracts. -/
 inductive ArithmeticProfile where
   | canonical
   | uniformBurgers
   | gradedBurgersMUSCL
   | fv1d
+  | periodicBurgers2D
+  | fixedEuler2D
+  | periodicAdvection2D
   deriving DecidableEq
 
 def ArithmeticProfile.divideCentral : ArithmeticProfile → Bool
   | .uniformBurgers | .gradedBurgersMUSCL => true
-  | .canonical | .fv1d => false
+  | .canonical | .fv1d | .periodicBurgers2D | .fixedEuler2D | .periodicAdvection2D => false
 
 def ArithmeticProfile.unscaledDifferences : ArithmeticProfile → Bool
   | .uniformBurgers => true
-  | .canonical | .gradedBurgersMUSCL | .fv1d => false
+  | .canonical | .gradedBurgersMUSCL | .fv1d | .periodicBurgers2D | .fixedEuler2D | .periodicAdvection2D => false
 
 end Internal
 
@@ -167,11 +170,16 @@ theorem lift_scalar (model : Model α m.Area α) (reconstruct : ScalarReconstruc
 
 abbrev NumericalTransfer (Area S : Type) := Area → S → S → S
 
+private def rusanovFromCenter {Area : Type} (model : Model α Area S)
+    (center : NumericalTransfer Area S) (halfSpeed : α → α) : NumericalTransfer Area S :=
+  fun area left right =>
+    model.sub (center area left right)
+      (model.scale (halfSpeed (model.speed area left right)) (model.sub right left))
+
 private def rusanovWith {Area : Type} [Mul α] (model : Model α Area S)
     (average : S → S) (halfSpeed : α → α) : NumericalTransfer Area S :=
-  fun area left right =>
-    model.sub (average (model.add (model.flux area left) (model.flux area right)))
-      (model.scale (halfSpeed (model.speed area left right)) (model.sub right left))
+  rusanovFromCenter model (fun area left right =>
+    average (model.add (model.flux area left) (model.flux area right))) halfSpeed
 
 def rusanov {Area : Type} [Mul α] (model : Model α Area S) (half : α) : NumericalTransfer Area S :=
   rusanovWith model (model.scale half) (· * half)
@@ -183,6 +191,16 @@ def Internal.rusanovProfile {Area : Type} [Scalar α] (profile : ArithmeticProfi
     rusanovWith model divide (· / Scalar.two)
   else
     rusanov model half
+
+/-- The periodic 2D Burgers profile averages before projecting the central flux. -/
+def Internal.rusanovScalar2DProfile {Area : Type} [Scalar α] (profile : ArithmeticProfile)
+    (model : Model α Area α) (physical : α → α) (project : Area → α → α) : NumericalTransfer Area α :=
+  match profile with
+  | .periodicBurgers2D =>
+    rusanovFromCenter model
+      (fun area left right => project area ((physical left + physical right) / Scalar.two))
+      (· / Scalar.two)
+  | other => rusanovProfile other model (scalarComponents α) Scalar.half
 
 def upwind {Area : Type} [Zero α] [LE α] [DecidableLE α] [Mul α]
     (normalVelocity : Area → α) : NumericalTransfer Area α :=
@@ -263,7 +281,8 @@ def Internal.fvResidualProfile (profile : ArithmeticProfile) (model : Model α m
     (traces : CellField m S → m.Incidence → S) (flux : NumericalTransfer m.Area S)
     (exterior : ExteriorTrace T m S) (time : T) (u : CellField m S) : CellField m S :=
   match profile with
-  | .canonical => fvResidual model indices traces flux exterior time u
+  | .canonical | .periodicBurgers2D | .fixedEuler2D | .periodicAdvection2D =>
+    fvResidual model indices traces flux exterior time u
   | .uniformBurgers | .gradedBurgersMUSCL | .fv1d =>
     assemble periodicGather traces flux exterior time u
 
@@ -294,7 +313,8 @@ def Internal.advanceProfile [Scalar α] (profile : ArithmeticProfile)
     let residual := op.residual time u
     fun c => coordinates.pack fun k =>
       coordinates.unpack (u c) k + dt * (-coordinates.unpack (residual c) k / m.measure c)
-  | .canonical | .gradedBurgersMUSCL | .fv1d => advanceFV model op time dt u
+  | .canonical | .gradedBurgersMUSCL | .fv1d | .periodicBurgers2D | .fixedEuler2D
+  | .periodicAdvection2D => advanceFV model op time dt u
 
 def blend (model : Model α m.Area S) (a : α) (left : CellField m S) (b : α)
     (right : CellField m S) : CellField m S :=

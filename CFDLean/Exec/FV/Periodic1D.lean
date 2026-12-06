@@ -168,7 +168,8 @@ def _root_.CFDLean.Exec.FV.Internal.advanceIndexedProfile [Scalar α] {S : Type}
     (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
     (flux : NumericalTransfer α S) (time dt : α) (u : Fin n → S) : Vector S n :=
   let reduce (transfers : Fin n → S) := match profile with
-    | .canonical => Internal.periodicScatter width one model transfers
+    | .canonical | .periodicBurgers2D | .fixedEuler2D | .periodicAdvection2D =>
+      Internal.periodicScatter width one model transfers
     | .uniformBurgers | .gradedBurgersMUSCL | .fv1d =>
       let values := Vector.ofFn transfers
       Vector.ofFn fun c => model.sub (values.get c) (values.get (prevIdx c))

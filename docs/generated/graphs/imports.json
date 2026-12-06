@@ -435,11 +435,25 @@
       "path": "CFDLean/Exec/FV/EulerCompatibility.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "label": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Fixed2DCompatibility.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Indexed2D",
       "label": "CFDLean.Exec.FV.Indexed2D",
       "module": "CFDLean.Exec.FV.Indexed2D",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Indexed2D.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "label": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Indexed2DRefinement.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Instances.Advection",
@@ -489,6 +503,13 @@
       "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Periodic2DAdvectionRate.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "label": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Periodic2DCompatibility.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Periodic2DRates",
@@ -3174,6 +3195,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "target": "CFDLean.Exec.Euler2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "target": "CFDLean.Exec.FV.Indexed2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Indexed2D",
       "target": "CFDLean.Exec.FV.Kernel",
       "kind": "import",
@@ -3183,6 +3218,41 @@
     {
       "source": "CFDLean.Exec.FV.Indexed2D",
       "target": "CFDLean.Exec.FixedMesh",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "target": "CFDLean.Exec.Euler2DRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "target": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "target": "CFDLean.Exec.PeriodicBurgersRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "target": "CFDLean.Exec.RealScalar",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -3267,6 +3337,27 @@
     {
       "source": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
       "target": "CFDLean.Exec.PeriodicMesh2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "target": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "target": "CFDLean.Exec.FV.Reconstruction2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "target": "CFDLean.Exec.FV.TimeCompatibility",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7228,6 +7319,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.FV.Instances.Burgers",
       "kind": "import",
       "source_layer": "Library",
@@ -8776,6 +8874,13 @@
     {
       "source": "benchmarks.ReviewCases.Indexed2D",
       "target": "CFDLean.Exec.FV.Instances.Advection",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.Indexed2D",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

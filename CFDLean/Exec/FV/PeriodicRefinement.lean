@@ -91,9 +91,7 @@ theorem residualProfile_eq_residual {T : Type} (profile : Internal.ArithmeticPro
       trace flux (fun _ _ tag _ => nomatch tag) time u =
     fvResidual (m := mesh width one) model (cellIndex width one)
       trace flux (fun _ _ tag _ => nomatch tag) time u := by
-  cases profile
-  · rfl
-  all_goals
+  cases profile <;> first | rfl |
     simp only [Internal.fvResidualProfile, fvResidual, Internal.assemble,
       scatter_eq_gather width one model hZero hAdd hSub]
 

@@ -1,5 +1,6 @@
 import CaseFile.Sha256
 import CFDLean.Exec.FV.Indexed2D
+import CFDLean.Exec.FV.Periodic2DCompatibility
 import CFDLean.Exec.FV.Reconstruction2D
 import CFDLean.Exec.FV.Tableau
 import CFDLean.Exec.FV.Periodic2DRates
@@ -50,6 +51,22 @@ private def indexedTriangles : Bool := Id.run do
   return saved.toArray == #[4, 17] && m.incidences 0 == #[.inl (0, false), .inr 0, .inr 1]
 
 #guard indexedTriangles
+
+private def fixedStepAgrees : Bool := Id.run do
+  let some records := triangleRecords
+    | return false
+  let velocity : Rat × Rat := (1, 2)
+  let model := Periodic2D.advectionModel velocity
+  let flux := upwind (Mesh2D.PeriodicMUSCL.dotPair velocity)
+  let u : Mesh2D.Values Rat 2 := #v[2, 5]
+  let ext : Mesh2D.Values Rat 4 := #v[1, 1, 1, 1]
+  let (next, inside, outside) := Fixed2D.firstOrderStep records triangleTopology model
+    (scalarComponents Rat) flux 1 (1 / 8) u ext
+  let (expectedInside, expectedOutside) := Mesh2D.transfers records (Mesh2D.upwind velocity) u ext
+  return inside.toArray == expectedInside.toArray && outside.toArray == expectedOutside.toArray &&
+    next.toArray == (Mesh2D.step records (· * ·) (Mesh2D.upwind velocity) (1 / 8) u ext).toArray
+
+#guard fixedStepAgrees
 
 private def periodicTopology (shear : Rat) : Indexed2D.Topology Rat 4 8 0 where
   Node := Fin 4
@@ -102,6 +119,29 @@ private def burgersRatesAgree : Bool :=
     | .error _ => false)
 
 #guard burgersRatesAgree
+
+private def periodicStepAgrees : Bool :=
+  let n := 2
+  let shear : Rat := 1 / 2
+  let grid := (Mesh2D.Periodic.generate (N := n) (by decide) (fun i => (i : Rat)) shear).mesh
+  let topology := Periodic2D.generatedTopology n (fun i => (i : Rat)) shear
+  let seam := Mesh2D.Periodic.generateSeam (N := n) (by decide) (fun i => (i : Rat)) shear
+  let u : Mesh2D.Values Rat 4 := #v[1, 2, -1, 3]
+  let q : Rat := 1 / 2
+  let stepSize : Rat := 1 / 16
+  [Mesh2D.PeriodicMUSCL.Mode.first, .musclNone, .musclBJ].all fun mode =>
+    let reconstruction := Reconstruction2D.reconstruct grid topology seam mode 1
+    let next := Periodic2D.run grid topology seam Periodic2D.burgersModel reconstruction
+      Periodic2D.burgersTransfer .ssprk3 1 stepSize u
+    let rates := Mesh2D.PeriodicBurgers.localRates grid
+      ((Mesh2D.PeriodicBurgers.stageDissipations mode 1 grid seam u).map (fun v => v.2.2))
+    match Periodic2D.burgersRadius grid topology seam (fun _ => true) mode 1 q u with
+    | .error _ => false
+    | .ok radius =>
+      next.toArray == (Mesh2D.PeriodicBurgers.ssprk3 mode 1 grid seam stepSize u).toArray &&
+        radius == Mesh2D.PeriodicBurgers.speed q rates
+
+#guard periodicStepAgrees
 
 private def shearedAdvectionRate : Rat × Nat :=
   let grid := (Mesh2D.Periodic.generate (N := 2) (by decide)
