@@ -144,6 +144,7 @@ import CFDLean.Exec.FV.Indexed2D
 import CFDLean.Exec.FV.Instances.Burgers
 import CFDLean.Exec.FV.Instances.Euler
 import CFDLean.Exec.FV.Reconstruction1D
+import CFDLean.Exec.FV.Reconstruction2D
 import CFDLean.Exec.FV.Tableau
 import CFDLean.Exec.FV.TimeCompatibility
 import CFDLean.Exec.FV.SpatialCompatibility
