@@ -1202,7 +1202,7 @@ digraph {
   "FV1DUnifiedDriver" -> "CaseFile.Schema" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV1DUnifiedDriver" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV1DUnifiedDriver" -> "FV1DDriverStages" [kind="import", source_layer="Entry points", target_layer="Entry points"];
-  "FV2Burgers" -> "CFDLean.Exec.PeriodicBurgers" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FV2Burgers" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Burgers" -> "CaseFile.Planar" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Burgers" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Entry points", target_layer="Exec"];

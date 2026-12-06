@@ -118,6 +118,11 @@ def LiftedTraces.get (traces : LiftedTraces m S) (indices : CellIndex m)
     rw [traces.size_eq j, indices.cell_at_slot]
   traces.columns[j.val][(incidenceIndex.slot i).val]'(by rw [size_eq]; exact (incidenceIndex.slot i).isLt)
 
+/-- Pass evaluated traces to a whole consumer so each face reads from the same materialized stage. -/
+@[noinline] def LiftedTraces.use {X : Type} (traces : LiftedTraces m S) (indices : CellIndex m)
+    (incidenceIndex : IncidenceIndex m) (consume : (m.Incidence → S) → X) : X :=
+  consume (traces.get indices incidenceIndex)
+
 def liftWithComponents (model : Model α m.Area S) (components : Components α S)
     (reconstruct : ComponentReconstruction m S) (stencilCells : m.Cell → Array m.Cell)
     (indices : CellIndex m) (incidenceIndex : IncidenceIndex m)

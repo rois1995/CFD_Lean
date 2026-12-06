@@ -251,14 +251,19 @@ private def snapshotCoupled (shear : Rat) (mode : CoupledMode) : String × Bool 
   let pairs := facePair exterior 0 (traces initialCoupled)
   let fluxes := transfers numerical exterior 0 (traces initialCoupled)
   let residual := fvResidual coupledModel cells traces numerical exterior
-  let op := fvOperator (m := m) coupledModel 1 residual
   let faces := m.orderedFaces.toList
   let spatial := (faces.flatMap fun f => words (pairs f).1 ++ words (pairs f).2) ++
     initialFactors seam mode ++ (faces.flatMap fun f => words (fluxes f)) ++ fieldWords (residual 0 initialCoupled)
   let run (tableau : ShuOsherTableau Rat) :=
     runTableau (M := StateM (Array CoupledValues)) tableau (T := Rat) (X := CoupledField) (fun offset time dt => time + offset * dt)
-      (fun _ time dt field => do
-        let next := storeCoupled (advanceFV (m := m) coupledModel op time dt field)
+      (fun _ _ dt field => do
+        let stored := liftCellsWithComponents (m := m) coupledModel (conservedComponents Rat 2)
+          (coupledReconstruct grid topology seam mode) (Reconstruction2D.stencilCells seam) field
+        let (inside, outside) := stored.use cells sides (fun lifted =>
+          Fixed2D.faceArrays grid topology numerical lifted (Vector.ofFn Fin.elim0))
+        let computed := Fixed2D.advanceFromTransfers grid topology coupledModel 1 dt
+          (Vector.ofFn field) inside outside
+        let next := storeCoupled computed.get
         modify (·.push next)
         pure (fun i => next[i]))
       (fun _ a l b r => do

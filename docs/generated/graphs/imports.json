@@ -8425,7 +8425,7 @@
     },
     {
       "source": "FV2Burgers",
-      "target": "CFDLean.Exec.PeriodicBurgers",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"

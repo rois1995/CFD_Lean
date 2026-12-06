@@ -1010,6 +1010,37 @@ def u1_driver_pins():
         bindings[path] = source
     return bindings
 
+U2_DRIVER_PROPOSAL = "specifications/KERNEL-UNIFY-U2-driver-pin-amendment.md"
+U2_DRIVER_FREEZE = "f87616576269ab3ef86f8cffcc026e724292eec2"
+U2_DRIVER_BASELINE = "c376a0b3f3aefc415a21c23bd97d29cb7f965001"
+U2_DRIVER_BINDINGS = "specifications/KERNEL-UNIFY-U2-driver-pin-bindings.json"
+U2_DRIVER_BINDINGS_SHA256 = "37f7cc96829c3137d8b5f4b0ab507aa0c08aaf6a53be8a23f9a7fe5c8eddcddb"
+U2_DRIVER_PATHS = {"FV2Main.lean", "FV2Burgers.lean"}
+U2_DECODER_PATHS = {"CaseFile/Planar.lean", "CaseFile/Indexed.lean"}
+
+
+def check_u2_driver_pins():
+    if read_source(U2_DRIVER_PROPOSAL) != git_blob(U2_DRIVER_FREEZE, U2_DRIVER_PROPOSAL):
+        raise ValueError("U2 driver amendment differs from its frozen proposal")
+    original = read_source(U2_DRIVER_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U2_DRIVER_BINDINGS_SHA256:
+        raise ValueError("U2 driver binding record differs from its reviewed bytes")
+    record = json.loads(original)
+    if record["proposal_revision"] != U2_DRIVER_FREEZE or set(record["active_sha256"]) != U2_DRIVER_PATHS:
+        raise ValueError("U2 driver binding record differs from its frozen path scope")
+    for revision, sources in record["historical_sha256"].items():
+        for path, digest in sources.items():
+            if hashlib.sha256(git_blob(revision, path)).hexdigest() != digest:
+                raise ValueError(f"U2 historical driver binding differs from {revision}: {path}")
+    for path, digest in record["active_sha256"].items():
+        source = git_blob(record["source_revision"], path)
+        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != source:
+            raise ValueError(f"U2 active driver differs from its binding: {path}")
+    for path in U2_DECODER_PATHS:
+        if read_source(path) != git_blob(U2_DRIVER_BASELINE, path):
+            raise ValueError(f"U2 inherited decoder differs from its pin: {path}")
+
+
 def main(record_raw_types=False):
     os.chdir(ROOT)
     evidence = ROOT / "evidence"
@@ -1129,6 +1160,7 @@ def main(record_raw_types=False):
         [path for path in lean_sources if path.startswith(FORBIDDEN_ROOT + "/")], read_source)
     fv_indices = {}
     active_u1_driver = u1_driver_pins()
+    check_u2_driver_pins()
     for milestone, stem, freeze in FV_CONTRACTS:
         for suffix in (".md", "-approval.md"):
             path = stem + suffix

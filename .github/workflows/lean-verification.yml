@@ -140,6 +140,26 @@ jobs:
         with:
           name: u1-native-replay
           path: ${{ runner.temp }}/u1-native-replay.jsonl
+      - name: Replay native U2 baseline bytes
+        if: steps.docs.outputs.only != 'true'
+        id: u2-native-replay
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/cfdlean-u2-baseline"
+          git worktree add --detach "$baseline" c376a0b3f3aefc415a21c23bd97d29cb7f965001
+          cmp lean-toolchain "$baseline/lean-toolchain"
+          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          mkdir -p "$baseline/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
+          (cd "$baseline" && ~/.elan/bin/lake build --wfail fv2d)
+          python3 scripts/replay_u2_native.py "$baseline/.lake/build/bin/fv2d" .lake/build/bin/fv2d "$(git rev-parse HEAD)" \
+            | tee "$RUNNER_TEMP/u2-native-replay.jsonl"
+      - name: Upload the U2 native replay report
+        if: ${{ always() && (steps.u2-native-replay.outcome == 'success' || steps.u2-native-replay.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u2-native-replay
+          path: ${{ runner.temp }}/u2-native-replay.jsonl
       - name: Check proposed arithmetic and finite-volume controls
         if: steps.docs.outputs.only != 'true'
         run: |
