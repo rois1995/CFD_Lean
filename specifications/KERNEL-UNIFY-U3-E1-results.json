@@ -1,6 +1,6 @@
 {
   "scope": "specifications/KERNEL-UNIFY-U3-E1-pin-amendment.md",
-  "status": "pending",
+  "status": "accepted",
   "freeze_revision": "5632c7a741158c35ae0a76077b04c14abc26e1ec",
   "results": [
     {
@@ -21,5 +21,7 @@
         18
       ]
     }
-  ]
+  ],
+  "accepted_revision": "513ed28f2ce84060637b9442aaaf09534794d141",
+  "acceptance": "reviews/KERNEL-UNIFY/U3-E1-Acceptance.md"
 }
