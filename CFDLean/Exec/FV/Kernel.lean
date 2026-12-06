@@ -185,15 +185,19 @@ def faceSpeedMaximum [Zero α] [Max α] [LT α] [DecidableLT α]
       result := (speed, owner)
   return result
 
-def Internal.addFace (model : Model α m.Area S) (indices : CellIndex m)
+def Internal.updateIncidentCells (ownerOp neighborOp : S → S → S) (indices : CellIndex m)
     (acc : Vector S m.cells.size) (f : m.Face) (value : S) : Vector S m.cells.size :=
   let owner := indices.slot (m.incidentCell (m.owner f))
-  let updated := acc.set owner.val (model.add acc[owner.val] value)
+  let updated := acc.set owner.val (ownerOp acc[owner.val] value)
   match m.neighbor f with
   | .inl incidence =>
     let neighbor := indices.slot (m.incidentCell incidence)
-    updated.set neighbor.val (model.sub updated[neighbor.val] value)
+    updated.set neighbor.val (neighborOp updated[neighbor.val] value)
   | .inr _ => updated
+
+def Internal.addFace (model : Model α m.Area S) (indices : CellIndex m)
+    (acc : Vector S m.cells.size) (f : m.Face) (value : S) : Vector S m.cells.size :=
+  Internal.updateIncidentCells model.add model.sub indices acc f value
 
 /-- Use one transfer per ordered face. For a self-face, subtract from the updated owner slot. -/
 def scatterSlots (model : Model α m.Area S) (indices : CellIndex m) (flux : m.Face → S) :
