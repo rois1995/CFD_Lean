@@ -276,6 +276,7 @@
     "CFDLean.Exec.FV.Kernel",
     "CFDLean.Exec.FV.Mesh",
     "CFDLean.Exec.FV.Periodic1D",
+    "CFDLean.Exec.FV.Periodic2DAdvectionRate",
     "CFDLean.Exec.FV.Periodic2DRates",
     "CFDLean.Exec.FV.PeriodicConservation",
     "CFDLean.Exec.FV.PeriodicRefinement",
@@ -494,14 +495,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 9049,
+    "roots": 9081,
     "unsafe_reached": [],
-    "visited": 69351
+    "visited": 69384
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "95eb18f4d13741f3d441e0303b7f6839e0cb043b8337a77e48386de5d4dfbb51"
+      "sha256": "9512416cc9a9f470f912521cffd35b93f46b1269e978a4a1eab7b3b233f7554c"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -779,9 +780,13 @@
       "path": "CFDLean/Exec/FV/Periodic1D.lean",
       "sha256": "2b0f078a859636ad651032c62123ff11f85085de87cec702fc23440338a49aba"
     },
+    "CFDLean.Exec.FV.Periodic2DAdvectionRate": {
+      "path": "CFDLean/Exec/FV/Periodic2DAdvectionRate.lean",
+      "sha256": "2e55dbc8c18b4a6511a6a123780e9890ed5f2be3024a513ca9c17add9a700b81"
+    },
     "CFDLean.Exec.FV.Periodic2DRates": {
       "path": "CFDLean/Exec/FV/Periodic2DRates.lean",
-      "sha256": "54d6a774c915bc20bde430e7dfda1ba45d7752c818f2de3dc376c7ce98abc94b"
+      "sha256": "0561dfc3d6881cdf1a66b6f97ace249408a242de19b948f4f5ee59bb3f0d1124"
     },
     "CFDLean.Exec.FV.PeriodicConservation": {
       "path": "CFDLean/Exec/FV/PeriodicConservation.lean",
@@ -72448,6 +72453,77 @@
       "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (area : CFDLean.Exec.Mesh2D.Area \u03b1) (left right : \u03b1),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation area left right =\n    CFDLean.Exec.Scalar.abs (area.1 + area.2) *\n      CFDLean.Exec.Scalar.max (CFDLean.Exec.Scalar.abs left) (CFDLean.Exec.Scalar.abs right)",
       "unsafe": false
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation",
+        "CFDLean.Exec.FV.FaceRate"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 (\u03b1 \u2192 Bool) \u2192 CFDLean.Exec.FV.FaceRate (CFDLean.Exec.Mesh2D.Area \u03b1) \u03b1 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations._proof_1",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations",
+      "raw_type": "\u2200 {\u03b1 : Type} {N : Nat} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N)\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N))\n  (valid : \u03b1 \u2192 Bool) (pair : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) \u2192 Prod \u03b1 \u03b1),\n  (\u2200 (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n      Eq (pair f) (getElem (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces mode one grid seam u) f \u22ef)) \u2192\n    \u2200 (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n      have saved := getElem (CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations mode one grid seam u) f \u22ef;\n      Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate valid (getElem grid.interior f \u22ef).area (pair f).1 (pair f).2)\n        (ite (Eq (((valid saved.1).and (valid saved.2.1)).and (valid saved.2.2)) true) (some saved.2.2) none)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N)\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N))\n  (valid : \u03b1 \u2192 Bool) (pair : Fin (2 * (N * N)) \u2192 \u03b1 \u00d7 \u03b1),\n  (\u2200 (f : Fin (2 * (N * N))), pair f = (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces mode one grid seam u)[f]) \u2192\n    \u2200 (f : Fin (2 * (N * N))),\n      have saved := (CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations mode one grid seam u)[f];\n      CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate valid grid.interior[f].area (pair f).1 (pair f).2 =\n        if (valid saved.1 && valid saved.2.1 && valid saved.2.2) = true then some saved.2.2 else none",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations._proof_1",
+      "raw_type": "\u2200 {N : Nat} (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Not (LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (f : Fin (2 * (N * N))), \u00ac\u2191f < 2 * (N * N) \u2192 False",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux": {
       "axioms": [],
       "direct": [
@@ -72922,6 +72998,39 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_4",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_5",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_6",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : Nat} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (coefficients : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates mesh coefficients)\n    (Vector.ofFn fun i =>\n      HDiv.hDiv\n        (getElem\n          (Fin.foldl (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))\n            (fun acc f =>\n              let face := getElem mesh.interior f \u22ef;\n              have a := getElem coefficients f \u22ef;\n              have owner := HAdd.hAdd (getElem acc face.owner \u22ef) a;\n              have neighbor := HAdd.hAdd (getElem acc face.neighbor \u22ef) a;\n              (Vector.set acc face.owner.val owner \u22ef).set face.neighbor.val neighbor \u22ef)\n            (Vector.replicate (HMul.hMul N N) (OfNat.ofNat 0)))\n          i \u22ef)\n        (HMul.hMul CFDLean.Exec.Scalar.two (getElem mesh.volume i \u22ef)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (coefficients : CFDLean.Exec.Mesh2D.Values \u03b1 (2 * (N * N))),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates mesh coefficients =\n    Vector.ofFn fun i =>\n      (Fin.foldl (2 * (N * N))\n            (fun acc f =>\n              let face := mesh.interior[f];\n              have a := coefficients[f];\n              have owner := acc[face.owner] + a;\n              have neighbor := acc[face.neighbor] + a;\n              (Vector.set acc (\u2191face.owner) owner \u22ef).set (\u2191face.neighbor) neighbor \u22ef)\n            (Vector.replicate (N * N) 0))[i] /\n        (CFDLean.Exec.Scalar.two * mesh.volume[i])",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric": {
       "axioms": [
         "propext",
@@ -72932,6 +73041,7 @@
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_3",
         "CFDLean.Exec.FV.Mesh.Cell",
         "CFDLean.Exec.FV.cellRateSums_eq_fold",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations._proof_1",
         "CFDLean.Exec.Scalar",
         "CFDLean.Exec.FV.Indexed2D.mesh",
         "CFDLean.Exec.Scalar.toAdd",
@@ -72951,7 +73061,6 @@
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates",
         "CFDLean.Exec.Scalar.toDiv",
         "CFDLean.Exec.Mesh2D.Interior",
-        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1",
         "CFDLean.Exec.FV.Mesh",
         "CFDLean.Exec.FV.Mesh.Face",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
@@ -72975,29 +73084,15 @@
       "type": "\u2200 {\u03b1 : Type} {N : \u2115} [inst : CFDLean.Exec.Scalar \u03b1] (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (coefficients : CFDLean.Exec.Mesh2D.Values \u03b1 (2 * (N * N))),\n  let m := CFDLean.Exec.FV.Indexed2D.mesh grid topology;\n  have indices := CFDLean.Exec.FV.Indexed2D.cellIndex grid topology;\n  (CFDLean.Exec.FV.cellRates indices CFDLean.Exec.Scalar.two\n        (CFDLean.Exec.FV.Indexed2D.faceValues (fun f => coefficients[f]) Fin.elim0)).toArray =\n    (CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates grid coefficients).toArray",
       "unsafe": false
     },
-    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Periodic2DRates",
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1",
-      "raw_type": "\u2200 {N : Nat} (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Not (LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) \u2192 False",
-      "root": true,
-      "type": "\u2200 {N : \u2115} (f : Fin (2 * (N * N))), \u00ac\u2191f < 2 * (N * N) \u2192 False",
-      "unsafe": false
-    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_1": {
       "axioms": [
         "propext",
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations._proof_1",
         "CFDLean.Exec.Mesh2D.Interior.owner",
         "CFDLean.Exec.Mesh2D.Interior",
-        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.Mesh2D.Mesh.interior"
@@ -73016,8 +73111,8 @@
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations._proof_1",
         "CFDLean.Exec.Mesh2D.Interior",
-        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.Mesh2D.Mesh.interior",
@@ -73054,6 +73149,7 @@
       "direct": [
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1_3",
         "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations._proof_1",
         "CFDLean.Exec.Scalar",
         "CFDLean.Exec.FV.Indexed2D.mesh",
         "CFDLean.Exec.Scalar.toAdd",
@@ -73067,7 +73163,6 @@
         "CFDLean.Exec.FV.cellRates",
         "CFDLean.Exec.Scalar.toDiv",
         "CFDLean.Exec.Mesh2D.Interior",
-        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric._proof_1",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.Mesh2D.Mesh.interior",
@@ -74596,6 +74691,35 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations.match_1",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DRates",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : Nat} [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (HMul.hMul N N)),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations mode one mesh seam u)\n    (Vector.ofFn fun f =>\n      CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations.match_1 (fun x => Prod \u03b1 (Prod \u03b1 \u03b1))\n        (getElem (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces mode one mesh seam u) f \u22ef) fun left right =>\n        Prod.mk left\n          (Prod.mk right (CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation (getElem mesh.interior f \u22ef).area left right)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1) (mesh : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations mode one mesh seam u =\n    Vector.ofFn fun f =>\n      match (CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces mode one mesh seam u)[f] with\n      | (left, right) => (left, right, CFDLean.Exec.Mesh2D.PeriodicBurgers.dissipation mesh.interior[f].area left right)",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations.match_1": {
       "axioms": [],
       "direct": [],
@@ -75990,6 +76114,169 @@
       "type": "{motive : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) \u2192\n    motive CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first \u2192\n      motive CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclNone \u2192\n        motive CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclBJ \u2192 motive t",
       "unsafe": false
     },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.PeriodicMesh2D.spacing.eq_1",
+        "CFDLean.Exec.FV.Indexed2D.cellIndex",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "CFDLean.Exec.FV.maximumCellRate",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.cellRates",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric._proof_1_1",
+        "CFDLean.Exec.FV.CellIndex.slot",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate",
+        "CFDLean.Exec.FV.Mesh",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric._proof_1_2",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.FV.Indexed2D.Face",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric._proof_1",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.maximumConstant",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.FV.Indexed2D.faceValues",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (shear ax ay : Real)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology Real (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))\n      (OfNat.ofNat 0)),\n  have grid := CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => n.cast) shear;\n  let m := CFDLean.Exec.FV.Indexed2D.mesh grid.mesh topology;\n  have indices := CFDLean.Exec.FV.Indexed2D.cellIndex grid.mesh topology;\n  have coefficient :=\n    CFDLean.Exec.FV.Indexed2D.faceValues\n      (fun f => CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate ax ay (getElem grid.mesh.interior f \u22ef).area)\n      Fin.elim0;\n  have maximum :=\n    CFDLean.Exec.FV.maximumCellRate (CFDLean.Exec.FV.cellRates indices CFDLean.Exec.Scalar.two coefficient);\n  Eq (Prod.mk (HMul.hMul (CFDLean.PeriodicMesh2D.spacing N) maximum.1) maximum.2)\n    (Prod.mk (HAdd.hAdd (abs (HSub.hSub ax (HMul.hMul shear ay))) (abs ay)) (OfNat.ofNat 0))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (shear ax ay : \u211d) (topology : CFDLean.Exec.FV.Indexed2D.Topology \u211d (N * N) (2 * (N * N)) 0),\n  have grid := CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => \u2191n) shear;\n  let m := CFDLean.Exec.FV.Indexed2D.mesh grid.mesh topology;\n  have indices := CFDLean.Exec.FV.Indexed2D.cellIndex grid.mesh topology;\n  have coefficient :=\n    CFDLean.Exec.FV.Indexed2D.faceValues\n      (fun f => CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate ax ay grid.mesh.interior[f].area) Fin.elim0;\n  have maximum :=\n    CFDLean.Exec.FV.maximumCellRate (CFDLean.Exec.FV.cellRates indices CFDLean.Exec.Scalar.two coefficient);\n  (CFDLean.PeriodicMesh2D.spacing N * maximum.1, maximum.2) = (|ax - shear * ay| + |ay|, 0)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric._proof_1_1",
+      "raw_type": "\u2200 {N : Nat}, LE.le (OfNat.ofNat 2) N \u2192 Not (LT.lt (OfNat.ofNat 0) N) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u00ac0 < N \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric._proof_1_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.Indexed2D.cellIndex",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.CellIndex.slot",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric._proof_1_2",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (shear : Real)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology Real (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (k : Nat),\n  LT.lt k (Array.ofFn id).size \u2192\n    \u2200 (oldK : LT.lt k (HMul.hMul N N)),\n      Eq\n          ((CFDLean.Exec.FV.Indexed2D.cellIndex (CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => n.cast) shear).mesh\n                  topology).slot\n              (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N)\n                (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N).symm \u27e8k, oldK\u27e9))).val\n          k \u2192\n        Not\n            (LT.lt\n              ((CFDLean.Exec.FV.Indexed2D.cellIndex\n                      (CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => n.cast) shear).mesh topology).slot\n                  (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N)\n                    (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N).symm \u27e8k, oldK\u27e9))).val\n              (Array.ofFn id).size) \u2192\n          False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (shear : \u211d) (topology : CFDLean.Exec.FV.Indexed2D.Topology \u211d (N * N) (2 * (N * N)) 0),\n  \u2200 k < (Array.ofFn id).size,\n    \u2200 (oldK : k < N * N),\n      \u2191((CFDLean.Exec.FV.Indexed2D.cellIndex (CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => \u2191n) shear).mesh\n                  topology).slot\n              ((CFDLean.PeriodicMesh2D.cellIndex N) ((CFDLean.PeriodicMesh2D.cellIndex N).symm \u27e8k, oldK\u27e9))) =\n          k \u2192\n        \u00ac\u2191((CFDLean.Exec.FV.Indexed2D.cellIndex (CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => \u2191n) shear).mesh\n                      topology).slot\n                  ((CFDLean.PeriodicMesh2D.cellIndex N) ((CFDLean.PeriodicMesh2D.cellIndex N).symm \u27e8k, oldK\u27e9))) <\n              (Array.ofFn id).size \u2192\n          False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations._proof_1",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.FV.Indexed2D.cellIndex",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric",
+        "CFDLean.Exec.FV.cellRates",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.FV.CellIndex.slot",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate",
+        "CFDLean.Exec.FV.Mesh",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.FV.Indexed2D.Face",
+        "CFDLean.Exec.Scalar.toZero",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_2",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric._proof_1",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.FV.Indexed2D.faceValues",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh",
+        "CFDLean.PeriodicMesh2D.spacing"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (shear ax ay : Real)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology Real (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (cell : CFDLean.PeriodicMesh2D.Cell N),\n  have grid := CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => n.cast) shear;\n  let m := CFDLean.Exec.FV.Indexed2D.mesh grid.mesh topology;\n  let indices := CFDLean.Exec.FV.Indexed2D.cellIndex grid.mesh topology;\n  have coefficient :=\n    CFDLean.Exec.FV.Indexed2D.faceValues\n      (fun f => CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate ax ay (getElem grid.mesh.interior f \u22ef).area)\n      Fin.elim0;\n  have rates := CFDLean.Exec.FV.cellRates indices CFDLean.Exec.Scalar.two coefficient;\n  let i := indices.slot (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) cell);\n  Eq (HMul.hMul (CFDLean.PeriodicMesh2D.spacing N) (getElem rates i \u22ef))\n    (HAdd.hAdd (abs (HSub.hSub ax (HMul.hMul shear ay))) (abs ay))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (shear ax ay : \u211d) (topology : CFDLean.Exec.FV.Indexed2D.Topology \u211d (N * N) (2 * (N * N)) 0)\n  (cell : CFDLean.PeriodicMesh2D.Cell N),\n  have grid := CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => \u2191n) shear;\n  let m := CFDLean.Exec.FV.Indexed2D.mesh grid.mesh topology;\n  let indices := CFDLean.Exec.FV.Indexed2D.cellIndex grid.mesh topology;\n  have coefficient :=\n    CFDLean.Exec.FV.Indexed2D.faceValues\n      (fun f => CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate ax ay grid.mesh.interior[f].area) Fin.elim0;\n  have rates := CFDLean.Exec.FV.cellRates indices CFDLean.Exec.Scalar.two coefficient;\n  let i := indices.slot ((CFDLean.PeriodicMesh2D.cellIndex N) cell);\n  CFDLean.PeriodicMesh2D.spacing N * rates[i] = |ax - shear * ay| + |ay|",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.Indexed2D.cellIndex",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.CellIndex.slot",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric._proof_1",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (shear : Real)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology Real (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (cell : CFDLean.PeriodicMesh2D.Cell N),\n  Not\n      (LT.lt\n        ((CFDLean.Exec.FV.Indexed2D.cellIndex (CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => n.cast) shear).mesh\n                topology).slot\n            (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) cell)).val\n        (Array.ofFn id).size) \u2192\n    False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (shear : \u211d) (topology : CFDLean.Exec.FV.Indexed2D.Topology \u211d (N * N) (2 * (N * N)) 0)\n  (cell : CFDLean.PeriodicMesh2D.Cell N),\n  \u00ac\u2191((CFDLean.Exec.FV.Indexed2D.cellIndex (CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => \u2191n) shear).mesh\n                topology).slot\n            ((CFDLean.PeriodicMesh2D.cellIndex N) cell)) <\n        (Array.ofFn id).size \u2192\n    False",
+      "unsafe": false
+    },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount": {
       "axioms": [
         "propext",
@@ -77294,6 +77581,38 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 \u211d \u2192 \u211d \u00d7 \u211d \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate.eq_1",
+      "raw_type": "\u2200 (ax ay : Real) (area : Prod Real Real),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate ax ay area)\n    (abs (HAdd.hAdd (HMul.hMul ax area.1) (HMul.hMul ay area.2)))",
+      "root": true,
+      "type": "\u2200 (ax ay : \u211d) (area : \u211d \u00d7 \u211d),\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate ax ay area = |ax * area.1 + ay * area.2|",
+      "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients": {
       "axioms": [
@@ -230179,6 +230498,418 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.constantFold": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.constantFold",
+      "raw_type": "\u2200 (rate : Real) (n : Nat) (slot : Fin n \u2192 Nat),\n  Eq (Fin.foldl n (fun best j => ite (LT.lt best.1 rate) (Prod.mk rate (slot j)) best) (Prod.mk rate (OfNat.ofNat 0)))\n    (Prod.mk rate (OfNat.ofNat 0))",
+      "root": true,
+      "type": "\u2200 (rate : \u211d) (n : \u2115) (slot : Fin n \u2192 \u2115),\n  Fin.foldl n (fun best j => if best.1 < rate then (rate, slot j) else best) (rate, 0) = (rate, 0)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.directionalIncidenceSum": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.directionalIncidenceSum._simp_1_1",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.directionalIncidenceSum._simp_1_2",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.directionalIncidenceSum",
+      "raw_type": "\u2200 {N : Nat} (rate : Fin (OfNat.ofNat 2) \u2192 Real) (cell : CFDLean.PeriodicMesh2D.Cell N),\n  Eq\n    (Finset.univ.sum fun face =>\n      HAdd.hAdd (ite (Eq face.2 cell) (rate face.1) (OfNat.ofNat 0))\n        (ite (Eq (DFunLike.coe (CFDLean.PeriodicMesh2D.neighbor face.1) face.2) cell) (rate face.1) (OfNat.ofNat 0)))\n    (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (rate \u27e80, Fin.instOfNat\u27e9) (rate \u27e80, Fin.instOfNat\u27e9)) (rate \u27e81, Fin.instOfNat\u27e9))\n      (rate \u27e81, Fin.instOfNat\u27e9))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (rate : Fin 2 \u2192 \u211d) (cell : CFDLean.PeriodicMesh2D.Cell N),\n  \u2211 face,\n      ((if face.2 = cell then rate face.1 else 0) +\n        if (CFDLean.PeriodicMesh2D.neighbor face.1) face.2 = cell then rate face.1 else 0) =\n    rate 0 + rate 0 + rate 1 + rate 1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.directionalIncidenceSum._simp_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.directionalIncidenceSum._simp_1_1",
+      "raw_type": "\u2200 {\u03b1 : Sort u_1} {\u03b2 : Sort u_2} (e : Equiv \u03b1 \u03b2) {x : \u03b2} {y : \u03b1},\n  Eq (Eq (DFunLike.coe e y) x) (Eq y (DFunLike.coe e.symm x))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Sort u_1} {\u03b2 : Sort u_2} (e : \u03b1 \u2243 \u03b2) {x : \u03b2} {y : \u03b1}, (e y = x) = (y = e.symm x)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.directionalIncidenceSum._simp_1_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.directionalIncidenceSum._simp_1_2",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} [inst : Fintype \u03b1] (x : \u03b1), Eq (Membership.mem Finset.univ x) True",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} [inst : Fintype \u03b1] (x : \u03b1), (x \u2208 Finset.univ) = True",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_4",
+        "CFDLean.PeriodicMesh2D.spacing.eq_1",
+        "CFDLean.Exec.Mesh2D.Area",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_3",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.Mesh2D.Interior.mk.congr_simp",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1_1",
+        "CFDLean.Exec.Mesh2D.Interior.mk",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.Mesh.mk",
+        "CFDLean.Exec.Mesh2D.Periodic.generate.eq_1",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates",
+        "CFDLean.Exec.Mesh2D.Periodic.generate.match_1",
+        "CFDLean.Exec.Scalar.toNeg",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_5",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1_4",
+        "CFDLean.PeriodicMesh2D.Face",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.shearedRateArithmetic",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Scalar.toZero",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_2",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_1",
+        "CFDLean.Exec.Mesh2D.Periodic.generate._proof_1",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1_2",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_2",
+        "CFDLean.PeriodicMesh2D.spacing",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_6",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum",
+        "CFDLean.PeriodicMesh2D.faceIndex",
+        "CFDLean.Exec.Mesh2D.Periodic.generate._proof_2",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.directionalIncidenceSum",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (shear ax ay : Real) (i : CFDLean.PeriodicMesh2D.Cell N),\n  have grid := CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => n.cast) shear;\n  have coefficient :=\n    Vector.ofFn fun f =>\n      CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate ax ay (getElem grid.mesh.interior f \u22ef).area;\n  have q := CFDLean.PeriodicMesh2D.spacing N;\n  Eq\n    (HMul.hMul q\n      (getElem (CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates grid.mesh coefficient)\n        (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) i) \u22ef))\n    (HAdd.hAdd (abs (HSub.hSub ax (HMul.hMul shear ay))) (abs ay))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (shear ax ay : \u211d) (i : CFDLean.PeriodicMesh2D.Cell N),\n  have grid := CFDLean.Exec.Mesh2D.Periodic.generate h (fun n => \u2191n) shear;\n  have coefficient :=\n    Vector.ofFn fun f => CFDLean.Exec.Mesh2D.PeriodicMUSCL.projectedAdvectionRate ax ay grid.mesh.interior[f].area;\n  have q := CFDLean.PeriodicMesh2D.spacing N;\n  q * (CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates grid.mesh coefficient)[(CFDLean.PeriodicMesh2D.cellIndex N) i] =\n    |ax - shear * ay| + |ay|",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1",
+      "raw_type": "\u2200 {N : Nat} (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))),\n  Not (LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (f : Fin (2 * (N * N))), \u00ac\u2191f < 2 * (N * N) \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.faceIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1_1",
+      "raw_type": "\u2200 {N : Nat} (f : CFDLean.PeriodicMesh2D.Face N),\n  Not (LT.lt (DFunLike.coe (CFDLean.PeriodicMesh2D.faceIndex N) f).val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N))) \u2192\n    False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (f : CFDLean.PeriodicMesh2D.Face N), \u00ac\u2191((CFDLean.PeriodicMesh2D.faceIndex N) f) < 2 * (N * N) \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1_2",
+      "raw_type": "\u2200 {N : Nat} {n : Nat} (j : Fin n), Not (LT.lt j.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} {n : \u2115} (j : Fin n), \u00ac\u2191j < n \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1_4": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_1_4",
+      "raw_type": "\u2200 {N : Nat}, LE.le (OfNat.ofNat 2) N \u2192 Not (LT.lt (OfNat.ofNat 0) N) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u00ac0 < N \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate._proof_2",
+      "raw_type": "\u2200 {N : Nat} (i : CFDLean.PeriodicMesh2D.Cell N),\n  Not (LT.lt (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) i).val (HMul.hMul N N)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (i : CFDLean.PeriodicMesh2D.Cell N), \u00ac\u2191((CFDLean.PeriodicMesh2D.cellIndex N) i) < N * N \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_3",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._simp_1_2",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.readRateFold",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_1",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.Exec.Mesh2D.Interior.distinct",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_2",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_1_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum",
+      "raw_type": "\u2200 {n ni : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Real n ni (OfNat.ofNat 0)) (coefficient : Fin ni \u2192 Real)\n  (cell : Fin n),\n  have sums :=\n    Fin.foldl ni\n      (fun values f =>\n        let face := getElem records.interior f \u22ef;\n        (Vector.set values face.owner.val (HAdd.hAdd (getElem values face.owner \u22ef) (coefficient f)) \u22ef).set\n          face.neighbor.val (HAdd.hAdd (getElem values face.neighbor \u22ef) (coefficient f)) \u22ef)\n      (Vector.replicate n (OfNat.ofNat 0));\n  Eq (getElem sums cell \u22ef)\n    (Finset.univ.sum fun f =>\n      HAdd.hAdd (ite (Eq (getElem records.interior f \u22ef).owner cell) (coefficient f) (OfNat.ofNat 0))\n        (ite (Eq (getElem records.interior f \u22ef).neighbor cell) (coefficient f) (OfNat.ofNat 0)))",
+      "root": true,
+      "type": "\u2200 {n ni : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u211d n ni 0) (coefficient : Fin ni \u2192 \u211d) (cell : Fin n),\n  have sums :=\n    Fin.foldl ni\n      (fun values f =>\n        let face := records.interior[f];\n        (Vector.set values (\u2191face.owner) (values[face.owner] + coefficient f) \u22ef).set (\u2191face.neighbor)\n          (values[face.neighbor] + coefficient f) \u22ef)\n      (Vector.replicate n 0);\n  sums[cell] =\n    \u2211 f,\n      ((if records.interior[f].owner = cell then coefficient f else 0) +\n        if records.interior[f].neighbor = cell then coefficient f else 0)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_1",
+      "raw_type": "\u2200 {ni : Nat} (f : Fin ni), Not (LT.lt f.val ni) \u2192 False",
+      "root": true,
+      "type": "\u2200 {ni : \u2115} (f : Fin ni), \u00ac\u2191f < ni \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_1_1",
+      "raw_type": "\u2200 {n ni : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Real n ni (OfNat.ofNat 0)) (cell : Fin n) (f : Fin ni),\n  Not (LT.lt f.val ni) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n ni : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u211d n ni 0) (cell : Fin n) (f : Fin ni), \u00ac\u2191f < ni \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_2",
+      "raw_type": "\u2200 {n ni : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Real n ni (OfNat.ofNat 0)) (f : Fin ni),\n  Not (LT.lt (getElem records.interior f \u22ef).owner.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n ni : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u211d n ni 0) (f : Fin ni), \u00ac\u2191records.interior[f].owner < n \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_3": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_1",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._proof_3",
+      "raw_type": "\u2200 {n ni : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Real n ni (OfNat.ofNat 0)) (f : Fin ni),\n  Not (LT.lt (getElem records.interior f \u22ef).neighbor.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n ni : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u211d n ni 0) (f : Fin ni), \u00ac\u2191records.interior[f].neighbor < n \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._simp_1_2": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum._simp_1_2",
+      "raw_type": "\u2200 {n : Nat} {a b : Fin n}, Eq (Eq a.val b.val) (Eq a b)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} {a b : Fin n}, (\u2191a = \u2191b) = (a = b)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.maximumConstant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.constantFold",
+        "CFDLean.Exec.FV.maximumCellRate",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.maximumConstant._proof_1_1",
+        "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.maximumConstant._proof_1_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.maximumConstant",
+      "raw_type": "\u2200 {n : Nat},\n  LT.lt (OfNat.ofNat 0) n \u2192\n    \u2200 (rate : Real),\n      LE.le (OfNat.ofNat 0) rate \u2192\n        Eq (CFDLean.Exec.FV.maximumCellRate (Vector.replicate n rate)) (Prod.mk rate (OfNat.ofNat 0))",
+      "root": true,
+      "type": "\u2200 {n : \u2115}, 0 < n \u2192 \u2200 (rate : \u211d), 0 \u2264 rate \u2192 CFDLean.Exec.FV.maximumCellRate (Vector.replicate n rate) = (rate, 0)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.maximumConstant._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.maximumConstant._proof_1_1",
+      "raw_type": "\u2200 {n : Nat}, LT.lt (OfNat.ofNat 0) n \u2192 Not (Eq n (HAdd.hAdd (HSub.hSub n (OfNat.ofNat 1)) (OfNat.ofNat 1))) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n : \u2115}, 0 < n \u2192 \u00acn = n - 1 + 1 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.maximumConstant._proof_1_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.maximumConstant._proof_1_2",
+      "raw_type": "\u2200 (n : Nat) (j : Fin (HAdd.hAdd n (OfNat.ofNat 1))), Not (LT.lt j.val (HAdd.hAdd n (OfNat.ofNat 1))) \u2192 False",
+      "root": true,
+      "type": "\u2200 (n : \u2115) (j : Fin (n + 1)), \u00ac\u2191j < n + 1 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.readRateFold": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.readRateFold",
+      "raw_type": "\u2200 {X : Type} (read : X \u2192 Real) (base : X) (n : Nat) (step : X \u2192 Fin n \u2192 X) (changeAt : Fin n \u2192 Real),\n  (\u2200 (values : X) (f : Fin n), Eq (read (step values f)) (HAdd.hAdd (read values) (changeAt f))) \u2192\n    Eq (read (Fin.foldl n step base)) (HAdd.hAdd (read base) (Finset.univ.sum fun f => changeAt f))",
+      "root": true,
+      "type": "\u2200 {X : Type} (read : X \u2192 \u211d) (base : X) (n : \u2115) (step : X \u2192 Fin n \u2192 X) (changeAt : Fin n \u2192 \u211d),\n  (\u2200 (values : X) (f : Fin n), read (step values f) = read values + changeAt f) \u2192\n    read (Fin.foldl n step base) = read base + \u2211 f, changeAt f",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.shearedRateArithmetic": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "name": "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.shearedRateArithmetic",
+      "raw_type": "\u2200 (q shear ax ay : Real),\n  LT.lt (OfNat.ofNat 0) q \u2192\n    have east := abs (HAdd.hAdd (HMul.hMul ax q) (HMul.hMul ay (Neg.neg (HMul.hMul shear q))));\n    have north := abs (HAdd.hAdd (HMul.hMul ax (OfNat.ofNat 0)) (HMul.hMul ay q));\n    Eq\n      (HMul.hMul q\n        (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd east east) north) north)\n          (HMul.hMul (OfNat.ofNat 2) (HMul.hMul q q))))\n      (HAdd.hAdd (abs (HSub.hSub ax (HMul.hMul shear ay))) (abs ay))",
+      "root": true,
+      "type": "\u2200 (q shear ax ay : \u211d),\n  0 < q \u2192\n    have east := |ax * q + ay * -(shear * q)|;\n    have north := |ax * 0 + ay * q|;\n    q * ((east + east + north + north) / (2 * (q * q))) = |ax - shear * ay| + |ay|",
+      "unsafe": false
     },
     "_private.CFDLean.Exec.FV.PeriodicConservation.0.CFDLean.Exec.FV.Periodic1D.advanceFV_constant.match_1.splitter": {
       "axioms": [
