@@ -10,6 +10,24 @@ def sharedLimiterStep {α : Type} [Scalar α] [ScalarSign α] (L : Limiter)
     (dx dt : α) (u : Array α) : Array α :=
   runLegacySchedule .forwardEuler (uniformBurgersMUSCL (limiterSlope L) dx dt) axpby u
 
+/-- Evaluate each reconstructed trace and face transfer once for the shared step. -/
+private def sharedLimiterStepIndexed {α : Type} [Scalar α] [ScalarSign α] (L : Limiter)
+    (dx dt : α) (u : Array α) : Array α :=
+  let width (_ : Fin u.size) := dx
+  let model : FV.Model α α α := legacyBurgers
+  let coordinates := FV.scalarComponents α
+  let reconstruct := FV.Internal.muscl1D .uniformBurgers (limiterSlope L)
+  let stencil i := #[prevIdx i, i, nextIdx i]
+  (FV.Internal.advanceIndexedProfile .uniformBurgers width 0 model coordinates reconstruct stencil
+    (FV.Internal.rusanovProfile .uniformBurgers model coordinates Scalar.half) 0 dt (fun i => u[i])).toArray
+
+@[csimp] theorem sharedLimiterStep_compiled : @sharedLimiterStep = @sharedLimiterStepIndexed := by
+  funext α scalar sign L dx dt u
+  simp only [sharedLimiterStep, runLegacySchedule, runAutonomous_fe, uniformBurgersMUSCL]
+  unfold sharedLimiterStepIndexed
+  rw [← FV.Periodic1D.advanceIndexedProfile_get]
+  apply Array.ext <;> simp [Vector.get]
+
 /-- Check the binary64 observation against the shared Float and rational limiter steps. -/
 def checkSharedLimiterStep (L : Limiter) (dx dt : Float) (old observed : Array Float)
     (budget : ℚ) : Bool :=
