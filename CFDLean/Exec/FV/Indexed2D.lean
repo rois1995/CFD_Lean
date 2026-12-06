@@ -219,9 +219,16 @@ theorem scatter_eqGeneric {X : Type} [Zero X] [Add X] [Sub X]
     (hZero : model.zero = 0) (hAdd : model.add = (· + ·)) (hSub : model.sub = (· - ·))
     (inside : Vector X ni) (outside : Vector X nb) :
     (scatterSlots (m := mesh records topology) model (cellIndex records topology)
-      (faceValues (fun f => inside[f]) (fun f => outside[f]))).toArray =
+      (fun | .inl f => inside[f] | .inr f => outside[f])).toArray =
         (Mesh2D.scatter records inside outside).toArray := by
-  simp only [scatterSlots, Internal.addFace, hZero, hAdd, hSub]
-  exact incidenceFold_eq records topology (· + ·) (· - ·) 0 (fun f => inside[f]) (fun f => outside[f])
+  calc
+    _ = (scatterSlots (m := mesh records topology) model (cellIndex records topology)
+      (faceValues (fun f => inside[f]) (fun f => outside[f]))).toArray := by
+        congr 2
+        funext face
+        cases face <;> rfl
+    _ = _ := by
+      simp only [scatterSlots, Internal.addFace, hZero, hAdd, hSub]
+      exact incidenceFold_eq records topology (· + ·) (· - ·) 0 (fun f => inside[f]) (fun f => outside[f])
 
 end CFDLean.Exec.FV.Indexed2D
