@@ -60,21 +60,52 @@ The implementation ledger will identify the exact replacement revision and depen
 | `CFDLean/Exec/FV/Kernel.lean` | `43e3677fb6272479c97b49b65ccf7420d2cb03a6517cfa33736257fee0c414e1` |
 | `lake-manifest.json` | `15607fa372b965d83bd80517c694e8dddf7ea9841212572e828ca8814c9f0f06` |
 
-## Replacement and acceptance gates
+## Active binding and statement
 
-1. Bind the active E1 replay to `uniformBurgersFirstOrder` in the shared compatibility layer.
-   Use `eulerStepArray_eqGeneric` on complete arrays and compose it with `cast_step` and
-   `real_cell_bound`. The accepted `checkStep` decision certifies the shared Float array
-   through this equality. Retain the accepted checker and theorem statements, including the
-   finite decoder, positive width, nonnegative timestep and budget, and per-cell exact bound.
-2. Keep the archived `e1NativeReplay` in CI. Compile the shared E1 replay alongside it using
-   the same toolchain on the same runner. Compare the original `dx = 3`, `dt = 1`,
-   `[1, 2, 0]` case cell by cell with both the historical evaluator and the independent words
-   `3feaaaaaaaaaaaab`, `3ff1555555555556`, and `3ff1555555555555`. Exercise the singleton
-   seam, signed zero, zero timestep and finite underflow. Check that the accepted budget
-   accepts the same observed words, and rerun the too-small and zero budgets, non-finite
-   inputs, invalid width/timestep/budget and overflow rejection controls.
-3. Record the frozen proposal, active source and dependency digests, native build/run
+Keep the original E1 result map and raw-type pins. E1-1 remains `CFDLean.Exec.E1.value_isSome`,
+E1-2 remains `CFDLean.Exec.E1.cast_step`, and E1-3 retains `CFDLean.Exec.E1.checkStep_sound`
+and `CFDLean.Exec.E1.real_cell_bound`. E1-4 remains executable evidence. The accepted checker
+still requires finite decoding, a nonempty state, positive width, nonnegative timestep and
+budget, and a finite decoded output within the per-cell bound. The legacy `eulerStepArray`
+in `CFDLean/Exec/Kernel.lean` stays pinned as the equality reference.
+
+Bind the active replay in `benchmarks/E1SharedReplay.lean` to the separate Lake executable
+`e1SharedReplay`. The new `specifications/KERNEL-UNIFY-U3-E1-bindings.json` records the
+frozen proposal revision, replacement source revision, exact active dependency digests,
+replay target and native run record. The verifier checks this ledger and keeps the existing
+E1 historical checks.
+
+Add `CFDLean.Exec.E1.real_shared_cell_bound` in `CFDLean/Exec/E1/SharedStep.lean` and bind
+it in `specifications/KERNEL-UNIFY-U3-E1-results.json` as a U3 result with its own type pin.
+Its statement is the following, in namespace `CFDLean.Exec.E1`, with
+`CFDLean.Exec.FV1D.Compatibility` open.
+
+```lean
+theorem real_shared_cell_bound {dx dt : Float} {old : Array Float} {budget x t : ℚ}
+    {qs : Array ℚ} (accepted : checkStep dx dt old budget = true)
+    (hx : value dx = some x) (ht : value dt = some t) (hu : old.mapM value = some qs)
+    (i : Nat) (r : ℝ)
+    (hr : (uniformBurgersFirstOrder (x : ℝ) (t : ℝ) (qs.map fun q : ℚ => (q : ℝ)))[i]? =
+      some r) :
+    ∃ q : ℚ, ((uniformBurgersFirstOrder dx dt old)[i]?.bind value) = some q ∧
+      |(q : ℝ) - r| ≤ (budget : ℝ)
+```
+
+## Acceptance gates
+
+1. Compose the full-array `eulerStepArray_eqGeneric` equality on Float, rational and exact-real
+   arrays with the accepted E1 cast and real-bound witnesses. Check the type of the new exported
+   theorem and keep all four inherited Lean types unchanged.
+2. Keep the archived `e1NativeReplay` in CI with its pinned source and archived executable
+   digest. Compile the separate `e1SharedReplay` alongside it on the same runner. Compare the
+   original `dx = 3`, `dt = 1`, `[1, 2, 0]` case cell by cell with both the historical
+   evaluator and the independent words `3feaaaaaaaaaaaab`, `3ff1555555555556`, and
+   `3ff1555555555555`. Exercise the singleton seam, signed zero, zero timestep and finite
+   underflow. Check that the accepted budget accepts the same observed words, and rerun the
+   too-small and zero budgets, non-finite inputs, invalid width/timestep/budget and overflow
+   rejection controls.
+3. Record the frozen proposal, active source and dependency digests, `lake-manifest.json`
+   digest and Mathlib revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, native build/run
    commands, executable digests and recovered words. Keep E1T's compiled replay in CI and
    retain the historic E1/E1T evidence. Integration CI and an independent implementation
    review are required at the exact replacement head before updating the active binding.
