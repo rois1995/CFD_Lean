@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-898 promised theorems, grouped by layer.
+899 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 269 | 0 | 251 | 0 | 18 |
-| **Total** | 898 | 17 | 662 | 30 | 189 |
+| Execution | 270 | 0 | 252 | 0 | 18 |
+| **Total** | 899 | 17 | 663 | 30 | 189 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 692 |
+| FVM | 693 |
 | method-free | 189 |
 
 | Milestone | Status | Theorems |
@@ -117,6 +117,7 @@ that this file equals the generated text. Do not edit by hand.
 | FV1D-U | accepted | 27 |
 | KU2 | accepted | 48 |
 | U3-E1 | accepted | 1 |
+| U3-E1P | pending | 1 |
 
 ## Foundations (12)
 
@@ -782,7 +783,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (269)
+## Execution (270)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1055,3 +1056,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines` | KU2-R | FVM | accepted | Both periodic Burgers SSP readouts refine the exact-real schedule. |
 | `CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero` | KU2-R | FVM | accepted | Over the reals zero supplied Burgers factors recover the first-order step. |
 | `CFDLean.Exec.E1.real_shared_cell_bound` | U3-E1-B | FVM | accepted | The accepted E1 budget bounds the shared uniform Burgers step against its exact-real reference. |
+| `CFDLean.Exec.E1.checkPropagation_shared_sound` | U3-E1P-B | FVM | pending | The accepted trace records the shared Burgers successor words and bounds the exact-real discrepancy at every prefix. |

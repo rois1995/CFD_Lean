@@ -173,18 +173,30 @@ jobs:
         with:
           name: u3-e1-native-replay
           path: ${{ runner.temp }}/u3-e1-native-replay.json
+      - name: Replay the shared E1P native binding
+        if: steps.docs.outputs.only != 'true'
+        id: u3-e1p-replay
+        env:
+          CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          ~/.elan/bin/lake build --wfail e1PropagationReplay e1SharedPropagationReplay
+          PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared_propagation.py "$CANDIDATE" > "$RUNNER_TEMP/u3-e1p-native-replay.json"
+      - name: Upload the U3 E1P native replay report
+        if: ${{ always() && steps.u3-e1p-replay.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u3-e1p-native-replay
+          path: ${{ runner.temp }}/u3-e1p-native-replay.json
       - name: Check proposed arithmetic and finite-volume controls
         if: steps.docs.outputs.only != 'true'
         run: |
-          ~/.elan/bin/lake build --wfail ReviewCases e1NativeReplay e1TrajectoryReplay e1PropagationReplay e1SSPRK3Replay e1LimiterReplay e1IntervalReplay e1IntervalLimiterReplay
+          ~/.elan/bin/lake build --wfail ReviewCases e1NativeReplay e1TrajectoryReplay e1SSPRK3Replay e1LimiterReplay e1IntervalReplay e1IntervalLimiterReplay
           ~/.elan/bin/lean --version
           sha256sum .lake/build/bin/e1NativeReplay
           .lake/build/bin/e1NativeReplay
           sha256sum .lake/build/bin/e1TrajectoryReplay
           .lake/build/bin/e1TrajectoryReplay
-          sha256sum .lake/build/bin/e1PropagationReplay
-          .lake/build/bin/e1PropagationReplay
-          python3 benchmarks/ReviewCases/e1p_propagation_oracle.py
           python3 benchmarks/ReviewCases/fixed_mesh_linear_oracle.py
           python3 benchmarks/ReviewCases/periodic_mesh_oracle.py
           python3 benchmarks/ReviewCases/lr_periodic_seam_oracle.py
