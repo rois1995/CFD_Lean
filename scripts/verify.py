@@ -76,7 +76,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
-                  "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "pending"}
+                  "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1399,6 +1399,8 @@ def u3_e1s_catalog_index():
 U3_E1M_PROPOSAL = "specifications/KERNEL-UNIFY-U3-E1M-pin-amendment.md"
 U3_E1M_FREEZE = "7ad2a3c2523191872b2e7cecaa66fd13dd1b6db9"
 U3_E1M_RESULTS = "specifications/KERNEL-UNIFY-U3-E1M-results.json"
+U3_E1M_ACCEPTED_HEAD = "755bef0d8ae0d2b3539034203672c078192292a6"
+U3_E1M_ACCEPTANCE = "reviews/KERNEL-UNIFY/U3-E1M-Acceptance.md"
 U3_E1M_BINDINGS = "specifications/KERNEL-UNIFY-U3-E1M-bindings.json"
 U3_E1M_BINDINGS_SHA256 = "b2450db94477121d1d36726153b013d4489a949fb197fad882d91e2c7e4168f5"
 U3_E1M_REPLAY = "evidence/E1/u3-shared-limiter-native-replay.json"
@@ -1448,9 +1450,12 @@ def u3_e1m_catalog_index():
     if read_source(U3_E1M_PROPOSAL) != git_blob(U3_E1M_FREEZE, U3_E1M_PROPOSAL):
         raise ValueError("U3 E1M amendment differs from its frozen proposal")
     results = json.loads(read_source(U3_E1M_RESULTS))
-    if (results["scope"], results["freeze_revision"], results["status"]) != (
-            U3_E1M_PROPOSAL, U3_E1M_FREEZE, "pending"):
-        raise ValueError("U3 E1M result map differs from its frozen scope")
+    if (results["scope"], results["freeze_revision"], results["status"],
+            results["accepted_revision"], results["acceptance"]) != (
+            U3_E1M_PROPOSAL, U3_E1M_FREEZE, "accepted", U3_E1M_ACCEPTED_HEAD, U3_E1M_ACCEPTANCE):
+        raise ValueError("U3 E1M result map differs from its accepted scope")
+    if U3_E1M_ACCEPTED_HEAD.encode() not in read_source(U3_E1M_ACCEPTANCE):
+        raise ValueError("U3 E1M acceptance record lacks its reviewed revision")
     index = catalog_index("U3-E1M", results)
     if index != {"CFDLean.Exec.E1.E1M.checkSharedLimiterStep_sound": ("U3-E1M", "U3-E1M-B")}:
         raise ValueError("U3 E1M result map must bind the frozen shared limiter theorem")
@@ -2140,7 +2145,7 @@ def main(record_raw_types=False):
     files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,
                                           U3_E1P_CONTROL, U3_E1P_REPLAY, U3_E1P_ACCEPTANCE,
                                           U3_E1S_CONTROL, U3_E1S_REPLAY, U3_E1S_ACCEPTANCE,
-                                          U3_E1M_CONTROL, U3_E1M_REPLAY))
+                                          U3_E1M_CONTROL, U3_E1M_REPLAY, U3_E1M_ACCEPTANCE))
     files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
                                           "reviews/E1M/Contract_Freeze.md", "reviews/E1I-B/Contract_Freeze.md",
                                           "reviews/E1I-M/Contract_Freeze.md", "reviews/E1E/Contract_Freeze.md"))
