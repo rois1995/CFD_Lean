@@ -218,10 +218,25 @@ jobs:
         with:
           name: u3-e1m-native-replay
           path: ${{ runner.temp }}/u3-e1m-native-replay.json
+      - name: Replay the shared E1I-B native binding
+        if: steps.docs.outputs.only != 'true'
+        id: u3-e1i-b-replay
+        env:
+          CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          ~/.elan/bin/lake build --wfail e1IntervalReplay e1SharedIntervalReplay
+          PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared_interval.py "$CANDIDATE" > "$RUNNER_TEMP/u3-e1i-b-native-replay.json"
+      - name: Upload the U3 E1I-B native replay report
+        if: ${{ always() && steps.u3-e1i-b-replay.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u3-e1i-b-native-replay
+          path: ${{ runner.temp }}/u3-e1i-b-native-replay.json
       - name: Check proposed arithmetic and finite-volume controls
         if: steps.docs.outputs.only != 'true'
         run: |
-          ~/.elan/bin/lake build --wfail ReviewCases e1NativeReplay e1TrajectoryReplay e1IntervalReplay e1IntervalLimiterReplay
+          ~/.elan/bin/lake build --wfail ReviewCases e1NativeReplay e1TrajectoryReplay e1IntervalLimiterReplay
           ~/.elan/bin/lean --version
           sha256sum .lake/build/bin/e1NativeReplay
           .lake/build/bin/e1NativeReplay
@@ -234,7 +249,6 @@ jobs:
           python3 benchmarks/ReviewCases/md_muscl_exec_oracle.py
           python3 benchmarks/ReviewCases/md_burgers_2d_oracle.py
           python3 benchmarks/ReviewCases/u2_coupled_snapshots.py
-          python3 benchmarks/ReviewCases/e1i_burgers_oracle.py
           python3 benchmarks/ReviewCases/e1im_muscl_oracle.py
           e1e_cases=$(mktemp -d)
           python3 benchmarks/ReviewCases/e1e_euler_oracle.py --measure --write-cases "$e1e_cases"
@@ -246,7 +260,6 @@ jobs:
           git rev-parse HEAD
           uname -sm
           sha256sum .lake/build/bin/e1IntervalReplay
-          .lake/build/bin/e1IntervalReplay --measure
           sha256sum .lake/build/bin/e1IntervalLimiterReplay
           e1im_replay=$(mktemp)
           .lake/build/bin/e1IntervalLimiterReplay > "$e1im_replay"
