@@ -1116,9 +1116,15 @@ def u3_e1_catalog_index():
         raise ValueError("U3 E1 active ledger differs from the frozen replay binding")
     if set(bindings["active_sha256"]) != U3_E1_DEPENDENCIES:
         raise ValueError("U3 E1 active dependency paths differ from the binding scope")
+    # The E1P freeze adds one umbrella import and one executable to the shared entry points.
+    extensions = {
+        "CFDLean.lean": b"import CFDLean.Exec.E1.SharedPropagation\n",
+        "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1SharedPropagationReplay"\n'
+                          b'srcDir = "benchmarks"\nroot = "E1SharedPropagationReplay"\n'),
+    }
     for path, digest in bindings["active_sha256"].items():
         source = git_blob(bindings["source_revision"], path)
-        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != source:
+        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != source + extensions.get(path, b""):
             raise ValueError(f"U3 E1 active dependency differs from its binding: {path}")
     replay_bytes = read_source(U3_E1_REPLAY)
     if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
