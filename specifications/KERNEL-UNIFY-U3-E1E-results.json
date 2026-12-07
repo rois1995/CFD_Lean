@@ -1,6 +1,6 @@
 {
   "scope": "specifications/KERNEL-UNIFY-U3-E1E-pin-amendment.md",
-  "status": "pending",
+  "status": "accepted",
   "freeze_revision": "f899393c7980a20c2ea88187817f468a1ca2c56a",
   "results": [
     {
@@ -79,5 +79,7 @@
         "evidence/E1/u3-shared-euler-interval-native-replay.json"
       ]
     }
-  ]
+  ],
+  "accepted_revision": "4ab4629714b832fe3f39cbb49ad2abc9afa6e7aa",
+  "acceptance": "reviews/KERNEL-UNIFY/U3-E1E-Acceptance.md"
 }

@@ -11802,7 +11802,7 @@
       "id": "U3-E1E-A",
       "milestone": "U3-E1E",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -11815,7 +11815,7 @@
       "id": "U3-E1E-D",
       "milestone": "U3-E1E",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -11828,7 +11828,7 @@
       "id": "U3-E1E-F",
       "milestone": "U3-E1E",
       "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -11841,7 +11841,7 @@
       "id": "U3-E1E-B",
       "milestone": "U3-E1E",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
