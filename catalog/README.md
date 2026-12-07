@@ -123,7 +123,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1I-B | accepted | 1 |
 | U3-E1I-M | accepted | 3 |
 | U3-E1E | accepted | 4 |
-| U3-E1W-B | pending | 4 |
+| U3-E1W-B | accepted | 4 |
 
 ## Foundations (12)
 
@@ -1073,7 +1073,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.sharedEulerStage_admissible` | U3-E1E-D | FVM | accepted | A successful shared Euler stage certifies the original density and pressure floors. |
 | `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits` | U3-E1E-F | FVM | accepted | The shared audited Euler schedule encloses the same exact-real step. |
 | `CFDLean.Exec.E1.Interval.checkSharedEuler_sound` | U3-E1E-B | FVM | accepted | Accepted shared Euler traces bind native words and bound the exact-real component discrepancies at every prefix. |
-| `CFDLean.Exec.E1.Restart.sharedNativeStages_eq` | U3-E1W-B-N | FVM | pending | The shared FE and SSPRK3 native schedules preserve the complete ordered stage observations. |
-| `CFDLean.Exec.E1.Restart.sharedRatStep_eq` | U3-E1W-B-R | FVM | pending | The shared schedule reproduces the ideal rational FE and SSPRK3 steps. |
-| `CFDLean.Exec.E1.Restart.checkShared_eq` | U3-E1W-B-E | FVM | pending | The shared restart checker preserves the complete dependent result and first rejection. |
-| `CFDLean.Exec.E1.Restart.checkShared_sound` | U3-E1W-B-B | FVM | pending | Accepted shared restart reports retain the exact weighted L1 prefix and per-cell bounds. |
+| `CFDLean.Exec.E1.Restart.sharedNativeStages_eq` | U3-E1W-B-N | FVM | accepted | The shared FE and SSPRK3 native schedules preserve the complete ordered stage observations. |
+| `CFDLean.Exec.E1.Restart.sharedRatStep_eq` | U3-E1W-B-R | FVM | accepted | The shared schedule reproduces the ideal rational FE and SSPRK3 steps. |
+| `CFDLean.Exec.E1.Restart.checkShared_eq` | U3-E1W-B-E | FVM | accepted | The shared restart checker preserves the complete dependent result and first rejection. |
+| `CFDLean.Exec.E1.Restart.checkShared_sound` | U3-E1W-B-B | FVM | accepted | Accepted shared restart reports retain the exact weighted L1 prefix and per-cell bounds. |

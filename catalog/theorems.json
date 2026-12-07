@@ -11854,7 +11854,7 @@
       "id": "U3-E1W-B-N",
       "milestone": "U3-E1W-B",
       "module": "CFDLean.Exec.E1.RestartChecker",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -11867,7 +11867,7 @@
       "id": "U3-E1W-B-R",
       "milestone": "U3-E1W-B",
       "module": "CFDLean.Exec.E1.RestartArithmetic",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -11880,7 +11880,7 @@
       "id": "U3-E1W-B-E",
       "milestone": "U3-E1W-B",
       "module": "CFDLean.Exec.E1.RestartChecker",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -11893,7 +11893,7 @@
       "id": "U3-E1W-B-B",
       "milestone": "U3-E1W-B",
       "module": "CFDLean.Exec.E1.RestartSoundness",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
