@@ -330,6 +330,7 @@ digraph {
   "benchmarks.E1NativeReplay" [label="benchmarks.E1NativeReplay", layer="Benchmarks", module="benchmarks.E1NativeReplay", path="benchmarks/E1NativeReplay.lean"];
   "benchmarks.E1PropagationReplay" [label="benchmarks.E1PropagationReplay", layer="Benchmarks", module="benchmarks.E1PropagationReplay", path="benchmarks/E1PropagationReplay.lean"];
   "benchmarks.E1SSPRK3Replay" [label="benchmarks.E1SSPRK3Replay", layer="Benchmarks", module="benchmarks.E1SSPRK3Replay", path="benchmarks/E1SSPRK3Replay.lean"];
+  "benchmarks.E1SharedEulerIntervalReplay" [label="benchmarks.E1SharedEulerIntervalReplay", layer="Benchmarks", module="benchmarks.E1SharedEulerIntervalReplay", path="benchmarks/E1SharedEulerIntervalReplay.lean"];
   "benchmarks.E1SharedIntervalLimiterReplay" [label="benchmarks.E1SharedIntervalLimiterReplay", layer="Benchmarks", module="benchmarks.E1SharedIntervalLimiterReplay", path="benchmarks/E1SharedIntervalLimiterReplay.lean"];
   "benchmarks.E1SharedIntervalReplay" [label="benchmarks.E1SharedIntervalReplay", layer="Benchmarks", module="benchmarks.E1SharedIntervalReplay", path="benchmarks/E1SharedIntervalReplay.lean"];
   "benchmarks.E1SharedLimiterReplay" [label="benchmarks.E1SharedLimiterReplay", layer="Benchmarks", module="benchmarks.E1SharedLimiterReplay", path="benchmarks/E1SharedLimiterReplay.lean"];
@@ -418,6 +419,7 @@ digraph {
   "CFDLean.Exec.E1.Budget" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Budget" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.EulerInterval" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.EulerInterval" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.EulerIntervalTrajectory" -> "CFDLean.Exec.E1.EulerInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.ExactStep" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalKernel" -> "CFDLean.Exec.E1.DyadicInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1273,6 +1275,8 @@ digraph {
   "benchmarks.E1NativeReplay" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1PropagationReplay" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SSPRK3Replay" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.E1SharedEulerIntervalReplay" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.E1SharedEulerIntervalReplay" -> "CFDLean.Exec.E1.Limiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SharedIntervalLimiterReplay" -> "CFDLean.Exec.E1.Limiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SharedIntervalLimiterReplay" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SharedIntervalReplay" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

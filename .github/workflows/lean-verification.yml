@@ -282,25 +282,29 @@ jobs:
           git rev-parse HEAD
           uname -sm
           sha256sum .lake/build/bin/e1IntervalReplay
-      - name: Replay Euler interval controls and measure qualification horizons
+      - name: Replay the shared E1E native and case-only driver binding
         if: steps.docs.outputs.only != 'true'
+        id: u3-e1e-replay
+        env:
+          CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          ~/.elan/bin/lake build --wfail e1EulerIntervalReplay
-          git rev-parse HEAD
-          ~/.elan/bin/lean --version
-          uname -sm
-          sha256sum .lake/build/bin/e1EulerIntervalReplay .lake/build/bin/fv1d
-          .lake/build/bin/e1EulerIntervalReplay --measure
+          ~/.elan/bin/lake build --wfail e1EulerIntervalReplay e1SharedEulerIntervalReplay fv1d
           e1e_baseline=$(mktemp -d)
           git show 1cc3a42f38a24d7f77d655106a185441ac805ace:RunOutput.lean > "$e1e_baseline/RunOutput.lean"
           git show 1cc3a42f38a24d7f77d655106a185441ac805ace:FVMain.lean > "$e1e_baseline/FVMain.lean"
           e1e_lean_path=$(cd "$RUNNER_TEMP/cfdlean-u1-baseline" && "$HOME/.elan/bin/lake" env printenv LEAN_PATH)
           LEAN_PATH="$e1e_lean_path" ~/.elan/bin/lean --root="$e1e_baseline" \
             -o "$e1e_baseline/RunOutput.olean" "$e1e_baseline/RunOutput.lean"
-          LEAN_PATH="$e1e_baseline:$e1e_lean_path" python3 benchmarks/ReviewCases/e1e_driver_replay.py \
-            --fv1d .lake/build/bin/fv1d --revision "$(git rev-parse HEAD)" \
-            --baseline "$e1e_baseline/FVMain.lean" --lean "$HOME/.elan/bin/lean"
+          PATH="$HOME/.elan/bin:$PATH" LEAN_PATH="$e1e_baseline:$e1e_lean_path" \
+            python3 scripts/replay_e1_shared_euler_interval.py "$CANDIDATE" \
+            "$e1e_baseline/FVMain.lean" "$HOME/.elan/bin/lean" > "$RUNNER_TEMP/u3-e1e-native-replay.json"
+      - name: Upload the U3 E1E native and driver replay report
+        if: ${{ always() && steps.u3-e1e-replay.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u3-e1e-native-replay
+          path: ${{ runner.temp }}/u3-e1e-native-replay.json
       - name: Build Burgers modules
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Schemes.Burgers.Controls CFDLean.Schemes.Burgers.GridControls CFDLean.Schemes.Burgers.StabilityControls CFDLean.Schemes.Burgers.SSPControls CFDLean.Schemes.Burgers.MusclControls CFDLean.Schemes.Burgers.LimiterControls CFDLean.Entropy.Scalar.Controls CFDLean.Discrete.Periodic.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformControls CFDLean.Schemes.Euler.NonuniformControls CFDLean.Exec.NonuniformControls CFDLean.Exec.NonuniformKernelSmoke

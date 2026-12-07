@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-905 promised theorems, grouped by layer.
+909 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 276 | 0 | 258 | 0 | 18 |
-| **Total** | 905 | 17 | 669 | 30 | 189 |
+| Execution | 280 | 0 | 262 | 0 | 18 |
+| **Total** | 909 | 17 | 673 | 30 | 189 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 699 |
+| FVM | 703 |
 | method-free | 189 |
 
 | Milestone | Status | Theorems |
@@ -122,6 +122,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1M | accepted | 1 |
 | U3-E1I-B | accepted | 1 |
 | U3-E1I-M | accepted | 3 |
+| U3-E1E | pending | 4 |
 
 ## Foundations (12)
 
@@ -787,7 +788,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (276)
+## Execution (280)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1067,3 +1068,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.sharedAuditedStep_eq` | U3-E1I-M-A | FVM | accepted | Shared tableau execution preserves the complete audited limiter result. |
 | `CFDLean.Exec.E1.Interval.sharedAuditedStep_fits` | U3-E1I-M-F | FVM | accepted | The shared audited limiter schedule encloses the same exact-real step. |
 | `CFDLean.Exec.E1.Interval.checkSharedMuscl_sound` | U3-E1I-M-B | FVM | accepted | Accepted shared MUSCL traces bind native words and bound the exact-real discrepancy at every prefix. |
+| `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_eq` | U3-E1E-A | FVM | pending | Shared tableau execution preserves the complete audited Euler result. |
+| `CFDLean.Exec.E1.Interval.sharedEulerStage_admissible` | U3-E1E-D | FVM | pending | A successful shared Euler stage certifies the original density and pressure floors. |
+| `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits` | U3-E1E-F | FVM | pending | The shared audited Euler schedule encloses the same exact-real step. |
+| `CFDLean.Exec.E1.Interval.checkSharedEuler_sound` | U3-E1E-B | FVM | pending | Accepted shared Euler traces bind native words and bound the exact-real component discrepancies at every prefix. |

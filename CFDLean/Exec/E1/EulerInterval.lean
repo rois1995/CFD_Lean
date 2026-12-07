@@ -1,3 +1,4 @@
+import CFDLean.Exec.FV.EulerCompatibility
 import CFDLean.Exec.E1.IntervalLimiter
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Nat.Sqrt
@@ -344,5 +345,98 @@ theorem auditedEulerStep_fits {method : Method} {dx gamma dt : Eval p} {x g t : 
       simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using constant_fits p (2 / 3)
     exact eulerBlend_fits third twoThirds h (eulerStage_fits hdx hg hdt
       (eulerBlend_fits threeQuarters quarter h (eulerStage_fits hdx hg hdt (eulerStage_fits hdx hg hdt h))))
+
+open CFDLean.Exec.FV1D.Compatibility
+
+def sharedEulerFE {α : Type} [Scalar α] [∀ n, OfNat α n]
+    (dx gamma : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)
+    (u : Array (EulerState α)) : Array (EulerState α) :=
+  eulerFirstOrderProfile (fun _ : Fin u.size => dx) gamma sqrt valid dt (fun i => u[i])
+
+private def sharedEulerFEIndexed {α : Type} [Scalar α] [∀ n, OfNat α n]
+    (dx gamma : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)
+    (u : Array (EulerState α)) : Array (EulerState α) :=
+  let width (_ : Fin u.size) := dx
+  let model := eulerProfileModel gamma sqrt valid
+  let components := FV.conservedComponents α 3
+  (FV.Internal.advanceIndexedProfile .fv1d width 1 model components FV.firstOrder
+    (fun i => #[i]) (FV.Internal.rusanovProfile .fv1d model components Scalar.half)
+    0 dt (fun i => u[i])).toArray
+
+@[csimp] theorem sharedEulerFE_compiled : @sharedEulerFE = @sharedEulerFEIndexed := by
+  funext α scalar numeral dx gamma sqrt valid dt u
+  unfold sharedEulerFE eulerFirstOrderProfile sharedEulerFEIndexed
+  rw [← FV.Periodic1D.advanceIndexedProfile_get]
+  apply Array.ext <;> simp [Vector.get]
+
+theorem sharedEulerFE_eq {α : Type} [Scalar α] [ScalarSign α] [∀ n, OfNat α n]
+    (dx gamma : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)
+    (u : Array (EulerState α)) :
+    sharedEulerFE dx gamma sqrt valid dt u =
+      eulerForwardEuler .firstOrder (.uniform dx) gamma sqrt valid dt u :=
+  (eulerForwardEuler_eqGeneric .firstOrder (.uniform dx) gamma sqrt valid dt u).symm
+
+def sharedEulerStep {α : Type} [Scalar α] [∀ n, OfNat α n]
+    (method : Method) (dx gamma : α) (sqrt : α → α) (dt : α)
+    (u : Array (EulerState α)) : Array (EulerState α) :=
+  runLegacySchedule method.eulerIntegrator (sharedEulerFE dx gamma sqrt (fun _ => true) dt) eulerBlend u
+
+theorem sharedEulerStep_eq {α : Type} [Scalar α] [ScalarSign α] [∀ n, OfNat α n]
+    (method : Method) (dx gamma : α) (sqrt : α → α) (dt : α)
+    (u : Array (EulerState α)) :
+    sharedEulerStep method dx gamma sqrt dt u =
+      eulerStep .firstOrder method.eulerIntegrator (.uniform dx) gamma sqrt (fun _ => true) dt u :=
+  (eulerStep_eqGeneric .firstOrder method.eulerIntegrator (.uniform dx) gamma sqrt (fun _ => true) dt u).symm
+
+def sharedEulerStage (dx gamma dt : Eval p) (u : Array (EulerState (Eval p))) :
+    Except Failure (Array (EulerState (Eval p))) := do
+  let _ ← u.mapM (auditEulerState gamma)
+  pure (storeEuler (sharedEulerFE dx gamma evalSqrt (fun _ => true) dt u))
+
+theorem sharedEulerStage_eq (dx gamma dt : Eval p) (u : Array (EulerState (Eval p))) :
+    sharedEulerStage dx gamma dt u = eulerStage dx gamma dt u := by
+  unfold sharedEulerStage eulerStage
+  rw [sharedEulerFE_eq]
+
+def sharedAuditedEulerStep (method : Method) (dx gamma dt : Eval p)
+    (u : Array (EulerState (Eval p))) : Except Failure (Array (EulerState (Eval p))) :=
+  let tab := match method with
+    | .forwardEuler => FV.feTableau
+    | .ssprk3 => FV.ssprk3Tableau (@Zero.zero (Eval p) Scalar.toZero)
+  FV.runTableau tab (T := Unit) (fun _ _ _ => ())
+    (fun _ _ _ => sharedEulerStage dx gamma dt)
+    (fun _ a v b w => pure (storeEuler (eulerBlend a v b w))) () () u
+
+theorem sharedAuditedEulerStep_eq (method : Method) (dx gamma dt : Eval p)
+    (u : Array (EulerState (Eval p))) :
+    sharedAuditedEulerStep method dx gamma dt u = auditedEulerStep method dx gamma dt u := by
+  have stage : sharedEulerStage dx gamma dt = eulerStage dx gamma dt :=
+    funext (sharedEulerStage_eq dx gamma dt)
+  unfold sharedAuditedEulerStep
+  rw [stage]
+  cases method
+  · simp [FV.runTableau, FV.runTableau.evaluate, FV.feTableau, Fin.cases, Fin.induction, Fin.induction.go,
+      auditedEulerStep]
+    change id <$> eulerStage dx gamma dt u = eulerStage dx gamma dt u
+    simp
+  · rw [FV.ssprk3Tableau_autonomousM]
+    simp [auditedEulerStep]
+
+theorem sharedEulerStage_admissible {dx gamma dt : Eval p} {g : ℝ}
+    {u out : Array (EulerState (Eval p))} {v : Array (EulerState ℝ)}
+    (hg : gamma.Fits g) (h : ArrayRel EulerFits u v) (done : sharedEulerStage dx gamma dt u = .ok out) :
+    ∀ i (hi : i < v.size), (eulerMargin : ℝ) ≤ v[i] 0 ∧
+      (eulerMargin : ℝ) ≤ pressure 1 Scalar.two g v[i] := by
+  rw [sharedEulerStage_eq] at done
+  exact eulerStage_admissible hg h done
+
+theorem sharedAuditedEulerStep_fits {method : Method} {dx gamma dt : Eval p} {x g t : ℝ}
+    {u out : Array (EulerState (Eval p))} {v : Array (EulerState ℝ)}
+    (hdx : dx.Fits x) (hg : gamma.Fits g) (hdt : dt.Fits t) (h : ArrayRel EulerFits u v)
+    (done : sharedAuditedEulerStep method dx gamma dt u = .ok out) :
+    ArrayRel EulerFits out (sharedEulerStep method x g Real.sqrt t v) := by
+  rw [sharedEulerStep_eq]
+  rw [sharedAuditedEulerStep_eq] at done
+  exact auditedEulerStep_fits hdx hg hdt h done
 
 end CFDLean.Exec.E1.Interval

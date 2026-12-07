@@ -1994,6 +1994,12 @@
       <data key="node_module">benchmarks.E1SSPRK3Replay</data>
       <data key="node_path">benchmarks/E1SSPRK3Replay.lean</data>
     </node>
+    <node id="benchmarks.E1SharedEulerIntervalReplay">
+      <data key="node_label">benchmarks.E1SharedEulerIntervalReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.E1SharedEulerIntervalReplay</data>
+      <data key="node_path">benchmarks/E1SharedEulerIntervalReplay.lean</data>
+    </node>
     <node id="benchmarks.E1SharedIntervalLimiterReplay">
       <data key="node_label">benchmarks.E1SharedIntervalLimiterReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -2471,6 +2477,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.E1.EulerInterval" target="CFDLean.Exec.E1.IntervalLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.EulerInterval" target="CFDLean.Exec.FV.EulerCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -6746,6 +6757,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1SSPRK3Replay" target="CFDLean.Exec.E1.SSPRK3Checker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.E1SharedEulerIntervalReplay" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.E1SharedEulerIntervalReplay" target="CFDLean.Exec.E1.Limiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

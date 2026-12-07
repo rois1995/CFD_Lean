@@ -246,4 +246,60 @@ theorem eulerScopeReason_none_iff {isEuler : Bool} {r : ReconstructionOption Flo
         (method = .forwardEuler ∨ method = .ssprk3) := by
   cases isEuler <;> cases r <;> cases mesh <;> cases method <;> simp [eulerScopeReason]
 
+private def sharedIntervalEulerStep (method : Method) (dx gamma dt : ℚ) (box : Array Dyadic) :
+    Except Failure (Array Dyadic) := do
+  let x ← singleton dx
+  let g ← singleton gamma
+  let t ← singleton dt
+  let result ← sharedAuditedEulerStep method (Eval.mk (p := eulerPrecision) (.ok x)) ⟨.ok g⟩ ⟨.ok t⟩
+    (unpackEuler (box.map (fun d => Eval.mk (.ok d))))
+  collect (packEuler result)
+
+def sharedEulerAdapter (method : Method) (native : EulerParameters Float) (exact : EulerParameters ℚ) : Adapter where
+  native dt state := packEuler (sharedEulerStep method native.dx native.gamma Float.sqrt dt (unpackEuler state))
+  enclose := sharedIntervalEulerStep method exact.dx exact.gamma
+
+noncomputable def sharedEulerExact (method : Method) (dx gamma dt : ℚ) (state : Array ℝ) : Array ℝ :=
+  packEuler (sharedEulerStep method (dx : ℝ) (gamma : ℝ) Real.sqrt (dt : ℝ) (unpackEuler state))
+
+def checkSharedEuler (method : Method) (count : Nat) (limits : Limits) (params : EulerParameters Float)
+    (initial : Array Float) (steps : Array Step) : Except Rejection (List Summary) := do
+  let exact ← eulerSetup method params initial.size
+  check (sharedEulerAdapter method params exact) eulerPrecision count limits initial steps
+
+theorem sharedEulerAdapter_eq (method : Method) (native : EulerParameters Float) (exact : EulerParameters ℚ) :
+    sharedEulerAdapter method native exact = eulerAdapter method native exact := by
+  have enclose : sharedIntervalEulerStep method exact.dx exact.gamma = intervalEulerStep method exact.dx exact.gamma := by
+    funext dt box
+    simp only [sharedIntervalEulerStep, intervalEulerStep, sharedAuditedEulerStep_eq]
+  unfold sharedEulerAdapter eulerAdapter
+  simp only [sharedEulerStep_eq, enclose]
+
+theorem sharedEulerExact_eq (method : Method) (dx gamma dt : ℚ) (state : Array ℝ) :
+    sharedEulerExact method dx gamma dt state = eulerExact method dx gamma dt state := by
+  simp only [sharedEulerExact, sharedEulerStep_eq, eulerExact]
+
+theorem checkSharedEuler_eq (method : Method) (count : Nat) (limits : Limits) (params : EulerParameters Float)
+    (initial : Array Float) (steps : Array Step) :
+    checkSharedEuler method count limits params initial steps = checkEuler method count limits params initial steps := by
+  simp only [checkSharedEuler, checkEuler, sharedEulerAdapter_eq]
+
+theorem checkSharedEuler_sound {method : Method} {count : Nat} {limits : Limits} {params : EulerParameters Float}
+    {initial : Array Float} {steps : Array Step} {reports : List Summary}
+    (h : checkSharedEuler method count limits params initial steps = .ok reports) :
+    ∃ (exact : EulerParameters ℚ) (initialState : Array ℝ) (box : Array Dyadic) (rest : List Summary),
+      E1.value params.dx = some exact.dx ∧ E1.value params.gamma = some exact.gamma ∧
+      E1.value params.cfl = some exact.cfl ∧ E1.value params.cflMax = some exact.cflMax ∧
+      eulerMargin ≤ exact.dx ∧ 1 < exact.gamma ∧ 0 < exact.cfl ∧ exact.cfl ≤ exact.cflMax ∧
+      ArrayRel (fun w r => ∃ q : ℚ, E1.value w = some q ∧ (q : ℝ) = r) initial initialState ∧
+      Enclosed box initialState ∧ (∀ i (hi : i < box.size), box[i].lo = box[i].hi) ∧
+      reports = ⟨0, 0⟩ :: rest ∧
+      TraceSound (sharedEulerAdapter method params exact) (sharedEulerExact method exact.dx exact.gamma)
+        limits initial initialState box steps.toList rest := by
+  rw [checkSharedEuler_eq] at h
+  have reference (exact : EulerParameters ℚ) :
+      sharedEulerExact method exact.dx exact.gamma = eulerExact method exact.dx exact.gamma :=
+    funext fun dt => funext (sharedEulerExact_eq method exact.dx exact.gamma dt)
+  simpa only [sharedEulerAdapter_eq, reference] using checkEuler_sound h
+
 end CFDLean.Exec.E1.Interval
