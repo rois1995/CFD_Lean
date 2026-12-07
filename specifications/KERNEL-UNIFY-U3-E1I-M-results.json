@@ -1,6 +1,6 @@
 {
   "scope": "specifications/KERNEL-UNIFY-U3-E1I-M-pin-amendment.md",
-  "status": "pending",
+  "status": "accepted",
   "freeze_revision": "fee6bbd1bbf7e069373b324327f371873e57c6bb",
   "results": [
     {
@@ -61,5 +61,7 @@
         "evidence/E1/u3-shared-interval-limiter-native-replay.json"
       ]
     }
-  ]
+  ],
+  "accepted_revision": "69848ecd81b149b67b1447ec8a10ec4cf757cc6e",
+  "acceptance": "reviews/KERNEL-UNIFY/U3-E1I-M-Acceptance.md"
 }
