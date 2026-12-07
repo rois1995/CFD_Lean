@@ -233,10 +233,33 @@ jobs:
         with:
           name: u3-e1i-b-native-replay
           path: ${{ runner.temp }}/u3-e1i-b-native-replay.json
+      - name: Replay the shared E1I-M native and case-only driver binding
+        if: steps.docs.outputs.only != 'true'
+        id: u3-e1i-m-replay
+        env:
+          CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          ~/.elan/bin/lake build --wfail e1IntervalLimiterReplay e1SharedIntervalLimiterReplay fv1d
+          e1im_baseline=$(mktemp -d)
+          git show f380a64a615e035c7b071a01c9c461ffe8253057:RunOutput.lean > "$e1im_baseline/RunOutput.lean"
+          git show f380a64a615e035c7b071a01c9c461ffe8253057:FVMain.lean > "$e1im_baseline/FVMain.lean"
+          e1im_lean_path=$(cd "$RUNNER_TEMP/cfdlean-u1-baseline" && "$HOME/.elan/bin/lake" env printenv LEAN_PATH)
+          LEAN_PATH="$e1im_lean_path" ~/.elan/bin/lean --root="$e1im_baseline" \
+            -o "$e1im_baseline/RunOutput.olean" "$e1im_baseline/RunOutput.lean"
+          PATH="$HOME/.elan/bin:$PATH" LEAN_PATH="$e1im_baseline:$e1im_lean_path" \
+            python3 scripts/replay_e1_shared_interval_limiter.py "$CANDIDATE" \
+            "$e1im_baseline/FVMain.lean" "$HOME/.elan/bin/lean" > "$RUNNER_TEMP/u3-e1i-m-native-replay.json"
+      - name: Upload the U3 E1I-M native and driver replay report
+        if: ${{ always() && steps.u3-e1i-m-replay.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u3-e1i-m-native-replay
+          path: ${{ runner.temp }}/u3-e1i-m-native-replay.json
       - name: Check proposed arithmetic and finite-volume controls
         if: steps.docs.outputs.only != 'true'
         run: |
-          ~/.elan/bin/lake build --wfail ReviewCases e1NativeReplay e1TrajectoryReplay e1IntervalLimiterReplay
+          ~/.elan/bin/lake build --wfail ReviewCases e1NativeReplay e1TrajectoryReplay
           ~/.elan/bin/lean --version
           sha256sum .lake/build/bin/e1NativeReplay
           .lake/build/bin/e1NativeReplay
@@ -249,7 +272,6 @@ jobs:
           python3 benchmarks/ReviewCases/md_muscl_exec_oracle.py
           python3 benchmarks/ReviewCases/md_burgers_2d_oracle.py
           python3 benchmarks/ReviewCases/u2_coupled_snapshots.py
-          python3 benchmarks/ReviewCases/e1im_muscl_oracle.py
           e1e_cases=$(mktemp -d)
           python3 benchmarks/ReviewCases/e1e_euler_oracle.py --measure --write-cases "$e1e_cases"
           for case_file in "$e1e_cases"/*.json; do
@@ -260,19 +282,6 @@ jobs:
           git rev-parse HEAD
           uname -sm
           sha256sum .lake/build/bin/e1IntervalReplay
-          sha256sum .lake/build/bin/e1IntervalLimiterReplay
-          e1im_replay=$(mktemp)
-          .lake/build/bin/e1IntervalLimiterReplay > "$e1im_replay"
-          cat "$e1im_replay"
-          e1im_baseline=$(mktemp -d)
-          git show f380a64a615e035c7b071a01c9c461ffe8253057:RunOutput.lean > "$e1im_baseline/RunOutput.lean"
-          git show f380a64a615e035c7b071a01c9c461ffe8253057:FVMain.lean > "$e1im_baseline/FVMain.lean"
-          e1im_lean_path=$(cd "$RUNNER_TEMP/cfdlean-u1-baseline" && "$HOME/.elan/bin/lake" env printenv LEAN_PATH)
-          LEAN_PATH="$e1im_lean_path" ~/.elan/bin/lean --root="$e1im_baseline" \
-            -o "$e1im_baseline/RunOutput.olean" "$e1im_baseline/RunOutput.lean"
-          LEAN_PATH="$e1im_baseline:$e1im_lean_path" python3 benchmarks/ReviewCases/e1im_driver_replay.py \
-            --fv1d .lake/build/bin/fv1d --revision "$(git rev-parse HEAD)" --replay-output "$e1im_replay" \
-            --baseline "$e1im_baseline/FVMain.lean" --lean "$HOME/.elan/bin/lean"
       - name: Replay Euler interval controls and measure qualification horizons
         if: steps.docs.outputs.only != 'true'
         run: |

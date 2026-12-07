@@ -11,6 +11,7 @@ import subprocess
 import sys
 
 import replay_e1_shared_interval as e1ib_replay
+import replay_e1_shared_interval_limiter as e1im_replay
 import replay_e1_shared_limiter as e1m_replay
 import replay_e1_shared_ssprk3 as e1s_replay
 
@@ -77,7 +78,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
-                  "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted"}
+                  "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -262,7 +263,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "a788480df0e7eb05eff50a210e843f47ff830bb51429f04cde4d94dd090c3c16"
+RAW_TYPES_SHA256 = "b60382465c460739afde599ff4dfa74f60eaead2f17c0aa6901744eee826f62a"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1122,6 +1123,13 @@ U3_E1IB_ENTRYPOINT_EXTENSIONS = {
 }
 
 
+U3_E1IM_ENTRYPOINT_EXTENSIONS = {
+    "CFDLean.lean": b"import CFDLean.Exec.E1.SharedIntervalLimiter\n",
+    "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1SharedIntervalLimiterReplay"\n'
+                      b'srcDir = "benchmarks"\nroot = "E1SharedIntervalLimiterReplay"\n'),
+}
+
+
 def u3_e1_catalog_index():
     if read_source(U3_E1_PROPOSAL) != git_blob(U3_E1_FREEZE, U3_E1_PROPOSAL):
         raise ValueError("U3 E1 driver amendment differs from its frozen proposal")
@@ -1155,6 +1163,7 @@ def u3_e1_catalog_index():
         active = source + extensions.get(path, b"") + U3_E1S_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1M_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1IB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
         if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
             raise ValueError(f"U3 E1 active dependency differs from its binding: {path}")
     replay_bytes = read_source(U3_E1_REPLAY)
@@ -1227,6 +1236,7 @@ def u3_e1p_catalog_index():
         active = source + U3_E1S_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1M_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1IB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
         if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
             raise ValueError(f"U3 E1P active dependency differs from its binding: {path}")
         if path in U3_E1P_INHERITED and source != git_blob(U3_E1P_FREEZE, path):
@@ -1384,6 +1394,7 @@ def u3_e1s_catalog_index():
         source = git_blob(revision, path)
         active = source + U3_E1M_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1IB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
         if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
             raise ValueError(f"U3 E1S active dependency differs from its binding: {path}")
         if path in U3_E1S_INHERITED and source != git_blob(U3_E1S_FREEZE, path):
@@ -1485,6 +1496,7 @@ def u3_e1m_catalog_index():
     for path, digest in bindings["active_sha256"].items():
         source = git_blob(revision, path)
         active = source + U3_E1IB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
         if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
             raise ValueError(f"U3 E1M active dependency differs from its binding: {path}")
         if path in U3_E1M_INHERITED and source != git_blob(U3_E1M_FREEZE, path):
@@ -1584,7 +1596,8 @@ def u3_e1ib_catalog_index():
     revision = bindings["source_revision"]
     for path, digest in bindings["active_sha256"].items():
         source = git_blob(revision, path)
-        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != source:
+        active = source + U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
             raise ValueError(f"U3 E1I-B active dependency differs from its binding: {path}")
         if path in U3_E1IB_INHERITED and source != git_blob(U3_E1IB_FREEZE, path):
             raise ValueError(f"U3 E1I-B inherited dependency differs from the frozen source: {path}")
@@ -1603,6 +1616,91 @@ def u3_e1ib_catalog_index():
             or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in replay["executable_sha256"].values())):
         raise ValueError("U3 E1I-B compiled replay lacks the frozen provenance")
     check_u3_e1ib_observations(replay)
+    return index
+
+
+U3_E1IM_PROPOSAL = "specifications/KERNEL-UNIFY-U3-E1I-M-pin-amendment.md"
+U3_E1IM_FREEZE = "fee6bbd1bbf7e069373b324327f371873e57c6bb"
+U3_E1IM_RESULTS = "specifications/KERNEL-UNIFY-U3-E1I-M-results.json"
+U3_E1IM_BINDINGS = "specifications/KERNEL-UNIFY-U3-E1I-M-bindings.json"
+U3_E1IM_BINDINGS_SHA256 = "0acc5b481095d379e7cdbadcb5795cba2fb388d15ab42a43e26faf2724c54f9a"
+U3_E1IM_REPLAY = "evidence/E1/u3-shared-interval-limiter-native-replay.json"
+U3_E1IM_CONTROL = "benchmarks/E1SharedIntervalLimiterReplay.lean"
+U3_E1IM_TARGET = "e1SharedIntervalLimiterReplay"
+U3_E1IM_INHERITED = {
+    "CFDLean/Exec/E1/IntervalLimiter.lean", "CFDLean/Exec/E1/SharedLimiter.lean",
+    "benchmarks/E1IntervalLimiterReplay.lean", e1im_replay.DRIVER_REPLAY, e1im_replay.ORACLE,
+    "benchmarks/ReviewCases/e1im_case_fixtures.py", "FVMain.lean", "FV1DUnifiedDriver.lean", "RunOutput.lean",
+    "CaseFile/Schema.lean", "CaseFile.lean", "CaseFile/Mesh.lean",
+}
+U3_E1IM_DEPENDENCIES = U3_E1IB_DEPENDENCIES | U3_E1IM_INHERITED | {
+    U3_E1IM_CONTROL, "CFDLean/Exec/E1/SharedIntervalLimiter.lean", "scripts/replay_e1_shared_interval_limiter.py",
+}
+
+
+def check_u3_e1im_observations(replay):
+    legacy, shared, oracle = (replay[key] for key in ("legacy", "shared", "oracle"))
+    e1im_replay.compare_observations(legacy, shared, oracle)
+    pinned = e1im_replay.driver_support()
+    if oracle != e1im_replay.oracle_observation(pinned):
+        raise ValueError("U3 E1I-M archive differs from the frozen independent oracle")
+    if shared["rejections"] != [
+        ["undecidedSign", 2], ["undecidedSign", 2], ["undecidedSign", 1],
+        ["undecidedSign", 2], ["undecidedSign", 2], ["undecidedSign", 1], ["wordBinding", 2],
+    ] or shared["zero_width_failure"] is not True:
+        raise ValueError("U3 E1I-M compiled replay lacks the frozen rejection controls")
+    if replay["legacy_driver_comparison"] != "passed":
+        raise ValueError("U3 E1I-M legacy certificate comparison is missing")
+    e1im_replay.compare_driver_cases(pinned, replay["driver_cases"])
+
+
+def u3_e1im_catalog_index():
+    if read_source(U3_E1IM_PROPOSAL) != git_blob(U3_E1IM_FREEZE, U3_E1IM_PROPOSAL):
+        raise ValueError("U3 E1I-M amendment differs from its frozen proposal")
+    results = json.loads(read_source(U3_E1IM_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["status"]) != (
+            U3_E1IM_PROPOSAL, U3_E1IM_FREEZE, "pending"):
+        raise ValueError("U3 E1I-M result map differs from its frozen scope")
+    index = catalog_index("U3-E1I-M", results)
+    if index != {
+        "CFDLean.Exec.E1.Interval.sharedAuditedStep_eq": ("U3-E1I-M", "U3-E1I-M-A"),
+        "CFDLean.Exec.E1.Interval.sharedAuditedStep_fits": ("U3-E1I-M", "U3-E1I-M-F"),
+        "CFDLean.Exec.E1.Interval.checkSharedMuscl_sound": ("U3-E1I-M", "U3-E1I-M-B"),
+    }:
+        raise ValueError("U3 E1I-M result map must bind the three frozen audited limiter theorems")
+
+    original = read_source(U3_E1IM_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U3_E1IM_BINDINGS_SHA256:
+        raise ValueError("U3 E1I-M active ledger differs from its pinned bytes")
+    bindings = json.loads(original)
+    if (bindings["proposal_revision"], bindings["control"], bindings["target"], bindings["provenance"]) != (
+            U3_E1IM_FREEZE, U3_E1IM_CONTROL, U3_E1IM_TARGET, U3_E1IM_REPLAY):
+        raise ValueError("U3 E1I-M active ledger differs from its frozen replay binding")
+    if set(bindings["active_sha256"]) != U3_E1IM_DEPENDENCIES:
+        raise ValueError("U3 E1I-M active dependency paths differ from the binding scope")
+    revision = bindings["source_revision"]
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(revision, path)
+        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != source:
+            raise ValueError(f"U3 E1I-M active dependency differs from its binding: {path}")
+        if path in U3_E1IM_INHERITED and source != git_blob(U3_E1IM_FREEZE, path):
+            raise ValueError(f"U3 E1I-M inherited dependency differs from the frozen source: {path}")
+
+    replay_bytes = read_source(U3_E1IM_REPLAY)
+    if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U3 E1I-M native observation differs from its binding")
+    replay = json.loads(replay_bytes)
+    manifest = json.loads(read_source("lake-manifest.json"))
+    mathlib = next(package["rev"] for package in manifest["packages"] if package["name"] == "mathlib")
+    tree = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], text=True).strip()
+    if (replay["candidate"] != revision or replay["tested_tree"] != tree or replay["exit_status"] != 0
+            or replay["lake_manifest_sha256"] != bindings["active_sha256"]["lake-manifest.json"]
+            or replay["mathlib_revision"] != mathlib or replay["build_command"] != e1im_replay.BUILD
+            or replay["commands"] != e1im_replay.COMMANDS or replay["driver_baseline"] != e1im_replay.DRIVER_BASELINE
+            or set(replay["executable_sha256"]) != {"legacy", "shared", "driver"}
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in replay["executable_sha256"].values())):
+        raise ValueError("U3 E1I-M compiled replay lacks the frozen provenance")
+    check_u3_e1im_observations(replay)
     return index
 
 
@@ -2193,6 +2291,7 @@ def main(record_raw_types=False):
     fv_indices["U3-E1S"] = u3_e1s_catalog_index()
     fv_indices["U3-E1M"] = u3_e1m_catalog_index()
     fv_indices["U3-E1I-B"] = u3_e1ib_catalog_index()
+    fv_indices["U3-E1I-M"] = u3_e1im_catalog_index()
     check_u3_e1m_rational_sign(rows)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
     for milestone, index in [(m, catalog_index(m, r)) for m, r in
@@ -2258,7 +2357,8 @@ def main(record_raw_types=False):
                                           U3_E1P_CONTROL, U3_E1P_REPLAY, U3_E1P_ACCEPTANCE,
                                           U3_E1S_CONTROL, U3_E1S_REPLAY, U3_E1S_ACCEPTANCE,
                                           U3_E1M_CONTROL, U3_E1M_REPLAY, U3_E1M_ACCEPTANCE,
-                                          U3_E1IB_CONTROL, U3_E1IB_REPLAY, U3_E1IB_ACCEPTANCE))
+                                          U3_E1IB_CONTROL, U3_E1IB_REPLAY, U3_E1IB_ACCEPTANCE,
+                                          U3_E1IM_CONTROL, U3_E1IM_REPLAY))
     files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
                                           "reviews/E1M/Contract_Freeze.md", "reviews/E1I-B/Contract_Freeze.md",
                                           "reviews/E1I-M/Contract_Freeze.md", "reviews/E1E/Contract_Freeze.md"))
