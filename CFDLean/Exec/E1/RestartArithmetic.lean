@@ -1,3 +1,4 @@
+import CFDLean.Exec.E1.SharedInterval
 import CFDLean.Exec.E1.RestartTrajectory
 import CFDLean.Exec.E1.ExactStep
 import CFDLean.Exec.E1.IntervalTrajectory
@@ -86,5 +87,51 @@ theorem halfCFL_mem {n : ℕ} [NeZero n] (method : Method) {dx dt A : ℚ}
   cases method
   · exact mem _ hu
   · exact SSP.ssprk3_mem _ _ (convex_Icc _ _) mem u hu
+
+def sharedRatEuler {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=
+  Method.sharedStep .forwardEuler dx dt (Array.ofFn u)
+
+theorem sharedRatEuler_eq {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) :
+    sharedRatEuler dx dt u = ratEuler dx dt u :=
+  Method.sharedStep_eq .forwardEuler dx dt (Array.ofFn u)
+
+
+def sharedRatStep {n : ℕ} (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=
+  method.sharedStep dx dt (Array.ofFn u)
+
+private theorem ofFn_view {n : ℕ} (a : Array ℚ) (h : a.size = n) :
+    Array.ofFn (view n a) = a := by
+  apply Array.ext
+  · simpa using h.symm
+  intro i hi hj
+  simp [view, getElem!_pos, hj]
+
+private theorem ratBlend_eq {n : ℕ} (a b : ℚ) (u : Fin n → ℚ) (v : Array ℚ)
+    (h : v.size = n) :
+    axpby a (Array.ofFn u) b v = Array.ofFn (ratMix a u b (view n v)) := by
+  apply Array.ext
+  · simp [axpby, h]
+  intro i hi hj
+  have hv : i < v.size := by simpa [h] using hj
+  simp [axpby, ratMix, view, getElem!_pos, hv]
+
+theorem sharedRatStep_eq {n : ℕ} (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) :
+    sharedRatStep method dx dt u = ratStep method dx dt u := by
+  rw [sharedRatStep, Method.sharedStep_eq]
+  cases method
+  · rfl
+  · let step := eulerStepArray dx dt
+    let a := Array.ofFn u
+    have size (w : Array ℚ) : (step w).size = w.size := by simp [step, eulerStepArray]
+    change axpby Scalar.third a Scalar.twoThirds
+      (step (axpby Scalar.threeQuarters a Scalar.quarter (step (step a)))) =
+        Array.ofFn (ratMix (1/3) u (2/3)
+          (view n (step (Array.ofFn (ratMix (3/4) u (1/4)
+            (view n (step (Array.ofFn (view n (step a))))))))))
+    have h₁ : (step a).size = n := by simp [size, a]
+    rw [ofFn_view _ h₁]
+    have h₂ : (step (step a)).size = n := (size _).trans h₁
+    rw [ratBlend_eq _ _ u _ h₂, ratBlend_eq _ _ u _ (by simp [size])]
+    rfl
 
 end CFDLean.Exec.E1.Restart
