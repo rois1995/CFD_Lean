@@ -1,4 +1,5 @@
 import CFDLean.Exec.PeriodicMUSCL
+import CFDLean.Exec.FV.Tableau
 
 /-! Indexed Rusanov stepping for Burgers with physical flux in the direction (1, 1). -/
 namespace CFDLean.Exec.Mesh2D.PeriodicBurgers
@@ -44,11 +45,12 @@ def forwardEulerWith (mesh : Grid α N) (seam : Periodic.SeamData α N) (φ : Va
   advance mesh (· * ·) dt u (scatterInterior mesh (transfersWith mesh seam φ u))
 
 def ssprk2With {n : ℕ} (euler : Values α n → Values α n) (u : Values α n) : Values α n :=
-  blend Scalar.half u Scalar.half (euler (euler u))
+  FV.runTableau (M := Id) (FV.ssprk2Tableau (0 : α)) (T := Unit) (fun _ _ _ => ())
+    (fun _ _ _ => euler) (fun _ => blend) () () u
 
 def ssprk3With {n : ℕ} (euler : Values α n → Values α n) (u : Values α n) : Values α n :=
-  let w := blend Scalar.threeQuarters u Scalar.quarter (euler (euler u))
-  blend Scalar.third u Scalar.twoThirds (euler w)
+  FV.runTableau (M := Id) (FV.ssprk3Tableau (0 : α)) (T := Unit) (fun _ _ _ => ())
+    (fun _ _ _ => euler) (fun _ => blend) () () u
 
 variable [LT α] [DecidableLT α]
 
