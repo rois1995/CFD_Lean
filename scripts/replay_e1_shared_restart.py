@@ -32,7 +32,7 @@ _CONTROL_BASE = [
 CONTROL_ERRORS = (_CONTROL_BASE + ["cflCap 1", "contractionGuard 1 (failsAtCenter) 1"]
                   + _CONTROL_BASE + ["coefficientWords 0", "cflCap 1",
                                      "contractionGuard 1 (failsAtCenter) 1", "wordBinding 1"]
-                  + ["contractionGuard 1 (failsAtCenter) 1", "cflCap 1"])
+                  + ["cflCap 1", "contractionGuard 1 (failsAtCenter) 1"])
 
 
 def require(ok, message):
