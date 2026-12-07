@@ -91,9 +91,13 @@ theorem halfCFL_mem {n : ℕ} [NeZero n] (method : Method) {dx dt A : ℚ}
 def sharedRatEuler {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=
   Method.sharedStep .forwardEuler dx dt (Array.ofFn u)
 
+theorem eulerStepArray_rat_eqGeneric (dx dt : ℚ) (u : Array ℚ) :
+    eulerStepArray dx dt u = FV1D.Compatibility.uniformBurgersFirstOrder dx dt u :=
+  FV1D.Compatibility.eulerStepArray_eqGeneric dx dt u
+
 theorem sharedRatEuler_eq {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) :
     sharedRatEuler dx dt u = ratEuler dx dt u :=
-  Method.sharedStep_eq .forwardEuler dx dt (Array.ofFn u)
+  (eulerStepArray_rat_eqGeneric dx dt (Array.ofFn u)).symm
 
 
 def sharedRatStep {n : ℕ} (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=

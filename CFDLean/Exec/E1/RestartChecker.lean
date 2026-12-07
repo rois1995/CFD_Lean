@@ -1,5 +1,6 @@
 import CFDLean.Exec.E1.RestartArithmetic
 import CFDLean.Exec.E1.RestartGuard
+import CFDLean.Exec.FV.SSPRK3Slots
 
 namespace CFDLean.Exec.E1.Restart
 
@@ -340,11 +341,7 @@ def sharedNativeStages (method : Method) (dx dt : Float) (old : Array Float) : A
   match method with
   | .forwardEuler => #[step old]
   | .ssprk3 =>
-    let tab := FV.ssprk3Tableau (0 : Float)
-    let slots : Vector (Array Float) 6 := FV.runTableau.evaluate (M := Id) tab
-      (T := Unit) (fun _ _ _ => ()) (fun _ _ _ => step) (fun _ => axpby)
-      () () old tab.count (Nat.le_refl _)
-    #[slots[1], slots[2], slots[3], slots[4], slots[5]]
+    (FV.ssprk3Slots (0 : Float) step axpby old).toArray
 
 theorem sharedNativeStages_eq (method : Method) (dx dt : Float) (old : Array Float) :
     sharedNativeStages method dx dt old = nativeStages method dx dt old := by

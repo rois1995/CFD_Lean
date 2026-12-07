@@ -70,6 +70,7 @@ digraph {
   "CFDLean.Exec.FV.Fixed2DCompatibility" [label="CFDLean.Exec.FV.Fixed2DCompatibility", layer="Exec", module="CFDLean.Exec.FV.Fixed2DCompatibility", path="CFDLean/Exec/FV/Fixed2DCompatibility.lean"];
   "CFDLean.Exec.FV.Indexed2D" [label="CFDLean.Exec.FV.Indexed2D", layer="Exec", module="CFDLean.Exec.FV.Indexed2D", path="CFDLean/Exec/FV/Indexed2D.lean"];
   "CFDLean.Exec.FV.Indexed2DRefinement" [label="CFDLean.Exec.FV.Indexed2DRefinement", layer="Exec", module="CFDLean.Exec.FV.Indexed2DRefinement", path="CFDLean/Exec/FV/Indexed2DRefinement.lean"];
+  "CFDLean.Exec.FV.IndexedPeriodicFE" [label="CFDLean.Exec.FV.IndexedPeriodicFE", layer="Exec", module="CFDLean.Exec.FV.IndexedPeriodicFE", path="CFDLean/Exec/FV/IndexedPeriodicFE.lean"];
   "CFDLean.Exec.FV.Instances.Advection" [label="CFDLean.Exec.FV.Instances.Advection", layer="Exec", module="CFDLean.Exec.FV.Instances.Advection", path="CFDLean/Exec/FV/Instances/Advection.lean"];
   "CFDLean.Exec.FV.Instances.Burgers" [label="CFDLean.Exec.FV.Instances.Burgers", layer="Exec", module="CFDLean.Exec.FV.Instances.Burgers", path="CFDLean/Exec/FV/Instances/Burgers.lean"];
   "CFDLean.Exec.FV.Instances.Euler" [label="CFDLean.Exec.FV.Instances.Euler", layer="Exec", module="CFDLean.Exec.FV.Instances.Euler", path="CFDLean/Exec/FV/Instances/Euler.lean"];
@@ -83,6 +84,7 @@ digraph {
   "CFDLean.Exec.FV.PeriodicRefinement" [label="CFDLean.Exec.FV.PeriodicRefinement", layer="Exec", module="CFDLean.Exec.FV.PeriodicRefinement", path="CFDLean/Exec/FV/PeriodicRefinement.lean"];
   "CFDLean.Exec.FV.Reconstruction1D" [label="CFDLean.Exec.FV.Reconstruction1D", layer="Exec", module="CFDLean.Exec.FV.Reconstruction1D", path="CFDLean/Exec/FV/Reconstruction1D.lean"];
   "CFDLean.Exec.FV.Reconstruction2D" [label="CFDLean.Exec.FV.Reconstruction2D", layer="Exec", module="CFDLean.Exec.FV.Reconstruction2D", path="CFDLean/Exec/FV/Reconstruction2D.lean"];
+  "CFDLean.Exec.FV.SSPRK3Slots" [label="CFDLean.Exec.FV.SSPRK3Slots", layer="Exec", module="CFDLean.Exec.FV.SSPRK3Slots", path="CFDLean/Exec/FV/SSPRK3Slots.lean"];
   "CFDLean.Exec.FV.SpatialCompatibility" [label="CFDLean.Exec.FV.SpatialCompatibility", layer="Exec", module="CFDLean.Exec.FV.SpatialCompatibility", path="CFDLean/Exec/FV/SpatialCompatibility.lean"];
   "CFDLean.Exec.FV.Tableau" [label="CFDLean.Exec.FV.Tableau", layer="Exec", module="CFDLean.Exec.FV.Tableau", path="CFDLean/Exec/FV/Tableau.lean"];
   "CFDLean.Exec.FV.TimeCompatibility" [label="CFDLean.Exec.FV.TimeCompatibility", layer="Exec", module="CFDLean.Exec.FV.TimeCompatibility", path="CFDLean/Exec/FV/TimeCompatibility.lean"];
@@ -421,6 +423,7 @@ digraph {
   "CFDLean.Exec.E1.Budget" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.EulerInterval" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.EulerInterval" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.EulerInterval" -> "CFDLean.Exec.FV.IndexedPeriodicFE" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.EulerIntervalTrajectory" -> "CFDLean.Exec.E1.EulerInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.ExactStep" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalKernel" -> "CFDLean.Exec.E1.DyadicInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -446,6 +449,7 @@ digraph {
   "CFDLean.Exec.E1.RestartArithmetic" -> "CFDLean.Exec.E1.SharedInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartChecker" -> "CFDLean.Exec.E1.RestartArithmetic" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartChecker" -> "CFDLean.Exec.E1.RestartGuard" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.RestartChecker" -> "CFDLean.Exec.FV.SSPRK3Slots" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartGuard" -> "CFDLean.Exec.E1.DyadicInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartGuard" -> "CFDLean.Schemes.Burgers.RestartContraction" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.E1.RestartSoundness" -> "CFDLean.Exec.E1.RestartChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -454,14 +458,17 @@ digraph {
   "CFDLean.Exec.E1.SSPRK3" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SSPRK3Checker" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedInterval" -> "CFDLean.Exec.E1.IntervalTrajectory" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.SharedInterval" -> "CFDLean.Exec.FV.IndexedPeriodicFE" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedInterval" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedIntervalLimiter" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedIntervalLimiter" -> "CFDLean.Exec.E1.SharedLimiter" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedLimiter" -> "CFDLean.Exec.E1.LimiterChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.SharedLimiter" -> "CFDLean.Exec.FV.IndexedPeriodicFE" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedLimiter" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedPropagation" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedPropagation" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedSSPRK3" -> "CFDLean.Exec.E1.SSPRK3" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.SharedSSPRK3" -> "CFDLean.Exec.FV.SSPRK3Slots" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedSSPRK3" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedStep" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SharedStep" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -492,6 +499,7 @@ digraph {
   "CFDLean.Exec.FV.Indexed2DRefinement" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Indexed2DRefinement" -> "CFDLean.Exec.PeriodicBurgersRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Indexed2DRefinement" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.IndexedPeriodicFE" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Advection" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -518,6 +526,7 @@ digraph {
   "CFDLean.Exec.FV.Reconstruction1D" -> "CFDLean.Exec.ReconstructedKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Reconstruction2D" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Reconstruction2D" -> "CFDLean.Exec.FV.Periodic2DRates" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.SSPRK3Slots" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.SpatialCompatibility" -> "CFDLean.Exec.FV.Reconstruction1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.SpatialCompatibility" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Tableau" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];

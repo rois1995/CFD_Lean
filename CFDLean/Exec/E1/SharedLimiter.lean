@@ -1,5 +1,6 @@
 import CFDLean.Exec.E1.LimiterChecker
 import CFDLean.Exec.FV.SpatialCompatibility
+import CFDLean.Exec.FV.IndexedPeriodicFE
 
 namespace CFDLean.Exec.E1.E1M
 
@@ -18,15 +19,14 @@ private def sharedLimiterStepIndexed {α : Type} [Scalar α] [ScalarSign α] (L 
   let coordinates := FV.scalarComponents α
   let reconstruct := FV.Internal.muscl1D .uniformBurgers (limiterSlope L)
   let stencil i := #[prevIdx i, i, nextIdx i]
-  (FV.Internal.advanceIndexedProfile .uniformBurgers width 0 model coordinates reconstruct stencil
-    (FV.Internal.rusanovProfile .uniformBurgers model coordinates Scalar.half) 0 dt (fun i => u[i])).toArray
+  FV.Periodic1D.advanceIndexedArray .uniformBurgers width 0 model coordinates reconstruct stencil
+    Scalar.half 0 dt (fun i => u[i])
 
 @[csimp] theorem sharedLimiterStep_compiled : @sharedLimiterStep = @sharedLimiterStepIndexed := by
   funext α scalar sign L dx dt u
   simp only [sharedLimiterStep, runLegacySchedule, runAutonomous_fe, uniformBurgersMUSCL]
   unfold sharedLimiterStepIndexed
-  rw [← FV.Periodic1D.advanceIndexedProfile_get]
-  apply Array.ext <;> simp [Vector.get]
+  rw [FV.Periodic1D.advanceIndexedArray_eq]
 
 /-- Check the binary64 observation against the shared Float and rational limiter steps. -/
 def checkSharedLimiterStep (L : Limiter) (dx dt : Float) (old observed : Array Float)

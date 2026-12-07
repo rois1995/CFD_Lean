@@ -2,6 +2,7 @@ import CFDLean.Exec.FV.EulerCompatibility
 import CFDLean.Exec.E1.IntervalLimiter
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Nat.Sqrt
+import CFDLean.Exec.FV.IndexedPeriodicFE
 
 /-! Audited interval evaluation of the first-order uniform Euler kernel. -/
 
@@ -359,15 +360,14 @@ private def sharedEulerFEIndexed {α : Type} [Scalar α] [∀ n, OfNat α n]
   let width (_ : Fin u.size) := dx
   let model := eulerProfileModel gamma sqrt valid
   let components := FV.conservedComponents α 3
-  (FV.Internal.advanceIndexedProfile .fv1d width 1 model components FV.firstOrder
-    (fun i => #[i]) (FV.Internal.rusanovProfile .fv1d model components Scalar.half)
-    0 dt (fun i => u[i])).toArray
+  FV.Periodic1D.advanceIndexedArray .fv1d width 1 model components FV.firstOrder
+    (fun i => #[i]) Scalar.half 0 dt (fun i => u[i])
 
 @[csimp] theorem sharedEulerFE_compiled : @sharedEulerFE = @sharedEulerFEIndexed := by
   funext α scalar numeral dx gamma sqrt valid dt u
   unfold sharedEulerFE eulerFirstOrderProfile sharedEulerFEIndexed
-  rw [← FV.Periodic1D.advanceIndexedProfile_get]
-  apply Array.ext <;> simp [Vector.get]
+  rw [FV.Periodic1D.advanceIndexedArray_eq]
+  rfl
 
 theorem sharedEulerFE_eq {α : Type} [Scalar α] [ScalarSign α] [∀ n, OfNat α n]
     (dx gamma : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)

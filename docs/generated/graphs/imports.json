@@ -498,6 +498,13 @@
       "path": "CFDLean/Exec/FV/Indexed2DRefinement.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.IndexedPeriodicFE",
+      "label": "CFDLean.Exec.FV.IndexedPeriodicFE",
+      "module": "CFDLean.Exec.FV.IndexedPeriodicFE",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/IndexedPeriodicFE.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Instances.Advection",
       "label": "CFDLean.Exec.FV.Instances.Advection",
       "module": "CFDLean.Exec.FV.Instances.Advection",
@@ -587,6 +594,13 @@
       "module": "CFDLean.Exec.FV.Reconstruction2D",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Reconstruction2D.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.SSPRK3Slots",
+      "label": "CFDLean.Exec.FV.SSPRK3Slots",
+      "module": "CFDLean.Exec.FV.SSPRK3Slots",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/SSPRK3Slots.lean"
     },
     {
       "id": "CFDLean.Exec.FV.SpatialCompatibility",
@@ -2957,6 +2971,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.E1.EulerInterval",
+      "target": "CFDLean.Exec.FV.IndexedPeriodicFE",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "target": "CFDLean.Exec.E1.EulerInterval",
       "kind": "import",
@@ -3132,6 +3153,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.E1.RestartChecker",
+      "target": "CFDLean.Exec.FV.SSPRK3Slots",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.E1.RestartGuard",
       "target": "CFDLean.Exec.E1.DyadicInterval",
       "kind": "import",
@@ -3189,6 +3217,13 @@
     },
     {
       "source": "CFDLean.Exec.E1.SharedInterval",
+      "target": "CFDLean.Exec.FV.IndexedPeriodicFE",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SharedInterval",
       "target": "CFDLean.Exec.FV.SpatialCompatibility",
       "kind": "import",
       "source_layer": "Exec",
@@ -3217,6 +3252,13 @@
     },
     {
       "source": "CFDLean.Exec.E1.SharedLimiter",
+      "target": "CFDLean.Exec.FV.IndexedPeriodicFE",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SharedLimiter",
       "target": "CFDLean.Exec.FV.SpatialCompatibility",
       "kind": "import",
       "source_layer": "Exec",
@@ -3239,6 +3281,13 @@
     {
       "source": "CFDLean.Exec.E1.SharedSSPRK3",
       "target": "CFDLean.Exec.E1.SSPRK3",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SharedSSPRK3",
+      "target": "CFDLean.Exec.FV.SSPRK3Slots",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -3454,6 +3503,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.IndexedPeriodicFE",
+      "target": "CFDLean.Exec.FV.Periodic1D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Instances.Advection",
       "target": "CFDLean.Exec.FV.Periodic1D",
       "kind": "import",
@@ -3631,6 +3687,13 @@
     {
       "source": "CFDLean.Exec.FV.Reconstruction2D",
       "target": "CFDLean.Exec.FV.Periodic2DRates",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.SSPRK3Slots",
+      "target": "CFDLean.Exec.FV.Tableau",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
