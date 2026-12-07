@@ -228,6 +228,12 @@ Do not force every PDE into one universal conservation-law interface. Constraine
 may require a different solver structure while still reusing geometry, gradients, time integration, linear solvers and
 execution refinement.
 
+Use one generic numerical kernel per dimension for all models on the same method. Reuse shared layers across
+dimensions and supply geometry through a view for each mesh. The earlier periodic 2D advection path bundled the
+flux with reconstruction, and Burgers repeated transfer and update wiring. That duplication motivated extracting
+the shared layers. Add a model through its capabilities, and add a dimension through a geometry view and any
+shared operations its discretization requires. [Shared finite-volume extension points](../ARCHITECTURE.md#extending-the-shared-finite-volume-kernel)
+
 ## 18. Arithmetic precision belongs to the execution backend
 
 Keep generic `Physics`, `Geometry`, `Discrete`, `Schemes`, `Entropy`, and `Time` mathematics independent of machine

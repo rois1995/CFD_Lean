@@ -49,3 +49,19 @@ Start with [current status](roadmap/CURRENT.md) and [next work](roadmap/NEXT.md)
   Run the triangles and patch fixtures with [indexed 2D case files](docs/guides/case-files.md#indexed-2d-schema-version-2).
   [MD-MUSCL-X driver amendment 1](specifications/MD-muscl-exec-driver-amendment-1.md) ·
   [Fixed-mesh driver amendment 1](specifications/MD-fixed-mesh-driver-amendment-1.md).
+
+## Models and dimensions
+
+- Extend [`CFDLean.Exec.FV`](CFDLean/Exec/FV/Kernel.lean) through its model capabilities,
+  [mesh and field views](CFDLean/Exec/FV/Mesh.lean) and [time tableau](CFDLean/Exec/FV/Tableau.lean).
+  Start with the [advection](CFDLean/Exec/FV/Instances/Advection.lean),
+  [Burgers](CFDLean/Exec/FV/Instances/Burgers.lean) and [Euler](CFDLean/Exec/FV/Instances/Euler.lean)
+  instances and the [2D adapters](ARCHITECTURE.md#extending-the-shared-finite-volume-kernel).
+- If an existing path lacks a capability, generalize that path first. Prove equalities for the affected
+  existing instances and preserve their accepted arithmetic order and references before adding the new
+  instance. Use the canonical arithmetic profile for new instances.
+- Supply a geometry view per mesh and reuse the shared layers across dimensions. The
+  [first 3D kernel PR](roadmap/SEQUENCING.md#4-general-fixed-control-volume-geometry) must carry advection,
+  Burgers and Euler as instances. Consult the [U4 cleanup inventory](specifications/KERNEL-UNIFY-U4-proposal.md#cleanup-inventory-at-the-u4-baseline)
+  before touching legacy declarations. Keep retained reference bodies available for their cited proofs and
+  replays and use the shared path for new production work.
