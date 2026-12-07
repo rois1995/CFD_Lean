@@ -1,5 +1,6 @@
 import CFDLean.Exec.E1.IntervalTrajectory
 import CFDLean.Exec.FV.SpatialCompatibility
+import CFDLean.Exec.FV.IndexedPeriodicFE
 
 namespace CFDLean.Exec.E1.Interval
 
@@ -16,15 +17,13 @@ private def indexedFirstOrder {σ : Type} [Scalar σ] (dx dt : σ) (u : Array σ
   let width (_ : Fin u.size) := dx
   let model : FV.Model σ σ σ := legacyBurgers
   let coordinates := FV.scalarComponents σ
-  (FV.Internal.advanceIndexedProfile .uniformBurgers width 0 model coordinates FV.firstOrder
-    (fun i => #[i]) (FV.Internal.rusanovProfile .uniformBurgers model coordinates Scalar.half)
-    0 dt (fun i => u[i])).toArray
+  FV.Periodic1D.advanceIndexedArray .uniformBurgers width 0 model coordinates FV.firstOrder
+    (fun i => #[i]) Scalar.half 0 dt (fun i => u[i])
 
 private theorem indexedFirstOrder_eq {σ : Type} [Scalar σ] (dx dt : σ) (u : Array σ) :
     uniformBurgersFirstOrder dx dt u = indexedFirstOrder dx dt u := by
   unfold uniformBurgersFirstOrder indexedFirstOrder
-  rw [← FV.Periodic1D.advanceIndexedProfile_get]
-  apply Array.ext <;> simp [Vector.get]
+  rw [FV.Periodic1D.advanceIndexedArray_eq]
 
 private def indexedSharedStep {σ : Type} [Scalar σ] (method : Method) (dx dt : σ)
     (old : Array σ) : Array σ :=

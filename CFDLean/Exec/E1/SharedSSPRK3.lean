@@ -1,5 +1,6 @@
 import CFDLean.Exec.E1.SSPRK3
 import CFDLean.Exec.FV.SpatialCompatibility
+import CFDLean.Exec.FV.SSPRK3Slots
 
 namespace CFDLean.Exec.E1.SSPRK3
 
@@ -9,11 +10,8 @@ open scoped BigOperators
 /-- Read all five observations from the shared autonomous SSPRK3 tableau. -/
 def observeShared (dx dt : Float) (old : Array Float) (budget : Budgets) : Step :=
   -- The autonomous actions ignore the time coefficients, including the tableau parameter.
-  let tab := FV.ssprk3Tableau (0 : Float)
-  let slots : Vector (Array Float) 6 := FV.runTableau.evaluate (M := Id) tab
-    (T := Unit) (fun _ _ _ => ()) (fun _ _ _ => uniformBurgersFirstOrder dx dt)
-    (fun _ => axpby) () () old tab.count (Nat.le_refl _)
-  ⟨dt, slots[1], slots[2], slots[3], slots[4], slots[5], budget⟩
+  let slots := FV.ssprk3Slots (0 : Float) (uniformBurgersFirstOrder dx dt) axpby old
+  ⟨dt, slots[0], slots[1], slots[2], slots[3], slots[4], budget⟩
 
 noncomputable def sharedExactTrajectory (dx : ℝ) (dt : ℕ → ℝ)
     (initial : Array ℝ) : ℕ → Array ℝ
