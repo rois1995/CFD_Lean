@@ -1,0 +1,83 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U3-E1E-pin-amendment.md",
+  "status": "pending",
+  "freeze_revision": "f899393c7980a20c2ea88187817f468a1ca2c56a",
+  "results": [
+    {
+      "id": "U3-E1E-A",
+      "claim": "Shared tableau execution preserves the complete audited Euler result.",
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_eq"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "U3-E1E-D",
+      "claim": "A successful shared Euler stage certifies the original density and pressure floors.",
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.sharedEulerStage_admissible"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "U3-E1E-F",
+      "claim": "The shared audited Euler schedule encloses the same exact-real step.",
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "U3-E1E-B",
+      "claim": "Accepted shared Euler traces bind native words and bound the exact-real component discrepancies at every prefix.",
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_sound"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ],
+      "controls": [
+        "benchmarks/E1SharedEulerIntervalReplay.lean",
+        "evidence/E1/u3-shared-euler-interval-native-replay.json"
+      ]
+    }
+  ]
+}
