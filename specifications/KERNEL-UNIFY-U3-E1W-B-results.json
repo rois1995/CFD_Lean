@@ -1,6 +1,6 @@
 {
   "scope": "specifications/KERNEL-UNIFY-U3-E1W-B-pin-amendment.md",
-  "status": "pending",
+  "status": "accepted",
   "freeze_revision": "d7901083c08f0b7635e402ade1071e63943b91af",
   "results": [
     {
@@ -79,5 +79,7 @@
         "evidence/E1/u3-shared-restart-burgers-native-replay.json"
       ]
     }
-  ]
+  ],
+  "accepted_revision": "7eba67d9fe05808e658015e723bf12ebd9d0ad5a",
+  "acceptance": "reviews/KERNEL-UNIFY/U3-E1W-B-Acceptance.md"
 }
