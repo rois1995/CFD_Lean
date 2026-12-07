@@ -1,0 +1,63 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U4-proposal.md",
+  "status": "proposed",
+  "baseline": "bcc9b0e21dfe36c8fd20846b94bfecede32711b1",
+  "results": [
+    {
+      "id": "KU4-D",
+      "claim": "Document exercised architecture levels and the model and dimension extension rules.",
+      "declarations": [],
+      "principles": [
+        3,
+        4,
+        5,
+        6,
+        9,
+        16,
+        17
+      ]
+    },
+    {
+      "id": "KU4-T",
+      "claim": "Share the pure SSPRK3 stage readout while preserving ordered native observations and effectful hooks.",
+      "declarations": [],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "KU4-I",
+      "claim": "Share the indexed FE proof bridge and expose its rational first-order comparison without changing arithmetic assumptions.",
+      "declarations": [],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "KU4-C",
+      "claim": "Remove superseded model-specific numerical bodies by default, account for each retained body against its pin or accepted reference theorem, and qualify cleanup by replay and checker cost measurements.",
+      "declarations": [],
+      "principles": [
+        1,
+        2,
+        7,
+        11,
+        12,
+        14,
+        18
+      ]
+    }
+  ]
+}
