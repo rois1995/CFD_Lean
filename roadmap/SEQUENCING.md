@@ -19,7 +19,7 @@ The categories below are:
 - **Do not require first** -- work that can proceed independently and should not be blocked unnecessarily.
 
 These are sequencing guidelines, not a single serial project plan. Independent branches of work may proceed in parallel.
-The [current scheduling decision](NEXT.md#next-decision-after-the-unified-1d-driver) identifies the next deliverable
+The [near-term roadmap](NEXT.md) identifies the next deliverable
 and the prerequisites for the E1 and fixed-mesh 2D work.
 
 ## Summary dependency spine
@@ -157,6 +157,11 @@ by conservation, reconstruction and CFL/stability statements, and there is at le
 
 Do not design this as "the most general mesh imaginable"; design the smallest interface that cleanly instantiates the
 concrete discretizations already present.
+
+The first 3D kernel PR must use the [shared finite-volume layers](../ARCHITECTURE.md#extending-the-shared-finite-volume-kernel)
+and include advection, Burgers and Euler as instances in that same PR. Its review checks the 3D mesh view and
+the three bindings through the same generic 3D path. Any new shared capability needs equality witnesses for the
+existing instances it affects. [Contributor rule](../AGENTS.md#models-and-dimensions)
 
 ## 5. Extensible PDE / physical-model capability architecture
 
