@@ -47,7 +47,7 @@
     },
     {
       "id": "KU4-C",
-      "claim": "Qualify compatibility cleanup through exact source and type pins, byte and certificate replay, and measured checker cost.",
+      "claim": "Remove superseded model-specific numerical bodies by default, account for each retained body against its pin or accepted reference theorem, and qualify cleanup by replay and checker cost measurements.",
       "declarations": [],
       "principles": [
         1,
