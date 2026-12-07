@@ -1416,7 +1416,7 @@ def u3_e1s_catalog_index():
         active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1E_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1WB_ENTRYPOINT_EXTENSIONS.get(path, b"")
-        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
+        if hashlib.sha256(source).hexdigest() != digest or not u4_helpers_live_match("E1S", path, active):
             raise ValueError(f"U3 E1S active dependency differs from its binding: {path}")
         if path in U3_E1S_INHERITED and source != git_blob(U3_E1S_FREEZE, path):
             raise ValueError(f"U3 E1S inherited dependency differs from the frozen source: {path}")
@@ -1520,7 +1520,7 @@ def u3_e1m_catalog_index():
         active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1E_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1WB_ENTRYPOINT_EXTENSIONS.get(path, b"")
-        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
+        if hashlib.sha256(source).hexdigest() != digest or not u4_helpers_live_match("E1M", path, active):
             raise ValueError(f"U3 E1M active dependency differs from its binding: {path}")
         if path in U3_E1M_INHERITED and source != git_blob(U3_E1M_FREEZE, path):
             raise ValueError(f"U3 E1M inherited dependency differs from the frozen source: {path}")
@@ -1622,7 +1622,7 @@ def u3_e1ib_catalog_index():
         active = source + U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1E_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1WB_ENTRYPOINT_EXTENSIONS.get(path, b"")
-        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
+        if hashlib.sha256(source).hexdigest() != digest or not u4_helpers_live_match("E1I-B", path, active):
             raise ValueError(f"U3 E1I-B active dependency differs from its binding: {path}")
         if path in U3_E1IB_INHERITED and source != git_blob(U3_E1IB_FREEZE, path):
             raise ValueError(f"U3 E1I-B inherited dependency differs from the frozen source: {path}")
@@ -1713,7 +1713,7 @@ def u3_e1im_catalog_index():
         source = git_blob(revision, path)
         active = source + U3_E1E_ENTRYPOINT_EXTENSIONS.get(path, b"")
         active += U3_E1WB_ENTRYPOINT_EXTENSIONS.get(path, b"")
-        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
+        if hashlib.sha256(source).hexdigest() != digest or not u4_helpers_live_match("E1I-M", path, active):
             raise ValueError(f"U3 E1I-M active dependency differs from its binding: {path}")
         if path in U3_E1IM_INHERITED and source != git_blob(U3_E1IM_FREEZE, path):
             raise ValueError(f"U3 E1I-M inherited dependency differs from the frozen source: {path}")
@@ -1828,7 +1828,7 @@ def u3_e1e_catalog_index():
     for path, digest in bindings["active_sha256"].items():
         source = git_blob(revision, path)
         active = source + U3_E1WB_ENTRYPOINT_EXTENSIONS.get(path, b"")
-        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != active:
+        if hashlib.sha256(source).hexdigest() != digest or not u4_helpers_live_match("E1E", path, active):
             raise ValueError(f"U3 E1E active dependency differs from its binding: {path}")
     replay_bytes = read_source(U3_E1E_REPLAY)
     if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
@@ -1968,7 +1968,7 @@ def u3_e1wb_catalog_index():
     check_u3_e1wb_base_sources(proposal, lambda path: git_blob(revision, path))
     for path, digest in bindings["active_sha256"].items():
         source = git_blob(revision, path)
-        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != source:
+        if hashlib.sha256(source).hexdigest() != digest or not u4_helpers_live_match("E1W-B", path, source):
             raise ValueError(f"U3 E1W-B active dependency differs from its binding: {path}")
     replay_bytes = read_source(U3_E1WB_REPLAY)
     if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
@@ -1985,6 +1985,92 @@ def u3_e1wb_catalog_index():
         raise ValueError("U3 E1W-B compiled replay lacks the frozen provenance")
     e1wb_replay.check_oracle(replay)
     return index
+
+
+U4_HELPERS_PROPOSAL = "specifications/KERNEL-UNIFY-U4-helpers-pin-proposal.md"
+U4_HELPERS_FREEZE = "bb74d1c1878920c87e2f2622519b68ba346ff575"
+U4_HELPERS_BASE = "37c33bf31a3ae62a9bf650045ecfc9b295cba341"
+U4_HELPERS_BINDINGS = "specifications/KERNEL-UNIFY-U4-helpers-bindings.json"
+U4_HELPERS_BINDINGS_SHA256 = "ebd2677c2db9108df3d2ae5af06cfe60cf1cce8a152ebc925e0ce79e7784f0da"
+U4_HELPERS_LIVE_CHECKS = {
+    "CFDLean/Exec/E1/SharedSSPRK3.lean": {"E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B"},
+    "CFDLean/Exec/E1/RestartChecker.lean": {"E1W-B"},
+    "CFDLean/Exec/E1/SharedLimiter.lean": {"E1M", "E1I-B", "E1I-M", "E1E", "E1W-B"},
+    "CFDLean/Exec/E1/SharedInterval.lean": {"E1I-B", "E1I-M", "E1E", "E1W-B"},
+    "CFDLean/Exec/E1/EulerInterval.lean": {"E1E", "E1W-B"},
+    "CFDLean/Exec/E1/RestartArithmetic.lean": {"E1W-B"},
+}
+U4_HELPERS_IMPORTS = {
+    "CFDLean/Exec/FV/SSPRK3Slots.lean": b"import CFDLean.Exec.FV.Tableau",
+    "CFDLean/Exec/FV/IndexedPeriodicFE.lean": b"import CFDLean.Exec.FV.Periodic1D",
+}
+U4_HELPERS_THEOREMS = {
+    "CFDLean.Exec.FV.ssprk3Slots_eq": "CFDLean.Exec.FV.SSPRK3Slots",
+    "CFDLean.Exec.FV.Periodic1D.advanceIndexedArray_eq": "CFDLean.Exec.FV.IndexedPeriodicFE",
+    "CFDLean.Exec.E1.Restart.eulerStepArray_rat_eqGeneric": "CFDLean.Exec.E1.RestartArithmetic",
+}
+U4_HELPERS_REPLAYS = {
+    "E1S": check_u3_e1s_observations,
+    "E1M": check_u3_e1m_observations,
+    "E1I-B": check_u3_e1ib_observations,
+    "E1I-M": check_u3_e1im_observations,
+    "E1E": check_u3_e1e_observations,
+    "E1W-B": e1wb_replay.check_oracle,
+}
+
+
+def u4_helpers_live_match(family, path, expected):
+    if family not in U4_HELPERS_LIVE_CHECKS.get(path, ()):
+        return read_source(path) == expected
+    bindings = json.loads(read_source(U4_HELPERS_BINDINGS))
+    return (expected == git_blob(U4_HELPERS_BASE, path)
+            and read_source(path) == git_blob(bindings["source_revision"], path))
+
+
+def check_u4_helpers(rows):
+    if read_source(U4_HELPERS_PROPOSAL) != git_blob(U4_HELPERS_FREEZE, U4_HELPERS_PROPOSAL):
+        raise ValueError("U4 helper amendment differs from its frozen proposal")
+    payload = read_source(U4_HELPERS_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != U4_HELPERS_BINDINGS_SHA256:
+        raise ValueError("U4 helper ledger differs from its pinned bytes")
+    bindings = json.loads(payload)
+    revision = bindings["source_revision"]
+    if (bindings["freeze_revision"] != U4_HELPERS_FREEZE
+            or not re.fullmatch(r"[a-f0-9]{40}", revision)
+            or set(bindings["active_sha256"]) != U4_HELPERS_LIVE_CHECKS.keys() | U4_HELPERS_IMPORTS.keys()
+            or set(bindings["replays"]) != U4_HELPERS_REPLAYS.keys()):
+        raise ValueError("U4 helper binding differs from the frozen source or replay scope")
+    for path, digest in bindings["active_sha256"].items():
+        source = read_source(path)
+        if source != git_blob(revision, path) or hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError(f"U4 helper source differs from its pin: {path}")
+        if path in U4_HELPERS_IMPORTS:
+            imports = [line for line in source.splitlines() if line.startswith(b"import ")]
+            if imports != [U4_HELPERS_IMPORTS[path]]:
+                raise ValueError(f"U4 helper imports differ from their shared-layer scope: {path}")
+    for name, module in U4_HELPERS_THEOREMS.items():
+        row = rows[name]
+        if (row["kind"] != "theorem" or row["module"] != module or not row["root"] or row["unsafe"]
+                or not set(row["axioms"]) <= ALLOWED):
+            raise ValueError(f"U4 helper theorem differs from its audited scope: {name}")
+    tree = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], text=True).strip()
+    replay_paths = []
+    for family, check in U4_HELPERS_REPLAYS.items():
+        path = f"evidence/E1/u4-helpers-{family.lower()}-native-replay.json"
+        replay_paths.append(path)
+        payload = read_source(path)
+        record = bindings["replays"][family]
+        replay = json.loads(payload)
+        if (hashlib.sha256(payload).hexdigest() != record["sha256"]
+                or replay["candidate"] != revision or replay["tested_tree"] != tree
+                or type(record["run_id"]) is not int or record["run_id"] <= 0
+                or replay["platform"] != "Linux x86_64"
+                or not replay["executable_sha256"]
+                or any(not re.fullmatch(r"[a-f0-9]{64}", digest)
+                       for digest in replay["executable_sha256"].values())):
+            raise ValueError(f"U4 helper replay differs from its hosted record: {family}")
+        check(replay)
+    return replay_paths
 
 
 def main(record_raw_types=False):
@@ -2578,6 +2664,7 @@ def main(record_raw_types=False):
     fv_indices["U3-E1E"] = u3_e1e_catalog_index()
     fv_indices["U3-E1W-B"] = u3_e1wb_catalog_index()
     check_u3_e1wb_types(rows)
+    u4_helper_replays = check_u4_helpers(rows)
     check_u3_e1m_rational_sign(rows)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
     for milestone, index in [(m, catalog_index(m, r)) for m, r in
@@ -2669,6 +2756,7 @@ def main(record_raw_types=False):
         files.extend(ROOT / path for path in ("reviews/MD-BURGERS-2D/Implementation_Acceptance.md",
                                               "reviews/MD-BURGERS-2D/Implementation_Evidence.md"))
     files.extend(ROOT / path for path in ("reviews/KERNEL-UNIFY/U1-driver-implementation.md", U2_ACCEPTANCE, U2_REPLAY))
+    files.extend(ROOT / path for path in u4_helper_replays)
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

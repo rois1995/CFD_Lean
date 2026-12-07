@@ -497,7 +497,8 @@ class CatalogTests(unittest.TestCase):
     def test_e1wb_rejects_an_edited_frozen_structure(self):
         path = verify.U3_E1WB_CHECKER
         base = verify.git_blob(verify.U3_E1WB_BASE, path)
-        active = verify.read_source(path)
+        revision = json.loads(verify.read_source(verify.U3_E1WB_BINDINGS))["source_revision"]
+        active = verify.git_blob(revision, path)
         with self.assertRaisesRegex(ValueError, "changed the frozen section"):
             verify.check_u3_e1wb_checker_sources(base, active.replace("  timeNonneg : 0 ≤ dt".encode(),
                                                                     b"  timeNonneg : True", 1))
