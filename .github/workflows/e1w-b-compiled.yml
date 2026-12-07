@@ -8,6 +8,8 @@ on:
       - CFDLean/Exec/E1/Restart*.lean
       - CFDLean/Schemes/Burgers/RestartContraction.lean
       - benchmarks/E1WBReplay.lean
+      - benchmarks/E1SharedWBReplay.lean
+      - scripts/replay_e1_shared_restart.py
       - benchmarks/ReviewCases/e1w_b_compiled_replay.py
       - specifications/E1W-B-results.json
       - references/E1W-B.md
@@ -36,21 +38,24 @@ jobs:
       - name: Build and replay the compiled checker
         shell: bash
         run: |
+          set -euo pipefail
           export LEAN_NUM_THREADS=2
           mkdir e1w-b-compiled
           lake build --wfail +E1WBReplay
-          lake build --wfail e1WBReplay
+          lake build --wfail e1WBReplay e1SharedWBReplay
           {
             git rev-parse HEAD
             lean --version
             uname -sm
             lscpu | awk -F: '/^Model name/ {print $2}'
-            sha256sum .lake/build/bin/e1WBReplay
+            sha256sum .lake/build/bin/e1WBReplay .lake/build/bin/e1SharedWBReplay
           } | tee e1w-b-compiled/environment.txt
           python3 benchmarks/ReviewCases/e1w_b_compiled_replay.py --write-words e1w-b-compiled/words.txt
           .lake/build/bin/e1WBReplay e1w-b-compiled/words.txt > e1w-b-compiled/prefixes.txt
+          .lake/build/bin/e1SharedWBReplay e1w-b-compiled/words.txt > e1w-b-compiled/shared-prefixes.txt
           python3 benchmarks/ReviewCases/e1w_b_compiled_replay.py --compare e1w-b-compiled/prefixes.txt \
             | tee e1w-b-compiled/results.txt
+          python3 scripts/replay_e1_shared_restart.py e1w-b-compiled "$(git rev-parse HEAD)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: e1w-b-compiled-replay

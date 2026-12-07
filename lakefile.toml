@@ -146,3 +146,8 @@ root = "E1SharedIntervalLimiterReplay"
 name = "e1SharedEulerIntervalReplay"
 srcDir = "benchmarks"
 root = "E1SharedEulerIntervalReplay"
+
+[[lean_exe]]
+name = "e1SharedWBReplay"
+srcDir = "benchmarks"
+root = "E1SharedWBReplay"

@@ -80,4 +80,15 @@ theorem check_sound {method : Method} {dxWord : Float} {budget : ℚ}
     run.trace.sound run.widthPos (maxAbs_nonneg _) _ (shared_real (maxAbs_shared _))
       (by simp [distance_self])
 
+theorem checkShared_sound {method : Method} {dxWord : Float} {budget : ℚ}
+    {count : Nat} {coeffs : Array UInt64} {initial : Array Float} {steps : Array Record}
+    {run : CheckedRun method dxWord budget coeffs initial steps.toList}
+    (accepted : checkShared method dxWord budget count coeffs initial steps = .ok run) :
+    value dxWord = some run.dx ∧ 0 < run.dx ∧ CoefficientsOK method coeffs ∧
+      initial.mapM value = some run.first.rats ∧
+      @PrefixSound run.n run.nonzero method dxWord run.dx budget initial
+        (real run.first.vec) 0 steps.toList run.reports := by
+  rw [checkShared_eq] at accepted
+  exact check_sound accepted
+
 end CFDLean.Exec.E1.Restart

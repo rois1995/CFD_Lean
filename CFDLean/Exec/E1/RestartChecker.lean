@@ -112,8 +112,18 @@ def feContract {n : Nat} [NeZero n] {dx dt A r : ℚ}
         exact (distance_nonneg _ _).trans h
       exact c.property (near_of_distance h) (near_of_distance hw)⟩
 
+private structure Kernels where
+  stages : Method → Float → Float → Array Float → Array (Array Float)
+  euler : {n : Nat} → ℚ → ℚ → (Fin n → ℚ) → Array ℚ
+  step : {n : Nat} → Method → ℚ → ℚ → (Fin n → ℚ) → Array ℚ
+  stages_eq : stages = nativeStages
+  euler_eq : @euler = @ratEuler
+  step_eq : @step = @ratStep
+
+private def legacyKernels : Kernels := ⟨nativeStages, @ratEuler, @ratStep, rfl, rfl, rfl⟩
+
 set_option maxHeartbeats 800000 in
-def sspContract {n : Nat} [NeZero n] {dx dt A r : ℚ}
+private def sspContractWith (kernels : Kernels) {n : Nat} [NeZero n] {dx dt A r : ℚ}
     (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (w y₁ y₂ z y₃ : Fin n → ℚ) :
     Except Failure {_ok : Unit // StepContraction .ssprk3 dx dt A r w} := do
   if h : 4*A*dt ≤ dx then
@@ -127,22 +137,27 @@ def sspContract {n : Nat} [NeZero n] {dx dt A r : ℚ}
       (by exact_mod_cast h) hq (shared_real x.property)⟩
   else
     let h₁ ← stageGuard dx dt hdx hdt w r 1
-    let s₁ := r + ratDistance (view n (ratEuler dx dt w)) y₁
+    let s₁ := r + ratDistance (view n (kernels.euler dx dt w)) y₁
     let h₂ ← stageGuard dx dt hdx hdt y₁ s₁ 2
-    let s₂ := s₁ + ratDistance (view n (ratEuler dx dt y₁)) y₂
+    let s₂ := s₁ + ratDistance (view n (kernels.euler dx dt y₁)) y₂
     let sz := (3/4)*r + (1/4)*s₂ + ratDistance (ratMix (3/4) w (1/4) y₂) z
     let h₃ ← stageGuard dx dt hdx hdt z sz 3
     return ⟨(), by
       intro q _ h
       have second := h₂.property
-      simp only [s₁, Rat.cast_add, cast_distance, cast_euler] at second
+      simp only [s₁, kernels.euler_eq, Rat.cast_add, cast_distance, cast_euler] at second
       have third := h₃.property
-      simp only [sz, s₂, s₁, Rat.cast_add, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat,
+      simp only [sz, s₂, s₁, kernels.euler_eq, Rat.cast_add, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat,
         cast_distance, cast_euler, cast_mix] at third
       exact local_ssprk3_contraction (eulerStep (finGrid n) (dx : ℝ) (dt : ℝ))
         q (real w) (real y₁) (real y₂) (real z) (r : ℝ) h h₁.property second third⟩
 
-def methodContract {n : Nat} [NeZero n] {dx dt A radius : ℚ} (method : Method)
+def sspContract {n : Nat} [NeZero n] {dx dt A r : ℚ}
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (w y₁ y₂ z y₃ : Fin n → ℚ) :
+    Except Failure {_ok : Unit // StepContraction .ssprk3 dx dt A r w} :=
+  sspContractWith legacyKernels hdx hdt hA w y₁ y₂ z y₃
+
+private def methodContractWith (kernels : Kernels) {n : Nat} [NeZero n] {dx dt A radius : ℚ} (method : Method)
     (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (old after : Fin n → ℚ)
     (words : Array (Array Float)) :
     Except Failure {_ok : Unit // StepContraction method dx dt A radius old} :=
@@ -153,7 +168,13 @@ def methodContract {n : Nat} [NeZero n] {dx dt A radius : ℚ} (method : Method)
     let y₂ ← decodeFrame n words[1]!
     let z ← decodeFrame n words[2]!
     let y₃ ← decodeFrame n words[3]!
-    sspContract hdx hdt hA old y₁.vec y₂.vec z.vec y₃.vec
+    sspContractWith kernels hdx hdt hA old y₁.vec y₂.vec z.vec y₃.vec
+
+def methodContract {n : Nat} [NeZero n] {dx dt A radius : ℚ} (method : Method)
+    (hdx : 0 < dx) (hdt : 0 ≤ dt) (hA : 0 ≤ A) (old after : Fin n → ℚ)
+    (words : Array (Array Float)) :
+    Except Failure {_ok : Unit // StepContraction method dx dt A radius old} :=
+  methodContractWith legacyKernels method hdx hdt hA old after words
 
 structure ValidStep {n : Nat} [NeZero n] (method : Method) (dxWord : Float)
     (dx A radius : ℚ) (before : Array Float) (old : Frame n before) (s : Record) where
@@ -165,7 +186,7 @@ structure ValidStep {n : Nat} [NeZero n] (method : Method) (dxWord : Float)
   words : stageWords s.stages = stageWords (nativeStages method dxWord s.dt before)
   contract : StepContraction method dx dt A radius old.vec
 
-def certifyStep {n : Nat} [NeZero n] (method : Method) (dxWord : Float)
+private def certifyStepWith (kernels : Kernels) {n : Nat} [NeZero n] (method : Method) (dxWord : Float)
     {dx A radius : ℚ} (hdx : 0 < dx) (hA : 0 ≤ A)
     {before : Array Float} (old : Frame n before) (s : Record) :
     Except Failure (ValidStep method dxWord dx A radius before old s) := do
@@ -178,12 +199,18 @@ def certifyStep {n : Nat} [NeZero n] (method : Method) (dxWord : Float)
             s.stages.any (fun stage => stage.size ≠ n) then throw .shape
         if s.stages.any (fun stage => stage.any (!·.isFinite)) then throw .nonfinite
         let after ← decodeFrame n s.output
-        if words : stageWords s.stages = stageWords (nativeStages method dxWord s.dt before) then
-          let contract ← methodContract (radius := radius) method hdx hdt hA old.vec after.vec s.stages
-          return ⟨dt, ht, hdt, cap, after, words, contract.property⟩
+        if words : stageWords s.stages = stageWords (kernels.stages method dxWord s.dt before) then
+          let contract ← methodContractWith kernels (radius := radius) method hdx hdt hA old.vec after.vec s.stages
+          return ⟨dt, ht, hdt, cap, after, by simpa only [kernels.stages_eq] using words, contract.property⟩
         else throw .wordBinding
       else throw .cflCap
     else throw .invalidParameters
+
+def certifyStep {n : Nat} [NeZero n] (method : Method) (dxWord : Float)
+    {dx A radius : ℚ} (hdx : 0 < dx) (hA : 0 ≤ A)
+    {before : Array Float} (old : Frame n before) (s : Record) :
+    Except Failure (ValidStep method dxWord dx A radius before old s) :=
+  certifyStepWith legacyKernels method dxWord hdx hA old s
 
 structure Prefix where
   weighted : ℚ
@@ -211,20 +238,34 @@ inductive CheckedTrace {n : Nat} [NeZero n] (method : Method) (dxWord : Float)
       CheckedTrace method dxWord dx A budget old r (s :: tail)
         (summarize dx r (defect method dx checked.dt old.vec checked.after.vec) :: reports)
 
-def scan {n : Nat} [NeZero n] (method : Method) (dxWord : Float) {dx A : ℚ}
+private def scanWith (kernels : Kernels) {n : Nat} [NeZero n] (method : Method) (dxWord : Float) {dx A : ℚ}
     (hdx : 0 < dx) (hA : 0 ≤ A) (budget : ℚ) (k : Nat)
     {before : Array Float} (old : Frame n before) (r : ℚ) (steps : List Record) :
     Except Rejection {reports : List Prefix // CheckedTrace method dxWord dx A budget old r steps reports} :=
   match steps with
   | [] => .ok ⟨[], .nil old r⟩
   | s :: tail => do
-    let checked ← (certifyStep method dxWord hdx hA (radius := r) old s).mapError (⟨·, k⟩)
-    let d := defect method dx checked.dt old.vec checked.after.vec
+    let checked ← (certifyStepWith kernels method dxWord hdx hA (radius := r) old s).mapError (⟨·, k⟩)
+    let d := ratDistance (view n (kernels.step method dx checked.dt old.vec)) checked.after.vec
+    have sameDefect : d = defect method dx checked.dt old.vec checked.after.vec := by
+      simp only [d, defect, kernels.step_eq]
     let p := summarize dx r d
     if within : p.weighted ≤ budget then
-      let rest ← scan method dxWord hdx hA budget (k+1) checked.after (r+d) tail
-      return ⟨p :: rest.val, .cons checked within rest.property⟩
+      let rest ← scanWith kernels method dxWord hdx hA budget (k+1) checked.after (r+d) tail
+      have within' : (summarize dx r (defect method dx checked.dt old.vec checked.after.vec)).weighted ≤ budget := by
+        simpa only [← sameDefect] using within
+      have tailProof : CheckedTrace method dxWord dx A budget checked.after
+          (r + defect method dx checked.dt old.vec checked.after.vec) tail rest.val := by
+        simpa only [← sameDefect] using rest.property
+      return ⟨p :: rest.val, by
+        simpa only [← sameDefect] using CheckedTrace.cons checked within' tailProof⟩
     else throw ⟨.errorBudget, k⟩
+
+def scan {n : Nat} [NeZero n] (method : Method) (dxWord : Float) {dx A : ℚ}
+    (hdx : 0 < dx) (hA : 0 ≤ A) (budget : ℚ) (k : Nat)
+    {before : Array Float} (old : Frame n before) (r : ℚ) (steps : List Record) :
+    Except Rejection {reports : List Prefix // CheckedTrace method dxWord dx A budget old r steps reports} :=
+  scanWith legacyKernels method dxWord hdx hA budget k old r steps
 
 def maxAbs {n : Nat} (u : Fin n → ℚ) : ℚ :=
   (List.ofFn fun i => |u i|).foldr max 0
@@ -267,7 +308,7 @@ structure CheckedRun (method : Method) (dxWord : Float) (budget : ℚ) (coeffs :
   reports : List Prefix
   trace : @CheckedTrace n nonzero method dxWord dx (maxAbs first.vec) budget initial first 0 steps reports
 
-def check (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
+private def checkWith (kernels : Kernels) (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
     (coeffs : Array UInt64) (initial : Array Float) (steps : Array Record) :
     Except Rejection (CheckedRun method dxWord budget coeffs initial steps.toList) := do
   let n := initial.size
@@ -283,10 +324,61 @@ def check (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
           throw ⟨.invalidParameters, 0⟩
         if hcoeff : CoefficientsOK method coeffs then
           let first ← (decodeFrame n initial).mapError (⟨·, 0⟩)
-          let res ← scan method dxWord hdx (maxAbs_nonneg first.vec) budget 1 first 0 steps.toList
+          let res ← scanWith kernels method dxWord hdx (maxAbs_nonneg first.vec) budget 1 first 0 steps.toList
           return ⟨dx, hx, hdx, hcoeff, n, inferInstance, first, res.val, res.property⟩
         else throw ⟨.coefficientWords, 0⟩
       else throw ⟨.invalidParameters, 0⟩
   else throw ⟨.resourceLimit, 0⟩
+
+def check (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
+    (coeffs : Array UInt64) (initial : Array Float) (steps : Array Record) :
+    Except Rejection (CheckedRun method dxWord budget coeffs initial steps.toList) :=
+  checkWith legacyKernels method dxWord budget count coeffs initial steps
+
+def sharedNativeStages (method : Method) (dx dt : Float) (old : Array Float) : Array (Array Float) :=
+  let step := Method.sharedStep .forwardEuler dx dt
+  match method with
+  | .forwardEuler => #[step old]
+  | .ssprk3 =>
+    let tab := FV.ssprk3Tableau (0 : Float)
+    let slots : Vector (Array Float) 6 := FV.runTableau.evaluate (M := Id) tab
+      (T := Unit) (fun _ _ _ => ()) (fun _ _ _ => step) (fun _ => axpby)
+      () () old tab.count (Nat.le_refl _)
+    #[slots[1], slots[2], slots[3], slots[4], slots[5]]
+
+theorem sharedNativeStages_eq (method : Method) (dx dt : Float) (old : Array Float) :
+    sharedNativeStages method dx dt old = nativeStages method dx dt old := by
+  have fe : Method.sharedStep .forwardEuler dx dt = eulerStepArray dx dt := by
+    funext a
+    exact Method.sharedStep_eq .forwardEuler dx dt a
+  unfold sharedNativeStages
+  rw [fe]
+  cases method <;> rfl
+
+
+private def sharedKernels : Kernels :=
+  ⟨sharedNativeStages, @sharedRatEuler, @sharedRatStep, funext fun method => funext fun dx =>
+    funext fun dt => funext (sharedNativeStages_eq method dx dt),
+    funext fun _ => funext fun dx => funext fun dt => funext (sharedRatEuler_eq dx dt),
+    funext fun _ => funext fun method => funext fun dx => funext fun dt =>
+      funext (sharedRatStep_eq method dx dt)⟩
+
+private theorem sharedKernels_eq : sharedKernels = legacyKernels := by
+  unfold sharedKernels legacyKernels
+  congr 1
+  · exact sharedKernels.stages_eq
+  · exact sharedKernels.euler_eq
+  · exact sharedKernels.step_eq
+
+def checkShared (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
+    (coeffs : Array UInt64) (initial : Array Float) (steps : Array Record) :
+    Except Rejection (CheckedRun method dxWord budget coeffs initial steps.toList) :=
+  checkWith sharedKernels method dxWord budget count coeffs initial steps
+
+theorem checkShared_eq (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
+    (coeffs : Array UInt64) (initial : Array Float) (steps : Array Record) :
+    checkShared method dxWord budget count coeffs initial steps =
+      check method dxWord budget count coeffs initial steps := by
+  simp only [checkShared, check, sharedKernels_eq]
 
 end CFDLean.Exec.E1.Restart

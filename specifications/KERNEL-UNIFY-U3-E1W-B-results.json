@@ -1,0 +1,83 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U3-E1W-B-pin-amendment.md",
+  "status": "pending",
+  "freeze_revision": "d7901083c08f0b7635e402ade1071e63943b91af",
+  "results": [
+    {
+      "id": "U3-E1W-B-N",
+      "claim": "The shared FE and SSPRK3 native schedules preserve the complete ordered stage observations.",
+      "declarations": [
+        "CFDLean.Exec.E1.Restart.sharedNativeStages_eq"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "U3-E1W-B-R",
+      "claim": "The shared schedule reproduces the ideal rational FE and SSPRK3 steps.",
+      "declarations": [
+        "CFDLean.Exec.E1.Restart.sharedRatStep_eq"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "U3-E1W-B-E",
+      "claim": "The shared restart checker preserves the complete dependent result and first rejection.",
+      "declarations": [
+        "CFDLean.Exec.E1.Restart.checkShared_eq"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "U3-E1W-B-B",
+      "claim": "Accepted shared restart reports retain the exact weighted L1 prefix and per-cell bounds.",
+      "declarations": [
+        "CFDLean.Exec.E1.Restart.checkShared_sound"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ],
+      "controls": [
+        "benchmarks/E1SharedWBReplay.lean",
+        "evidence/E1/u3-shared-restart-burgers-native-replay.json"
+      ]
+    }
+  ]
+}

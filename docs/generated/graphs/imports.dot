@@ -337,6 +337,7 @@ digraph {
   "benchmarks.E1SharedPropagationReplay" [label="benchmarks.E1SharedPropagationReplay", layer="Benchmarks", module="benchmarks.E1SharedPropagationReplay", path="benchmarks/E1SharedPropagationReplay.lean"];
   "benchmarks.E1SharedReplay" [label="benchmarks.E1SharedReplay", layer="Benchmarks", module="benchmarks.E1SharedReplay", path="benchmarks/E1SharedReplay.lean"];
   "benchmarks.E1SharedSSPRK3Replay" [label="benchmarks.E1SharedSSPRK3Replay", layer="Benchmarks", module="benchmarks.E1SharedSSPRK3Replay", path="benchmarks/E1SharedSSPRK3Replay.lean"];
+  "benchmarks.E1SharedWBReplay" [label="benchmarks.E1SharedWBReplay", layer="Benchmarks", module="benchmarks.E1SharedWBReplay", path="benchmarks/E1SharedWBReplay.lean"];
   "benchmarks.E1TrajectoryReplay" [label="benchmarks.E1TrajectoryReplay", layer="Benchmarks", module="benchmarks.E1TrajectoryReplay", path="benchmarks/E1TrajectoryReplay.lean"];
   "benchmarks.E1WBReplay" [label="benchmarks.E1WBReplay", layer="Benchmarks", module="benchmarks.E1WBReplay", path="benchmarks/E1WBReplay.lean"];
   "benchmarks.FV1DDriverStageReplay" [label="benchmarks.FV1DDriverStageReplay", layer="Benchmarks", module="benchmarks.FV1DDriverStageReplay", path="benchmarks/FV1DDriverStageReplay.lean"];
@@ -442,6 +443,7 @@ digraph {
   "CFDLean.Exec.E1.RestartArithmetic" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartArithmetic" -> "CFDLean.Exec.E1.IntervalTrajectory" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartArithmetic" -> "CFDLean.Exec.E1.RestartTrajectory" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.RestartArithmetic" -> "CFDLean.Exec.E1.SharedInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartChecker" -> "CFDLean.Exec.E1.RestartArithmetic" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartChecker" -> "CFDLean.Exec.E1.RestartGuard" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartGuard" -> "CFDLean.Exec.E1.DyadicInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1286,6 +1288,7 @@ digraph {
   "benchmarks.E1SharedPropagationReplay" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SharedReplay" -> "CFDLean.Exec.E1.SharedStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SharedSSPRK3Replay" -> "CFDLean.Exec.E1.SharedSSPRK3" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.E1SharedWBReplay" -> "CFDLean.Exec.E1.RestartSoundness" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1WBReplay" -> "CFDLean.Exec.E1.RestartSoundness" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.FV1DDriverStageReplay" -> "FV1DUnifiedDriver" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.FV2DDriverStageReplay" -> "FV2Main" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
