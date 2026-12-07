@@ -121,7 +121,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1S | accepted | 1 |
 | U3-E1M | accepted | 1 |
 | U3-E1I-B | accepted | 1 |
-| U3-E1I-M | pending | 3 |
+| U3-E1I-M | accepted | 3 |
 
 ## Foundations (12)
 
@@ -1064,6 +1064,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound` | U3-E1S-B | FVM | accepted | The accepted trace records all five shared SSPRK3 stage observations and bounds the exact-real discrepancy at every prefix. |
 | `CFDLean.Exec.E1.E1M.checkSharedLimiterStep_sound` | U3-E1M-B | FVM | accepted | The shared periodic Burgers limiter checker binds output words and bounds per-cell arithmetic discrepancy. |
 | `CFDLean.Exec.E1.Interval.checkSharedBurgers_sound` | U3-E1I-B-B | FVM | accepted | The shared Burgers interval checker binds native words and certifies the exact-real enclosure and every prefix bound. |
-| `CFDLean.Exec.E1.Interval.sharedAuditedStep_eq` | U3-E1I-M-A | FVM | pending | Shared tableau execution preserves the complete audited limiter result. |
-| `CFDLean.Exec.E1.Interval.sharedAuditedStep_fits` | U3-E1I-M-F | FVM | pending | The shared audited limiter schedule encloses the same exact-real step. |
-| `CFDLean.Exec.E1.Interval.checkSharedMuscl_sound` | U3-E1I-M-B | FVM | pending | Accepted shared MUSCL traces bind native words and bound the exact-real discrepancy at every prefix. |
+| `CFDLean.Exec.E1.Interval.sharedAuditedStep_eq` | U3-E1I-M-A | FVM | accepted | Shared tableau execution preserves the complete audited limiter result. |
+| `CFDLean.Exec.E1.Interval.sharedAuditedStep_fits` | U3-E1I-M-F | FVM | accepted | The shared audited limiter schedule encloses the same exact-real step. |
+| `CFDLean.Exec.E1.Interval.checkSharedMuscl_sound` | U3-E1I-M-B | FVM | accepted | Accepted shared MUSCL traces bind native words and bound the exact-real discrepancy at every prefix. |
