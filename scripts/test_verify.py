@@ -494,6 +494,20 @@ class CatalogTests(unittest.TestCase):
             verify.check_u3_e1e_base_sources(
                 proposal, lambda path: verify.read_source(path).replace(b"def eulerStage ", b"def changedStage ", 1))
 
+    def test_e1wb_rejects_an_edited_frozen_structure(self):
+        path = verify.U3_E1WB_CHECKER
+        base = verify.git_blob(verify.U3_E1WB_BASE, path)
+        active = verify.read_source(path)
+        with self.assertRaisesRegex(ValueError, "changed the frozen section"):
+            verify.check_u3_e1wb_checker_sources(base, active.replace("  timeNonneg : 0 ≤ dt".encode(),
+                                                                    b"  timeNonneg : True", 1))
+
+    def test_e1wb_rejects_a_checker_time_at_the_cap(self):
+        archive = json.loads((verify.ROOT / verify.U3_E1WB_REPLAY).read_bytes())
+        archive["shared"]["sine-ssprk3"]["checker_ns"] = 60_000_000_000
+        with self.assertRaisesRegex(ValueError, "paired result or time gate differs"):
+            verify.e1wb_replay.validate_results(archive)
+
     def test_committed_catalog_covers_result_maps(self):
         root = verify.ROOT
         expected = verify.m1_accepted_theorems((root / "Integrity.lean").read_text())
@@ -537,6 +551,7 @@ class CatalogTests(unittest.TestCase):
         expected.update(verify.u3_e1ib_catalog_index())
         expected.update(verify.u3_e1im_catalog_index())
         expected.update(verify.u3_e1e_catalog_index())
+        expected.update(verify.u3_e1wb_catalog_index())
         self.assertEqual({rid for m, rid in expected.values() if m == "KU2"},
                          {"KU2-L", "KU2-E", "KU2-R"})
         catalog = json.loads((root / verify.CATALOG).read_text(encoding="utf-8"))
@@ -545,7 +560,7 @@ class CatalogTests(unittest.TestCase):
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVA"], ['FVA-B', 'FVA-E'])
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVP"], ['FVP-P'])
         self.assertEqual(len(expected), 15 + verify.MC_PORT_COUNT + verify.MC_N_COUNT + len(fv1d_claims) + 3
-                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "MD-BURGERS-2D", "FV1D-U", "KU2", "U3-E1", "U3-E1P", "U3-E1S", "U3-E1M", "U3-E1I-B", "U3-E1I-M", "U3-E1E"} for milestone, _ in expected.values())
+                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "MD-BURGERS-2D", "FV1D-U", "KU2", "U3-E1", "U3-E1P", "U3-E1S", "U3-E1M", "U3-E1I-B", "U3-E1I-M", "U3-E1E", "U3-E1W-B"} for milestone, _ in expected.values())
                          + sum(pins["count"] for pins in verify.BURGERS.values()) + verify.JST1_COUNT)
         self.assertEqual({rid for m, rid in expected.values() if m == "MD-BURGERS-2D"},
                          {f"MD-BURGERS-2D-{suffix}" for suffix in "CKRZES"})

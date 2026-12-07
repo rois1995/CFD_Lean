@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-909 promised theorems, grouped by layer.
+913 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 280 | 0 | 262 | 0 | 18 |
-| **Total** | 909 | 17 | 673 | 30 | 189 |
+| Execution | 284 | 0 | 266 | 0 | 18 |
+| **Total** | 913 | 17 | 677 | 30 | 189 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 703 |
+| FVM | 707 |
 | method-free | 189 |
 
 | Milestone | Status | Theorems |
@@ -123,6 +123,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1I-B | accepted | 1 |
 | U3-E1I-M | accepted | 3 |
 | U3-E1E | accepted | 4 |
+| U3-E1W-B | pending | 4 |
 
 ## Foundations (12)
 
@@ -788,7 +789,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (280)
+## Execution (284)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1072,3 +1073,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.sharedEulerStage_admissible` | U3-E1E-D | FVM | accepted | A successful shared Euler stage certifies the original density and pressure floors. |
 | `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits` | U3-E1E-F | FVM | accepted | The shared audited Euler schedule encloses the same exact-real step. |
 | `CFDLean.Exec.E1.Interval.checkSharedEuler_sound` | U3-E1E-B | FVM | accepted | Accepted shared Euler traces bind native words and bound the exact-real component discrepancies at every prefix. |
+| `CFDLean.Exec.E1.Restart.sharedNativeStages_eq` | U3-E1W-B-N | FVM | pending | The shared FE and SSPRK3 native schedules preserve the complete ordered stage observations. |
+| `CFDLean.Exec.E1.Restart.sharedRatStep_eq` | U3-E1W-B-R | FVM | pending | The shared schedule reproduces the ideal rational FE and SSPRK3 steps. |
+| `CFDLean.Exec.E1.Restart.checkShared_eq` | U3-E1W-B-E | FVM | pending | The shared restart checker preserves the complete dependent result and first rejection. |
+| `CFDLean.Exec.E1.Restart.checkShared_sound` | U3-E1W-B-B | FVM | pending | Accepted shared restart reports retain the exact weighted L1 prefix and per-cell bounds. |
