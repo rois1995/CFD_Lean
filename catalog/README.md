@@ -122,7 +122,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1M | accepted | 1 |
 | U3-E1I-B | accepted | 1 |
 | U3-E1I-M | accepted | 3 |
-| U3-E1E | pending | 4 |
+| U3-E1E | accepted | 4 |
 
 ## Foundations (12)
 
@@ -1068,7 +1068,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.sharedAuditedStep_eq` | U3-E1I-M-A | FVM | accepted | Shared tableau execution preserves the complete audited limiter result. |
 | `CFDLean.Exec.E1.Interval.sharedAuditedStep_fits` | U3-E1I-M-F | FVM | accepted | The shared audited limiter schedule encloses the same exact-real step. |
 | `CFDLean.Exec.E1.Interval.checkSharedMuscl_sound` | U3-E1I-M-B | FVM | accepted | Accepted shared MUSCL traces bind native words and bound the exact-real discrepancy at every prefix. |
-| `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_eq` | U3-E1E-A | FVM | pending | Shared tableau execution preserves the complete audited Euler result. |
-| `CFDLean.Exec.E1.Interval.sharedEulerStage_admissible` | U3-E1E-D | FVM | pending | A successful shared Euler stage certifies the original density and pressure floors. |
-| `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits` | U3-E1E-F | FVM | pending | The shared audited Euler schedule encloses the same exact-real step. |
-| `CFDLean.Exec.E1.Interval.checkSharedEuler_sound` | U3-E1E-B | FVM | pending | Accepted shared Euler traces bind native words and bound the exact-real component discrepancies at every prefix. |
+| `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_eq` | U3-E1E-A | FVM | accepted | Shared tableau execution preserves the complete audited Euler result. |
+| `CFDLean.Exec.E1.Interval.sharedEulerStage_admissible` | U3-E1E-D | FVM | accepted | A successful shared Euler stage certifies the original density and pressure floors. |
+| `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits` | U3-E1E-F | FVM | accepted | The shared audited Euler schedule encloses the same exact-real step. |
+| `CFDLean.Exec.E1.Interval.checkSharedEuler_sound` | U3-E1E-B | FVM | accepted | Accepted shared Euler traces bind native words and bound the exact-real component discrepancies at every prefix. |
