@@ -82,7 +82,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
-                  "U5-E1I-B": "pending"}
+                  "U5-E1I-B": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -2025,6 +2025,8 @@ U5_E1IB_PROPOSAL = "specifications/KERNEL-UNIFY-U5-E1I-B-pin-amendment.md"
 U5_E1IB_FREEZE = "1165e6d43d752cc36d51fca7ad9887e939c31863"
 U5_E1IB_BINDINGS = "specifications/KERNEL-UNIFY-U5-E1I-B-bindings.json"
 U5_E1IB_BINDINGS_SHA256 = "a63f7d66521f880fc2628c08f3e16e452db4b4abbe028b18f3811b3216b554bc"
+U5_E1IB_ACCEPTED_HEAD = "a0baee3334d069a0676c1afc16d628f03ccd6565"
+U5_E1IB_ACCEPTANCE = "reviews/KERNEL-UNIFY/U5-E1I-B-Acceptance.md"
 U5_E1IB_RESULTS = "specifications/KERNEL-UNIFY-U5-E1I-B-results.json"
 U5_E1IB_REPLAY = "evidence/E1/u5-e1i-b-paired-replay.json"
 U5_E1IB_SHARED = "CFDLean/Exec/E1/SharedInterval.lean"
@@ -2094,6 +2096,11 @@ def u5_e1ib_catalog_index():
     if (results["scope"], results["freeze_revision"], results["ledger"]) != (
             U5_E1IB_PROPOSAL, U5_E1IB_FREEZE, U5_E1IB_BINDINGS):
         raise ValueError("U5 E1I-B result map differs from its binding scope")
+    if (results["status"], results["accepted_revision"], results["acceptance"]) != (
+            "accepted", U5_E1IB_ACCEPTED_HEAD, U5_E1IB_ACCEPTANCE):
+        raise ValueError("U5 E1I-B result map differs from its accepted revision")
+    if U5_E1IB_ACCEPTED_HEAD.encode() not in read_source(U5_E1IB_ACCEPTANCE):
+        raise ValueError("U5 E1I-B acceptance record lacks its reviewed revision")
     bindings = u5_e1ib_ledger()
     baseline, revision = bindings["baseline_revision"], bindings["source_revision"]
     for raw_path, digest in re.findall(rb"^\| `([^`]+)` \| `([0-9a-f]{64})` \|$", proposal, re.MULTILINE):
@@ -2869,7 +2876,7 @@ def main(record_raw_types=False):
                                               "reviews/MD-BURGERS-2D/Implementation_Evidence.md"))
     files.extend(ROOT / path for path in ("reviews/KERNEL-UNIFY/U1-driver-implementation.md", U2_ACCEPTANCE, U2_REPLAY))
     files.extend(ROOT / path for path in u4_helper_replays)
-    files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL))
+    files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
