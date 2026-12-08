@@ -12036,7 +12036,7 @@
       "id": "KU5-L",
       "milestone": "U5-E1I-M",
       "module": "CFDLean.Exec.FV.TableauRelation",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12049,7 +12049,7 @@
       "id": "KU5-L",
       "milestone": "U5-E1I-M",
       "module": "CFDLean.Exec.E1.BurgersIntervalRelation",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12062,7 +12062,7 @@
       "id": "KU5-L",
       "milestone": "U5-E1I-M",
       "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12075,7 +12075,7 @@
       "id": "KU5-L",
       "milestone": "U5-E1I-M",
       "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12088,7 +12088,7 @@
       "id": "KU5-D",
       "milestone": "U5-E1I-M",
       "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12101,7 +12101,7 @@
       "id": "KU5-D",
       "milestone": "U5-E1I-M",
       "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12114,7 +12114,7 @@
       "id": "KU5-P",
       "milestone": "U5-E1I-M",
       "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12127,7 +12127,7 @@
       "id": "KU5-P",
       "milestone": "U5-E1I-M",
       "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12140,7 +12140,7 @@
       "id": "KU5-P",
       "milestone": "U5-E1I-M",
       "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
