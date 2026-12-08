@@ -2311,6 +2311,13 @@
       "path": "StatementChecks.lean"
     },
     {
+      "id": "benchmarks.E1DirectIntervalLimiterReplay",
+      "label": "benchmarks.E1DirectIntervalLimiterReplay",
+      "module": "benchmarks.E1DirectIntervalLimiterReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1DirectIntervalLimiterReplay.lean"
+    },
+    {
       "id": "benchmarks.E1DirectIntervalReplay",
       "label": "benchmarks.E1DirectIntervalReplay",
       "module": "benchmarks.E1DirectIntervalReplay",
@@ -3309,6 +3316,13 @@
     {
       "source": "CFDLean.Exec.E1.SharedInterval",
       "target": "CFDLean.Exec.FV.SpatialCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "target": "CFDLean.Exec.E1.BurgersIntervalRelation",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -8908,6 +8922,13 @@
     },
     {
       "source": "FVMain",
+      "target": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FVMain",
       "target": "CaseFile",
       "kind": "import",
       "source_layer": "Entry points",
@@ -9045,6 +9066,13 @@
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Library"
+    },
+    {
+      "source": "benchmarks.E1DirectIntervalLimiterReplay",
+      "target": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.E1DirectIntervalReplay",

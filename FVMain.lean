@@ -1,6 +1,7 @@
 import RunOutput
 import CFDLean.Exec.E1.SSPRK3Checker
 import CFDLean.Exec.E1.IntervalLimiter
+import CFDLean.Exec.E1.SharedIntervalLimiter
 import CFDLean.Exec.E1.EulerIntervalTrajectory
 import FV1DUnifiedDriver
 import CaseFile
@@ -193,7 +194,7 @@ private def intervalEvidence (request : RunOutput.IntervalLimits) (burgers : Boo
         | none, .muscl L, .uniform dx =>
           let result : Except Rejection (List Summary) :=
             if capacity = 0 || count > capacity then .error ⟨.resourceLimit, 0⟩
-            else checkMuscl L method count limits dx initial saved
+            else checkDirectMuscl L method count limits dx initial saved
           match result with
           | .error e => rejection e
           | .ok summary =>
