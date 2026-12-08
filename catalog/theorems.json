@@ -12329,6 +12329,71 @@
       ],
       "summary": "Accepted shared restart reports retain the exact weighted L1 prefix and per-cell bounds.",
       "source": "specifications/KERNEL-UNIFY-U3-E1W-B-results.json U3-E1W-B-B"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Shadow.floorPoint_bounds",
+      "id": "KU5-A",
+      "milestone": "U5-shadow",
+      "module": "CFDLean.Exec.E1.ShadowScalar",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Signed floor gives the two adjacent fixed-grid bounds.",
+      "source": "specifications/KERNEL-UNIFY-U5-shadow-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Shadow.floorPoint_decode",
+      "id": "KU5-A",
+      "milestone": "U5-shadow",
+      "module": "CFDLean.Exec.E1.ShadowScalar",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "An exactly decoded grid point is fixed by signed floor.",
+      "source": "specifications/KERNEL-UNIFY-U5-shadow-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Shadow.checkedSign_agrees",
+      "id": "KU5-A",
+      "milestone": "U5-shadow",
+      "module": "CFDLean.Exec.E1.ShadowScalar",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "Every real in the checked enclosure agrees with the successful sign decision.",
+      "source": "specifications/KERNEL-UNIFY-U5-shadow-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Shadow.produce_uses_shared_tableau",
+      "id": "KU5-A",
+      "milestone": "U5-shadow",
+      "module": "CFDLean.Exec.E1.ShadowBurgers",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Successful grid production follows the shared indexed FV step and tableau.",
+      "source": "specifications/KERNEL-UNIFY-U5-shadow-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Shadow.check_sound",
+      "id": "KU5-S",
+      "milestone": "U5-shadow",
+      "module": "CFDLean.Exec.E1.ShadowBurgers",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The accepted checker bounds the exact discrete prefix from the supplied centers and validated native words.",
+      "source": "specifications/KERNEL-UNIFY-U5-shadow-results.json KU5-S"
     }
   ]
 }
