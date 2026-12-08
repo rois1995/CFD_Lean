@@ -21,11 +21,14 @@ def physical (γ : α) (a : Area α) (u : State α) : State α :=
   let p := pressure γ u
   state m (u 1 * v + p * a.1) (u 2 * v + p * a.2) ((u 3 + p) * v)
 
-def flux (γ : α) (abs sqrt : α → α) (max : α → α → α) (a : Area α) : State α → State α → State α :=
+def waveSpeed (γ : α) (abs sqrt : α → α) (max : α → α → α) (a : Area α) : State α → State α → α :=
   let length := sqrt (a.1*a.1 + a.2*a.2)
   let speed := fun u => abs (normalMomentum u a / u 0) + sqrt (γ * pressure γ u / u 0) * length
+  fun l r => max (speed l) (speed r)
+
+def flux (γ : α) (abs sqrt : α → α) (max : α → α → α) (a : Area α) : State α → State α → State α :=
   FV1D.face { add := fun x y k => x k + y k, sub := fun x y k => x k - y k,
-              scale := fun s x k => s*x k, flux := physical γ a, speed := fun l r => max (speed l) (speed r) }
+              scale := fun s x k => s*x k, flux := physical γ a, speed := waveSpeed γ abs sqrt max a }
     (1/2)
 
 end CFDLean.Exec.Mesh2D.Euler
