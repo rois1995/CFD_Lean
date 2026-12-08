@@ -2091,7 +2091,7 @@ def u5_e1ib_catalog_index():
     if proposal != git_blob(U5_E1IB_FREEZE, U5_E1IB_PROPOSAL):
         raise ValueError("U5 E1I-B amendment differs from its frozen proposal")
     results = json.loads(read_source(U5_E1IB_RESULTS))
-    if (results["scope"], results["freeze_revision"], results["bindings"]) != (
+    if (results["scope"], results["freeze_revision"], results["ledger"]) != (
             U5_E1IB_PROPOSAL, U5_E1IB_FREEZE, U5_E1IB_BINDINGS):
         raise ValueError("U5 E1I-B result map differs from its binding scope")
     bindings = u5_e1ib_ledger()

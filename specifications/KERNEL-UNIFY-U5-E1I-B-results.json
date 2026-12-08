@@ -2,7 +2,7 @@
   "scope": "specifications/KERNEL-UNIFY-U5-E1I-B-pin-amendment.md",
   "freeze_revision": "1165e6d43d752cc36d51fca7ad9887e939c31863",
   "status": "pending",
-  "bindings": "specifications/KERNEL-UNIFY-U5-E1I-B-bindings.json",
+  "ledger": "specifications/KERNEL-UNIFY-U5-E1I-B-bindings.json",
   "results": [
     {
       "id": "KU5-A",
