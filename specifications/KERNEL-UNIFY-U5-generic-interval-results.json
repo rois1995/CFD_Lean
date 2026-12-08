@@ -1,0 +1,19 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U5-generic-interval-proposal.md",
+  "status": "proposed",
+  "baseline": "934f0720330b9ca39f9e71e661bc92388184c8c9",
+  "results": [
+    {
+      "id": "KU5-A",
+      "claim": "Qualify the existing dyadic scalar operations, successful collection and sign audit on the shared interval backend.",
+      "principles": [1, 2, 7, 11, 14, 18],
+      "declarations": []
+    },
+    {
+      "id": "KU5-L",
+      "claim": "Instantiate the shared FV relations through ordered scatter, positive mass, Forward Euler and every successful labelled tableau slot for dyadic interval and exact-real views.",
+      "principles": [1, 2, 4, 5, 6, 7, 10, 14, 17, 18],
+      "declarations": []
+    }
+  ]
+}
