@@ -393,6 +393,20 @@
       "path": "CFDLean/Exec/E1/SSPRK3Checker.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.ShadowBurgers",
+      "label": "CFDLean.Exec.E1.ShadowBurgers",
+      "module": "CFDLean.Exec.E1.ShadowBurgers",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/ShadowBurgers.lean"
+    },
+    {
+      "id": "CFDLean.Exec.E1.ShadowScalar",
+      "label": "CFDLean.Exec.E1.ShadowScalar",
+      "module": "CFDLean.Exec.E1.ShadowScalar",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/ShadowScalar.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.SharedInterval",
       "label": "CFDLean.Exec.E1.SharedInterval",
       "module": "CFDLean.Exec.E1.SharedInterval",
@@ -3302,6 +3316,27 @@
     {
       "source": "CFDLean.Exec.E1.SSPRK3Checker",
       "target": "CFDLean.Exec.E1.PropagationChecker",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.ShadowBurgers",
+      "target": "CFDLean.Exec.E1.RestartSoundness",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.ShadowBurgers",
+      "target": "CFDLean.Exec.E1.ShadowScalar",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.ShadowScalar",
+      "target": "CFDLean.Exec.E1.IntervalLimiter",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7656,6 +7691,13 @@
     {
       "source": "CFDLean",
       "target": "CFDLean.Exec.E1.SSPRK3",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
+      "target": "CFDLean.Exec.E1.ShadowBurgers",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"
