@@ -72,7 +72,7 @@ jobs:
               printf '%s %s\n' "$label" "$(git rev-parse HEAD)" >> "$report/environment.txt"
               sha256sum .lake/build/bin/u4EulerCost >> "$report/environment.txt"
               .lake/build/bin/u4EulerCost "$archive" "${cases[@]}" | tee "$report/$label-native.jsonl"
-              lake env lean --run -DautoImplicit=false -DwarningAsError=true benchmarks/U4EulerCost.lean \
+              lake env lean -DautoImplicit=false -DwarningAsError=true --run benchmarks/U4EulerCost.lean \
                 "$archive" wave-fe-16-8 wave-ssprk3-16-8 | tee "$report/$label-evaluator.jsonl"
             )
           done
