@@ -11759,6 +11759,279 @@
       "source": "specifications/KERNEL-UNIFY-U3-E1I-B-results.json U3-E1I-B-B"
     },
     {
+      "name": "CFDLean.Exec.E1.Interval.Eval.fitsAdd",
+      "id": "KU5-A",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Outward dyadic addition encloses the related real sum.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Eval.fitsSub",
+      "id": "KU5-A",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Outward dyadic subtraction encloses the related real difference.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Eval.fitsMul",
+      "id": "KU5-A",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Outward dyadic multiplication encloses the related real product.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Eval.fitsDiv",
+      "id": "KU5-A",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Successful dyadic division encloses the related real quotient.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Eval.fitsNeg",
+      "id": "KU5-A",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Outward dyadic negation encloses the related real negation.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Eval.fitsAbs",
+      "id": "KU5-A",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Outward dyadic absolute value encloses the related real magnitude.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Eval.fitsMax",
+      "id": "KU5-A",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The outward maximum hull encloses the related real maximum.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Eval.fitsConstant",
+      "id": "KU5-A",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.DyadicRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A rounded dyadic constant encloses its exact rational value.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.FV.lift_related",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.FV.KernelRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Related reconstructed states are preserved at aligned incidence slots.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.FV.transfers_related",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.FV.KernelRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Related oriented face data and flux witnesses yield related face transfers.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.FV.scatterSlots_related",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.FV.KernelRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Scatter preserves an accumulator relation over an aligned face order.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.FV.volume_related",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.FV.KernelRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The volume action preserves the relation on related residual data.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.FV.advanceFE_related",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.FV.KernelRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Related residual, mass, scaling and state operations preserve the FE relation.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.FV.advanceUniformScalar_related",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.FV.KernelRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The uniform scalar FE arithmetic preserves the relation in legacy operation order.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.FV.evaluateTableau_related",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.FV.TableauRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Aligned FE and blend actions preserve the relation on every labelled tableau slot.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.uniformBurgersFirstOrder_related",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.BurgersIntervalRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The generic FV relations yield inclusion for the uniform first-order Burgers FE step.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.uniformBurgersSSPRK3_related",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.BurgersIntervalRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The labelled tableau relation yields interval inclusion for the SSPRK3 Burgers step.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.directBurgersAdapter_sound",
+      "id": "KU5-D",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.SharedInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful direct interval stage composition encloses the shared exact Burgers transition.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-D"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.checkDirectBurgers_sound",
+      "id": "KU5-D",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.SharedInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The direct Burgers checker certifies the initial enclosure and every observed prefix bound.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-D"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.directBurgersAdapter_eq",
+      "id": "KU5-P",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.SharedInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The direct and legacy adapter results agree, including the full interval failure result.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-P"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.checkDirectBurgers_eq",
+      "id": "KU5-P",
+      "milestone": "U5-E1I-B",
+      "module": "CFDLean.Exec.E1.SharedInterval",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The direct checker returns the same ordered summaries or first rejection as the legacy checker.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-P"
+    },
+    {
       "name": "CFDLean.Exec.E1.Interval.sharedAuditedStep_eq",
       "id": "U3-E1I-M-A",
       "milestone": "U3-E1I-M",

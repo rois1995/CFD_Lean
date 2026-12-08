@@ -1,0 +1,21 @@
+{
+  "freeze_revision": "1165e6d43d752cc36d51fca7ad9887e939c31863",
+  "baseline_revision": "8cdd8872dacdf6855c38f09c754e989a4fb19f54",
+  "source_revision": "ed96255894602c0c72257fec0160b02dc8da7834",
+  "run_id": 48006834430,
+  "control": "benchmarks/E1DirectIntervalReplay.lean",
+  "target": "e1DirectIntervalReplay",
+  "provenance": "evidence/E1/u5-e1i-b-paired-replay.json",
+  "replay_sha256": "c301a34f5ef72fd47124d585774463218f6d55aaf69006f6bedea76bde352244",
+  "active_sha256": {
+    ".github/workflows/lean-verification.yml": "cdecf9a2162e88751839e414a48760e9dcfa35f0cc86198a8857ef34d31d87f2",
+    "CFDLean/Exec/E1/BurgersIntervalRelation.lean": "13e992b68f33392f9981003273e8a2beb26520241ecf66dbe2f86da184dd8c45",
+    "CFDLean/Exec/E1/DyadicRelation.lean": "46c591dfcfa6ba482e0292d7cf6f28641c28956cfbb13ccfeed309b82f594ae3",
+    "CFDLean/Exec/E1/SharedInterval.lean": "8e0cf24338bb74b5e23858c93c23584386daf4640ec08a16bcfaccb88faffb1c",
+    "CFDLean/Exec/FV/KernelRelation.lean": "06860f1c50c7ca6eb9f7a1ec0965ba58e678e6a5a935e2efc9c743ff559f0857",
+    "CFDLean/Exec/FV/TableauRelation.lean": "bfaa64f1bcaa8ff80ee9c1fec86d081087ad1def930b1d377475cc361ba165d1",
+    "benchmarks/E1DirectIntervalReplay.lean": "96cd5c8765e19c0b532d07086279df856d3eaf83812d4702f979c9202a2fc0b6",
+    "lakefile.toml": "149f09a087ac45d87554360e438f3810b0fbad733dfe78bfec389062d295b7ae",
+    "scripts/replay_u5_e1ib.py": "0c1592189bbb15cc9d0aa0b0f72d3b1502399ed356068516b83defdf6b1e53fa"
+  }
+}
