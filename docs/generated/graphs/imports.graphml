@@ -1988,6 +1988,12 @@
       <data key="node_module">StatementChecks</data>
       <data key="node_path">StatementChecks.lean</data>
     </node>
+    <node id="benchmarks.E1DirectIntervalLimiterReplay">
+      <data key="node_label">benchmarks.E1DirectIntervalLimiterReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.E1DirectIntervalLimiterReplay</data>
+      <data key="node_path">benchmarks/E1DirectIntervalLimiterReplay.lean</data>
+    </node>
     <node id="benchmarks.E1DirectIntervalReplay">
       <data key="node_label">benchmarks.E1DirectIntervalReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -2751,6 +2757,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.E1.SharedInterval" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.SharedIntervalLimiter" target="CFDLean.Exec.E1.BurgersIntervalRelation">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -6750,6 +6761,11 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="FVMain" target="CFDLean.Exec.E1.SharedIntervalLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="FVMain" target="CaseFile">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
@@ -6849,6 +6865,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Library</data>
+    </edge>
+    <edge source="benchmarks.E1DirectIntervalLimiterReplay" target="CFDLean.Exec.E1.SharedIntervalLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1DirectIntervalReplay" target="CFDLean.Exec.E1.SharedInterval">
       <data key="edge_kind">import</data>

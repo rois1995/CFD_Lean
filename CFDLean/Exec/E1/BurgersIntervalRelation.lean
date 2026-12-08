@@ -21,46 +21,44 @@ private theorem burgersTransfer_related {x y : Eval p} {a b : ℝ} (hx : x.Fits 
     (Eval.fitsMul (Eval.fitsDiv (Eval.fitsMax (Eval.fitsAbs hx) (Eval.fitsAbs hy)) two)
       (Eval.fitsSub hy hx))
 
-private theorem firstOrderTrace {α : Type} [Scalar α] {n : Nat}
-    (dx : α) (u : Fin n → α) (i : Fin n × Bool) :
-    lift (m := Periodic1D.mesh (fun _ : Fin n => dx) 0) legacyBurgers (scalarComponents α)
-      firstOrder (fun c => #[c]) (Periodic1D.cellIndex (fun _ => dx) 0)
-      (Periodic1D.incidenceIndex (fun _ => dx) 0) u i = u i.1 :=
-  lift_scalar _ _ _ _ _ _ _ rfl rfl
-
-private theorem periodicBurgers_related {n m : Nat}
+theorem periodicBurgersReconstruction_related {n m : Nat}
     (size : n = m) (dx dt : Eval p) (a b : ℝ)
     (u : Fin n → Eval p) (v : Fin m → ℝ)
     (width : dx.Fits a) (step : dt.Fits b)
-    (related : ∀ i, (u i).Fits (v (Fin.cast size i))) (i : Fin n) :
+    (left : ScalarReconstruction (Periodic1D.mesh (fun _ : Fin n => dx) 0))
+    (right : ScalarReconstruction (Periodic1D.mesh (fun _ : Fin m => a) 0))
+    (stencilL : Fin n → Array (Fin n)) (stencilR : Fin m → Array (Fin m))
+    (related : ∀ i, (u i).Fits (v (Fin.cast size i)))
+    (reconstruct : ∀ (i : Fin n) (side : Bool), (left u i (i, side)).Fits
+      (right v (Fin.cast size i) (Fin.cast size i, side))) (i : Fin n) :
     (Internal.periodicStep .uniformBurgers (fun _ => dx) 0 legacyBurgers (scalarComponents (Eval p))
-      firstOrder (fun j => #[j]) Scalar.half 0 dt u i).Fits
+      left stencilL Scalar.half 0 dt u i).Fits
     (Internal.periodicStep .uniformBurgers (fun _ => a) 0 legacyBurgers (scalarComponents ℝ)
-      firstOrder (fun j => #[j]) Scalar.half 0 b v (Fin.cast size i)) := by
+      right stencilR Scalar.half 0 b v (Fin.cast size i)) := by
   subst m
   let meshL := Periodic1D.mesh (fun _ : Fin n => dx) 0
   let meshR := Periodic1D.mesh (fun _ : Fin n => a) 0
-  let tracesL := lift (m := meshL) legacyBurgers (scalarComponents (Eval p)) firstOrder (fun j => #[j])
+  let tracesL := lift (m := meshL) legacyBurgers (scalarComponents (Eval p)) left stencilL
     (Periodic1D.cellIndex (fun _ => dx) 0) (Periodic1D.incidenceIndex (fun _ => dx) 0) u
-  let tracesR := lift (m := meshR) legacyBurgers (scalarComponents ℝ) firstOrder (fun j => #[j])
+  let tracesR := lift (m := meshR) legacyBurgers (scalarComponents ℝ) right stencilR
     (Periodic1D.cellIndex (fun _ => a) 0) (Periodic1D.incidenceIndex (fun _ => a) 0) v
   have hTrace (j : Fin n × Bool) : (tracesL j).Fits (tracesR j) := by
     refine lift_related (m := meshL) (n := meshR) (rel := Eval.Fits)
       legacyBurgers legacyBurgers (scalarComponents (Eval p)) (scalarComponents ℝ)
-      firstOrder firstOrder (fun c => #[c]) (fun c => #[c])
+      left right stencilL stencilR
       (Periodic1D.cellIndex (fun _ => dx) 0) (Periodic1D.cellIndex (fun _ => a) 0)
       (Periodic1D.incidenceIndex (fun _ => dx) 0) (Periodic1D.incidenceIndex (fun _ => a) 0)
       u v id ?_ j
     intro k
-    have left := lift_apply (m := meshL) legacyBurgers (scalarComponents (Eval p)) firstOrder
-      (fun c => #[c]) (Periodic1D.cellIndex (fun _ => dx) 0)
+    have traceL := lift_apply (m := meshL) legacyBurgers (scalarComponents (Eval p)) left
+      stencilL (Periodic1D.cellIndex (fun _ => dx) 0)
       (Periodic1D.incidenceIndex (fun _ => dx) 0) u k
-    have right := lift_apply (m := meshR) legacyBurgers (scalarComponents ℝ) firstOrder
-      (fun c => #[c]) (Periodic1D.cellIndex (fun _ => a) 0)
+    have traceR := lift_apply (m := meshR) legacyBurgers (scalarComponents ℝ) right
+      stencilR (Periodic1D.cellIndex (fun _ => a) 0)
       (Periodic1D.incidenceIndex (fun _ => a) 0) v k
     simp only [id_eq]
-    rw [← left, ← right, firstOrderTrace, firstOrderTrace]
-    exact related k.1
+    rw [← traceL, ← traceR, lift_scalar _ _ _ _ _ _ _ rfl rfl, lift_scalar _ _ _ _ _ _ _ rfl rfl]
+    exact reconstruct k.1 k.2
   let fluxL := Internal.rusanovProfile .uniformBurgers legacyBurgers
     (scalarComponents (Eval p)) Scalar.half
   let fluxR := Internal.rusanovProfile .uniformBurgers legacyBurgers (scalarComponents ℝ) Scalar.half
@@ -95,10 +93,12 @@ theorem uniformBurgersFirstOrder_related {dx dt : Eval p} {a b : ℝ}
   refine ⟨by simpa [uniformBurgersFirstOrder] using input.size_eq, ?_⟩
   intro i hi hj
   simp only [uniformBurgersFirstOrder, Array.size_ofFn, Array.getElem_ofFn] at hi hj ⊢
-  exact periodicBurgers_related input.size_eq dx dt a b (fun j => xs[j]) (fun j => ys[j]) width step
-    (fun j => input.cell j.val j.isLt (Fin.cast input.size_eq j).isLt) ⟨i, hi⟩
+  exact periodicBurgersReconstruction_related input.size_eq dx dt a b (fun j => xs[j])
+    (fun j => ys[j]) width step firstOrder firstOrder (fun j => #[j]) (fun j => #[j])
+    (fun j => input.cell j.val j.isLt (Fin.cast input.size_eq j).isLt)
+    (fun j _ => input.cell j.val j.isLt (Fin.cast input.size_eq j).isLt) ⟨i, hi⟩
 
-private theorem intervalBlend_related {a b : Eval p} {c d : ℝ}
+theorem intervalBlend_related {a b : Eval p} {c d : ℝ}
     {xs ys : Array (Eval p)} {us vs : Array ℝ}
     (left : a.Fits c) (right : b.Fits d) (x : EvalArray xs us) (y : EvalArray ys vs) :
     EvalArray (axpby a xs b ys) (axpby c us d vs) := by
