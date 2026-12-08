@@ -1,7 +1,9 @@
 {
   "scope": "specifications/KERNEL-UNIFY-U5-E1I-M-pin-amendment.md",
   "freeze_revision": "0b35dd61eaf84fffd463ef58b12e2ade50c9b0ab",
-  "status": "pending",
+  "status": "accepted",
+  "accepted_revision": "4a76b57d3d29692789b4f513916da0029c19b48e",
+  "acceptance": "reviews/KERNEL-UNIFY/U5-E1I-M-Acceptance.md",
   "ledger": "specifications/KERNEL-UNIFY-U5-E1I-M-bindings.json",
   "results": [
     {
