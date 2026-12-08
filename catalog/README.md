@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-943 promised theorems, grouped by layer.
+946 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 314 | 0 | 296 | 0 | 18 |
-| **Total** | 943 | 17 | 707 | 30 | 189 |
+| Execution | 317 | 0 | 299 | 0 | 18 |
+| **Total** | 946 | 17 | 710 | 30 | 189 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 737 |
+| FVM | 740 |
 | method-free | 189 |
 
 | Milestone | Status | Theorems |
@@ -789,7 +789,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (314)
+## Execution (317)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1106,4 +1106,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Restart.sharedNativeStages_eq` | U3-E1W-B-N | FVM | accepted | The shared FE and SSPRK3 native schedules preserve the complete ordered stage observations. |
 | `CFDLean.Exec.E1.Restart.sharedRatStep_eq` | U3-E1W-B-R | FVM | accepted | The shared schedule reproduces the ideal rational FE and SSPRK3 steps. |
 | `CFDLean.Exec.E1.Restart.checkShared_eq` | U3-E1W-B-E | FVM | accepted | The shared restart checker preserves the complete dependent result and first rejection. |
+| `CFDLean.Exec.RestartRadius.advance_sound` | KU5-R | FVM | pending | Norm conversion, stability and outward local defects bound the next restart radius. |
+| `CFDLean.Exec.E1.Restart.checkRestart_sound` | KU5-R | FVM | pending | The qualified restart checker certifies ordered native stage words and exact weighted and per-cell bounds. |
+| `CFDLean.Exec.E1.Restart.checkRestart_eq` | KU5-P | FVM | pending | The restart checker preserves the dependent result and first rejection of the legacy reference. |
 | `CFDLean.Exec.E1.Restart.checkShared_sound` | U3-E1W-B-B | FVM | accepted | Accepted shared restart reports retain the exact weighted L1 prefix and per-cell bounds. |

@@ -329,6 +329,7 @@
     "CFDLean.Exec.RealScalarSign",
     "CFDLean.Exec.ReconstructedKernel",
     "CFDLean.Exec.Refinement",
+    "CFDLean.Exec.RestartRadius",
     "CFDLean.Exec.UnifiedBurgersRefinement",
     "CFDLean.Exec.UnifiedMUSCL",
     "CFDLean.Exec.UnifiedMUSCLRefinement",
@@ -511,9 +512,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 9492,
+    "roots": 9499,
     "unsafe_reached": [],
-    "visited": 69805
+    "visited": 69813
   },
   "source_modules": {
     "CFDLean": {
@@ -722,7 +723,7 @@
     },
     "CFDLean.Exec.E1.RestartChecker": {
       "path": "CFDLean/Exec/E1/RestartChecker.lean",
-      "sha256": "cb886d15a64123898f4cae7f46d054e37cf70f9b1a7b3a693f777c53a7e42a43"
+      "sha256": "c08be2b81fc2e53cf1ce8d06377b20dac794a032419fcd6c0ce70539bdc2dd75"
     },
     "CFDLean.Exec.E1.RestartGuard": {
       "path": "CFDLean/Exec/E1/RestartGuard.lean",
@@ -730,7 +731,7 @@
     },
     "CFDLean.Exec.E1.RestartSoundness": {
       "path": "CFDLean/Exec/E1/RestartSoundness.lean",
-      "sha256": "b159865345059e0dc133243443c27a9806154d70f3d83dbefc11a5a8f299cca7"
+      "sha256": "25963fa768ed7917cf975f703692d331dc3134836cc20bcc4c6795caf95c5c82"
     },
     "CFDLean.Exec.E1.RestartTrajectory": {
       "path": "CFDLean/Exec/E1/RestartTrajectory.lean",
@@ -1007,6 +1008,10 @@
     "CFDLean.Exec.Refinement": {
       "path": "CFDLean/Exec/Refinement.lean",
       "sha256": "11c3750b4cbc3df0d4f950980cf06d31890800a5da721c3a6d47afd247ff3e60"
+    },
+    "CFDLean.Exec.RestartRadius": {
+      "path": "CFDLean/Exec/RestartRadius.lean",
+      "sha256": "9bd7af5585c98ab4610bd59e70cfaf2b91706549b86437b4a27645eff6243b21"
     },
     "CFDLean.Exec.UnifiedBurgersRefinement": {
       "path": "CFDLean/Exec/UnifiedBurgersRefinement.lean",
@@ -33170,6 +33175,7 @@
         "CFDLean.Exec.E1.Restart.Prefix.perCell",
         "CFDLean.Exec.E1.Restart.realStep",
         "CFDLean.Exec.E1.Restart.Frame",
+        "CFDLean.Exec.RestartRadius.advance_sound",
         "CFDLean.Exec.E1.Restart.Prefix",
         "CFDLean.Exec.E1.Restart.ValidStep.contract",
         "CFDLean.Exec.E1.Restart.summarize",
@@ -37191,7 +37197,7 @@
       "type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (dxWord : Float) (budget : \u211a) (count : \u2115) (coeffs : Array UInt64)\n  (initial : Array Float) (steps : Array CFDLean.Exec.E1.Restart.Record),\n  CFDLean.Exec.E1.Restart.check method dxWord budget count coeffs initial steps =\n    CFDLean.Exec.E1.Restart.checkWith\u271d CFDLean.Exec.E1.Restart.legacyKernels\u271d method dxWord budget count coeffs initial\n      steps",
       "unsafe": false
     },
-    "CFDLean.Exec.E1.Restart.checkShared": {
+    "CFDLean.Exec.E1.Restart.checkRestart": {
       "axioms": [
         "propext",
         "Classical.choice",
@@ -37204,6 +37210,123 @@
         "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.sharedKernels",
         "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.checkWith",
         "CFDLean.Exec.E1.Interval.Method"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.RestartChecker",
+      "name": "CFDLean.Exec.E1.Restart.checkRestart",
+      "raw_type": null,
+      "root": true,
+      "type": "(method : CFDLean.Exec.E1.Interval.Method) \u2192\n  (dxWord : Float) \u2192\n    (budget : \u211a) \u2192\n      \u2115 \u2192\n        (coeffs : Array UInt64) \u2192\n          (initial : Array Float) \u2192\n            (steps : Array CFDLean.Exec.E1.Restart.Record) \u2192\n              Except CFDLean.Exec.E1.Restart.Rejection\n                (CFDLean.Exec.E1.Restart.CheckedRun method dxWord budget coeffs initial steps.toList)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Restart.checkRestart._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.RestartChecker",
+      "name": "CFDLean.Exec.E1.Restart.checkRestart._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Restart.checkRestart.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Restart.Record",
+        "CFDLean.Exec.E1.Restart.CheckedRun",
+        "CFDLean.Exec.E1.Restart.Rejection",
+        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.sharedKernels",
+        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.checkWith",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Restart.checkRestart"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.RestartChecker",
+      "name": "CFDLean.Exec.E1.Restart.checkRestart.eq_1",
+      "raw_type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (dxWord : Float) (budget : Rat) (count : Nat) (coeffs : Array UInt64)\n  (initial : Array Float) (steps : Array CFDLean.Exec.E1.Restart.Record),\n  Eq (CFDLean.Exec.E1.Restart.checkRestart method dxWord budget count coeffs initial steps)\n    (CFDLean.Exec.E1.Restart.checkWith\u271d CFDLean.Exec.E1.Restart.sharedKernels\u271d method dxWord budget count coeffs initial\n      steps)",
+      "root": true,
+      "type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (dxWord : Float) (budget : \u211a) (count : \u2115) (coeffs : Array UInt64)\n  (initial : Array Float) (steps : Array CFDLean.Exec.E1.Restart.Record),\n  CFDLean.Exec.E1.Restart.checkRestart method dxWord budget count coeffs initial steps =\n    CFDLean.Exec.E1.Restart.checkWith\u271d CFDLean.Exec.E1.Restart.sharedKernels\u271d method dxWord budget count coeffs initial\n      steps",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Restart.checkRestart_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Restart.Record",
+        "CFDLean.Exec.E1.Restart.check",
+        "CFDLean.Exec.E1.Restart.CheckedRun",
+        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.Kernels",
+        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.sharedKernels_eq",
+        "CFDLean.Exec.E1.Restart.Rejection",
+        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.sharedKernels",
+        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.checkWith",
+        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.legacyKernels",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Restart.checkRestart"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.RestartChecker",
+      "name": "CFDLean.Exec.E1.Restart.checkRestart_eq",
+      "raw_type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (dxWord : Float) (budget : Rat) (count : Nat) (coeffs : Array UInt64)\n  (initial : Array Float) (steps : Array CFDLean.Exec.E1.Restart.Record),\n  Eq (CFDLean.Exec.E1.Restart.checkRestart method dxWord budget count coeffs initial steps)\n    (CFDLean.Exec.E1.Restart.check method dxWord budget count coeffs initial steps)",
+      "root": true,
+      "type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (dxWord : Float) (budget : \u211a) (count : \u2115) (coeffs : Array UInt64)\n  (initial : Array Float) (steps : Array CFDLean.Exec.E1.Restart.Record),\n  CFDLean.Exec.E1.Restart.checkRestart method dxWord budget count coeffs initial steps =\n    CFDLean.Exec.E1.Restart.check method dxWord budget count coeffs initial steps",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Restart.checkRestart_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Restart.real",
+        "CFDLean.Exec.E1.Restart.CoefficientsOK",
+        "CFDLean.Exec.E1.Restart.check_sound",
+        "CFDLean.Exec.E1.Restart.PrefixSound",
+        "CFDLean.Exec.E1.Restart.Record",
+        "CFDLean.Exec.E1.Restart.check",
+        "CFDLean.Exec.E1.Restart.CheckedRun.n",
+        "CFDLean.Exec.E1.Restart.CheckedRun",
+        "CFDLean.Exec.E1.Restart.Frame.rats",
+        "CFDLean.Exec.E1.Restart.CheckedRun.nonzero",
+        "CFDLean.Exec.E1.Restart.CheckedRun.dx",
+        "CFDLean.Exec.E1.Restart.Rejection",
+        "CFDLean.Exec.E1.Restart.checkRestart_eq",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Restart.CheckedRun.reports",
+        "CFDLean.Exec.E1.Restart.Frame.vec",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Restart.CheckedRun.first",
+        "CFDLean.Exec.E1.Restart.checkRestart"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.RestartSoundness",
+      "name": "CFDLean.Exec.E1.Restart.checkRestart_sound",
+      "raw_type": "\u2200 {method : CFDLean.Exec.E1.Interval.Method} {dxWord : Float} {budget : Rat} {count : Nat} {coeffs : Array UInt64}\n  {initial : Array Float} {steps : Array CFDLean.Exec.E1.Restart.Record}\n  {run : CFDLean.Exec.E1.Restart.CheckedRun method dxWord budget coeffs initial steps.toList},\n  Eq (CFDLean.Exec.E1.Restart.checkRestart method dxWord budget count coeffs initial steps) (Except.ok run) \u2192\n    And (Eq (CFDLean.Exec.E1.value dxWord) (some run.dx))\n      (And (LT.lt (OfNat.ofNat 0) run.dx)\n        (And (CFDLean.Exec.E1.Restart.CoefficientsOK method coeffs)\n          (And (Eq (Array.mapM CFDLean.Exec.E1.value initial) (some run.first.rats))\n            (CFDLean.Exec.E1.Restart.PrefixSound method dxWord run.dx budget initial\n              (CFDLean.Exec.E1.Restart.real run.first.vec) (OfNat.ofNat 0) steps.toList run.reports))))",
+      "root": true,
+      "type": "\u2200 {method : CFDLean.Exec.E1.Interval.Method} {dxWord : Float} {budget : \u211a} {count : \u2115} {coeffs : Array UInt64}\n  {initial : Array Float} {steps : Array CFDLean.Exec.E1.Restart.Record}\n  {run : CFDLean.Exec.E1.Restart.CheckedRun method dxWord budget coeffs initial steps.toList},\n  CFDLean.Exec.E1.Restart.checkRestart method dxWord budget count coeffs initial steps = Except.ok run \u2192\n    CFDLean.Exec.E1.value dxWord = some run.dx \u2227\n      0 < run.dx \u2227\n        CFDLean.Exec.E1.Restart.CoefficientsOK method coeffs \u2227\n          Array.mapM CFDLean.Exec.E1.value initial = some run.first.rats \u2227\n            CFDLean.Exec.E1.Restart.PrefixSound method dxWord run.dx budget initial\n              (CFDLean.Exec.E1.Restart.real run.first.vec) 0 steps.toList run.reports",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Restart.checkShared": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Restart.Record",
+        "CFDLean.Exec.E1.Restart.CheckedRun",
+        "CFDLean.Exec.E1.Restart.Rejection",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Restart.checkRestart"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.E1.RestartChecker",
@@ -37224,29 +37347,6 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.E1.Restart.checkShared.eq_1": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.E1.Restart.Record",
-        "CFDLean.Exec.E1.Restart.CheckedRun",
-        "CFDLean.Exec.E1.Restart.Rejection",
-        "CFDLean.Exec.E1.Restart.checkShared",
-        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.sharedKernels",
-        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.checkWith",
-        "CFDLean.Exec.E1.Interval.Method"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.E1.RestartChecker",
-      "name": "CFDLean.Exec.E1.Restart.checkShared.eq_1",
-      "raw_type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (dxWord : Float) (budget : Rat) (count : Nat) (coeffs : Array UInt64)\n  (initial : Array Float) (steps : Array CFDLean.Exec.E1.Restart.Record),\n  Eq (CFDLean.Exec.E1.Restart.checkShared method dxWord budget count coeffs initial steps)\n    (CFDLean.Exec.E1.Restart.checkWith\u271d CFDLean.Exec.E1.Restart.sharedKernels\u271d method dxWord budget count coeffs initial\n      steps)",
-      "root": true,
-      "type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (dxWord : Float) (budget : \u211a) (count : \u2115) (coeffs : Array UInt64)\n  (initial : Array Float) (steps : Array CFDLean.Exec.E1.Restart.Record),\n  CFDLean.Exec.E1.Restart.checkShared method dxWord budget count coeffs initial steps =\n    CFDLean.Exec.E1.Restart.checkWith\u271d CFDLean.Exec.E1.Restart.sharedKernels\u271d method dxWord budget count coeffs initial\n      steps",
-      "unsafe": false
-    },
     "CFDLean.Exec.E1.Restart.checkShared_eq": {
       "axioms": [
         "propext",
@@ -37257,13 +37357,9 @@
         "CFDLean.Exec.E1.Restart.Record",
         "CFDLean.Exec.E1.Restart.check",
         "CFDLean.Exec.E1.Restart.CheckedRun",
-        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.Kernels",
-        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.sharedKernels_eq",
         "CFDLean.Exec.E1.Restart.Rejection",
+        "CFDLean.Exec.E1.Restart.checkRestart_eq",
         "CFDLean.Exec.E1.Restart.checkShared",
-        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.sharedKernels",
-        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.checkWith",
-        "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.legacyKernels",
         "CFDLean.Exec.E1.Interval.Method"
       ],
       "kind": "theorem",
@@ -37283,17 +37379,15 @@
       "direct": [
         "CFDLean.Exec.E1.Restart.real",
         "CFDLean.Exec.E1.Restart.CoefficientsOK",
-        "CFDLean.Exec.E1.Restart.check_sound",
         "CFDLean.Exec.E1.Restart.PrefixSound",
         "CFDLean.Exec.E1.Restart.Record",
-        "CFDLean.Exec.E1.Restart.check",
         "CFDLean.Exec.E1.Restart.CheckedRun.n",
         "CFDLean.Exec.E1.Restart.CheckedRun",
         "CFDLean.Exec.E1.Restart.Frame.rats",
         "CFDLean.Exec.E1.Restart.CheckedRun.nonzero",
         "CFDLean.Exec.E1.Restart.CheckedRun.dx",
-        "CFDLean.Exec.E1.Restart.checkShared_eq",
         "CFDLean.Exec.E1.Restart.Rejection",
+        "CFDLean.Exec.E1.Restart.checkRestart_sound",
         "CFDLean.Exec.E1.Restart.checkShared",
         "CFDLean.Exec.E1.Interval.Method",
         "CFDLean.Exec.E1.Restart.CheckedRun.reports",
@@ -40364,6 +40458,24 @@
       "raw_type": null,
       "root": true,
       "type": "{n : \u2115} \u2192 [NeZero n] \u2192 CFDLean.Exec.E1.Interval.Method \u2192 \u211a \u2192 \u211a \u2192 (Fin n \u2192 \u211d) \u2192 Fin n \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Restart.realStep.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Restart.realStep",
+        "CFDLean.Exec.E1.Interval.Method"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.RestartSoundness",
+      "name": "CFDLean.Exec.E1.Restart.realStep.congr_simp",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (method method_1 : CFDLean.Exec.E1.Interval.Method),\n  Eq method method_1 \u2192\n    \u2200 (dx dx_1 : Rat),\n      Eq dx dx_1 \u2192\n        \u2200 (dt dt_1 : Rat),\n          Eq dt dt_1 \u2192\n            \u2200 (a a_1 : Fin n \u2192 Real),\n              Eq a a_1 \u2192\n                \u2200 (a_2 a_3 : Fin n),\n                  Eq a_2 a_3 \u2192\n                    Eq (CFDLean.Exec.E1.Restart.realStep method dx dt a a_2)\n                      (CFDLean.Exec.E1.Restart.realStep method_1 dx_1 dt_1 a_1 a_3)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] (method method_1 : CFDLean.Exec.E1.Interval.Method),\n  method = method_1 \u2192\n    \u2200 (dx dx_1 : \u211a),\n      dx = dx_1 \u2192\n        \u2200 (dt dt_1 : \u211a),\n          dt = dt_1 \u2192\n            \u2200 (a a_1 : Fin n \u2192 \u211d),\n              a = a_1 \u2192\n                \u2200 (a_2 a_3 : Fin n),\n                  a_2 = a_3 \u2192\n                    CFDLean.Exec.E1.Restart.realStep method dx dt a a_2 =\n                      CFDLean.Exec.E1.Restart.realStep method_1 dx_1 dt_1 a_1 a_3",
       "unsafe": false
     },
     "CFDLean.Exec.E1.Restart.realStep.eq_1": {
@@ -106289,6 +106401,55 @@
       "raw_type": "\u2200 {n : Nat} {a : Array Real} {u : Fin n \u2192 Real},\n  CFDLean.Exec.Represents a u \u2192 \u2200 (k : Nat) (hk : LT.lt k a.size) (j : Fin n), Eq k j.val \u2192 Eq (getElem a k hk) (u j)",
       "root": true,
       "type": "\u2200 {n : \u2115} {a : Array \u211d} {u : Fin n \u2192 \u211d},\n  CFDLean.Exec.Represents a u \u2192 \u2200 (k : \u2115) (hk : k < a.size) (j : Fin n), k = \u2191j \u2192 a[k] = u j",
+      "unsafe": false
+    },
+    "CFDLean.Exec.RestartRadius.advance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.RestartRadius",
+      "name": "CFDLean.Exec.RestartRadius.advance",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a \u2192 \u211a \u2192 \u211a",
+      "unsafe": false
+    },
+    "CFDLean.Exec.RestartRadius.advance.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.RestartRadius.advance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.RestartRadius",
+      "name": "CFDLean.Exec.RestartRadius.advance.eq_1",
+      "raw_type": "\u2200 (transported defect : Rat), Eq (CFDLean.Exec.RestartRadius.advance transported defect) (HAdd.hAdd transported defect)",
+      "root": true,
+      "type": "\u2200 (transported defect : \u211a), CFDLean.Exec.RestartRadius.advance transported defect = transported + defect",
+      "unsafe": false
+    },
+    "CFDLean.Exec.RestartRadius.advance_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.RestartRadius.advance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.RestartRadius",
+      "name": "CFDLean.Exec.RestartRadius.advance_sound",
+      "raw_type": "\u2200 {X : Type u_1} (distance : X \u2192 X \u2192 Real),\n  (\u2200 (a b c : X), LE.le (distance a c) (HAdd.hAdd (distance a b) (distance b c))) \u2192\n    \u2200 (exactNext centerImage nextCenter : X) {previousDistance qualifiedDistance : Real}\n      {r B L \u03b4 transported defect : Rat},\n      LE.le previousDistance r.cast \u2192\n        LE.le (OfNat.ofNat 0) B \u2192\n          LE.le (OfNat.ofNat 0) L \u2192\n            LE.le qualifiedDistance (HMul.hMul B.cast previousDistance) \u2192\n              LE.le (distance exactNext centerImage) (HMul.hMul L.cast qualifiedDistance) \u2192\n                LE.le (distance centerImage nextCenter) \u03b4.cast \u2192\n                  LE.le (HMul.hMul (HMul.hMul L B) r) transported \u2192\n                    LE.le \u03b4 defect \u2192\n                      LE.le (distance exactNext nextCenter) (CFDLean.Exec.RestartRadius.advance transported defect).cast",
+      "root": true,
+      "type": "\u2200 {X : Type u_1} (distance : X \u2192 X \u2192 \u211d),\n  (\u2200 (a b c : X), distance a c \u2264 distance a b + distance b c) \u2192\n    \u2200 (exactNext centerImage nextCenter : X) {previousDistance qualifiedDistance : \u211d} {r B L \u03b4 transported defect : \u211a},\n      previousDistance \u2264 \u2191r \u2192\n        0 \u2264 B \u2192\n          0 \u2264 L \u2192\n            qualifiedDistance \u2264 \u2191B * previousDistance \u2192\n              distance exactNext centerImage \u2264 \u2191L * qualifiedDistance \u2192\n                distance centerImage nextCenter \u2264 \u2191\u03b4 \u2192\n                  L * B * r \u2264 transported \u2192\n                    \u03b4 \u2264 defect \u2192\n                      distance exactNext nextCenter \u2264 \u2191(CFDLean.Exec.RestartRadius.advance transported defect)",
       "unsafe": false
     },
     "CFDLean.Exec.Scalar": {
@@ -253879,6 +254040,7 @@
         "CFDLean.Exec.E1.Restart.ratDistance",
         "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.Kernels",
         "CFDLean.Exec.E1.Restart.CheckedTrace.nil",
+        "CFDLean.Exec.RestartRadius.advance",
         "CFDLean.Exec.E1.Restart.CheckedTrace",
         "CFDLean.Exec.E1.Restart.Rejection.mk",
         "CFDLean.Exec.E1.Restart.Failure",
@@ -253983,6 +254145,7 @@
         "CFDLean.Exec.E1.Restart.defect",
         "CFDLean.Exec.E1.Restart.ratDistance",
         "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.Kernels",
+        "CFDLean.Exec.RestartRadius.advance",
         "CFDLean.Exec.E1.Restart.CheckedTrace",
         "CFDLean.Exec.E1.Restart.Frame",
         "CFDLean.Exec.E1.Restart.Prefix",
@@ -253993,9 +254156,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.RestartChecker",
       "name": "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.scanWith._proof_3",
-      "raw_type": "\u2200 (kernels : CFDLean.Exec.E1.Restart.Kernels\u271d) {n : Nat} [inst : NeZero n] (method : CFDLean.Exec.E1.Interval.Method)\n  (dxWord : Float) {dx A : Rat} (budget : Rat) {before : Array Float} (old : CFDLean.Exec.E1.Restart.Frame n before)\n  (r : Rat) (s : CFDLean.Exec.E1.Restart.Record) (tail : List CFDLean.Exec.E1.Restart.Record)\n  (checked : CFDLean.Exec.E1.Restart.ValidStep method dxWord dx A r before old s),\n  Eq\n      (CFDLean.Exec.E1.Restart.ratDistance\n        (CFDLean.Exec.E1.Restart.view n (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n        checked.after.vec)\n      (CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec) \u2192\n    \u2200\n      (rest :\n        Subtype fun reports =>\n          CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n            (HAdd.hAdd r\n              (CFDLean.Exec.E1.Restart.ratDistance\n                (CFDLean.Exec.E1.Restart.view n\n                  (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n                checked.after.vec))\n            tail reports),\n      CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n        (HAdd.hAdd r (CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec)) tail rest.val",
+      "raw_type": "\u2200 (kernels : CFDLean.Exec.E1.Restart.Kernels\u271d) {n : Nat} [inst : NeZero n] (method : CFDLean.Exec.E1.Interval.Method)\n  (dxWord : Float) {dx A : Rat} (budget : Rat) {before : Array Float} (old : CFDLean.Exec.E1.Restart.Frame n before)\n  (r : Rat) (s : CFDLean.Exec.E1.Restart.Record) (tail : List CFDLean.Exec.E1.Restart.Record)\n  (checked : CFDLean.Exec.E1.Restart.ValidStep method dxWord dx A r before old s),\n  Eq\n      (CFDLean.Exec.E1.Restart.ratDistance\n        (CFDLean.Exec.E1.Restart.view n (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n        checked.after.vec)\n      (CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec) \u2192\n    \u2200\n      (rest :\n        Subtype fun reports =>\n          CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n            (CFDLean.Exec.RestartRadius.advance r\n              (CFDLean.Exec.E1.Restart.ratDistance\n                (CFDLean.Exec.E1.Restart.view n\n                  (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n                checked.after.vec))\n            tail reports),\n      CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n        (HAdd.hAdd r (CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec)) tail rest.val",
       "root": true,
-      "type": "\u2200 (kernels : CFDLean.Exec.E1.Restart.Kernels\u271d) {n : \u2115} [inst : NeZero n] (method : CFDLean.Exec.E1.Interval.Method)\n  (dxWord : Float) {dx A : \u211a} (budget : \u211a) {before : Array Float} (old : CFDLean.Exec.E1.Restart.Frame n before) (r : \u211a)\n  (s : CFDLean.Exec.E1.Restart.Record) (tail : List CFDLean.Exec.E1.Restart.Record)\n  (checked : CFDLean.Exec.E1.Restart.ValidStep method dxWord dx A r before old s),\n  CFDLean.Exec.E1.Restart.ratDistance\n        (CFDLean.Exec.E1.Restart.view n (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n        checked.after.vec =\n      CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec \u2192\n    \u2200\n      (rest :\n        { reports //\n          CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n            (r +\n              CFDLean.Exec.E1.Restart.ratDistance\n                (CFDLean.Exec.E1.Restart.view n\n                  (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n                checked.after.vec)\n            tail reports }),\n      CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n        (r + CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec) tail \u2191rest",
+      "type": "\u2200 (kernels : CFDLean.Exec.E1.Restart.Kernels\u271d) {n : \u2115} [inst : NeZero n] (method : CFDLean.Exec.E1.Interval.Method)\n  (dxWord : Float) {dx A : \u211a} (budget : \u211a) {before : Array Float} (old : CFDLean.Exec.E1.Restart.Frame n before) (r : \u211a)\n  (s : CFDLean.Exec.E1.Restart.Record) (tail : List CFDLean.Exec.E1.Restart.Record)\n  (checked : CFDLean.Exec.E1.Restart.ValidStep method dxWord dx A r before old s),\n  CFDLean.Exec.E1.Restart.ratDistance\n        (CFDLean.Exec.E1.Restart.view n (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n        checked.after.vec =\n      CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec \u2192\n    \u2200\n      (rest :\n        { reports //\n          CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n            (CFDLean.Exec.RestartRadius.advance r\n              (CFDLean.Exec.E1.Restart.ratDistance\n                (CFDLean.Exec.E1.Restart.view n\n                  (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n                checked.after.vec))\n            tail reports }),\n      CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n        (r + CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec) tail \u2191rest",
       "unsafe": false
     },
     "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.scanWith._proof_4": {
@@ -254016,6 +254179,7 @@
         "CFDLean.Exec.E1.Restart.defect",
         "CFDLean.Exec.E1.Restart.ratDistance",
         "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.Kernels",
+        "CFDLean.Exec.RestartRadius.advance",
         "CFDLean.Exec.E1.Restart.CheckedTrace",
         "CFDLean.Exec.E1.Restart.Frame",
         "CFDLean.Exec.E1.Restart.Prefix",
@@ -254028,9 +254192,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.RestartChecker",
       "name": "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.scanWith._proof_4",
-      "raw_type": "\u2200 (kernels : CFDLean.Exec.E1.Restart.Kernels\u271d) {n : Nat} [inst : NeZero n] (method : CFDLean.Exec.E1.Interval.Method)\n  (dxWord : Float) {dx A : Rat} (budget : Rat) {before : Array Float} (old : CFDLean.Exec.E1.Restart.Frame n before)\n  (r : Rat) (s : CFDLean.Exec.E1.Restart.Record) (tail : List CFDLean.Exec.E1.Restart.Record)\n  (checked : CFDLean.Exec.E1.Restart.ValidStep method dxWord dx A r before old s),\n  Eq\n      (CFDLean.Exec.E1.Restart.ratDistance\n        (CFDLean.Exec.E1.Restart.view n (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n        checked.after.vec)\n      (CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec) \u2192\n    \u2200\n      (rest :\n        Subtype fun reports =>\n          CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n            (HAdd.hAdd r\n              (CFDLean.Exec.E1.Restart.ratDistance\n                (CFDLean.Exec.E1.Restart.view n\n                  (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n                checked.after.vec))\n            tail reports),\n      LE.le\n          (CFDLean.Exec.E1.Restart.summarize dx r\n              (CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec)).weighted\n          budget \u2192\n        CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n            (HAdd.hAdd r (CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec)) tail\n            rest.val \u2192\n          CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget old r (List.cons s tail)\n            (List.cons\n              (CFDLean.Exec.E1.Restart.summarize dx r\n                (CFDLean.Exec.E1.Restart.ratDistance\n                  (CFDLean.Exec.E1.Restart.view n\n                    (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n                  checked.after.vec))\n              rest.val)",
+      "raw_type": "\u2200 (kernels : CFDLean.Exec.E1.Restart.Kernels\u271d) {n : Nat} [inst : NeZero n] (method : CFDLean.Exec.E1.Interval.Method)\n  (dxWord : Float) {dx A : Rat} (budget : Rat) {before : Array Float} (old : CFDLean.Exec.E1.Restart.Frame n before)\n  (r : Rat) (s : CFDLean.Exec.E1.Restart.Record) (tail : List CFDLean.Exec.E1.Restart.Record)\n  (checked : CFDLean.Exec.E1.Restart.ValidStep method dxWord dx A r before old s),\n  Eq\n      (CFDLean.Exec.E1.Restart.ratDistance\n        (CFDLean.Exec.E1.Restart.view n (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n        checked.after.vec)\n      (CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec) \u2192\n    \u2200\n      (rest :\n        Subtype fun reports =>\n          CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n            (CFDLean.Exec.RestartRadius.advance r\n              (CFDLean.Exec.E1.Restart.ratDistance\n                (CFDLean.Exec.E1.Restart.view n\n                  (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n                checked.after.vec))\n            tail reports),\n      LE.le\n          (CFDLean.Exec.E1.Restart.summarize dx r\n              (CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec)).weighted\n          budget \u2192\n        CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n            (HAdd.hAdd r (CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec)) tail\n            rest.val \u2192\n          CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget old r (List.cons s tail)\n            (List.cons\n              (CFDLean.Exec.E1.Restart.summarize dx r\n                (CFDLean.Exec.E1.Restart.ratDistance\n                  (CFDLean.Exec.E1.Restart.view n\n                    (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n                  checked.after.vec))\n              rest.val)",
       "root": true,
-      "type": "\u2200 (kernels : CFDLean.Exec.E1.Restart.Kernels\u271d) {n : \u2115} [inst : NeZero n] (method : CFDLean.Exec.E1.Interval.Method)\n  (dxWord : Float) {dx A : \u211a} (budget : \u211a) {before : Array Float} (old : CFDLean.Exec.E1.Restart.Frame n before) (r : \u211a)\n  (s : CFDLean.Exec.E1.Restart.Record) (tail : List CFDLean.Exec.E1.Restart.Record)\n  (checked : CFDLean.Exec.E1.Restart.ValidStep method dxWord dx A r before old s),\n  CFDLean.Exec.E1.Restart.ratDistance\n        (CFDLean.Exec.E1.Restart.view n (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n        checked.after.vec =\n      CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec \u2192\n    \u2200\n      (rest :\n        { reports //\n          CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n            (r +\n              CFDLean.Exec.E1.Restart.ratDistance\n                (CFDLean.Exec.E1.Restart.view n\n                  (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n                checked.after.vec)\n            tail reports }),\n      (CFDLean.Exec.E1.Restart.summarize dx r\n              (CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec)).weighted \u2264\n          budget \u2192\n        CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n            (r + CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec) tail \u2191rest \u2192\n          CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget old r (s :: tail)\n            (CFDLean.Exec.E1.Restart.summarize dx r\n                (CFDLean.Exec.E1.Restart.ratDistance\n                  (CFDLean.Exec.E1.Restart.view n\n                    (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n                  checked.after.vec) ::\n              \u2191rest)",
+      "type": "\u2200 (kernels : CFDLean.Exec.E1.Restart.Kernels\u271d) {n : \u2115} [inst : NeZero n] (method : CFDLean.Exec.E1.Interval.Method)\n  (dxWord : Float) {dx A : \u211a} (budget : \u211a) {before : Array Float} (old : CFDLean.Exec.E1.Restart.Frame n before) (r : \u211a)\n  (s : CFDLean.Exec.E1.Restart.Record) (tail : List CFDLean.Exec.E1.Restart.Record)\n  (checked : CFDLean.Exec.E1.Restart.ValidStep method dxWord dx A r before old s),\n  CFDLean.Exec.E1.Restart.ratDistance\n        (CFDLean.Exec.E1.Restart.view n (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n        checked.after.vec =\n      CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec \u2192\n    \u2200\n      (rest :\n        { reports //\n          CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n            (CFDLean.Exec.RestartRadius.advance r\n              (CFDLean.Exec.E1.Restart.ratDistance\n                (CFDLean.Exec.E1.Restart.view n\n                  (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n                checked.after.vec))\n            tail reports }),\n      (CFDLean.Exec.E1.Restart.summarize dx r\n              (CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec)).weighted \u2264\n          budget \u2192\n        CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget checked.after\n            (r + CFDLean.Exec.E1.Restart.defect method dx checked.dt old.vec checked.after.vec) tail \u2191rest \u2192\n          CFDLean.Exec.E1.Restart.CheckedTrace method dxWord dx A budget old r (s :: tail)\n            (CFDLean.Exec.E1.Restart.summarize dx r\n                (CFDLean.Exec.E1.Restart.ratDistance\n                  (CFDLean.Exec.E1.Restart.view n\n                    (CFDLean.Exec.E1.Restart.Kernels.step\u271d kernels method dx checked.dt old.vec))\n                  checked.after.vec) ::\n              \u2191rest)",
       "unsafe": false
     },
     "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.scanWith._redArg": {
@@ -254085,6 +254249,7 @@
         "CFDLean.Exec.E1.Restart.ratDistance",
         "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.Kernels",
         "CFDLean.Exec.E1.Restart.CheckedTrace.nil",
+        "CFDLean.Exec.RestartRadius.advance",
         "CFDLean.Exec.E1.Restart.CheckedTrace",
         "CFDLean.Exec.E1.Restart.Rejection.mk",
         "CFDLean.Exec.E1.Restart.Failure",
@@ -254131,6 +254296,7 @@
         "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.Kernels",
         "CFDLean.Exec.E1.Restart.CheckedTrace.nil",
         "_private.CFDLean.Exec.E1.RestartChecker.0.CFDLean.Exec.E1.Restart.scanWith._unsafe_rec",
+        "CFDLean.Exec.RestartRadius.advance",
         "CFDLean.Exec.E1.Restart.CheckedTrace",
         "CFDLean.Exec.E1.Restart.Rejection.mk",
         "CFDLean.Exec.E1.Restart.Failure",
@@ -272556,7 +272722,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 943,
+  "catalog_entries": 946,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -273160,5 +273326,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 943
+  "raw_types_checked": 946
 }

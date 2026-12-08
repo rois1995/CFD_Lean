@@ -1,0 +1,15 @@
+{
+  "freeze_revision": "1a78f2726ca921ae25b2387381d98396ce88556f",
+  "baseline_revision": "37934e310edd24b2018511851de501654d5d885b",
+  "source_revision": "dc85cbee48132e20c47cb0554a6d7fcbdd39e4ca",
+  "run_id": 48106042092,
+  "provenance": "evidence/E1/u5-e1w-b-paired-replay.json",
+  "replay_sha256": "c79255549a470992ba5e7e0cabe1b2326f0aaf9c106cfc189de5a1301b0dc7de",
+  "active_sha256": {
+    ".github/workflows/u5-e1wb-replay.yml": "3b5eda6bc3ed1686cff08f005f4bad5ac7a1d4f58b0e78b6dcf63d4f76ec6e82",
+    "CFDLean/Exec/E1/RestartChecker.lean": "c08be2b81fc2e53cf1ce8d06377b20dac794a032419fcd6c0ce70539bdc2dd75",
+    "CFDLean/Exec/E1/RestartSoundness.lean": "25963fa768ed7917cf975f703692d331dc3134836cc20bcc4c6795caf95c5c82",
+    "CFDLean/Exec/RestartRadius.lean": "9bd7af5585c98ab4610bd59e70cfaf2b91706549b86437b4a27645eff6243b21",
+    "scripts/replay_u5_e1wb.py": "bf6d7c317a81e3b2793bc23fcba95b1352d1aac25470bdd0dccd328d8a2aabcb"
+  }
+}

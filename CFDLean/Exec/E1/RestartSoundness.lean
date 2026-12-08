@@ -42,12 +42,13 @@ theorem CheckedTrace.sound {n : Nat} [NeZero n] {method : Method} {dxWord : Floa
     let T : (Fin n → ℝ) → Fin n → ℝ := realStep method dx checked.dt
     let d := defect method dx checked.dt old.vec checked.after.vec
     have contracted := checked.contract q box error
-    have triangle := E1.distance_triangle (T q) (T (real old.vec)) (real checked.after.vec)
     have hdefect : (d : ℝ) = l1Distance (T (real old.vec)) (real checked.after.vec) :=
       exact_local_defect _ _ _ _ _
     have next : l1Distance (T q) (real checked.after.vec) ≤ ((r+d : ℚ) : ℝ) := by
-      push_cast
-      linarith only [triangle, contracted, error, hdefect]
+      exact RestartRadius.advance_sound l1Distance E1.distance_triangle
+        (T q) (T (real old.vec)) (real checked.after.vec) (qualifiedDistance := l1Distance q (real old.vec)) (B := 1) (L := 1)
+        error (by simp) (by simp) (by simp) (by simpa using contracted)
+        hdefect.ge (by simp) le_rfl
     have w : (dx : ℝ) * l1Distance (T q) (real checked.after.vec) ≤
         ((summarize dx r d).weighted : ℝ) := by
       simpa only [summarize, Rat.cast_mul] using mul_le_mul_of_nonneg_left next
@@ -80,6 +81,17 @@ theorem check_sound {method : Method} {dxWord : Float} {budget : ℚ}
     run.trace.sound run.widthPos (maxAbs_nonneg _) _ (shared_real (maxAbs_shared _))
       (by simp [distance_self])
 
+theorem checkRestart_sound {method : Method} {dxWord : Float} {budget : ℚ}
+    {count : Nat} {coeffs : Array UInt64} {initial : Array Float} {steps : Array Record}
+    {run : CheckedRun method dxWord budget coeffs initial steps.toList}
+    (accepted : checkRestart method dxWord budget count coeffs initial steps = .ok run) :
+    value dxWord = some run.dx ∧ 0 < run.dx ∧ CoefficientsOK method coeffs ∧
+      initial.mapM value = some run.first.rats ∧
+      @PrefixSound run.n run.nonzero method dxWord run.dx budget initial
+        (real run.first.vec) 0 steps.toList run.reports := by
+  rw [checkRestart_eq] at accepted
+  exact check_sound accepted
+
 theorem checkShared_sound {method : Method} {dxWord : Float} {budget : ℚ}
     {count : Nat} {coeffs : Array UInt64} {initial : Array Float} {steps : Array Record}
     {run : CheckedRun method dxWord budget coeffs initial steps.toList}
@@ -87,8 +99,7 @@ theorem checkShared_sound {method : Method} {dxWord : Float} {budget : ℚ}
     value dxWord = some run.dx ∧ 0 < run.dx ∧ CoefficientsOK method coeffs ∧
       initial.mapM value = some run.first.rats ∧
       @PrefixSound run.n run.nonzero method dxWord run.dx budget initial
-        (real run.first.vec) 0 steps.toList run.reports := by
-  rw [checkShared_eq] at accepted
-  exact check_sound accepted
+        (real run.first.vec) 0 steps.toList run.reports :=
+  checkRestart_sound accepted
 
 end CFDLean.Exec.E1.Restart

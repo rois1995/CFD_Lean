@@ -18,6 +18,7 @@ import replay_e1_shared_restart as e1wb_replay
 import replay_e1_shared_ssprk3 as e1s_replay
 import replay_u5_e1ib as u5_e1ib_replay
 import replay_u5_e1im as u5_e1im_replay
+import replay_u5_e1wb as u5_e1wb_replay
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
@@ -83,7 +84,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
-                  "U5-E1I-B": "accepted", "U5-E1I-M": "accepted"}
+                  "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -268,7 +269,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "e1b5fa5910e412a7edf16615c8021229197497d7d58f0f520e8a907d2e42abea"
+RAW_TYPES_SHA256 = "872bf66498ecba5e99f8c94524bf61f2c2987522940efba3bdf16a204fbc8ac7"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -2087,10 +2088,121 @@ def u5_e1im_ledger():
     return bindings
 
 
+U5_E1WB_PROPOSAL = "specifications/KERNEL-UNIFY-U5-E1W-B-pin-amendment.md"
+U5_E1WB_FREEZE = "1a78f2726ca921ae25b2387381d98396ce88556f"
+U5_E1WB_RESULTS = "specifications/KERNEL-UNIFY-U5-E1W-B-results.json"
+U5_E1WB_BINDINGS = "specifications/KERNEL-UNIFY-U5-E1W-B-bindings.json"
+U5_E1WB_BINDINGS_SHA256 = "ad7e54f3c3c5f93b1e366fe542ede8ecb0913ce130d767e81e93df7ce79fc5c1"
+U5_E1WB_REPLAY = "evidence/E1/u5-e1w-b-paired-replay.json"
+U5_E1WB_RADIUS = "CFDLean/Exec/RestartRadius.lean"
+U5_E1WB_LIVE_SUCCESSORS = {U3_E1WB_CHECKER, U3_E1WB_SOUNDNESS}
+U5_E1WB_SOURCES = U5_E1WB_LIVE_SUCCESSORS | {
+    U5_E1WB_RADIUS, "scripts/replay_u5_e1wb.py", ".github/workflows/u5-e1wb-replay.yml",
+}
+
+
+def u5_e1wb_ledger():
+    payload = read_source(U5_E1WB_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != U5_E1WB_BINDINGS_SHA256:
+        raise ValueError("U5 E1W-B ledger differs from its pinned bytes")
+    bindings = json.loads(payload)
+    if (bindings["freeze_revision"] != U5_E1WB_FREEZE
+            or bindings["baseline_revision"] != u5_e1wb_replay.BASELINE
+            or bindings["provenance"] != U5_E1WB_REPLAY
+            or type(bindings["run_id"]) is not int or bindings["run_id"] <= 0
+            or not re.fullmatch(r"[a-f0-9]{40}", bindings["source_revision"])
+            or set(bindings["active_sha256"]) != U5_E1WB_SOURCES):
+        raise ValueError("U5 E1W-B ledger differs from its frozen source or replay scope")
+    return bindings
+
+
+def u5_e1wb_live_match(path, expected):
+    active = read_source(path)
+    if path not in U5_E1WB_LIVE_SUCCESSORS:
+        return active == expected
+    bindings = u5_e1wb_ledger()
+    return (expected == git_blob(bindings["baseline_revision"], path)
+            and active == git_blob(bindings["source_revision"], path)
+            and hashlib.sha256(active).hexdigest() == bindings["active_sha256"][path])
+
+
+def check_u5_e1wb_source_scope():
+    baseline = u5_e1wb_replay.BASELINE
+    imports = re.findall(rb"^import ([^\n]+)$", read_source(U5_E1WB_RADIUS), re.MULTILINE)
+    if imports != [b"Mathlib.Data.Rat.Cast.Order", b"Mathlib.Basic.Real.Basic"]:
+        raise ValueError("U5 E1W-B generic recurrence imports differ from their approved model-independent scope")
+    checker = read_source(U3_E1WB_CHECKER)
+    before = git_blob(baseline, U3_E1WB_CHECKER).split(b"\ndef checkShared ", 1)[0]
+    before = before.replace(b"import CFDLean.Exec.FV.SSPRK3Slots\n",
+                            b"import CFDLean.Exec.FV.SSPRK3Slots\nimport CFDLean.Exec.RestartRadius\n", 1)
+    before = before.replace(b"(k+1) checked.after (r+d) tail",
+                            b"(k+1) checked.after (RestartRadius.advance r d) tail", 1)
+    before = before.replace(b"simpa only [\xe2\x86\x90 sameDefect] using rest.property",
+                            b"simpa only [RestartRadius.advance, \xe2\x86\x90 sameDefect] using rest.property", 1)
+    if (not checker.startswith(before)
+            or re.findall(rb"^(?:def|theorem) (\w+)", checker[len(before):], re.MULTILINE)
+            != [b"checkRestart", b"checkRestart_eq", b"checkShared", b"checkShared_eq"]
+            or b"  checkRestart method dxWord budget count coeffs initial steps\n" not in checker):
+        raise ValueError("U5 E1W-B changed the checker outside the radius and delegation scope")
+    sound = read_source(U3_E1WB_SOUNDNESS)
+    expected = git_blob(baseline, U3_E1WB_SOUNDNESS)
+    if (not sound.startswith(expected.split(b"theorem CheckedTrace.sound ", 1)[0])
+            or re.findall(rb"^theorem ([^ {]+)", sound, re.MULTILINE)
+            != [b"exact_local_defect", b"CheckedTrace.sound", b"check_sound", b"checkRestart_sound",
+                b"checkShared_sound"]
+            or read_source("CFDLean.lean") != git_blob(baseline, "CFDLean.lean")):
+        raise ValueError("U5 E1W-B changed the soundness declarations or umbrella outside the frozen scope")
+
+
+def u5_e1wb_catalog_index():
+    proposal = read_source(U5_E1WB_PROPOSAL)
+    if proposal != git_blob(U5_E1WB_FREEZE, U5_E1WB_PROPOSAL):
+        raise ValueError("U5 E1W-B amendment differs from its frozen proposal")
+    results = json.loads(read_source(U5_E1WB_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["ledger"], results["status"]) != (
+            U5_E1WB_PROPOSAL, U5_E1WB_FREEZE, U5_E1WB_BINDINGS, "pending"):
+        raise ValueError("U5 E1W-B result map differs from its binding scope")
+    bindings = u5_e1wb_ledger()
+    baseline, revision = bindings["baseline_revision"], bindings["source_revision"]
+    for raw_path, digest in re.findall(rb"^\| `([^`]+)` \| `([0-9a-f]{64})` \|$", proposal, re.MULTILINE):
+        path = raw_path.decode()
+        inherited = git_blob(baseline, path)
+        if hashlib.sha256(inherited).hexdigest().encode() != digest or not u5_e1wb_live_match(path, inherited):
+            raise ValueError(f"U5 E1W-B inherited dependency differs from the frozen baseline: {path}")
+    for path, digest in bindings["active_sha256"].items():
+        source = read_source(path)
+        if source != git_blob(revision, path) or hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError(f"U5 E1W-B replacement source differs from its pin: {path}")
+    check_u5_e1wb_source_scope()
+
+    payload = read_source(U5_E1WB_REPLAY)
+    if hashlib.sha256(payload).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U5 E1W-B paired replay differs from its binding")
+    report = json.loads(payload)
+    tree = lambda commit: subprocess.check_output(["git", "rev-parse", commit + "^{tree}"], text=True).strip()
+    if (report["candidate"] != revision or report["tested_tree"] != tree(revision)
+            or report["baseline_revision"] != baseline or report["baseline_tree"] != tree(baseline)
+            or report["platform"] != "Linux x86_64" or not report["runner"]["version"]
+            or report["build_command"] != u5_e1wb_replay.BUILD
+            or report["controls"] != ["control-stage 2 radius-sensitive", "exact controls passed"]
+            or set(report["executable_sha256"]) != {"baseline", "candidate"}
+            or set(report["raw_sha256"]) != set(u5_e1wb_replay.RAW_FILES)
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in (
+                *report["executable_sha256"].values(), *report["raw_sha256"].values(), report["artifact_sha256"]))):
+        raise ValueError("U5 E1W-B replay does not identify both compiled sources and the runner")
+    original = json.loads(read_source(U3_E1WB_REPLAY))
+    if report["observations"] != original["observations"]:
+        raise ValueError("U5 E1W-B replay differs from the accepted stage words or exact prefixes")
+    e1wb_replay.validate_results(report)
+    if report["ratios"] != u5_e1wb_replay.ratios(report):
+        raise ValueError("U5 E1W-B paired ratios differ from the checker timings")
+    return catalog_index("U5-E1W-B", results)
+
+
 def u5_e1im_live_match(path, expected):
     active = read_source(path)
     if path not in U5_E1IM_LIVE_SUCCESSORS:
-        return active == expected
+        return u5_e1wb_live_match(path, expected)
     bindings = u5_e1im_ledger()
     return (expected == git_blob(bindings["baseline_revision"], path)
             and active == git_blob(bindings["source_revision"], path)
@@ -2908,6 +3020,7 @@ def main(record_raw_types=False):
     u4_helper_replays = check_u4_helpers(rows)
     fv_indices["U5-E1I-B"] = u5_e1ib_catalog_index()
     fv_indices["U5-E1I-M"] = u5_e1im_catalog_index()
+    fv_indices["U5-E1W-B"] = u5_e1wb_catalog_index()
     check_u3_e1m_rational_sign(rows)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
     for milestone, index in [(m, catalog_index(m, r)) for m, r in
@@ -3001,7 +3114,7 @@ def main(record_raw_types=False):
     files.extend(ROOT / path for path in ("reviews/KERNEL-UNIFY/U1-driver-implementation.md", U2_ACCEPTANCE, U2_REPLAY))
     files.extend(ROOT / path for path in u4_helper_replays)
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
-                                          U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE))
+                                          U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

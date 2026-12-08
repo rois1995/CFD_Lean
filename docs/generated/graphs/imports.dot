@@ -121,6 +121,7 @@ digraph {
   "CFDLean.Exec.RealScalarSign" [label="CFDLean.Exec.RealScalarSign", layer="Exec", module="CFDLean.Exec.RealScalarSign", path="CFDLean/Exec/RealScalarSign.lean"];
   "CFDLean.Exec.ReconstructedKernel" [label="CFDLean.Exec.ReconstructedKernel", layer="Exec", module="CFDLean.Exec.ReconstructedKernel", path="CFDLean/Exec/ReconstructedKernel.lean"];
   "CFDLean.Exec.Refinement" [label="CFDLean.Exec.Refinement", layer="Exec", module="CFDLean.Exec.Refinement", path="CFDLean/Exec/Refinement.lean"];
+  "CFDLean.Exec.RestartRadius" [label="CFDLean.Exec.RestartRadius", layer="Exec", module="CFDLean.Exec.RestartRadius", path="CFDLean/Exec/RestartRadius.lean"];
   "CFDLean.Exec.UnifiedBurgersRefinement" [label="CFDLean.Exec.UnifiedBurgersRefinement", layer="Exec", module="CFDLean.Exec.UnifiedBurgersRefinement", path="CFDLean/Exec/UnifiedBurgersRefinement.lean"];
   "CFDLean.Exec.UnifiedMUSCL" [label="CFDLean.Exec.UnifiedMUSCL", layer="Exec", module="CFDLean.Exec.UnifiedMUSCL", path="CFDLean/Exec/UnifiedMUSCL.lean"];
   "CFDLean.Exec.UnifiedMUSCLRefinement" [label="CFDLean.Exec.UnifiedMUSCLRefinement", layer="Exec", module="CFDLean.Exec.UnifiedMUSCLRefinement", path="CFDLean/Exec/UnifiedMUSCLRefinement.lean"];
@@ -462,6 +463,7 @@ digraph {
   "CFDLean.Exec.E1.RestartChecker" -> "CFDLean.Exec.E1.RestartArithmetic" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartChecker" -> "CFDLean.Exec.E1.RestartGuard" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartChecker" -> "CFDLean.Exec.FV.SSPRK3Slots" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.RestartChecker" -> "CFDLean.Exec.RestartRadius" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartGuard" -> "CFDLean.Exec.E1.DyadicInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.RestartGuard" -> "CFDLean.Schemes.Burgers.RestartContraction" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.E1.RestartSoundness" -> "CFDLean.Exec.E1.RestartChecker" [kind="import", source_layer="Exec", target_layer="Exec"];

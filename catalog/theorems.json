@@ -12279,6 +12279,45 @@
       "source": "specifications/KERNEL-UNIFY-U3-E1W-B-results.json U3-E1W-B-E"
     },
     {
+      "name": "CFDLean.Exec.RestartRadius.advance_sound",
+      "id": "KU5-R",
+      "milestone": "U5-E1W-B",
+      "module": "CFDLean.Exec.RestartRadius",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Norm conversion, stability and outward local defects bound the next restart radius.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1W-B-results.json KU5-R"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Restart.checkRestart_sound",
+      "id": "KU5-R",
+      "milestone": "U5-E1W-B",
+      "module": "CFDLean.Exec.E1.RestartSoundness",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The qualified restart checker certifies ordered native stage words and exact weighted and per-cell bounds.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1W-B-results.json KU5-R"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Restart.checkRestart_eq",
+      "id": "KU5-P",
+      "milestone": "U5-E1W-B",
+      "module": "CFDLean.Exec.E1.RestartChecker",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The restart checker preserves the dependent result and first rejection of the legacy reference.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1W-B-results.json KU5-P"
+    },
+    {
       "name": "CFDLean.Exec.E1.Restart.checkShared_sound",
       "id": "U3-E1W-B-B",
       "milestone": "U3-E1W-B",
