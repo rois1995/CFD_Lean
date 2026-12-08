@@ -950,11 +950,11 @@
     },
     "CFDLean.Exec.PeriodicBurgers": {
       "path": "CFDLean/Exec/PeriodicBurgers.lean",
-      "sha256": "2b2c69150d0244038d6a94f392230f0638e27afc1af764d1601dac7fcc8a5456"
+      "sha256": "28cf4a815b41953339614e5f85289a5512f0ae12c81118644e807b26b3ba5706"
     },
     "CFDLean.Exec.PeriodicBurgersRefinement": {
       "path": "CFDLean/Exec/PeriodicBurgersRefinement.lean",
-      "sha256": "19977ce880bc51e2fe8d25a60ab2060feb5b85d1915bd6889e7f71a98b8b2c49"
+      "sha256": "bc151784d90004b1b65fa57961669585bb2d9217e44dbebb7110886271cb521a"
     },
     "CFDLean.Exec.PeriodicMUSCL": {
       "path": "CFDLean/Exec/PeriodicMUSCL.lean",
@@ -96375,9 +96375,12 @@
       ],
       "direct": [
         "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.FV.ssprk2Tableau",
+        "CFDLean.Exec.FV.runTableau",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend",
-        "CFDLean.Exec.Mesh2D.Values"
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Scalar.toZero"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.PeriodicBurgers",
@@ -96398,6 +96401,193 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.PeriodicBurgers",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With._redArg._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With.eq_1": {
       "axioms": [
         "propext",
@@ -96405,17 +96595,20 @@
       ],
       "direct": [
         "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.FV.ssprk2Tableau",
+        "CFDLean.Exec.FV.runTableau",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
         "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Scalar.toZero",
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
       "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With.eq_1",
-      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : Nat}\n  (euler : CFDLean.Exec.Mesh2D.Values \u03b1 n \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n) (u : CFDLean.Exec.Mesh2D.Values \u03b1 n),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With euler u)\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend CFDLean.Exec.Scalar.half u CFDLean.Exec.Scalar.half (euler (euler u)))",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : Nat}\n  (euler : CFDLean.Exec.Mesh2D.Values \u03b1 n \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n) (u : CFDLean.Exec.Mesh2D.Values \u03b1 n),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With euler u)\n    (CFDLean.Exec.FV.runTableau (CFDLean.Exec.FV.ssprk2Tableau (OfNat.ofNat 0)) (fun x x_1 x_2 => Unit.unit)\n      (fun x x_1 x_2 => euler) (fun x => CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend) Unit.unit Unit.unit u)",
       "root": true,
-      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : \u2115}\n  (euler : CFDLean.Exec.Mesh2D.Values \u03b1 n \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n) (u : CFDLean.Exec.Mesh2D.Values \u03b1 n),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With euler u =\n    CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend CFDLean.Exec.Scalar.half u CFDLean.Exec.Scalar.half (euler (euler u))",
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : \u2115}\n  (euler : CFDLean.Exec.Mesh2D.Values \u03b1 n \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n) (u : CFDLean.Exec.Mesh2D.Values \u03b1 n),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With euler u =\n    CFDLean.Exec.FV.runTableau (CFDLean.Exec.FV.ssprk2Tableau 0) (fun x x_1 x_2 => ()) (fun x x_1 x_2 => euler)\n      (fun x => CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend) () () u",
       "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine": {
@@ -96436,7 +96629,9 @@
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend",
         "CFDLean.Time.SSP.ssprk2",
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine",
+        "CFDLean.Exec.FV.ssprk2Tableau_autonomous",
         "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Scalar.toZero",
         "CFDLean.PeriodicMesh2D.Cell",
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep",
         "CFDLean.Exec.instScalarReal._proof_1",
@@ -96537,12 +96732,12 @@
       ],
       "direct": [
         "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.Scalar.third",
-        "CFDLean.Exec.Scalar.twoThirds",
-        "CFDLean.Exec.Scalar.quarter",
-        "CFDLean.Exec.Scalar.threeQuarters",
+        "CFDLean.Exec.FV.ssprk3Tableau",
+        "CFDLean.Exec.FV.runTableau",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend",
-        "CFDLean.Exec.Mesh2D.Values"
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Scalar.toZero"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.PeriodicBurgers",
@@ -96571,19 +96766,19 @@
       "direct": [
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With",
         "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.Scalar.third",
-        "CFDLean.Exec.Scalar.twoThirds",
-        "CFDLean.Exec.Scalar.quarter",
-        "CFDLean.Exec.Scalar.threeQuarters",
+        "CFDLean.Exec.FV.ssprk3Tableau",
+        "CFDLean.Exec.FV.runTableau",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend",
-        "CFDLean.Exec.Mesh2D.Values"
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Scalar.toZero"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.PeriodicBurgersRefinement",
       "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With.eq_1",
-      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : Nat}\n  (euler : CFDLean.Exec.Mesh2D.Values \u03b1 n \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n) (u : CFDLean.Exec.Mesh2D.Values \u03b1 n),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With euler u)\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend CFDLean.Exec.Scalar.third u CFDLean.Exec.Scalar.twoThirds\n      (euler\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend CFDLean.Exec.Scalar.threeQuarters u CFDLean.Exec.Scalar.quarter\n          (euler (euler u)))))",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : Nat}\n  (euler : CFDLean.Exec.Mesh2D.Values \u03b1 n \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n) (u : CFDLean.Exec.Mesh2D.Values \u03b1 n),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With euler u)\n    (CFDLean.Exec.FV.runTableau (CFDLean.Exec.FV.ssprk3Tableau (OfNat.ofNat 0)) (fun x x_1 x_2 => Unit.unit)\n      (fun x x_1 x_2 => euler) (fun x => CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend) Unit.unit Unit.unit u)",
       "root": true,
-      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : \u2115}\n  (euler : CFDLean.Exec.Mesh2D.Values \u03b1 n \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n) (u : CFDLean.Exec.Mesh2D.Values \u03b1 n),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With euler u =\n    CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend CFDLean.Exec.Scalar.third u CFDLean.Exec.Scalar.twoThirds\n      (euler\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend CFDLean.Exec.Scalar.threeQuarters u CFDLean.Exec.Scalar.quarter\n          (euler (euler u))))",
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : \u2115}\n  (euler : CFDLean.Exec.Mesh2D.Values \u03b1 n \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 n) (u : CFDLean.Exec.Mesh2D.Values \u03b1 n),\n  CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With euler u =\n    CFDLean.Exec.FV.runTableau (CFDLean.Exec.FV.ssprk3Tableau 0) (fun x x_1 x_2 => ()) (fun x x_1 x_2 => euler)\n      (fun x => CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend) () () u",
       "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine": {
@@ -96598,6 +96793,7 @@
         "CFDLean.Exec.instScalarReal._proof_3",
         "CFDLean.Exec.instScalarReal._proof_2",
         "CFDLean.Time.SSP.ssprk2._proof_1",
+        "CFDLean.Exec.FV.ssprk3Tableau_autonomous",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
@@ -96609,6 +96805,7 @@
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Time.SSP.ssprk3._proof_2",
+        "CFDLean.Exec.Scalar.toZero",
         "CFDLean.PeriodicMesh2D.Cell",
         "CFDLean.Exec.Mesh2D.PeriodicBurgers.refStep",
         "CFDLean.Exec.instScalarReal._proof_1",
