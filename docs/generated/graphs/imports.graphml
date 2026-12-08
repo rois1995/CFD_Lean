@@ -3224,6 +3224,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.PeriodicBurgers" target="CFDLean.Exec.FV.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.PeriodicBurgers" target="CFDLean.Exec.PeriodicMUSCL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>

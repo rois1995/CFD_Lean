@@ -106,13 +106,13 @@ theorem ssprk2_refine (mode : Mode) (h : 2 ≤ N) (s dt : ℝ) (u : Values ℝ (
     PeriodicMUSCL.read (ssprk2 mode 1 (realMesh h s) (realSeam h s) dt u) =
       Time.SSP.ssprk2 (refStep mode h s dt) (PeriodicMUSCL.read u) := by
   have stepReading (v : Values ℝ (N * N)) := funext (forwardEuler_refine mode h s dt v)
-  simp only [ssprk2, ssprk2With, Time.SSP.ssprk2, read_blend, stepReading, Scalar.half]
+  simp only [ssprk2, ssprk2With, FV.ssprk2Tableau_autonomous, Time.SSP.ssprk2, read_blend, stepReading, Scalar.half]
 
 theorem ssprk3_refine (mode : Mode) (h : 2 ≤ N) (s dt : ℝ) (u : Values ℝ (N * N)) :
     PeriodicMUSCL.read (ssprk3 mode 1 (realMesh h s) (realSeam h s) dt u) =
       Time.SSP.ssprk3 (refStep mode h s dt) (PeriodicMUSCL.read u) := by
   have stepReading (v : Values ℝ (N * N)) := funext (forwardEuler_refine mode h s dt v)
-  simp only [ssprk3, ssprk3With, Time.SSP.ssprk3, read_blend, stepReading, Scalar.third,
+  simp only [ssprk3, ssprk3With, FV.ssprk3Tableau_autonomous, Time.SSP.ssprk3, read_blend, stepReading, Scalar.third,
     Scalar.twoThirds, Scalar.threeQuarters, Scalar.quarter]
 
 theorem residual_balance (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Cell N → ℝ) :
