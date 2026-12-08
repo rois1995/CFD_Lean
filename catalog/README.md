@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-913 promised theorems, grouped by layer.
+934 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 284 | 0 | 266 | 0 | 18 |
-| **Total** | 913 | 17 | 677 | 30 | 189 |
+| Execution | 305 | 0 | 287 | 0 | 18 |
+| **Total** | 934 | 17 | 698 | 30 | 189 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 707 |
+| FVM | 728 |
 | method-free | 189 |
 
 | Milestone | Status | Theorems |
@@ -789,7 +789,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (284)
+## Execution (305)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1066,6 +1066,27 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound` | U3-E1S-B | FVM | accepted | The accepted trace records all five shared SSPRK3 stage observations and bounds the exact-real discrepancy at every prefix. |
 | `CFDLean.Exec.E1.E1M.checkSharedLimiterStep_sound` | U3-E1M-B | FVM | accepted | The shared periodic Burgers limiter checker binds output words and bounds per-cell arithmetic discrepancy. |
 | `CFDLean.Exec.E1.Interval.checkSharedBurgers_sound` | U3-E1I-B-B | FVM | accepted | The shared Burgers interval checker binds native words and certifies the exact-real enclosure and every prefix bound. |
+| `CFDLean.Exec.E1.Interval.Eval.fitsAdd` | KU5-A | FVM | pending | Outward dyadic addition encloses the related real sum. |
+| `CFDLean.Exec.E1.Interval.Eval.fitsSub` | KU5-A | FVM | pending | Outward dyadic subtraction encloses the related real difference. |
+| `CFDLean.Exec.E1.Interval.Eval.fitsMul` | KU5-A | FVM | pending | Outward dyadic multiplication encloses the related real product. |
+| `CFDLean.Exec.E1.Interval.Eval.fitsDiv` | KU5-A | FVM | pending | Successful dyadic division encloses the related real quotient. |
+| `CFDLean.Exec.E1.Interval.Eval.fitsNeg` | KU5-A | FVM | pending | Outward dyadic negation encloses the related real negation. |
+| `CFDLean.Exec.E1.Interval.Eval.fitsAbs` | KU5-A | FVM | pending | Outward dyadic absolute value encloses the related real magnitude. |
+| `CFDLean.Exec.E1.Interval.Eval.fitsMax` | KU5-A | FVM | pending | The outward maximum hull encloses the related real maximum. |
+| `CFDLean.Exec.E1.Interval.Eval.fitsConstant` | KU5-A | FVM | pending | A rounded dyadic constant encloses its exact rational value. |
+| `CFDLean.Exec.FV.lift_related` | KU5-L | FVM | pending | Related reconstructed states are preserved at aligned incidence slots. |
+| `CFDLean.Exec.FV.transfers_related` | KU5-L | FVM | pending | Related oriented face data and flux witnesses yield related face transfers. |
+| `CFDLean.Exec.FV.scatterSlots_related` | KU5-L | FVM | pending | Scatter preserves an accumulator relation over an aligned face order. |
+| `CFDLean.Exec.FV.volume_related` | KU5-L | FVM | pending | The volume action preserves the relation on related residual data. |
+| `CFDLean.Exec.FV.advanceFE_related` | KU5-L | FVM | pending | Related residual, mass, scaling and state operations preserve the FE relation. |
+| `CFDLean.Exec.FV.advanceUniformScalar_related` | KU5-L | FVM | pending | The uniform scalar FE arithmetic preserves the relation in legacy operation order. |
+| `CFDLean.Exec.FV.evaluateTableau_related` | KU5-L | FVM | pending | Aligned FE and blend actions preserve the relation on every labelled tableau slot. |
+| `CFDLean.Exec.E1.Interval.uniformBurgersFirstOrder_related` | KU5-L | FVM | pending | The generic FV relations yield inclusion for the uniform first-order Burgers FE step. |
+| `CFDLean.Exec.E1.Interval.uniformBurgersSSPRK3_related` | KU5-L | FVM | pending | The labelled tableau relation yields interval inclusion for the SSPRK3 Burgers step. |
+| `CFDLean.Exec.E1.Interval.directBurgersAdapter_sound` | KU5-D | FVM | pending | A successful direct interval stage composition encloses the shared exact Burgers transition. |
+| `CFDLean.Exec.E1.Interval.checkDirectBurgers_sound` | KU5-D | FVM | pending | The direct Burgers checker certifies the initial enclosure and every observed prefix bound. |
+| `CFDLean.Exec.E1.Interval.directBurgersAdapter_eq` | KU5-P | FVM | pending | The direct and legacy adapter results agree, including the full interval failure result. |
+| `CFDLean.Exec.E1.Interval.checkDirectBurgers_eq` | KU5-P | FVM | pending | The direct checker returns the same ordered summaries or first rejection as the legacy checker. |
 | `CFDLean.Exec.E1.Interval.sharedAuditedStep_eq` | U3-E1I-M-A | FVM | accepted | Shared tableau execution preserves the complete audited limiter result. |
 | `CFDLean.Exec.E1.Interval.sharedAuditedStep_fits` | U3-E1I-M-F | FVM | accepted | The shared audited limiter schedule encloses the same exact-real step. |
 | `CFDLean.Exec.E1.Interval.checkSharedMuscl_sound` | U3-E1I-M-B | FVM | accepted | Accepted shared MUSCL traces bind native words and bound the exact-real discrepancy at every prefix. |
