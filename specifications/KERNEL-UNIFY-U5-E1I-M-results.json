@@ -1,0 +1,62 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U5-E1I-M-pin-amendment.md",
+  "freeze_revision": "0b35dd61eaf84fffd463ef58b12e2ade50c9b0ab",
+  "status": "pending",
+  "ledger": "specifications/KERNEL-UNIFY-U5-E1I-M-bindings.json",
+  "results": [
+    {
+      "id": "KU5-L",
+      "claim": "The audited limiter instantiates the generic spatial and labelled tableau relations.",
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        10,
+        17
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.evaluateTableau_except_related",
+        "CFDLean.Exec.E1.Interval.periodicBurgersReconstruction_related",
+        "CFDLean.Exec.E1.Interval.auditedMusclFE_related",
+        "CFDLean.Exec.E1.Interval.directAuditedMusclStep_fits"
+      ]
+    },
+    {
+      "id": "KU5-D",
+      "claim": "The direct MUSCL checker proves prefix enclosure and observed-word bounds.",
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.directMusclAdapter_sound",
+        "CFDLean.Exec.E1.Interval.checkDirectMuscl_sound"
+      ]
+    },
+    {
+      "id": "KU5-P",
+      "claim": "The direct binding preserves the audited results and full checker outcomes.",
+      "principles": [
+        1,
+        2,
+        7,
+        12,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.directAuditedMusclStep_eq",
+        "CFDLean.Exec.E1.Interval.directMusclAdapter_eq",
+        "CFDLean.Exec.E1.Interval.checkDirectMuscl_eq"
+      ]
+    }
+  ]
+}

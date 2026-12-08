@@ -12032,6 +12032,123 @@
       "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-P"
     },
     {
+      "name": "CFDLean.Exec.FV.evaluateTableau_except_related",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-M",
+      "module": "CFDLean.Exec.FV.TableauRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful audited tableau relates all labelled slots to the pure reference.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-M-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.periodicBurgersReconstruction_related",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-M",
+      "module": "CFDLean.Exec.E1.BurgersIntervalRelation",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Related reconstructed periodic traces yield related uniform Burgers updates.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-M-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.auditedMusclFE_related",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-M",
+      "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful limiter audit and related inputs yield related shared MUSCL Euler states.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-M-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.directAuditedMusclStep_fits",
+      "id": "KU5-L",
+      "milestone": "U5-E1I-M",
+      "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The audited MUSCL tableau preserves enclosure on successful FE, SSPRK2 and SSPRK3 steps.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-M-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.directMusclAdapter_sound",
+      "id": "KU5-D",
+      "milestone": "U5-E1I-M",
+      "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Successful direct MUSCL evaluation encloses the qualified shared exact transition.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-M-results.json KU5-D"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.checkDirectMuscl_sound",
+      "id": "KU5-D",
+      "milestone": "U5-E1I-M",
+      "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The direct MUSCL checker certifies the initial enclosure and every observed prefix bound.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-M-results.json KU5-D"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.directAuditedMusclStep_eq",
+      "id": "KU5-P",
+      "milestone": "U5-E1I-M",
+      "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The direct audited schedule preserves the complete result and first audit error.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-M-results.json KU5-P"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.directMusclAdapter_eq",
+      "id": "KU5-P",
+      "milestone": "U5-E1I-M",
+      "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The direct MUSCL adapter and accepted reference return equal native and interval results.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-M-results.json KU5-P"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.checkDirectMuscl_eq",
+      "id": "KU5-P",
+      "milestone": "U5-E1I-M",
+      "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The direct MUSCL checker returns the same ordered summaries or first rejection as the reference.",
+      "source": "specifications/KERNEL-UNIFY-U5-E1I-M-results.json KU5-P"
+    },
+    {
       "name": "CFDLean.Exec.E1.Interval.sharedAuditedStep_eq",
       "id": "U3-E1I-M-A",
       "milestone": "U3-E1I-M",
