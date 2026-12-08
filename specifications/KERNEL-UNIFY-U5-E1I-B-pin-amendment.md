@@ -48,16 +48,32 @@ the proposal base.
 | `lean-toolchain` | `582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a` |
 | `lake-manifest.json` | `15607fa372b965d83bd80517c694e8dddf7ea9841212572e828ca8814c9f0f06` |
 
-Use the accepted `checkSharedBurgers` and `sharedBurgersAdapter` as
-reference entry points. Add a successor adapter and checker in a separate
-module, alongside additive definitions and lemmas for the generic laws.
-Rebind only E1I-B through the new U5 binding record and a separate compiled
-replay target. Retain the U3 and U4 declarations, importers, controls and
-historical pin checks. At implementation review, check the exact new
-module, entry point and replay target digests against the source revision
-in the U5 ledger, and verify any additive root import or build registration
-against its inherited source. A protected body or a dispatch change for
-another family requires its own amendment.
+Use the accepted `checkSharedBurgers` and `sharedBurgersAdapter` at the
+proposal base as the U3/U4 executable controls. Keep the legacy
+`checkBurgers` as the §12 reference for E1I-B-1 through E1I-B-4.
+
+Add the generic proofs alongside the shared FV layers. Put the U5 adapter
+and checker in `SharedInterval.lean`, where they can use the existing
+`Method.sharedStep` and its indexed compiler equality. Once whole-result
+equality is established, make `checkSharedBurgers` and
+`sharedBurgersAdapter` delegate to those U5 definitions and remove the
+superseded U3 bodies. Keep the U3 names, including
+`checkSharedBurgers_sound`, and preserve their accepted raw types. Prove
+the inherited equalities and soundness through the U5 binding. Rebind the
+E1I-B result map through a U5 source ledger and dedicated compiled replay
+target. There is no E1I-B dispatch in `fv1d`, whose dispatcher is outside
+this amendment.
+
+The live pin for `SharedInterval.lean` overlaps E1I-B, E1I-M, E1E and
+E1W-B. Permit a successor blob for this file only after checking its U4
+predecessor and the exact U5 replacement in the new ledger. The permitted
+source changes are the U5 definitions and their proofs, the two delegates,
+proof updates that preserve types and necessary imports. The shared
+step, indexed compiler path, exact reference and other families'
+declarations and callers keep their existing bindings. Retain the U3 and
+U4 historical blobs, ledgers and replay checks. At implementation review,
+pin the new sources and replay target and verify any additive root import
+or build registration against the inherited source.
 
 ## Inclusion and equivalence
 
@@ -89,16 +105,19 @@ another family requires its own amendment.
    the shared exact transition using the generic laws. Use the existing
    trajectory soundness theorem to recover the decoded initial enclosure
    and prefix guarantee on successful traces. Prove whole-result equality
-   against `checkSharedBurgers` over the full checker input, including
-   errors, with equality of native and exact transitions and of the
-   interval callback as an `Except` result. This comparison preserves
-   the reported rejection reason and first failing prefix.
+   against the accepted U3/U4 behavior over the full checker input,
+   including errors. Use the existing U3 equalities to the legacy
+   reference and prove the U5 native, exact and interval equalities to
+   the same reference. The interval comparison is equality of the
+   `Except` result. This proves preservation of the rejection reason and
+   first failing prefix independently of the final delegates.
 
 ## Acceptance checks
 
 - On the pinned toolchain, run the archived FE and SSPRK3 controls and the
   independent rational oracle against the candidate and the U4 shared
-  reference. Compare native words, both interval endpoints, per-cell and
+  reference. Build the latter from the pinned proposal base so comparisons
+  exercise its original bodies after delegation. Compare native words, both interval endpoints, per-cell and
   weighted L¹ bounds, and the full ordered summaries at every accepted
   prefix. Exercise the accepted near-sonic, plateau, signed-zero,
   width-growth, nonfinite, word-binding, shape, invalid-parameter,
