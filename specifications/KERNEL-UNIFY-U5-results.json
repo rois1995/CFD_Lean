@@ -5,7 +5,7 @@
   "results": [
     {
       "id": "KU5-A",
-      "claim": "Checked dyadic interval and shadow arithmetic with certified branch decisions.",
+      "claim": "Dyadic interval and shadow instances of the shared Scalar and checked ScalarSign capabilities, with shared stepping and local-defect enclosure.",
       "declarations": [],
       "principles": [
         1,
@@ -17,7 +17,7 @@
     },
     {
       "id": "KU5-L",
-      "claim": "Compose successful-operation inclusion through shared FV layers and labelled tableau slots.",
+      "claim": "Generic backend-relational inclusion for each shared FV layer and labelled tableau slot, instantiated first for uniform periodic Burgers.",
       "declarations": [],
       "principles": [
         1,
@@ -28,6 +28,13 @@
         7,
         10,
         17
+      ],
+      "witness_shapes": [
+        "Related geometry, field and component operations with successful reconstruction and lift imply related traces at matching incidences.",
+        "Related oriented area and traces with successful model and flux operations imply related face transfers.",
+        "Related face transfers and state arithmetic with aligned ordered incidences imply related scattered residuals.",
+        "Related residual, positive volume and timestep with successful mass and FE operations imply related updated fields.",
+        "Related initial state and coefficients with FE and blend witnesses imply inclusion of every successful matching tableau slot and the selected output."
       ]
     },
     {
@@ -73,7 +80,7 @@
     },
     {
       "id": "KU5-P",
-      "claim": "Scoped E1 checker rebindings preserving accepted statements, domains, and replay evidence.",
+      "claim": "Accept scoped E1I-B, E1I-M and E1W-B checker rebindings on unchanged statements and replay evidence, and preserve the retained checker dispositions.",
       "declarations": [],
       "principles": [
         1,
