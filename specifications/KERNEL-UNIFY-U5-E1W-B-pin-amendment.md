@@ -4,7 +4,8 @@
 [U5 plan](KERNEL-UNIFY-U5-proposal.md#accepted-checker-migration-inventory).
 This tranche provides the generic radius recurrence and instantiates it
 for the accepted periodic uniform first-order Burgers Forward Euler and
-SSPRK3 checks. The [E1W-B contract](E1W-B-results.json) governs the checker
+SSPRK3 checks. Independent implementation approval of this tranche
+qualifies the generic restart part of U5. The [E1W-B contract](E1W-B-results.json) governs the checker
 domain, ordered word checks, budgets and qualification.
 
 ## Principles compliance
@@ -49,8 +50,17 @@ comparison pins supplement those inherited inventories.
 | `lean-toolchain` | `582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a` |
 | `lake-manifest.json` | `15607fa372b965d83bd80517c694e8dddf7ea9841212572e828ca8814c9f0f06` |
 
-Add the recurrence and its soundness theorem in a module imported by
-`RestartChecker.lean`. Reuse the proof-carrying selection of native stages,
+Add the recurrence and its soundness theorem in
+`CFDLean/Exec/RestartRadius.lean` (module `CFDLean.Exec.RestartRadius`).
+Its imports are limited to Mathlib arithmetic, order and proof modules
+and their transitive Lean and Mathlib dependencies. The import closure
+contains no CFDLean modules. `RestartChecker.lean` imports the generic
+module. The only Lean changes are the new generic module and the two
+binding files `CFDLean/Exec/E1/RestartChecker.lean` and
+`CFDLean/Exec/E1/RestartSoundness.lean`. All other pinned Lean files
+remain byte-identical.
+
+Reuse the proof-carrying selection of native stages,
 rational FE and rational step, and the existing trace traversal. The
 approved edits to `RestartChecker.lean` are the import, use of the shared
 radius operation at the current update, and the U5 checker definition and
@@ -61,8 +71,12 @@ accepted `checkShared_eq` and `checkShared_sound` types and all accepted
 public structures. In `RestartSoundness.lean`, prove the retained prefix
 result using the generic recurrence and add the U5 entry-point proof.
 
-There is no E1W-B certificate dispatch in `fv1d`. Rebind the E1W-B result
-map and compiled shared replay. Retain the existing replay targets and
+There is no E1W-B certificate dispatch in `fv1d`. Record the U5 binding
+in `KERNEL-UNIFY-U5-E1W-B-results.json` and
+`KERNEL-UNIFY-U5-E1W-B-bindings.json` and requalify the compiled shared
+replay. The historical `E1W-B-results.json` and
+`KERNEL-UNIFY-U3-E1W-B-results.json` remain byte-identical.
+Retain the existing replay targets and
 benchmark sources. A dedicated paired workflow may build these targets
 from the baseline and replacement revisions, preserving the existing
 Integration and E1W-B workflows and build registrations.
@@ -84,7 +98,9 @@ Integration and E1W-B workflows and build registrations.
    center image and its exact local defect by the existing cast theorems.
    Use unweighted L¹ inside the scan and the accepted fixed positive
    width for the reported weighted radius, weighted local defect and
-   per-cell consequence. Keep all intermediate SSPRK3 guard applications
+   per-cell consequence. The reported radius remains the exact
+   dx-weighted L¹ value at every prefix, with identical normalized
+   rational output. Keep all intermediate SSPRK3 guard applications
    and their first-failure order.
 3. Prove equality of the complete dependent result against `check`,
    including the first rejection and its index. Preserve resource,
