@@ -47,13 +47,30 @@ The direct dependency pins supplement the existing checker ledgers.
 | `lakefile.toml` | `549383b82edb2a54c3e1e2bc4d32107f62cd1ede96a223ba151cecbb73f7023d` |
 | `lean-toolchain` | `582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a` |
 | `lake-manifest.json` | `15607fa372b965d83bd80517c694e8dddf7ea9841212572e828ca8814c9f0f06` |
+| `CFDLean/Exec/E1/IntervalLimiter.lean` | `a589a07121644c3c2e5e8bc6d19f5dfaf0324fb3fcef1eda629d3df93775c794` |
+| `CFDLean/Exec/E1/RestartGuard.lean` | `562e17ce965c465b939fd9441f8fb2d56f3a51796c51ddbcce12377b260d0596` |
+| `CFDLean/Exec/E1/RestartTrajectory.lean` | `f196a3163fb795f08eb7200a314d46acb6563d5308e2bc9aefc6aec20b760a89` |
+| `CFDLean/Exec/FV/SSPRK3Slots.lean` | `9ac8753efc172ed2f8f7b594c555018d7d68b9f58aabf81c3c19301ef877898f` |
+| `CFDLean/Schemes/Burgers/RestartContraction.lean` | `9b20db2dd168b142a54cae9ea75ca05a80a1fdfef3592ccef159ade00833d682` |
+| `CFDLean/Time/L1Contraction.lean` | `ca1579da5c9ea7e2552f660996e0d843ce0b106d2209fb43f8931b0e9c8fb9ab` |
+| `benchmarks/ReviewCases/e1w_b_burgers_oracle.py` | `a3e5640fbba90417cae6f6c8f84d70d172f17bc8d3297b740734349ec0b156e2` |
 
 Add `CFDLean/Exec/E1/ShadowScalar.lean` for the fixed-grid scalar,
 rounding and sign audit, and `CFDLean/Exec/E1/ShadowBurgers.lean` for the
 producer, checker and proofs. Add `benchmarks/E1ShadowBurgersReplay.lean`
-and a dedicated compiled replay. Permit one exact appended umbrella
+and register it as `e1ShadowBurgersReplay` in `lakefile.toml`. Bind the
+compiled workflow `.github/workflows/u5-shadow-replay.yml`, replay
+orchestrator `scripts/replay_u5_shadow.py` and independent rational oracle
+and external producer `benchmarks/ReviewCases/u5_shadow_burgers_oracle.py`
+in the ledger's `active_sha256` scope, together with the new Lean sources
+and the umbrella and build successors. Permit one exact appended umbrella
 import in `CFDLean.lean` and one exact appended executable registration in
 `lakefile.toml`, preserving all previous registrations and imports.
+The Lean edit scope consists of the three named new Lean files and the
+appended umbrella import. All other pinned Lean files remain byte-identical.
+The new library modules use the scalar, interval, FV and restart libraries
+and their existing dependencies. Their import closure excludes driver entry
+points, including `FVMain`.
 Validate both prefixes against the preceding source pins and bind their
 full successors. Record the new results in
 `KERNEL-UNIFY-U5-shadow-results.json` and the pin ledger in
@@ -99,8 +116,9 @@ uniform half-CFL contraction branch `4*A*dt ≤ dx` for each step, with
 `A` from the exact initial state. Check that the supplied center and the
 stage states required by that witness stay in the shared product domain.
 Use the retained exact-real domain-invariance proof to propagate
-membership. Reject an unqualified stage and keep the first failing
-prefix. This bounded qualification does not activate the broader
+membership. Reject a supplied center or witness stage outside `[-A,A]`
+at the domain check, including a negative extremum rounded below `-A`.
+Keep the first failing prefix. This bounded qualification does not activate the broader
 radius-sensitive fallback in the separate E1W-B checker.
 
 For each step, decode the proposed successor exactly and evaluate the
@@ -122,6 +140,33 @@ supplied centers against the interval defect and domain witnesses.
 A different valid external center may be accepted within the same
 budget.
 
+## Qualification fixture and replay
+
+Use the following fixed trace on four equal cells, in the listed periodic
+order, for both producers. All initial values, the width and the timestep
+are exact binary64 words for the displayed dyadics.
+
+| Parameter | Forward Euler | SSPRK3 |
+| --- | --- | --- |
+| Initial native and shadow values | `[-1, 0, 1, 1/2]` | `[-1, 0, 1, 1/2]` |
+| Step count | 4 | 4 |
+| Cell width and each timestep | `dx = 1/4`, `dt = 1/32` | `dx = 1/4`, `dt = 1/32` |
+| Planning CFL `A * dt / dx`, with `A = 1` | `1/8` | `1/8` |
+| Point and interval-defect precision | 32 bits for both | 32 bits for both |
+| dx-weighted prefix budget | `2^-18` | `2^-18` |
+
+The new Python oracle reuses the pinned `e1w_b_burgers_oracle.py`
+reference for native stage words and the exact rational step. It
+independently reproduces the outward dyadic primitive results and
+normalized defect, radius, native-to-center distance and total bound
+using exact rational arithmetic. The same Python program supplies the
+external centers by applying the exact rational full step at its
+previous center and rounding each successor coordinate once to the
+nearest grid point, with ties to even. The in-repository producer rounds
+each scalar primitive down. The replay script sends both center sequences
+through the compiled checker and compares each sequence against its own
+oracle observations.
+
 ## Acceptance checks
 
 - Prove fixed-grid rounding and exact decode, point containment after
@@ -130,14 +175,16 @@ budget.
   values, both half-grid signs, zero, signed operands, intervals touching
   and crossing zero, unsupported division, precision and endpoint caps
   and a failed later stage.
-- Run a small compiled trace under each accepted schedule. Compare all
+- Run the frozen compiled fixture under each accepted schedule. Compare all
   native stage words and the exact rational bound components against an
   independent rational oracle. Replay both the internally produced and
   separately supplied centers. Include missing centers, an altered
   center outside the defect budget, wrong native words, invalid layouts,
-  budget overflow, unsupported norm claims and failed domain checks.
+  budget overflow, unsupported norm claims and an out-of-box center rejected by the domain
+  check.
 - Archive source, toolchain, fixture and executable digests and runner
   context. Bind the new raw types and preserve every inherited type and
   replay pin. Require Integration, Documentation, compiled shadow
   qualification and independent review on the exact candidate revision.
-  Report shadow observations under this qualification.
+  Report shadow checker wall time and runner context as observations under
+  this qualification. Timing has no acceptance threshold.
