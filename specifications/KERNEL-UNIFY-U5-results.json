@@ -1,0 +1,96 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U5-proposal.md",
+  "status": "proposed",
+  "baseline": "7ccb7068e24ec17fdbfc168e89627104cb70d77f",
+  "results": [
+    {
+      "id": "KU5-A",
+      "claim": "Dyadic interval and shadow instances of the shared Scalar and checked ScalarSign capabilities, with shared stepping and local-defect enclosure.",
+      "declarations": [],
+      "principles": [
+        1,
+        2,
+        7,
+        11,
+        18
+      ]
+    },
+    {
+      "id": "KU5-L",
+      "claim": "Generic backend-relational inclusion for each shared FV layer and labelled tableau slot, instantiated first for uniform periodic Burgers.",
+      "declarations": [],
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        10,
+        17
+      ],
+      "witness_shapes": [
+        "Related geometry, field and component operations with successful reconstruction and lift imply related traces at matching incidences.",
+        "Related oriented area and traces with successful model and flux operations imply related face transfers.",
+        "Related face transfers and state arithmetic with aligned ordered incidences imply related scattered residuals.",
+        "Related residual, positive volume and timestep with successful mass and FE operations imply related updated fields.",
+        "Related initial state and coefficients with FE and blend witnesses imply inclusion of every successful matching tableau slot and the selected output."
+      ]
+    },
+    {
+      "id": "KU5-D",
+      "claim": "Direct interval certificates with prefix enclosure, observed-word bounds and ordered rejection.",
+      "declarations": [],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        14,
+        18
+      ]
+    },
+    {
+      "id": "KU5-R",
+      "claim": "Restart certificates with checked local defect, domain, stability and norm conversion.",
+      "declarations": [],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        14
+      ]
+    },
+    {
+      "id": "KU5-S",
+      "claim": "Shadow certificates combining checked local defects and native-to-shadow prefix distances.",
+      "declarations": [],
+      "principles": [
+        1,
+        2,
+        7,
+        11,
+        12,
+        14,
+        18
+      ]
+    },
+    {
+      "id": "KU5-P",
+      "claim": "Accept scoped E1I-B, E1I-M and E1W-B checker rebindings on unchanged statements and replay evidence, and preserve the retained checker dispositions.",
+      "declarations": [],
+      "principles": [
+        1,
+        2,
+        11,
+        12,
+        14,
+        17,
+        18
+      ]
+    }
+  ]
+}
