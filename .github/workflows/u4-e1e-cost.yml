@@ -1,0 +1,111 @@
+name: U4 E1E paired cost
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - .github/workflows/u4-e1e-cost.yml
+      - benchmarks/U4EulerCost.lean
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: u4-e1e-cost-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  paired-cost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build and compare both accepted source revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          ulimit -v 16777216
+          report="$RUNNER_TEMP/u4-e1e-cost"
+          archive="$GITHUB_WORKSPACE/evidence/E1/u4-helpers-e1e-native-replay.json"
+          mkdir "$report"
+          cases=(wave-fe-16-8 wave-fe-64-16 wave-fe-16-24
+                 wave-ssprk3-16-8 wave-ssprk3-64-16 wave-ssprk3-16-24)
+          {
+            git rev-parse HEAD
+            lean --version
+            uname -sm
+            lscpu | awk -F: '/^Model name/ {print $2}'
+            printf 'runner=%s version=%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+            sha256sum benchmarks/U4EulerCost.lean "$archive"
+          } > "$report/environment.txt"
+          for entry in u3:4ab4629714b832fe3f39cbb49ad2abc9afa6e7aa u4:5340ad15fff35d94e37c23a40b3319e0590c653e; do
+            label="${entry%%:*}"
+            revision="${entry#*:}"
+            worktree="$RUNNER_TEMP/u4-e1e-$label"
+            git worktree add --detach "$worktree" "$revision"
+            cmp lean-toolchain "$worktree/lean-toolchain"
+            cmp lake-manifest.json "$worktree/lake-manifest.json"
+            mkdir -p "$worktree/.lake"
+            ln -s "$GITHUB_WORKSPACE/.lake/packages" "$worktree/.lake/packages"
+            cp benchmarks/U4EulerCost.lean "$worktree/benchmarks/"
+            cat >> "$worktree/lakefile.toml" <<'TOML'
+
+          [[lean_exe]]
+          name = "u4EulerCost"
+          srcDir = "benchmarks"
+          root = "U4EulerCost"
+          TOML
+            (
+              cd "$worktree"
+              lake build --wfail u4EulerCost
+              printf '%s %s\n' "$label" "$(git rev-parse HEAD)" >> "$report/environment.txt"
+              sha256sum .lake/build/bin/u4EulerCost >> "$report/environment.txt"
+              .lake/build/bin/u4EulerCost "$archive" "${cases[@]}" | tee "$report/$label-native.jsonl"
+              lake env lean -DautoImplicit=false -DwarningAsError=true --run benchmarks/U4EulerCost.lean \
+                "$archive" wave-fe-16-8 wave-ssprk3-16-8 | tee "$report/$label-evaluator.jsonl"
+            )
+          done
+          python3 - "$report" <<'PY' | tee "$report/ratios.txt"
+          import json
+          from pathlib import Path
+          from statistics import median
+          import sys
+
+          folder = Path(sys.argv[1])
+          observations = {}
+          print("revision mode case phase legacy_ns shared_ns ratio")
+          for rev in ("u3", "u4"):
+              for mode in ("native", "evaluator"):
+                  path = folder / f"{rev}-{mode}.jsonl"
+                  rows = [json.loads(line) for line in path.read_text().splitlines()]
+                  assert len(rows) == (6 if mode == "native" else 2), path
+                  assert len({row["case"] for row in rows}) == len(rows), path
+                  for row in rows:
+                      assert len(row["audit_first_input_ns"]) == 2, row["case"]
+                      phases = row["phases"]
+                      assert [phase["phase"] for phase in phases] == ["float_step", "audited_eval80_fe_stage", "audited_eval80_step", "checker"]
+                      for phase in phases:
+                          key = row["case"], phase["phase"]
+                          assert observations.setdefault(key, phase["result"]) == phase["result"], (path, key)
+                          pairs = phase["samples_ns"]
+                          assert len(pairs) == 2 and all(a > 0 and b > 0 for a, b in pairs), (path, key)
+                          a, b = map(median, zip(*pairs, strict=True))
+                          print(rev, mode, *key, a, b, round(b / a, 3))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: u4-e1e-paired-cost
+          path: ${{ runner.temp }}/u4-e1e-cost
+          if-no-files-found: error

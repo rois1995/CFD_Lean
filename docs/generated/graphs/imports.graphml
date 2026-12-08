@@ -2240,6 +2240,12 @@
       <data key="node_module">benchmarks.ReviewCases.UnifiedFV</data>
       <data key="node_path">benchmarks/ReviewCases/UnifiedFV.lean</data>
     </node>
+    <node id="benchmarks.U4EulerCost">
+      <data key="node_label">benchmarks.U4EulerCost</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.U4EulerCost</data>
+      <data key="node_path">benchmarks/U4EulerCost.lean</data>
+    </node>
     <node id="scripts.FV1DSmoke">
       <data key="node_label">scripts.FV1DSmoke</data>
       <data key="node_layer">Tooling</data>
@@ -7115,6 +7121,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.UnifiedFV" target="CFDLean.Exec.LimiterKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.U4EulerCost" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
