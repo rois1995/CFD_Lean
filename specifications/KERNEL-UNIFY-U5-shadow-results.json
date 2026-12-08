@@ -1,7 +1,7 @@
 {
   "scope": "specifications/KERNEL-UNIFY-U5-shadow-amendment.md",
   "freeze_revision": "28b2d0733a0d62c498ac37745bd0507586ce27a8",
-  "status": "candidate",
+  "status": "accepted",
   "ledger": "reviews/KERNEL-UNIFY/KERNEL-UNIFY-U5-shadow-bindings.json",
   "results": [
     {
@@ -39,5 +39,7 @@
         "CFDLean.Exec.E1.Shadow.check_sound"
       ]
     }
-  ]
+  ],
+  "accepted_revision": "662743581f04ae697b8bc3681b722028b710ddaf",
+  "acceptance": "reviews/KERNEL-UNIFY/U5-Shadow-Acceptance.md"
 }

@@ -12335,7 +12335,7 @@
       "id": "KU5-A",
       "milestone": "U5-shadow",
       "module": "CFDLean.Exec.E1.ShadowScalar",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "method-free"
@@ -12348,7 +12348,7 @@
       "id": "KU5-A",
       "milestone": "U5-shadow",
       "module": "CFDLean.Exec.E1.ShadowScalar",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "method-free"
@@ -12361,7 +12361,7 @@
       "id": "KU5-A",
       "milestone": "U5-shadow",
       "module": "CFDLean.Exec.E1.ShadowScalar",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "method-free"
@@ -12374,7 +12374,7 @@
       "id": "KU5-A",
       "milestone": "U5-shadow",
       "module": "CFDLean.Exec.E1.ShadowBurgers",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12387,7 +12387,7 @@
       "id": "KU5-S",
       "milestone": "U5-shadow",
       "module": "CFDLean.Exec.E1.ShadowBurgers",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

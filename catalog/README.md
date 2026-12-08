@@ -1110,8 +1110,8 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Restart.checkRestart_sound` | KU5-R | FVM | accepted | The qualified restart checker certifies ordered native stage words and exact weighted and per-cell bounds. |
 | `CFDLean.Exec.E1.Restart.checkRestart_eq` | KU5-P | FVM | accepted | The restart checker preserves the dependent result and first rejection of the legacy reference. |
 | `CFDLean.Exec.E1.Restart.checkShared_sound` | U3-E1W-B-B | FVM | accepted | Accepted shared restart reports retain the exact weighted L1 prefix and per-cell bounds. |
-| `CFDLean.Exec.E1.Shadow.floorPoint_bounds` | KU5-A | method-free | candidate | Signed floor gives the two adjacent fixed-grid bounds. |
-| `CFDLean.Exec.E1.Shadow.floorPoint_decode` | KU5-A | method-free | candidate | An exactly decoded grid point is fixed by signed floor. |
-| `CFDLean.Exec.E1.Shadow.checkedSign_agrees` | KU5-A | method-free | candidate | Every real in the checked enclosure agrees with the successful sign decision. |
-| `CFDLean.Exec.E1.Shadow.produce_uses_shared_tableau` | KU5-A | FVM | candidate | Successful grid production follows the shared indexed FV step and tableau. |
-| `CFDLean.Exec.E1.Shadow.check_sound` | KU5-S | FVM | candidate | The accepted checker bounds the exact discrete prefix from the supplied centers and validated native words. |
+| `CFDLean.Exec.E1.Shadow.floorPoint_bounds` | KU5-A | method-free | accepted | Signed floor gives the two adjacent fixed-grid bounds. |
+| `CFDLean.Exec.E1.Shadow.floorPoint_decode` | KU5-A | method-free | accepted | An exactly decoded grid point is fixed by signed floor. |
+| `CFDLean.Exec.E1.Shadow.checkedSign_agrees` | KU5-A | method-free | accepted | Every real in the checked enclosure agrees with the successful sign decision. |
+| `CFDLean.Exec.E1.Shadow.produce_uses_shared_tableau` | KU5-A | FVM | accepted | Successful grid production follows the shared indexed FV step and tableau. |
+| `CFDLean.Exec.E1.Shadow.check_sound` | KU5-S | FVM | accepted | The accepted checker bounds the exact discrete prefix from the supplied centers and validated native words. |

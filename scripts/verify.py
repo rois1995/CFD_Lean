@@ -85,7 +85,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
-                  "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "candidate"}
+                  "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -2092,6 +2092,8 @@ def u5_e1im_ledger():
 U5_SHADOW_PROPOSAL = "specifications/KERNEL-UNIFY-U5-shadow-amendment.md"
 U5_SHADOW_FREEZE = "28b2d0733a0d62c498ac37745bd0507586ce27a8"
 U5_SHADOW_BASELINE = "31ef80bdf583388bc9c2a4ea49b1c72aed7b949a"
+U5_SHADOW_ACCEPTED_HEAD = "662743581f04ae697b8bc3681b722028b710ddaf"
+U5_SHADOW_ACCEPTANCE = "reviews/KERNEL-UNIFY/U5-Shadow-Acceptance.md"
 U5_SHADOW_RESULTS = "specifications/KERNEL-UNIFY-U5-shadow-results.json"
 U5_SHADOW_BINDINGS = "reviews/KERNEL-UNIFY/KERNEL-UNIFY-U5-shadow-bindings.json"
 U5_SHADOW_BINDINGS_SHA256 = "45c308475d0189ec3087a8cd2c1656d75831e3a6c0f46765643bfa5dc11f9604"
@@ -2153,9 +2155,14 @@ def u5_shadow_catalog_index():
     if proposal != git_blob(U5_SHADOW_FREEZE, U5_SHADOW_PROPOSAL):
         raise ValueError("U5 shadow amendment differs from its frozen proposal")
     results = json.loads(read_source(U5_SHADOW_RESULTS))
-    if (results["scope"], results["freeze_revision"], results["ledger"], results["status"]) != (
-            U5_SHADOW_PROPOSAL, U5_SHADOW_FREEZE, U5_SHADOW_BINDINGS, "candidate"):
+    if (results["scope"], results["freeze_revision"], results["ledger"]) != (
+            U5_SHADOW_PROPOSAL, U5_SHADOW_FREEZE, U5_SHADOW_BINDINGS):
         raise ValueError("U5 shadow result map differs from its binding scope")
+    if (results["status"], results["accepted_revision"], results["acceptance"]) != (
+            "accepted", U5_SHADOW_ACCEPTED_HEAD, U5_SHADOW_ACCEPTANCE):
+        raise ValueError("U5 shadow result map differs from its accepted revision")
+    if U5_SHADOW_ACCEPTED_HEAD.encode() not in read_source(U5_SHADOW_ACCEPTANCE):
+        raise ValueError("U5 shadow acceptance record lacks its reviewed revision")
     bindings = u5_shadow_ledger()
     revision = bindings["source_revision"]
     lean_changes = subprocess.check_output(
@@ -3213,7 +3220,8 @@ def main(record_raw_types=False):
     files.extend(ROOT / path for path in u4_helper_replays)
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
-                                          U5_E1WB_ACCEPTANCE, U5_SHADOW_BINDINGS, U5_SHADOW_REPLAY))
+                                          U5_E1WB_ACCEPTANCE, U5_SHADOW_BINDINGS, U5_SHADOW_REPLAY,
+                                          U5_SHADOW_ACCEPTANCE))
     files.extend(ROOT / path for path in U5_SHADOW_SOURCES)
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
