@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-946 promised theorems, grouped by layer.
+951 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,14 +74,14 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 317 | 0 | 299 | 0 | 18 |
-| **Total** | 946 | 17 | 710 | 30 | 189 |
+| Execution | 322 | 0 | 301 | 0 | 21 |
+| **Total** | 951 | 17 | 712 | 30 | 192 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 740 |
-| method-free | 189 |
+| FVM | 742 |
+| method-free | 192 |
 
 | Milestone | Status | Theorems |
 |---|---|---:|
@@ -789,7 +789,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (317)
+## Execution (322)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1110,3 +1110,8 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Restart.checkRestart_sound` | KU5-R | FVM | accepted | The qualified restart checker certifies ordered native stage words and exact weighted and per-cell bounds. |
 | `CFDLean.Exec.E1.Restart.checkRestart_eq` | KU5-P | FVM | accepted | The restart checker preserves the dependent result and first rejection of the legacy reference. |
 | `CFDLean.Exec.E1.Restart.checkShared_sound` | U3-E1W-B-B | FVM | accepted | Accepted shared restart reports retain the exact weighted L1 prefix and per-cell bounds. |
+| `CFDLean.Exec.E1.Shadow.floorPoint_bounds` | KU5-A | method-free | candidate | Signed floor gives the two adjacent fixed-grid bounds. |
+| `CFDLean.Exec.E1.Shadow.floorPoint_decode` | KU5-A | method-free | candidate | An exactly decoded grid point is fixed by signed floor. |
+| `CFDLean.Exec.E1.Shadow.checkedSign_agrees` | KU5-A | method-free | candidate | Every real in the checked enclosure agrees with the successful sign decision. |
+| `CFDLean.Exec.E1.Shadow.produce_uses_shared_tableau` | KU5-A | FVM | candidate | Successful grid production follows the shared indexed FV step and tableau. |
+| `CFDLean.Exec.E1.Shadow.check_sound` | KU5-S | FVM | candidate | The accepted checker bounds the exact discrete prefix from the supplied centers and validated native words. |
