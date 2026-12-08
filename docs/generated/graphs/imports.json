@@ -855,6 +855,13 @@
       "path": "CFDLean/Exec/Refinement.lean"
     },
     {
+      "id": "CFDLean.Exec.RestartRadius",
+      "label": "CFDLean.Exec.RestartRadius",
+      "module": "CFDLean.Exec.RestartRadius",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/RestartRadius.lean"
+    },
+    {
       "id": "CFDLean.Exec.UnifiedBurgersRefinement",
       "label": "CFDLean.Exec.UnifiedBurgersRefinement",
       "module": "CFDLean.Exec.UnifiedBurgersRefinement",
@@ -3239,6 +3246,13 @@
     {
       "source": "CFDLean.Exec.E1.RestartChecker",
       "target": "CFDLean.Exec.FV.SSPRK3Slots",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.RestartChecker",
+      "target": "CFDLean.Exec.RestartRadius",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

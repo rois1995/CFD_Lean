@@ -1,6 +1,7 @@
 import CFDLean.Exec.E1.RestartArithmetic
 import CFDLean.Exec.E1.RestartGuard
 import CFDLean.Exec.FV.SSPRK3Slots
+import CFDLean.Exec.RestartRadius
 
 namespace CFDLean.Exec.E1.Restart
 
@@ -252,12 +253,12 @@ private def scanWith (kernels : Kernels) {n : Nat} [NeZero n] (method : Method) 
       simp only [d, defect, kernels.step_eq]
     let p := summarize dx r d
     if within : p.weighted ≤ budget then
-      let rest ← scanWith kernels method dxWord hdx hA budget (k+1) checked.after (r+d) tail
+      let rest ← scanWith kernels method dxWord hdx hA budget (k+1) checked.after (RestartRadius.advance r d) tail
       have within' : (summarize dx r (defect method dx checked.dt old.vec checked.after.vec)).weighted ≤ budget := by
         simpa only [← sameDefect] using within
       have tailProof : CheckedTrace method dxWord dx A budget checked.after
           (r + defect method dx checked.dt old.vec checked.after.vec) tail rest.val := by
-        simpa only [← sameDefect] using rest.property
+        simpa only [RestartRadius.advance, ← sameDefect] using rest.property
       return ⟨p :: rest.val, by
         simpa only [← sameDefect] using CheckedTrace.cons checked within' tailProof⟩
     else throw ⟨.errorBudget, k⟩
@@ -367,15 +368,26 @@ private theorem sharedKernels_eq : sharedKernels = legacyKernels := by
   · exact sharedKernels.euler_eq
   · exact sharedKernels.step_eq
 
-def checkShared (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
+def checkRestart (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
     (coeffs : Array UInt64) (initial : Array Float) (steps : Array Record) :
     Except Rejection (CheckedRun method dxWord budget coeffs initial steps.toList) :=
   checkWith sharedKernels method dxWord budget count coeffs initial steps
 
+theorem checkRestart_eq (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
+    (coeffs : Array UInt64) (initial : Array Float) (steps : Array Record) :
+    checkRestart method dxWord budget count coeffs initial steps =
+      check method dxWord budget count coeffs initial steps := by
+  simp only [checkRestart, check, sharedKernels_eq]
+
+def checkShared (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
+    (coeffs : Array UInt64) (initial : Array Float) (steps : Array Record) :
+    Except Rejection (CheckedRun method dxWord budget coeffs initial steps.toList) :=
+  checkRestart method dxWord budget count coeffs initial steps
+
 theorem checkShared_eq (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
     (coeffs : Array UInt64) (initial : Array Float) (steps : Array Record) :
     checkShared method dxWord budget count coeffs initial steps =
-      check method dxWord budget count coeffs initial steps := by
-  simp only [checkShared, check, sharedKernels_eq]
+      check method dxWord budget count coeffs initial steps :=
+  checkRestart_eq method dxWord budget count coeffs initial steps
 
 end CFDLean.Exec.E1.Restart
