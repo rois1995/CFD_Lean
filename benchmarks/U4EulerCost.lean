@@ -1,0 +1,139 @@
+import CFDLean.Exec.E1.EulerIntervalTrajectory
+import Lean.Data.Json
+
+open Lean CFDLean.Exec CFDLean.Exec.E1 CFDLean.Exec.E1.Interval CFDLean.Exec.FV1D
+
+private structure WordsStep where
+  dt : Nat
+  output : Array Nat
+  deriving FromJson
+
+private structure Trace where
+  method : String
+  dx : Nat
+  gamma : Nat
+  cfl : Nat
+  cflMax : Nat
+  initial : Array Nat
+  count : Nat
+  widthBudget : Int × Nat
+  errorBudget : Int × Nat
+  steps : Array WordsStep
+  deriving FromJson
+
+private def require (condition : Bool) (message : String) : IO Unit :=
+  unless condition do throw (IO.userError message)
+
+private def checked {ε α : Type} [Repr ε] (result : Except ε α) : IO α :=
+  match result with
+  | .ok value => pure value
+  | .error e => throw (IO.userError (reprStr e))
+
+private def word (n : Nat) : IO Float := do
+  require (n < 2^64) "invalid binary64 word"
+  return Float.ofBits n.toUInt64
+
+private def budget (parts : Int × Nat) : IO Rat := do
+  require (parts.2 != 0) "zero budget denominator"
+  return (parts.1 : Rat) / parts.2
+
+private def exact (x : Float) : IO Rat :=
+  (value x).getDM (throw (IO.userError "non-finite Euler input"))
+
+private def input80 (x : Float) : IO (Eval 80) := do
+  return ⟨.ok (← checked (singleton (← exact x)))⟩
+
+@[noinline] private def timed {α : Type} (f : Unit → α) : IO (α × Nat) := do
+  let start ← IO.monoNanosNow
+  let result := f ()
+  return (result, (← IO.monoNanosNow) - start)
+
+private def measurePair {α : Type} (label phase : String) (observe : α → IO Json)
+    (legacy shared : Unit → α) : IO Json := do
+  let reference ← observe (legacy ())
+  require ((← observe (shared ())) == reference) s!"{label} {phase}: warm-up differs"
+  let mut samples := #[]
+  for sharedFirst in [false, true] do
+    let (a, b) ← if sharedFirst then do
+      let b ← timed shared
+      let a ← timed legacy
+      pure (a, b)
+    else do
+      let a ← timed legacy
+      let b ← timed shared
+      pure (a, b)
+    require ((← observe a.1) == reference && (← observe b.1) == reference)
+      s!"{label} {phase}: timed outputs differ"
+    samples := samples.push (a.2, b.2)
+  return Json.mkObj [("phase", toJson phase), ("samples_ns", toJson samples), ("result", reference)]
+
+private def observeChecker : Except Rejection (List Summary) → IO Json
+  | .error e => pure (Json.mkObj [("status", toJson "rejected"),
+      ("reason", toJson ((reprStr e.reason).splitOn ".").getLast!), ("step", toJson e.step)])
+  | .ok values => pure (Json.mkObj [("status", toJson "accepted"), ("summaries", toJson (values.map fun r =>
+      Json.mkObj [("width", toJson (toString r.width)), ("bound", toJson (toString r.error))]))])
+
+private def intervalValues (result : Except Failure (Array (EulerState (Eval 80)))) :
+    Except Failure (Array Interval.Dyadic) :=
+  result >>= fun cells => collect (packEuler cells)
+
+private def observeInterval (result : Except Failure (Array Interval.Dyadic)) : IO Json := do
+  let bounds ← checked result
+  return toJson (bounds.map fun d => (toString d.lo, toString d.hi))
+
+private def floatWords (output : Array (EulerState Float)) : Array Nat :=
+  (packEuler output).map fun x => x.toBits.toNat
+
+private def measureCase (archive : Json) (label : String) : IO Unit := do
+  let row ← IO.ofExcept (archive.getObjVal? label)
+  let t : Trace ← IO.ofExcept (fromJson? (← IO.ofExcept (row.getObjVal? "trace")))
+  let method ← match t.method with
+    | "fe" => pure Method.forwardEuler
+    | "ssprk3" => pure Method.ssprk3
+    | _ => throw (IO.userError "unrecognized Euler method")
+  let params : EulerParameters Float := ⟨← word t.dx, ← word t.gamma, ← word t.cfl, ← word t.cflMax⟩
+  let initial ← t.initial.mapM word
+  let limits : Limits := ⟨← budget t.widthBudget, ← budget t.errorBudget⟩
+  let steps : Array Step ← t.steps.mapM fun step => do
+    return ⟨← word step.dt, ← step.output.mapM word⟩
+  let some first := steps[0]? | throw (IO.userError "missing Euler step")
+  let state := unpackEuler initial
+  let floatResult ← measurePair label "float_step" (fun words => pure (toJson words))
+    (fun _ => floatWords (eulerStep .firstOrder method.eulerIntegrator (.uniform params.dx)
+      params.gamma Float.sqrt (fun _ => true) first.dt state))
+    (fun _ => floatWords (sharedEulerStep method params.dx params.gamma Float.sqrt first.dt state))
+  let expectedWords := toJson (first.output.map fun x => x.toBits.toNat)
+  require ((← IO.ofExcept (floatResult.getObjVal? "result")) == expectedWords)
+    s!"{label}: Float results differ from the accepted trace"
+  let dx ← input80 params.dx
+  let gamma ← input80 params.gamma
+  let dt ← input80 first.dt
+  let cells := unpackEuler (← initial.mapM input80)
+  let stageResult ← measurePair label "audited_eval80_fe_stage" observeInterval
+    (fun _ => intervalValues (eulerStage dx gamma dt cells))
+    (fun _ => intervalValues (sharedEulerStage dx gamma dt cells))
+  let intervalResult ← measurePair label "audited_eval80_step" observeInterval
+    (fun _ => intervalValues (auditedEulerStep method dx gamma dt cells))
+    (fun _ => intervalValues (sharedAuditedEulerStep method dx gamma dt cells))
+  let audit := fun () => cells.mapM (auditEulerState gamma)
+  let _ ← checked (audit ())
+  let auditTimes ← [(), ()].mapM fun _ => do
+    let (result, elapsed) ← timed audit
+    let _ ← checked result
+    pure elapsed
+  let checkResult ← measurePair label "checker" observeChecker
+    (fun _ => checkEuler method t.count limits params initial steps)
+    (fun _ => checkSharedEuler method t.count limits params initial steps)
+  require ((← IO.ofExcept (checkResult.getObjVal? "result")) ==
+    (← IO.ofExcept (row.getObjVal? "result"))) s!"{label}: checker differs from the accepted result"
+  IO.println (Json.mkObj [("case", toJson label), ("audit_first_input_ns", toJson auditTimes),
+    ("phases", toJson #[floatResult, stageResult, intervalResult, checkResult])]).compress
+
+def main (args : List String) : IO Unit := do
+  let path :: cases := args | throw (IO.userError "usage: U4EulerCost ARCHIVE CASE...")
+  require (!cases.isEmpty) "at least one Euler case is required"
+  let archive ← IO.ofExcept (Json.parse (← IO.FS.readFile path))
+  let shared ← IO.ofExcept (archive.getObjVal? "shared")
+  let traces ← IO.ofExcept (shared.getObjVal? "traces")
+  for label in cases do
+    measureCase traces label
