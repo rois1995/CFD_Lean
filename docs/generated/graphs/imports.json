@@ -2605,6 +2605,13 @@
       "path": "benchmarks/ReviewCases/UnifiedFV.lean"
     },
     {
+      "id": "benchmarks.U4EulerCost",
+      "label": "benchmarks.U4EulerCost",
+      "module": "benchmarks.U4EulerCost",
+      "layer": "Benchmarks",
+      "path": "benchmarks/U4EulerCost.lean"
+    },
+    {
       "id": "scripts.FV1DSmoke",
       "label": "scripts.FV1DSmoke",
       "module": "scripts.FV1DSmoke",
@@ -9427,6 +9434,13 @@
     {
       "source": "benchmarks.ReviewCases.UnifiedFV",
       "target": "CFDLean.Exec.LimiterKernel",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.U4EulerCost",
+      "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

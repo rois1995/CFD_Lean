@@ -371,6 +371,7 @@ digraph {
   "benchmarks.ReviewCases.Reconstruction" [label="benchmarks.ReviewCases.Reconstruction", layer="Benchmarks", module="benchmarks.ReviewCases.Reconstruction", path="benchmarks/ReviewCases/Reconstruction.lean"];
   "benchmarks.ReviewCases.ScalarAdvection" [label="benchmarks.ReviewCases.ScalarAdvection", layer="Benchmarks", module="benchmarks.ReviewCases.ScalarAdvection", path="benchmarks/ReviewCases/ScalarAdvection.lean"];
   "benchmarks.ReviewCases.UnifiedFV" [label="benchmarks.ReviewCases.UnifiedFV", layer="Benchmarks", module="benchmarks.ReviewCases.UnifiedFV", path="benchmarks/ReviewCases/UnifiedFV.lean"];
+  "benchmarks.U4EulerCost" [label="benchmarks.U4EulerCost", layer="Benchmarks", module="benchmarks.U4EulerCost", path="benchmarks/U4EulerCost.lean"];
   "scripts.FV1DSmoke" [label="scripts.FV1DSmoke", layer="Tooling", module="scripts.FV1DSmoke", path="scripts/FV1DSmoke.lean"];
   "scripts.JST1Dump" [label="scripts.JST1Dump", layer="Tooling", module="scripts.JST1Dump", path="scripts/JST1Dump.lean"];
   "scripts.MCNStatementDump" [label="scripts.MCNStatementDump", layer="Tooling", module="scripts.MCNStatementDump", path="scripts/MCNStatementDump.lean"];
@@ -1346,6 +1347,7 @@ digraph {
   "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.FV.Reconstruction1D" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.U4EulerCost" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "scripts.FV1DSmoke" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.JST1Dump" -> "CFDLean" [kind="import", source_layer="Tooling", target_layer="Library"];
   "scripts.MCNStatementDump" -> "CFDLean" [kind="import", source_layer="Tooling", target_layer="Library"];
