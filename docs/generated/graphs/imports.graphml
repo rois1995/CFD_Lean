@@ -224,11 +224,23 @@
       <data key="node_module">CFDLean.Exec.E1.Budget</data>
       <data key="node_path">CFDLean/Exec/E1/Budget.lean</data>
     </node>
+    <node id="CFDLean.Exec.E1.BurgersIntervalRelation">
+      <data key="node_label">CFDLean.Exec.E1.BurgersIntervalRelation</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.BurgersIntervalRelation</data>
+      <data key="node_path">CFDLean/Exec/E1/BurgersIntervalRelation.lean</data>
+    </node>
     <node id="CFDLean.Exec.E1.DyadicInterval">
       <data key="node_label">CFDLean.Exec.E1.DyadicInterval</data>
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.E1.DyadicInterval</data>
       <data key="node_path">CFDLean/Exec/E1/DyadicInterval.lean</data>
+    </node>
+    <node id="CFDLean.Exec.E1.DyadicRelation">
+      <data key="node_label">CFDLean.Exec.E1.DyadicRelation</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.DyadicRelation</data>
+      <data key="node_path">CFDLean/Exec/E1/DyadicRelation.lean</data>
     </node>
     <node id="CFDLean.Exec.E1.EulerInterval">
       <data key="node_label">CFDLean.Exec.E1.EulerInterval</data>
@@ -464,6 +476,12 @@
       <data key="node_module">CFDLean.Exec.FV.Kernel</data>
       <data key="node_path">CFDLean/Exec/FV/Kernel.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.KernelRelation">
+      <data key="node_label">CFDLean.Exec.FV.KernelRelation</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.KernelRelation</data>
+      <data key="node_path">CFDLean/Exec/FV/KernelRelation.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Mesh">
       <data key="node_label">CFDLean.Exec.FV.Mesh</data>
       <data key="node_layer">Exec</data>
@@ -535,6 +553,12 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Tableau</data>
       <data key="node_path">CFDLean/Exec/FV/Tableau.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.TableauRelation">
+      <data key="node_label">CFDLean.Exec.FV.TableauRelation</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.TableauRelation</data>
+      <data key="node_path">CFDLean/Exec/FV/TableauRelation.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.TimeCompatibility">
       <data key="node_label">CFDLean.Exec.FV.TimeCompatibility</data>
@@ -1964,6 +1988,12 @@
       <data key="node_module">StatementChecks</data>
       <data key="node_path">StatementChecks.lean</data>
     </node>
+    <node id="benchmarks.E1DirectIntervalReplay">
+      <data key="node_label">benchmarks.E1DirectIntervalReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.E1DirectIntervalReplay</data>
+      <data key="node_path">benchmarks/E1DirectIntervalReplay.lean</data>
+    </node>
     <node id="benchmarks.E1EulerIntervalReplay">
       <data key="node_label">benchmarks.E1EulerIntervalReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -2500,6 +2530,31 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.E1.BurgersIntervalRelation" target="CFDLean.Exec.E1.DyadicRelation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.BurgersIntervalRelation" target="CFDLean.Exec.FV.KernelRelation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.BurgersIntervalRelation" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.BurgersIntervalRelation" target="CFDLean.Exec.FV.TableauRelation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.DyadicRelation" target="CFDLean.Exec.E1.IntervalKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.E1.EulerInterval" target="CFDLean.Exec.E1.IntervalLimiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -2676,6 +2731,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.E1.SSPRK3Checker" target="CFDLean.Exec.E1.PropagationChecker">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.SharedInterval" target="CFDLean.Exec.E1.BurgersIntervalRelation">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -2930,6 +2990,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.KernelRelation" target="CFDLean.Exec.FV.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Periodic1D" target="CFDLean.Exec.FV.Kernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3041,6 +3106,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Tableau" target="CFDLean.Exec.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.TableauRelation" target="CFDLean.Exec.FV.Tableau">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -6779,6 +6849,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Library</data>
+    </edge>
+    <edge source="benchmarks.E1DirectIntervalReplay" target="CFDLean.Exec.E1.SharedInterval">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1EulerIntervalReplay" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
       <data key="edge_kind">import</data>

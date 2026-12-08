@@ -253,11 +253,25 @@
       "path": "CFDLean/Exec/E1/Budget.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.BurgersIntervalRelation",
+      "label": "CFDLean.Exec.E1.BurgersIntervalRelation",
+      "module": "CFDLean.Exec.E1.BurgersIntervalRelation",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/BurgersIntervalRelation.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.DyadicInterval",
       "label": "CFDLean.Exec.E1.DyadicInterval",
       "module": "CFDLean.Exec.E1.DyadicInterval",
       "layer": "Exec",
       "path": "CFDLean/Exec/E1/DyadicInterval.lean"
+    },
+    {
+      "id": "CFDLean.Exec.E1.DyadicRelation",
+      "label": "CFDLean.Exec.E1.DyadicRelation",
+      "module": "CFDLean.Exec.E1.DyadicRelation",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/DyadicRelation.lean"
     },
     {
       "id": "CFDLean.Exec.E1.EulerInterval",
@@ -533,6 +547,13 @@
       "path": "CFDLean/Exec/FV/Kernel.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.KernelRelation",
+      "label": "CFDLean.Exec.FV.KernelRelation",
+      "module": "CFDLean.Exec.FV.KernelRelation",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/KernelRelation.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Mesh",
       "label": "CFDLean.Exec.FV.Mesh",
       "module": "CFDLean.Exec.FV.Mesh",
@@ -615,6 +636,13 @@
       "module": "CFDLean.Exec.FV.Tableau",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Tableau.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.TableauRelation",
+      "label": "CFDLean.Exec.FV.TableauRelation",
+      "module": "CFDLean.Exec.FV.TableauRelation",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/TableauRelation.lean"
     },
     {
       "id": "CFDLean.Exec.FV.TimeCompatibility",
@@ -2283,6 +2311,13 @@
       "path": "StatementChecks.lean"
     },
     {
+      "id": "benchmarks.E1DirectIntervalReplay",
+      "label": "benchmarks.E1DirectIntervalReplay",
+      "module": "benchmarks.E1DirectIntervalReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1DirectIntervalReplay.lean"
+    },
+    {
       "id": "benchmarks.E1EulerIntervalReplay",
       "label": "benchmarks.E1EulerIntervalReplay",
       "module": "benchmarks.E1EulerIntervalReplay",
@@ -2964,6 +2999,41 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.E1.BurgersIntervalRelation",
+      "target": "CFDLean.Exec.E1.DyadicRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.BurgersIntervalRelation",
+      "target": "CFDLean.Exec.FV.KernelRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.BurgersIntervalRelation",
+      "target": "CFDLean.Exec.FV.SpatialCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.BurgersIntervalRelation",
+      "target": "CFDLean.Exec.FV.TableauRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.DyadicRelation",
+      "target": "CFDLean.Exec.E1.IntervalKernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.E1.EulerInterval",
       "target": "CFDLean.Exec.E1.IntervalLimiter",
       "kind": "import",
@@ -3211,6 +3281,13 @@
     {
       "source": "CFDLean.Exec.E1.SSPRK3Checker",
       "target": "CFDLean.Exec.E1.PropagationChecker",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SharedInterval",
+      "target": "CFDLean.Exec.E1.BurgersIntervalRelation",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -3566,6 +3643,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.KernelRelation",
+      "target": "CFDLean.Exec.FV.Kernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Periodic1D",
       "target": "CFDLean.Exec.FV.Kernel",
       "kind": "import",
@@ -3722,6 +3806,13 @@
     {
       "source": "CFDLean.Exec.FV.Tableau",
       "target": "CFDLean.Exec.Kernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.TableauRelation",
+      "target": "CFDLean.Exec.FV.Tableau",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -8954,6 +9045,13 @@
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Library"
+    },
+    {
+      "source": "benchmarks.E1DirectIntervalReplay",
+      "target": "CFDLean.Exec.E1.SharedInterval",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.E1EulerIntervalReplay",

@@ -233,6 +233,40 @@ jobs:
         with:
           name: u3-e1i-b-native-replay
           path: ${{ runner.temp }}/u3-e1i-b-native-replay.json
+      - name: Compare the U5 direct E1I-B checker with its pinned U4 control
+        if: steps.docs.outputs.only != 'true'
+        id: u5-e1i-b-replay
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$BASE_SHA" ]] && git diff --quiet "$BASE_SHA" HEAD -- \
+            CFDLean/Exec/E1/SharedInterval.lean CFDLean/Exec/E1/BurgersIntervalRelation.lean \
+            CFDLean/Exec/E1/DyadicRelation.lean CFDLean/Exec/FV/KernelRelation.lean \
+            CFDLean/Exec/FV/TableauRelation.lean benchmarks/E1DirectIntervalReplay.lean scripts/replay_u5_e1ib.py; then
+            exit 0
+          fi
+          export PATH="$HOME/.elan/bin:$PATH"
+          revision=$(PYTHONPATH=scripts python3 -c 'from replay_u5_e1ib import BASELINE; print(BASELINE)')
+          baseline="$RUNNER_TEMP/cfdlean-u5-e1ib-baseline"
+          git worktree add --detach "$baseline" "$revision"
+          cmp lean-toolchain "$baseline/lean-toolchain"
+          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          mkdir -p "$baseline/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
+          cp benchmarks/E1DirectIntervalReplay.lean "$baseline/benchmarks/"
+          PYTHONPATH=scripts python3 -c 'from replay_u5_e1ib import REGISTRATION; import sys; sys.stdout.buffer.write(REGISTRATION)' >> "$baseline/lakefile.toml"
+          lake build --wfail e1IntervalReplay e1SharedIntervalReplay e1DirectIntervalReplay
+          (cd "$baseline" && lake build --wfail e1SharedIntervalReplay e1DirectIntervalReplay)
+          python3 scripts/replay_u5_e1ib.py "$CANDIDATE" "$baseline" > "$RUNNER_TEMP/u5-e1i-b-paired-replay.json"
+          echo "available=true" >> "$GITHUB_OUTPUT"
+      - name: Upload the U5 E1I-B paired replay
+        if: ${{ always() && steps.u5-e1i-b-replay.outputs.available == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u5-e1i-b-paired-replay
+          path: ${{ runner.temp }}/u5-e1i-b-paired-replay.json
       - name: Replay the shared E1I-M native and case-only driver binding
         if: steps.docs.outputs.only != 'true'
         id: u3-e1i-m-replay

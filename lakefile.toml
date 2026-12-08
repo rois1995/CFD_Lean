@@ -151,3 +151,8 @@ root = "E1SharedEulerIntervalReplay"
 name = "e1SharedWBReplay"
 srcDir = "benchmarks"
 root = "E1SharedWBReplay"
+
+[[lean_exe]]
+name = "e1DirectIntervalReplay"
+srcDir = "benchmarks"
+root = "E1DirectIntervalReplay"
