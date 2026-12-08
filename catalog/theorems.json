@@ -12283,7 +12283,7 @@
       "id": "KU5-R",
       "milestone": "U5-E1W-B",
       "module": "CFDLean.Exec.RestartRadius",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12296,7 +12296,7 @@
       "id": "KU5-R",
       "milestone": "U5-E1W-B",
       "module": "CFDLean.Exec.E1.RestartSoundness",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12309,7 +12309,7 @@
       "id": "KU5-P",
       "milestone": "U5-E1W-B",
       "module": "CFDLean.Exec.E1.RestartChecker",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

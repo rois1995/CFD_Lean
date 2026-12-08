@@ -1106,7 +1106,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Restart.sharedNativeStages_eq` | U3-E1W-B-N | FVM | accepted | The shared FE and SSPRK3 native schedules preserve the complete ordered stage observations. |
 | `CFDLean.Exec.E1.Restart.sharedRatStep_eq` | U3-E1W-B-R | FVM | accepted | The shared schedule reproduces the ideal rational FE and SSPRK3 steps. |
 | `CFDLean.Exec.E1.Restart.checkShared_eq` | U3-E1W-B-E | FVM | accepted | The shared restart checker preserves the complete dependent result and first rejection. |
-| `CFDLean.Exec.RestartRadius.advance_sound` | KU5-R | FVM | pending | Norm conversion, stability and outward local defects bound the next restart radius. |
-| `CFDLean.Exec.E1.Restart.checkRestart_sound` | KU5-R | FVM | pending | The qualified restart checker certifies ordered native stage words and exact weighted and per-cell bounds. |
-| `CFDLean.Exec.E1.Restart.checkRestart_eq` | KU5-P | FVM | pending | The restart checker preserves the dependent result and first rejection of the legacy reference. |
+| `CFDLean.Exec.RestartRadius.advance_sound` | KU5-R | FVM | accepted | Norm conversion, stability and outward local defects bound the next restart radius. |
+| `CFDLean.Exec.E1.Restart.checkRestart_sound` | KU5-R | FVM | accepted | The qualified restart checker certifies ordered native stage words and exact weighted and per-cell bounds. |
+| `CFDLean.Exec.E1.Restart.checkRestart_eq` | KU5-P | FVM | accepted | The restart checker preserves the dependent result and first rejection of the legacy reference. |
 | `CFDLean.Exec.E1.Restart.checkShared_sound` | U3-E1W-B-B | FVM | accepted | Accepted shared restart reports retain the exact weighted L1 prefix and per-cell bounds. |
