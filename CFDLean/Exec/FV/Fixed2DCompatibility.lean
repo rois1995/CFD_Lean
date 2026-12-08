@@ -138,7 +138,7 @@ theorem step_eqGeneric [Div α] [Zero S] [Add S] [Sub S]
     change (advanceFromTransfers records topology model one dt u inside outside, inside, outside) = _
     rw [advance_eqGeneric records topology model hZero hAdd hSub]
 
-open Mesh2D.Euler (State physical normalMomentum pressure)
+open Mesh2D.Euler (State physical)
 
 def eulerModel [Zero α] [Add α] [Sub α] [Mul α] [Div α] [OfNat α 1] [OfNat α 2]
     (γ : α) (abs sqrt : α → α) (max : α → α → α)
@@ -148,10 +148,7 @@ def eulerModel [Zero α] [Add α] [Sub α] [Mul α] [Div α] [OfNat α 1] [OfNat
   sub := fun l r k => l k - r k
   scale := fun a u k => a * u k
   flux := physical γ
-  speed area left right :=
-    let length := sqrt (area.1 * area.1 + area.2 * area.2)
-    let speed u := abs (normalMomentum u area / u 0) + sqrt (γ * pressure γ u / u 0) * length
-    max (speed left) (speed right)
+  speed := Mesh2D.Euler.waveSpeed γ abs sqrt max
   admissible := admissible
   testAdmissible := test
 
