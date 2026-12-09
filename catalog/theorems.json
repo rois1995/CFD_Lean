@@ -12400,7 +12400,7 @@
       "id": "KU5-A",
       "milestone": "U5-generic-interval",
       "module": "CFDLean.Exec.E1.IntervalQualification",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "method-free"
@@ -12413,7 +12413,7 @@
       "id": "KU5-A",
       "milestone": "U5-generic-interval",
       "module": "CFDLean.Exec.E1.IntervalQualification",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12426,7 +12426,7 @@
       "id": "KU5-L",
       "milestone": "U5-generic-interval",
       "module": "CFDLean.Exec.E1.IntervalQualification",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12439,7 +12439,7 @@
       "id": "KU5-L",
       "milestone": "U5-generic-interval",
       "module": "CFDLean.Exec.E1.IntervalQualification",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12452,7 +12452,7 @@
       "id": "KU5-L",
       "milestone": "U5-generic-interval",
       "module": "CFDLean.Exec.E1.IntervalQualification",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12465,7 +12465,7 @@
       "id": "KU5-L",
       "milestone": "U5-generic-interval",
       "module": "CFDLean.Exec.E1.IntervalQualification",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12478,7 +12478,7 @@
       "id": "KU5-L",
       "milestone": "U5-generic-interval",
       "module": "CFDLean.Exec.E1.IntervalQualification",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12491,7 +12491,7 @@
       "id": "KU5-L",
       "milestone": "U5-generic-interval",
       "module": "CFDLean.Exec.E1.IntervalQualification",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12504,7 +12504,7 @@
       "id": "KU5-L",
       "milestone": "U5-generic-interval",
       "module": "CFDLean.Exec.E1.IntervalQualification",
-      "status": "candidate",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"

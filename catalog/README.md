@@ -1115,12 +1115,12 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Shadow.checkedSign_agrees` | KU5-A | method-free | accepted | Every real in the checked enclosure agrees with the successful sign decision. |
 | `CFDLean.Exec.E1.Shadow.produce_uses_shared_tableau` | KU5-A | FVM | accepted | Successful grid production follows the shared indexed FV step and tableau. |
 | `CFDLean.Exec.E1.Shadow.check_sound` | KU5-S | FVM | accepted | The accepted checker bounds the exact discrete prefix from the supplied centers and validated native words. |
-| `CFDLean.Exec.E1.Interval.Qualification.scalarCoefficients_fit` | KU5-A | method-free | candidate | The dyadic backend encloses its shared scalar coefficients. |
-| `CFDLean.Exec.E1.Interval.Qualification.checkedField_encloses` | KU5-A | FVM | candidate | Successful collection gives an actual enclosing interval at each indexed cell. |
-| `CFDLean.Exec.E1.Interval.Qualification.traces_related` | KU5-L | FVM | candidate | Indexed first-order scalar traces preserve the interval relation. |
-| `CFDLean.Exec.E1.Interval.Qualification.faceTransfers_related` | KU5-L | FVM | candidate | Interior and tagged exterior scalar transfers preserve interval inclusion. |
-| `CFDLean.Exec.E1.Interval.Qualification.residual_related` | KU5-L | FVM | candidate | Ordered scattering relates each interval residual to its real counterpart. |
-| `CFDLean.Exec.E1.Interval.Qualification.mass_related` | KU5-L | FVM | candidate | Positive-measure views give related inverse-mass actions. |
-| `CFDLean.Exec.E1.Interval.Qualification.euler_related` | KU5-L | FVM | candidate | The generic Forward Euler path preserves the scalar enclosure relation. |
-| `CFDLean.Exec.E1.Interval.Qualification.checkedEuler_related` | KU5-L | FVM | candidate | Successful checked Forward Euler relates the collected interval field to the real step. |
-| `CFDLean.Exec.E1.Interval.Qualification.slots_related` | KU5-L | FVM | candidate | The shared FE and SSPRK3 evaluator relates each successful labelled slot. |
+| `CFDLean.Exec.E1.Interval.Qualification.scalarCoefficients_fit` | KU5-A | method-free | accepted | The dyadic backend encloses its shared scalar coefficients. |
+| `CFDLean.Exec.E1.Interval.Qualification.checkedField_encloses` | KU5-A | FVM | accepted | Successful collection gives an actual enclosing interval at each indexed cell. |
+| `CFDLean.Exec.E1.Interval.Qualification.traces_related` | KU5-L | FVM | accepted | Indexed first-order scalar traces preserve the interval relation. |
+| `CFDLean.Exec.E1.Interval.Qualification.faceTransfers_related` | KU5-L | FVM | accepted | Interior and tagged exterior scalar transfers preserve interval inclusion. |
+| `CFDLean.Exec.E1.Interval.Qualification.residual_related` | KU5-L | FVM | accepted | Ordered scattering relates each interval residual to its real counterpart. |
+| `CFDLean.Exec.E1.Interval.Qualification.mass_related` | KU5-L | FVM | accepted | Positive-measure views give related inverse-mass actions. |
+| `CFDLean.Exec.E1.Interval.Qualification.euler_related` | KU5-L | FVM | accepted | The generic Forward Euler path preserves the scalar enclosure relation. |
+| `CFDLean.Exec.E1.Interval.Qualification.checkedEuler_related` | KU5-L | FVM | accepted | Successful checked Forward Euler relates the collected interval field to the real step. |
+| `CFDLean.Exec.E1.Interval.Qualification.slots_related` | KU5-L | FVM | accepted | The shared FE and SSPRK3 evaluator relates each successful labelled slot. |
