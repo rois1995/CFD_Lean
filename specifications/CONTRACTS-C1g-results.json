@@ -14,7 +14,12 @@
         10,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.indexed_step_balance",
+        "CFDLean.Exec.FV.Contracts.indexed_stored_balance",
+        "CFDLean.Exec.FV.Contracts.indexed_observable_balance",
+        "CFDLean.Exec.FV.Contracts.indexed_euler_component_balance"
+      ]
     },
     {
       "id": "C1g-PER",

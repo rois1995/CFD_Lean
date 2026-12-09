@@ -12784,6 +12784,58 @@
       ],
       "summary": "The selected real Euler periodic SSPRK3 update preserves strict admissibility with three recomputed local CFL checks.",
       "source": "specifications/CONTRACTS-C1-results.json C1-SSP"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_step_balance",
+      "id": "C1g-BAL",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The volume-weighted state change equals the loss returned on the boundary of the executed indexed step.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_stored_balance",
+      "id": "C1g-BAL",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Materializing a round-tripping state representation preserves the full indexed boundary balance.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_observable_balance",
+      "id": "C1g-BAL",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every real linear state observable inherits the boundary balance of the executed indexed step.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_euler_component_balance",
+      "id": "C1g-BAL",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each of the four stored Euler components balances its own realized boundary transfers.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BAL"
     }
   ]
 }
