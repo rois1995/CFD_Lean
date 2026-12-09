@@ -66,6 +66,15 @@ executable controls. This acceptance does not assert positivity of reconstructed
 [WENO review](../reviews/FV1D/2026-11-29/Reconstruction_WENO_Final_Review.md) ·
 [Euler review](../reviews/FV1D/2026-11-29/Euler_Reconstruction_Final_Review.md)
 
+## Generic certificate engine (U5)
+
+The accepted E1I-B, E1I-M and E1W-B rebindings use the shared FV layers.
+The generic interval instance now covers ordered scatter, positive mass,
+Forward Euler and the labelled tableau. The restart recurrence and the
+Burgers fixed-grid shadow checker have independent qualification.
+The exact rational E1, E1P, E1S and E1M checkers and production E1E
+binding retain their accepted scope. [U5 acceptance record](../reviews/KERNEL-UNIFY/U5-Acceptance.md)
+
 ## Burgers line
 
 Merged into `main`:

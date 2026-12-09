@@ -3318,7 +3318,7 @@ def main(record_raw_types=False):
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
                                           U5_E1WB_ACCEPTANCE, U5_SHADOW_BINDINGS, U5_SHADOW_REPLAY,
-                                          U5_SHADOW_ACCEPTANCE))
+                                          U5_SHADOW_ACCEPTANCE, "reviews/KERNEL-UNIFY/U5-Acceptance.md"))
     files.extend(ROOT / path for path in U5_SHADOW_SOURCES | U5_GENERIC_SOURCES | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:

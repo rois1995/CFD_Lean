@@ -1,6 +1,6 @@
 {
   "scope": "specifications/KERNEL-UNIFY-U5-proposal.md",
-  "status": "proposed",
+  "status": "accepted",
   "baseline": "7ccb7068e24ec17fdbfc168e89627104cb70d77f",
   "results": [
     {
@@ -13,6 +13,11 @@
         7,
         11,
         18
+      ],
+      "source_result_maps": [
+        "specifications/KERNEL-UNIFY-U5-E1I-B-results.json",
+        "specifications/KERNEL-UNIFY-U5-shadow-results.json",
+        "specifications/KERNEL-UNIFY-U5-generic-interval-results.json"
       ]
     },
     {
@@ -35,6 +40,11 @@
         "Related face transfers and state arithmetic with aligned ordered incidences imply related scattered residuals.",
         "Related residual, positive volume and timestep with successful mass and FE operations imply related updated fields.",
         "Related initial state and coefficients with FE and blend witnesses imply inclusion of every successful matching tableau slot and the selected output."
+      ],
+      "source_result_maps": [
+        "specifications/KERNEL-UNIFY-U5-E1I-B-results.json",
+        "specifications/KERNEL-UNIFY-U5-E1I-M-results.json",
+        "specifications/KERNEL-UNIFY-U5-generic-interval-results.json"
       ]
     },
     {
@@ -49,6 +59,10 @@
         11,
         14,
         18
+      ],
+      "source_result_maps": [
+        "specifications/KERNEL-UNIFY-U5-E1I-B-results.json",
+        "specifications/KERNEL-UNIFY-U5-E1I-M-results.json"
       ]
     },
     {
@@ -62,6 +76,9 @@
         10,
         11,
         14
+      ],
+      "source_result_maps": [
+        "specifications/KERNEL-UNIFY-U5-E1W-B-results.json"
       ]
     },
     {
@@ -76,6 +93,9 @@
         12,
         14,
         18
+      ],
+      "source_result_maps": [
+        "specifications/KERNEL-UNIFY-U5-shadow-results.json"
       ]
     },
     {
@@ -90,7 +110,15 @@
         14,
         17,
         18
+      ],
+      "source_result_maps": [
+        "specifications/KERNEL-UNIFY-U5-E1I-B-results.json",
+        "specifications/KERNEL-UNIFY-U5-E1I-M-results.json",
+        "specifications/KERNEL-UNIFY-U5-E1W-B-results.json"
       ]
     }
-  ]
+  ],
+  "freeze_revision": "c5229ddfad976fd641f3ae14f3c3f41f9f1baf84",
+  "acceptance_baseline": "942501fb1eb59196be0544ac16010c556eca8e5a",
+  "acceptance": "reviews/KERNEL-UNIFY/U5-Acceptance.md"
 }
