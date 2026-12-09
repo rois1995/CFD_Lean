@@ -12849,6 +12849,188 @@
       ],
       "summary": "Every selected witness carries the full conditional soundness theorem specialized to its method and resolved numerical parameters.",
       "source": "specifications/CONTRACTS-C2m-results.json C2m-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_reference",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "First-order Burgers dyadic and shadow one-step exact references agree under the finite array representation.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_reference",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Dyadic and shadow references agree for any finite list of decoded timesteps.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_size",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The common exact discrete path preserves its initial cell count.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The polymorphic first-order checker step equals the selected uniform Burgers dispatch.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The uniform Burgers native interval step equals the observed driver step at the selected time method.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.muscl_native_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The direct MUSCL native adapter equals the actual uniform Burgers driver step with its selected limiter.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.muscl_real_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The MUSCL interval exact reference uses the uniform Burgers dispatch with that limiter and integrator.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_real_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The packed Euler reference is the uniform first-order real driver scheme under its actual validity callback.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Euler native interval adapter equals the packed production-driver step with the actual validity callback.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.checkDyadic_sound",
+      "id": "C2m-INT",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A successful selected interval checker binds the decoded parameters, initial words, prefix zero and sound trace.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-INT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.report_at_prefix",
+      "id": "C2m-INT",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "At each positive prefix of an accepted interval trace the reported enclosure width and componentwise error bound hold on the decoded trajectory.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-INT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.weightedL1_of_componentwise",
+      "id": "C2m-NORM",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The weighted L1 error is bounded by the common componentwise error times the width and cell count.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-NORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix",
+      "id": "C2m-NORM",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each accepted first-order Burgers prefix bounds the native weighted L1 error at the same decoded timestep schedule.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-NORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Decoding the actual prefix timestep words yields precisely the indexed Burgers shadow reference trajectory, including decoder failure.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
     }
   ]
 }

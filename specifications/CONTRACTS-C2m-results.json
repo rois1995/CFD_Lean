@@ -30,7 +30,10 @@
         14,
         18
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Certification.checkDyadic_sound",
+        "CFDLean.Exec.FV.Contracts.Certification.report_at_prefix"
+      ]
     },
     {
       "id": "C2m-SHADOW",
@@ -66,7 +69,18 @@
         11,
         18
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_reference",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_reference",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_size",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.muscl_native_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.muscl_real_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_real_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference"
+      ]
     },
     {
       "id": "C2m-NORM",
@@ -76,7 +90,10 @@
         2,
         11
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Certification.weightedL1_of_componentwise",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix"
+      ]
     }
   ],
   "reviewed_proposal_revision": "b4171349bfba97562e703685ef70544fb619e197"
