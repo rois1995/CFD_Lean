@@ -110,3 +110,6 @@ substitution would require a controlled comparison with and without that
 substitution or a runtime trace.
 [U3 inventory](https://github.com/rois1995/CFD_Lean/blob/4ab4629714b832fe3f39cbb49ad2abc9afa6e7aa/evidence/kernel-inventory.log) ·
 [U4 inventory](https://github.com/rois1995/CFD_Lean/blob/32d9d500c99799779bdda2ac1c213f6cfe51c77e/evidence/kernel-inventory.log)
+
+The raw samples artifact has SHA-256
+`eb922e00692c555b259ffaf4449060f04692b9de3f2f2dc6a10fa5db039412f5`. [Archived workflow commands](https://github.com/rois1995/CFD_Lean/blob/d71f4cb950ea04fa178087ac6481e6473d2d7167/.github/workflows/u4-e1e-cost.yml).
