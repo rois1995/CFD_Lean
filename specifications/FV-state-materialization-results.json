@@ -17,7 +17,7 @@
     },
     {
       "id": "FV-STORE-REUSE",
-      "claim": "Qualify reuse of the shared operation at the existing unified 1D and audited or native E1E boundaries.",
+      "claim": "Audit shared finite-volume consumers across Euler, Burgers and advection, and qualify reuse wherever materialization preserves results and improves measured execution.",
       "principles": [7, 11, 12, 17, 18],
       "declarations": []
     }

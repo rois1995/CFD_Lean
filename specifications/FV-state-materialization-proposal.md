@@ -3,7 +3,10 @@
 Freeze a representation-only extension on `e0834eff1d0cee6e33f6b0fe566702376b15e5d7`.
 The [Euler 2D study](../reviews/KERNEL-UNIFY/Euler2D-Materialization-Study.md) identifies
 the first new production binding. The same operation should be available to
-any finite-volume route that repeatedly reads computed component functions.
+any finite-volume model whose execution repeatedly reads a computed state,
+field or trace. Model selection does not determine where to store. The
+boundary depends on the state representation and how the next operation
+consumes it.
 The [E1E qualification](../reviews/KERNEL-UNIFY/E1E-Stage-Materialization-Acceptance.md)
 and the existing unified `fv1d` driver provide the 1D precedents.
 The [result map](FV-state-materialization-results.json) records the proposed claims.
@@ -33,9 +36,9 @@ The [result map](FV-state-materialization-results.json) records the proposed cla
 - **FV-STORE-REUSE.** Audit existing and candidate call sites in the shared
   execution layer. Reuse the common materialization in existing 1D and
   interval paths when qualification preserves their accepted performance.
-  Document which boundaries already store components and which new boundaries
-  show savings. A new production binding needs its own relevant parity and
-  performance evidence.
+  Include Euler, Burgers and advection. Document which boundaries already
+  store values, which repeat work, and which show savings in the native build.
+  A new production binding needs its own relevant parity and performance evidence.
 
 ## Executable crosswalk and pins
 
@@ -52,7 +55,9 @@ source and revision pins.
 | Unified Euler 1D | `FV1DUnifiedDriver.storeCells` after FE and blend | Compare common helper with the current storage on accepted uniform, graded and reconstructed paths |
 | E1E native and audited interval Euler | `EulerInterval.storeEuler` in the stored native schedule and audited stages | Compare the common helper against the current optimized checker, including FE, SSPRK3 and interval rejections |
 | Shared face trace lifting | `Kernel.liftCells` already stores component traces | Retain its current boundary and audit repeated consumption outside it before proposing an insertion |
-| Scalar paths | Scalar cell values are already evaluated | Retain the scalar representation and use scalar timings as a regression control |
+| Burgers 1D and 2D | A stored scalar cell value needs no component round trip. A callable field or reconstructed trace can still recalculate a scalar on each read | Audit periodic and indexed FE and SSP paths. Benchmark a shared storage boundary only when the profile shows repeated reads. Use the affected limiter, stage or certificate controls |
+| Scalar advection 1D and 2D | Scalar states can also be exposed as callable fields or traces | Audit shared lift, residual and stage boundaries. Use the accepted uniform, periodic and indexed controls as applicable |
+| Other finite-volume instances | The state and storage needs follow the existing mesh and model capabilities | Qualify new call sites with measured repeated work through the same shared abstraction |
 
 The initial implementation may add the shared operation in the FV layer and
 bind the indexed step through `Fixed2DCompatibility.lean` and `FV2Main.lean`.
@@ -60,8 +65,11 @@ The 1D reuse tranche may replace local storage implementations in
 `FV1DUnifiedDriver.lean` and `CFDLean/Exec/E1/EulerInterval.lean`, subject to
 their exact scoped successor checks and independent review. Benchmark code,
 case fixtures, replay wiring, catalog and evidence can change as needed for
-these bindings. Changing other numerical operators, adding a new certified
-claim, or migrating a new execution route requires its own diff and review.
+these bindings. The audit includes field and trace consumers across the
+shared mesh and time layers. Evidence of repeated work can justify a scoped
+follow-up at the shared boundary, including in Burgers or advection. Each
+follow-up identifies the affected callers, preserves the existing operator
+and carries its own equivalence, replays and independent review.
 
 Initial source pins at the baseline are:
 
@@ -93,6 +101,11 @@ Initial source pins at the baseline are:
    Run the accepted driver and certificate replays, including the E1E native
    cost gate, and keep the original implementation if the shared helper alters
    results or slows a measured path.
-5. Freeze the proposed scope through independent review. Each production
+5. For Burgers and advection, record the audited call sites and any measured
+   repeated reads before changing production. Compare candidates with the
+   accepted native route and preserve scalar controls and any affected
+   certificates. A model-independent insertion must qualify each affected
+   production model.
+6. Freeze the proposed scope through independent review. Each production
    binding needs passing CI and independent implementation review of its exact
    revision before merge.
