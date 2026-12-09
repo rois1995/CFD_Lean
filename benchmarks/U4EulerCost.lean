@@ -73,6 +73,85 @@ private def observeChecker : Except Rejection (List Summary) → IO Json
   | .ok values => pure (Json.mkObj [("status", toJson "accepted"), ("summaries", toJson (values.map fun r =>
       Json.mkObj [("width", toJson (toString r.width)), ("bound", toJson (toString r.error))]))])
 
+-- Benchmark access keeps the setup and exact summary operations out of the public API.
+macro "profilePrivate%" source:ident name:ident : term =>
+  pure (mkIdent (mkPrivateNameCore source.getId name.getId))
+
+private structure PrefixTimes where
+  stepIndex : Nat
+  decodeNs : Nat
+  nativeNs : Option Nat := none
+  wordCheckNs : Option Nat := none
+  encloseNs : Option Nat := none
+  summaryNs : Option Nat := none
+  deriving ToJson
+
+private def profileStep (a : Adapter) (limits : Limits) (stepIndex : Nat) (old : Array Float)
+    (box : Array Interval.Dyadic) (step : Step) :
+    IO (Except Failure (Array Interval.Dyadic × Summary) × PrefixTimes) := do
+  let (decoded, elapsed) ← timed (α := Except Failure (Rat × Array Rat)) fun _ => do
+    let t ← decode step.dt
+    unless 0 ≤ t do throw .invalidParameters
+    if step.output.size ≠ old.size then throw .shape
+    let words ← step.output.mapM decode
+    pure (t, words)
+  let times : PrefixTimes := { stepIndex := stepIndex, decodeNs := elapsed }
+  match decoded with
+  | .error e => return (.error e, times)
+  | .ok (t, words) =>
+    let (native, elapsed) ← timed fun _ => a.native step.dt old
+    let times := { times with nativeNs := some elapsed }
+    let (wordsMatch, elapsed) ← timed fun _ => step.output.map Float.toBits == native.map Float.toBits
+    let times := { times with wordCheckNs := some elapsed }
+    unless wordsMatch do return (.error .wordBinding, times)
+    let (enclosed, elapsed) ← timed fun _ => a.enclose t box
+    let times := { times with encloseNs := some elapsed }
+    match enclosed with
+    | .error e => return (.error e, times)
+    | .ok next =>
+      let (report, elapsed) ← timed (α := Except Failure Summary) fun _ => do
+        if next.size ≠ words.size then throw .shape
+        let summarize := profilePrivate% CFDLean.Exec.E1.IntervalTrajectory CFDLean.Exec.E1.Interval.summarize
+        let report := summarize words next
+        unless report.width ≤ limits.width do throw .widthBudget
+        unless report.error ≤ limits.error do throw .errorBudget
+        pure report
+      return (report.map (next, ·), { times with summaryNs := some elapsed })
+
+private def profileTrace (label : String) (adapter : Method → EulerParameters Float →
+    EulerParameters Rat → Adapter) (method : Method) (limits : Limits) (params : EulerParameters Float)
+    (initial : Array Float) (steps : Array Step) (expected : Json) : IO Json := do
+  -- The complete checker has already validated the fixture's count, capacity, and budgets.
+  let start ← IO.monoNanosNow
+  let setup := profilePrivate% CFDLean.Exec.E1.EulerIntervalTrajectory CFDLean.Exec.E1.Interval.eulerSetup
+  let exact ← checked (setup method params initial.size)
+  let a := adapter method params exact
+  let mut box ← checked (initial.mapM fun word => decode word >>= singleton)
+  let setupNs := (← IO.monoNanosNow) - start
+  let mut prefixes := #[]
+  let mut old := initial
+  let mut summaries := [⟨0, 0⟩]
+  let mut rejected := none
+  for i in [:steps.size] do
+    let step := steps[i]!
+    let (result, times) ← profileStep a limits (i + 1) old box step
+    prefixes := prefixes.push times
+    match result with
+    | .error e =>
+      rejected := some (Rejection.mk e (i + 1))
+      break
+    | .ok (next, summary) =>
+      box := next
+      old := step.output
+      summaries := summary :: summaries
+  let (result, materializeNs) ← timed fun _ =>
+    match rejected with
+    | some e => Except.error e
+    | none => Except.ok summaries.reverse
+  require ((← observeChecker result) == expected) s!"{label}: profiled checker result differs"
+  return Json.mkObj [("setup_ns", toJson setupNs), ("prefixes", toJson prefixes),
+    ("materialize_ns", toJson materializeNs), ("result", expected)]
+
 private def intervalValues (result : Except Failure (Array (EulerState (Eval 80)))) :
     Except Failure (Array Interval.Dyadic) :=
   result >>= fun cells => collect (packEuler cells)
@@ -84,7 +163,7 @@ private def observeInterval (result : Except Failure (Array Interval.Dyadic)) : 
 private def floatWords (output : Array (EulerState Float)) : Array Nat :=
   (packEuler output).map fun x => x.toBits.toNat
 
-private def measureCase (archive : Json) (label : String) : IO Unit := do
+private def measureCase (profile : Bool) (archive : Json) (label : String) : IO Unit := do
   let row ← IO.ofExcept (archive.getObjVal? label)
   let t : Trace ← IO.ofExcept (fromJson? (← IO.ofExcept (row.getObjVal? "trace")))
   let method ← match t.method with
@@ -126,14 +205,23 @@ private def measureCase (archive : Json) (label : String) : IO Unit := do
     (fun _ => checkSharedEuler method t.count limits params initial steps)
   require ((← IO.ofExcept (checkResult.getObjVal? "result")) ==
     (← IO.ofExcept (row.getObjVal? "result"))) s!"{label}: checker differs from the accepted result"
-  IO.println (Json.mkObj [("case", toJson label), ("audit_first_input_ns", toJson auditTimes),
-    ("phases", toJson #[floatResult, stageResult, intervalResult, checkResult])]).compress
+  let details ← if profile then do
+    let expected ← IO.ofExcept (checkResult.getObjVal? "result")
+    let legacy ← profileTrace label eulerAdapter method limits params initial steps expected
+    let shared ← profileTrace label sharedEulerAdapter method limits params initial steps expected
+    pure [("legacy_profile", legacy), ("shared_profile", shared)]
+  else pure []
+  IO.println (Json.mkObj ([("case", toJson label), ("audit_first_input_ns", toJson auditTimes),
+    ("phases", toJson #[floatResult, stageResult, intervalResult, checkResult])] ++ details)).compress
 
 def main (args : List String) : IO Unit := do
-  let path :: cases := args | throw (IO.userError "usage: U4EulerCost ARCHIVE CASE...")
+  let (profile, args) := match args with
+    | "--profile" :: rest => (true, rest)
+    | _ => (false, args)
+  let path :: cases := args | throw (IO.userError "usage: U4EulerCost [--profile] ARCHIVE CASE...")
   require (!cases.isEmpty) "at least one Euler case is required"
   let archive ← IO.ofExcept (Json.parse (← IO.FS.readFile path))
   let shared ← IO.ofExcept (archive.getObjVal? "shared")
   let traces ← IO.ofExcept (shared.getObjVal? "traces")
   for label in cases do
-    measureCase traces label
+    measureCase profile traces label
