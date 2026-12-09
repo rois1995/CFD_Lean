@@ -251,6 +251,7 @@
     "CFDLean.Exec.E1.ExactStep",
     "CFDLean.Exec.E1.IntervalKernel",
     "CFDLean.Exec.E1.IntervalLimiter",
+    "CFDLean.Exec.E1.IntervalQualification",
     "CFDLean.Exec.E1.IntervalTrajectory",
     "CFDLean.Exec.E1.Limiter",
     "CFDLean.Exec.E1.LimiterChecker",
@@ -514,14 +515,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 9762,
+    "roots": 9838,
     "unsafe_reached": [],
-    "visited": 70083
+    "visited": 70160
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "c37740ac8dc63b8ee28ec7d3140918d0bfa825c58bb3eb915dd3c77b81709e6a"
+      "sha256": "d1b4b48fd8d30937454b17f1a5b1d54ab4f6dce67b4c9b9a29a8452f942e4214"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -698,6 +699,10 @@
     "CFDLean.Exec.E1.IntervalLimiter": {
       "path": "CFDLean/Exec/E1/IntervalLimiter.lean",
       "sha256": "a589a07121644c3c2e5e8bc6d19f5dfaf0324fb3fcef1eda629d3df93775c794"
+    },
+    "CFDLean.Exec.E1.IntervalQualification": {
+      "path": "CFDLean/Exec/E1/IntervalQualification.lean",
+      "sha256": "f167e3a3a61fd64a06b0110897e4987235353e592bbc44f94a0bf01b6ba1b00e"
     },
     "CFDLean.Exec.E1.IntervalTrajectory": {
       "path": "CFDLean/Exec/E1/IntervalTrajectory.lean",
@@ -21617,6 +21622,2691 @@
       "raw_type": "\u2200 {\u03c3 : Type} [inst : CFDLean.Exec.Scalar \u03c3] (dx dt : \u03c3) (old : Array \u03c3),\n  Eq (CFDLean.Exec.E1.Interval.Method.ssprk3.step dx dt old) (CFDLean.Exec.ssprk3StepArray dx dt old)",
       "root": true,
       "type": "\u2200 {\u03c3 : Type} [inst : CFDLean.Exec.Scalar \u03c3] (dx dt : \u03c3) (old : Array \u03c3),\n  CFDLean.Exec.E1.Interval.Method.ssprk3.step dx dt old = CFDLean.Exec.ssprk3StepArray dx dt old",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.Related": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.Related",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192 {p : \u2115} \u2192 (m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p) \u2192 (m.Cell \u2192 \u211d) \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.RelatedViews": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.mk"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  {p : \u2115} \u2192\n    CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m \u2192\n      CFDLean.Exec.E1.Interval.Qualification.View \u211d m \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.areas": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.View.area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Eval"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.areas",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View Real m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192 \u2200 (f : m.Face), (g.area f).Fits (h.area f)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192 \u2200 (f : m.Face), (g.area f).Fits (h.area f)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.casesOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.View.exterior",
+        "CFDLean.Exec.E1.Interval.Qualification.View.area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.mk",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  {p : \u2115} \u2192\n    {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m} \u2192\n      {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m} \u2192\n        {motive : CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192 Sort u} \u2192\n          (t : CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h) \u2192\n            ((measures : \u2200 (c : m.Cell), (g.measure c).Fits (h.measure c)) \u2192\n                (positive : \u2200 (c : m.Cell), 0 < h.measure c) \u2192\n                  (areas : \u2200 (f : m.Face), (g.area f).Fits (h.area f)) \u2192\n                    (exterior : \u2200 (tag : m.BoundaryTag), (g.exterior tag).Fits (h.exterior tag)) \u2192\n                      (one : g.one.Fits h.one) \u2192 motive \u22ef) \u2192\n              motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.exterior": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.View.exterior",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.exterior",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View Real m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (tag : m.BoundaryTag), (g.exterior tag).Fits (h.exterior tag)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (tag : m.BoundaryTag), (g.exterior tag).Fits (h.exterior tag)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.measures": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.measures",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View Real m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192 \u2200 (c : m.Cell), (g.measure c).Fits (h.measure c)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192 \u2200 (c : m.Cell), (g.measure c).Fits (h.measure c)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.mk": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.View.exterior",
+        "CFDLean.Exec.E1.Interval.Qualification.View.area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.mk",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.mk",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  (\u2200 (c : m.Cell), (g.measure c).Fits (h.measure c)) \u2192\n    (\u2200 (c : m.Cell), 0 < h.measure c) \u2192\n      (\u2200 (f : m.Face), (g.area f).Fits (h.area f)) \u2192\n        (\u2200 (tag : m.BoundaryTag), (g.exterior tag).Fits (h.exterior tag)) \u2192\n          g.one.Fits h.one \u2192 CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.mk._flat_ctor": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.View.exterior",
+        "CFDLean.Exec.E1.Interval.Qualification.View.area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.mk",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.mk._flat_ctor",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  (\u2200 (c : m.Cell), (g.measure c).Fits (h.measure c)) \u2192\n    (\u2200 (c : m.Cell), 0 < h.measure c) \u2192\n      (\u2200 (f : m.Face), (g.area f).Fits (h.area f)) \u2192\n        (\u2200 (tag : m.BoundaryTag), (g.exterior tag).Fits (h.exterior tag)) \u2192\n          g.one.Fits h.one \u2192 CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.one": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.one",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View Real m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192 g.one.Fits h.one",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192 g.one.Fits h.one",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.positive": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.positive",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View Real m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192 \u2200 (c : m.Cell), LT.lt (OfNat.ofNat 0) (h.measure c)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192 \u2200 (c : m.Cell), 0 < h.measure c",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.rec": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.View.exterior",
+        "CFDLean.Exec.E1.Interval.Qualification.View.area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.mk",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  {p : \u2115} \u2192\n    {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m} \u2192\n      {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m} \u2192\n        {motive : CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192 Sort u} \u2192\n          ((measures : \u2200 (c : m.Cell), (g.measure c).Fits (h.measure c)) \u2192\n              (positive : \u2200 (c : m.Cell), 0 < h.measure c) \u2192\n                (areas : \u2200 (f : m.Face), (g.area f).Fits (h.area f)) \u2192\n                  (exterior : \u2200 (tag : m.BoundaryTag), (g.exterior tag).Fits (h.exterior tag)) \u2192\n                    (one : g.one.Fits h.one) \u2192 motive \u22ef) \u2192\n            (t : CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.recOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.casesOn",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.View.exterior",
+        "CFDLean.Exec.E1.Interval.Qualification.View.area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.mk",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.recOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  {p : \u2115} \u2192\n    {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m} \u2192\n      {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m} \u2192\n        {motive : CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192 Sort u} \u2192\n          (t : CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h) \u2192\n            ((measures : \u2200 (c : m.Cell), (g.measure c).Fits (h.measure c)) \u2192\n                (positive : \u2200 (c : m.Cell), 0 < h.measure c) \u2192\n                  (areas : \u2200 (f : m.Face), (g.area f).Fits (h.area f)) \u2192\n                    (exterior : \u2200 (tag : m.BoundaryTag), (g.exterior tag).Fits (h.exterior tag)) \u2192\n                      (one : g.one.Fits h.one) \u2192 motive \u22ef) \u2192\n              motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mk"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View",
+      "raw_type": null,
+      "root": true,
+      "type": "Type \u2192 CFDLean.Exec.FV.Mesh \u211a \u2192 Type",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View._sizeOf_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.View.rec",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View._sizeOf_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {m : CFDLean.Exec.FV.Mesh \u211a} \u2192 [SizeOf \u03b1] \u2192 CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View._sizeOf_inst": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.View._sizeOf_1",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View._sizeOf_inst",
+      "raw_type": null,
+      "root": true,
+      "type": "(\u03b1 : Type) \u2192 (m : CFDLean.Exec.FV.Mesh \u211a) \u2192 [SizeOf \u03b1] \u2192 SizeOf (CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.area": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.area",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {m : CFDLean.Exec.FV.Mesh \u211a} \u2192 CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192 m.Face \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.casesOn": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.View.rec",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n    {motive : CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192 Sort u} \u2192\n      (t : CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m) \u2192\n        ((measure : m.Cell \u2192 \u03b1) \u2192\n            (area : m.Face \u2192 \u03b1) \u2192\n              (exterior : m.BoundaryTag \u2192 \u03b1) \u2192\n                (one : \u03b1) \u2192 motive { measure := measure, area := area, exterior := exterior, one := one }) \u2192\n          motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.ctorIdx": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.ctorIdx",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {m : CFDLean.Exec.FV.Mesh \u211a} \u2192 CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.exterior": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.exterior",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {m : CFDLean.Exec.FV.Mesh \u211a} \u2192 CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192 m.BoundaryTag \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.measure": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.measure",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {m : CFDLean.Exec.FV.Mesh \u211a} \u2192 CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192 m.Cell \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.mesh": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.View.area",
+        "CFDLean.Exec.E1.Interval.Qualification.geometry",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.mesh",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192 {\u03b1 : Type} \u2192 CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192 CFDLean.Exec.FV.Mesh \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.mesh._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.mesh._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.mesh._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.mesh._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.mesh._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.mesh._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.mk": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mk"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.mk",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n    (m.Cell \u2192 \u03b1) \u2192 (m.Face \u2192 \u03b1) \u2192 (m.BoundaryTag \u2192 \u03b1) \u2192 \u03b1 \u2192 CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.mk._flat_ctor": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.mk._flat_ctor",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n    (m.Cell \u2192 \u03b1) \u2192 (m.Face \u2192 \u03b1) \u2192 (m.BoundaryTag \u2192 \u03b1) \u2192 \u03b1 \u2192 CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.mk.inj": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mk.noConfusion",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.mk.inj",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh Rat} {measure : m.Cell \u2192 \u03b1} {area : m.Face \u2192 \u03b1} {exterior : m.BoundaryTag \u2192 \u03b1}\n  {one : \u03b1} {measure_1 : m.Cell \u2192 \u03b1} {area_1 : m.Face \u2192 \u03b1} {exterior_1 : m.BoundaryTag \u2192 \u03b1} {one_1 : \u03b1},\n  Eq { measure := measure, area := area, exterior := exterior, one := one }\n      { measure := measure_1, area := area_1, exterior := exterior_1, one := one_1 } \u2192\n    And (Eq measure measure_1) (And (Eq area area_1) (And (Eq exterior exterior_1) (Eq one one_1)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u211a} {measure : m.Cell \u2192 \u03b1} {area : m.Face \u2192 \u03b1} {exterior : m.BoundaryTag \u2192 \u03b1}\n  {one : \u03b1} {measure_1 : m.Cell \u2192 \u03b1} {area_1 : m.Face \u2192 \u03b1} {exterior_1 : m.BoundaryTag \u2192 \u03b1} {one_1 : \u03b1},\n  { measure := measure, area := area, exterior := exterior, one := one } =\n      { measure := measure_1, area := area_1, exterior := exterior_1, one := one_1 } \u2192\n    measure = measure_1 \u2227 area = area_1 \u2227 exterior = exterior_1 \u2227 one = one_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.mk.injEq": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mk",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mk.inj"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.mk.injEq",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh Rat} (measure : m.Cell \u2192 \u03b1) (area : m.Face \u2192 \u03b1) (exterior : m.BoundaryTag \u2192 \u03b1)\n  (one : \u03b1) (measure_1 : m.Cell \u2192 \u03b1) (area_1 : m.Face \u2192 \u03b1) (exterior_1 : m.BoundaryTag \u2192 \u03b1) (one_1 : \u03b1),\n  Eq\n    (Eq { measure := measure, area := area, exterior := exterior, one := one }\n      { measure := measure_1, area := area_1, exterior := exterior_1, one := one_1 })\n    (And (Eq measure measure_1) (And (Eq area area_1) (And (Eq exterior exterior_1) (Eq one one_1))))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u211a} (measure : m.Cell \u2192 \u03b1) (area : m.Face \u2192 \u03b1) (exterior : m.BoundaryTag \u2192 \u03b1)\n  (one : \u03b1) (measure_1 : m.Cell \u2192 \u03b1) (area_1 : m.Face \u2192 \u03b1) (exterior_1 : m.BoundaryTag \u2192 \u03b1) (one_1 : \u03b1),\n  ({ measure := measure, area := area, exterior := exterior, one := one } =\n      { measure := measure_1, area := area_1, exterior := exterior_1, one := one_1 }) =\n    (measure = measure_1 \u2227 area = area_1 \u2227 exterior = exterior_1 \u2227 one = one_1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.mk.noConfusion": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mk",
+        "CFDLean.Exec.E1.Interval.Qualification.View.noConfusion"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.mk.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n    {P : Sort u} \u2192\n      {measure : m.Cell \u2192 \u03b1} \u2192\n        {area : m.Face \u2192 \u03b1} \u2192\n          {exterior : m.BoundaryTag \u2192 \u03b1} \u2192\n            {one : \u03b1} \u2192\n              {measure' : m.Cell \u2192 \u03b1} \u2192\n                {area' : m.Face \u2192 \u03b1} \u2192\n                  {exterior' : m.BoundaryTag \u2192 \u03b1} \u2192\n                    {one' : \u03b1} \u2192\n                      { measure := measure, area := area, exterior := exterior, one := one } =\n                          { measure := measure', area := area', exterior := exterior', one := one' } \u2192\n                        (measure \u224d measure' \u2192 area \u224d area' \u2192 exterior \u224d exterior' \u2192 one \u224d one' \u2192 P) \u2192 P",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.mk.sizeOf_spec": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mk",
+        "CFDLean.Exec.E1.Interval.Qualification.View._sizeOf_inst"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.mk.sizeOf_spec",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh Rat} [inst : SizeOf \u03b1] (measure : m.Cell \u2192 \u03b1) (area : m.Face \u2192 \u03b1)\n  (exterior : m.BoundaryTag \u2192 \u03b1) (one : \u03b1),\n  Eq (sizeOf { measure := measure, area := area, exterior := exterior, one := one })\n    (HAdd.hAdd (OfNat.ofNat 1) (sizeOf one))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u211a} [inst : SizeOf \u03b1] (measure : m.Cell \u2192 \u03b1) (area : m.Face \u2192 \u03b1)\n  (exterior : m.BoundaryTag \u2192 \u03b1) (one : \u03b1),\n  sizeOf { measure := measure, area := area, exterior := exterior, one := one } = 1 + sizeOf one",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.noConfusion": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.View.casesOn",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Qualification.View.noConfusionType"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{P : Sort u} \u2192\n  {\u03b1 : Type} \u2192\n    {m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n      {t : CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m} \u2192\n        {\u03b1' : Type} \u2192\n          {m' : CFDLean.Exec.FV.Mesh \u211a} \u2192\n            {t' : CFDLean.Exec.E1.Interval.Qualification.View \u03b1' m'} \u2192\n              \u03b1 = \u03b1' \u2192 m = m' \u2192 t \u224d t' \u2192 CFDLean.Exec.E1.Interval.Qualification.View.noConfusionType P t t'",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.noConfusionType": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.View.casesOn",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.noConfusionType",
+      "raw_type": null,
+      "root": true,
+      "type": "Sort u \u2192\n  {\u03b1 : Type} \u2192\n    {m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n      CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192\n        {\u03b1' : Type} \u2192 {m' : CFDLean.Exec.FV.Mesh \u211a} \u2192 CFDLean.Exec.E1.Interval.Qualification.View \u03b1' m' \u2192 Sort u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.one": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.one",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 {m : CFDLean.Exec.FV.Mesh \u211a} \u2192 CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.rec": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mk"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n    {motive : CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192 Sort u} \u2192\n      ((measure : m.Cell \u2192 \u03b1) \u2192\n          (area : m.Face \u2192 \u03b1) \u2192\n            (exterior : m.BoundaryTag \u2192 \u03b1) \u2192\n              (one : \u03b1) \u2192 motive { measure := measure, area := area, exterior := exterior, one := one }) \u2192\n        (t : CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.View.recOn": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.View.rec",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.View.recOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n    {motive : CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192 Sort u} \u2192\n      (t : CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m) \u2192\n        ((measure : m.Cell \u2192 \u03b1) \u2192\n            (area : m.Face \u2192 \u03b1) \u2192\n              (exterior : m.BoundaryTag \u2192 \u03b1) \u2192\n                (one : \u03b1) \u2192 motive { measure := measure, area := area, exterior := exterior, one := one }) \u2192\n          motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.blend": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.blend",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192 {\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 (m.Cell \u2192 \u03b1) \u2192 \u03b1 \u2192 (m.Cell \u2192 \u03b1) \u2192 m.Cell \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.blend._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.blend._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.blend._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_0._at_.CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3.spec_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.blend._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_0._at_.CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3.spec_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.blend._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_0._at_.CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3.spec_4._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.blend._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_0._at_.CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3.spec_4._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.blend._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_0._at_.CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3.spec_4._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.blend._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_0._at_.CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3.spec_4._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.blend._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.blend._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.blend._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.blend._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.blend._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.blend._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.blend._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.blend._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.cellIndex": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.CellIndex.cell_at_slot",
+        "CFDLean.Exec.FV.CellIndex.mk",
+        "CFDLean.Exec.FV.CellIndex.slot_of_cell",
+        "CFDLean.Exec.FV.CellIndex.slot",
+        "CFDLean.Exec.E1.Interval.Qualification.geometry",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.cellIndex",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n    (measure : m.Cell \u2192 \u03b1) \u2192\n      (area : m.Face \u2192 \u03b1) \u2192\n        CFDLean.Exec.FV.CellIndex m \u2192\n          CFDLean.Exec.FV.CellIndex (CFDLean.Exec.E1.Interval.Qualification.geometry m measure area)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.cellIndex._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.cellIndex._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.cellIndex._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.cellIndex._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.cellIndex._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.cellIndex._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.cellIndex.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.CellIndex.cell_at_slot",
+        "CFDLean.Exec.FV.CellIndex.mk",
+        "CFDLean.Exec.FV.CellIndex.slot_of_cell",
+        "CFDLean.Exec.E1.Interval.Qualification.cellIndex",
+        "CFDLean.Exec.FV.CellIndex.slot",
+        "CFDLean.Exec.E1.Interval.Qualification.geometry",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.cellIndex.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh Rat} (measure : m.Cell \u2192 \u03b1) (area : m.Face \u2192 \u03b1)\n  (indices : CFDLean.Exec.FV.CellIndex m),\n  Eq (CFDLean.Exec.E1.Interval.Qualification.cellIndex measure area indices)\n    { slot := indices.slot, cell_at_slot := \u22ef, slot_of_cell := \u22ef }",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u211a} (measure : m.Cell \u2192 \u03b1) (area : m.Face \u2192 \u03b1)\n  (indices : CFDLean.Exec.FV.CellIndex m),\n  CFDLean.Exec.E1.Interval.Qualification.cellIndex measure area indices =\n    { slot := indices.slot, cell_at_slot := \u22ef, slot_of_cell := \u22ef }",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.centred": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Scalar.half"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.centred",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.centred._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.centred._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.centred._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_3._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.centred._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_3._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.centred._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_3._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.centred._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_3._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.centred._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_3._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.centred._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_3._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.centred._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.centred._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.checkedBlend_related": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Eval.result",
+        "CFDLean.Exec.E1.Interval.Qualification.Related",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedField",
+        "CFDLean.Exec.E1.Interval.Dyadic.Contains",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.Qualification.blend",
+        "CFDLean.Exec.E1.Interval.Eval.fitsMul",
+        "CFDLean.Exec.E1.Interval.Eval.fitsAdd",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Encloses.match_1",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedField_encloses"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.checkedBlend_related",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat} (cells : CFDLean.Exec.FV.CellIndex m) {a b : CFDLean.Exec.E1.Interval.Eval p}\n  {c d : Real},\n  a.Fits c \u2192\n    b.Fits d \u2192\n      \u2200 {xs ys z : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {us vs : m.Cell \u2192 Real},\n        CFDLean.Exec.E1.Interval.Qualification.Related xs us \u2192\n          CFDLean.Exec.E1.Interval.Qualification.Related ys vs \u2192\n            Eq\n                (CFDLean.Exec.E1.Interval.Qualification.checkedField m\n                  (CFDLean.Exec.E1.Interval.Qualification.blend a xs b ys))\n                (Except.ok z) \u2192\n              CFDLean.Exec.E1.Interval.Qualification.Related z (CFDLean.Exec.E1.Interval.Qualification.blend c us d vs)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115} (cells : CFDLean.Exec.FV.CellIndex m) {a b : CFDLean.Exec.E1.Interval.Eval p}\n  {c d : \u211d},\n  a.Fits c \u2192\n    b.Fits d \u2192\n      \u2200 {xs ys z : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {us vs : m.Cell \u2192 \u211d},\n        CFDLean.Exec.E1.Interval.Qualification.Related xs us \u2192\n          CFDLean.Exec.E1.Interval.Qualification.Related ys vs \u2192\n            CFDLean.Exec.E1.Interval.Qualification.checkedField m\n                  (CFDLean.Exec.E1.Interval.Qualification.blend a xs b ys) =\n                Except.ok z \u2192\n              CFDLean.Exec.E1.Interval.Qualification.Related z (CFDLean.Exec.E1.Interval.Qualification.blend c us d vs)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.checkedEuler": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedField",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Qualification.ensurePositive",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.euler",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.checkedEuler",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  {p : \u2115} \u2192\n    CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m \u2192\n      CFDLean.Exec.FV.CellIndex m \u2192\n        CFDLean.Exec.FV.IncidenceIndex m \u2192\n          CFDLean.Exec.E1.Interval.Eval p \u2192\n            (m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p) \u2192\n              Except CFDLean.Exec.E1.Interval.Failure (m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.checkedEuler._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.checkedEuler._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.checkedEuler_related": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedEuler",
+        "CFDLean.Exec.E1.Interval.Eval.result",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.Related",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedField",
+        "CFDLean.Exec.E1.Interval.Dyadic.Contains",
+        "CFDLean.Exec.E1.Interval.Qualification.euler_related",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Qualification.ensurePositive",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Encloses.match_1",
+        "CFDLean.Exec.E1.Interval.Qualification.euler",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedField_encloses"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.checkedEuler_related",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View Real m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (cells : CFDLean.Exec.FV.CellIndex m) (incidences : CFDLean.Exec.FV.IncidenceIndex m)\n      {dt : CFDLean.Exec.E1.Interval.Eval p} {step : Real},\n      dt.Fits step \u2192\n        \u2200 {u z : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 Real},\n          CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n            Eq (CFDLean.Exec.E1.Interval.Qualification.checkedEuler g cells incidences dt u) (Except.ok z) \u2192\n              CFDLean.Exec.E1.Interval.Qualification.Related z\n                (CFDLean.Exec.E1.Interval.Qualification.euler h cells incidences step v)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (cells : CFDLean.Exec.FV.CellIndex m) (incidences : CFDLean.Exec.FV.IncidenceIndex m)\n      {dt : CFDLean.Exec.E1.Interval.Eval p} {step : \u211d},\n      dt.Fits step \u2192\n        \u2200 {u z : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 \u211d},\n          CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n            CFDLean.Exec.E1.Interval.Qualification.checkedEuler g cells incidences dt u = Except.ok z \u2192\n              CFDLean.Exec.E1.Interval.Qualification.Related z\n                (CFDLean.Exec.E1.Interval.Qualification.euler h cells incidences step v)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.checkedField": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.fieldValues",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.collect"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.checkedField",
+      "raw_type": null,
+      "root": true,
+      "type": "{p : \u2115} \u2192\n  (m : CFDLean.Exec.FV.Mesh \u211a) \u2192\n    (m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p) \u2192\n      Except CFDLean.Exec.E1.Interval.Failure (m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.checkedField._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.checkedField._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.checkedField._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.checkedField._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.checkedField._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.checkedField._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.checkedField_encloses": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.CellIndex.cell_at_slot",
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.mapM_sound",
+        "CFDLean.Exec.E1.Interval.ArrayRel.cell",
+        "CFDLean.Exec.E1.Interval.Eval.result",
+        "CFDLean.Exec.E1.Interval.Qualification.Related",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedField",
+        "CFDLean.Exec.E1.Interval.Dyadic.Contains",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.FV.CellIndex._proof_1",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedField_encloses._proof_1_2",
+        "CFDLean.Exec.FV.CellIndex.slot",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Encloses.match_1",
+        "CFDLean.Exec.E1.Interval.Qualification.fieldValues",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.E1.Interval.collect"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.checkedField_encloses",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat} (cells : CFDLean.Exec.FV.CellIndex m)\n  {u out : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 Real},\n  CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n    Eq (CFDLean.Exec.E1.Interval.Qualification.checkedField m u) (Except.ok out) \u2192\n      \u2200 (c : m.Cell), Exists fun d => And (Eq (out c).result (Except.ok d)) (d.Contains (v c))",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115} (cells : CFDLean.Exec.FV.CellIndex m)\n  {u out : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 \u211d},\n  CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n    CFDLean.Exec.E1.Interval.Qualification.checkedField m u = Except.ok out \u2192\n      \u2200 (c : m.Cell), \u2203 d, (out c).result = Except.ok d \u2227 d.Contains (v c)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.checkedField_encloses._proof_1_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.CellIndex.slot",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.fieldValues",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.checkedField_encloses._proof_1_2",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat} (cells : CFDLean.Exec.FV.CellIndex m)\n  {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} (bounds : Array CFDLean.Exec.E1.Interval.Dyadic) (c : m.Cell),\n  Not (LT.lt (cells.slot c).val m.cells.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115} (cells : CFDLean.Exec.FV.CellIndex m)\n  {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} (bounds : Array CFDLean.Exec.E1.Interval.Dyadic) (c : m.Cell),\n  \u00ac\u2191(cells.slot c) < m.cells.size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.ensurePositive": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.E1.Interval.Eval.result",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Failure.undefinedDivision"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.ensurePositive",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  {p : \u2115} \u2192\n    CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m \u2192\n      Except CFDLean.Exec.E1.Interval.Failure Unit",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.ensurePositive._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.ensurePositive._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.ensurePositive._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.ensurePositive._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.ensurePositive._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.ensurePositive._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.ensurePositive._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.ensurePositive._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.euler": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.operator",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.advanceFE",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.euler",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  {\u03b1 : Type} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192\n        CFDLean.Exec.FV.CellIndex m \u2192 CFDLean.Exec.FV.IncidenceIndex m \u2192 \u03b1 \u2192 (m.Cell \u2192 \u03b1) \u2192 m.Cell \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.euler._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.euler._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.euler._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.euler._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.euler._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.euler._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.euler_related": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.Related",
+        "CFDLean.Exec.E1.Interval.Qualification.operator",
+        "CFDLean.Exec.E1.Interval.Eval.fitsSub",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.Eval.fitsMul",
+        "CFDLean.Exec.FV.advanceFE_related",
+        "CFDLean.Exec.E1.Interval.Qualification.residual_related",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.mass_related",
+        "CFDLean.Exec.E1.Interval.Qualification.euler",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.euler_related",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View Real m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (cells : CFDLean.Exec.FV.CellIndex m) (incidences : CFDLean.Exec.FV.IncidenceIndex m)\n      {dt : CFDLean.Exec.E1.Interval.Eval p} {step : Real},\n      dt.Fits step \u2192\n        \u2200 {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 Real},\n          CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n            CFDLean.Exec.E1.Interval.Qualification.Related\n              (CFDLean.Exec.E1.Interval.Qualification.euler g cells incidences dt u)\n              (CFDLean.Exec.E1.Interval.Qualification.euler h cells incidences step v)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (cells : CFDLean.Exec.FV.CellIndex m) (incidences : CFDLean.Exec.FV.IncidenceIndex m)\n      {dt : CFDLean.Exec.E1.Interval.Eval p} {step : \u211d},\n      dt.Fits step \u2192\n        \u2200 {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 \u211d},\n          CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n            CFDLean.Exec.E1.Interval.Qualification.Related\n              (CFDLean.Exec.E1.Interval.Qualification.euler g cells incidences dt u)\n              (CFDLean.Exec.E1.Interval.Qualification.euler h cells incidences step v)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.faceTransfers": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.centred",
+        "CFDLean.Exec.E1.Interval.Qualification.View.exterior",
+        "CFDLean.Exec.FV.transfers",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Qualification.traces",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mesh",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.faceTransfers",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  {\u03b1 : Type} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192\n        CFDLean.Exec.FV.CellIndex m \u2192 CFDLean.Exec.FV.IncidenceIndex m \u2192 (m.Cell \u2192 \u03b1) \u2192 m.Face \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.faceTransfers._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.faceTransfers._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.faceTransfers._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.faceTransfers._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.faceTransfers._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.faceTransfers._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.faceTransfers_related": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.Scalar.third",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.traces_related",
+        "CFDLean.Exec.Scalar.twoThirds",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.exterior",
+        "CFDLean.Exec.E1.Interval.Qualification.centred",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.Related",
+        "CFDLean.Exec.FV.Mesh.area",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.Scalar.quarter",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.areas",
+        "CFDLean.Exec.E1.Interval.Qualification.View.exterior",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.Eval.fitsMul",
+        "CFDLean.Exec.E1.Interval.Qualification.scalarCoefficients_fit",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Mesh.owner",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.Scalar.threeQuarters",
+        "CFDLean.Exec.E1.Interval.Eval.fitsAdd",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Mesh.neighbor",
+        "CFDLean.Exec.E1.Interval.Qualification.faceTransfers",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.E1.Interval.Qualification.traces",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mesh",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.transfers_related"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.faceTransfers_related",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View Real m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (cells : CFDLean.Exec.FV.CellIndex m) (incidences : CFDLean.Exec.FV.IncidenceIndex m)\n      {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 Real},\n      CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n        \u2200 (f : m.Face),\n          (CFDLean.Exec.E1.Interval.Qualification.faceTransfers g cells incidences u f).Fits\n            (CFDLean.Exec.E1.Interval.Qualification.faceTransfers h cells incidences v f)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (cells : CFDLean.Exec.FV.CellIndex m) (incidences : CFDLean.Exec.FV.IncidenceIndex m)\n      {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 \u211d},\n      CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n        \u2200 (f : m.Face),\n          (CFDLean.Exec.E1.Interval.Qualification.faceTransfers g cells incidences u f).Fits\n            (CFDLean.Exec.E1.Interval.Qualification.faceTransfers h cells incidences v f)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.fieldValues": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.fieldValues",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 (m : CFDLean.Exec.FV.Mesh \u211a) \u2192 (m.Cell \u2192 \u03b1) \u2192 Array \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.fieldValues._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.fieldValues._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.fieldValues.eq_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Qualification.fieldValues"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.fieldValues.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} (m : CFDLean.Exec.FV.Mesh Rat) (u : m.Cell \u2192 \u03b1),\n  Eq (CFDLean.Exec.E1.Interval.Qualification.fieldValues m u) (Array.map u m.cells)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} (m : CFDLean.Exec.FV.Mesh \u211a) (u : m.Cell \u2192 \u03b1),\n  CFDLean.Exec.E1.Interval.Qualification.fieldValues m u = Array.map u m.cells",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.geometry": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Mesh.incidences",
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "CFDLean.Exec.FV.Mesh.mk",
+        "CFDLean.Exec.FV.Mesh.faceEdges",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Mesh.Node",
+        "CFDLean.Exec.FV.Mesh.Edge",
+        "CFDLean.Exec.FV.Mesh.owner",
+        "CFDLean.Exec.FV.Mesh.cellNodes",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.nodePosition",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Mesh.neighbor",
+        "CFDLean.Exec.FV.Mesh.incidentCell",
+        "CFDLean.Exec.FV.Mesh.Point"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.geometry",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 (m : CFDLean.Exec.FV.Mesh \u211a) \u2192 (m.Cell \u2192 \u03b1) \u2192 (m.Face \u2192 \u03b1) \u2192 CFDLean.Exec.FV.Mesh \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.geometry._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.geometry._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.incidenceIndex": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.FV.IncidenceIndex.incidence_at_slot",
+        "CFDLean.Exec.FV.IncidenceIndex.slot",
+        "CFDLean.Exec.E1.Interval.Qualification.geometry",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.IncidenceIndex.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.incidenceIndex",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n    (measure : m.Cell \u2192 \u03b1) \u2192\n      (area : m.Face \u2192 \u03b1) \u2192\n        CFDLean.Exec.FV.IncidenceIndex m \u2192\n          CFDLean.Exec.FV.IncidenceIndex (CFDLean.Exec.E1.Interval.Qualification.geometry m measure area)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.incidenceIndex._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.incidenceIndex._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.incidenceIndex._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.incidenceIndex._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.incidenceIndex._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.incidenceIndex._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.intervalSlots": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.Qualification.schedule",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedEuler",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedField",
+        "CFDLean.Exec.E1.Interval.Qualification.blend",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Interval.Qualification.intervalSlots._proof_1",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.ShuOsherTableau",
+        "CFDLean.Exec.FV.runTableau.evaluate"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.intervalSlots",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  {p : \u2115} \u2192\n    (method : CFDLean.Exec.E1.Interval.Method) \u2192\n      (g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m) \u2192\n        CFDLean.Exec.FV.CellIndex m \u2192\n          CFDLean.Exec.FV.IncidenceIndex m \u2192\n            CFDLean.Exec.E1.Interval.Eval p \u2192\n              (m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p) \u2192\n                Except CFDLean.Exec.E1.Interval.Failure\n                  (Vector (m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p)\n                    ((CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count + 1))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.intervalSlots._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.intervalSlots._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.intervalSlots._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.Qualification.schedule",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Method"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.intervalSlots._proof_1",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat} (method : CFDLean.Exec.E1.Interval.Method)\n  (g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m),\n  LE.le (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count\n    (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115} (method : CFDLean.Exec.E1.Interval.Method)\n  (g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m),\n  (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count \u2264\n    (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.mk",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.Scalar.toZero"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel",
+      "raw_type": null,
+      "root": true,
+      "type": "(\u03b1 : Type) \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 CFDLean.Exec.FV.Model \u03b1 \u03b1 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_4._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_1._lam_4._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel._redArg._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.linearModel.eq_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.mk",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.E1.Interval.Qualification.linearModel"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.linearModel.eq_1",
+      "raw_type": "\u2200 (\u03b1 : Type) [inst : CFDLean.Exec.Scalar \u03b1],\n  Eq (CFDLean.Exec.E1.Interval.Qualification.linearModel \u03b1)\n    { zero := OfNat.ofNat 0, add := fun x1 x2 => HAdd.hAdd x1 x2, sub := fun x1 x2 => HSub.hSub x1 x2,\n      scale := fun x1 x2 => HMul.hMul x1 x2, flux := fun x1 x2 => HMul.hMul x1 x2,\n      speed := fun x x_1 x_2 => OfNat.ofNat 0, admissible := fun x => True, testAdmissible := fun x => true }",
+      "root": true,
+      "type": "\u2200 (\u03b1 : Type) [inst : CFDLean.Exec.Scalar \u03b1],\n  CFDLean.Exec.E1.Interval.Qualification.linearModel \u03b1 =\n    { zero := 0, add := fun x1 x2 => x1 + x2, sub := fun x1 x2 => x1 - x2, scale := fun x1 x2 => x1 * x2,\n      flux := fun x1 x2 => x1 * x2, speed := fun x x_1 x_2 => 0, admissible := fun x => True,\n      testAdmissible := fun x => true }",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.mass_related": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.SemiDiscrete.solveMass",
+        "CFDLean.Exec.E1.Interval.Eval.fitsDiv",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.centred",
+        "CFDLean.Exec.FV.fvResidual",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.Related",
+        "CFDLean.Exec.E1.Interval.Qualification.operator",
+        "CFDLean.Exec.E1.Interval.Qualification.View.exterior",
+        "CFDLean.Exec.E1.Interval.Qualification.cellIndex",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.Qualification.View.area",
+        "CFDLean.Exec.E1.Interval.Eval.fitsMul",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.FV.volume_related",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.traces",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mesh",
+        "CFDLean.Exec.E1.Interval.Qualification.linearModel",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure",
+        "CFDLean.Exec.FV.Mesh.measure",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.measures",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews.one"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.mass_related",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View Real m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (cells : CFDLean.Exec.FV.CellIndex m) (incidences : CFDLean.Exec.FV.IncidenceIndex m)\n      {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 Real},\n      CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n        CFDLean.Exec.E1.Interval.Qualification.Related\n          ((CFDLean.Exec.E1.Interval.Qualification.operator g cells incidences).solveMass Unit.unit u)\n          ((CFDLean.Exec.E1.Interval.Qualification.operator h cells incidences).solveMass Unit.unit v)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (cells : CFDLean.Exec.FV.CellIndex m) (incidences : CFDLean.Exec.FV.IncidenceIndex m)\n      {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 \u211d},\n      CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n        CFDLean.Exec.E1.Interval.Qualification.Related\n          ((CFDLean.Exec.E1.Interval.Qualification.operator g cells incidences).solveMass () u)\n          ((CFDLean.Exec.E1.Interval.Qualification.operator h cells incidences).solveMass () v)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.operator": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.E1.Interval.Qualification.centred",
+        "CFDLean.Exec.FV.fvResidual",
+        "CFDLean.Exec.FV.fvOperator",
+        "CFDLean.Exec.FV.SemiDiscrete",
+        "CFDLean.Exec.E1.Interval.Qualification.View.exterior",
+        "CFDLean.Exec.E1.Interval.Qualification.cellIndex",
+        "CFDLean.Exec.E1.Interval.Qualification.View.area",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.E1.Interval.Qualification.traces",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mesh",
+        "CFDLean.Exec.E1.Interval.Qualification.linearModel",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.operator",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  {\u03b1 : Type} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192\n        CFDLean.Exec.FV.CellIndex m \u2192 CFDLean.Exec.FV.IncidenceIndex m \u2192 CFDLean.Exec.FV.SemiDiscrete Unit (m.Cell \u2192 \u03b1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.operator._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.operator._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.realSlots": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.Qualification.schedule",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.Qualification.blend",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.E1.Interval.Qualification.euler",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Interval.Qualification.realSlots._proof_1",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.ShuOsherTableau",
+        "CFDLean.Exec.FV.runTableau.evaluate"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.realSlots",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  (method : CFDLean.Exec.E1.Interval.Method) \u2192\n    (g : CFDLean.Exec.E1.Interval.Qualification.View \u211d m) \u2192\n      CFDLean.Exec.FV.CellIndex m \u2192\n        CFDLean.Exec.FV.IncidenceIndex m \u2192\n          \u211d \u2192\n            (m.Cell \u2192 \u211d) \u2192\n              Vector (m.Cell \u2192 \u211d) ((CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count + 1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.realSlots._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Qualification.schedule",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.E1.Interval.Method"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.realSlots._proof_1",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} (method : CFDLean.Exec.E1.Interval.Method)\n  (g : CFDLean.Exec.E1.Interval.Qualification.View Real m),\n  LE.le (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count\n    (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} (method : CFDLean.Exec.E1.Interval.Method)\n  (g : CFDLean.Exec.E1.Interval.Qualification.View \u211d m),\n  (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count \u2264\n    (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.residual_related": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.scatterSlots",
+        "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.set_related",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.FV.Internal.updateIncidentCells._proof_2",
+        "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation._proof_2",
+        "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation._proof_1",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.Scalar.third",
+        "CFDLean.Exec.FV.LiftedTraces.get._proof_3",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.SemiDiscrete.residual",
+        "CFDLean.Exec.Scalar.twoThirds",
+        "CFDLean.Exec.FV.Mesh.orderedFaces",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.FV.Internal.addFace",
+        "CFDLean.Exec.FV.scatterSlots_related",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.Related",
+        "CFDLean.Exec.FV.facePair.match_1",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.E1.Interval.Qualification.operator",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.Scalar.quarter",
+        "CFDLean.Exec.E1.Interval.Eval.fitsSub",
+        "CFDLean.Exec.E1.Interval.Qualification.cellIndex",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.Qualification.View.area",
+        "CFDLean.Exec.E1.Interval.Qualification.scalarCoefficients_fit",
+        "CFDLean.Exec.FV.Mesh.owner",
+        "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation",
+        "CFDLean.Exec.FV.CellIndex.slot",
+        "CFDLean.Exec.Scalar.threeQuarters",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.E1.Interval.Eval.fitsAdd",
+        "CFDLean.Exec.E1.Interval.Qualification.faceTransfers_related",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Mesh.neighbor",
+        "CFDLean.Exec.E1.Interval.Qualification.faceTransfers",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Mesh.incidentCell",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mesh",
+        "CFDLean.Exec.E1.Interval.Qualification.linearModel",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.residual_related",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View Real m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (cells : CFDLean.Exec.FV.CellIndex m) (incidences : CFDLean.Exec.FV.IncidenceIndex m)\n      {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 Real},\n      CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n        CFDLean.Exec.E1.Interval.Qualification.Related\n          ((CFDLean.Exec.E1.Interval.Qualification.operator g cells incidences).residual Unit.unit u)\n          ((CFDLean.Exec.E1.Interval.Qualification.operator h cells incidences).residual Unit.unit v)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (cells : CFDLean.Exec.FV.CellIndex m) (incidences : CFDLean.Exec.FV.IncidenceIndex m)\n      {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 \u211d},\n      CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n        CFDLean.Exec.E1.Interval.Qualification.Related\n          ((CFDLean.Exec.E1.Interval.Qualification.operator g cells incidences).residual () u)\n          ((CFDLean.Exec.E1.Interval.Qualification.operator h cells incidences).residual () v)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.scalarCoefficients_fit": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.Scalar.third",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.Scalar.twoThirds",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.Scalar.quarter",
+        "CFDLean.Exec.E1.Interval.Eval.fitsConstant",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.Eval.mk",
+        "CFDLean.Exec.Scalar.threeQuarters",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.round",
+        "CFDLean.Exec.Scalar.toZero"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.scalarCoefficients_fit",
+      "raw_type": "\u2200 (p : Nat),\n  And (CFDLean.Exec.E1.Interval.Eval.Fits (OfNat.ofNat 0) (OfNat.ofNat 0))\n    (And (CFDLean.Exec.Scalar.two.Fits CFDLean.Exec.Scalar.two)\n      (And (CFDLean.Exec.Scalar.half.Fits CFDLean.Exec.Scalar.half)\n        (And (CFDLean.Exec.Scalar.third.Fits CFDLean.Exec.Scalar.third)\n          (And (CFDLean.Exec.Scalar.twoThirds.Fits CFDLean.Exec.Scalar.twoThirds)\n            (And (CFDLean.Exec.Scalar.quarter.Fits CFDLean.Exec.Scalar.quarter)\n              (CFDLean.Exec.Scalar.threeQuarters.Fits CFDLean.Exec.Scalar.threeQuarters))))))",
+      "root": true,
+      "type": "\u2200 (p : \u2115),\n  CFDLean.Exec.E1.Interval.Eval.Fits 0 0 \u2227\n    CFDLean.Exec.Scalar.two.Fits CFDLean.Exec.Scalar.two \u2227\n      CFDLean.Exec.Scalar.half.Fits CFDLean.Exec.Scalar.half \u2227\n        CFDLean.Exec.Scalar.third.Fits CFDLean.Exec.Scalar.third \u2227\n          CFDLean.Exec.Scalar.twoThirds.Fits CFDLean.Exec.Scalar.twoThirds \u2227\n            CFDLean.Exec.Scalar.quarter.Fits CFDLean.Exec.Scalar.quarter \u2227\n              CFDLean.Exec.Scalar.threeQuarters.Fits CFDLean.Exec.Scalar.threeQuarters",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.schedule": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.E1.Interval.Qualification.schedule.match_1",
+        "CFDLean.Exec.FV.ssprk3Tableau",
+        "CFDLean.Exec.FV.feTableau",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV.ShuOsherTableau"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.schedule",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 CFDLean.Exec.E1.Interval.Method \u2192 \u03b1 \u2192 CFDLean.Exec.FV.ShuOsherTableau \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.schedule._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.schedule._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.schedule._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.schedule._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.schedule._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.schedule._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.schedule.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Method.casesOn",
+        "CFDLean.Exec.E1.Interval.Method.forwardEuler",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Interval.Method.ssprk3"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.schedule.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : CFDLean.Exec.E1.Interval.Method \u2192 Sort u_1) \u2192\n  (method : CFDLean.Exec.E1.Interval.Method) \u2192\n    (Unit \u2192 motive CFDLean.Exec.E1.Interval.Method.forwardEuler) \u2192\n      (Unit \u2192 motive CFDLean.Exec.E1.Interval.Method.ssprk3) \u2192 motive method",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.slots_related": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.ssprk3Tableau._proof_1",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.Qualification.schedule",
+        "CFDLean.Exec.FV.ssprk2Tableau._proof_1",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.FV.evaluateTableau_related._proof_6",
+        "CFDLean.Exec.Scalar.third",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedEuler",
+        "CFDLean.Exec.Scalar.twoThirds",
+        "CFDLean.Exec.FV.ssprk3Tableau._proof_5",
+        "CFDLean.Exec.E1.Interval.Qualification.intervalSlots",
+        "CFDLean.Exec.FV.ssprk3Tableau._proof_6",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.FV.ssprk3Tableau._proof_4",
+        "CFDLean.Exec.FV.StageOp",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedBlend_related",
+        "CFDLean.Exec.E1.Interval.Qualification.RelatedViews",
+        "CFDLean.Exec.E1.Interval.Qualification.Related",
+        "CFDLean.Exec.FV.ssprk3Tableau._proof_3",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedField",
+        "CFDLean.Exec.FV.ssprk3Tableau",
+        "CFDLean.Exec.Scalar.quarter",
+        "CFDLean.Exec.FV.ssprk3Tableau._proof_2",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedEuler_related",
+        "CFDLean.Exec.E1.Interval.Method.casesOn",
+        "CFDLean.Exec.E1.Interval.Method.forwardEuler",
+        "CFDLean.Exec.FV.evaluateTableau_related._proof_7",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.Qualification.blend",
+        "CFDLean.Exec.FV.feTableau",
+        "CFDLean.Exec.FV.evaluateTableau_related._proof_5",
+        "CFDLean.Exec.E1.Interval.Qualification.slots_related._proof_1_1",
+        "CFDLean.Exec.E1.Interval.Qualification.scalarCoefficients_fit",
+        "CFDLean.Exec.Scalar.threeQuarters",
+        "CFDLean.Exec.FV.evaluateTableau_except_related",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Qualification.realSlots",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.FV.feTableau._proof_2",
+        "CFDLean.Exec.E1.Interval.Qualification.slots_related._proof_1",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Qualification.slots_related._proof_1_2",
+        "CFDLean.Exec.FV.evaluateTableau_related.match_1",
+        "CFDLean.Exec.FV.feTableau._proof_3",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.ShuOsherTableau.instruction",
+        "CFDLean.Exec.E1.Interval.Qualification.euler",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV.CellIndex",
+        "CFDLean.Exec.E1.Interval.Method.ssprk3",
+        "CFDLean.Exec.FV.feTableau._proof_1",
+        "CFDLean.Exec.FV.ssprk2Tableau._proof_5"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.slots_related",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat} (method : CFDLean.Exec.E1.Interval.Method)\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View Real m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (cells : CFDLean.Exec.FV.CellIndex m) (incidences : CFDLean.Exec.FV.IncidenceIndex m)\n      {dt : CFDLean.Exec.E1.Interval.Eval p} {step : Real},\n      dt.Fits step \u2192\n        \u2200 {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 Real},\n          CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n            \u2200\n              {out :\n                Vector (m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p)\n                  (HAdd.hAdd (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count (OfNat.ofNat 1))}\n              (ok :\n                Eq (CFDLean.Exec.E1.Interval.Qualification.intervalSlots method g cells incidences dt u)\n                  (Except.ok out))\n              (i :\n                Fin (HAdd.hAdd (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count (OfNat.ofNat 1))),\n              CFDLean.Exec.E1.Interval.Qualification.Related (getElem out i \u22ef)\n                ((CFDLean.Exec.E1.Interval.Qualification.realSlots method h cells incidences step v).get (Fin.cast \u22ef i))",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115} (method : CFDLean.Exec.E1.Interval.Method)\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  CFDLean.Exec.E1.Interval.Qualification.RelatedViews g h \u2192\n    \u2200 (cells : CFDLean.Exec.FV.CellIndex m) (incidences : CFDLean.Exec.FV.IncidenceIndex m)\n      {dt : CFDLean.Exec.E1.Interval.Eval p} {step : \u211d},\n      dt.Fits step \u2192\n        \u2200 {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 \u211d},\n          CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n            \u2200\n              {out :\n                Vector (m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p)\n                  ((CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count + 1)}\n              (ok : CFDLean.Exec.E1.Interval.Qualification.intervalSlots method g cells incidences dt u = Except.ok out)\n              (i : Fin ((CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count + 1)),\n              CFDLean.Exec.E1.Interval.Qualification.Related out[i]\n                ((CFDLean.Exec.E1.Interval.Qualification.realSlots method h cells incidences step v).get (Fin.cast \u22ef i))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.slots_related._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.Qualification.schedule",
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Method"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.slots_related._proof_1",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat} (method : CFDLean.Exec.E1.Interval.Method)\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  (i : Fin (HAdd.hAdd (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count (OfNat.ofNat 1))),\n  Not (LT.lt i.val (HAdd.hAdd (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count (OfNat.ofNat 1))) \u2192\n    False",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115} (method : CFDLean.Exec.E1.Interval.Method)\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  (i : Fin ((CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count + 1)),\n  \u00ac\u2191i < (CFDLean.Exec.E1.Interval.Qualification.schedule method g.one).count + 1 \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.slots_related._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.feTableau",
+        "CFDLean.Exec.FV.ShuOsherTableau.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.slots_related._proof_1_1",
+      "raw_type": "\u2200 (k : Nat), LT.lt k (OfNat.ofNat 1) \u2192 Not (Eq k (OfNat.ofNat 0)) \u2192 False",
+      "root": true,
+      "type": "\u2200 k < 1, \u00ack = 0 \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.slots_related._proof_1_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Qualification.View.one",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.ssprk3Tableau",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.ShuOsherTableau.count"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.slots_related._proof_1_2",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {h : CFDLean.Exec.E1.Interval.Qualification.View Real m} (k : Nat),\n  LT.lt k (OfNat.ofNat 5) \u2192\n    Not\n        (Or (Eq k (OfNat.ofNat 0))\n          (Or (Eq k (OfNat.ofNat 1)) (Or (Eq k (OfNat.ofNat 2)) (Or (Eq k (OfNat.ofNat 3)) (Eq k (OfNat.ofNat 4)))))) \u2192\n      False",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m},\n  \u2200 k < 5, \u00ac(k = 0 \u2228 k = 1 \u2228 k = 2 \u2228 k = 3 \u2228 k = 4) \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.E1.Interval.Qualification.cellIndex",
+        "CFDLean.Exec.E1.Interval.Qualification.View.area",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.E1.Interval.Qualification.incidenceIndex",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mesh",
+        "CFDLean.Exec.E1.Interval.Qualification.linearModel",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  {\u03b1 : Type} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      CFDLean.Exec.E1.Interval.Qualification.View \u03b1 m \u2192\n        CFDLean.Exec.FV.CellIndex m \u2192 CFDLean.Exec.FV.IncidenceIndex m \u2192 (m.Cell \u2192 \u03b1) \u2192 m.Incidence \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_2._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_2._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_2._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_2._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_2._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces._at_.CFDLean.Exec.E1.Interval.Qualification.operator._at_.CFDLean.Exec.E1.Interval.Qualification.euler._at_.CFDLean.Exec.E1.Interval.Qualification.checkedEuler.spec_0.spec_0.spec_2._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.Qualification.traces_related": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.FV.IncidenceIndex",
+        "CFDLean.Exec.FV.lift_apply",
+        "CFDLean.Exec.E1.Interval.Qualification.View",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Mesh.incidences",
+        "CFDLean.Exec.FV.lift_related",
+        "CFDLean.Exec.E1.Interval.Qualification.Related",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Model.testAdmissible",
+        "CFDLean.Exec.E1.Interval.Qualification.cellIndex",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.IncidenceIndex.slot",
+        "CFDLean.Exec.E1.Interval.Qualification.View.area",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.E1.Interval.Qualification.incidenceIndex",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.Internal.cellTraces",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.Mesh.incidentCell",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.Exec.E1.Interval.Qualification.traces",
+        "CFDLean.Exec.E1.Interval.Qualification.View.mesh",
+        "CFDLean.Exec.E1.Interval.Qualification.linearModel",
+        "CFDLean.Exec.E1.Interval.Qualification.View.measure",
+        "CFDLean.Exec.FV.lift_scalar",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces_related",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View Real m} (cells : CFDLean.Exec.FV.CellIndex m)\n  (incidences : CFDLean.Exec.FV.IncidenceIndex m) {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 Real},\n  CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n    \u2200 (i : m.Incidence),\n      (CFDLean.Exec.E1.Interval.Qualification.traces g cells incidences u i).Fits\n        (CFDLean.Exec.E1.Interval.Qualification.traces h cells incidences v i)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115}\n  {g : CFDLean.Exec.E1.Interval.Qualification.View (CFDLean.Exec.E1.Interval.Eval p) m}\n  {h : CFDLean.Exec.E1.Interval.Qualification.View \u211d m} (cells : CFDLean.Exec.FV.CellIndex m)\n  (incidences : CFDLean.Exec.FV.IncidenceIndex m) {u : m.Cell \u2192 CFDLean.Exec.E1.Interval.Eval p} {v : m.Cell \u2192 \u211d},\n  CFDLean.Exec.E1.Interval.Qualification.Related u v \u2192\n    \u2200 (i : m.Incidence),\n      (CFDLean.Exec.E1.Interval.Qualification.traces g cells incidences u i).Fits\n        (CFDLean.Exec.E1.Interval.Qualification.traces h cells incidences v i)",
       "unsafe": false
     },
     "CFDLean.Exec.E1.Interval.Rejection": {
@@ -77835,6 +80525,72 @@
       "type": "{\u03b1 : Type} \u2192 [Zero \u03b1] \u2192 CFDLean.Exec.FV.ShuOsherTableau \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1.spec_1._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1.spec_1._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1.spec_1._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1.spec_1._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1.spec_1._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1.spec_1._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1.spec_1._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1.spec_1._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1.spec_1._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.Qualification.schedule._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_1.spec_1._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.feTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_1": {
       "axioms": [],
       "direct": [],
@@ -80253,6 +83009,61 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.EulerInterval",
       "name": "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "CFDLean.Exec.FV.runTableau.evaluate._at_.CFDLean.Exec.FV.runTableau._at_.CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.spec_0.spec_0._at_.CFDLean.Exec.E1.Interval.Qualification.intervalSlots.spec_3._redArg._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -259091,6 +261902,159 @@
       "type": "\u2200 (p : \u2115), CFDLean.Exec.E1.Interval.Eval.Fits 0 0",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation._proof_2",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation",
+      "raw_type": null,
+      "root": true,
+      "type": "{m : CFDLean.Exec.FV.Mesh \u211a} \u2192\n  {p : \u2115} \u2192 Vector (CFDLean.Exec.E1.Interval.Eval p) m.cells.size \u2192 Vector \u211d m.cells.size \u2192 Prop",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation._proof_1",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} (j : Fin m.cells.size), Not (LT.lt j.val m.cells.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} (j : Fin m.cells.size), \u00ac\u2191j < m.cells.size \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation._proof_1",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation._proof_2",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} (j : Fin m.cells.size), LT.lt j.val m.cells.size",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} (j : Fin m.cells.size), \u2191j < m.cells.size",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.set_related": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation._proof_2",
+        "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation._proof_1",
+        "CFDLean.Exec.FV.Mesh.cells",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.SlotRelation",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.E1.Interval.Eval"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.E1.Interval.Qualification.set_related",
+      "raw_type": "\u2200 {m : CFDLean.Exec.FV.Mesh Rat} {p : Nat} {xs : Vector (CFDLean.Exec.E1.Interval.Eval p) m.cells.size}\n  {ys : Vector Real m.cells.size} {x : CFDLean.Exec.E1.Interval.Eval p} {y : Real} (j : Fin m.cells.size),\n  CFDLean.Exec.E1.Interval.Qualification.SlotRelation\u271d xs ys \u2192\n    x.Fits y \u2192 CFDLean.Exec.E1.Interval.Qualification.SlotRelation\u271d (xs.set j.val x \u22ef) (ys.set j.val y \u22ef)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.FV.Mesh \u211a} {p : \u2115} {xs : Vector (CFDLean.Exec.E1.Interval.Eval p) m.cells.size}\n  {ys : Vector \u211d m.cells.size} {x : CFDLean.Exec.E1.Interval.Eval p} {y : \u211d} (j : Fin m.cells.size),\n  CFDLean.Exec.E1.Interval.Qualification.SlotRelation\u271d xs ys \u2192\n    x.Fits y \u2192 CFDLean.Exec.E1.Interval.Qualification.SlotRelation\u271d (xs.set (\u2191j) x \u22ef) (ys.set (\u2191j) y \u22ef)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.FV.facePair.match_1.eq_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.facePair.match_1",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.FV.facePair.match_1.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (motive : Sum m.Incidence m.BoundaryTag \u2192 Sort u_1) (i : m.Incidence)\n  (h_1 : (i : m.Incidence) \u2192 motive (Sum.inl i)) (h_2 : (tag : m.BoundaryTag) \u2192 motive (Sum.inr tag)),\n  Eq (CFDLean.Exec.FV.facePair.match_1 motive (Sum.inl i) h_1 h_2) (h_1 i)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (motive : m.Incidence \u2295 m.BoundaryTag \u2192 Sort u_1) (i : m.Incidence)\n  (h_1 : (i : m.Incidence) \u2192 motive (Sum.inl i)) (h_2 : (tag : m.BoundaryTag) \u2192 motive (Sum.inr tag)),\n  (match Sum.inl i with\n    | Sum.inl i => h_1 i\n    | Sum.inr tag => h_2 tag) =\n    h_1 i",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.FV.facePair.match_1.eq_2": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.facePair.match_1",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.FV.facePair.match_1.eq_2",
+      "raw_type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (motive : Sum m.Incidence m.BoundaryTag \u2192 Sort u_1) (tag : m.BoundaryTag)\n  (h_1 : (i : m.Incidence) \u2192 motive (Sum.inl i)) (h_2 : (tag : m.BoundaryTag) \u2192 motive (Sum.inr tag)),\n  Eq (CFDLean.Exec.FV.facePair.match_1 motive (Sum.inr tag) h_1 h_2) (h_2 tag)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (motive : m.Incidence \u2295 m.BoundaryTag \u2192 Sort u_1) (tag : m.BoundaryTag)\n  (h_1 : (i : m.Incidence) \u2192 motive (Sum.inl i)) (h_2 : (tag : m.BoundaryTag) \u2192 motive (Sum.inr tag)),\n  (match Sum.inr tag with\n    | Sum.inl i => h_1 i\n    | Sum.inr tag => h_2 tag) =\n    h_2 tag",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.FV.facePair.match_1.splitter": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.facePair.match_1",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.FV.facePair.match_1.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    (motive : m.Incidence \u2295 m.BoundaryTag \u2192 Sort u_1) \u2192\n      (x : m.Incidence \u2295 m.BoundaryTag) \u2192\n        ((i : m.Incidence) \u2192 motive (Sum.inl i)) \u2192 ((tag : m.BoundaryTag) \u2192 motive (Sum.inr tag)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.FV.facePair.match_1.splitter._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.FV.facePair.match_1.splitter._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.FV.facePair.match_1.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.CFDLean.Exec.E1.IntervalQualification.0.CFDLean.Exec.FV.facePair.match_1.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.boundedBudget": {
       "axioms": [
         "propext",
@@ -280218,6 +283182,50 @@
       "type": null,
       "unsafe": null
     },
+    "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.E1.Interval.Qualification.ensurePositive.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.E1.Interval.Qualification.ensurePositive.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.E1.Interval.Qualification.ensurePositive.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.E1.Interval.Qualification.ensurePositive.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.E1.Interval.Qualification.ensurePositive.spec_0._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.E1.Interval.Qualification.ensurePositive.spec_0._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.E1.Interval.Qualification.ensurePositive.spec_0._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "name": "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.E1.Interval.Qualification.ensurePositive.spec_0._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.Init.Data.Array.Basic.0.Array.foldlMUnsafe.fold._at_.CFDLean.Exec.FV.scatterSlots.spec_0": {
       "axioms": [],
       "direct": [],
@@ -282489,7 +285497,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 951,
+  "catalog_entries": 960,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -283093,5 +286101,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 951
+  "raw_types_checked": 960
 }

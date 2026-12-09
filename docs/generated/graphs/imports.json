@@ -309,6 +309,13 @@
       "path": "CFDLean/Exec/E1/IntervalLimiter.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.IntervalQualification",
+      "label": "CFDLean.Exec.E1.IntervalQualification",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/IntervalQualification.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.IntervalTrajectory",
       "label": "CFDLean.Exec.E1.IntervalTrajectory",
       "module": "CFDLean.Exec.E1.IntervalTrajectory",
@@ -2353,6 +2360,13 @@
       "path": "benchmarks/E1EulerIntervalReplay.lean"
     },
     {
+      "id": "benchmarks.E1GenericIntervalQualification",
+      "label": "benchmarks.E1GenericIntervalQualification",
+      "module": "benchmarks.E1GenericIntervalQualification",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1GenericIntervalQualification.lean"
+    },
+    {
       "id": "benchmarks.E1IntervalLimiterReplay",
       "label": "benchmarks.E1IntervalLimiterReplay",
       "module": "benchmarks.E1IntervalLimiterReplay",
@@ -3141,6 +3155,34 @@
     {
       "source": "CFDLean.Exec.E1.IntervalLimiter",
       "target": "CFDLean.Exec.RealScalarSign",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalQualification",
+      "target": "CFDLean.Exec.E1.DyadicRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalQualification",
+      "target": "CFDLean.Exec.E1.EulerInterval",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalQualification",
+      "target": "CFDLean.Exec.FV.KernelRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalQualification",
+      "target": "CFDLean.Exec.FV.TableauRelation",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7669,6 +7711,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.E1.IntervalQualification",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.E1.IntervalTrajectory",
       "kind": "import",
       "source_layer": "Library",
@@ -9154,6 +9203,20 @@
     {
       "source": "benchmarks.E1EulerIntervalReplay",
       "target": "CFDLean.Exec.E1.Limiter",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.E1GenericIntervalQualification",
+      "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.E1GenericIntervalQualification",
+      "target": "CFDLean.Exec.E1.IntervalQualification",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
