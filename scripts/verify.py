@@ -754,6 +754,22 @@ def e1s_catalog_index(record, e1p_index):
     return index
 
 
+def check_c1_independence(index, rows):
+    """Check transitive project dependencies of the new proofs against the two old endpoints."""
+    endpoints = {"CFDLean.Burgers.Schemes.RusanovForwardEuler.step_bounds",
+                 "CFDLean.Burgers.Rusanov.step_bounds", "CFDLean.Euler1D.step_admissible"}
+    reached = set()
+    todo = list(index)
+    while todo:
+        name = todo.pop()
+        if name in endpoints:
+            raise ValueError(f"C1 proof uses the legacy endpoint {name}")
+        if name in reached:
+            continue
+        reached.add(name)
+        todo.extend(rows[name]["direct"])
+
+
 def check_catalog(record, expected, rows):
     """The catalog covers exactly the expected promised theorems, with valid IDs, modules, layers, tags and status."""
     entries = record["theorems"]
@@ -3312,7 +3328,10 @@ def main(record_raw_types=False):
     if ([{k: v for k, v in row.items() if k != "declarations"} for row in c1["results"]] !=
             [{k: v for k, v in row.items() if k != "declarations"} for row in frozen_c1["results"]]):
         raise ValueError("C1 claims differ from the frozen result map")
+    if any(not row["declarations"] for row in c1["results"]):
+        raise ValueError("Missing C1 result bindings")
     fv_indices["C1"] = catalog_index("C1", c1)
+    check_c1_independence(fv_indices["C1"], rows)
     fv_indices["KU2"] = u2_catalog_index()
     fv_indices["U3-E1"] = u3_e1_catalog_index()
     fv_indices["U3-E1P"] = u3_e1p_catalog_index()

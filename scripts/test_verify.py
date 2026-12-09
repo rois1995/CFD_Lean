@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+from verify import check_c1_independence
 from verify import ACCEPTED_BASELINE, M4_ACCEPTED_REVISION, M4A_ACCEPTED_REVISION, M3_ACCEPTED_REVISION, parse_axioms, check_promises, check_result_ids, check_inherited, check_m3_layout, check_m3_inherited, check_m4_layout, check_m4_inherited, check_m5_layout
 
 
@@ -14,6 +15,13 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
+    def test_c1_rejects_transitive_legacy_endpoint(self):
+        rows = {"fresh": {"direct": ["helper"]}, "helper": {"direct": []}}
+        check_c1_independence(["fresh"], rows)
+        rows["helper"]["direct"] = ["CFDLean.Euler1D.step_admissible"]
+        with self.assertRaisesRegex(ValueError, "uses the legacy endpoint"):
+            check_c1_independence(["fresh"], rows)
+
     def test_qualified_namespace_collision_and_axiom_free(self):
         rows = parse_axioms(log(record("A.same"), record("B.same", ["propext"])))
         self.assertEqual(set(rows), {"A.same", "B.same"})
