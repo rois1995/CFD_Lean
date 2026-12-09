@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-990 promised theorems, grouped by layer.
+991 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 361 | 0 | 339 | 0 | 22 |
-| **Total** | 990 | 17 | 750 | 30 | 193 |
+| Execution | 362 | 0 | 340 | 0 | 22 |
+| **Total** | 991 | 17 | 751 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 780 |
+| FVM | 781 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (361)
+## Execution (362)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1155,3 +1155,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.generated_metric_closed` | C1g-PER | FVM | pending | The signed sum of the actual generated indexed area vectors vanishes at each periodic cell. |
 | `CFDLean.Exec.FV.Contracts.periodic2d_advection_balance` | C1g-PER | FVM | pending | Periodic advection conserves weighted amount for the selected real upwind and reconstruction paths. |
 | `CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance` | C1g-PER | FVM | pending | Periodic Burgers conserves weighted amount on the selected real Rusanov arithmetic profile. |
+| `CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch` | C1g-PER | FVM | pending | The periodic Burgers transfer equals the arithmetic profile selected by the driver for every scalar backend. |

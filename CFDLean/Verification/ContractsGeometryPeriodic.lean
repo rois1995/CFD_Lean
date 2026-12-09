@@ -21,7 +21,19 @@ example : next Periodic2D.burgersModel Periodic2D.burgersTransfer = #v[7/8, 9/4,
 
 example : grid.volume = #v[1/4, 1/4, 1/4, 1/4] := by decide +kernel
 
-example : (1 + 2 - 1 + 3 : ℚ) / 4 = 5/4 ∧
-    (13/16 + 33/16 - 1/2 + 21/8 : ℚ) / 4 = 5/4 ∧ (7/8 + 9/4 + 0 + 15/8 : ℚ) / 4 = 5/4 := by norm_num
+-- At N=1 every face would have identical owner and neighbour, excluded by Mesh2D.Interior.distinct.
+private def faceAreas : Mesh2D.Values (Mesh2D.Area ℚ) 8 := Vector.ofFn fun f => grid.interior[f].area
+
+example : faceAreas = #v[(1/2, -1/4), (1/2, -1/4), (1/2, -1/4), (1/2, -1/4),
+    (0, 1/2), (0, 1/2), (0, 1/2), (0, 1/2)] := by decide +kernel
+example : Mesh2D.scatter grid faceAreas (Vector.ofFn Fin.elim0) = #v[(0, 0), (0, 0), (0, 0), (0, 0)] := by
+  decide +kernel
+
+private def amount (u : Mesh2D.Values ℚ 4) := Fin.foldl 4 (fun sum i => sum + grid.volume[i] * u[i]) 0
+
+example : amount means = 5/4 := by decide +kernel
+example : amount (next (Periodic2D.advectionModel (1,1)) (upwind (Mesh2D.PeriodicMUSCL.dotPair (1,1)))) = 5/4 := by
+  decide +kernel
+example : amount (next Periodic2D.burgersModel Periodic2D.burgersTransfer) = 5/4 := by decide +kernel
 
 end CFDLean.Verification.ContractsGeometryPeriodic

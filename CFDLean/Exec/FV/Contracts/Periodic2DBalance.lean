@@ -60,6 +60,10 @@ theorem periodic2d_advection_balance (mode : Mode) (h : 2 ≤ N) (s : ℝ) (velo
     ∑ i : Fin (N * N), grid.volume[i] * next[i] = ∑ i : Fin (N * N), grid.volume[i] * u[i] :=
   periodic2d_step_balance _ _ _ _ rfl rfl rfl rfl (generated_volume_positive h s) _ _ dt u
 
+theorem burgersTransfer_eq_dispatch {α : Type} [Scalar α] :
+    burgersTransfer (α := α) = Internal.rusanovScalar2DProfile .periodicBurgers2D burgersModel
+      Scalar.burgersFlux (fun area value => (area.1 + area.2) * value) := rfl
+
 theorem periodic2d_burgers_balance (mode : Mode) (h : 2 ≤ N) (s dt : ℝ) (u : Values ℝ (N * N)) :
     let grid := realMesh h s
     let topology := generatedTopology N (fun n => (n : ℝ)) s

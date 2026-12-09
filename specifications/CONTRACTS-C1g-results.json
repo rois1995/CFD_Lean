@@ -38,7 +38,8 @@
         "CFDLean.Exec.FV.Contracts.generated_volume_positive",
         "CFDLean.Exec.FV.Contracts.generated_metric_closed",
         "CFDLean.Exec.FV.Contracts.periodic2d_advection_balance",
-        "CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance"
+        "CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance",
+        "CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch"
       ]
     },
     {

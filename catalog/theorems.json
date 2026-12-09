@@ -12901,6 +12901,19 @@
       ],
       "summary": "Periodic Burgers conserves weighted amount on the selected real Rusanov arithmetic profile.",
       "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic Burgers transfer equals the arithmetic profile selected by the driver for every scalar backend.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
     }
   ]
 }
