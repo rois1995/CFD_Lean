@@ -25,7 +25,9 @@ def instrument():
     else next
     if words then
       let bits := fun (cells : Array S) => cells.map fun cell => (coords cell).map Float.toBits
-      IO.println s!"words {i + 1} {reprStr (bits state.toArray, bits fs.toArray, bits bs.toArray)}"
+      let stdout ← IO.getStdout
+      stdout.putStrLn s!"words {i + 1} {reprStr (bits state.toArray, bits fs.toArray, bits bs.toArray)}"
+      stdout.flush
     faces""",
         "  line \"after\" (coords (amount state))\n  if dump then":
             "  line \"after\" (coords (amount state))\n  IO.println s!\"time_ns {(← IO.monoNanosNow) - start}\"\n  if dump then",
