@@ -11,7 +11,15 @@ abbrev eulerMinmodStep (γ dx dt : ℝ) (u : Fin n → CFDLean.Vector 3) :=
   (advancePeriodic (fun _ : Fin n => dx) 1 (eulerModel γ) (conservedComponents ℝ 3)
     (muscl Scalar.minmod) (fun i => #[i]) (rusanov (eulerModel γ) (1/2)) 0 dt u).get
 
-private theorem unitFace (γ : ℝ) (l r : CFDLean.Vector 3) :
+/-- Each half-cell sees its own exterior face and the same internal pair of selected traces. -/
+def eulerMinmodCFL (γ dx dt : ℝ) (u : Fin n → CFDLean.Vector 3) : Prop :=
+  ∀ c, let t := eulerMinmodTrace γ dx u
+    let speed := (eulerModel γ).speed 1
+    let internal := speed (t c false) (t c true)
+    dt*(speed (t (prevIdx c) true) (t c false) + internal) ≤ dx ∧
+    dt*(internal + speed (t c true) (t (nextIdx c) false)) ≤ dx
+
+theorem euler_unitFace (γ : ℝ) (l r : CFDLean.Vector 3) :
     rusanov (eulerModel γ) (1/2) 1 l r = FV1D.face (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) l r := by
   let m := FV1D.euler 1 2 γ abs Real.sqrt max
   funext k
@@ -37,7 +45,7 @@ theorem euler_minmod_step_profile (γ dx dt : ℝ) (hdx : 0 < dx) (u : Array (CF
   change u[c] - (dt/dx) • (rusanov _ _ _ (eulerMinmodTrace _ _ _ _ true)
     (eulerMinmodTrace _ _ _ _ false) - rusanov _ _ _ (eulerMinmodTrace _ _ _ _ true)
     (eulerMinmodTrace _ _ _ _ false)) = _
-  simp only [euler_minmod_selected γ dx hdx, Bool.false_eq_true, ite_false, ite_true, unitFace]
+  simp only [euler_minmod_selected γ dx hdx, Bool.false_eq_true, ite_false, ite_true, euler_unitFace]
   rfl
 
 end CFDLean.Exec.FV.Contracts
