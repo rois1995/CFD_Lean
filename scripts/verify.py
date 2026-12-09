@@ -87,7 +87,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "candidate"}
+                  "U5-generic-interval": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -2094,6 +2094,8 @@ def u5_e1im_ledger():
 U5_GENERIC_BASELINE = "934f0720330b9ca39f9e71e661bc92388184c8c9"
 U5_GENERIC_FREEZE = "13e3d8dcb78e32a9d469ebc9b9ec88a7da7833b4"
 U5_GENERIC_PROPOSAL = "specifications/KERNEL-UNIFY-U5-generic-interval-proposal.md"
+U5_GENERIC_ACCEPTED_HEAD = "99e7e33f56f5eb3249d02d0b05db3409824f857e"
+U5_GENERIC_ACCEPTANCE = "reviews/KERNEL-UNIFY/U5-Generic-Interval-Acceptance.md"
 U5_GENERIC_RESULTS = "specifications/KERNEL-UNIFY-U5-generic-interval-results.json"
 U5_GENERIC_BINDINGS = "specifications/KERNEL-UNIFY-U5-generic-interval-bindings.json"
 U5_GENERIC_BINDINGS_SHA256 = "dcbaea336013f1a3912d1de1dd6c1465dbb9c735908e4d2884bc0e3d69891a48"
@@ -2153,9 +2155,14 @@ def u5_generic_catalog_index():
     if proposal != git_blob(U5_GENERIC_FREEZE, U5_GENERIC_PROPOSAL):
         raise ValueError("U5 generic interval proposal differs from its frozen bytes")
     results = json.loads(read_source(U5_GENERIC_RESULTS))
-    if (results["scope"], results["baseline"], results["freeze_revision"], results["ledger"], results["status"]) != (
-            U5_GENERIC_PROPOSAL, U5_GENERIC_BASELINE, U5_GENERIC_FREEZE, U5_GENERIC_BINDINGS, "candidate"):
+    if (results["scope"], results["baseline"], results["freeze_revision"], results["ledger"]) != (
+            U5_GENERIC_PROPOSAL, U5_GENERIC_BASELINE, U5_GENERIC_FREEZE, U5_GENERIC_BINDINGS):
         raise ValueError("U5 generic interval result map differs from its binding scope")
+    if (results["status"], results["accepted_revision"], results["acceptance"]) != (
+            "accepted", U5_GENERIC_ACCEPTED_HEAD, U5_GENERIC_ACCEPTANCE):
+        raise ValueError("U5 generic interval result map differs from its accepted revision")
+    if U5_GENERIC_ACCEPTED_HEAD.encode() not in read_source(U5_GENERIC_ACCEPTANCE):
+        raise ValueError("U5 generic interval acceptance record lacks its reviewed revision")
     bindings = u5_generic_ledger()
     revision = bindings["source_revision"]
     lean_changes = subprocess.check_output(
@@ -3312,7 +3319,7 @@ def main(record_raw_types=False):
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
                                           U5_E1WB_ACCEPTANCE, U5_SHADOW_BINDINGS, U5_SHADOW_REPLAY,
                                           U5_SHADOW_ACCEPTANCE))
-    files.extend(ROOT / path for path in U5_SHADOW_SOURCES | U5_GENERIC_SOURCES | {U5_GENERIC_REPLAY})
+    files.extend(ROOT / path for path in U5_SHADOW_SOURCES | U5_GENERIC_SOURCES | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
