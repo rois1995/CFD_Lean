@@ -2091,6 +2091,29 @@ def u5_e1im_ledger():
     return bindings
 
 
+PRE_CI_CLEANUP = "d71f4cb950ea04fa178087ac6481e6473d2d7167"
+HISTORICAL_CERTIFICATE_WORKFLOWS = {
+    ".github/workflows/e1w-b-compiled.yml",
+    ".github/workflows/lean-verification.yml",
+    ".github/workflows/u5-e1im-replay.yml",
+    ".github/workflows/u5-e1wb-replay.yml",
+    ".github/workflows/u5-generic-interval.yml",
+    ".github/workflows/u5-shadow-replay.yml",
+}
+CURRENT_CERTIFICATE_WORKFLOWS = {
+    ".github/actions/certificate-replay/action.yml",
+    ".github/workflows/certificate-replay.yml",
+    ".github/workflows/lean-verification.yml",
+}
+
+
+def certificate_source(path):
+    # Accepted replay digests bind the workflow that produced the evidence.
+    if path in HISTORICAL_CERTIFICATE_WORKFLOWS:
+        return git_blob(PRE_CI_CLEANUP, path)
+    return read_source(path)
+
+
 U5_GENERIC_BASELINE = "934f0720330b9ca39f9e71e661bc92388184c8c9"
 U5_GENERIC_FREEZE = "13e3d8dcb78e32a9d469ebc9b9ec88a7da7833b4"
 U5_GENERIC_PROPOSAL = "specifications/KERNEL-UNIFY-U5-generic-interval-proposal.md"
@@ -2123,7 +2146,7 @@ def u5_generic_ledger():
 
 
 def u5_generic_live_match(path, expected):
-    active = read_source(path)
+    active = certificate_source(path)
     if path != "CFDLean.lean":
         return active == expected
     bindings = u5_generic_ledger()
@@ -2175,7 +2198,7 @@ def u5_generic_catalog_index():
         if hashlib.sha256(inherited).hexdigest().encode() != digest or not u5_generic_live_match(path, inherited):
             raise ValueError(f"U5 generic interval inherited dependency differs from the frozen baseline: {path}")
     for path, digest in bindings["active_sha256"].items():
-        source = read_source(path)
+        source = certificate_source(path)
         if source != git_blob(revision, path) or hashlib.sha256(source).hexdigest() != digest:
             raise ValueError(f"U5 generic interval active source differs from its pin: {path}")
     payload = read_source(U5_GENERIC_REPLAY)
@@ -2224,7 +2247,7 @@ def u5_shadow_ledger():
 
 def u5_shadow_live_match(path, expected):
     if path not in U5_SHADOW_ENTRYPOINTS:
-        return read_source(path) == expected
+        return certificate_source(path) == expected
     bindings = u5_shadow_ledger()
     successor = git_blob(bindings["source_revision"], path)
     return (expected == git_blob(U5_SHADOW_BASELINE, path)
@@ -2370,7 +2393,7 @@ def u5_e1wb_catalog_index():
         if hashlib.sha256(inherited).hexdigest().encode() != digest or not u5_e1wb_live_match(path, inherited):
             raise ValueError(f"U5 E1W-B inherited dependency differs from the frozen baseline: {path}")
     for path, digest in bindings["active_sha256"].items():
-        source = read_source(path)
+        source = certificate_source(path)
         if source != git_blob(revision, path) or hashlib.sha256(source).hexdigest() != digest:
             raise ValueError(f"U5 E1W-B replacement source differs from its pin: {path}")
     check_u5_e1wb_source_scope()
@@ -3319,7 +3342,9 @@ def main(record_raw_types=False):
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
                                           U5_E1WB_ACCEPTANCE, U5_SHADOW_BINDINGS, U5_SHADOW_REPLAY,
                                           U5_SHADOW_ACCEPTANCE, "reviews/KERNEL-UNIFY/U5-Acceptance.md"))
-    files.extend(ROOT / path for path in U5_SHADOW_SOURCES | U5_GENERIC_SOURCES | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
+    files.extend(ROOT / path for path in
+                 (U5_SHADOW_SOURCES | U5_GENERIC_SOURCES) - HISTORICAL_CERTIFICATE_WORKFLOWS
+                 | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
