@@ -20,6 +20,7 @@ def SelectedRoundTrip (u : Fin n → S) : Prop :=
   view.pack (view.unpack (u c)) = u c
 
 variable {coordinates stencil} in
+omit [AddCommGroup S] [Module ℝ S] in
 theorem lift_mean (u : Fin n → S) (roundTrip : SelectedRoundTrip model coordinates stencil u)
     (i : (mesh width 1).Incidence) :
     lift model coordinates firstOrder stencil (cellIndex width 1) (incidenceIndex width 1) u i = u i.1 := by
@@ -28,8 +29,9 @@ theorem lift_mean (u : Fin n → S) (roundTrip : SelectedRoundTrip model coordin
   dsimp only [firstOrder]
   have equal := roundTrip i.1
   dsimp only at equal
-  change (if _ then _ else _).get _ = _
-  split <;> simp [Vector.get, equal, mesh]
+  revert equal
+  cases model.variableMap <;> intro equal <;> simp only [mesh] <;> split <;>
+    simp [Vector.get] <;> exact equal
 
 variable (ops : RealStateOps model)
 include ops

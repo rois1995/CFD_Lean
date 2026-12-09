@@ -16,7 +16,7 @@ private def intervalModel : Model Rat Rat Rat where
   admissible := fun u => 0 ≤ u ∧ u ≤ 1
   testAdmissible := fun u => decide (0 ≤ u ∧ u ≤ 1)
 
-private def centeredStep {n : Nat} (u : Vector Rat n) :=
+private def centeredStep {n : Nat} (u : _root_.Vector Rat n) :=
   Periodic1D.advancePeriodic (fun _ => 1) 1 intervalModel (scalarComponents Rat)
     firstOrder (fun i => #[i]) (rusanov intervalModel (1/2)) 0 (1/2) u.get
 
