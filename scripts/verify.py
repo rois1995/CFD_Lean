@@ -3435,6 +3435,7 @@ def main(record_raw_types=False):
     files.extend(ROOT / path for path in (".github/workflows/fv-state-materialization.yml",
                                           "benchmarks/ReviewCases/euler2d_binary64_oracle.py"))
     files.append(ROOT / "reviews/KERNEL-UNIFY/E1E-Shared-Checker-Acceptance.md")
+    files.append(ROOT / "reviews/KERNEL-UNIFY/FV-State-Materialization-2D-Acceptance.md")
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
                                           U5_E1WB_ACCEPTANCE, U5_SHADOW_BINDINGS, U5_SHADOW_REPLAY,
