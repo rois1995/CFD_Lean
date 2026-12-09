@@ -12784,6 +12784,58 @@
       ],
       "summary": "The selected real Euler periodic SSPRK3 update preserves strict admissibility with three recomputed local CFL checks.",
       "source": "specifications/CONTRACTS-C1-results.json C1-SSP"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.witness_mem",
+      "id": "C2m-PATH",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Enumeration includes every typed witness for the selected binary64 FV1D path.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.available_iff",
+      "id": "C2m-PATH",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each available method family is witnessed on that exact path, and every witnessed family is available.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.available_nodup",
+      "id": "C2m-PATH",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A resolved path lists each matching C2m family at most once.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.unavailableReason_none_iff",
+      "id": "C2m-PATH",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The unavailability reason is absent exactly when a typed witness for that family exists.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-PATH"
     }
   ]
 }

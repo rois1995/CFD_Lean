@@ -512,6 +512,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Burgers.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "label": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "module": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/CertificateSelection.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Euler",
       "label": "CFDLean.Exec.FV.Contracts.Euler",
       "module": "CFDLean.Exec.FV.Contracts.Euler",
@@ -2122,6 +2129,13 @@
       "path": "CFDLean/Verification/ContractsC1SSP.lean"
     },
     {
+      "id": "CFDLean.Verification.ContractsCertificateSelection",
+      "label": "CFDLean.Verification.ContractsCertificateSelection",
+      "module": "CFDLean.Verification.ContractsCertificateSelection",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsCertificateSelection.lean"
+    },
+    {
       "id": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "label": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "module": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
@@ -3704,6 +3718,34 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "target": "CFDLean.Exec.E1.ShadowBurgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "target": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.Euler",
@@ -7094,6 +7136,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.ContractsCertificateSelection",
+      "target": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "target": "CFDLean.Exec.FV1D",
       "kind": "import",
@@ -9336,6 +9385,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsC1SSP",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsCertificateSelection",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"

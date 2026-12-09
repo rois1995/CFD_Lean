@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-981 promised theorems, grouped by layer.
+985 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 352 | 0 | 330 | 0 | 22 |
-| **Total** | 981 | 17 | 741 | 30 | 193 |
+| Execution | 356 | 0 | 334 | 0 | 22 |
+| **Total** | 985 | 17 | 745 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 771 |
+| FVM | 775 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (352)
+## Execution (356)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1146,3 +1146,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.ssprk3_mem` | C1-SSP | FVM | pending | The autonomous SSPRK3 tableau preserves a convex domain when the FE condition also holds at the blended third input. |
 | `CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible` | C1-SSP | FVM | pending | The selected real Euler periodic SSPRK2 update preserves strict admissibility with both local CFL checks. |
 | `CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible` | C1-SSP | FVM | pending | The selected real Euler periodic SSPRK3 update preserves strict admissibility with three recomputed local CFL checks. |
+| `CFDLean.Exec.FV.Contracts.Certification.witness_mem` | C2m-PATH | FVM | pending | Enumeration includes every typed witness for the selected binary64 FV1D path. |
+| `CFDLean.Exec.FV.Contracts.Certification.available_iff` | C2m-PATH | FVM | pending | Each available method family is witnessed on that exact path, and every witnessed family is available. |
+| `CFDLean.Exec.FV.Contracts.Certification.available_nodup` | C2m-PATH | FVM | pending | A resolved path lists each matching C2m family at most once. |
+| `CFDLean.Exec.FV.Contracts.Certification.unavailableReason_none_iff` | C2m-PATH | FVM | pending | The unavailability reason is absent exactly when a typed witness for that family exists. |

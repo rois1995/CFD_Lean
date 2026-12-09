@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-C2m-proposal.md",
-  "status": "frozen; implementation pending",
+  "status": "implementation pending independent acceptance",
   "baseline": "596787c637f365bb1233e57e6b3dcba9e8b4e092",
   "results": [
     {
@@ -12,7 +12,12 @@
         11,
         18
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Certification.witness_mem",
+        "CFDLean.Exec.FV.Contracts.Certification.available_iff",
+        "CFDLean.Exec.FV.Contracts.Certification.available_nodup",
+        "CFDLean.Exec.FV.Contracts.Certification.unavailableReason_none_iff"
+      ]
     },
     {
       "id": "C2m-INT",
