@@ -3390,6 +3390,8 @@ def main(record_raw_types=False):
                                               "reviews/MD-BURGERS-2D/Implementation_Evidence.md"))
     files.extend(ROOT / path for path in ("reviews/KERNEL-UNIFY/U1-driver-implementation.md", U2_ACCEPTANCE, U2_REPLAY))
     files.extend(ROOT / path for path in u4_helper_replays)
+    files.extend(ROOT / path for path in (".github/workflows/fv-state-materialization.yml",
+                                          "benchmarks/ReviewCases/euler2d_binary64_oracle.py"))
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
                                           U5_E1WB_ACCEPTANCE, U5_SHADOW_BINDINGS, U5_SHADOW_REPLAY,
