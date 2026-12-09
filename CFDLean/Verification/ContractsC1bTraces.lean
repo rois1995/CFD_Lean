@@ -33,4 +33,13 @@ example : let u : Fin 1 → State := fun _ => contact 2
           traces u 0 false = _root_.Vector.ofFn (contact 2) ∧
           traces u 0 true = _root_.Vector.ofFn (contact 2) := by decide +kernel
 
+private def profile (u : Fin 3 → State) (c : Fin 3) :=
+  FV1D.eulerCell .minmod (0 : ℚ) (Instances.euler 2 id).testAdmissible (Array.replicate 3 1)
+    (Array.ofFn u) (Fin.cast Array.size_ofFn.symm c)
+
+example : _root_.Vector.ofFn (profile values 1).1 = _root_.Vector.ofFn (values 1) ∧
+          _root_.Vector.ofFn (profile values 1).2 = _root_.Vector.ofFn (values 1) := by decide +kernel
+example : _root_.Vector.ofFn (profile wave 0).1 = _root_.Vector.ofFn (contact (3/2)) ∧
+          _root_.Vector.ofFn (profile wave 0).2 = _root_.Vector.ofFn (contact (5/2)) := by decide +kernel
+
 end CFDLean.Verification.ContractsC1bTraces

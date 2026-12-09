@@ -58,6 +58,7 @@ theorem euler_minmod_profile_pair (γ dx : ℝ) (hdx : 0 < dx) (u : Array (CFDLe
     (Array.replicate u.size dx) u γ Real.sqrt (eulerModel γ).testAdmissible c b
   simp only at side
   rw [width] at side
+  -- Both profiles select width-scaled MUSCL differences, so the two trace kernels reduce identically.
   have common (b : Bool) := (side b).symm.trans (selected γ dx hdx
     (FV1D.Compatibility.eulerProfileModel γ Real.sqrt (eulerModel γ).testAdmissible)
     rfl (Instances.euler_testAdmissible γ Real.sqrt) (fun i => u[i]) c b)
