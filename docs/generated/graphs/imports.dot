@@ -74,6 +74,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Burgers" [label="CFDLean.Exec.FV.Contracts.Burgers", layer="Exec", module="CFDLean.Exec.FV.Contracts.Burgers", path="CFDLean/Exec/FV/Contracts/Burgers.lean"];
   "CFDLean.Exec.FV.Contracts.Euler" [label="CFDLean.Exec.FV.Contracts.Euler", layer="Exec", module="CFDLean.Exec.FV.Contracts.Euler", path="CFDLean/Exec/FV/Contracts/Euler.lean"];
   "CFDLean.Exec.FV.Contracts.IndexedBalance" [label="CFDLean.Exec.FV.Contracts.IndexedBalance", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBalance", path="CFDLean/Exec/FV/Contracts/IndexedBalance.lean"];
+  "CFDLean.Exec.FV.Contracts.IndexedBoundary" [label="CFDLean.Exec.FV.Contracts.IndexedBoundary", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBoundary", path="CFDLean/Exec/FV/Contracts/IndexedBoundary.lean"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" [label="CFDLean.Exec.FV.Contracts.InvariantDomain", layer="Exec", module="CFDLean.Exec.FV.Contracts.InvariantDomain", path="CFDLean/Exec/FV/Contracts/InvariantDomain.lean"];
   "CFDLean.Exec.FV.Contracts.Periodic2DBalance" [label="CFDLean.Exec.FV.Contracts.Periodic2DBalance", layer="Exec", module="CFDLean.Exec.FV.Contracts.Periodic2DBalance", path="CFDLean/Exec/FV/Contracts/Periodic2DBalance.lean"];
   "CFDLean.Exec.FV.Contracts.PeriodicBindings" [label="CFDLean.Exec.FV.Contracts.PeriodicBindings", layer="Exec", module="CFDLean.Exec.FV.Contracts.PeriodicBindings", path="CFDLean/Exec/FV/Contracts/PeriodicBindings.lean"];
@@ -536,6 +537,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Euler" -> "CFDLean.Schemes.Euler.FV1DPositivity" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.FV.Contracts.IndexedBalance" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.IndexedBoundary" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.Contracts.Rusanov" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1020,6 +1022,7 @@ digraph {
   "CFDLean.Verification.ContractsC1SSP" -> "CFDLean.Exec.FV.Contracts.SSP" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsGeometry" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsGeometry" -> "CFDLean.Exec.FV.Contracts.IndexedBalance" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsGeometry" -> "CFDLean.Exec.FV.Contracts.IndexedBoundary" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsGeometry" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsGeometryPeriodic" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsGeometryPeriodic" -> "CFDLean.Exec.FV.Contracts.Periodic2DBalance" [kind="import", source_layer="Verification", target_layer="Exec"];

@@ -52,7 +52,10 @@
         9,
         17
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.indexed_advection_boundary",
+        "CFDLean.Exec.FV.Contracts.indexed_advection_constant"
+      ]
     }
   ],
   "reviewed_proposal_revision": "06879f72455e70bc4365faa98f5c44c1c5e9fd59"

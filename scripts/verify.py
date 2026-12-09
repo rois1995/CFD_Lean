@@ -3331,8 +3331,7 @@ def main(record_raw_types=False):
         if ([{k: v for k, v in row.items() if k != "declarations"} for row in current["results"]] !=
                 [{k: v for k, v in row.items() if k != "declarations"} for row in frozen["results"]]):
             raise ValueError(f"{milestone} claims differ from the frozen result map")
-        required = {row["id"] for row in frozen["results"]} if milestone == "C1" else {"C1g-BAL", "C1g-PER"}
-        if any(not row["declarations"] for row in current["results"] if row["id"] in required):
+        if any(not row["declarations"] for row in current["results"]):
             raise ValueError(f"Missing {milestone} result bindings")
         fv_indices[milestone] = catalog_index(milestone, current)
     check_c1_independence(fv_indices["C1"], rows)
