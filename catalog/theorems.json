@@ -12838,6 +12838,84 @@
       "source": "specifications/CONTRACTS-C1b-results.json C1b-TRACE"
     },
     {
+      "name": "CFDLean.Exec.FV.Contracts.advance_reconstructed_cell",
+      "id": "C1b-UPDATE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executed periodic scatter uses the four selected traces on the two external faces.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-UPDATE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.advance_reconstructed_halves",
+      "id": "C1b-UPDATE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Two half-width updates with one common internal transfer give exactly the assembled mean update.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-UPDATE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.advance_reconstructed_mem",
+      "id": "C1b-UPDATE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A convex domain contains the reconstructed mean update when it contains both subcell updates.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-UPDATE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_step_profile",
+      "id": "C1b-E",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The canonical real Euler minmod update agrees in every cell with the uniform FV1D driver profile.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_admissible",
+      "id": "C1b-E",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The two CFL bounds on selected traces imply strict updated Euler admissibility via C1 on the doubled line.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_profile_admissible",
+      "id": "C1b-E",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every updated mean of the uniform FV1D Euler minmod profile has strictly positive density and pressure under the two half-cell CFLs.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-E"
+    },
+    {
       "name": "CFDLean.Exec.FV.Contracts.uniform_muscl_profile",
       "id": "C1b-TVD",
       "milestone": "C1b",
