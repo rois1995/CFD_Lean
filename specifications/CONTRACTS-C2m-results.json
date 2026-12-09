@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-C2m-proposal.md",
-  "status": "proposed",
+  "status": "frozen; implementation pending",
   "baseline": "596787c637f365bb1233e57e6b3dcba9e8b4e092",
   "results": [
     {
@@ -72,5 +72,6 @@
       ],
       "declarations": []
     }
-  ]
+  ],
+  "reviewed_proposal_revision": "b4171349bfba97562e703685ef70544fb619e197"
 }
