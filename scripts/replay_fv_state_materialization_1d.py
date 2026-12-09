@@ -70,7 +70,7 @@ def qualify(baseline, candidate, folder):
         "euler-density-wave-graded", "burgers-sine-minmod", "advection-sine",
     )
     graded = json.loads(Path("cases/euler-density-wave.json").read_text())
-    graded["mesh"]["grading"] = dict(kind="geometric", ratio=1.25)
+    graded["mesh"]["grading"] = dict(kind="geometric", ratio=1.01)
     (folder / "euler-density-wave-graded.json").write_text(json.dumps(graded, indent=2) + "\n")
     for label in driver_cases:
         fixture = (folder if label.endswith("-graded") else Path("cases")) / f"{label}.json"
