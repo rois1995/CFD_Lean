@@ -1,0 +1,55 @@
+{
+  "scope": "specifications/CONTRACTS-C2m-proposal.md",
+  "status": "proposed",
+  "baseline": "596787c637f365bb1233e57e6b3dcba9e8b4e092",
+  "results": [
+    {
+      "id": "C2m-PATH",
+      "claim": "Witness-indexed selection for the four qualified binary64 method families and legacy coverage.",
+      "principles": [
+        1,
+        2,
+        11,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C2m-INT",
+      "claim": "Qualified dyadic bounds on accepted run prefixes and faithful rejection records.",
+      "principles": [
+        1,
+        2,
+        11,
+        14,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C2m-SHADOW",
+      "claim": "Checked weighted L1 shadow bounds and their evidence on the observed Burgers trajectory.",
+      "principles": [
+        1,
+        2,
+        11,
+        14,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C2m-RUN",
+      "claim": "Driver manifest ties reported bounds to run evidence and preserves old claims and output.",
+      "principles": [
+        1,
+        2,
+        11,
+        14,
+        15,
+        18
+      ],
+      "declarations": []
+    }
+  ]
+}
