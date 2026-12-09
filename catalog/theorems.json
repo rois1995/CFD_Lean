@@ -12511,6 +12511,32 @@
       ],
       "summary": "The shared FE and SSPRK3 evaluator relates each successful labelled slot.",
       "source": "specifications/KERNEL-UNIFY-U5-generic-interval-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.sharedEulerStep_compiled",
+      "id": "E1E-SHARED-COST",
+      "milestone": "E1E-shared",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The compiled shared Euler schedule stores each stage without changing its result.",
+      "source": "specifications/E1E-shared-checker-production-results.json E1E-SHARED-COST"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.checkSharedEuler_eq",
+      "id": "E1E-SHARED-REBIND",
+      "milestone": "E1E-shared",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared Euler checker returns exactly the accepted checker outcome.",
+      "source": "specifications/E1E-shared-checker-production-results.json E1E-SHARED-REBIND"
     }
   ]
 }

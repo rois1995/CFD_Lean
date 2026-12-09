@@ -87,7 +87,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "accepted"}
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -272,7 +272,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "b7cb1431b16560d779ef843e71883c6b7629bc174fcfd30f50b28cb76ccb8aca"
+RAW_TYPES_SHA256 = "9660a8d0e24b16b749742a6d9a3d08063eef0234aef22f784d10b04f65269f76"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -2166,6 +2166,27 @@ E1E_STAGE_PATH = "CFDLean/Exec/E1/EulerInterval.lean"
 E1E_STAGE_SHA256 = "7527ddbacd1efd951f1161ccb32b6e0d7ebc4dff2825e92851b60831dcdf0dbf"
 
 
+def e1e_shared_catalog_index():
+    scope = "specifications/E1E-shared-checker-production-proposal.md"
+    freeze = "2ec633eb2e17bd0ff5dd0728dc6eaaecbbef284b"
+    accepted = "7312b19899f0598b3ef9886f570b871cd79e57c3"
+    record = "reviews/KERNEL-UNIFY/E1E-Shared-Checker-Acceptance.md"
+    results = json.loads(read_source("specifications/E1E-shared-checker-production-results.json"))
+    if (read_source(scope) != git_blob(freeze, scope)
+            or (results["scope"], results["status"], results["baseline"], results["freeze_revision"],
+                results["accepted_revision"], results["acceptance"]) !=
+               (scope, "accepted", E1E_STAGE_BASELINE, freeze, accepted, record)
+            or accepted.encode() not in read_source(record)):
+        raise ValueError("E1E shared checker acceptance differs from its reviewed scope")
+    index = catalog_index("E1E-shared", results)
+    if index != {
+        "CFDLean.Exec.E1.Interval.sharedEulerStep_compiled": ("E1E-shared", "E1E-SHARED-COST"),
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_eq": ("E1E-shared", "E1E-SHARED-REBIND"),
+    }:
+        raise ValueError("E1E shared checker witness bindings differ from the accepted results")
+    return index
+
+
 def e1e_stage_live_match(expected, active):
     # Only the proved shared Euler stage specialization may occupy this insertion.
     start = b"-- Materialize each stage before later FE actions read its components.\n"
@@ -3298,6 +3319,7 @@ def main(record_raw_types=False):
     fv_indices["U5-E1W-B"] = u5_e1wb_catalog_index()
     fv_indices["U5-shadow"] = u5_shadow_catalog_index()
     fv_indices["U5-generic-interval"] = u5_generic_catalog_index()
+    fv_indices["E1E-shared"] = e1e_shared_catalog_index()
     check_u3_e1m_rational_sign(rows)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
     for milestone, index in [(m, catalog_index(m, r)) for m, r in
@@ -3392,6 +3414,7 @@ def main(record_raw_types=False):
     files.extend(ROOT / path for path in u4_helper_replays)
     files.extend(ROOT / path for path in (".github/workflows/fv-state-materialization.yml",
                                           "benchmarks/ReviewCases/euler2d_binary64_oracle.py"))
+    files.append(ROOT / "reviews/KERNEL-UNIFY/E1E-Shared-Checker-Acceptance.md")
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
                                           U5_E1WB_ACCEPTANCE, U5_SHADOW_BINDINGS, U5_SHADOW_REPLAY,
