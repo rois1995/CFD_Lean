@@ -370,7 +370,7 @@ cases as well as the shadow, precision, and scaling studies. The
 baseline and direct-restart tables above retain the original local
 measurements on Python 3.12.3 and Intel Core i7-9700. The earlier hosted
 192-bit replay is archived alongside the extended study.
-[Hosted workflow](../.github/workflows/e1w-e-study.yml) ·
+[Archived workflow commands](https://github.com/rois1995/CFD_Lean/blob/d71f4cb950ea04fa178087ac6481e6473d2d7167/.github/workflows/e1w-e-study.yml) ·
 [Earlier 192-bit replay](https://github.com/rois1995/CFD_Lean/actions/runs/47408874194/artifacts/15881227310)
 
 The `ubuntu-latest` replay jobs executed commit

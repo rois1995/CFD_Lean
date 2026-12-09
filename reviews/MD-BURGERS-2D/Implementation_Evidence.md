@@ -105,3 +105,18 @@ python3 scripts/replay_fv2d_continuity.py BASELINE_FV2D .lake/build/bin/fv2d 47c
 ```
 
 [Independent implementation acceptance](Implementation_Acceptance.md).
+
+## Hosted artifact digests
+
+[Archived workflow commands](https://github.com/rois1995/CFD_Lean/blob/d71f4cb950ea04fa178087ac6481e6473d2d7167/.github/workflows/periodic-burgers-study.yml).
+
+| Artifact | SHA-256 |
+| --- | --- |
+| [Sheared sine](https://github.com/rois1995/CFD_Lean/actions/runs/47407568804/artifacts/15882205721) | `9cee82977ec730b1a557cb5a49e7ba64a3735bc7183bbfebf0c492fcec74c229` |
+| [Sheared BJ shock](https://github.com/rois1995/CFD_Lean/actions/runs/47407568804/artifacts/15882135193) | `06beb306853e0d398c6d6032cd166408e216df8d9d0564f576a80d0ef297d3c3` |
+| [MUSCL sine](https://github.com/rois1995/CFD_Lean/actions/runs/47407568804/artifacts/15882071268) | `a7335691f20f65679114651b51dc26d9b2a5b6df7a2dbc9cb218ec06eb0de19f` |
+| [Sheared MUSCL sine](https://github.com/rois1995/CFD_Lean/actions/runs/47407568804/artifacts/15881483061) | `5061fef8b8a6732efb7616f76a06e087ccb5682496cfbcea498bcd6c1ef9599c` |
+| [First-order sine](https://github.com/rois1995/CFD_Lean/actions/runs/47407568804/artifacts/15881388282) | `87e733485a0de5cba0181d13ba0e0876d1fe531496ad1aa54dfe1180360e2198` |
+| [BJ sine](https://github.com/rois1995/CFD_Lean/actions/runs/47407568804/artifacts/15880594697) | `6efda06f6551fd2370a16b67359a30d995212f14788b4b6c0d7222df395e51fe` |
+| [Continuity](https://github.com/rois1995/CFD_Lean/actions/runs/47407568804/artifacts/15880573827) | `710b99a1822a660ad002ee22566207603693779ff84d37ae77af66203de9df38` |
+| [Sheared BJ sine](https://github.com/rois1995/CFD_Lean/actions/runs/47407568804/artifacts/15880264455) | `20f0ce6964f592911ed92f3d5893de295383fd372c1fe84a09986c5390d44c9a` |

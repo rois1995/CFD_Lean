@@ -63,3 +63,16 @@ byte for byte.
 | `advection2d-sine-cosine-sheared.json` | `e764778c32f7763521e7f42c8fed52cffc899457a636f931094de9b315ef3eec` | `71a598d3147db00aae8e6ce7bb6a7d61b79dd08f82b3c275a3ca6bb97c498271` |
 | `advection2d-sine-cosine-sheared-bj.json` | `e764778c32f7763521e7f42c8fed52cffc899457a636f931094de9b315ef3eec` | `e6d88fa51aaa04fb86ed8a98fdc33ab6a6907287868082fdbe857f273fac93b5` |
 | `advection2d-sine-cosine-sheared-muscl.json` | `e764778c32f7763521e7f42c8fed52cffc899457a636f931094de9b315ef3eec` | `7c13f68409d56c7bd4de0f156f1bb0a1f74dba0404646e69b2b691d1e910061f` |
+
+## Hosted artifact digests
+
+[Archived workflow commands](https://github.com/rois1995/CFD_Lean/blob/d71f4cb950ea04fa178087ac6481e6473d2d7167/.github/workflows/periodic-case-study.yml).
+
+| Artifact | SHA-256 |
+| --- | --- |
+| [Sheared BJ](https://github.com/rois1995/CFD_Lean/actions/runs/47348776164/artifacts/15856565151) | `4430e319dcff7f7cb6b8cf05ab9148b710f0465b24b24836cee48e133e1fef03` |
+| [Sheared first order](https://github.com/rois1995/CFD_Lean/actions/runs/47348776164/artifacts/15853395157) | `6d7093f2e6439ba9e132fe30f742c6ed5892befdfefe7eae44d7cb50c0f3940b` |
+| [MUSCL](https://github.com/rois1995/CFD_Lean/actions/runs/47348776164/artifacts/15852846315) | `ef08b734334c85f09aa18a6e7ca57f2ca95d3a383a81c8bc6d3ca9e28524da20` |
+| [Sheared MUSCL](https://github.com/rois1995/CFD_Lean/actions/runs/47348776164/artifacts/15851746191) | `44fdb3ea3f7867e2f6e5a8bd04d7289ee4d0f09862e189950523af1fb41d1c1a` |
+| [First order](https://github.com/rois1995/CFD_Lean/actions/runs/47348776164/artifacts/15851452670) | `e38acf8056c0309b038a66e605227e468b1f9ad440907c242e0aed2e1522eb7e` |
+| [BJ](https://github.com/rois1995/CFD_Lean/actions/runs/47348776164/artifacts/15851431281) | `e36d50cd260ca7b71bd766406f9053255193c95e36903d79c746ac4d7834e6ff` |

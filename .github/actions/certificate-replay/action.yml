@@ -1,0 +1,174 @@
+name: Accepted native certificate replays
+description: Compiled and oracle comparisons for E1, E1P, E1S, E1M, E1I-B, E1I-M and E1E.
+inputs:
+  base:
+    description: Base revision for the historical E1I-B paired qualification trigger.
+    required: false
+runs:
+  using: composite
+  steps:
+  - name: Replay the shared E1 native binding
+    id: u3-e1-replay
+    shell: bash
+    run: |
+      set -euo pipefail
+      ~/.elan/bin/lake build --wfail e1NativeReplay e1SharedReplay
+      PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared.py | tee "$RUNNER_TEMP/u3-e1-native-replay.json"
+  - name: Upload the U3 E1 native replay report
+    if: ${{ !cancelled() && steps.u3-e1-replay.outcome == 'success' }}
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: u3-e1-native-replay
+      path: ${{ runner.temp }}/u3-e1-native-replay.json
+  - name: Replay the shared E1P native binding
+    id: u3-e1p-replay
+    env:
+      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+    shell: bash
+    run: |
+      set -euo pipefail
+      ~/.elan/bin/lake build --wfail e1PropagationReplay e1SharedPropagationReplay
+      PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared_propagation.py "$CANDIDATE" > "$RUNNER_TEMP/u3-e1p-native-replay.json"
+  - name: Upload the U3 E1P native replay report
+    if: ${{ !cancelled() && steps.u3-e1p-replay.outcome == 'success' }}
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: u3-e1p-native-replay
+      path: ${{ runner.temp }}/u3-e1p-native-replay.json
+  - name: Replay the shared E1S native binding
+    id: u3-e1s-replay
+    env:
+      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+    shell: bash
+    run: |
+      set -euo pipefail
+      ~/.elan/bin/lake build --wfail e1SSPRK3Replay e1SharedSSPRK3Replay fv1d
+      PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared_ssprk3.py "$CANDIDATE" > "$RUNNER_TEMP/u3-e1s-native-replay.json"
+  - name: Upload the U3 E1S native replay report
+    if: ${{ !cancelled() && steps.u3-e1s-replay.outcome == 'success' }}
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: u3-e1s-native-replay
+      path: ${{ runner.temp }}/u3-e1s-native-replay.json
+  - name: Replay the shared E1M native binding
+    id: u3-e1m-replay
+    env:
+      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+    shell: bash
+    run: |
+      set -euo pipefail
+      ~/.elan/bin/lake build --wfail e1LimiterReplay e1SharedLimiterReplay
+      PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared_limiter.py "$CANDIDATE" > "$RUNNER_TEMP/u3-e1m-native-replay.json"
+  - name: Upload the U3 E1M native replay report
+    if: ${{ !cancelled() && steps.u3-e1m-replay.outcome == 'success' }}
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: u3-e1m-native-replay
+      path: ${{ runner.temp }}/u3-e1m-native-replay.json
+  - name: Replay the shared E1I-B native binding
+    id: u3-e1i-b-replay
+    env:
+      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+    shell: bash
+    run: |
+      set -euo pipefail
+      ~/.elan/bin/lake build --wfail e1IntervalReplay e1SharedIntervalReplay
+      PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared_interval.py "$CANDIDATE" > "$RUNNER_TEMP/u3-e1i-b-native-replay.json"
+  - name: Upload the U3 E1I-B native replay report
+    if: ${{ !cancelled() && steps.u3-e1i-b-replay.outcome == 'success' }}
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: u3-e1i-b-native-replay
+      path: ${{ runner.temp }}/u3-e1i-b-native-replay.json
+  - name: Compare the U5 direct E1I-B checker with its pinned U4 control
+    id: u5-e1i-b-replay
+    env:
+      BASE_SHA: ${{ inputs.base }}
+      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+    shell: bash
+    run: |
+      set -euo pipefail
+      if [[ -n "$BASE_SHA" ]] && git diff --quiet "$BASE_SHA" HEAD -- \
+        CFDLean/Exec/E1/SharedInterval.lean CFDLean/Exec/E1/BurgersIntervalRelation.lean \
+        CFDLean/Exec/E1/DyadicRelation.lean CFDLean/Exec/FV/KernelRelation.lean \
+        CFDLean/Exec/FV/TableauRelation.lean benchmarks/E1DirectIntervalReplay.lean scripts/replay_u5_e1ib.py; then
+        exit 0
+      fi
+      export PATH="$HOME/.elan/bin:$PATH"
+      revision=$(PYTHONPATH=scripts python3 -c 'from replay_u5_e1ib import BASELINE; print(BASELINE)')
+      baseline="$RUNNER_TEMP/cfdlean-u5-e1ib-baseline"
+      git worktree add --detach "$baseline" "$revision"
+      cmp lean-toolchain "$baseline/lean-toolchain"
+      cmp lake-manifest.json "$baseline/lake-manifest.json"
+      mkdir -p "$baseline/.lake"
+      ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
+      cp benchmarks/E1DirectIntervalReplay.lean "$baseline/benchmarks/"
+      PYTHONPATH=scripts python3 -c 'from replay_u5_e1ib import REGISTRATION; import sys; sys.stdout.buffer.write(REGISTRATION)' >> "$baseline/lakefile.toml"
+      lake build --wfail e1IntervalReplay e1SharedIntervalReplay e1DirectIntervalReplay
+      (cd "$baseline" && lake build --wfail e1SharedIntervalReplay e1DirectIntervalReplay)
+      python3 scripts/replay_u5_e1ib.py "$CANDIDATE" "$baseline" > "$RUNNER_TEMP/u5-e1i-b-paired-replay.json"
+      echo "available=true" >> "$GITHUB_OUTPUT"
+  - name: Upload the U5 E1I-B paired replay
+    if: ${{ !cancelled() && steps.u5-e1i-b-replay.outputs.available == 'true' }}
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: u5-e1i-b-paired-replay
+      path: ${{ runner.temp }}/u5-e1i-b-paired-replay.json
+  - name: Build the reference imports for the interval driver comparisons
+    shell: bash
+    run: |
+      set -euo pipefail
+      reference="$RUNNER_TEMP/certificate-driver-reference"
+      git worktree add --detach "$reference" ab7976a057b94e028db196fe02139593192d35e3
+      cmp lean-toolchain "$reference/lean-toolchain"
+      cmp lake-manifest.json "$reference/lake-manifest.json"
+      mkdir -p "$reference/.lake"
+      ln -s "$GITHUB_WORKSPACE/.lake/packages" "$reference/.lake/packages"
+      (cd "$reference" && lake build --wfail +Driver +CaseFile +FV1DUnifiedDriver \
+        +CFDLean.Exec.E1.IntervalLimiter +CFDLean.Exec.E1.SSPRK3Checker)
+  - name: Replay the shared E1I-M native and case-only driver binding
+    id: u3-e1i-m-replay
+    env:
+      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+    shell: bash
+    run: |
+      set -euo pipefail
+      ~/.elan/bin/lake build --wfail e1IntervalLimiterReplay e1SharedIntervalLimiterReplay fv1d
+      e1im_baseline=$(mktemp -d)
+      git show f380a64a615e035c7b071a01c9c461ffe8253057:RunOutput.lean > "$e1im_baseline/RunOutput.lean"
+      git show f380a64a615e035c7b071a01c9c461ffe8253057:FVMain.lean > "$e1im_baseline/FVMain.lean"
+      e1im_lean_path=$(cd "$RUNNER_TEMP/certificate-driver-reference" && "$HOME/.elan/bin/lake" env printenv LEAN_PATH)
+      LEAN_PATH="$e1im_lean_path" ~/.elan/bin/lean --root="$e1im_baseline" \
+        -o "$e1im_baseline/RunOutput.olean" "$e1im_baseline/RunOutput.lean"
+      PATH="$HOME/.elan/bin:$PATH" LEAN_PATH="$e1im_baseline:$e1im_lean_path" \
+        python3 scripts/replay_e1_shared_interval_limiter.py "$CANDIDATE" \
+        "$e1im_baseline/FVMain.lean" "$HOME/.elan/bin/lean" > "$RUNNER_TEMP/u3-e1i-m-native-replay.json"
+  - name: Upload the U3 E1I-M native and driver replay report
+    if: ${{ !cancelled() && steps.u3-e1i-m-replay.outcome == 'success' }}
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: u3-e1i-m-native-replay
+      path: ${{ runner.temp }}/u3-e1i-m-native-replay.json
+  - name: Replay the shared E1E native and case-only driver binding
+    id: u3-e1e-replay
+    env:
+      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+    shell: bash
+    run: |
+      set -euo pipefail
+      ~/.elan/bin/lake build --wfail e1EulerIntervalReplay e1SharedEulerIntervalReplay fv1d
+      e1e_baseline=$(mktemp -d)
+      git show 1cc3a42f38a24d7f77d655106a185441ac805ace:RunOutput.lean > "$e1e_baseline/RunOutput.lean"
+      git show 1cc3a42f38a24d7f77d655106a185441ac805ace:FVMain.lean > "$e1e_baseline/FVMain.lean"
+      e1e_lean_path=$(cd "$RUNNER_TEMP/certificate-driver-reference" && "$HOME/.elan/bin/lake" env printenv LEAN_PATH)
+      LEAN_PATH="$e1e_lean_path" ~/.elan/bin/lean --root="$e1e_baseline" \
+        -o "$e1e_baseline/RunOutput.olean" "$e1e_baseline/RunOutput.lean"
+      PATH="$HOME/.elan/bin:$PATH" LEAN_PATH="$e1e_baseline:$e1e_lean_path" \
+        python3 scripts/replay_e1_shared_euler_interval.py "$CANDIDATE" \
+        "$e1e_baseline/FVMain.lean" "$HOME/.elan/bin/lean" > "$RUNNER_TEMP/u3-e1e-native-replay.json"
+  - name: Upload the U3 E1E native and driver replay report
+    if: ${{ !cancelled() && steps.u3-e1e-replay.outcome == 'success' }}
+    uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+    with:
+      name: u3-e1e-native-replay
+      path: ${{ runner.temp }}/u3-e1e-native-replay.json

@@ -90,3 +90,7 @@ python3 benchmarks/ReviewCases/e1w_b_compiled_replay.py --write-words /tmp/e1w-b
 .lake/build/bin/e1WBReplay /tmp/e1w-b.words > /tmp/e1w-b.prefixes
 python3 benchmarks/ReviewCases/e1w_b_compiled_replay.py --compare /tmp/e1w-b.prefixes
 ```
+
+The [proposal replay artifact](https://github.com/rois1995/CFD_Lean/actions/runs/47408833283/artifacts/15882235125)
+has SHA-256 `f0f6def527519098cd1812564694ae4bab27642dad8041fddd59c6e3b0c91b89`.
+[Archived workflow commands](https://github.com/rois1995/CFD_Lean/blob/d71f4cb950ea04fa178087ac6481e6473d2d7167/.github/workflows/e1w-b-proposal.yml).
