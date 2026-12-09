@@ -1,0 +1,19 @@
+{
+  "scope": "specifications/E1E-shared-checker-production-proposal.md",
+  "status": "proposed",
+  "baseline": "e9a9722259a5741fc3997c0d9712244f2e96b534",
+  "results": [
+    {
+      "id": "E1E-SHARED-COST",
+      "claim": "Attribute full-trajectory E1E cost by phase and qualify the shared checker against the accepted same-runner native performance gate.",
+      "principles": [7, 11, 12, 14, 17, 18],
+      "declarations": []
+    },
+    {
+      "id": "E1E-SHARED-REBIND",
+      "claim": "Rebind the production E1E certificate to the shared checker with unchanged complete outcomes, pins and driver scope.",
+      "principles": [1, 2, 7, 10, 11, 12, 14, 17, 18],
+      "declarations": []
+    }
+  ]
+}
