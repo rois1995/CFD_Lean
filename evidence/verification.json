@@ -279,7 +279,9 @@
     "CFDLean.Exec.EulerTraces",
     "CFDLean.Exec.FV.AdvectionRefinement",
     "CFDLean.Exec.FV.CellRates",
+    "CFDLean.Exec.FV.Contracts.Burgers",
     "CFDLean.Exec.FV.Contracts.InvariantDomain",
+    "CFDLean.Exec.FV.Contracts.PeriodicBindings",
     "CFDLean.Exec.FV.Contracts.Rusanov",
     "CFDLean.Exec.FV.EulerCompatibility",
     "CFDLean.Exec.FV.Fixed2DCompatibility",
@@ -503,6 +505,7 @@
     "CFDLean.Verification.BurgersE0cChallenge",
     "CFDLean.Verification.BurgersE0cVerify",
     "CFDLean.Verification.ContractsC1",
+    "CFDLean.Verification.ContractsC1Burgers",
     "CFDLean.Verification.FV1DNonuniformArrayChallenge",
     "CFDLean.Verification.FV1DNonuniformArrayVerify",
     "CFDLean.Verification.FV1DNonuniformChallenge",
@@ -518,9 +521,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 9874,
+    "roots": 9891,
     "unsafe_reached": [],
-    "visited": 70198
+    "visited": 70215
   },
   "source_modules": {
     "CFDLean": {
@@ -815,9 +818,17 @@
       "path": "CFDLean/Exec/FV/CellRates.lean",
       "sha256": "9b704741745367b7c700af92b4c0f2eab1248e2dc6e5aaa37517a378b88ec1cf"
     },
+    "CFDLean.Exec.FV.Contracts.Burgers": {
+      "path": "CFDLean/Exec/FV/Contracts/Burgers.lean",
+      "sha256": "c0b5d912df119b49a8d44ab4a883564708227c833a04af2e9f8ed14be810a439"
+    },
     "CFDLean.Exec.FV.Contracts.InvariantDomain": {
       "path": "CFDLean/Exec/FV/Contracts/InvariantDomain.lean",
       "sha256": "d9bdfb0b69b31b7bb0e6a2a1c070764e13d381a7e3844384af92caa55ea6b72b"
+    },
+    "CFDLean.Exec.FV.Contracts.PeriodicBindings": {
+      "path": "CFDLean/Exec/FV/Contracts/PeriodicBindings.lean",
+      "sha256": "5a0336e2500e1efac63a675b18f4c5b341047717bf1b7836542b624e23d324c4"
     },
     "CFDLean.Exec.FV.Contracts.Rusanov": {
       "path": "CFDLean/Exec/FV/Contracts/Rusanov.lean",
@@ -1710,6 +1721,10 @@
     "CFDLean.Verification.ContractsC1": {
       "path": "CFDLean/Verification/ContractsC1.lean",
       "sha256": "9f7da52d48e9289effb152d9f7ae844cf9f8ffb94cbb243b18c84cddf0cddf5e"
+    },
+    "CFDLean.Verification.ContractsC1Burgers": {
+      "path": "CFDLean/Verification/ContractsC1Burgers.lean",
+      "sha256": "4ecd3c4e262b03fcbaf62b28ef665daa05e4294555b2021df7f9dd59b13c81d6"
     },
     "CFDLean.Verification.FV1DNonuniformArrayChallenge": {
       "path": "CFDLean/Verification/FV1DNonuniformArrayChallenge.lean",
@@ -55318,6 +55333,222 @@
       "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] (model : CFDLean.Exec.FV.Model \u211d \u211d S) (area : \u211d)\n  (left right : S),\n  CFDLean.Exec.FV.Contracts.barState model area left right =\n    if model.speed area left right = 0 then left\n    else\n      (1 / 2) \u2022 (left + right) -\n        (1 / (2 * model.speed area left right)) \u2022 (model.flux area right - model.flux area left)",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.burgersStep": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.uniformStep",
+        "CFDLean.Exec.FV.Instances.burgers",
+        "CFDLean.Exec.FV.scalarComponents"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "name": "CFDLean.Exec.FV.Contracts.burgersStep",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192 \u211d \u2192 \u211d \u2192 (Fin n \u2192 \u211d) \u2192 Fin n \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.burgersStep.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.uniformStep",
+        "CFDLean.Exec.FV.Contracts.burgersStep",
+        "CFDLean.Exec.FV.Instances.burgers",
+        "CFDLean.Exec.FV.scalarComponents"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "name": "CFDLean.Exec.FV.Contracts.burgersStep.eq_1",
+      "raw_type": "\u2200 {n : Nat} (dx dt : Real) (u : Fin n \u2192 Real),\n  Eq (CFDLean.Exec.FV.Contracts.burgersStep dx dt u)\n    (CFDLean.Exec.FV.Contracts.uniformStep CFDLean.Exec.FV.Instances.burgers (CFDLean.Exec.FV.scalarComponents Real) dx\n      dt u)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (dx dt : \u211d) (u : Fin n \u2192 \u211d),\n  CFDLean.Exec.FV.Contracts.burgersStep dx dt u =\n    CFDLean.Exec.FV.Contracts.uniformStep CFDLean.Exec.FV.Instances.burgers (CFDLean.Exec.FV.scalarComponents \u211d) dx dt u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.burgers_balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.model",
+        "CFDLean.Exec.FV.Contracts.uniformStep_balance",
+        "CFDLean.Exec.FV.Contracts.burgersStep",
+        "CFDLean.Exec.FV.scalarComponents",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.ops"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "name": "CFDLean.Exec.FV.Contracts.burgers_balance",
+      "raw_type": "\u2200 {n : Nat} (dx dt : Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    \u2200 (u : Fin n \u2192 Real) (observe : LinearMap (RingHom.id Real) Real Real),\n      And\n        (Eq (Finset.univ.sum fun c => HSMul.hSMul dx (CFDLean.Exec.FV.Contracts.burgersStep dx dt u c))\n          (Finset.univ.sum fun c => HSMul.hSMul dx (u c)))\n        (Eq\n          (Finset.univ.sum fun c =>\n            HMul.hMul dx (DFunLike.coe observe (CFDLean.Exec.FV.Contracts.burgersStep dx dt u c)))\n          (Finset.univ.sum fun c => HMul.hMul dx (DFunLike.coe observe (u c))))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (dx dt : \u211d),\n  0 < dx \u2192\n    \u2200 (u : Fin n \u2192 \u211d) (observe : \u211d \u2192\u2097[\u211d] \u211d),\n      \u2211 c, dx \u2022 CFDLean.Exec.FV.Contracts.burgersStep dx dt u c = \u2211 c, dx \u2022 u c \u2227\n        \u2211 c, dx * observe (CFDLean.Exec.FV.Contracts.burgersStep dx dt u c) = \u2211 c, dx * observe (u c)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.burgers_bar_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.physicalFlux._proof_1",
+        "CFDLean.Exec.FV.Model.flux",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.unitFlux",
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "CFDLean.Exec.FV.Contracts.barState",
+        "CFDLean.Exec.FV.Contracts.barState._proof_1",
+        "CFDLean.Exec.instScalarReal",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.unitSpeed",
+        "CFDLean.Exec.FV.Model.speed",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.model",
+        "CFDLean.Exec.FV.Instances.burgers",
+        "CFDLean.Burgers.Rusanov.abs_mean_le_waveSpeed",
+        "CFDLean.Burgers.physicalFlux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "name": "CFDLean.Exec.FV.Contracts.burgers_bar_mem",
+      "raw_type": "\u2200 {m M L R : Real},\n  Membership.mem (Set.Icc m M) L \u2192\n    Membership.mem (Set.Icc m M) R \u2192\n      LT.lt (OfNat.ofNat 0) (CFDLean.Exec.FV.Instances.burgers.speed (OfNat.ofNat 1) L R) \u2192\n        Membership.mem (Set.Icc m M)\n          (CFDLean.Exec.FV.Contracts.barState CFDLean.Exec.FV.Instances.burgers (OfNat.ofNat 1) L R)",
+      "root": true,
+      "type": "\u2200 {m M L R : \u211d},\n  L \u2208 Set.Icc m M \u2192\n    R \u2208 Set.Icc m M \u2192\n      0 < CFDLean.Exec.FV.Instances.burgers.speed 1 L R \u2192\n        CFDLean.Exec.FV.Contracts.barState CFDLean.Exec.FV.Instances.burgers 1 L R \u2208 Set.Icc m M",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.burgers_bounds": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.zeroFlux",
+        "CFDLean.Exec.FV.Contracts.SelectedRoundTrip.match_1",
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.nextIdx_prevIdx",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.unitSpeed",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.FV.Model.speed",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.model",
+        "CFDLean.Exec.FV.Contracts.burgersStep",
+        "CFDLean.Exec.FV.Contracts.burgers_bar_mem",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Exec.FV.scalarComponents",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.ops",
+        "CFDLean.Exec.FV.Contracts.advance_rusanov_mem",
+        "CFDLean.Exec.FV.Components.unpack"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "name": "CFDLean.Exec.FV.Contracts.burgers_bounds",
+      "raw_type": "\u2200 {n : Nat} (dx dt : Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      \u2200 (u : Fin n \u2192 Real) (m M : Real),\n        (\u2200 (i : Fin n),\n            LE.le\n              (HMul.hMul (OfNat.ofNat 2)\n                (HMul.hMul dt (CFDLean.Burgers.Rusanov.waveSpeed (u i) (u (CFDLean.Exec.nextIdx i)))))\n              dx) \u2192\n          (\u2200 (i : Fin n), LE.le m (u i)) \u2192\n            (\u2200 (i : Fin n), LE.le (u i) M) \u2192\n              \u2200 (c : Fin n), Membership.mem (Set.Icc m M) (CFDLean.Exec.FV.Contracts.burgersStep dx dt u c)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (dx dt : \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      \u2200 (u : Fin n \u2192 \u211d) (m M : \u211d),\n        (\u2200 (i : Fin n), 2 * (dt * CFDLean.Burgers.Rusanov.waveSpeed (u i) (u (CFDLean.Exec.nextIdx i))) \u2264 dx) \u2192\n          (\u2200 (i : Fin n), m \u2264 u i) \u2192\n            (\u2200 (i : Fin n), u i \u2264 M) \u2192 \u2200 (c : Fin n), CFDLean.Exec.FV.Contracts.burgersStep dx dt u c \u2208 Set.Icc m M",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.burgers_profile_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.unitFlux",
+        "CFDLean.Exec.FV1D.burgers",
+        "CFDLean.Exec.FV.Contracts.SelectedRoundTrip.match_1",
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "CFDLean.Exec.FV.Contracts.uniformStep_refines",
+        "CFDLean.Burgers.fv1d_step_eq",
+        "CFDLean.Burgers.Schemes.RusanovForwardEuler.step",
+        "CFDLean.Exec.FV.Contracts.burgersStep.eq_1",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.instScalarReal",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.unitSpeed",
+        "CFDLean.Exec.FV1D.samples",
+        "CFDLean.Exec.eulerStepArray",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.FV.Contracts.uniformStep",
+        "CFDLean.FV1D.step",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.model",
+        "CFDLean.Exec.FV.Contracts.burgersStep",
+        "CFDLean.Exec.FV1D.burgers_refines",
+        "CFDLean.Exec.FV.Instances.burgers",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Burgers.physicalFlux",
+        "CFDLean.Exec.FV.scalarComponents",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.ops",
+        "CFDLean.Exec.FV.Components.unpack",
+        "CFDLean.Exec.FV1D.stepArray",
+        "CFDLean.Periodic.zmodGrid"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "name": "CFDLean.Exec.FV.Contracts.burgers_profile_eq",
+      "raw_type": "\u2200 {N : Nat} [NeZero N] (dx dt : Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      \u2200 (u : ZMod N \u2192 Real),\n        Eq (Array.ofFn (CFDLean.Exec.FV.Contracts.burgersStep dx dt fun j => u j.val.cast))\n          (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt (CFDLean.Exec.FV1D.samples u))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} [NeZero N] (dx dt : \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      \u2200 (u : ZMod N \u2192 \u211d),\n        Array.ofFn (CFDLean.Exec.FV.Contracts.burgersStep dx dt fun j => u \u2191\u2191j) =\n          CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt (CFDLean.Exec.FV1D.samples u)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.burgers_step_bounds": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.unitFlux",
+        "CFDLean.Exec.FV.Contracts.SelectedRoundTrip.match_1",
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "CFDLean.Exec.FV.Contracts.uniformStep_refines",
+        "CFDLean.Burgers.fv1d_step_eq",
+        "CFDLean.Burgers.Schemes.RusanovForwardEuler.step",
+        "CFDLean.Exec.FV.Contracts.burgersStep.eq_1",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.instScalarReal",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.unitSpeed",
+        "CFDLean.Burgers.Schemes.RusanovForwardEuler.grid",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.FV.Contracts.uniformStep",
+        "CFDLean.FV1D.step",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.model",
+        "CFDLean.Exec.FV.Contracts.burgersStep",
+        "CFDLean.Exec.FV.Instances.burgers",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.Contracts.burgers_bounds",
+        "CFDLean.Burgers.physicalFlux",
+        "CFDLean.Periodic.Grid.next",
+        "CFDLean.Exec.FV.scalarComponents",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.ops",
+        "CFDLean.Exec.FV.Components.unpack",
+        "CFDLean.Periodic.zmodGrid",
+        "CFDLean.Exec.natCast_nextIdx"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "name": "CFDLean.Exec.FV.Contracts.burgers_step_bounds",
+      "raw_type": "\u2200 {N : Nat} [inst : NeZero N] (dx dt : Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      \u2200 (u : ZMod N \u2192 Real) (m M : Real),\n        (\u2200 (i : ZMod N),\n            LE.le\n              (HMul.hMul (OfNat.ofNat 2)\n                (HMul.hMul dt\n                  (CFDLean.Burgers.Rusanov.waveSpeed (u i)\n                    (u (DFunLike.coe CFDLean.Burgers.Schemes.RusanovForwardEuler.grid.next i)))))\n              dx) \u2192\n          (\u2200 (j : ZMod N), LE.le m (u j)) \u2192\n            (\u2200 (j : ZMod N), LE.le (u j) M) \u2192\n              \u2200 (i : ZMod N),\n                And (LE.le m (CFDLean.Burgers.Schemes.RusanovForwardEuler.step dx dt u i))\n                  (LE.le (CFDLean.Burgers.Schemes.RusanovForwardEuler.step dx dt u i) M)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} [inst : NeZero N] (dx dt : \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      \u2200 (u : ZMod N \u2192 \u211d) (m M : \u211d),\n        (\u2200 (i : ZMod N),\n            2 *\n                (dt *\n                  CFDLean.Burgers.Rusanov.waveSpeed (u i)\n                    (u (CFDLean.Burgers.Schemes.RusanovForwardEuler.grid.next i))) \u2264\n              dx) \u2192\n          (\u2200 (j : ZMod N), m \u2264 u j) \u2192\n            (\u2200 (j : ZMod N), u j \u2264 M) \u2192\n              \u2200 (i : ZMod N),\n                m \u2264 CFDLean.Burgers.Schemes.RusanovForwardEuler.step dx dt u i \u2227\n                  CFDLean.Burgers.Schemes.RusanovForwardEuler.step dx dt u i \u2264 M",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.lift_mean": {
       "axioms": [
         "propext",
@@ -55478,6 +55709,150 @@
       "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (area : Real) (left right : S),\n      Eq (model.speed area left right) (OfNat.ofNat 0) \u2192\n        Eq (CFDLean.Exec.FV.rusanov model (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) area left right)\n          (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))\n            (HAdd.hAdd (model.flux area left) (model.flux area right)))",
       "root": true,
       "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (area : \u211d) (left right : S),\n      model.speed area left right = 0 \u2192\n        CFDLean.Exec.FV.rusanov model (1 / 2) area left right = (1 / 2) \u2022 (model.flux area left + model.flux area right)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.uniformStep": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Contracts.uniformStep._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "name": "CFDLean.Exec.FV.Contracts.uniformStep",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192 {n : \u2115} \u2192 CFDLean.Exec.FV.Model \u211d \u211d S \u2192 CFDLean.Exec.FV.Components \u211d S \u2192 \u211d \u2192 \u211d \u2192 (Fin n \u2192 S) \u2192 Fin n \u2192 S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.uniformStep._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "name": "CFDLean.Exec.FV.Contracts.uniformStep._proof_1",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(1 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.uniformStep.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
+        "CFDLean.Exec.FV.Contracts.uniformStep",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Contracts.uniformStep._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "name": "CFDLean.Exec.FV.Contracts.uniformStep.eq_1",
+      "raw_type": "\u2200 {S : Type} {n : Nat} (model : CFDLean.Exec.FV.Model Real Real S) (coordinates : CFDLean.Exec.FV.Components Real S)\n  (dx dt : Real) (u : Fin n \u2192 S),\n  Eq (CFDLean.Exec.FV.Contracts.uniformStep model coordinates dx dt u)\n    (CFDLean.Exec.FV.Periodic1D.advancePeriodic (fun x => dx) (OfNat.ofNat 1) model coordinates\n        CFDLean.Exec.FV.firstOrder (fun i => (List.cons i List.nil).toArray)\n        (CFDLean.Exec.FV.rusanov model (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))) (OfNat.ofNat 0) dt u).get",
+      "root": true,
+      "type": "\u2200 {S : Type} {n : \u2115} (model : CFDLean.Exec.FV.Model \u211d \u211d S) (coordinates : CFDLean.Exec.FV.Components \u211d S) (dx dt : \u211d)\n  (u : Fin n \u2192 S),\n  CFDLean.Exec.FV.Contracts.uniformStep model coordinates dx dt u =\n    (CFDLean.Exec.FV.Periodic1D.advancePeriodic (fun x => dx) 1 model coordinates CFDLean.Exec.FV.firstOrder\n        (fun i => #[i]) (CFDLean.Exec.FV.rusanov model (1 / 2)) 0 dt u).get",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.uniformStep_balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Periodic1D.incidenceIndex",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.zero",
+        "CFDLean.Exec.FV.Periodic1D.weightedAmount_advanceFV",
+        "CFDLean.Exec.FV.transfers",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Contracts.uniformStep",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.add",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.scale",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Internal.periodicOperator.match_1",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.advanceFV",
+        "CFDLean.Exec.FV.Periodic1D.weightedState_advanceFV",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic_get",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.sub",
+        "CFDLean.Exec.FV.Periodic1D.cellIndex",
+        "CFDLean.Exec.FV.Contracts.uniformStep._proof_1",
+        "CFDLean.Exec.FV.Periodic1D.periodicOperator"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "name": "CFDLean.Exec.FV.Contracts.uniformStep_balance",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {n : Nat}\n  (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (coordinates : CFDLean.Exec.FV.Components Real S) (dx dt : Real),\n      LT.lt (OfNat.ofNat 0) dx \u2192\n        \u2200 (u : Fin n \u2192 S) (observe : LinearMap (RingHom.id Real) S Real),\n          And\n            (Eq\n              (Finset.univ.sum fun c =>\n                HSMul.hSMul dx (CFDLean.Exec.FV.Contracts.uniformStep model coordinates dx dt u c))\n              (Finset.univ.sum fun c => HSMul.hSMul dx (u c)))\n            (Eq\n              (Finset.univ.sum fun c =>\n                HMul.hMul dx (DFunLike.coe observe (CFDLean.Exec.FV.Contracts.uniformStep model coordinates dx dt u c)))\n              (Finset.univ.sum fun c => HMul.hMul dx (DFunLike.coe observe (u c))))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {n : \u2115} (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (coordinates : CFDLean.Exec.FV.Components \u211d S) (dx dt : \u211d),\n      0 < dx \u2192\n        \u2200 (u : Fin n \u2192 S) (observe : S \u2192\u2097[\u211d] \u211d),\n          \u2211 c, dx \u2022 CFDLean.Exec.FV.Contracts.uniformStep model coordinates dx dt u c = \u2211 c, dx \u2022 u c \u2227\n            \u2211 c, dx * observe (CFDLean.Exec.FV.Contracts.uniformStep model coordinates dx dt u c) =\n              \u2211 c, dx * observe (u c)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.uniformStep_refines": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Periodic.Grid.next_prev",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Periodic.Grid.prev",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
+        "CFDLean.FV1D.face._proof_1",
+        "CFDLean.Exec.FV.Contracts.advance_firstOrder",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Contracts.uniformStep",
+        "CFDLean.Exec.FV.Model.speed",
+        "CFDLean.Exec.FV.Contracts.SelectedRoundTrip",
+        "CFDLean.FV1D.step",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Periodic.Grid.next",
+        "CFDLean.Exec.natCast_prevIdx",
+        "CFDLean.FV1D.face",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Contracts.uniformStep.eq_1",
+        "CFDLean.Periodic.zmodGrid",
+        "CFDLean.Exec.FV.Contracts.rusanov_eq",
+        "CFDLean.Exec.natCast_nextIdx",
+        "CFDLean.Exec.FV.Contracts.uniformStep._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "name": "CFDLean.Exec.FV.Contracts.uniformStep_refines",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {n : Nat} [inst_2 : NeZero n]\n  (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (coordinates : CFDLean.Exec.FV.Components Real S) (F : S \u2192 S) (speed : S \u2192 S \u2192 Real),\n      Eq (model.flux (OfNat.ofNat 1)) F \u2192\n        Eq (model.speed (OfNat.ofNat 1)) speed \u2192\n          \u2200 (dx dt : Real) (u : ZMod n \u2192 S) (c : Fin n),\n            (CFDLean.Exec.FV.Contracts.SelectedRoundTrip model coordinates (fun i => (List.cons i List.nil).toArray)\n                fun i => u i.val.cast) \u2192\n              Eq (CFDLean.Exec.FV.Contracts.uniformStep model coordinates dx dt (fun i => u i.val.cast) c)\n                (CFDLean.FV1D.step (CFDLean.Periodic.zmodGrid n) F speed dx dt u c.val.cast)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {n : \u2115} [inst_2 : NeZero n]\n  (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (coordinates : CFDLean.Exec.FV.Components \u211d S) (F : S \u2192 S) (speed : S \u2192 S \u2192 \u211d),\n      model.flux 1 = F \u2192\n        model.speed 1 = speed \u2192\n          \u2200 (dx dt : \u211d) (u : ZMod n \u2192 S) (c : Fin n),\n            (CFDLean.Exec.FV.Contracts.SelectedRoundTrip model coordinates (fun i => #[i]) fun i => u \u2191\u2191i) \u2192\n              CFDLean.Exec.FV.Contracts.uniformStep model coordinates dx dt (fun i => u \u2191\u2191i) c =\n                CFDLean.FV1D.step (CFDLean.Periodic.zmodGrid n) F speed dx dt u \u2191\u2191c",
       "unsafe": false
     },
     "CFDLean.Exec.FV.ExteriorTrace": {
@@ -272688,6 +273063,107 @@
       "type": "{S : Type} \u2192 (motive : S \u00d7 S \u2192 Sort u_1) \u2192 (x : S \u00d7 S) \u2192 ((left right : S) \u2192 motive (left, right)) \u2192 motive x",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.model": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Instances.burgers"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.model",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Model \u211d \u211d \u211d",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.ops": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.mk",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.model",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.ops",
+      "raw_type": "CFDLean.Exec.FV.Contracts.RealStateOps CFDLean.Exec.FV.Contracts.model\u271d",
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.RealStateOps CFDLean.Exec.FV.Contracts.model\u271d",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.unitFlux": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model.flux",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.model",
+        "CFDLean.Burgers.physicalFlux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.unitFlux",
+      "raw_type": "Eq (CFDLean.Exec.FV.Contracts.model\u271d.flux (OfNat.ofNat 1)) CFDLean.Burgers.physicalFlux",
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.model\u271d.flux 1 = CFDLean.Burgers.physicalFlux",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.unitSpeed": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "CFDLean.Exec.FV.Model.speed",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.model"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.unitSpeed",
+      "raw_type": "Eq (CFDLean.Exec.FV.Contracts.model\u271d.speed (OfNat.ofNat 1)) CFDLean.Burgers.Rusanov.waveSpeed",
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.model\u271d.speed 1 = CFDLean.Burgers.Rusanov.waveSpeed",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.zeroFlux": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.unitSpeed",
+        "CFDLean.Exec.FV.Model.speed",
+        "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.model"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "name": "_private.CFDLean.Exec.FV.Contracts.Burgers.0.CFDLean.Exec.FV.Contracts.zeroFlux",
+      "raw_type": "\u2200 (L R : Real),\n  Eq (CFDLean.Exec.FV.Contracts.model\u271d.speed (OfNat.ofNat 1) L R) (OfNat.ofNat 0) \u2192\n    Eq (CFDLean.Exec.FV.Contracts.model\u271d.flux (OfNat.ofNat 1) L)\n      (CFDLean.Exec.FV.Contracts.model\u271d.flux (OfNat.ofNat 1) R)",
+      "root": true,
+      "type": "\u2200 (L R : \u211d),\n  CFDLean.Exec.FV.Contracts.model\u271d.speed 1 L R = 0 \u2192\n    CFDLean.Exec.FV.Contracts.model\u271d.flux 1 L = CFDLean.Exec.FV.Contracts.model\u271d.flux 1 R",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.FV.Contracts.InvariantDomain.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter": {
       "axioms": [
         "propext"
@@ -287681,7 +288157,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 968,
+  "catalog_entries": 972,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -288285,5 +288761,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 968
+  "raw_types_checked": 972
 }
