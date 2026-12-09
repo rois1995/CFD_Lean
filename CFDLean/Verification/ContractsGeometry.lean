@@ -41,6 +41,9 @@ example : triangleStep (1, 2) #v[2, 5] #v[1, 1, 1, 3] normals =
 example : triangleStep (1, 2) #v[2, 5] #v[1, 3, 1, 1] normals =
     some (#v[3/2, 63/16], #v[6], #v[-4, 2, 25, -2]) := by decide +kernel
 
+example : triangleStep (0, 1) #v[2, 5] #v[1, 1, 1, 1] normals =
+    some (#v[7/4, 37/8], #v[4], #v[-2, 0, 10, 0]) := by decide +kernel
+
 example : triangleStep (0, 1) #v[2, 5] #v[1, 3, 1, 1] normals =
     some (#v[7/4, 37/8], #v[4], #v[-2, 0, 10, 0]) := by decide +kernel
 

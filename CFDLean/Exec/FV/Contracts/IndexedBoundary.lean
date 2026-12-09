@@ -19,16 +19,17 @@ theorem indexed_advection_boundary (u : Values ℝ n) (ext : Values ℝ nb) (b :
   rw [step_eqGeneric records topology _ rfl rfl rfl _ _ 1 dt u ext rfl (fun _ => rfl)]
   simp [Mesh2D.transfers, Fin.getElem_fin, upwind]
 
-theorem indexed_advection_constant (positive : ∀ i : Fin n, 0 < records.volume[i]) (k : ℝ) (i : Fin n)
+theorem indexed_advection_constant (k : ℝ) (i : Fin n)
     (closed : let g := Mesh2D.geometry records
               FixedMesh.residual g.interfaces g.interiorArea g.boundaryArea i = 0) :
     (firstOrderStep records topology (Periodic2D.advectionModel velocity) (scalarComponents ℝ)
       (upwind (dotPair velocity)) 1 dt (Vector.replicate n k) (Vector.replicate nb k)).1[i] = k := by
-  rw [scalarStep_refines records topology positive velocity dt]
-  have constant (size : ℕ) : (_root_.Vector.replicate size k).get = fun _ => k := by
-    funext j
-    simp [Vector.get]
-  rw [constant, constant]
+  rw [step_eqGeneric records topology _ rfl rfl rfl _ _ 1 dt _ _ rfl (fun _ => rfl)]
+  change (Mesh2D.step records (· * ·) (Mesh2D.upwind velocity) dt (Vector.replicate n k)
+    (Vector.replicate nb k))[i] = k
+  apply (Mesh2D.step_refines records (Mesh2D.upwind velocity) dt (Vector.replicate n k) (Vector.replicate nb k) i).trans
+  simp only [Mesh2D.interior_refines, Mesh2D.boundary_refines]
+  simp only [Fin.getElem_fin, Vector.getElem_replicate]
   exact ScalarAdvection.constant_step
     (Mesh2D.areaVector velocity) (Mesh2D.geometry records).interfaces (Mesh2D.geometry records).interiorArea
     (Mesh2D.geometry records).boundaryArea k dt (Mesh2D.geometry records).volume i closed
