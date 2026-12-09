@@ -50,6 +50,27 @@
         18
       ],
       "declarations": []
+    },
+    {
+      "id": "C2m-REF",
+      "claim": "Four method-to-driver and exact-step bridges, including finite-array/indexed equality of the Burgers trajectory at every decoded timestep.",
+      "principles": [
+        1,
+        2,
+        11,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C2m-NORM",
+      "claim": "Uniform scalar componentwise absolute errors imply the stated cell-width-weighted L1 bound at the same prefix.",
+      "principles": [
+        1,
+        2,
+        11
+      ],
+      "declarations": []
     }
   ]
 }
