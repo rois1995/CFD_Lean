@@ -1,0 +1,25 @@
+{
+  "scope": "specifications/FV-state-materialization-proposal.md",
+  "status": "proposed",
+  "baseline": "e0834eff1d0cee6e33f6b0fe566702376b15e5d7",
+  "results": [
+    {
+      "id": "FV-STORE-EQ",
+      "claim": "Materializing a lawful component representation preserves every state and its stored field.",
+      "principles": [7, 11, 17, 18],
+      "declarations": []
+    },
+    {
+      "id": "FV-STORE-INDEXED",
+      "claim": "The stored indexed fixed-mesh step preserves the complete result and improves the measured multi-step Euler path.",
+      "principles": [10, 11, 12, 17, 18],
+      "declarations": []
+    },
+    {
+      "id": "FV-STORE-REUSE",
+      "claim": "Qualify reuse of the shared operation at the existing unified 1D and audited or native E1E boundaries.",
+      "principles": [7, 11, 12, 17, 18],
+      "declarations": []
+    }
+  ]
+}
