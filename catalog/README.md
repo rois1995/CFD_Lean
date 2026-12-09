@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-985 promised theorems, grouped by layer.
+991 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 356 | 0 | 334 | 0 | 22 |
-| **Total** | 985 | 17 | 745 | 30 | 193 |
+| Execution | 362 | 0 | 340 | 0 | 22 |
+| **Total** | 991 | 17 | 751 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 775 |
+| FVM | 781 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (356)
+## Execution (362)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1150,3 +1150,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.euler_minmod_profile_pair` | C1b-TRACE | FVM | pending | The uniform FV1D Euler minmod profile returns the FVT selected pair. |
 | `CFDLean.Exec.FV.Contracts.euler_minmod_trace_domain` | C1b-TRACE | FVM | pending | Both canonical Euler minmod traces of an admissible mean are admissible and average to that mean. |
 | `CFDLean.Exec.FV.Contracts.euler_minmod_profile_domain` | C1b-TRACE | FVM | pending | Both uniform FV1D Euler minmod traces of an admissible mean are admissible and average to that mean. |
+| `CFDLean.Exec.FV.Contracts.uniform_muscl_profile` | C1b-TVD | FVM | pending | The shared uniform Burgers MUSCL output samples the accepted periodic Rusanov step. |
+| `CFDLean.Exec.FV.Contracts.graded_muscl_profile` | C1b-TVD | FVM | pending | The graded shared Burgers profile samples the accepted nonuniform step with its selected limiter. |
+| `CFDLean.Exec.FV.Contracts.uniform_muscl_stable` | C1b-TVD | FVM | pending | A proved slope bound and uniform CFL imply array interval preservation and non-increasing total variation. |
+| `CFDLean.Exec.FV.Contracts.graded_muscl_stable` | C1b-TVD | FVM | pending | A proved slope bound, graded mesh ratio and cell CFL imply array interval preservation and non-increasing total variation. |
+| `CFDLean.Exec.FV.Contracts.uniform_minmod_stable` | C1b-TVD | FVM | pending | Uniform minmod at θ = 1 preserves the array bounds and total variation inequality under the factor-six CFL. |
+| `CFDLean.Exec.FV.Contracts.graded_minmod_stable` | C1b-TVD | FVM | pending | On positive graded widths the minmod slope at θ = 1 preserves array bounds and the total variation inequality under the factor-eight CFL. |
