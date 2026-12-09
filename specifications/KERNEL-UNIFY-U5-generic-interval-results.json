@@ -1,19 +1,50 @@
 {
   "scope": "specifications/KERNEL-UNIFY-U5-generic-interval-proposal.md",
-  "status": "proposed",
+  "status": "candidate",
   "baseline": "934f0720330b9ca39f9e71e661bc92388184c8c9",
   "results": [
     {
       "id": "KU5-A",
       "claim": "Qualify the existing dyadic scalar operations, successful collection and sign audit on the shared interval backend.",
-      "principles": [1, 2, 7, 11, 14, 18],
-      "declarations": []
+      "principles": [
+        1,
+        2,
+        7,
+        11,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.Qualification.scalarCoefficients_fit",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedField_encloses"
+      ]
     },
     {
       "id": "KU5-L",
       "claim": "Instantiate the shared FV relations through ordered scatter, positive mass, Forward Euler and every successful labelled tableau slot for dyadic interval and exact-real views.",
-      "principles": [1, 2, 4, 5, 6, 7, 10, 14, 17, 18],
-      "declarations": []
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        10,
+        14,
+        17,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.Qualification.traces_related",
+        "CFDLean.Exec.E1.Interval.Qualification.faceTransfers_related",
+        "CFDLean.Exec.E1.Interval.Qualification.residual_related",
+        "CFDLean.Exec.E1.Interval.Qualification.mass_related",
+        "CFDLean.Exec.E1.Interval.Qualification.euler_related",
+        "CFDLean.Exec.E1.Interval.Qualification.checkedEuler_related",
+        "CFDLean.Exec.E1.Interval.Qualification.slots_related"
+      ]
     }
-  ]
+  ],
+  "freeze_revision": "13e3d8dcb78e32a9d469ebc9b9ec88a7da7833b4",
+  "ledger": "specifications/KERNEL-UNIFY-U5-generic-interval-bindings.json"
 }

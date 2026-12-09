@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-951 promised theorems, grouped by layer.
+960 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,14 +74,14 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 322 | 0 | 301 | 0 | 21 |
-| **Total** | 951 | 17 | 712 | 30 | 192 |
+| Execution | 331 | 0 | 309 | 0 | 22 |
+| **Total** | 960 | 17 | 720 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 742 |
-| method-free | 192 |
+| FVM | 750 |
+| method-free | 193 |
 
 | Milestone | Status | Theorems |
 |---|---|---:|
@@ -789,7 +789,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (322)
+## Execution (331)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1115,3 +1115,12 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Shadow.checkedSign_agrees` | KU5-A | method-free | accepted | Every real in the checked enclosure agrees with the successful sign decision. |
 | `CFDLean.Exec.E1.Shadow.produce_uses_shared_tableau` | KU5-A | FVM | accepted | Successful grid production follows the shared indexed FV step and tableau. |
 | `CFDLean.Exec.E1.Shadow.check_sound` | KU5-S | FVM | accepted | The accepted checker bounds the exact discrete prefix from the supplied centers and validated native words. |
+| `CFDLean.Exec.E1.Interval.Qualification.scalarCoefficients_fit` | KU5-A | method-free | candidate | The dyadic backend encloses its shared scalar coefficients. |
+| `CFDLean.Exec.E1.Interval.Qualification.checkedField_encloses` | KU5-A | FVM | candidate | Successful collection gives an actual enclosing interval at each indexed cell. |
+| `CFDLean.Exec.E1.Interval.Qualification.traces_related` | KU5-L | FVM | candidate | Indexed first-order scalar traces preserve the interval relation. |
+| `CFDLean.Exec.E1.Interval.Qualification.faceTransfers_related` | KU5-L | FVM | candidate | Interior and tagged exterior scalar transfers preserve interval inclusion. |
+| `CFDLean.Exec.E1.Interval.Qualification.residual_related` | KU5-L | FVM | candidate | Ordered scattering relates each interval residual to its real counterpart. |
+| `CFDLean.Exec.E1.Interval.Qualification.mass_related` | KU5-L | FVM | candidate | Positive-measure views give related inverse-mass actions. |
+| `CFDLean.Exec.E1.Interval.Qualification.euler_related` | KU5-L | FVM | candidate | The generic Forward Euler path preserves the scalar enclosure relation. |
+| `CFDLean.Exec.E1.Interval.Qualification.checkedEuler_related` | KU5-L | FVM | candidate | Successful checked Forward Euler relates the collected interval field to the real step. |
+| `CFDLean.Exec.E1.Interval.Qualification.slots_related` | KU5-L | FVM | candidate | The shared FE and SSPRK3 evaluator relates each successful labelled slot. |

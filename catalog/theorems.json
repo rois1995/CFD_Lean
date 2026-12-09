@@ -12394,6 +12394,123 @@
       ],
       "summary": "The accepted checker bounds the exact discrete prefix from the supplied centers and validated native words.",
       "source": "specifications/KERNEL-UNIFY-U5-shadow-results.json KU5-S"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Qualification.scalarCoefficients_fit",
+      "id": "KU5-A",
+      "milestone": "U5-generic-interval",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "method-free"
+      ],
+      "summary": "The dyadic backend encloses its shared scalar coefficients.",
+      "source": "specifications/KERNEL-UNIFY-U5-generic-interval-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Qualification.checkedField_encloses",
+      "id": "KU5-A",
+      "milestone": "U5-generic-interval",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Successful collection gives an actual enclosing interval at each indexed cell.",
+      "source": "specifications/KERNEL-UNIFY-U5-generic-interval-results.json KU5-A"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Qualification.traces_related",
+      "id": "KU5-L",
+      "milestone": "U5-generic-interval",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Indexed first-order scalar traces preserve the interval relation.",
+      "source": "specifications/KERNEL-UNIFY-U5-generic-interval-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Qualification.faceTransfers_related",
+      "id": "KU5-L",
+      "milestone": "U5-generic-interval",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Interior and tagged exterior scalar transfers preserve interval inclusion.",
+      "source": "specifications/KERNEL-UNIFY-U5-generic-interval-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Qualification.residual_related",
+      "id": "KU5-L",
+      "milestone": "U5-generic-interval",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Ordered scattering relates each interval residual to its real counterpart.",
+      "source": "specifications/KERNEL-UNIFY-U5-generic-interval-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Qualification.mass_related",
+      "id": "KU5-L",
+      "milestone": "U5-generic-interval",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Positive-measure views give related inverse-mass actions.",
+      "source": "specifications/KERNEL-UNIFY-U5-generic-interval-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Qualification.euler_related",
+      "id": "KU5-L",
+      "milestone": "U5-generic-interval",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The generic Forward Euler path preserves the scalar enclosure relation.",
+      "source": "specifications/KERNEL-UNIFY-U5-generic-interval-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Qualification.checkedEuler_related",
+      "id": "KU5-L",
+      "milestone": "U5-generic-interval",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Successful checked Forward Euler relates the collected interval field to the real step.",
+      "source": "specifications/KERNEL-UNIFY-U5-generic-interval-results.json KU5-L"
+    },
+    {
+      "name": "CFDLean.Exec.E1.Interval.Qualification.slots_related",
+      "id": "KU5-L",
+      "milestone": "U5-generic-interval",
+      "module": "CFDLean.Exec.E1.IntervalQualification",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared FE and SSPRK3 evaluator relates each successful labelled slot.",
+      "source": "specifications/KERNEL-UNIFY-U5-generic-interval-results.json KU5-L"
     }
   ]
 }
