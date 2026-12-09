@@ -157,3 +157,34 @@ The full build dominates the integration run (35 min before the change of rule 2
 reuses the compiled modules of unchanged files from a build cache. Release verification builds from scratch and
 re-checks every proof with five external checkers (`lake comparator --paranoid`), which repeats every closed
 computation. Prefer the fast forms above for any new closed check.
+
+## Materialize function-valued states between compiled stages
+
+A stage can return an array of functions from component indices to values.
+Constructing that array stores the functions. If the next stage reads a
+component several times, each read can repeat the work captured by its
+function. Across several stages, the repeated work can dominate the cost
+even for small arrays.
+
+Profile a complete trajectory first. If native successor reconstruction
+dominates and stage consumers repeatedly read the same components, evaluate
+each component once at the stage boundary and store the results in a
+fixed-size vector. Subsequent reads index that vector. Preserve the tableau,
+component order, and Float operation order. Prove the materialization is
+pointwise equal to the original state before using it in a compiled
+specialization.
+
+The [Euler implementation](../CFDLean/Exec/E1/EulerInterval.lean) uses
+`storeEuler`, `storeEuler_eq`, and the `@[csimp]` equality
+`sharedEulerStep_compiled`. Use the
+[E1E paired benchmark and reproduction commands](../reviews/KERNEL-UNIFY/E1E-Stage-Materialization.md)
+as a template. Compare separately built executables on one runner, check
+complete results including rejection prefixes, and measure repeated-stage
+and single-stage cases. For E1E the optimized SSPRK3 checker used
+0.673–0.691× the frozen production time across three native traces.
+
+The [unified `fv1d` driver](../FV1DUnifiedDriver.lean) already materializes cell
+components through `storeCells` after both FE and blend. Check the existing
+stage boundaries before adding another copy. For a solver that only runs
+Forward Euler, profile repeated timesteps and test whether avoiding
+recomputation across steps offsets the cost of storing the components.

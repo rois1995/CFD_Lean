@@ -381,6 +381,19 @@ def sharedEulerStep {α : Type} [Scalar α] [∀ n, OfNat α n]
     (u : Array (EulerState α)) : Array (EulerState α) :=
   runLegacySchedule method.eulerIntegrator (sharedEulerFE dx gamma sqrt (fun _ => true) dt) eulerBlend u
 
+-- Materialize each stage before later FE actions read its components.
+private def sharedEulerStepStored {α : Type} [Scalar α] [∀ n, OfNat α n]
+    (method : Method) (dx gamma : α) (sqrt : α → α) (dt : α)
+    (u : Array (EulerState α)) : Array (EulerState α) :=
+  runLegacySchedule method.eulerIntegrator
+    (fun s => storeEuler (sharedEulerFE dx gamma sqrt (fun _ => true) dt s))
+    (fun a left b right => storeEuler (eulerBlend a left b right)) u
+
+@[csimp] theorem sharedEulerStep_compiled : @sharedEulerStep = @sharedEulerStepStored := by
+  funext α scalar numeral method dx gamma sqrt dt u
+  unfold sharedEulerStep sharedEulerStepStored
+  simp only [storeEuler_eq]
+
 theorem sharedEulerStep_eq {α : Type} [Scalar α] [ScalarSign α] [∀ n, OfNat α n]
     (method : Method) (dx gamma : α) (sqrt : α → α) (dt : α)
     (u : Array (EulerState α)) :
