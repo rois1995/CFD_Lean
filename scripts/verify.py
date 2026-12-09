@@ -1010,6 +1010,18 @@ U1_DRIVER_PATHS = {"FV1DUnifiedDriver.lean", "FV1DDriverStages.lean", "CaseFile/
                    "CaseFile/Sample.lean", "CaseFile.lean"}
 
 
+FV_MATERIALIZE_1D_BASE = "286f3097c1577cce970ee0539304297509748bec"
+FV_MATERIALIZE_1D_PINS = {
+    "FV1DUnifiedDriver.lean": "eeaa438ed3764d4e225cd4df99355573be646ce5fb989b6af254a1e02879481f",
+    "CFDLean/Exec/E1/EulerInterval.lean": "0f4a7c653ecfa81d3d9942186e2e7698837f59d7bf6ec0b479e96f7d1aa36ef1",
+}
+
+
+def fv_materialize_1d_live_match(path, expected, active):
+    return (expected == git_blob(FV_MATERIALIZE_1D_BASE, path)
+            and hashlib.sha256(active).hexdigest() == FV_MATERIALIZE_1D_PINS[path])
+
+
 def u1_driver_pins():
     if read_source(U1_DRIVER_PROPOSAL) != git_blob(U1_DRIVER_FREEZE, U1_DRIVER_PROPOSAL):
         raise ValueError("U1 driver amendment differs from its frozen proposal")
@@ -1024,6 +1036,11 @@ def u1_driver_pins():
         source = git_blob(record["source_revision"], path)
         if hashlib.sha256(source).hexdigest() != digest:
             raise ValueError(f"U1 driver binding differs from the recorded source: {path}")
+        if path in FV_MATERIALIZE_1D_PINS:
+            active = read_source(path)
+            if not fv_materialize_1d_live_match(path, source, active):
+                raise ValueError(f"U1 driver materialization differs from its scoped successor: {path}")
+            source = active
         bindings[path] = source
     return bindings
 
@@ -2218,7 +2235,10 @@ def u5_generic_live_match(path, expected):
     if path == "FVMain.lean":
         return e1e_driver_live_match(expected, active)
     if path == E1E_STAGE_PATH:
-        return e1e_stage_live_match(expected, active)
+        staged = git_blob(FV_MATERIALIZE_1D_BASE, path)
+        return e1e_stage_live_match(expected, staged) and fv_materialize_1d_live_match(path, staged, active)
+    if path in FV_MATERIALIZE_1D_PINS:
+        return fv_materialize_1d_live_match(path, expected, active)
     if path != "CFDLean.lean":
         return active == expected
     bindings = u5_generic_ledger()

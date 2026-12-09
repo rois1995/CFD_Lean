@@ -98,18 +98,14 @@ open FV in
 /-- Materialize conserved components before the next stage reads them, so indexed Euler
 components do not repeat earlier flux and blend evaluations. -/
 private def storeCells {S : Type} (coordinates : Components Float S) (cells : Array S) : Array S :=
-  let packed := cells.map fun cell => Vector.ofFn (coordinates.unpack cell)
-  packed.map fun cell => coordinates.pack cell.get
+  cells.map coordinates.materialize
 
 open FV in
 private theorem storeCells_eq {S : Type} (coordinates : Components Float S)
     (roundTrip : ∀ cell, coordinates.pack (coordinates.unpack cell) = cell) (cells : Array S) :
     storeCells coordinates cells = cells := by
-  have readBack (field : Fin coordinates.count → Float) : (Vector.ofFn field).get = field := by
-    funext c
-    change (Vector.ofFn field)[c.val] = field c
-    rw [Vector.getElem_ofFn]
-  simp [storeCells, Array.map_map, Function.comp_def, readBack, roundTrip]
+  have store : coordinates.materialize = id := funext (coordinates.materialize_eq roundTrip)
+  simp [storeCells, store]
 
 open FV in
 private def periodicPhysics {n : Nat} {S : Type} (width : Fin n → Float)
@@ -379,7 +375,7 @@ theorem burgersPhysics_step_eq_legacy (r : ReconstructionOption Float) (s : Time
     exact periodicPhysics_fe_size _ _ _ _ _ _ _ _ _ v
   · exact burgersPhysics_blend_eq_legacy r mesh u.size
   · intro a b v w
-    simp [burgersPhysics, periodicPhysics, storeCells]
+    simp [burgersPhysics, periodicPhysics, storeCells, Components.materialize]
   · rfl
 
 theorem eulerPhysics_step_eq_legacy (r : ReconstructionOption Float) (s : TimeIntegrator)
