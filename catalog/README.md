@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-968 promised theorems, grouped by layer.
+972 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 339 | 0 | 317 | 0 | 22 |
-| **Total** | 968 | 17 | 728 | 30 | 193 |
+| Execution | 343 | 0 | 321 | 0 | 22 |
+| **Total** | 972 | 17 | 732 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 758 |
+| FVM | 762 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -124,7 +124,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1I-M | accepted | 3 |
 | U3-E1E | accepted | 4 |
 | U3-E1W-B | accepted | 4 |
-| C1 | pending | 6 |
+| C1 | pending | 10 |
 
 ## Foundations (12)
 
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (339)
+## Execution (343)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1133,3 +1133,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.advance_firstOrder` | C1-FE | FVM | pending | The selected first-order traces give the two-neighbour update of the assembled periodic step. |
 | `CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition` | C1-FE | FVM | pending | A convex decomposition with nonnegative unit-sum weights places the actual updated cell in the domain. |
 | `CFDLean.Exec.FV.Contracts.advance_rusanov_mem` | C1-FE | FVM | pending | The two incident bar states and the local face-sum CFL preserve a convex domain for the periodic Rusanov update. |
+| `CFDLean.Exec.FV.Contracts.burgers_bounds` | C1-B | FVM | pending | The selected periodic Burgers step preserves the old interval under the non-strict per-interface CFL. |
+| `CFDLean.Exec.FV.Contracts.burgers_step_bounds` | C1-B | FVM | pending | The shared update recovers the original ZMod Burgers bounds with the accepted quantified type. |
+| `CFDLean.Exec.FV.Contracts.burgers_profile_eq` | C1-B | FVM | pending | The real uniform driver profile and the unit-area canonical update agree on every sampled periodic field. |
+| `CFDLean.Exec.FV.Contracts.burgers_balance` | C1-BAL | FVM | pending | The selected Burgers update preserves the volume-weighted state and its linear observations. |

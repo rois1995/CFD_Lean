@@ -505,11 +505,25 @@
       "path": "CFDLean/Exec/FV/CellRates.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Burgers",
+      "label": "CFDLean.Exec.FV.Contracts.Burgers",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Burgers.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "label": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/InvariantDomain.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "label": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "module": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/PeriodicBindings.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.Rusanov",
@@ -2071,6 +2085,13 @@
       "module": "CFDLean.Verification.ContractsC1",
       "layer": "Verification",
       "path": "CFDLean/Verification/ContractsC1.lean"
+    },
+    {
+      "id": "CFDLean.Verification.ContractsC1Burgers",
+      "label": "CFDLean.Verification.ContractsC1Burgers",
+      "module": "CFDLean.Verification.ContractsC1Burgers",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsC1Burgers.lean"
     },
     {
       "id": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
@@ -3636,6 +3657,27 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Burgers",
+      "target": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Burgers",
+      "target": "CFDLean.Exec.FV.Instances.Burgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Burgers",
+      "target": "CFDLean.Exec.FV.SpatialCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "target": "CFDLean.Exec.FV.Contracts.Rusanov",
       "kind": "import",
@@ -3652,6 +3694,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "target": "CFDLean.Exec.NonuniformRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "target": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -6968,6 +7017,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.ContractsC1Burgers",
+      "target": "CFDLean.Exec.FV.Contracts.Burgers",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "target": "CFDLean.Exec.FV1D",
       "kind": "import",
@@ -9189,6 +9245,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsC1",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsC1Burgers",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"
