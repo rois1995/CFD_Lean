@@ -32,7 +32,8 @@
       ],
       "declarations": [
         "CFDLean.Exec.FV.Contracts.Certification.checkDyadic_sound",
-        "CFDLean.Exec.FV.Contracts.Certification.report_at_prefix"
+        "CFDLean.Exec.FV.Contracts.Certification.report_at_prefix",
+        "CFDLean.Exec.FV.Contracts.Certification.Covers.report_at_prefix"
       ]
     },
     {
@@ -79,7 +80,10 @@
         "CFDLean.Exec.FV.Contracts.Certification.muscl_real_dispatch",
         "CFDLean.Exec.FV.Contracts.Certification.euler_real_dispatch",
         "CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch",
-        "CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference"
+        "CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_run_packing",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_real_dispatch"
       ]
     },
     {
@@ -92,7 +96,8 @@
       ],
       "declarations": [
         "CFDLean.Exec.FV.Contracts.Certification.weightedL1_of_componentwise",
-        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix"
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix",
+        "CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted"
       ]
     }
   ],

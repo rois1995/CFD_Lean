@@ -13031,6 +13031,71 @@
       ],
       "summary": "Decoding the actual prefix timestep words yields precisely the indexed Burgers shadow reference trajectory, including decoder failure.",
       "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every packed Euler word at index 3i+k equals conserved component k of cell i.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_run_packing",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "An accepted Euler run has exact packing round trips for the initial words, decoded real start and every observed output.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_real_dispatch",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The first-order Burgers exact reference equals the real uniform driver scheme with the selected integrator.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.Covers.report_at_prefix",
+      "id": "C2m-INT",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The full report list links each positive prefix to its exact trajectory, observed words and checked component bounds.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-INT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted",
+      "id": "C2m-NORM",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The zero-prefix report has zero weighted error relative to the exact decoding of the observed initial words.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-NORM"
     }
   ]
 }

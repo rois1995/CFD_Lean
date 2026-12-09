@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1000 promised theorems, grouped by layer.
+1005 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 371 | 0 | 349 | 0 | 22 |
-| **Total** | 1000 | 17 | 760 | 30 | 193 |
+| Execution | 376 | 0 | 354 | 0 | 22 |
+| **Total** | 1005 | 17 | 765 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 790 |
+| FVM | 795 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (371)
+## Execution (376)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1165,3 +1165,8 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Certification.weightedL1_of_componentwise` | C2m-NORM | FVM | pending | The weighted L1 error is bounded by the common componentwise error times the width and cell count. |
 | `CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix` | C2m-NORM | FVM | pending | Each accepted first-order Burgers prefix bounds the native weighted L1 error at the same decoded timestep schedule. |
 | `CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference` | C2m-REF | FVM | pending | Decoding the actual prefix timestep words yields precisely the indexed Burgers shadow reference trajectory, including decoder failure. |
+| `CFDLean.Exec.FV.Contracts.Certification.euler_packed_component` | C2m-REF | FVM | pending | Every packed Euler word at index 3i+k equals conserved component k of cell i. |
+| `CFDLean.Exec.FV.Contracts.Certification.euler_run_packing` | C2m-REF | FVM | pending | An accepted Euler run has exact packing round trips for the initial words, decoded real start and every observed output. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_real_dispatch` | C2m-REF | FVM | pending | The first-order Burgers exact reference equals the real uniform driver scheme with the selected integrator. |
+| `CFDLean.Exec.FV.Contracts.Certification.Covers.report_at_prefix` | C2m-INT | FVM | pending | The full report list links each positive prefix to its exact trajectory, observed words and checked component bounds. |
+| `CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted` | C2m-NORM | FVM | pending | The zero-prefix report has zero weighted error relative to the exact decoding of the observed initial words. |
