@@ -1,0 +1,76 @@
+{
+  "scope": "specifications/CONTRACTS-C1-proposal.md",
+  "status": "frozen; implementation pending",
+  "baseline": "286f3097c1577cce970ee0539304297509748bec",
+  "results": [
+    {
+      "id": "C1-FACE",
+      "claim": "Identity for the executed Rusanov face transfer, its orientation and the zero-rate branch.",
+      "principles": [
+        3,
+        5,
+        7,
+        17
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C1-FE",
+      "claim": "A convex decomposition of the shared first-order periodic cell update, with a Rusanov bar-state realization.",
+      "principles": [
+        3,
+        5,
+        7,
+        8
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C1-B",
+      "claim": "Uniform periodic Burgers interval preservation at the accepted per-interface CFL.",
+      "principles": [
+        3,
+        7,
+        8,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C1-E",
+      "claim": "Uniform periodic ideal-gas Euler strict admissibility at the accepted FVP-P adjacent-rate CFL.",
+      "principles": [
+        3,
+        7,
+        8,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C1-BAL",
+      "claim": "Volume-weighted periodic conservation for the two instantiated shared updates.",
+      "principles": [
+        3,
+        5,
+        7,
+        8
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C1-SSP",
+      "claim": "SSPRK2/3 convex-domain lift with stagewise CFL and ideal-gas Euler positivity on the executed real tableau.",
+      "principles": [
+        2,
+        7,
+        8,
+        10,
+        11
+      ],
+      "declarations": []
+    }
+  ],
+  "freeze": "reviews/CONTRACTS/C1-Contract-Freeze.md",
+  "reviewed_proposal_revision": "ba9f5dc445a0ce22939e76a71995a4e87e0f3b4c"
+}
