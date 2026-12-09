@@ -20,6 +20,21 @@ def conservedComponents (α : Type) (count : Nat) : Components α (Fin count →
   pack := id
   unpack := id
 
+/-- Evaluate each coordinate once before a downstream operator reads the state. -/
+def Components.materialize {α S : Type} (components : Components α S) (state : S) : S :=
+  let values := Vector.ofFn (components.unpack state)
+  components.pack values.get
+
+theorem Components.materialize_eq {α S : Type} (components : Components α S)
+    (roundTrip : ∀ state, components.pack (components.unpack state) = state) (state : S) :
+    components.materialize state = state := by
+  have readBack : (Vector.ofFn (components.unpack state)).get = components.unpack state := by
+    funext c
+    change (Vector.ofFn (components.unpack state))[c.val] = components.unpack state c
+    rw [Vector.getElem_ofFn]
+  change components.pack (Vector.ofFn (components.unpack state)).get = state
+  rw [readBack, roundTrip]
+
 abbrev VariableMap (α S : Type) := Components α S
 
 structure Model (α Area S : Type) where

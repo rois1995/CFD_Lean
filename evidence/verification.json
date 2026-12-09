@@ -515,9 +515,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 9840,
+    "roots": 9847,
     "unsafe_reached": [],
-    "visited": 70162
+    "visited": 70171
   },
   "source_modules": {
     "CFDLean": {
@@ -818,7 +818,7 @@
     },
     "CFDLean.Exec.FV.Fixed2DCompatibility": {
       "path": "CFDLean/Exec/FV/Fixed2DCompatibility.lean",
-      "sha256": "635a90d00d967bb7ec0cf119da84959d71ac63f5f7969f6cb17b3bf05d60ed55"
+      "sha256": "fbc7f5c6e48ba11233624a834a5b5cb176959baf97cbdb7c0e3d9fed7e71f16b"
     },
     "CFDLean.Exec.FV.Indexed2D": {
       "path": "CFDLean/Exec/FV/Indexed2D.lean",
@@ -846,7 +846,7 @@
     },
     "CFDLean.Exec.FV.Kernel": {
       "path": "CFDLean/Exec/FV/Kernel.lean",
-      "sha256": "43e3677fb6272479c97b49b65ccf7420d2cb03a6517cfa33736257fee0c414e1"
+      "sha256": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896"
     },
     "CFDLean.Exec.FV.KernelRelation": {
       "path": "CFDLean/Exec/FV/KernelRelation.lean",
@@ -54612,6 +54612,96 @@
       "type": "{\u03b1 S : Type} \u2192 CFDLean.Exec.FV.Components \u03b1 S \u2192 \u2115",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Components.materialize": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.Components.unpack"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.Components.materialize",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 S : Type} \u2192 CFDLean.Exec.FV.Components \u03b1 S \u2192 S \u2192 S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Components.materialize._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.Components.materialize._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Components.materialize._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.Components.materialize._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Components.materialize._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.Components.materialize._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Components.materialize_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Components.materialize_eq._proof_1_1",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.Components.materialize",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.Components.unpack"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.Components.materialize_eq",
+      "raw_type": "\u2200 {\u03b1 S : Type} (components : CFDLean.Exec.FV.Components \u03b1 S),\n  (\u2200 (state : S), Eq (components.pack (components.unpack state)) state) \u2192\n    \u2200 (state : S), Eq (components.materialize state) state",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} (components : CFDLean.Exec.FV.Components \u03b1 S),\n  (\u2200 (state : S), components.pack (components.unpack state) = state) \u2192\n    \u2200 (state : S), components.materialize state = state",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Components.materialize_eq._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.Components"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.Components.materialize_eq._proof_1_1",
+      "raw_type": "\u2200 {\u03b1 S : Type} (components : CFDLean.Exec.FV.Components \u03b1 S) (c : Fin components.count),\n  Not (LT.lt c.val components.count) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} (components : CFDLean.Exec.FV.Components \u03b1 S) (c : Fin components.count), \u00ac\u2191c < components.count \u2192 False",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Components.mk": {
       "axioms": [],
       "direct": [
@@ -55781,6 +55871,233 @@
       "raw_type": null,
       "root": true,
       "type": "{S : Type} \u2192\n  {ni nb : \u2115} \u2192\n    (motive : CFDLean.Exec.Mesh2D.Values S ni \u00d7 CFDLean.Exec.Mesh2D.Values S nb \u2192 Sort u_1) \u2192\n      (x : CFDLean.Exec.Mesh2D.Values S ni \u00d7 CFDLean.Exec.Mesh2D.Values S nb) \u2192\n        ((inside : CFDLean.Exec.Mesh2D.Values S ni) \u2192\n            (outside : CFDLean.Exec.Mesh2D.Values S nb) \u2192 motive (inside, outside)) \u2192\n          motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Components.materialize",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored.match_1",
+        "CFDLean.Exec.FV.Fixed2D.firstOrderStep"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 S : Type} \u2192\n  {n ni nb : \u2115} \u2192\n    [Div \u03b1] \u2192\n      CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb \u2192\n        CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb \u2192\n          CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) S \u2192\n            CFDLean.Exec.FV.Components \u03b1 S \u2192\n              CFDLean.Exec.FV.NumericalTransfer (CFDLean.Exec.Mesh2D.Area \u03b1) S \u2192\n                \u03b1 \u2192\n                  \u03b1 \u2192\n                    CFDLean.Exec.Mesh2D.Values S n \u2192\n                      CFDLean.Exec.Mesh2D.Values S nb \u2192\n                        CFDLean.Exec.Mesh2D.Values S n \u00d7\n                          CFDLean.Exec.Mesh2D.Values S ni \u00d7 CFDLean.Exec.Mesh2D.Values S nb",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Components.materialize",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored.match_1",
+        "CFDLean.Exec.FV.Fixed2D.firstOrderStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored.eq_1",
+      "raw_type": "\u2200 {\u03b1 S : Type} {n ni nb : Nat} [inst : Div \u03b1] (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) S) (components : CFDLean.Exec.FV.Components \u03b1 S)\n  (flux : CFDLean.Exec.FV.NumericalTransfer (CFDLean.Exec.Mesh2D.Area \u03b1) S) (one dt : \u03b1)\n  (u : CFDLean.Exec.Mesh2D.Values S n) (ext : CFDLean.Exec.Mesh2D.Values S nb),\n  Eq (CFDLean.Exec.FV.Fixed2D.firstOrderStepStored records topology model components flux one dt u ext)\n    (CFDLean.Exec.FV.Fixed2D.firstOrderStepStored.match_1\n      (fun x =>\n        Prod (CFDLean.Exec.Mesh2D.Values S n)\n          (Prod (CFDLean.Exec.Mesh2D.Values S ni) (CFDLean.Exec.Mesh2D.Values S nb)))\n      (CFDLean.Exec.FV.Fixed2D.firstOrderStep records topology model components flux one dt u ext)\n      fun next inside outside => Prod.mk (Vector.map components.materialize next) (Prod.mk inside outside))",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} {n ni nb : \u2115} [inst : Div \u03b1] (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) S) (components : CFDLean.Exec.FV.Components \u03b1 S)\n  (flux : CFDLean.Exec.FV.NumericalTransfer (CFDLean.Exec.Mesh2D.Area \u03b1) S) (one dt : \u03b1)\n  (u : CFDLean.Exec.Mesh2D.Values S n) (ext : CFDLean.Exec.Mesh2D.Values S nb),\n  CFDLean.Exec.FV.Fixed2D.firstOrderStepStored records topology model components flux one dt u ext =\n    match CFDLean.Exec.FV.Fixed2D.firstOrderStep records topology model components flux one dt u ext with\n    | (next, inside, outside) => (Vector.map components.materialize next, inside, outside)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Values"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {n ni nb : \u2115} \u2192\n    (motive :\n        CFDLean.Exec.Mesh2D.Values S n \u00d7 CFDLean.Exec.Mesh2D.Values S ni \u00d7 CFDLean.Exec.Mesh2D.Values S nb \u2192 Sort u_1) \u2192\n      (x : CFDLean.Exec.Mesh2D.Values S n \u00d7 CFDLean.Exec.Mesh2D.Values S ni \u00d7 CFDLean.Exec.Mesh2D.Values S nb) \u2192\n        ((next : CFDLean.Exec.Mesh2D.Values S n) \u2192\n            (inside : CFDLean.Exec.Mesh2D.Values S ni) \u2192\n              (outside : CFDLean.Exec.Mesh2D.Values S nb) \u2192 motive (next, inside, outside)) \u2192\n          motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Components.materialize",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Components.materialize_eq",
+        "CFDLean.Exec.FV.Components.unpack",
+        "CFDLean.Exec.FV.Fixed2D.firstOrderStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStepStored_eq",
+      "raw_type": "\u2200 {\u03b1 S : Type} {n ni nb : Nat} [inst : Div \u03b1] (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) S) (components : CFDLean.Exec.FV.Components \u03b1 S)\n  (flux : CFDLean.Exec.FV.NumericalTransfer (CFDLean.Exec.Mesh2D.Area \u03b1) S) (one dt : \u03b1)\n  (u : CFDLean.Exec.Mesh2D.Values S n) (ext : CFDLean.Exec.Mesh2D.Values S nb),\n  (\u2200 (state : S), Eq (components.pack (components.unpack state)) state) \u2192\n    Eq (CFDLean.Exec.FV.Fixed2D.firstOrderStepStored records topology model components flux one dt u ext)\n      (CFDLean.Exec.FV.Fixed2D.firstOrderStep records topology model components flux one dt u ext)",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} {n ni nb : \u2115} [inst : Div \u03b1] (records : CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb)\n  (model : CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) S) (components : CFDLean.Exec.FV.Components \u03b1 S)\n  (flux : CFDLean.Exec.FV.NumericalTransfer (CFDLean.Exec.Mesh2D.Area \u03b1) S) (one dt : \u03b1)\n  (u : CFDLean.Exec.Mesh2D.Values S n) (ext : CFDLean.Exec.Mesh2D.Values S nb),\n  (\u2200 (state : S), components.pack (components.unpack state) = state) \u2192\n    CFDLean.Exec.FV.Fixed2D.firstOrderStepStored records topology model components flux one dt u ext =\n      CFDLean.Exec.FV.Fixed2D.firstOrderStep records topology model components flux one dt u ext",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Fixed2D.firstTraces": {

@@ -119,6 +119,27 @@ def firstOrderStep [Div α] (records : Mesh2D.Mesh α n ni nb)
     (Indexed2D.incidenceIndex records topology) (fun traces => faceArrays records topology flux traces ext)
   (advanceFromTransfers records topology model one dt u inside outside, inside, outside)
 
+def firstOrderStepStored [Div α] (records : Mesh2D.Mesh α n ni nb)
+    (topology : Indexed2D.Topology α n ni nb) (model : Model α (Area α) S)
+    (components : Components α S) (flux : NumericalTransfer (Area α) S)
+    (one dt : α) (u : Values S n) (ext : Values S nb) :
+    Values S n × Values S ni × Values S nb :=
+  let (next, inside, outside) := firstOrderStep records topology model components flux one dt u ext
+  (next.map components.materialize, inside, outside)
+
+theorem firstOrderStepStored_eq [Div α] (records : Mesh2D.Mesh α n ni nb)
+    (topology : Indexed2D.Topology α n ni nb) (model : Model α (Area α) S)
+    (components : Components α S) (flux : NumericalTransfer (Area α) S)
+    (one dt : α) (u : Values S n) (ext : Values S nb)
+    (roundTrip : ∀ state, components.pack (components.unpack state) = state) :
+    firstOrderStepStored records topology model components flux one dt u ext =
+      firstOrderStep records topology model components flux one dt u ext := by
+  have store : components.materialize = id := funext (components.materialize_eq roundTrip)
+  cases h : firstOrderStep records topology model components flux one dt u ext with
+  | mk next faces =>
+    rcases faces with ⟨inside, outside⟩
+    simp [firstOrderStepStored, h, store]
+
 theorem step_eqGeneric [Div α] [Zero S] [Add S] [Sub S]
     (records : Mesh2D.Mesh α n ni nb) (topology : Indexed2D.Topology α n ni nb)
     (model : Model α (Area α) S)
