@@ -440,6 +440,18 @@
       <data key="node_module">CFDLean.Exec.FV.CellRates</data>
       <data key="node_path">CFDLean/Exec/FV/CellRates.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.InvariantDomain">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.InvariantDomain</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.InvariantDomain</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/InvariantDomain.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.Rusanov">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Rusanov</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Rusanov</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Rusanov.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.EulerCompatibility">
       <data key="node_label">CFDLean.Exec.FV.EulerCompatibility</data>
       <data key="node_layer">Exec</data>
@@ -1766,6 +1778,12 @@
       <data key="node_module">CFDLean.Verification.BurgersE0cVerify</data>
       <data key="node_path">CFDLean/Verification/BurgersE0cVerify.lean</data>
     </node>
+    <node id="CFDLean.Verification.ContractsC1">
+      <data key="node_label">CFDLean.Verification.ContractsC1</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsC1</data>
+      <data key="node_path">CFDLean/Verification/ContractsC1.lean</data>
+    </node>
     <node id="CFDLean.Verification.FV1DNonuniformArrayChallenge">
       <data key="node_label">CFDLean.Verification.FV1DNonuniformArrayChallenge</data>
       <data key="node_layer">Verification</data>
@@ -2973,6 +2991,26 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.CellRates" target="CFDLean.Exec.FV.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.InvariantDomain" target="CFDLean.Exec.FV.Contracts.Rusanov">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.InvariantDomain" target="CFDLean.Exec.FV.PeriodicConservation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.InvariantDomain" target="CFDLean.Exec.NonuniformRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Rusanov" target="CFDLean.Exec.FV.Kernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5332,6 +5370,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
+    <edge source="CFDLean.Verification.ContractsC1" target="CFDLean.Exec.FV.Contracts.InvariantDomain">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Verification.FV1DNonuniformArrayChallenge" target="CFDLean.Exec.FV1D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -6913,6 +6956,11 @@
       <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.BurgersE0cVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsC1">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
