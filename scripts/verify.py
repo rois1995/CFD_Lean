@@ -2161,8 +2161,23 @@ def e1e_stage_live_match(expected, active):
             and hashlib.sha256(active).hexdigest() == E1E_STAGE_SHA256)
 
 
+E1E_REBIND_BASELINE = "56ac2b3f0d6d672698c7dfcc4c18ff32823db7b6"
+E1E_REBIND_SHA256 = "7a6b28fe3d7141950e237475695219cd25422de21b8ee8e7505e5d3fe39c7d6a"
+
+
+def e1e_driver_live_match(expected, active):
+    old_call = b'            else checkEuler method count limits'
+    new_call = b'            else checkSharedEuler method count limits'
+    return (expected.count(old_call) == 1
+            and expected == git_blob(E1E_REBIND_BASELINE, "FVMain.lean")
+            and active == expected.replace(old_call, new_call, 1)
+            and hashlib.sha256(active).hexdigest() == E1E_REBIND_SHA256)
+
+
 def u5_generic_live_match(path, expected):
     active = certificate_source(path)
+    if path == "FVMain.lean":
+        return e1e_driver_live_match(expected, active)
     if path == E1E_STAGE_PATH:
         return e1e_stage_live_match(expected, active)
     if path != "CFDLean.lean":
@@ -2456,9 +2471,10 @@ def check_u5_e1im_source_scope():
     call = b"            else checkMuscl L method count limits dx initial saved"
     import_line = b"import CFDLean.Exec.E1.IntervalLimiter\n"
     if (driver.count(call) != 1 or driver.count(import_line) != 1
-            or read_source("FVMain.lean") != driver.replace(
+            or not e1e_driver_live_match(driver.replace(
                 import_line, import_line + b"import CFDLean.Exec.E1.SharedIntervalLimiter\n", 1
-            ).replace(call, call.replace(b"checkMuscl", b"checkDirectMuscl"), 1)):
+            ).replace(call, call.replace(b"checkMuscl", b"checkDirectMuscl"), 1),
+                read_source("FVMain.lean"))):
         raise ValueError("U5 E1I-M changed the driver outside the approved import and checker call")
     if not u5_shadow_live_match("lakefile.toml", git_blob(baseline, "lakefile.toml") + u5_e1im_replay.REGISTRATION):
         raise ValueError("U5 E1I-M changed lakefile outside its replay registration")

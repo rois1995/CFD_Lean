@@ -252,7 +252,7 @@ private def eulerIntervalEvidence (request : RunOutput.IntervalLimits) (gamma : 
             | _ => .ssprk3
           let result : Except Rejection (List Summary) :=
             if capacity = 0 || count > capacity then .error (Rejection.mk .resourceLimit 0)
-            else checkEuler method count limits ⟨x, g, options.cfl, options.cflMax⟩ initial saved
+            else checkSharedEuler method count limits ⟨x, g, options.cfl, options.cflMax⟩ initial saved
           match result with
           | .error e => ("rejected", some (e1iReason e.reason), some e.step, none, none)
           | .ok summary =>
