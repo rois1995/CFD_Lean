@@ -11,6 +11,7 @@
         5,
         7,
         8,
+        10,
         16
       ],
       "declarations": []
@@ -20,7 +21,9 @@
       "claim": "Generated periodic metric closure, positive measures and volume conservation on the shared scalar step.",
       "principles": [
         3,
+        4,
         5,
+        6,
         7,
         8,
         16
