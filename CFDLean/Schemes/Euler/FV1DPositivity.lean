@@ -190,4 +190,16 @@ theorem step_admissible {N : ℕ} [NeZero N] (γ dx dt : ℝ) (hg : 1 < γ) (hdx
     (1/2*((flux γ L) k+(flux γ C) k)-a/2*(C k-L k))) = _
   field_simp [ne_of_gt ha, ne_of_gt hb]; ring
 
+/-- The two Euler flux splittings used by the local CFL argument. -/
+theorem splitState_admissible {γ : ℝ} (hg : 1 < γ) (x : Vector 3)
+    (hx : (decode x).Admissible γ) (a t : ℝ) (ha : endpointSpeed γ x ≤ a)
+    (ht : t = 1/a ∨ t = -(1/a)) : (decode (x + t • flux γ x)).Admissible γ :=
+  split_admiss hg x hx a t ha ht
+
+theorem blend_admissible {γ a b : ℝ} (hg : 1 < γ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hs : a+b = 1)
+    {x y : Vector 3} (hx : (decode x).Admissible γ) (hy : (decode y).Admissible γ) :
+    (decode (a • x + b • y)).Admissible γ := by
+  simpa only [zero_smul, add_zero] using
+    (combine hg ha hb (le_refl 0) (by linarith) hx hy hy)
+
 end CFDLean.Euler1D

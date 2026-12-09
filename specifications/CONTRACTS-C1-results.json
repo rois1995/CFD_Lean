@@ -57,7 +57,12 @@
         8,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.euler_split_update",
+        "CFDLean.Exec.FV.Contracts.euler_admissible",
+        "CFDLean.Exec.FV.Contracts.euler_step_admissible",
+        "CFDLean.Exec.FV.Contracts.euler_profile_eq"
+      ]
     },
     {
       "id": "C1-BAL",
@@ -69,7 +74,8 @@
         8
       ],
       "declarations": [
-        "CFDLean.Exec.FV.Contracts.burgers_balance"
+        "CFDLean.Exec.FV.Contracts.burgers_balance",
+        "CFDLean.Exec.FV.Contracts.euler_balance"
       ]
     },
     {

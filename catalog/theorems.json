@@ -12667,6 +12667,71 @@
       ],
       "summary": "The selected Burgers update preserves the volume-weighted state and its linear observations.",
       "source": "specifications/CONTRACTS-C1-results.json C1-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_split_update",
+      "id": "C1-E",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Euler",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The actual real Euler step splits into the center, incoming positive and outgoing negative flux states.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_admissible",
+      "id": "C1-E",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Euler",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Strict Euler admissibility survives the selected first-order FV update under the adjacent-rate CFL with factor two.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_step_admissible",
+      "id": "C1-E",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Euler",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared update recovers the accepted FVP-P statement on conservative states and the periodic ZMod grid.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_profile_eq",
+      "id": "C1-E",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Euler",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The canonical exact-real update agrees with the existing first-order Euler profile on admissible sampled states.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_balance",
+      "id": "C1-BAL",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Euler",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected Euler update preserves the volume-weighted state and every linear component observation.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-BAL"
     }
   ]
 }
