@@ -449,5 +449,3 @@ python3 benchmarks/ReviewCases/e1w_study_oracle.py burgers --details burgers.jso
 python3 benchmarks/ReviewCases/e1w_study_oracle.py contact --details contact.jsonl
 python3 benchmarks/ReviewCases/e1w_study_oracle.py euler --details euler.jsonl
 ```
-
-[Archived workflow commands](https://github.com/rois1995/CFD_Lean/blob/d71f4cb950ea04fa178087ac6481e6473d2d7167/.github/workflows/e1w-study.yml) reproduce the hosted inputs and invocation.
