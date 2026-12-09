@@ -279,6 +279,8 @@
     "CFDLean.Exec.EulerTraces",
     "CFDLean.Exec.FV.AdvectionRefinement",
     "CFDLean.Exec.FV.CellRates",
+    "CFDLean.Exec.FV.Contracts.InvariantDomain",
+    "CFDLean.Exec.FV.Contracts.Rusanov",
     "CFDLean.Exec.FV.EulerCompatibility",
     "CFDLean.Exec.FV.Fixed2DCompatibility",
     "CFDLean.Exec.FV.Indexed2D",
@@ -500,6 +502,7 @@
     "CFDLean.Verification.BurgersE0bVerify",
     "CFDLean.Verification.BurgersE0cChallenge",
     "CFDLean.Verification.BurgersE0cVerify",
+    "CFDLean.Verification.ContractsC1",
     "CFDLean.Verification.FV1DNonuniformArrayChallenge",
     "CFDLean.Verification.FV1DNonuniformArrayVerify",
     "CFDLean.Verification.FV1DNonuniformChallenge",
@@ -515,9 +518,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 9847,
+    "roots": 9874,
     "unsafe_reached": [],
-    "visited": 70171
+    "visited": 70198
   },
   "source_modules": {
     "CFDLean": {
@@ -811,6 +814,14 @@
     "CFDLean.Exec.FV.CellRates": {
       "path": "CFDLean/Exec/FV/CellRates.lean",
       "sha256": "9b704741745367b7c700af92b4c0f2eab1248e2dc6e5aaa37517a378b88ec1cf"
+    },
+    "CFDLean.Exec.FV.Contracts.InvariantDomain": {
+      "path": "CFDLean/Exec/FV/Contracts/InvariantDomain.lean",
+      "sha256": "d9bdfb0b69b31b7bb0e6a2a1c070764e13d381a7e3844384af92caa55ea6b72b"
+    },
+    "CFDLean.Exec.FV.Contracts.Rusanov": {
+      "path": "CFDLean/Exec/FV/Contracts/Rusanov.lean",
+      "sha256": "b74d0d55f5e8eda814d218dbeafeef45c3dd74dd33d09fdfa42a2891e14586ba"
     },
     "CFDLean.Exec.FV.EulerCompatibility": {
       "path": "CFDLean/Exec/FV/EulerCompatibility.lean",
@@ -1695,6 +1706,10 @@
     "CFDLean.Verification.BurgersE0cVerify": {
       "path": "CFDLean/Verification/BurgersE0cVerify.lean",
       "sha256": "3f5bac1599460a0ac45425279ea0e4b7c332ed87f74975a5eec0c5222f173471"
+    },
+    "CFDLean.Verification.ContractsC1": {
+      "path": "CFDLean/Verification/ContractsC1.lean",
+      "sha256": "9f7da52d48e9289effb152d9f7ae844cf9f8ffb94cbb243b18c84cddf0cddf5e"
     },
     "CFDLean.Verification.FV1DNonuniformArrayChallenge": {
       "path": "CFDLean/Verification/FV1DNonuniformArrayChallenge.lean",
@@ -54878,6 +54893,593 @@
       "type": "{\u03b1 S : Type} \u2192 (self : CFDLean.Exec.FV.Components \u03b1 S) \u2192 S \u2192 Fin self.count \u2192 \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.RealStateOps": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.mk"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.RealStateOps",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192 [inst : AddCommGroup S] \u2192 [_root_.Module \u211d S] \u2192 CFDLean.Exec.FV.Model \u211d \u211d S \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.RealStateOps.add": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Contracts.RealStateOps"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.RealStateOps.add",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {model : CFDLean.Exec.FV.Model Real Real S},\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192 Eq model.add fun x1 x2 => HAdd.hAdd x1 x2",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {model : CFDLean.Exec.FV.Model \u211d \u211d S},\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192 model.add = fun x1 x2 => x1 + x2",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.RealStateOps.casesOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.mk",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.RealStateOps.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  [inst : AddCommGroup S] \u2192\n    [inst_1 : _root_.Module \u211d S] \u2192\n      {model : CFDLean.Exec.FV.Model \u211d \u211d S} \u2192\n        {motive : CFDLean.Exec.FV.Contracts.RealStateOps model \u2192 Sort u} \u2192\n          (t : CFDLean.Exec.FV.Contracts.RealStateOps model) \u2192\n            ((zero : model.zero = 0) \u2192\n                (add : model.add = fun x1 x2 => x1 + x2) \u2192\n                  (sub : model.sub = fun x1 x2 => x1 - x2) \u2192 (scale : model.scale = fun x1 x2 => x1 \u2022 x2) \u2192 motive \u22ef) \u2192\n              motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.RealStateOps.mk": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.mk",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.RealStateOps.mk",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {model : CFDLean.Exec.FV.Model \u211d \u211d S},\n  model.zero = 0 \u2192\n    (model.add = fun x1 x2 => x1 + x2) \u2192\n      (model.sub = fun x1 x2 => x1 - x2) \u2192\n        (model.scale = fun x1 x2 => x1 \u2022 x2) \u2192 CFDLean.Exec.FV.Contracts.RealStateOps model",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.RealStateOps.mk._flat_ctor": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.mk",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.RealStateOps.mk._flat_ctor",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {model : CFDLean.Exec.FV.Model \u211d \u211d S},\n  model.zero = 0 \u2192\n    (model.add = fun x1 x2 => x1 + x2) \u2192\n      (model.sub = fun x1 x2 => x1 - x2) \u2192\n        (model.scale = fun x1 x2 => x1 \u2022 x2) \u2192 CFDLean.Exec.FV.Contracts.RealStateOps model",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.RealStateOps.rec": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.mk",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.RealStateOps.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  [inst : AddCommGroup S] \u2192\n    [inst_1 : _root_.Module \u211d S] \u2192\n      {model : CFDLean.Exec.FV.Model \u211d \u211d S} \u2192\n        {motive : CFDLean.Exec.FV.Contracts.RealStateOps model \u2192 Sort u} \u2192\n          ((zero : model.zero = 0) \u2192\n              (add : model.add = fun x1 x2 => x1 + x2) \u2192\n                (sub : model.sub = fun x1 x2 => x1 - x2) \u2192 (scale : model.scale = fun x1 x2 => x1 \u2022 x2) \u2192 motive \u22ef) \u2192\n            (t : CFDLean.Exec.FV.Contracts.RealStateOps model) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.RealStateOps.recOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.mk",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.casesOn",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.RealStateOps.recOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  [inst : AddCommGroup S] \u2192\n    [inst_1 : _root_.Module \u211d S] \u2192\n      {model : CFDLean.Exec.FV.Model \u211d \u211d S} \u2192\n        {motive : CFDLean.Exec.FV.Contracts.RealStateOps model \u2192 Sort u} \u2192\n          (t : CFDLean.Exec.FV.Contracts.RealStateOps model) \u2192\n            ((zero : model.zero = 0) \u2192\n                (add : model.add = fun x1 x2 => x1 + x2) \u2192\n                  (sub : model.sub = fun x1 x2 => x1 - x2) \u2192 (scale : model.scale = fun x1 x2 => x1 \u2022 x2) \u2192 motive \u22ef) \u2192\n              motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.RealStateOps.scale": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Model.scale"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.RealStateOps.scale",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {model : CFDLean.Exec.FV.Model Real Real S},\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192 Eq model.scale fun x1 x2 => HSMul.hSMul x1 x2",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {model : CFDLean.Exec.FV.Model \u211d \u211d S},\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192 model.scale = fun x1 x2 => x1 \u2022 x2",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.RealStateOps.sub": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.RealStateOps.sub",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {model : CFDLean.Exec.FV.Model Real Real S},\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192 Eq model.sub fun x1 x2 => HSub.hSub x1 x2",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {model : CFDLean.Exec.FV.Model \u211d \u211d S},\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192 model.sub = fun x1 x2 => x1 - x2",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.RealStateOps.zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Model.zero"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.RealStateOps.zero",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {model : CFDLean.Exec.FV.Model Real Real S},\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192 Eq model.zero (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {model : CFDLean.Exec.FV.Model \u211d \u211d S},\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192 model.zero = 0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.SelectedRoundTrip": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "CFDLean.Exec.FV.Contracts.SelectedRoundTrip.match_1",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.Components.unpack"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "name": "CFDLean.Exec.FV.Contracts.SelectedRoundTrip",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  {n : \u2115} \u2192 CFDLean.Exec.FV.Model \u211d \u211d S \u2192 CFDLean.Exec.FV.Components \u211d S \u2192 (Fin n \u2192 Array (Fin n)) \u2192 (Fin n \u2192 S) \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.SelectedRoundTrip.match_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.VariableMap"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "name": "CFDLean.Exec.FV.Contracts.SelectedRoundTrip.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192\n  (motive : Option (Array S \u2192 S \u2192 CFDLean.Exec.FV.VariableMap \u211d S) \u2192 Sort u_1) \u2192\n    (x : Option (Array S \u2192 S \u2192 CFDLean.Exec.FV.VariableMap \u211d S)) \u2192\n      (Unit \u2192 motive none) \u2192\n        ((atCell : Array S \u2192 S \u2192 CFDLean.Exec.FV.VariableMap \u211d S) \u2192 motive (some atCell)) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.advance_firstOrder": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.FV.scatter",
+        "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
+        "CFDLean.Exec.FV.SemiDiscrete.mk",
+        "CFDLean.Exec.FV.facePair",
+        "CFDLean.Exec.FV.Periodic1D.incidenceIndex",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
+        "CFDLean.Exec.FV.SemiDiscrete.residual",
+        "CFDLean.Exec.FV.Contracts.lift_mean",
+        "CFDLean.Exec.FV.Mesh.mk",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.zero",
+        "CFDLean.Exec.FV.facePair.match_1",
+        "CFDLean.Exec.FV.Mesh.area",
+        "CFDLean.Exec.FV.SemiDiscrete",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.nextIdx_prevIdx",
+        "CFDLean.Exec.FV.transfers",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Mesh.owner",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.Contracts.SelectedRoundTrip",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.add",
+        "CFDLean.Exec.FV.Periodic1D.gather_apply",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.scale",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Internal.periodicOperator.match_1",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Mesh.neighbor",
+        "CFDLean.Exec.FV.advanceFV",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Exec.FV.Periodic1D.gather",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic_get",
+        "CFDLean.Exec.FV.Mesh.measure",
+        "CFDLean.Exec.FV.Internal.fvResidualProfile",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Periodic1D.scatter_eq_gather",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.sub",
+        "CFDLean.Exec.FV.Periodic1D.cellIndex",
+        "CFDLean.Exec.FV.Model.sub",
+        "CFDLean.Exec.FV.Periodic1D.periodicOperator"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "name": "CFDLean.Exec.FV.Contracts.advance_firstOrder",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {n : Nat} (width : Fin n \u2192 Real)\n  (model : CFDLean.Exec.FV.Model Real Real S) {coordinates : CFDLean.Exec.FV.Components Real S}\n  {stencil : Fin n \u2192 Array (Fin n)},\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (flux : CFDLean.Exec.FV.NumericalTransfer Real S) (time dt : Real) (u : Fin n \u2192 S),\n      CFDLean.Exec.FV.Contracts.SelectedRoundTrip model coordinates stencil u \u2192\n        \u2200 (c : Fin n),\n          Eq\n            ((CFDLean.Exec.FV.Periodic1D.advancePeriodic width (OfNat.ofNat 1) model coordinates\n                  CFDLean.Exec.FV.firstOrder stencil flux time dt u).get\n              c)\n            (HSub.hSub (u c)\n              (HSMul.hSMul (HDiv.hDiv dt (width c))\n                (HSub.hSub (flux (OfNat.ofNat 1) (u c) (u (CFDLean.Exec.nextIdx c)))\n                  (flux (OfNat.ofNat 1) (u (CFDLean.Exec.prevIdx c)) (u c)))))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {n : \u2115} (width : Fin n \u2192 \u211d)\n  (model : CFDLean.Exec.FV.Model \u211d \u211d S) {coordinates : CFDLean.Exec.FV.Components \u211d S}\n  {stencil : Fin n \u2192 Array (Fin n)},\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (flux : CFDLean.Exec.FV.NumericalTransfer \u211d S) (time dt : \u211d) (u : Fin n \u2192 S),\n      CFDLean.Exec.FV.Contracts.SelectedRoundTrip model coordinates stencil u \u2192\n        \u2200 (c : Fin n),\n          (CFDLean.Exec.FV.Periodic1D.advancePeriodic width 1 model coordinates CFDLean.Exec.FV.firstOrder stencil flux\n                  time dt u).get\n              c =\n            u c -\n              (dt / width c) \u2022 (flux 1 (u c) (u (CFDLean.Exec.nextIdx c)) - flux 1 (u (CFDLean.Exec.prevIdx c)) (u c))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.Periodic1D.mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "name": "CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {n : Nat} (width : Fin n \u2192 Real)\n  (model : CFDLean.Exec.FV.Model Real Real S) {coordinates : CFDLean.Exec.FV.Components Real S}\n  {stencil : Fin n \u2192 Array (Fin n)} {K : Set S},\n  Convex Real K \u2192\n    \u2200 (flux : CFDLean.Exec.FV.NumericalTransfer Real S) (time dt : Real) (u : Fin n \u2192 S) (c : Fin n) {\u03b9 : Type}\n      (t : Finset \u03b9) (w : \u03b9 \u2192 Real) (z : \u03b9 \u2192 S),\n      Eq\n          ((CFDLean.Exec.FV.Periodic1D.advancePeriodic width (OfNat.ofNat 1) model coordinates\n                CFDLean.Exec.FV.firstOrder stencil flux time dt u).get\n            c)\n          (t.sum fun i => HSMul.hSMul (w i) (z i)) \u2192\n        (\u2200 (i : \u03b9), Membership.mem t i \u2192 LE.le (OfNat.ofNat 0) (w i)) \u2192\n          Eq (t.sum fun i => w i) (OfNat.ofNat 1) \u2192\n            (\u2200 (i : \u03b9), Membership.mem t i \u2192 Membership.mem K (z i)) \u2192\n              Membership.mem K\n                ((CFDLean.Exec.FV.Periodic1D.advancePeriodic width (OfNat.ofNat 1) model coordinates\n                      CFDLean.Exec.FV.firstOrder stencil flux time dt u).get\n                  c)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {n : \u2115} (width : Fin n \u2192 \u211d)\n  (model : CFDLean.Exec.FV.Model \u211d \u211d S) {coordinates : CFDLean.Exec.FV.Components \u211d S} {stencil : Fin n \u2192 Array (Fin n)}\n  {K : Set S},\n  Convex \u211d K \u2192\n    \u2200 (flux : CFDLean.Exec.FV.NumericalTransfer \u211d S) (time dt : \u211d) (u : Fin n \u2192 S) (c : Fin n) {\u03b9 : Type} (t : Finset \u03b9)\n      (w : \u03b9 \u2192 \u211d) (z : \u03b9 \u2192 S),\n      (CFDLean.Exec.FV.Periodic1D.advancePeriodic width 1 model coordinates CFDLean.Exec.FV.firstOrder stencil flux time\n                dt u).get\n            c =\n          \u2211 i \u2208 t, w i \u2022 z i \u2192\n        (\u2200 i \u2208 t, 0 \u2264 w i) \u2192\n          \u2211 i \u2208 t, w i = 1 \u2192\n            (\u2200 i \u2208 t, z i \u2208 K) \u2192\n              (CFDLean.Exec.FV.Periodic1D.advancePeriodic width 1 model coordinates CFDLean.Exec.FV.firstOrder stencil\n                      flux time dt u).get\n                  c \u2208\n                K",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.advance_rusanov_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Exec.FV.Contracts.rusanov_cell",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
+        "CFDLean.Exec.FV.Contracts.advance_firstOrder",
+        "CFDLean.Exec.FV.Contracts.barState",
+        "CFDLean.Exec.FV.Contracts.barState._proof_1",
+        "CFDLean.Exec.nextIdx_prevIdx",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Model.speed",
+        "CFDLean.Exec.FV.Contracts.SelectedRoundTrip",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition",
+        "CFDLean.Exec.FV.Periodic1D.mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "name": "CFDLean.Exec.FV.Contracts.advance_rusanov_mem",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {n : Nat} (width : Fin n \u2192 Real)\n  (model : CFDLean.Exec.FV.Model Real Real S) {coordinates : CFDLean.Exec.FV.Components Real S}\n  {stencil : Fin n \u2192 Array (Fin n)},\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 {K : Set S},\n      Convex Real K \u2192\n        \u2200 (time dt : Real) (u : Fin n \u2192 S),\n          CFDLean.Exec.FV.Contracts.SelectedRoundTrip model coordinates stencil u \u2192\n            \u2200 (c : Fin n),\n              LT.lt (OfNat.ofNat 0) (width c) \u2192\n                LE.le (OfNat.ofNat 0) dt \u2192\n                  (\u2200 (i : Fin n), Membership.mem K (u i)) \u2192\n                    (\u2200 (i : Fin n),\n                        LE.le (OfNat.ofNat 0) (model.speed (OfNat.ofNat 1) (u i) (u (CFDLean.Exec.nextIdx i)))) \u2192\n                      (\u2200 (i : Fin n),\n                          Eq (model.speed (OfNat.ofNat 1) (u i) (u (CFDLean.Exec.nextIdx i))) (OfNat.ofNat 0) \u2192\n                            Eq (model.flux (OfNat.ofNat 1) (u i))\n                              (model.flux (OfNat.ofNat 1) (u (CFDLean.Exec.nextIdx i)))) \u2192\n                        (\u2200 (i : Fin n),\n                            LT.lt (OfNat.ofNat 0) (model.speed (OfNat.ofNat 1) (u i) (u (CFDLean.Exec.nextIdx i))) \u2192\n                              Membership.mem K\n                                (CFDLean.Exec.FV.Contracts.barState model (OfNat.ofNat 1) (u i)\n                                  (u (CFDLean.Exec.nextIdx i)))) \u2192\n                          LE.le\n                              (HMul.hMul dt\n                                (HAdd.hAdd (model.speed (OfNat.ofNat 1) (u (CFDLean.Exec.prevIdx c)) (u c))\n                                  (model.speed (OfNat.ofNat 1) (u c) (u (CFDLean.Exec.nextIdx c)))))\n                              (width c) \u2192\n                            Membership.mem K\n                              ((CFDLean.Exec.FV.Periodic1D.advancePeriodic width (OfNat.ofNat 1) model coordinates\n                                    CFDLean.Exec.FV.firstOrder stencil\n                                    (CFDLean.Exec.FV.rusanov model (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))) time dt\n                                    u).get\n                                c)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {n : \u2115} (width : Fin n \u2192 \u211d)\n  (model : CFDLean.Exec.FV.Model \u211d \u211d S) {coordinates : CFDLean.Exec.FV.Components \u211d S}\n  {stencil : Fin n \u2192 Array (Fin n)},\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 {K : Set S},\n      Convex \u211d K \u2192\n        \u2200 (time dt : \u211d) (u : Fin n \u2192 S),\n          CFDLean.Exec.FV.Contracts.SelectedRoundTrip model coordinates stencil u \u2192\n            \u2200 (c : Fin n),\n              0 < width c \u2192\n                0 \u2264 dt \u2192\n                  (\u2200 (i : Fin n), u i \u2208 K) \u2192\n                    (\u2200 (i : Fin n), 0 \u2264 model.speed 1 (u i) (u (CFDLean.Exec.nextIdx i))) \u2192\n                      (\u2200 (i : Fin n),\n                          model.speed 1 (u i) (u (CFDLean.Exec.nextIdx i)) = 0 \u2192\n                            model.flux 1 (u i) = model.flux 1 (u (CFDLean.Exec.nextIdx i))) \u2192\n                        (\u2200 (i : Fin n),\n                            0 < model.speed 1 (u i) (u (CFDLean.Exec.nextIdx i)) \u2192\n                              CFDLean.Exec.FV.Contracts.barState model 1 (u i) (u (CFDLean.Exec.nextIdx i)) \u2208 K) \u2192\n                          dt *\n                                (model.speed 1 (u (CFDLean.Exec.prevIdx c)) (u c) +\n                                  model.speed 1 (u c) (u (CFDLean.Exec.nextIdx c))) \u2264\n                              width c \u2192\n                            (CFDLean.Exec.FV.Periodic1D.advancePeriodic width 1 model coordinates\n                                    CFDLean.Exec.FV.firstOrder stencil (CFDLean.Exec.FV.rusanov model (1 / 2)) time dt\n                                    u).get\n                                c \u2208\n                              K",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.barState": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.barState._proof_1",
+        "CFDLean.Exec.FV.Model.speed"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.barState",
+      "raw_type": null,
+      "root": true,
+      "type": "{S : Type} \u2192 [inst : AddCommGroup S] \u2192 [_root_.Module \u211d S] \u2192 CFDLean.Exec.FV.Model \u211d \u211d S \u2192 \u211d \u2192 S \u2192 S \u2192 S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.barState._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.barState._proof_1",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(1 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.barState.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.barState",
+        "CFDLean.Exec.FV.Contracts.barState._proof_1",
+        "CFDLean.Exec.FV.Model.speed"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.barState.eq_1",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] (model : CFDLean.Exec.FV.Model Real Real S)\n  (area : Real) (left right : S),\n  Eq (CFDLean.Exec.FV.Contracts.barState model area left right)\n    (ite (Eq (model.speed area left right) (OfNat.ofNat 0)) left\n      (HSub.hSub (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) (HAdd.hAdd left right))\n        (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (HMul.hMul (OfNat.ofNat 2) (model.speed area left right)))\n          (HSub.hSub (model.flux area right) (model.flux area left)))))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] (model : CFDLean.Exec.FV.Model \u211d \u211d S) (area : \u211d)\n  (left right : S),\n  CFDLean.Exec.FV.Contracts.barState model area left right =\n    if model.speed area left right = 0 then left\n    else\n      (1 / 2) \u2022 (left + right) -\n        (1 / (2 * model.speed area left right)) \u2022 (model.flux area right - model.flux area left)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.lift_mean": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.FV.lift_apply",
+        "CFDLean.Exec.FV.Periodic1D.incidenceIndex",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "CFDLean.Exec.FV.Mesh.incidences",
+        "CFDLean.Exec.FV.Mesh.mk",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Contracts.SelectedRoundTrip.match_1",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.FV.Model.testAdmissible",
+        "CFDLean.Exec.FV.IncidenceIndex.slot",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents._proof_1",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.FV.Contracts.SelectedRoundTrip",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.FV.Internal.cellTraces",
+        "CFDLean.Exec.FV.Mesh.incidentCell",
+        "CFDLean.Exec.FV.Components.unpack",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Periodic1D.cellIndex",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents.match_1",
+        "CFDLean.Exec.FV.Internal.cellTracesWithComponents"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "name": "CFDLean.Exec.FV.Contracts.lift_mean",
+      "raw_type": "\u2200 {S : Type} {n : Nat} (width : Fin n \u2192 Real) (model : CFDLean.Exec.FV.Model Real Real S)\n  {coordinates : CFDLean.Exec.FV.Components Real S} {stencil : Fin n \u2192 Array (Fin n)} (u : Fin n \u2192 S),\n  CFDLean.Exec.FV.Contracts.SelectedRoundTrip model coordinates stencil u \u2192\n    \u2200 (i : (CFDLean.Exec.FV.Periodic1D.mesh width (OfNat.ofNat 1)).Incidence),\n      Eq\n        (CFDLean.Exec.FV.lift model coordinates CFDLean.Exec.FV.firstOrder stencil\n          (CFDLean.Exec.FV.Periodic1D.cellIndex width (OfNat.ofNat 1))\n          (CFDLean.Exec.FV.Periodic1D.incidenceIndex width (OfNat.ofNat 1)) u i)\n        (u i.1)",
+      "root": true,
+      "type": "\u2200 {S : Type} {n : \u2115} (width : Fin n \u2192 \u211d) (model : CFDLean.Exec.FV.Model \u211d \u211d S)\n  {coordinates : CFDLean.Exec.FV.Components \u211d S} {stencil : Fin n \u2192 Array (Fin n)} (u : Fin n \u2192 S),\n  CFDLean.Exec.FV.Contracts.SelectedRoundTrip model coordinates stencil u \u2192\n    \u2200 (i : (CFDLean.Exec.FV.Periodic1D.mesh width 1).Incidence),\n      CFDLean.Exec.FV.lift model coordinates CFDLean.Exec.FV.firstOrder stencil\n          (CFDLean.Exec.FV.Periodic1D.cellIndex width 1) (CFDLean.Exec.FV.Periodic1D.incidenceIndex width 1) u i =\n        u i.1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.rusanov_cell": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.barState",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Contracts.rusanov_face",
+        "CFDLean.Exec.FV.Model.speed"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "name": "CFDLean.Exec.FV.Contracts.rusanov_cell",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (s : Real) (L C R : S),\n      (Eq (model.speed (OfNat.ofNat 1) L C) (OfNat.ofNat 0) \u2192\n          Eq (model.flux (OfNat.ofNat 1) L) (model.flux (OfNat.ofNat 1) C)) \u2192\n        (Eq (model.speed (OfNat.ofNat 1) C R) (OfNat.ofNat 0) \u2192\n            Eq (model.flux (OfNat.ofNat 1) C) (model.flux (OfNat.ofNat 1) R)) \u2192\n          have a := model.speed (OfNat.ofNat 1) L C;\n          have b := model.speed (OfNat.ofNat 1) C R;\n          Eq\n            (HSub.hSub C\n              (HSMul.hSMul s\n                (HSub.hSub\n                  (CFDLean.Exec.FV.rusanov model (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) (OfNat.ofNat 1) C R)\n                  (CFDLean.Exec.FV.rusanov model (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) (OfNat.ofNat 1) L C))))\n            (HAdd.hAdd\n              (HAdd.hAdd (HSMul.hSMul (HSub.hSub (OfNat.ofNat 1) (HMul.hMul s (HAdd.hAdd a b))) C)\n                (HSMul.hSMul (HMul.hMul s a) (CFDLean.Exec.FV.Contracts.barState model (OfNat.ofNat 1) L C)))\n              (HSMul.hSMul (HMul.hMul s b) (CFDLean.Exec.FV.Contracts.barState model (OfNat.ofNat 1) C R)))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (s : \u211d) (L C R : S),\n      (model.speed 1 L C = 0 \u2192 model.flux 1 L = model.flux 1 C) \u2192\n        (model.speed 1 C R = 0 \u2192 model.flux 1 C = model.flux 1 R) \u2192\n          have a := model.speed 1 L C;\n          have b := model.speed 1 C R;\n          C - s \u2022 (CFDLean.Exec.FV.rusanov model (1 / 2) 1 C R - CFDLean.Exec.FV.rusanov model (1 / 2) 1 L C) =\n            (1 - s * (a + b)) \u2022 C + (s * a) \u2022 CFDLean.Exec.FV.Contracts.barState model 1 L C +\n              (s * b) \u2022 CFDLean.Exec.FV.Contracts.barState model 1 C R",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.rusanov_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Model.speed",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.add",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.scale",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.sub",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.rusanov_eq",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (area : Real) (left right : S),\n      Eq (CFDLean.Exec.FV.rusanov model (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) area left right)\n        (HSub.hSub\n          (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))\n            (HAdd.hAdd (model.flux area left) (model.flux area right)))\n          (HSMul.hSMul (HMul.hMul (model.speed area left right) (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)))\n            (HSub.hSub right left)))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (area : \u211d) (left right : S),\n      CFDLean.Exec.FV.rusanov model (1 / 2) area left right =\n        (1 / 2) \u2022 (model.flux area left + model.flux area right) -\n          (model.speed area left right * (1 / 2)) \u2022 (right - left)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.rusanov_face": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.barState",
+        "CFDLean.Exec.FV.Contracts.barState._proof_1",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Model.speed",
+        "CFDLean.Exec.FV.Contracts.rusanov_eq"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.rusanov_face",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (area : Real) (left right : S),\n      (Eq (model.speed area left right) (OfNat.ofNat 0) \u2192 Eq (model.flux area left) (model.flux area right)) \u2192\n        have rate := model.speed area left right;\n        have bar := CFDLean.Exec.FV.Contracts.barState model area left right;\n        have H := CFDLean.Exec.FV.rusanov model (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) area left right;\n        And (Eq H (HAdd.hAdd (model.flux area left) (HSMul.hSMul rate (HSub.hSub left bar))))\n          (Eq H (HSub.hSub (model.flux area right) (HSMul.hSMul rate (HSub.hSub right bar))))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (area : \u211d) (left right : S),\n      (model.speed area left right = 0 \u2192 model.flux area left = model.flux area right) \u2192\n        have rate := model.speed area left right;\n        have bar := CFDLean.Exec.FV.Contracts.barState model area left right;\n        have H := CFDLean.Exec.FV.rusanov model (1 / 2) area left right;\n        H = model.flux area left + rate \u2022 (left - bar) \u2227 H = model.flux area right - rate \u2022 (right - bar)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.rusanov_reverse": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Model.speed",
+        "CFDLean.Exec.FV.Contracts.rusanov_eq"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.rusanov_reverse",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (area : Real) (left right : S),\n      (\u2200 (u : S), Eq (model.flux (Neg.neg area) u) (Neg.neg (model.flux area u))) \u2192\n        Eq (model.speed (Neg.neg area) right left) (model.speed area left right) \u2192\n          Eq (CFDLean.Exec.FV.rusanov model (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) (Neg.neg area) right left)\n            (Neg.neg (CFDLean.Exec.FV.rusanov model (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) area left right))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (area : \u211d) (left right : S),\n      (\u2200 (u : S), model.flux (-area) u = -model.flux area u) \u2192\n        model.speed (-area) right left = model.speed area left right \u2192\n          CFDLean.Exec.FV.rusanov model (1 / 2) (-area) right left =\n            -CFDLean.Exec.FV.rusanov model (1 / 2) area left right",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.rusanov_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Model.speed",
+        "CFDLean.Exec.FV.Contracts.rusanov_eq"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "name": "CFDLean.Exec.FV.Contracts.rusanov_zero",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (area : Real) (left right : S),\n      Eq (model.speed area left right) (OfNat.ofNat 0) \u2192\n        Eq (CFDLean.Exec.FV.rusanov model (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) area left right)\n          (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))\n            (HAdd.hAdd (model.flux area left) (model.flux area right)))",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (area : \u211d) (left right : S),\n      model.speed area left right = 0 \u2192\n        CFDLean.Exec.FV.rusanov model (1 / 2) area left right = (1 / 2) \u2022 (model.flux area left + model.flux area right)",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.ExteriorTrace": {
       "axioms": [],
       "direct": [
@@ -63257,6 +63859,83 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5._redArg._lam_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5._redArg._lam_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5._redArg._lam_9._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5._redArg._lam_9._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Internal.advancePeriodicWith._boxed": {
       "axioms": [],
       "direct": [],
@@ -66251,6 +66930,138 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
       "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Internal.advanceIndexedProfile._at_.CFDLean.Exec.FV.Periodic1D.advanceIndexedArray._at_._private.CFDLean.Exec.E1.SharedLimiter.0.CFDLean.Exec.E1.E1M.sharedLimiterStepIndexed._at_._private.CFDLean.Exec.E1.SharedIntervalLimiter.0.CFDLean.Exec.E1.Interval.auditedMusclFE.spec_0.spec_2.spec_5.spec_8._redArg._lam_9._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._lam_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._lam_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._lam_9._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3._redArg._lam_9._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -70501,6 +71312,248 @@
       "type": "{\u03b1 : Type} \u2192\n  {n : \u2115} \u2192\n    [inst : Add \u03b1] \u2192\n      [inst_1 : Zero \u03b1] \u2192\n        [Div \u03b1] \u2192\n          {S : Type} \u2192\n            (width : Fin n \u2192 \u03b1) \u2192\n              (one : \u03b1) \u2192\n                CFDLean.Exec.FV.Model \u03b1 \u03b1 S \u2192\n                  CFDLean.Exec.FV.Components \u03b1 S \u2192\n                    CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Periodic1D.mesh width one) \u2192\n                      (Fin n \u2192 Array (Fin n)) \u2192 CFDLean.Exec.FV.NumericalTransfer \u03b1 S \u2192 \u03b1 \u2192 \u03b1 \u2192 (Fin n \u2192 S) \u2192 Vector S n",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_10._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_10._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_5._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_5._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_6._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_6._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_7._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_7._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_7._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_7._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_8._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_8._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_9._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1._redArg._lam_9._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Periodic1D.advancePeriodic._redArg": {
       "axioms": [],
       "direct": [],
@@ -71934,6 +72987,50 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3.spec_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3.spec_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3.spec_4._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3.spec_4._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3.spec_4._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3.spec_4._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3.spec_4._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_3.spec_4._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Periodic1D.cellIndex._boxed": {
       "axioms": [],
       "direct": [],
@@ -72872,6 +73969,83 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
       "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Internal.advanceIndexedProfile._at_.CFDLean.Exec.FV.Periodic1D.advanceIndexedArray._at_._private.CFDLean.Exec.E1.SharedLimiter.0.CFDLean.Exec.E1.E1M.sharedLimiterStepIndexed._at_._private.CFDLean.Exec.E1.SharedIntervalLimiter.0.CFDLean.Exec.E1.Interval.auditedMusclFE.spec_0.spec_2.spec_5.spec_11.spec_14._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_7._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -79328,6 +80502,50 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_4._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_4._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_4._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_4._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_4._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_4._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.advanceFV._redArg": {
       "axioms": [],
       "direct": [],
@@ -82127,6 +83345,50 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_8._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_8._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_8._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_8._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_8._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.advancePeriodicWith._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_5.spec_8._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder._at_.CFDLean.Exec.E1.SSPRK3.observeShared.spec_0.spec_1.spec_4.spec_10": {
       "axioms": [],
       "direct": [],
@@ -84436,6 +85698,50 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
       "name": "CFDLean.Exec.FV.rusanov._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Periodic1D.advanceIndexedArray._at_._private.CFDLean.Exec.E1.SharedLimiter.0.CFDLean.Exec.E1.E1M.sharedLimiterStepIndexed._at_._private.CFDLean.Exec.E1.SharedIntervalLimiter.0.CFDLean.Exec.E1.Interval.auditedMusclFE.spec_0.spec_2.spec_4.spec_5._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -254542,6 +255848,17 @@
       "type": null,
       "unsafe": null
     },
+    "List.foldl._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "List.foldl._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "List.foldl._at_._private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.summarize.spec_1": {
       "axioms": [],
       "direct": [],
@@ -271371,6 +272688,57 @@
       "type": "{S : Type} \u2192 (motive : S \u00d7 S \u2192 Sort u_1) \u2192 (x : S \u00d7 S) \u2192 ((left right : S) \u2192 motive (left, right)) \u2192 motive x",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.FV.Contracts.InvariantDomain.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Internal.periodicOperator.match_1",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Periodic1D.mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "name": "_private.CFDLean.Exec.FV.Contracts.InvariantDomain.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {n : \u2115} \u2192\n    [inst : Add \u03b1] \u2192\n      [inst_1 : Zero \u03b1] \u2192\n        (width : Fin n \u2192 \u03b1) \u2192\n          (one : \u03b1) \u2192\n            let m := CFDLean.Exec.FV.Periodic1D.mesh width one;\n            (motive : m.BoundaryTag \u2192 Sort u_1) \u2192 (tag : m.BoundaryTag) \u2192 motive tag",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.InvariantDomain.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "name": "_private.CFDLean.Exec.FV.Contracts.InvariantDomain.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.InvariantDomain.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "name": "_private.CFDLean.Exec.FV.Contracts.InvariantDomain.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.InvariantDomain.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "name": "_private.CFDLean.Exec.FV.Contracts.InvariantDomain.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.CFDLean.Exec.FV.EulerCompatibility.0.CFDLean.Exec.FV1D.Compatibility.eulerMUSCLReconstruction": {
       "axioms": [
         "propext"
@@ -272760,6 +274128,39 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SharedIntervalLimiter",
       "name": "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Periodic1D.advanceIndexedArray._at_._private.CFDLean.Exec.E1.SharedLimiter.0.CFDLean.Exec.E1.E1M.sharedLimiterStepIndexed._at_._private.CFDLean.Exec.E1.SharedIntervalLimiter.0.CFDLean.Exec.E1.Interval.auditedMusclFE.spec_0.spec_2.spec_4.spec_6._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0.spec_0._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.rusanov._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_0.spec_0._redArg._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -283539,6 +284940,344 @@
       "type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b c : \u03b1}, (min a b \u2264 c) = (a \u2264 c \u2228 b \u2264 c)",
       "unsafe": false
     },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192 Vector \u211a n \u2192 Vector \u211a n",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.mk",
+        "CFDLean.Exec.FV.VariableMap"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Model \u211a \u211a \u211a",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._lam_1._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1",
+      "name": "_private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.intervalModel._lam_1._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_0": {
       "axioms": [],
       "direct": [],
@@ -285942,7 +287681,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 962,
+  "catalog_entries": 968,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -286546,5 +288285,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 962
+  "raw_types_checked": 968
 }
