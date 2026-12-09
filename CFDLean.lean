@@ -160,3 +160,4 @@ import CFDLean.Exec.E1.SharedLimiter
 import CFDLean.Exec.E1.SharedInterval
 import CFDLean.Exec.E1.SharedIntervalLimiter
 import CFDLean.Exec.E1.ShadowBurgers
+import CFDLean.Exec.E1.IntervalQualification
