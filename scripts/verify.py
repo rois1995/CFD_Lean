@@ -770,6 +770,17 @@ def check_c1_independence(index, rows):
         todo.extend(rows[name]["direct"])
 
 
+def check_c2m_catalog(bindings, catalog, direct):
+    expected_ids = ["U3-E1I-B-B", "KU5-D", "U3-E1E-B", "KU5-S"]
+    entries = {row["name"]: row for row in catalog["theorems"]}
+    if [rid for rid, _ in bindings] != expected_ids:
+        raise ValueError("C2m family IDs differ from the frozen table")
+    for rid, name in bindings:
+        row = entries.get(name)
+        if not row or row["id"] != rid or row["status"] != "accepted" or name not in direct:
+            raise ValueError(f"C2m {rid} does not name its applied, accepted soundness theorem")
+
+
 def check_catalog(record, expected, rows):
     """The catalog covers exactly the expected promised theorems, with valid IDs, modules, layers, tags and status."""
     entries = record["theorems"]
@@ -3366,6 +3377,15 @@ def main(record_raw_types=False):
         raise ValueError("Catalog promise index differs from the active promised theorems")
     catalog = json.loads((ROOT / CATALOG).read_text(encoding="utf-8"))
     catalog_entries = check_catalog(catalog, catalog_expected, rows)
+    family_query = """import CFDLean.Exec.FV.Contracts.CertificateSelection
+open CFDLean.Exec.FV.Contracts.Certification
+#eval IO.println (Lean.toJson ([Family.burgersDyadic, .musclDyadic, .eulerDyadic, .burgersShadow].map
+  fun f => [f.binding.1, f.binding.2.toString])).compress
+"""
+    bindings = subprocess.check_output(["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],
+                                       input=family_query, text=True, env=env)
+    check_c2m_catalog(json.loads(bindings), catalog,
+                      rows["CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound"]["direct"])
     check_catalog_readme(catalog, (ROOT / CATALOG_README).read_text(encoding="utf-8"), load_catalog_renderer())
     types = promised_types(rows, catalog_expected)
     if record_raw_types:

@@ -39,12 +39,31 @@ def Witness.family {p : Path} : Witness p → Family
   | .euler .. => .eulerDyadic
   | .shadow .. => .burgersShadow
 
-/-- References to the existing audited theorem for each family. -/
-def Family.soundness : Family → Lean.Name
-  | .burgersDyadic => ``E1.Interval.checkSharedBurgers_sound
-  | .musclDyadic => ``E1.Interval.checkDirectMuscl_sound
-  | .eulerDyadic => ``E1.Interval.checkSharedEuler_sound
-  | .burgersShadow => ``E1.Shadow.check_sound
+/-- The catalog key and accepted declaration serialized for each family. -/
+def Family.binding : Family → String × Lean.Name
+  | .burgersDyadic => ("U3-E1I-B-B", ``CFDLean.Exec.E1.Interval.checkSharedBurgers_sound)
+  | .musclDyadic => ("KU5-D", ``CFDLean.Exec.E1.Interval.checkDirectMuscl_sound)
+  | .eulerDyadic => ("U3-E1E-B", ``CFDLean.Exec.E1.Interval.checkSharedEuler_sound)
+  | .burgersShadow => ("KU5-S", ``CFDLean.Exec.E1.Shadow.check_sound)
+
+/-- Use the complete statement of the existing checker, specialized to this path.
+The remaining input words, accepted report and run parameters stay quantified. -/
+def Witness.Sound {p : Path} : Witness p → Prop
+  | .burgers dx m => ∀ (precision count : Nat) (limits : E1.Interval.Limits),
+      type_of% (@E1.Interval.checkSharedBurgers_sound m precision count limits dx)
+  | .muscl dx l t => ∀ (count : Nat) (limits : E1.Interval.Limits),
+      type_of% (@E1.Interval.checkDirectMuscl_sound l t count limits dx)
+  | .euler gamma dx m => ∀ (count : Nat) (limits : E1.Interval.Limits) (cfl cflMax : Float),
+      type_of% (@E1.Interval.checkSharedEuler_sound m count limits ⟨dx, gamma, cfl, cflMax⟩)
+  | .shadow dx m => ∀ (precision : Nat) (claim : E1.Shadow.NormClaim),
+      type_of% (@E1.Shadow.check_sound m precision claim dx)
+
+theorem Witness.checker_sound {p : Path} (w : Witness p) : w.Sound := by
+  cases w with
+  | burgers dx m => exact fun p n b => @E1.Interval.checkSharedBurgers_sound m p n b dx
+  | muscl dx l t => exact fun n b => @E1.Interval.checkDirectMuscl_sound l t n b dx
+  | euler g dx m => exact fun n b c k => @E1.Interval.checkSharedEuler_sound m n b ⟨dx, g, c, k⟩
+  | shadow dx m => exact fun p claim => @E1.Shadow.check_sound m p claim dx
 
 /-- All four C2m families share this selection, independent of requests and budgets. -/
 def witnesses : (p : Path) → List (Witness p)

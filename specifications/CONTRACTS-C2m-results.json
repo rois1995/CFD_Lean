@@ -16,7 +16,8 @@
         "CFDLean.Exec.FV.Contracts.Certification.witness_mem",
         "CFDLean.Exec.FV.Contracts.Certification.available_iff",
         "CFDLean.Exec.FV.Contracts.Certification.available_nodup",
-        "CFDLean.Exec.FV.Contracts.Certification.unavailableReason_none_iff"
+        "CFDLean.Exec.FV.Contracts.Certification.unavailableReason_none_iff",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound"
       ]
     },
     {

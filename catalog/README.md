@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-985 promised theorems, grouped by layer.
+986 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 356 | 0 | 334 | 0 | 22 |
-| **Total** | 985 | 17 | 745 | 30 | 193 |
+| Execution | 357 | 0 | 335 | 0 | 22 |
+| **Total** | 986 | 17 | 746 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 775 |
+| FVM | 776 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (356)
+## Execution (357)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1150,3 +1150,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Certification.available_iff` | C2m-PATH | FVM | pending | Each available method family is witnessed on that exact path, and every witnessed family is available. |
 | `CFDLean.Exec.FV.Contracts.Certification.available_nodup` | C2m-PATH | FVM | pending | A resolved path lists each matching C2m family at most once. |
 | `CFDLean.Exec.FV.Contracts.Certification.unavailableReason_none_iff` | C2m-PATH | FVM | pending | The unavailability reason is absent exactly when a typed witness for that family exists. |
+| `CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound` | C2m-PATH | FVM | pending | Every selected witness carries the full conditional soundness theorem specialized to its method and resolved numerical parameters. |

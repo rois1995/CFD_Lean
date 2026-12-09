@@ -1,7 +1,7 @@
 import json
 import unittest
 from pathlib import Path
-from verify import check_c1_independence
+from verify import check_c1_independence, check_c2m_catalog
 from verify import ACCEPTED_BASELINE, M4_ACCEPTED_REVISION, M4A_ACCEPTED_REVISION, M3_ACCEPTED_REVISION, parse_axioms, check_promises, check_result_ids, check_inherited, check_m3_layout, check_m3_inherited, check_m4_layout, check_m4_inherited, check_m5_layout
 
 
@@ -15,6 +15,18 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
+    def test_c2m_catalog_requires_the_applied_accepted_theorem(self):
+        bindings = [(rid, "theorem" + str(i)) for i, rid in
+                    enumerate(["U3-E1I-B-B", "KU5-D", "U3-E1E-B", "KU5-S"])]
+        catalog = {"theorems": [{"id": rid, "name": name, "status": "accepted"} for rid, name in bindings]}
+        names = {name for _, name in bindings}
+        check_c2m_catalog(bindings, catalog, names)
+        with self.assertRaisesRegex(ValueError, "applied, accepted"):
+            check_c2m_catalog(bindings, catalog, names - {bindings[0][1]})
+        catalog["theorems"][-1]["status"] = "pending"
+        with self.assertRaisesRegex(ValueError, "applied, accepted"):
+            check_c2m_catalog(bindings, catalog, names)
+
     def test_c1_rejects_transitive_legacy_endpoint(self):
         rows = {"fresh": {"direct": ["helper"]}, "helper": {"direct": []}}
         check_c1_independence(["fresh"], rows)

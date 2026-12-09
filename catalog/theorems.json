@@ -12836,6 +12836,19 @@
       ],
       "summary": "The unavailability reason is absent exactly when a typed witness for that family exists.",
       "source": "specifications/CONTRACTS-C2m-results.json C2m-PATH"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound",
+      "id": "C2m-PATH",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every selected witness carries the full conditional soundness theorem specialized to its method and resolved numerical parameters.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-PATH"
     }
   ]
 }
