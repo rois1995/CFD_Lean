@@ -61,10 +61,10 @@ def available (p : Path) : List Family := (witnesses p).map Witness.family
 
 theorem witness_mem {p : Path} (w : Witness p) : w ∈ witnesses p := by
   cases w with
-  | burgers dx method => cases method <;> simp [witnesses, E1.Interval.Method.eulerIntegrator]
+  | burgers dx method => cases method <;> exact .head _
   | muscl dx limiter time => simp [witnesses]
-  | euler gamma dx method => cases method <;> simp [witnesses, E1.Interval.Method.eulerIntegrator]
-  | shadow dx method => cases method <;> simp [witnesses, E1.Interval.Method.eulerIntegrator]
+  | euler gamma dx method => cases method <;> exact .head _
+  | shadow dx method => cases method <;> exact .tail _ (.head _)
 
 /-- Every displayed family has a path-indexed witness and every matching family is displayed. -/
 theorem available_iff {p : Path} {family : Family} :
@@ -79,7 +79,11 @@ theorem available_iff {p : Path} {family : Family} :
 /-- Multiple qualified families on a single path still give at most one entry per family. -/
 theorem available_nodup (p : Path) : (available p).Nodup := by
   rcases p with ⟨model, reconstruction, time, mesh⟩
-  cases model <;> cases reconstruction <;> cases time <;> cases mesh <;> decide
+  cases model <;> cases reconstruction <;> cases time <;> cases mesh <;>
+    simp [available, witnesses, Witness.family]
+  all_goals first
+    | exact (by decide : [Family.burgersDyadic, Family.burgersShadow].Nodup)
+    | exact (by decide : [Family.eulerDyadic].Nodup)
 
 /-- Report one structural precondition which rules out the requested family. -/
 def unavailableReason (p : Path) (f : Family) : Option String :=
