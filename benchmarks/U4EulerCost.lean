@@ -163,7 +163,8 @@ private def observeInterval (result : Except Failure (Array Interval.Dyadic)) : 
 private def floatWords (output : Array (EulerState Float)) : Array Nat :=
   (packEuler output).map fun x => x.toBits.toNat
 
-private def measureCase (profile : Bool) (archive : Json) (label : String) : IO Unit := do
+private def measureCase (profile : Bool) (whole : Option Bool)
+    (archive : Json) (label : String) : IO Unit := do
   let row ← IO.ofExcept (archive.getObjVal? label)
   let t : Trace ← IO.ofExcept (fromJson? (← IO.ofExcept (row.getObjVal? "trace")))
   let method ← match t.method with
@@ -175,6 +176,15 @@ private def measureCase (profile : Bool) (archive : Json) (label : String) : IO 
   let limits : Limits := ⟨← budget t.widthBudget, ← budget t.errorBudget⟩
   let steps : Array Step ← t.steps.mapM fun step => do
     return ⟨← word step.dt, ← step.output.mapM word⟩
+  if let some shared := whole then
+    let checker := if shared then checkSharedEuler else checkEuler
+    let run := fun _ => checker method t.count limits params initial steps
+    let expected ← IO.ofExcept (row.getObjVal? "result")
+    require ((← observeChecker (run ())) == expected) s!"{label}: warm-up result differs"
+    let (result, elapsed) ← timed run
+    require ((← observeChecker result) == expected) s!"{label}: timed result differs"
+    IO.println (Json.mkObj [("case", toJson label), ("ns", toJson elapsed), ("result", expected)]).compress
+    return
   let some first := steps[0]? | throw (IO.userError "missing Euler step")
   let state := unpackEuler initial
   let floatResult ← measurePair label "float_step" (fun words => pure (toJson words))
@@ -215,13 +225,16 @@ private def measureCase (profile : Bool) (archive : Json) (label : String) : IO 
     ("phases", toJson #[floatResult, stageResult, intervalResult, checkResult])] ++ details)).compress
 
 def main (args : List String) : IO Unit := do
-  let (profile, args) := match args with
-    | "--profile" :: rest => (true, rest)
-    | _ => (false, args)
-  let path :: cases := args | throw (IO.userError "usage: U4EulerCost [--profile] ARCHIVE CASE...")
+  let (profile, whole, args) := match args with
+    | "--profile" :: rest => (true, none, rest)
+    | "--whole-legacy" :: rest => (false, some false, rest)
+    | "--whole-shared" :: rest => (false, some true, rest)
+    | _ => (false, none, args)
+  let path :: cases := args | throw (IO.userError
+    "usage: U4EulerCost [--profile|--whole-legacy|--whole-shared] ARCHIVE CASE...")
   require (!cases.isEmpty) "at least one Euler case is required"
   let archive ← IO.ofExcept (Json.parse (← IO.FS.readFile path))
   let shared ← IO.ofExcept (archive.getObjVal? "shared")
   let traces ← IO.ofExcept (shared.getObjVal? "traces")
   for label in cases do
-    measureCase profile traces label
+    measureCase profile whole traces label
