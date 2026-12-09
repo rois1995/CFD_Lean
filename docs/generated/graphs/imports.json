@@ -533,6 +533,13 @@
       "path": "CFDLean/Exec/FV/Contracts/InvariantDomain.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "label": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Periodic2DBalance.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
       "label": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
       "module": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
@@ -2134,6 +2141,13 @@
       "module": "CFDLean.Verification.ContractsGeometry",
       "layer": "Verification",
       "path": "CFDLean/Verification/ContractsGeometry.lean"
+    },
+    {
+      "id": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "label": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsGeometryPeriodic.lean"
     },
     {
       "id": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
@@ -3764,6 +3778,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "target": "CFDLean.Exec.NonuniformRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "target": "CFDLean.Exec.FV.Indexed2DRefinement",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7136,6 +7157,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "target": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "target": "CFDLean.Exec.FV1D",
       "kind": "import",
@@ -9385,6 +9420,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsGeometry",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsGeometryPeriodic",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"
