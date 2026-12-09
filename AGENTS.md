@@ -8,6 +8,8 @@ Start with [current status](roadmap/CURRENT.md) and [next work](roadmap/NEXT.md)
 - For a milestone, read its contract, approval and result map in [specifications](specifications/), its proof map in
   [references](references/) and the latest applicable record in [reviews](reviews/). Frozen contracts, trusted
   statements and independent verdicts govern scope and acceptance. Roadmap prose summarizes them.
+- Use the [proposal template](specifications/PROPOSAL-TEMPLATE.md) and the
+  [Principles compliance section and no-copy freeze checklist](CONTRIBUTING.md#milestone-workflow).
 - Preserve accepted statements, source and revision pins, and the archived evidence. For a change to frozen scope, use
   the milestone amendment workflow in [CONTRIBUTING.md](CONTRIBUTING.md). Standing implementation authorization and
   independent acceptance are distinct decisions.
@@ -39,3 +41,27 @@ Start with [current status](roadmap/CURRENT.md) and [next work](roadmap/NEXT.md)
 - Treat binary32, binary64, arbitrary precision, interval arithmetic, and mixed precision as separate execution
   backends. Require a backend-specific refinement or error theorem before attributing exact-real guarantees to a
   machine run. See the [arithmetic principle](roadmap/PRINCIPLES.md#18-arithmetic-precision-belongs-to-the-execution-backend).
+- Build new `fv1d` features on the [unified numerical interface](docs/guides/time-integrator.md#choose-a-timestep-in-fv1d).
+  `fv1d --case FILE` ([case files](docs/guides/case-files.md)) runs on that interface.
+  Use case files for all numerical settings, with the documented cell-count and output overrides.
+  [Driver amendment 3](specifications/FV1D-driver-amendment-3.md) records the case-only migration.
+- Run periodic `fv2d` with a [version 2 case file](docs/guides/case-files.md#periodic-2d-schema-version-2).
+  Run the triangles and patch fixtures with [indexed 2D case files](docs/guides/case-files.md#indexed-2d-schema-version-2).
+  [MD-MUSCL-X driver amendment 1](specifications/MD-muscl-exec-driver-amendment-1.md) ·
+  [Fixed-mesh driver amendment 1](specifications/MD-fixed-mesh-driver-amendment-1.md).
+
+## Models and dimensions
+
+- Extend [`CFDLean.Exec.FV`](CFDLean/Exec/FV/Kernel.lean) through its model capabilities,
+  [mesh and field views](CFDLean/Exec/FV/Mesh.lean) and [time tableau](CFDLean/Exec/FV/Tableau.lean).
+  Start with the [advection](CFDLean/Exec/FV/Instances/Advection.lean),
+  [Burgers](CFDLean/Exec/FV/Instances/Burgers.lean) and [Euler](CFDLean/Exec/FV/Instances/Euler.lean)
+  instances and the [2D adapters](ARCHITECTURE.md#extending-the-shared-finite-volume-kernel).
+- If an existing path lacks a capability, generalize that path first. Prove equalities for the affected
+  existing instances and preserve their accepted arithmetic order and references before adding the new
+  instance. Use the canonical arithmetic profile for new instances.
+- Supply a geometry view per mesh and reuse the shared layers across dimensions. The
+  [first 3D kernel PR](roadmap/SEQUENCING.md#4-general-fixed-control-volume-geometry) must carry advection,
+  Burgers and Euler as instances. Consult the [U4 cleanup inventory](specifications/KERNEL-UNIFY-U4-proposal.md#cleanup-inventory-at-the-u4-baseline)
+  before touching legacy declarations. Keep retained reference bodies available for their cited proofs and
+  replays and use the shared path for new production work.

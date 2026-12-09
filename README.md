@@ -18,16 +18,16 @@ With [Elan](https://github.com/leanprover/elan) installed, run from the reposito
 
 ```bash
 lake build
-lake exe fv1d --model burgers 200 200 0.4
-lake exe fv1d --model burgers 200 600 0.12 --limiter vanleer
-lake exe fv1d --model euler 4 --dump
+lake exe fv1d --case cases/burgers-sine.json
+lake exe fv1d --case cases/burgers-sine-vanleer-smoke.json
+lake exe fv1d --case cases/euler-density-wave.json --cells 4 --dump
 ```
 
-The Burgers arguments are cell count, step count and CFL number. Add `--dump` for the final cell values.
+Use `--steps` or `--final-time` to choose when to stop. Add `--dump` for the final cell values.
 `--muscl` selects unlimited reconstruction, which can overshoot. Use `--limiter minmod` for the
 former E0b behavior. See the [driver and kernel guide](CFDLean/Exec/README.md) for limiter choices, explicit cell widths and the first-order Euler density-wave comparison.
 
-To migrate a Burgers run, replace `lake exe burgers1d` with `lake exe fv1d --model burgers` and keep the remaining arguments.
+[Driver amendment 2](specifications/FV1D-driver-amendment-2.md) maps the previous invocations to the current flags.
 
 `fv1d` runs the kernel with `Float`. The refinement theorems apply to the kernel instantiated
 with `ℝ`. The driver, compiler and floating-point error are outside that proof boundary.
@@ -44,4 +44,9 @@ with `ℝ`. The driver, compiler and floating-point error are outside that proof
   are entry points into the Burgers contracts and proof maps. [JST1 specifications](specifications/JST1/README.md)
   map the paper statements to their implementations.
 
-The [fixed-mesh 2D reference driver](references/MD-euler-fv2d.md) runs the scalar and Euler fixtures with per-cell dumps and boundary-exchange diagnostics. The exact-real multidimensional executable stack has independent acceptance.
+Run periodic 2D advection with `lake exe fv2d --case cases/advection2d-sine-cosine.json`.
+[Periodic 2D case guide](docs/guides/case-files.md#periodic-2d-schema-version-2)
+
+Run the fixed-mesh Euler fixture with `lake exe fv2d --case cases/fixed-euler-triangles.json --dump`.
+The [indexed 2D case guide](docs/guides/case-files.md#indexed-2d-schema-version-2) lists all four scalar and Euler
+fixtures. The [exact-real fixed-mesh stack](references/MD-euler-fv2d.md) has independent acceptance.

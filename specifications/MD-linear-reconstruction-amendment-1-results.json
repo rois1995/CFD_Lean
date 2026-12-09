@@ -1,0 +1,75 @@
+{
+  "scope": "specifications/MD-linear-reconstruction-amendment-1.md",
+  "status": "accepted",
+  "freeze_record": "reviews/LR/Amendment-1_Contract_Freeze.md",
+  "results": [
+    {
+      "id": "LR-A1-K",
+      "declarations": [
+        "CFDLean.FixedMesh.Reconstruction.gradientOf_zero",
+        "CFDLean.FixedMesh.Reconstruction.gradientAt_constant",
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_constant",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTraceAt_constant"
+      ],
+      "controls": [
+        "benchmarks/ReviewCases/lr_periodic_seam_oracle.py"
+      ]
+    },
+    {
+      "id": "LR-A1-A",
+      "declarations": [
+        "CFDLean.PeriodicMesh2D.chart_displacements",
+        "CFDLean.PeriodicMesh2D.chart_faceOffsets",
+        "CFDLean.PeriodicMesh2D.gradientAt_affine_chart",
+        "CFDLean.PeriodicMesh2D.affine_chart_traces"
+      ],
+      "controls": [
+        "benchmarks/ReviewCases/lr_periodic_seam_oracle.py"
+      ]
+    },
+    {
+      "id": "LR-A1-O",
+      "declarations": [
+        "CFDLean.FixedMesh.Reconstruction.traceAt_ownership",
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_reverse"
+      ],
+      "controls": [
+        "benchmarks/ReviewCases/lr_periodic_seam_oracle.py"
+      ]
+    },
+    {
+      "id": "LR-A1-R",
+      "declarations": [
+        "CFDLean.FixedMesh.Reconstruction.stencilAt_reindex",
+        "CFDLean.FixedMesh.Reconstruction.validStencilAt_reindex",
+        "CFDLean.FixedMesh.Reconstruction.gradientAt_reindex",
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_reindex",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTraceAt_reindex"
+      ],
+      "controls": [
+        "benchmarks/ReviewCases/lr_periodic_seam_oracle.py"
+      ]
+    },
+    {
+      "id": "LR-A1-Z",
+      "declarations": [
+        "CFDLean.FixedMesh.Reconstruction.evaluateAt_zero",
+        "CFDLean.FixedMesh.Reconstruction.interiorTracesAt_zero",
+        "CFDLean.FixedMesh.Reconstruction.boundaryTraceAt_zero"
+      ],
+      "controls": [
+        "benchmarks/ReviewCases/lr_periodic_seam_oracle.py"
+      ]
+    },
+    {
+      "id": "MD-MESH-LR",
+      "declarations": [],
+      "controls": [
+        "benchmarks/ReviewCases/periodic_mesh_oracle.py",
+        "benchmarks/ReviewCases/lr_periodic_seam_oracle.py"
+      ],
+      "bound_in": "specifications/MD-periodic-mesh-results.json"
+    }
+  ],
+  "acceptance": "reviews/LR/Amendment-1_Acceptance.md"
+}

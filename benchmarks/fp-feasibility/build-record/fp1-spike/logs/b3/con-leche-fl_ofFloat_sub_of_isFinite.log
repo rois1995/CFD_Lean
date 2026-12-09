@@ -1,0 +1,5 @@
+command: con-leche <scratch>/b3/exp/fl_ofFloat_sub_of_isFinite.ndjson
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 20904 declarations (--verified)
+time 30.28 s peak 244824 kB exit 0
+timeout-exit 0

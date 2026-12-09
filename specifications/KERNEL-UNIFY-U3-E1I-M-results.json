@@ -1,0 +1,67 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U3-E1I-M-pin-amendment.md",
+  "status": "accepted",
+  "freeze_revision": "fee6bbd1bbf7e069373b324327f371873e57c6bb",
+  "results": [
+    {
+      "id": "U3-E1I-M-A",
+      "claim": "Shared tableau execution preserves the complete audited limiter result.",
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.sharedAuditedStep_eq"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "U3-E1I-M-F",
+      "claim": "The shared audited limiter schedule encloses the same exact-real step.",
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.sharedAuditedStep_fits"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ]
+    },
+    {
+      "id": "U3-E1I-M-B",
+      "claim": "Accepted shared MUSCL traces bind native words and bound the exact-real discrepancy at every prefix.",
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.checkSharedMuscl_sound"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ],
+      "controls": [
+        "benchmarks/E1SharedIntervalLimiterReplay.lean",
+        "evidence/E1/u3-shared-interval-limiter-native-replay.json"
+      ]
+    }
+  ],
+  "accepted_revision": "69848ecd81b149b67b1447ec8a10ec4cf757cc6e",
+  "acceptance": "reviews/KERNEL-UNIFY/U3-E1I-M-Acceptance.md"
+}

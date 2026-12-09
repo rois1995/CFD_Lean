@@ -1,0 +1,228 @@
+import CFDLean.Exec.FV.Kernel
+import CFDLean.Exec.FV.Tableau
+import CFDLean.Exec.MusclKernel
+
+/-! The periodic line as a runtime mesh with separate left and right incidence slots. -/
+
+namespace CFDLean.Exec.FV.Periodic1D
+
+variable {α : Type} {n : Nat} [Add α] [Zero α]
+
+abbrev mesh (width : Fin n → α) (unitArea : α) : Mesh α where
+  Cell := Fin n
+  Face := Fin n
+  Edge := Empty
+  Node := Fin n
+  Incidence := Fin n × Bool
+  Point := α
+  Area := α
+  BoundaryTag := Empty
+  cells := Array.ofFn id
+  orderedFaces := Array.ofFn id
+  nodePosition := fun i =>
+    (List.ofFn width |>.take i.val).foldl (· + ·) 0
+  cellNodes := fun i => #[i, nextIdx i]
+  faceEdges := fun _ => #[]
+  measure := width
+  area := fun _ => unitArea
+  incidentCell := Prod.fst
+  incidences := fun i => #[(i, false), (i, true)]
+  owner := fun i => (i, true)
+  neighbor := fun i => .inl (nextIdx i, false)
+
+def cellIndex (width : Fin n → α) (unitArea : α) : CellIndex (mesh width unitArea) where
+  slot := fun i => ⟨i.val, by simp⟩
+  cell_at_slot := by
+    intro i
+    change (Array.ofFn (id : Fin n → Fin n))[i.val]'(by simp) = i
+    rw [Array.getElem_ofFn]
+    exact Fin.ext rfl
+  slot_of_cell := by
+    intro i
+    apply Fin.ext
+    have inRange : i.val < (Array.ofFn (id : Fin n → Fin n)).size := i.isLt
+    change ((Array.ofFn (id : Fin n → Fin n))[i.val]'inRange).val = i.val
+    rw [Array.getElem_ofFn]
+    rfl
+
+def incidenceIndex (width : Fin n → α) (unitArea : α) : IncidenceIndex (mesh width unitArea) where
+  slot := fun i => ⟨if i.2 then 1 else 0, by cases i.2 <;> simp [mesh]⟩
+  incidence_at_slot := by
+    rintro ⟨cell, side⟩
+    cases side <;> rfl
+
+/-- The legacy periodic reduction reads outgoing and incoming transfers without an initial zero. -/
+def gather {S : Type} (sub : S → S → S) (transfer : Fin n → S) : Fin n → S :=
+  let values := Vector.ofFn transfer
+  fun i => sub (values.get i) (values.get (prevIdx i))
+
+@[simp] theorem gather_apply {S : Type} (sub : S → S → S) (transfer : Fin n → S) (i : Fin n) :
+    gather sub transfer i = sub (transfer i) (transfer (prevIdx i)) := by
+  simp [gather, Vector.get]
+  rfl
+
+def _root_.CFDLean.Exec.FV.Internal.periodicOperator [Div α] {S : Type}
+    (profile : Internal.ArithmeticProfile) (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) : SemiDiscrete α (Fin n → S) :=
+  let m := mesh width one
+  let indices := cellIndex width one
+  let traces := lift (m := m) model coordinates reconstruct stencilCells indices (incidenceIndex width one)
+  let residual := Internal.fvResidualProfile (m := m) profile model indices (gather model.sub) traces flux
+    (fun _ _ tag _ => nomatch tag)
+  fvOperator (m := m) model one residual
+
+/-- Assemble the canonical periodic FV operator with the caller's numerical transfer. -/
+def periodicOperator [Div α] {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) : SemiDiscrete α (Fin n → S) :=
+  Internal.periodicOperator .canonical width one model coordinates reconstruct stencilCells flux
+
+/-- Use one indexed residual for all cell updates in the stage. -/
+def _root_.CFDLean.Exec.FV.Internal.advancePeriodicWith [Div α] {S : Type}
+    (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (reduce : (Fin n → S) → Vector S n)
+    (update : SemiDiscrete α (Fin n → S) → α → α → (Fin n → S) → Fin n → S)
+    (time dt : α) (u : Fin n → S) : Vector S n :=
+  let m := mesh width one
+  let indices := cellIndex width one
+  let sides := incidenceIndex width one
+  let traces := liftCells (m := m) model coordinates reconstruct stencilCells u
+  let faceFlux := transfers (m := m) flux (fun _ _ tag _ => nomatch tag) time (traces.get indices sides)
+  let distributed := reduce faceFlux
+  let op : SemiDiscrete α (CellField m S) := fvOperator (m := m) model one (fun _ _ => distributed.get)
+  Vector.ofFn (update op time dt u)
+
+def _root_.CFDLean.Exec.FV.Internal.periodicScatter {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (flux : Fin n → S) : Vector S n :=
+  let indices := cellIndex width one
+  let distributed := scatterSlots model indices flux
+  Vector.ofFn fun c => distributed[indices.slot c]
+
+/-- Evaluate the canonical residual into indexed storage before carrying out the FE update. -/
+def advancePeriodic [Div α] {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (time dt : α) (u : Fin n → S) : Vector S n :=
+  Internal.advancePeriodicWith width one model coordinates reconstruct stencilCells flux
+    (Internal.periodicScatter width one model) (advanceFV (m := mesh width one) model) time dt u
+
+theorem advancePeriodic_get [Div α] {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (time dt : α) (u : Fin n → S) :
+    (advancePeriodic width one model coordinates reconstruct stencilCells flux time dt u).get =
+      advanceFV (m := mesh width one) model
+        (periodicOperator width one model coordinates reconstruct stencilCells flux) time dt u := by
+  have lookup (f : Fin n → S) (c : Fin n) : (Vector.ofFn f).get c = f c := by
+    change (Vector.ofFn f)[c.val] = f c
+    rw [Vector.getElem_ofFn]
+  funext c
+  simp only [advancePeriodic, Internal.advancePeriodicWith, Internal.periodicScatter, lookup, periodicOperator,
+    Internal.periodicOperator, Internal.fvResidualProfile, fvResidual, Internal.assemble, scatter, lift, liftWithComponents, liftCells, advanceFV, fvOperator]
+
+/-- Store the evaluated cell values so the next stencil reads each stage by index. -/
+def periodicRun [Div α] {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (scheme : ShuOsherTableau α) (time dt : α) (u : Fin n → S) : Vector S n :=
+  runTableau (M := Id) scheme (T := Unit) (fun _ _ _ => ())
+    (fun _ _ _ v => advancePeriodic width one model coordinates reconstruct stencilCells flux time dt v.get)
+    (fun _ a l b r => Vector.ofFn (blend (m := mesh width one) model a l.get b r.get))
+    () () (Vector.ofFn u)
+
+theorem periodicRun_get [Div α] {S : Type} (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (scheme : ShuOsherTableau α) (time dt : α) (u : Fin n → S) :
+    (periodicRun width one model coordinates reconstruct stencilCells flux scheme time dt u).get =
+      runTableau (M := Id) scheme (T := Unit) (fun _ _ _ => ())
+        (fun _ _ _ v => (advancePeriodic width one model coordinates reconstruct stencilCells flux time dt v).get)
+        (fun _ => blend (m := mesh width one) model) () () u := by
+  have readBack (field : Fin n → S) : (Vector.ofFn field).get = field := by
+    funext c
+    change (Vector.ofFn field)[c.val] = field c
+    rw [Vector.getElem_ofFn]
+  unfold periodicRun
+  simpa only [readBack] using runTableau_id_map scheme (T := Unit) (fun _ _ _ => ())
+    (fun values : Vector S n => values.get) _ _
+    (fun _ _ _ v => (advancePeriodic width one model coordinates reconstruct stencilCells flux time dt v).get)
+    (fun _ => blend (m := mesh width one) model)
+    (fun _ _ _ _ => rfl) (fun _ a l b r => readBack (blend (m := mesh width one) model a l.get b r.get))
+    () () (Vector.ofFn u)
+
+def _root_.CFDLean.Exec.FV.Internal.periodicStep [Scalar α] {S : Type} (profile : Internal.ArithmeticProfile)
+    (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one))
+    (stencilCells : Fin n → Array (Fin n)) (half time dt : α) (u : Fin n → S) : Fin n → S :=
+  let flux := Internal.rusanovProfile profile model coordinates half
+  let op := Internal.periodicOperator profile width one model coordinates reconstruct stencilCells flux
+  Internal.advanceProfile (m := mesh width one) profile model coordinates op time dt u
+
+def _root_.CFDLean.Exec.FV.Internal.advanceIndexedProfile [Scalar α] {S : Type}
+    (profile : Internal.ArithmeticProfile) (width : Fin n → α) (one : α)
+    (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (time dt : α) (u : Fin n → S) : Vector S n :=
+  let reduce (transfers : Fin n → S) := match profile with
+    | .canonical | .periodicBurgers2D | .fixedEuler2D | .periodicAdvection2D =>
+      Internal.periodicScatter width one model transfers
+    | .uniformBurgers | .gradedBurgersMUSCL | .fv1d =>
+      let values := Vector.ofFn transfers
+      Vector.ofFn fun c => model.sub (values.get c) (values.get (prevIdx c))
+  Internal.advancePeriodicWith width one model coordinates reconstruct stencilCells flux reduce
+    (Internal.advanceProfile (m := mesh width one) profile model coordinates) time dt u
+
+theorem advanceIndexedProfile_get_with [Scalar α] {S : Type} (profile : Internal.ArithmeticProfile)
+    (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (flux : NumericalTransfer α S) (time dt : α) (u : Fin n → S) :
+    (Internal.advanceIndexedProfile profile width one model coordinates reconstruct stencilCells flux time dt u).get =
+      Internal.advanceProfile (m := mesh width one) profile model coordinates
+        (Internal.periodicOperator profile width one model coordinates reconstruct stencilCells flux) time dt u := by
+  have lookup (f : Fin n → S) (c : Fin n) : (Vector.ofFn f).get c = f c := by
+    change (Vector.ofFn f)[c.val] = f c
+    rw [Vector.getElem_ofFn]
+  funext c
+  cases profile <;> simp only [Internal.advanceIndexedProfile, Internal.advancePeriodicWith, Internal.periodicScatter,
+    lookup, Internal.periodicOperator, Internal.fvResidualProfile, fvResidual, Internal.assemble,
+    scatter, lift, Internal.advanceProfile, advanceFV, fvOperator, gather_apply] <;> rfl
+
+theorem advanceIndexedProfile_get [Scalar α] {S : Type} (profile : Internal.ArithmeticProfile)
+    (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencilCells : Fin n → Array (Fin n))
+    (half time dt : α) (u : Fin n → S) :
+    (Internal.advanceIndexedProfile profile width one model coordinates reconstruct stencilCells
+      (Internal.rusanovProfile profile model coordinates half) time dt u).get =
+      Internal.periodicStep profile width one model coordinates reconstruct stencilCells half time dt u :=
+  advanceIndexedProfile_get_with _ _ _ _ _ _ _ _ _ _ _
+
+theorem lift_pair {S : Type} (width : Fin n → α) (one : α) (model : Model α α S) (coordinates : Components α S)
+    (reconstruct : ScalarReconstruction (mesh width one)) (stencil : Fin n → Array (Fin n))
+    (u : Fin n → S) (cell : Fin n) (side : Bool) (hMap : model.variableMap = none) :
+    let raw (b : Bool) := coordinates.pack fun k =>
+      reconstruct (fun j => coordinates.unpack (u j) k) cell (cell, b)
+    lift (m := mesh width one) model coordinates reconstruct stencil
+      (cellIndex width one) (incidenceIndex width one) u (cell, side) =
+      if model.testAdmissible (raw false) && model.testAdmissible (raw true)
+        then raw side else u cell := by
+  rw [lift_apply]
+  unfold Internal.cellTraces Internal.cellTracesWithComponents
+  rw [hMap]
+  let raw (b : Bool) := coordinates.pack fun k =>
+    reconstruct (fun j => coordinates.unpack (u j) k) cell (cell, b)
+  have both : (#[raw false, raw true] : Array S).all model.testAdmissible =
+      (model.testAdmissible (raw false) && model.testAdmissible (raw true)) := by
+    change ([raw false, raw true].toArray).all model.testAdmissible = _
+    simp
+  change (if (#[raw false, raw true] : Array S).all model.testAdmissible then
+      #v[raw false, raw true] else Vector.replicate 2 (u cell)).get
+      ⟨if side then 1 else 0, by cases side <;> decide⟩ =
+    if model.testAdmissible (raw false) && model.testAdmissible (raw true) then raw side else u cell
+  rw [both]
+  cases side <;> split <;> rfl
+
+end CFDLean.Exec.FV.Periodic1D

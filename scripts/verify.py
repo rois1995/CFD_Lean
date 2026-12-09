@@ -1,12 +1,26 @@
 """Build, inventory elaborated mathematical declarations, and verify the frozen contracts."""
+from fractions import Fraction
 import hashlib
 import importlib.util
 import json
 import os
 import re
+import struct
 from pathlib import Path
 import subprocess
 import sys
+
+import replay_e1_shared_euler_interval as e1e_replay
+import replay_e1_shared_interval as e1ib_replay
+import replay_e1_shared_interval_limiter as e1im_replay
+import replay_e1_shared_limiter as e1m_replay
+import replay_e1_shared_restart as e1wb_replay
+import replay_e1_shared_ssprk3 as e1s_replay
+import replay_u5_e1ib as u5_e1ib_replay
+import replay_u5_e1im as u5_e1im_replay
+import replay_u5_e1wb as u5_e1wb_replay
+import replay_u5_shadow as u5_shadow_replay
+import replay_u5_generic_interval as u5_generic_replay
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
@@ -69,7 +83,11 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "MC-N": "candidate", "B0": "accepted", "B1": "accepted", "B2": "accepted", "B3": "accepted",
                   "B4": "accepted", "E0": "accepted", "E0b": "accepted", "B3b": "accepted", "E0c": "accepted",
                   "JST1": "candidate", "FV1D": "accepted", "FVP": "accepted", "FVA": "accepted", "FVN": "accepted",
-                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "MD-MESH": "accepted"}
+                  "FVNA": "accepted", "E1": "accepted", "FVT": "accepted", "WENO": "accepted", "MD": "accepted", "SA": "accepted", "FG": "accepted", "FGA": "accepted", "E2": "accepted", "LR": "accepted", "E1P": "accepted", "E1S": "accepted", "MD-MESH": "accepted", "LR-A1": "accepted", "MD-MUSCL": "accepted", "MD-MUSCL-X": "accepted",
+                  "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
+                  "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
+                  "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -254,7 +272,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "42f84efa4331ced7f466ce8bb73fb952ce1dc473383d5ba4debc0a004d9000d2"
+RAW_TYPES_SHA256 = "9660a8d0e24b16b749742a6d9a3d08063eef0234aef22f784d10b04f65269f76"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -725,6 +743,17 @@ def catalog_index(milestone, contract):
     return index
 
 
+E1S_PER_CELL = "CFDLean.Exec.E1.cell_error_le"
+
+
+def e1s_catalog_index(record, e1p_index):
+    """E1S shares the existing E1P per-cell declaration and its raw-type pin."""
+    index = catalog_index("E1S", record)
+    if index.pop(E1S_PER_CELL, None) != ("E1S", "E1S-3") or e1p_index.get(E1S_PER_CELL) != ("E1P", "E1P-3"):
+        raise ValueError("Missing or misplaced shared E1S per-cell result")
+    return index
+
+
 def check_catalog(record, expected, rows):
     """The catalog covers exactly the expected promised theorems, with valid IDs, modules, layers, tags and status."""
     entries = record["theorems"]
@@ -734,7 +763,12 @@ def check_catalog(record, expected, rows):
     for entry in entries:
         name = entry["name"]
         milestone, result_id = expected[name]
-        if set(entry) != set(CATALOG_FIELDS) or any(
+        fields = set(CATALOG_FIELDS)
+        if name == E1S_PER_CELL and (milestone, result_id) == ("E1P", "E1P-3"):
+            fields.add("also_satisfies")
+            if entry.get("also_satisfies") != "E1S-3":
+                raise ValueError("Catalog is missing the shared E1S per-cell result")
+        if set(entry) != fields or any(
                 not isinstance(entry[field], str) or not entry[field].strip()
                 for field in CATALOG_FIELDS if field != "methods"):
             raise ValueError(f"Malformed catalog entry: {name}")
@@ -967,6 +1001,1727 @@ def git_blob(revision, path):
     return subprocess.check_output(["git", "show", f"{revision}:{path}"], stderr=subprocess.DEVNULL)
 
 
+
+U1_DRIVER_PROPOSAL = "specifications/KERNEL-UNIFY-U1-driver-pin-amendment.md"
+U1_DRIVER_FREEZE = "4400083fcc99bb8fc6a847ec32db318102ef5fdf"
+U1_DRIVER_BINDINGS = "specifications/KERNEL-UNIFY-U1-driver-pin-bindings.json"
+U1_DRIVER_BINDINGS_SHA256 = "f871a0a0f7923a7f91cd55cbab5bee31dd47009a7d098e223cb20018bed82c23"
+U1_DRIVER_PATHS = {"FV1DUnifiedDriver.lean", "FV1DDriverStages.lean", "CaseFile/Schema.lean",
+                   "CaseFile/Sample.lean", "CaseFile.lean"}
+
+
+def u1_driver_pins():
+    if read_source(U1_DRIVER_PROPOSAL) != git_blob(U1_DRIVER_FREEZE, U1_DRIVER_PROPOSAL):
+        raise ValueError("U1 driver amendment differs from its frozen proposal")
+    original = read_source(U1_DRIVER_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U1_DRIVER_BINDINGS_SHA256:
+        raise ValueError("U1 driver binding record differs from its reviewed bytes")
+    record = json.loads(original)
+    if record["proposal_revision"] != U1_DRIVER_FREEZE or set(record["active_sha256"]) != U1_DRIVER_PATHS:
+        raise ValueError("U1 driver binding record differs from its frozen path scope")
+    bindings = {}
+    for path, digest in record["active_sha256"].items():
+        source = git_blob(record["source_revision"], path)
+        if hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError(f"U1 driver binding differs from the recorded source: {path}")
+        bindings[path] = source
+    return bindings
+
+U2_DRIVER_PROPOSAL = "specifications/KERNEL-UNIFY-U2-driver-pin-amendment.md"
+U2_DRIVER_FREEZE = "f87616576269ab3ef86f8cffcc026e724292eec2"
+U2_DRIVER_BASELINE = "c376a0b3f3aefc415a21c23bd97d29cb7f965001"
+U2_DRIVER_BINDINGS = "specifications/KERNEL-UNIFY-U2-driver-pin-bindings.json"
+U2_DRIVER_BINDINGS_SHA256 = "37f7cc96829c3137d8b5f4b0ab507aa0c08aaf6a53be8a23f9a7fe5c8eddcddb"
+U2_DRIVER_PATHS = {"FV2Main.lean", "FV2Burgers.lean"}
+U2_DECODER_PATHS = {"CaseFile/Planar.lean", "CaseFile/Indexed.lean"}
+
+
+FV_MATERIALIZE_BASE = "e0834eff1d0cee6e33f6b0fe566702376b15e5d7"
+FV_MATERIALIZE_PINS = {
+    "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
+    "CFDLean/Exec/FV/Fixed2DCompatibility.lean": "fbc7f5c6e48ba11233624a834a5b5cb176959baf97cbdb7c0e3d9fed7e71f16b",
+    "FV2Main.lean": "f38da9905d70d6d9194cdb571ae173f212a48192e4e6481cb499268c8466269b",
+}
+
+
+def fv_materialize_live_match(path, expected, active):
+    return (expected == git_blob(FV_MATERIALIZE_BASE, path)
+            and hashlib.sha256(active).hexdigest() == FV_MATERIALIZE_PINS[path])
+
+
+def check_u2_driver_pins():
+    if read_source(U2_DRIVER_PROPOSAL) != git_blob(U2_DRIVER_FREEZE, U2_DRIVER_PROPOSAL):
+        raise ValueError("U2 driver amendment differs from its frozen proposal")
+    original = read_source(U2_DRIVER_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U2_DRIVER_BINDINGS_SHA256:
+        raise ValueError("U2 driver binding record differs from its reviewed bytes")
+    record = json.loads(original)
+    if record["proposal_revision"] != U2_DRIVER_FREEZE or set(record["active_sha256"]) != U2_DRIVER_PATHS:
+        raise ValueError("U2 driver binding record differs from its frozen path scope")
+    for revision, sources in record["historical_sha256"].items():
+        for path, digest in sources.items():
+            if hashlib.sha256(git_blob(revision, path)).hexdigest() != digest:
+                raise ValueError(f"U2 historical driver binding differs from {revision}: {path}")
+    for path, digest in record["active_sha256"].items():
+        source = git_blob(record["source_revision"], path)
+        active = read_source(path)
+        matches = (fv_materialize_live_match(path, source, active)
+                   if path in FV_MATERIALIZE_PINS else active == source)
+        if hashlib.sha256(source).hexdigest() != digest or not matches:
+            raise ValueError(f"U2 active driver differs from its binding: {path}")
+    for path in U2_DECODER_PATHS:
+        if read_source(path) != git_blob(U2_DRIVER_BASELINE, path):
+            raise ValueError(f"U2 inherited decoder differs from its pin: {path}")
+
+
+U2_SCOPE = "specifications/KERNEL-UNIFY-U2-proposal.md"
+U2_SCOPE_FREEZE = "319a030f163cbc51c4377881148c8c39096b4cf4"
+U2_ACCEPTED_HEAD = "5b11896d58ef9f3bc23ab1e5e91e5b77cb30c42d"
+U2_RESULTS = "specifications/KERNEL-UNIFY-U2-results.json"
+U2_ACCEPTANCE = "reviews/KERNEL-UNIFY/U2-Acceptance.md"
+U2_REPLAY = "reviews/KERNEL-UNIFY/U2-native-replay.jsonl"
+
+
+def u2_catalog_index():
+    scope = read_source(U2_SCOPE)
+    if scope != git_blob(U2_SCOPE_FREEZE, U2_SCOPE):
+        raise ValueError("U2 contract differs from its frozen proposal")
+    record = json.loads(read_source(U2_RESULTS))
+    if (record["scope"], record["baseline"], record["status"], record["accepted_revision"],
+            record["acceptance"]) != (U2_SCOPE, U2_DRIVER_BASELINE, "accepted", U2_ACCEPTED_HEAD, U2_ACCEPTANCE):
+        raise ValueError("U2 acceptance record differs from the accepted scope")
+    if U2_ACCEPTED_HEAD.encode() not in read_source(U2_ACCEPTANCE):
+        raise ValueError("U2 acceptance is missing the reviewed head")
+    check_result_ids(record, scope.decode(), "KU2")
+    for result in record["results"]:
+        if bool(result["declarations"]) != (result["id"] != "KU2-D"):
+            raise ValueError("U2 requires theorem bindings for KU2-L/E/R and replay evidence for KU2-D")
+    report = read_source(U2_REPLAY)
+    if record["native_replay"] != {"path": U2_REPLAY, "sha256": hashlib.sha256(report).hexdigest()}:
+        raise ValueError("U2 replay archive differs from the accepted evidence")
+    provenance, *cases = (json.loads(line) for line in report.splitlines())
+    if (provenance["baseline"] != U2_DRIVER_BASELINE or
+            len(cases) != len({case["case"] for case in cases}) or
+            sum(case["exit"] == 0 for case in cases) != 19 or len(cases) != 20 or
+            cases[-1]["case"] != "burgers2d-stage-stop" or cases[-1]["exit"] != 2 or cases[-1]["files"] <= 0):
+        raise ValueError("U2 replay inventory or disposition differs from the frozen gate")
+    return catalog_index("KU2", record)
+
+U3_E1_PROPOSAL = "specifications/KERNEL-UNIFY-U3-E1-pin-amendment.md"
+U3_E1_FREEZE = "5632c7a741158c35ae0a76077b04c14abc26e1ec"
+U3_E1_RESULTS = "specifications/KERNEL-UNIFY-U3-E1-results.json"
+U3_E1_ACCEPTED_HEAD = "513ed28f2ce84060637b9442aaaf09534794d141"
+U3_E1_ACCEPTANCE = "reviews/KERNEL-UNIFY/U3-E1-Acceptance.md"
+U3_E1_BINDINGS = "specifications/KERNEL-UNIFY-U3-E1-bindings.json"
+U3_E1_BINDINGS_SHA256 = "7089fc19bff7482a150660d7357c89fe452081354bdaad8f0bca8c3f6d6e4b1b"
+U3_E1_REPLAY = "evidence/E1/u3-shared-native-replay.json"
+U3_E1_CONTROL = "benchmarks/E1SharedReplay.lean"
+U3_E1_DEPENDENCIES = {
+    U3_E1_CONTROL, "CFDLean.lean", "CFDLean/Exec/Kernel.lean", "CFDLean/Exec/RealScalar.lean",
+    "CFDLean/Exec/E1/Binary64.lean", "CFDLean/Exec/E1/Budget.lean", "CFDLean/Exec/E1/ExactStep.lean",
+    "CFDLean/Exec/E1/SharedStep.lean", "CFDLean/Exec/FV/Kernel.lean", "CFDLean/Exec/FV/Mesh.lean",
+    "CFDLean/Exec/FV/Periodic1D.lean", "CFDLean/Exec/FV/Reconstruction1D.lean",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean", "CFDLean/Exec/FV/TimeCompatibility.lean",
+    "benchmarks/E1NativeReplay.lean", "scripts/replay_e1_shared.py", "lean-toolchain",
+    "lakefile.toml", "lake-manifest.json",
+}
+
+
+U3_E1S_ENTRYPOINT_EXTENSIONS = {
+    "CFDLean.lean": b"import CFDLean.Exec.E1.SharedSSPRK3\n",
+    "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1SharedSSPRK3Replay"\n'
+                      b'srcDir = "benchmarks"\nroot = "E1SharedSSPRK3Replay"\n'),
+}
+
+
+U3_E1M_ENTRYPOINT_EXTENSIONS = {
+    "CFDLean.lean": b"import CFDLean.Exec.E1.SharedLimiter\n",
+    "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1SharedLimiterReplay"\n'
+                      b'srcDir = "benchmarks"\nroot = "E1SharedLimiterReplay"\n'),
+}
+
+
+U3_E1IB_ENTRYPOINT_EXTENSIONS = {
+    "CFDLean.lean": b"import CFDLean.Exec.E1.SharedInterval\n",
+    "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1SharedIntervalReplay"\n'
+                      b'srcDir = "benchmarks"\nroot = "E1SharedIntervalReplay"\n'),
+}
+
+
+U3_E1IM_ENTRYPOINT_EXTENSIONS = {
+    "CFDLean.lean": b"import CFDLean.Exec.E1.SharedIntervalLimiter\n",
+    "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1SharedIntervalLimiterReplay"\n'
+                      b'srcDir = "benchmarks"\nroot = "E1SharedIntervalLimiterReplay"\n'),
+}
+
+
+
+U3_E1E_ENTRYPOINT_EXTENSIONS = {
+    "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1SharedEulerIntervalReplay"\n'
+                     b'srcDir = "benchmarks"\nroot = "E1SharedEulerIntervalReplay"\n'),
+}
+
+
+U3_E1WB_ENTRYPOINT_EXTENSIONS = {
+    "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1SharedWBReplay"\n'
+                     b'srcDir = "benchmarks"\nroot = "E1SharedWBReplay"\n'),
+}
+
+
+def u3_e1_catalog_index():
+    if read_source(U3_E1_PROPOSAL) != git_blob(U3_E1_FREEZE, U3_E1_PROPOSAL):
+        raise ValueError("U3 E1 driver amendment differs from its frozen proposal")
+    results = json.loads(read_source(U3_E1_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["status"],
+            results["accepted_revision"], results["acceptance"]) != (
+            U3_E1_PROPOSAL, U3_E1_FREEZE, "accepted", U3_E1_ACCEPTED_HEAD, U3_E1_ACCEPTANCE):
+        raise ValueError("U3 E1 result map differs from its accepted scope")
+    if U3_E1_ACCEPTED_HEAD.encode() not in read_source(U3_E1_ACCEPTANCE):
+        raise ValueError("U3 E1 acceptance record lacks its reviewed revision")
+    index = catalog_index("U3-E1", results)
+    if index != {"CFDLean.Exec.E1.real_shared_cell_bound": ("U3-E1", "U3-E1-B")}:
+        raise ValueError("U3 E1 result map must bind the frozen shared per-cell bound")
+    original = read_source(U3_E1_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U3_E1_BINDINGS_SHA256:
+        raise ValueError("U3 E1 active ledger differs from its pinned bytes")
+    bindings = json.loads(original)
+    if (bindings["proposal_revision"], bindings["control"], bindings["target"], bindings["provenance"]) != (
+            U3_E1_FREEZE, U3_E1_CONTROL, "e1SharedReplay", U3_E1_REPLAY):
+        raise ValueError("U3 E1 active ledger differs from the frozen replay binding")
+    if set(bindings["active_sha256"]) != U3_E1_DEPENDENCIES:
+        raise ValueError("U3 E1 active dependency paths differ from the binding scope")
+    # Each following U3 freeze adds one umbrella import and executable.
+    extensions = {
+        "CFDLean.lean": b"import CFDLean.Exec.E1.SharedPropagation\n",
+        "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1SharedPropagationReplay"\n'
+                          b'srcDir = "benchmarks"\nroot = "E1SharedPropagationReplay"\n'),
+    }
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(bindings["source_revision"], path)
+        active = source + extensions.get(path, b"") + U3_E1S_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1M_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1E_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1WB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        if hashlib.sha256(source).hexdigest() != digest or not u5_e1ib_live_match(path, active):
+            raise ValueError(f"U3 E1 active dependency differs from its binding: {path}")
+    replay_bytes = read_source(U3_E1_REPLAY)
+    if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U3 E1 native observation differs from its binding")
+    replay = json.loads(replay_bytes)
+    legacy = json.loads(read_source("evidence/E1/native-replay.json"))
+    manifest = json.loads(read_source("lake-manifest.json"))
+    mathlib = next(package["rev"] for package in manifest["packages"] if package["name"] == "mathlib")
+    if (replay["candidate"] != bindings["replay_revision"] or replay["exit_status"] != 0
+            or replay["output_bits_hex"] != legacy["output_bits_hex"]
+            or replay["lake_manifest_sha256"] != bindings["active_sha256"]["lake-manifest.json"]
+            or replay["mathlib_revision"] != mathlib
+            or replay["commands"] != {"legacy": [".lake/build/bin/e1NativeReplay"],
+                                     "shared": [".lake/build/bin/e1SharedReplay"]}
+            or set(replay["executable_sha256"]) != {"legacy", "shared"}
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in replay["executable_sha256"].values())):
+        raise ValueError("U3 E1 compiled replay does not carry the accepted words and provenance")
+    return index
+
+
+U3_E1P_PROPOSAL = "specifications/KERNEL-UNIFY-U3-E1P-pin-amendment.md"
+U3_E1P_FREEZE = "a11d5be3bd6feb60461e5db32767e99052f42c1e"
+U3_E1P_RESULTS = "specifications/KERNEL-UNIFY-U3-E1P-results.json"
+U3_E1P_ACCEPTED_HEAD = "606ea22100ed0438b6f8a54a921e8ec57ee7d17e"
+U3_E1P_ACCEPTANCE = "reviews/KERNEL-UNIFY/U3-E1P-Acceptance.md"
+U3_E1P_BINDINGS = "specifications/KERNEL-UNIFY-U3-E1P-bindings.json"
+U3_E1P_BINDINGS_SHA256 = "a59065fb85c6703afcf630657da323dec94a5f0aebcb3abe71e9f9a887defdb8"
+U3_E1P_REPLAY = "evidence/E1/u3-shared-propagation-native-replay.json"
+U3_E1P_CONTROL = "benchmarks/E1SharedPropagationReplay.lean"
+U3_E1P_TARGET = "e1SharedPropagationReplay"
+U3_E1P_ORACLE = "benchmarks/ReviewCases/e1p_propagation_oracle.py"
+U3_E1P_INHERITED = {
+    "CFDLean/Exec/E1/Propagation.lean", "CFDLean/Exec/E1/PropagationChecker.lean",
+    "CFDLean/Exec/Refinement.lean", "benchmarks/E1PropagationReplay.lean", U3_E1P_ORACLE,
+}
+U3_E1P_DEPENDENCIES = (U3_E1_DEPENDENCIES - {U3_E1_CONTROL, "scripts/replay_e1_shared.py",
+                                           "benchmarks/E1NativeReplay.lean"}) | U3_E1P_INHERITED | {
+    U3_E1P_CONTROL, "CFDLean/Exec/E1/SharedPropagation.lean", "CFDLean/Schemes/Burgers/RusanovContraction.lean",
+    "CFDLean/Time/L1Contraction.lean", "scripts/replay_e1_shared_propagation.py",
+}
+
+
+def u3_e1p_catalog_index():
+    if read_source(U3_E1P_PROPOSAL) != git_blob(U3_E1P_FREEZE, U3_E1P_PROPOSAL):
+        raise ValueError("U3 E1P amendment differs from its frozen proposal")
+    results = json.loads(read_source(U3_E1P_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["status"],
+            results["accepted_revision"], results["acceptance"]) != (
+            U3_E1P_PROPOSAL, U3_E1P_FREEZE, "accepted", U3_E1P_ACCEPTED_HEAD, U3_E1P_ACCEPTANCE):
+        raise ValueError("U3 E1P result map differs from its accepted scope")
+    if U3_E1P_ACCEPTED_HEAD.encode() not in read_source(U3_E1P_ACCEPTANCE):
+        raise ValueError("U3 E1P acceptance record lacks its reviewed revision")
+    index = catalog_index("U3-E1P", results)
+    if index != {"CFDLean.Exec.E1.checkPropagation_shared_sound": ("U3-E1P", "U3-E1P-B")}:
+        raise ValueError("U3 E1P result map must bind the frozen shared propagation bound")
+
+    original = read_source(U3_E1P_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U3_E1P_BINDINGS_SHA256:
+        raise ValueError("U3 E1P active ledger differs from its pinned bytes")
+    bindings = json.loads(original)
+    if (bindings["proposal_revision"], bindings["control"], bindings["target"], bindings["provenance"]) != (
+            U3_E1P_FREEZE, U3_E1P_CONTROL, U3_E1P_TARGET, U3_E1P_REPLAY):
+        raise ValueError("U3 E1P active ledger differs from its frozen replay binding")
+    if set(bindings["active_sha256"]) != U3_E1P_DEPENDENCIES:
+        raise ValueError("U3 E1P active dependency paths differ from the binding scope")
+    revision = bindings["source_revision"]
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(revision, path)
+        active = source + U3_E1S_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1M_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1E_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1WB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        if hashlib.sha256(source).hexdigest() != digest or not u5_e1ib_live_match(path, active):
+            raise ValueError(f"U3 E1P active dependency differs from its binding: {path}")
+        if path in U3_E1P_INHERITED and source != git_blob(U3_E1P_FREEZE, path):
+            raise ValueError(f"U3 E1P inherited dependency differs from the frozen source: {path}")
+
+    replay_bytes = read_source(U3_E1P_REPLAY)
+    if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U3 E1P native observation differs from its binding")
+    replay = json.loads(replay_bytes)
+    manifest = json.loads(read_source("lake-manifest.json"))
+    mathlib = next(package["rev"] for package in manifest["packages"] if package["name"] == "mathlib")
+    tree = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], text=True).strip()
+    if (replay["candidate"] != revision or replay["tested_tree"] != tree or replay["exit_status"] != 0
+            or replay["lake_manifest_sha256"] != bindings["active_sha256"]["lake-manifest.json"]
+            or replay["mathlib_revision"] != mathlib
+            or replay["build_command"] != ["lake", "build", "--wfail", "e1PropagationReplay", U3_E1P_TARGET]
+            or replay["commands"] != {"legacy": [".lake/build/bin/e1PropagationReplay"],
+                                     "shared": [f".lake/build/bin/{U3_E1P_TARGET}"],
+                                     "oracle": ["python3", U3_E1P_ORACLE]}
+            or set(replay["executable_sha256"]) != {"legacy", "shared"}
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in replay["executable_sha256"].values())):
+        raise ValueError("U3 E1P compiled replay lacks the frozen provenance")
+
+    cases = replay["cases"]
+    expected_cases = {"three_step": (3, 3, Fraction(9, 2**52)),
+                      "cfl_boundary": (3, 1, Fraction(0)),
+                      "long": (64, 256, Fraction(1, 2**48))}
+    if set(cases) != expected_cases.keys():
+        raise ValueError("U3 E1P compiled replay differs from the frozen trace cases")
+    for label, (cells, steps, per_step) in expected_cases.items():
+        words = cases[label]["successor_bits_hex"]
+        bounds = [k * per_step for k in range(steps + 1)]
+        if (len(words) != steps or any(not re.fullmatch(rf"[a-f0-9]{{{16 * cells}}}", row) for row in words)
+                or cases[label]["prefix_bounds"] != [f"{b.numerator}/{b.denominator}" for b in bounds]):
+            raise ValueError(f"U3 E1P compiled replay differs in words or prefix bounds: {label}")
+    if cases["three_step"]["successor_bits_hex"] != [
+        "3feeaaaaaaaaaaab3ffc5555555555553fd1555555555555",
+        "3fedaa38e38e38e43ff9e28e38e38e393fdd215555555555",
+        "3fecf709ca28086e3ff81a7740f140443fe2d407b3f5770c",
+    ] or replay["rejected_cases"] != [
+        "CFL", "box", "nonfinite state", "empty trace", "state count", "cell count",
+        "successor words", "zero budget on a rounded step", "nonfinite timestep",
+    ]:
+        raise ValueError("U3 E1P compiled replay differs from the independent words or rejection controls")
+    return index
+
+
+U3_E1S_PROPOSAL = "specifications/KERNEL-UNIFY-U3-E1S-pin-amendment.md"
+U3_E1S_FREEZE = "dc609bdac44b876a71541ba2d8c21e572cefbf1f"
+U3_E1S_RESULTS = "specifications/KERNEL-UNIFY-U3-E1S-results.json"
+U3_E1S_ACCEPTED_HEAD = "2e653aa4986c9f2ff858af30cf0c2692845d5319"
+U3_E1S_ACCEPTANCE = "reviews/KERNEL-UNIFY/U3-E1S-Acceptance.md"
+U3_E1S_BINDINGS = "specifications/KERNEL-UNIFY-U3-E1S-bindings.json"
+U3_E1S_BINDINGS_SHA256 = "a62378eb62b0e780842595c848391a372544327696ed6895f650c4f38bb9e604"
+U3_E1S_REPLAY = "evidence/E1/u3-shared-ssprk3-native-replay.json"
+U3_E1S_CONTROL = "benchmarks/E1SharedSSPRK3Replay.lean"
+U3_E1S_TARGET = "e1SharedSSPRK3Replay"
+U3_E1S_INHERITED = {
+    "CFDLean/Exec/E1/SSPRK3.lean", "CFDLean/Exec/E1/SSPRK3Checker.lean", "CFDLean/Exec/FV/Tableau.lean",
+    "CFDLean/Schemes/Burgers/RusanovSSP.lean", "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FVMain.lean",
+    "RunOutput.lean", "benchmarks/E1SSPRK3Replay.lean", e1s_replay.ORACLE, e1s_replay.CASE, "scripts/test_run_output.py",
+}
+U3_E1S_DEPENDENCIES = U3_E1P_DEPENDENCIES | U3_E1S_INHERITED | {
+    U3_E1S_CONTROL, "CFDLean/Exec/E1/SharedSSPRK3.lean", "scripts/replay_e1_shared_ssprk3.py",
+}
+
+
+def check_u3_e1s_observations(replay):
+    shared = replay["shared"]
+    oracle = replay["oracle"]
+    if oracle != {key: shared[key] for key in ("timestep_words", "stage_words", "prefix_bounds")}:
+        raise ValueError("U3 E1S oracle differs from the compiled observation")
+    coefficients = ["3fe8000000000000", "3fd0000000000000", "3fd5555555555555", "3fe5555555555555"]
+    if (shared["coefficient_words"] != coefficients
+            or shared["timestep_words"] != ["3fd0000000000000", "3fc0000000000000"]
+            or shared["prefix_bounds"] != ["0/1", "57/9007199254740992", "57/4503599627370496"]
+            or shared["per_cell_prefix_bounds"] != ["0/1", "19/9007199254740992", "19/4503599627370496"]
+            or replay["rejected_cases"] != [
+                "CFL", "box", "nonfinite input", "wrong coefficient word", "wrong stage word",
+                "step count", "cell size", "zero Euler budget", "zero affine budget",
+            ]):
+        raise ValueError("U3 E1S compiled replay differs from the frozen fixture")
+
+    structured = replay["structured"]
+    request = structured["input"]
+    driver = structured["driver"]
+    if (structured["shared"] != driver or driver["coefficient_words"] != coefficients
+            or [e1s_replay.word(w) for w in request["coefficients"]] != coefficients
+            or [e1s_replay.word(step["dt"]) for step in request["steps"]] != driver["timestep_words"]
+            or len(request["steps"]) != 2 or len(request["initial"]) != 4
+            or structured["input_words_sha256"] != "ae5a2ff8c5f095702e3ca7b0d84913b0e63d74b31cc9ccf0f2000cb8ddbfa448"
+            or structured["trace_sha256"] != "68ada18ef529180610908ddba3748cea010c75b41c7c77d946ed022e1ae227ce"):
+        raise ValueError("U3 E1S compiled replay differs from the pinned structured driver trace")
+    for cells, observation in ((3, shared), (4, driver)):
+        stages = observation["stage_words"]
+        if len(stages) != 2 or any(len(step) != 5 for step in stages) or any(
+                len(stage) != cells or any(not re.fullmatch(r"[a-f0-9]{16}", word) for word in stage)
+                for step in stages for stage in step):
+            raise ValueError("U3 E1S replay lacks complete stage words")
+
+    def decode(word):
+        return Fraction(struct.unpack(">d", word.to_bytes(8, "big"))[0])
+
+    width, radius = decode(request["dx"]), decode(request["radius"])
+    bounds = [Fraction(0)]
+    trace = []
+    for step, stage_words in zip(request["steps"], driver["stage_words"], strict=True):
+        dt = decode(step["dt"])
+        e1, e2, r2, e3, r3 = (Fraction(*budget) for budget in step["budgets"])
+        if not (width > 0 and radius >= 0 and dt >= 0 and 4 * radius * dt <= width
+                and all(b == Fraction(1, 10**12) for b in (e1, e2, r2, e3, r3))):
+            raise ValueError("U3 E1S structured replay has unexpected parameters")
+        local = Fraction(2, 3) * ((e1 + e2) / 4 + r2 + e3) + r3 + radius / 2**54
+        bounds.append(bounds[-1] + len(request["initial"]) * width * local)
+        trace.append({
+            "dt_word": str(step["dt"]), "budgets": [str(b) for b in (e1, e2, r2, e3, r3)],
+            **{name: [str(int(w, 16)) for w in words]
+               for name, words in zip(e1s_replay.STAGES, stage_words, strict=True)},
+        })
+    serialized_input = json.dumps(list(map(str, request["initial"])), separators=(",", ":")).encode()
+    serialized_trace = json.dumps(trace, sort_keys=True, separators=(",", ":")).encode()
+    if (e1s_replay.digest(serialized_input) != structured["input_words_sha256"]
+            or e1s_replay.digest(serialized_trace) != structured["trace_sha256"]):
+        raise ValueError("U3 E1S archive cannot reproduce the pinned driver digests")
+    if (driver["prefix_bounds"] != [e1s_replay.fraction(b) for b in bounds]
+            or driver["per_cell_prefix_bounds"] != [e1s_replay.fraction(b / width) for b in bounds]):
+        raise ValueError("U3 E1S structured replay differs from the exact prefix recurrence")
+
+
+def u3_e1s_catalog_index():
+    if read_source(U3_E1S_PROPOSAL) != git_blob(U3_E1S_FREEZE, U3_E1S_PROPOSAL):
+        raise ValueError("U3 E1S amendment differs from its frozen proposal")
+    results = json.loads(read_source(U3_E1S_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["status"],
+            results["accepted_revision"], results["acceptance"]) != (
+            U3_E1S_PROPOSAL, U3_E1S_FREEZE, "accepted", U3_E1S_ACCEPTED_HEAD, U3_E1S_ACCEPTANCE):
+        raise ValueError("U3 E1S result map differs from its accepted scope")
+    if U3_E1S_ACCEPTED_HEAD.encode() not in read_source(U3_E1S_ACCEPTANCE):
+        raise ValueError("U3 E1S acceptance record lacks its reviewed revision")
+    index = catalog_index("U3-E1S", results)
+    if index != {"CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound": ("U3-E1S", "U3-E1S-B")}:
+        raise ValueError("U3 E1S result map must bind the frozen shared SSPRK3 theorem")
+
+    original = read_source(U3_E1S_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U3_E1S_BINDINGS_SHA256:
+        raise ValueError("U3 E1S active ledger differs from its pinned bytes")
+    bindings = json.loads(original)
+    if (bindings["proposal_revision"], bindings["control"], bindings["target"], bindings["provenance"]) != (
+            U3_E1S_FREEZE, U3_E1S_CONTROL, U3_E1S_TARGET, U3_E1S_REPLAY):
+        raise ValueError("U3 E1S active ledger differs from the frozen replay binding")
+    if set(bindings["active_sha256"]) != U3_E1S_DEPENDENCIES:
+        raise ValueError("U3 E1S active dependency paths differ from the binding scope")
+    revision = bindings["source_revision"]
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(revision, path)
+        active = source + U3_E1M_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1E_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1WB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        if hashlib.sha256(source).hexdigest() != digest or not u4_helpers_live_match("E1S", path, active):
+            raise ValueError(f"U3 E1S active dependency differs from its binding: {path}")
+        if path in U3_E1S_INHERITED and source != git_blob(U3_E1S_FREEZE, path):
+            raise ValueError(f"U3 E1S inherited dependency differs from the frozen source: {path}")
+
+    replay_bytes = read_source(U3_E1S_REPLAY)
+    if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U3 E1S native observation differs from its binding")
+    replay = json.loads(replay_bytes)
+    manifest = json.loads(read_source("lake-manifest.json"))
+    mathlib = next(package["rev"] for package in manifest["packages"] if package["name"] == "mathlib")
+    tree = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], text=True).strip()
+    if (replay["candidate"] != revision or replay["tested_tree"] != tree or replay["exit_status"] != 0
+            or replay["lake_manifest_sha256"] != bindings["active_sha256"]["lake-manifest.json"]
+            or replay["mathlib_revision"] != mathlib or replay["build_command"] != e1s_replay.BUILD
+            or replay["commands"] != e1s_replay.COMMANDS
+            or set(replay["executable_sha256"]) != {"legacy", "shared", "driver"}
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in replay["executable_sha256"].values())):
+        raise ValueError("U3 E1S compiled replay lacks the frozen provenance")
+    check_u3_e1s_observations(replay)
+    return index
+
+
+U3_E1M_PROPOSAL = "specifications/KERNEL-UNIFY-U3-E1M-pin-amendment.md"
+U3_E1M_FREEZE = "7ad2a3c2523191872b2e7cecaa66fd13dd1b6db9"
+U3_E1M_RESULTS = "specifications/KERNEL-UNIFY-U3-E1M-results.json"
+U3_E1M_ACCEPTED_HEAD = "755bef0d8ae0d2b3539034203672c078192292a6"
+U3_E1M_ACCEPTANCE = "reviews/KERNEL-UNIFY/U3-E1M-Acceptance.md"
+U3_E1M_BINDINGS = "specifications/KERNEL-UNIFY-U3-E1M-bindings.json"
+U3_E1M_BINDINGS_SHA256 = "b2450db94477121d1d36726153b013d4489a949fb197fad882d91e2c7e4168f5"
+U3_E1M_REPLAY = "evidence/E1/u3-shared-limiter-native-replay.json"
+U3_E1M_CONTROL = "benchmarks/E1SharedLimiterReplay.lean"
+U3_E1M_TARGET = "e1SharedLimiterReplay"
+U3_E1M_RATIONAL_SIGN = "CFDLean.Exec.E1.E1M.ratScalarSign"
+U3_E1M_INHERITED = {
+    "CFDLean/Exec/E1/Limiter.lean", "CFDLean/Exec/E1/LimiterChecker.lean",
+    "CFDLean/Exec/MusclKernel.lean", "CFDLean/Exec/LimiterKernel.lean",
+    "CFDLean/Exec/LimiterRefinement.lean", "CFDLean/Exec/RealScalarSign.lean",
+    "benchmarks/E1LimiterReplay.lean", e1m_replay.ORACLE,
+}
+U3_E1M_DEPENDENCIES = U3_E1S_DEPENDENCIES | U3_E1M_INHERITED | {
+    U3_E1M_CONTROL, "CFDLean/Exec/E1/SharedLimiter.lean", "scripts/replay_e1_shared_limiter.py",
+}
+
+
+def check_u3_e1m_observations(replay):
+    shared = replay["shared"]
+    oracle = replay["oracle"]
+    e1m_replay.compare_oracle(shared, oracle)
+    if oracle != e1m_replay.oracle_observation():
+        raise ValueError("U3 E1M archive differs from the frozen independent oracle")
+    accepted = ["rounded", "singleton", "two-cell", "signed zero", "4096-cell smoke"]
+    rejected = [
+        "zero budget on a rounded step", "short output", "infinite output", "wrong finite word",
+        "NaN parameter", "NaN input", "zero width", "negative timestep", "empty state",
+        "negative budget", "opposite zero word", "nonfinite kernel output",
+    ]
+    for limiter, observation in shared["rounded"].items():
+        if observation["accepted_cases"] != accepted or observation["rejected_cases"] != rejected:
+            raise ValueError(f"U3 E1M compiled replay lacks the frozen decision controls: {limiter}")
+        for key in ("legacy_checker_ns", "shared_checker_ns"):
+            elapsed = observation[key]
+            if type(elapsed) is not int or elapsed < 0:
+                raise ValueError(f"U3 E1M compiled replay lacks the recorded checker cost: {limiter}")
+
+
+def check_u3_e1m_rational_sign(rows):
+    for name in ("checkSharedLimiterStep", "cast_sharedLimiterStep"):
+        row = rows["CFDLean.Exec.E1.E1M." + name]
+        if U3_E1M_RATIONAL_SIGN not in row["direct"]:
+            raise ValueError(f"U3 E1M elaborated rational sign instance changed: {name}")
+
+
+def u3_e1m_catalog_index():
+    if read_source(U3_E1M_PROPOSAL) != git_blob(U3_E1M_FREEZE, U3_E1M_PROPOSAL):
+        raise ValueError("U3 E1M amendment differs from its frozen proposal")
+    results = json.loads(read_source(U3_E1M_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["status"],
+            results["accepted_revision"], results["acceptance"]) != (
+            U3_E1M_PROPOSAL, U3_E1M_FREEZE, "accepted", U3_E1M_ACCEPTED_HEAD, U3_E1M_ACCEPTANCE):
+        raise ValueError("U3 E1M result map differs from its accepted scope")
+    if U3_E1M_ACCEPTED_HEAD.encode() not in read_source(U3_E1M_ACCEPTANCE):
+        raise ValueError("U3 E1M acceptance record lacks its reviewed revision")
+    index = catalog_index("U3-E1M", results)
+    if index != {"CFDLean.Exec.E1.E1M.checkSharedLimiterStep_sound": ("U3-E1M", "U3-E1M-B")}:
+        raise ValueError("U3 E1M result map must bind the frozen shared limiter theorem")
+
+    original = read_source(U3_E1M_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U3_E1M_BINDINGS_SHA256:
+        raise ValueError("U3 E1M active ledger differs from its pinned bytes")
+    bindings = json.loads(original)
+    if (bindings["proposal_revision"], bindings["control"], bindings["target"], bindings["provenance"],
+            bindings["rational_sign_instance"]) != (
+            U3_E1M_FREEZE, U3_E1M_CONTROL, U3_E1M_TARGET, U3_E1M_REPLAY, U3_E1M_RATIONAL_SIGN):
+        raise ValueError("U3 E1M active ledger differs from its frozen replay binding")
+    if set(bindings["active_sha256"]) != U3_E1M_DEPENDENCIES:
+        raise ValueError("U3 E1M active dependency paths differ from the binding scope")
+    revision = bindings["source_revision"]
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(revision, path)
+        active = source + U3_E1IB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1E_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1WB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        if hashlib.sha256(source).hexdigest() != digest or not u4_helpers_live_match("E1M", path, active):
+            raise ValueError(f"U3 E1M active dependency differs from its binding: {path}")
+        if path in U3_E1M_INHERITED and source != git_blob(U3_E1M_FREEZE, path):
+            raise ValueError(f"U3 E1M inherited dependency differs from the frozen source: {path}")
+
+    replay_bytes = read_source(U3_E1M_REPLAY)
+    if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U3 E1M native observation differs from its binding")
+    replay = json.loads(replay_bytes)
+    manifest = json.loads(read_source("lake-manifest.json"))
+    mathlib = next(package["rev"] for package in manifest["packages"] if package["name"] == "mathlib")
+    tree = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], text=True).strip()
+    if (replay["candidate"] != revision or replay["tested_tree"] != tree or replay["exit_status"] != 0
+            or replay["lake_manifest_sha256"] != bindings["active_sha256"]["lake-manifest.json"]
+            or replay["mathlib_revision"] != mathlib or replay["build_command"] != e1m_replay.BUILD
+            or replay["commands"] != e1m_replay.COMMANDS or set(replay["executable_sha256"]) != {"legacy", "shared"}
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in replay["executable_sha256"].values())):
+        raise ValueError("U3 E1M compiled replay lacks the frozen provenance")
+    check_u3_e1m_observations(replay)
+    return index
+
+
+U3_E1IB_PROPOSAL = "specifications/KERNEL-UNIFY-U3-E1I-B-pin-amendment.md"
+U3_E1IB_FREEZE = "a9b0735f79c3e5db74b02d6ae23c210344c9c95a"
+U3_E1IB_RESULTS = "specifications/KERNEL-UNIFY-U3-E1I-B-results.json"
+U3_E1IB_ACCEPTED_HEAD = "1e1bad71a020e355fe63e2f5541d77868104ce33"
+U3_E1IB_ACCEPTANCE = "reviews/KERNEL-UNIFY/U3-E1I-B-Acceptance.md"
+U3_E1IB_BINDINGS = "specifications/KERNEL-UNIFY-U3-E1I-B-bindings.json"
+U3_E1IB_BINDINGS_SHA256 = "7ad1203d3be984d82351cf19fe1b7ed92d38cd44c3d4c5d12a34f6359a4395b0"
+U3_E1IB_REPLAY = "evidence/E1/u3-shared-interval-burgers-native-replay.json"
+U3_E1IB_CONTROL = "benchmarks/E1SharedIntervalReplay.lean"
+U3_E1IB_TARGET = "e1SharedIntervalReplay"
+U3_E1IB_HISTORICAL = "reviews/E1I-B/Acceptance.md"
+U3_E1IB_INHERITED = {
+    "CFDLean/Exec/E1/DyadicInterval.lean", "CFDLean/Exec/E1/IntervalKernel.lean",
+    "CFDLean/Exec/E1/IntervalTrajectory.lean", "benchmarks/E1IntervalReplay.lean",
+    e1ib_replay.ORACLE, U3_E1IB_HISTORICAL,
+}
+U3_E1IB_DEPENDENCIES = U3_E1M_DEPENDENCIES | U3_E1IB_INHERITED | {
+    U3_E1IB_CONTROL, "CFDLean/Exec/E1/SharedInterval.lean", "scripts/replay_e1_shared_interval.py",
+}
+
+
+def check_u3_e1ib_observations(replay):
+    legacy, shared, oracle = (replay[key] for key in ("legacy", "shared", "oracle"))
+    e1ib_replay.compare_observations(legacy, shared, oracle)
+    if oracle != e1ib_replay.oracle_observation(e1ib_replay.output(e1ib_replay.COMMANDS["oracle"])):
+        raise ValueError("U3 E1I-B archive differs from the frozen independent oracle")
+    if shared["rejections"] != [
+        ["wordBinding", 1], ["widthBudget", 2], ["errorBudget", 1], ["nonfinite", 0],
+        ["nonfinite", 1], ["wordBinding", 1], ["invalidParameters", 1], ["invalidParameters", 0],
+        ["resourceLimit", 0], ["resourceLimit", 0], ["invalidParameters", 0], ["invalidParameters", 0],
+        ["shape", 1],
+    ] or shared["absorbing_errors"] is not True:
+        raise ValueError("U3 E1I-B compiled replay lacks the frozen rejection controls")
+
+    historical = []
+    for line in read_source(U3_E1IB_HISTORICAL).decode().splitlines():
+        columns = [entry.strip() for entry in line.split("|")[1:-1]]
+        if len(columns) == 8 and columns[0] in ("FE", "SSPRK3"):
+            method, cells, steps, precision, first, width, bound, _ = columns
+            historical.append({
+                "method": method, "N": int(cells), "steps": int(steps), "p": int(precision),
+                "first_width": e1ib_replay.fraction(first), "max_width": e1ib_replay.fraction(width),
+                "max_bound": e1ib_replay.fraction(bound),
+            })
+    if e1ib_replay.without(shared["cost"], "checker_ns") != historical:
+        raise ValueError("U3 E1I-B compiled replay differs from the historical cost-trace observations")
+    if any(type(row["checker_ns"]) is not int or row["checker_ns"] < 0
+           for observed in (legacy, shared) for row in observed["cost"]):
+        raise ValueError("U3 E1I-B compiled replay lacks the recorded checker costs")
+
+
+def u3_e1ib_catalog_index():
+    if read_source(U3_E1IB_PROPOSAL) != git_blob(U3_E1IB_FREEZE, U3_E1IB_PROPOSAL):
+        raise ValueError("U3 E1I-B amendment differs from its frozen proposal")
+    results = json.loads(read_source(U3_E1IB_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["status"],
+            results["accepted_revision"], results["acceptance"]) != (
+            U3_E1IB_PROPOSAL, U3_E1IB_FREEZE, "accepted", U3_E1IB_ACCEPTED_HEAD, U3_E1IB_ACCEPTANCE):
+        raise ValueError("U3 E1I-B result map differs from its accepted scope")
+    if U3_E1IB_ACCEPTED_HEAD.encode() not in read_source(U3_E1IB_ACCEPTANCE):
+        raise ValueError("U3 E1I-B acceptance record lacks its reviewed revision")
+    index = catalog_index("U3-E1I-B", results)
+    if index != {"CFDLean.Exec.E1.Interval.checkSharedBurgers_sound": ("U3-E1I-B", "U3-E1I-B-B")}:
+        raise ValueError("U3 E1I-B result map must bind the frozen shared interval theorem")
+
+    original = read_source(U3_E1IB_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U3_E1IB_BINDINGS_SHA256:
+        raise ValueError("U3 E1I-B active ledger differs from its pinned bytes")
+    bindings = json.loads(original)
+    if (bindings["proposal_revision"], bindings["control"], bindings["target"], bindings["provenance"]) != (
+            U3_E1IB_FREEZE, U3_E1IB_CONTROL, U3_E1IB_TARGET, U3_E1IB_REPLAY):
+        raise ValueError("U3 E1I-B active ledger differs from its frozen replay binding")
+    if set(bindings["active_sha256"]) != U3_E1IB_DEPENDENCIES:
+        raise ValueError("U3 E1I-B active dependency paths differ from the binding scope")
+    revision = bindings["source_revision"]
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(revision, path)
+        active = source + U3_E1IM_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1E_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1WB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        if hashlib.sha256(source).hexdigest() != digest or not u4_helpers_live_match("E1I-B", path, active):
+            raise ValueError(f"U3 E1I-B active dependency differs from its binding: {path}")
+        if path in U3_E1IB_INHERITED and source != git_blob(U3_E1IB_FREEZE, path):
+            raise ValueError(f"U3 E1I-B inherited dependency differs from the frozen source: {path}")
+
+    replay_bytes = read_source(U3_E1IB_REPLAY)
+    if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U3 E1I-B native observation differs from its binding")
+    replay = json.loads(replay_bytes)
+    manifest = json.loads(read_source("lake-manifest.json"))
+    mathlib = next(package["rev"] for package in manifest["packages"] if package["name"] == "mathlib")
+    tree = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], text=True).strip()
+    if (replay["candidate"] != revision or replay["tested_tree"] != tree or replay["exit_status"] != 0
+            or replay["lake_manifest_sha256"] != bindings["active_sha256"]["lake-manifest.json"]
+            or replay["mathlib_revision"] != mathlib or replay["build_command"] != e1ib_replay.BUILD
+            or replay["commands"] != e1ib_replay.COMMANDS or set(replay["executable_sha256"]) != {"legacy", "shared"}
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in replay["executable_sha256"].values())):
+        raise ValueError("U3 E1I-B compiled replay lacks the frozen provenance")
+    check_u3_e1ib_observations(replay)
+    return index
+
+
+U3_E1IM_PROPOSAL = "specifications/KERNEL-UNIFY-U3-E1I-M-pin-amendment.md"
+U3_E1IM_FREEZE = "fee6bbd1bbf7e069373b324327f371873e57c6bb"
+U3_E1IM_RESULTS = "specifications/KERNEL-UNIFY-U3-E1I-M-results.json"
+U3_E1IM_ACCEPTED_HEAD = "69848ecd81b149b67b1447ec8a10ec4cf757cc6e"
+U3_E1IM_ACCEPTANCE = "reviews/KERNEL-UNIFY/U3-E1I-M-Acceptance.md"
+U3_E1IM_BINDINGS = "specifications/KERNEL-UNIFY-U3-E1I-M-bindings.json"
+U3_E1IM_BINDINGS_SHA256 = "0acc5b481095d379e7cdbadcb5795cba2fb388d15ab42a43e26faf2724c54f9a"
+U3_E1IM_REPLAY = "evidence/E1/u3-shared-interval-limiter-native-replay.json"
+U3_E1IM_CONTROL = "benchmarks/E1SharedIntervalLimiterReplay.lean"
+U3_E1IM_TARGET = "e1SharedIntervalLimiterReplay"
+U3_E1IM_INHERITED = {
+    "CFDLean/Exec/E1/IntervalLimiter.lean", "CFDLean/Exec/E1/SharedLimiter.lean",
+    "benchmarks/E1IntervalLimiterReplay.lean", e1im_replay.DRIVER_REPLAY, e1im_replay.ORACLE,
+    "benchmarks/ReviewCases/e1im_case_fixtures.py", "FVMain.lean", "FV1DUnifiedDriver.lean", "RunOutput.lean",
+    "CaseFile/Schema.lean", "CaseFile.lean", "CaseFile/Mesh.lean",
+}
+U3_E1IM_DEPENDENCIES = U3_E1IB_DEPENDENCIES | U3_E1IM_INHERITED | {
+    U3_E1IM_CONTROL, "CFDLean/Exec/E1/SharedIntervalLimiter.lean", "scripts/replay_e1_shared_interval_limiter.py",
+}
+
+
+def check_u3_e1im_observations(replay):
+    legacy, shared, oracle = (replay[key] for key in ("legacy", "shared", "oracle"))
+    e1im_replay.compare_observations(legacy, shared, oracle)
+    pinned = e1im_replay.driver_support()
+    if oracle != e1im_replay.oracle_observation(pinned):
+        raise ValueError("U3 E1I-M archive differs from the frozen independent oracle")
+    if shared["rejections"] != [
+        ["undecidedSign", 2], ["undecidedSign", 2], ["undecidedSign", 1],
+        ["undecidedSign", 2], ["undecidedSign", 2], ["undecidedSign", 1], ["wordBinding", 2],
+    ] or shared["zero_width_failure"] is not True:
+        raise ValueError("U3 E1I-M compiled replay lacks the frozen rejection controls")
+    if replay["legacy_driver_comparison"] != "passed":
+        raise ValueError("U3 E1I-M legacy certificate comparison is missing")
+    e1im_replay.compare_driver_cases(pinned, replay["driver_cases"])
+
+
+def u3_e1im_catalog_index():
+    if read_source(U3_E1IM_PROPOSAL) != git_blob(U3_E1IM_FREEZE, U3_E1IM_PROPOSAL):
+        raise ValueError("U3 E1I-M amendment differs from its frozen proposal")
+    results = json.loads(read_source(U3_E1IM_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["status"],
+            results["accepted_revision"], results["acceptance"]) != (
+            U3_E1IM_PROPOSAL, U3_E1IM_FREEZE, "accepted", U3_E1IM_ACCEPTED_HEAD, U3_E1IM_ACCEPTANCE):
+        raise ValueError("U3 E1I-M result map differs from its accepted scope")
+    if U3_E1IM_ACCEPTED_HEAD.encode() not in read_source(U3_E1IM_ACCEPTANCE):
+        raise ValueError("U3 E1I-M acceptance record lacks its reviewed revision")
+    index = catalog_index("U3-E1I-M", results)
+    if index != {
+        "CFDLean.Exec.E1.Interval.sharedAuditedStep_eq": ("U3-E1I-M", "U3-E1I-M-A"),
+        "CFDLean.Exec.E1.Interval.sharedAuditedStep_fits": ("U3-E1I-M", "U3-E1I-M-F"),
+        "CFDLean.Exec.E1.Interval.checkSharedMuscl_sound": ("U3-E1I-M", "U3-E1I-M-B"),
+    }:
+        raise ValueError("U3 E1I-M result map must bind the three frozen audited limiter theorems")
+
+    original = read_source(U3_E1IM_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U3_E1IM_BINDINGS_SHA256:
+        raise ValueError("U3 E1I-M active ledger differs from its pinned bytes")
+    bindings = json.loads(original)
+    if (bindings["proposal_revision"], bindings["control"], bindings["target"], bindings["provenance"]) != (
+            U3_E1IM_FREEZE, U3_E1IM_CONTROL, U3_E1IM_TARGET, U3_E1IM_REPLAY):
+        raise ValueError("U3 E1I-M active ledger differs from its frozen replay binding")
+    if set(bindings["active_sha256"]) != U3_E1IM_DEPENDENCIES:
+        raise ValueError("U3 E1I-M active dependency paths differ from the binding scope")
+    revision = bindings["source_revision"]
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(revision, path)
+        active = source + U3_E1E_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        active += U3_E1WB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        if hashlib.sha256(source).hexdigest() != digest or not u4_helpers_live_match("E1I-M", path, active):
+            raise ValueError(f"U3 E1I-M active dependency differs from its binding: {path}")
+        if path in U3_E1IM_INHERITED and source != git_blob(U3_E1IM_FREEZE, path):
+            raise ValueError(f"U3 E1I-M inherited dependency differs from the frozen source: {path}")
+
+    replay_bytes = read_source(U3_E1IM_REPLAY)
+    if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U3 E1I-M native observation differs from its binding")
+    replay = json.loads(replay_bytes)
+    manifest = json.loads(read_source("lake-manifest.json"))
+    mathlib = next(package["rev"] for package in manifest["packages"] if package["name"] == "mathlib")
+    tree = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], text=True).strip()
+    if (replay["candidate"] != revision or replay["tested_tree"] != tree or replay["exit_status"] != 0
+            or replay["lake_manifest_sha256"] != bindings["active_sha256"]["lake-manifest.json"]
+            or replay["mathlib_revision"] != mathlib or replay["build_command"] != e1im_replay.BUILD
+            or replay["commands"] != e1im_replay.COMMANDS or replay["driver_baseline"] != e1im_replay.DRIVER_BASELINE
+            or set(replay["executable_sha256"]) != {"legacy", "shared", "driver"}
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in replay["executable_sha256"].values())):
+        raise ValueError("U3 E1I-M compiled replay lacks the frozen provenance")
+    check_u3_e1im_observations(replay)
+    return index
+
+
+U3_E1E_PROPOSAL = "specifications/KERNEL-UNIFY-U3-E1E-pin-amendment.md"
+U3_E1E_FREEZE = "f899393c7980a20c2ea88187817f468a1ca2c56a"
+U3_E1E_BASE = "3c7389a0ef8ce65e1f4d4bf0f838330ffbb44bbc"
+U3_E1E_RESULTS = "specifications/KERNEL-UNIFY-U3-E1E-results.json"
+U3_E1E_ACCEPTED_HEAD = "4ab4629714b832fe3f39cbb49ad2abc9afa6e7aa"
+U3_E1E_ACCEPTANCE = "reviews/KERNEL-UNIFY/U3-E1E-Acceptance.md"
+U3_E1E_BINDINGS = "specifications/KERNEL-UNIFY-U3-E1E-bindings.json"
+U3_E1E_BINDINGS_SHA256 = "deba575ccc6ec67a10f4609041e15f28e072f4adbde1b5fcd991ef7f17426b10"
+U3_E1E_REPLAY = "evidence/E1/u3-shared-euler-interval-native-replay.json"
+U3_E1E_CONTROL = "benchmarks/E1SharedEulerIntervalReplay.lean"
+U3_E1E_TARGET = "e1SharedEulerIntervalReplay"
+U3_E1E_ADDITIONS = {
+    "CFDLean/Exec/E1/EulerInterval.lean": (
+        b"import CFDLean.Exec.FV.EulerCompatibility\n", b"\nopen CFDLean.Exec.FV1D.Compatibility\n"),
+    "CFDLean/Exec/E1/EulerIntervalTrajectory.lean": (b"", b"\nprivate def sharedIntervalEulerStep "),
+}
+U3_E1E_BASE_PATHS = set(U3_E1E_ADDITIONS) | {
+    "CFDLean/Exec/FV/EulerCompatibility.lean", "CFDLean/Exec/FV/Periodic1D.lean", "CFDLean/Exec/FV/Tableau.lean",
+    "benchmarks/E1EulerIntervalReplay.lean", e1e_replay.ORACLE, e1e_replay.DRIVER_REPLAY,
+    "benchmarks/ReviewCases/e1im_case_fixtures.py", "benchmarks/ReviewCases/e1m_limiter_oracle.py", "FVMain.lean",
+    "FV1DUnifiedDriver.lean", "FV1DDriverStages.lean", "RunOutput.lean", "CaseFile.lean", "CaseFile/Schema.lean",
+    "CaseFile/Mesh.lean", "CaseFile/Sample.lean", "lean-toolchain", "lake-manifest.json",
+}
+U3_E1E_DEPENDENCIES = U3_E1IM_DEPENDENCIES | U3_E1E_BASE_PATHS | {
+    U3_E1E_CONTROL, "scripts/replay_e1_shared_euler_interval.py",
+}
+U3_E1E_NAMES = {
+    "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_eq": ("U3-E1E", "U3-E1E-A"),
+    "CFDLean.Exec.E1.Interval.sharedEulerStage_admissible": ("U3-E1E", "U3-E1E-D"),
+    "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits": ("U3-E1E", "U3-E1E-F"),
+    "CFDLean.Exec.E1.Interval.checkSharedEuler_sound": ("U3-E1E", "U3-E1E-B"),
+}
+
+
+def check_u3_e1e_base_sources(proposal, source_at):
+    pins = dict((path.decode(), digest.decode()) for path, digest in
+                re.findall(rb"^\| `([^\n`]+)` \| `([a-f0-9]{64})` \|$", proposal, re.M))
+    if set(pins) != U3_E1E_BASE_PATHS:
+        raise ValueError("U3 E1E proposal-base inventory differs")
+    closing = b"\nend CFDLean.Exec.E1.Interval\n"
+    for path, expected in pins.items():
+        base = git_blob(U3_E1E_BASE, path)
+        if hashlib.sha256(base).hexdigest() != expected or base != git_blob(U3_E1E_FREEZE, path):
+            raise ValueError(f"U3 E1E proposal-base bytes differ: {path}")
+        active = source_at(path)
+        if path in U3_E1E_ADDITIONS:
+            added_import, first_addition = U3_E1E_ADDITIONS[path]
+            prefix = added_import + base.removesuffix(closing)
+            if (not base.endswith(closing) or not active.startswith(prefix + first_addition)
+                    or not active.endswith(closing) or active.count(first_addition) != 1):
+                raise ValueError(f"U3 E1E module is not the frozen source plus its approved additions: {path}")
+        elif active != base:
+            raise ValueError(f"U3 E1E inherited dependency differs from the frozen source: {path}")
+
+
+def check_u3_e1e_observations(replay):
+    driver, oracle = e1e_replay.support()
+    native = e1e_replay.compare_native(driver, oracle, replay["legacy"], replay["shared"])
+    cases = e1e_replay.compare_driver(driver, oracle, replay["driver_cases"])
+    if (replay["oracle"] != native or replay["driver_oracle"] != cases
+            or replay["legacy_driver_comparison"] != "passed"):
+        raise ValueError("U3 E1E archive differs from the independent replay")
+
+
+def u3_e1e_catalog_index():
+    proposal = read_source(U3_E1E_PROPOSAL)
+    if proposal != git_blob(U3_E1E_FREEZE, U3_E1E_PROPOSAL):
+        raise ValueError("U3 E1E amendment differs from its frozen proposal")
+    results = json.loads(read_source(U3_E1E_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["status"],
+            results["accepted_revision"], results["acceptance"]) != (
+            U3_E1E_PROPOSAL, U3_E1E_FREEZE, "accepted", U3_E1E_ACCEPTED_HEAD, U3_E1E_ACCEPTANCE):
+        raise ValueError("U3 E1E result map differs from its accepted scope")
+    if U3_E1E_ACCEPTED_HEAD.encode() not in read_source(U3_E1E_ACCEPTANCE):
+        raise ValueError("U3 E1E acceptance record lacks its reviewed revision")
+    index = catalog_index("U3-E1E", results)
+    if index != U3_E1E_NAMES:
+        raise ValueError("U3 E1E result map must bind the four frozen Euler interval theorems")
+    original = read_source(U3_E1E_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U3_E1E_BINDINGS_SHA256:
+        raise ValueError("U3 E1E active ledger differs from its pinned bytes")
+    bindings = json.loads(original)
+    if (bindings["proposal_revision"], bindings["control"], bindings["target"], bindings["provenance"]) != (
+            U3_E1E_FREEZE, U3_E1E_CONTROL, U3_E1E_TARGET, U3_E1E_REPLAY):
+        raise ValueError("U3 E1E active ledger differs from its frozen replay binding")
+    if set(bindings["active_sha256"]) != U3_E1E_DEPENDENCIES:
+        raise ValueError("U3 E1E active dependency paths differ from the binding scope")
+    revision = bindings["source_revision"]
+    check_u3_e1e_base_sources(proposal, lambda path: git_blob(revision, path))
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(revision, path)
+        active = source + U3_E1WB_ENTRYPOINT_EXTENSIONS.get(path, b"")
+        if hashlib.sha256(source).hexdigest() != digest or not u4_helpers_live_match("E1E", path, active):
+            raise ValueError(f"U3 E1E active dependency differs from its binding: {path}")
+    replay_bytes = read_source(U3_E1E_REPLAY)
+    if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U3 E1E native observation differs from its binding")
+    replay = json.loads(replay_bytes)
+    manifest = json.loads(read_source("lake-manifest.json"))
+    mathlib = next(package["rev"] for package in manifest["packages"] if package["name"] == "mathlib")
+    tree = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], text=True).strip()
+    if (replay["candidate"] != revision or replay["tested_tree"] != tree or replay["exit_status"] != 0
+            or replay["lake_manifest_sha256"] != bindings["active_sha256"]["lake-manifest.json"]
+            or replay["mathlib_revision"] != mathlib or replay["build_command"] != e1e_replay.BUILD
+            or replay["commands"] != e1e_replay.COMMANDS or replay["driver_baseline"] != e1e_replay.DRIVER_BASELINE
+            or replay["platform"] != "Linux x86_64" or not replay["runner"]["image"] or not replay["runner"]["version"]
+            or set(replay["executable_sha256"]) != {"legacy", "shared", "driver"}
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in replay["executable_sha256"].values())):
+        raise ValueError("U3 E1E compiled replay lacks the frozen provenance")
+    check_u3_e1e_observations(replay)
+    return index
+
+
+U3_E1WB_PROPOSAL = "specifications/KERNEL-UNIFY-U3-E1W-B-pin-amendment.md"
+U3_E1WB_FREEZE = "d7901083c08f0b7635e402ade1071e63943b91af"
+U3_E1WB_BASE = "cc18f0b446b557412fde4d3ab93ca21065f7d961"
+U3_E1WB_RESULTS = "specifications/KERNEL-UNIFY-U3-E1W-B-results.json"
+U3_E1WB_ACCEPTED_HEAD = "7eba67d9fe05808e658015e723bf12ebd9d0ad5a"
+U3_E1WB_ACCEPTANCE = "reviews/KERNEL-UNIFY/U3-E1W-B-Acceptance.md"
+U3_E1WB_BINDINGS = "specifications/KERNEL-UNIFY-U3-E1W-B-bindings.json"
+U3_E1WB_BINDINGS_SHA256 = "c8a766e6a45e5d016a672bb0d38d1352a0159c36217a819d2dba41af747210e9"
+U3_E1WB_REPLAY = "evidence/E1/u3-shared-restart-burgers-native-replay.json"
+U3_E1WB_CONTROL = "benchmarks/E1SharedWBReplay.lean"
+U3_E1WB_TARGET = "e1SharedWBReplay"
+U3_E1WB_ARITHMETIC = "CFDLean/Exec/E1/RestartArithmetic.lean"
+U3_E1WB_CHECKER = "CFDLean/Exec/E1/RestartChecker.lean"
+U3_E1WB_SOUNDNESS = "CFDLean/Exec/E1/RestartSoundness.lean"
+U3_E1WB_WORKERS = ("sspContract", "methodContract", "certifyStep", "scan", "check")
+U3_E1WB_BASE_PATHS = {
+    U3_E1WB_ARITHMETIC, U3_E1WB_CHECKER, U3_E1WB_SOUNDNESS,
+    "CFDLean/Exec/E1/RestartGuard.lean", "CFDLean/Exec/E1/RestartTrajectory.lean",
+    "CFDLean/Schemes/Burgers/RestartContraction.lean", "CFDLean/Exec/E1/SharedInterval.lean",
+    "CFDLean/Exec/FV/Tableau.lean", "benchmarks/E1WBReplay.lean", e1wb_replay.ORACLE,
+    e1wb_replay.CONTROL, "specifications/E1W-B-results.json", "lean-toolchain", "lake-manifest.json",
+}
+U3_E1WB_DEPENDENCIES = U3_E1E_DEPENDENCIES | U3_E1WB_BASE_PATHS | {
+    U3_E1WB_CONTROL, "scripts/replay_e1_shared_restart.py", ".github/workflows/e1w-b-compiled.yml",
+}
+U3_E1WB_NAMES = {
+    "CFDLean.Exec.E1.Restart.sharedNativeStages_eq": ("U3-E1W-B", "U3-E1W-B-N"),
+    "CFDLean.Exec.E1.Restart.sharedRatStep_eq": ("U3-E1W-B", "U3-E1W-B-R"),
+    "CFDLean.Exec.E1.Restart.checkShared_eq": ("U3-E1W-B", "U3-E1W-B-E"),
+    "CFDLean.Exec.E1.Restart.checkShared_sound": ("U3-E1W-B", "U3-E1W-B-B"),
+}
+U3_E1WB_PUBLIC_TYPES = tuple("CFDLean.Exec.E1.Restart." + name for name in
+                             ("ValidStep", "CheckedTrace", "CheckedRun", "check_sound", *U3_E1WB_WORKERS))
+U3_E1WB_SUPPORT = "CFDLean.Exec.E1.Restart.sharedRatEuler_eq"
+
+
+def check_u3_e1wb_checker_sources(base, active):
+    def span(source, first, last):
+        return source[source.index(first):source.index(last, source.index(first))]
+
+    unchanged = [(b"structure ValidStep ", b"def certifyStep "),
+                 (b"structure Prefix ", b"def scan "), (b"def maxAbs ", b"def check ")]
+    if not active.startswith(base[:base.index(b"set_option maxHeartbeats 800000 in\ndef sspContract ")]
+                             + b"private structure Kernels where\n"):
+        raise ValueError("U3 E1W-B checker changed before kernel selection")
+    for first, last in unchanged:
+        active_last = b"private def " + last.removeprefix(b"def ").rstrip() + b"With "
+        if span(base, first, last) != span(active, first, active_last):
+            raise ValueError(f"U3 E1W-B checker changed the frozen section {first.decode()}")
+    for name in U3_E1WB_WORKERS:
+        first = f"\ndef {name} ".encode()
+        if span(base, first, b" :=") != span(active, first, b" :="):
+            raise ValueError(f"U3 E1W-B checker changed the public signature {name}")
+
+
+def check_u3_e1wb_base_sources(proposal, source_at):
+    pins = dict((path.decode(), digest.decode()) for path, digest in
+                re.findall(rb"^\| `([^\n`]+)` \| `([a-f0-9]{64})` \|$", proposal, re.M))
+    if set(pins) != U3_E1WB_BASE_PATHS:
+        raise ValueError("U3 E1W-B proposal-base inventory differs")
+    closing = b"\nend CFDLean.Exec.E1.Restart\n"
+    additions = {
+        U3_E1WB_ARITHMETIC: (b"import CFDLean.Exec.E1.SharedInterval\n", b"\ndef sharedRatEuler "),
+        U3_E1WB_SOUNDNESS: (b"", b"\ntheorem checkShared_sound "),
+    }
+    for path, expected in pins.items():
+        base = git_blob(U3_E1WB_BASE, path)
+        if hashlib.sha256(base).hexdigest() != expected or base != git_blob(U3_E1WB_FREEZE, path):
+            raise ValueError(f"U3 E1W-B proposal-base bytes differ: {path}")
+        active = source_at(path)
+        if path in additions:
+            imported, start = additions[path]
+            if not (base.endswith(closing) and active.startswith(imported + base.removesuffix(closing) + start)
+                    and active.endswith(closing) and active.count(start) == 1):
+                raise ValueError(f"U3 E1W-B module differs outside its approved addition: {path}")
+        elif path == U3_E1WB_CHECKER:
+            check_u3_e1wb_checker_sources(base, active)
+        elif active != base:
+            raise ValueError(f"U3 E1W-B inherited dependency differs from the frozen source: {path}")
+
+
+def check_u3_e1wb_types(rows):
+    baseline = json.loads(git_blob(U3_E1WB_BASE, "evidence/verification.json"))["declarations"]
+    for name in U3_E1WB_PUBLIC_TYPES:
+        if rows[name]["raw_type"] != baseline[name]["raw_type"]:
+            raise ValueError(f"U3 E1W-B changed the frozen raw public type: {name}")
+    supporting = rows[U3_E1WB_SUPPORT]
+    if supporting["kind"] != "theorem" or not supporting["root"] or supporting["unsafe"]:
+        raise ValueError("U3 E1W-B rational FE bridge is missing from the trusted declarations")
+
+
+def u3_e1wb_catalog_index():
+    proposal = read_source(U3_E1WB_PROPOSAL)
+    if proposal != git_blob(U3_E1WB_FREEZE, U3_E1WB_PROPOSAL):
+        raise ValueError("U3 E1W-B amendment differs from its frozen proposal")
+    results = json.loads(read_source(U3_E1WB_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["status"],
+            results["accepted_revision"], results["acceptance"]) != (
+            U3_E1WB_PROPOSAL, U3_E1WB_FREEZE, "accepted", U3_E1WB_ACCEPTED_HEAD, U3_E1WB_ACCEPTANCE):
+        raise ValueError("U3 E1W-B result map differs from its accepted scope")
+    if U3_E1WB_ACCEPTED_HEAD.encode() not in read_source(U3_E1WB_ACCEPTANCE):
+        raise ValueError("U3 E1W-B acceptance record lacks its reviewed revision")
+    index = catalog_index("U3-E1W-B", results)
+    if index != U3_E1WB_NAMES:
+        raise ValueError("U3 E1W-B result map must bind the four frozen restart theorems")
+    original = read_source(U3_E1WB_BINDINGS)
+    if hashlib.sha256(original).hexdigest() != U3_E1WB_BINDINGS_SHA256:
+        raise ValueError("U3 E1W-B active ledger differs from its pinned bytes")
+    bindings = json.loads(original)
+    if (bindings["proposal_revision"], bindings["control"], bindings["target"], bindings["provenance"],
+            bindings["supporting_declaration"]) != (U3_E1WB_FREEZE, U3_E1WB_CONTROL, U3_E1WB_TARGET,
+                                                    U3_E1WB_REPLAY, U3_E1WB_SUPPORT):
+        raise ValueError("U3 E1W-B active ledger differs from its frozen replay binding")
+    if set(bindings["active_sha256"]) != U3_E1WB_DEPENDENCIES:
+        raise ValueError("U3 E1W-B active dependency paths differ from the binding scope")
+    revision = bindings["source_revision"]
+    check_u3_e1wb_base_sources(proposal, lambda path: git_blob(revision, path))
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(revision, path)
+        if hashlib.sha256(source).hexdigest() != digest or not u4_helpers_live_match("E1W-B", path, source):
+            raise ValueError(f"U3 E1W-B active dependency differs from its binding: {path}")
+    replay_bytes = read_source(U3_E1WB_REPLAY)
+    if hashlib.sha256(replay_bytes).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U3 E1W-B native observation differs from its binding")
+    replay = json.loads(replay_bytes)
+    tree = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], text=True).strip()
+    if (replay["candidate"] != revision or replay["tested_tree"] != tree
+            or replay["build_command"] != e1wb_replay.BUILD or replay["commands"] != e1wb_replay.COMMANDS
+            or replay["platform"] != "Linux x86_64" or not replay["runner"]["image"] or not replay["runner"]["version"]
+            or set(replay["executable_sha256"]) != {"legacy", "shared"}
+            or set(replay["raw_sha256"]) != {"words.txt", "prefixes.txt", "shared-prefixes.txt", "environment.txt", "results.txt"}
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in
+                   (replay["artifact_sha256"], *replay["executable_sha256"].values(), *replay["raw_sha256"].values()))):
+        raise ValueError("U3 E1W-B compiled replay lacks the frozen provenance")
+    e1wb_replay.check_oracle(replay)
+    return index
+
+
+U4_HELPERS_PROPOSAL = "specifications/KERNEL-UNIFY-U4-helpers-pin-proposal.md"
+U4_HELPERS_FREEZE = "bb74d1c1878920c87e2f2622519b68ba346ff575"
+U4_HELPERS_BASE = "37c33bf31a3ae62a9bf650045ecfc9b295cba341"
+U4_HELPERS_BINDINGS = "specifications/KERNEL-UNIFY-U4-helpers-bindings.json"
+U4_HELPERS_BINDINGS_SHA256 = "ebd2677c2db9108df3d2ae5af06cfe60cf1cce8a152ebc925e0ce79e7784f0da"
+U4_HELPERS_LIVE_CHECKS = {
+    "CFDLean/Exec/E1/SharedSSPRK3.lean": {"E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B"},
+    "CFDLean/Exec/E1/RestartChecker.lean": {"E1W-B"},
+    "CFDLean/Exec/E1/SharedLimiter.lean": {"E1M", "E1I-B", "E1I-M", "E1E", "E1W-B"},
+    "CFDLean/Exec/E1/SharedInterval.lean": {"E1I-B", "E1I-M", "E1E", "E1W-B"},
+    "CFDLean/Exec/E1/EulerInterval.lean": {"E1E", "E1W-B"},
+    "CFDLean/Exec/E1/RestartArithmetic.lean": {"E1W-B"},
+}
+U4_HELPERS_IMPORTS = {
+    "CFDLean/Exec/FV/SSPRK3Slots.lean": b"import CFDLean.Exec.FV.Tableau",
+    "CFDLean/Exec/FV/IndexedPeriodicFE.lean": b"import CFDLean.Exec.FV.Periodic1D",
+}
+U4_HELPERS_THEOREMS = {
+    "CFDLean.Exec.FV.ssprk3Slots_eq": "CFDLean.Exec.FV.SSPRK3Slots",
+    "CFDLean.Exec.FV.Periodic1D.advanceIndexedArray_eq": "CFDLean.Exec.FV.IndexedPeriodicFE",
+    "CFDLean.Exec.E1.Restart.eulerStepArray_rat_eqGeneric": "CFDLean.Exec.E1.RestartArithmetic",
+}
+U4_HELPERS_REPLAYS = {
+    "E1S": check_u3_e1s_observations,
+    "E1M": check_u3_e1m_observations,
+    "E1I-B": check_u3_e1ib_observations,
+    "E1I-M": check_u3_e1im_observations,
+    "E1E": check_u3_e1e_observations,
+    "E1W-B": e1wb_replay.check_oracle,
+}
+
+
+U5_E1IB_PROPOSAL = "specifications/KERNEL-UNIFY-U5-E1I-B-pin-amendment.md"
+U5_E1IB_FREEZE = "1165e6d43d752cc36d51fca7ad9887e939c31863"
+U5_E1IB_BINDINGS = "specifications/KERNEL-UNIFY-U5-E1I-B-bindings.json"
+U5_E1IB_BINDINGS_SHA256 = "a63f7d66521f880fc2628c08f3e16e452db4b4abbe028b18f3811b3216b554bc"
+U5_E1IB_ACCEPTED_HEAD = "a0baee3334d069a0676c1afc16d628f03ccd6565"
+U5_E1IB_ACCEPTANCE = "reviews/KERNEL-UNIFY/U5-E1I-B-Acceptance.md"
+U5_E1IB_RESULTS = "specifications/KERNEL-UNIFY-U5-E1I-B-results.json"
+U5_E1IB_REPLAY = "evidence/E1/u5-e1i-b-paired-replay.json"
+U5_E1IB_SHARED = "CFDLean/Exec/E1/SharedInterval.lean"
+U5_E1IB_SOURCES = {
+    U5_E1IB_SHARED, "CFDLean/Exec/E1/DyadicRelation.lean", "CFDLean/Exec/E1/BurgersIntervalRelation.lean",
+    "CFDLean/Exec/FV/KernelRelation.lean", "CFDLean/Exec/FV/TableauRelation.lean", "lakefile.toml",
+    u5_e1ib_replay.CONTROL, "scripts/replay_u5_e1ib.py", ".github/workflows/lean-verification.yml",
+}
+
+
+def u5_e1ib_ledger():
+    payload = read_source(U5_E1IB_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != U5_E1IB_BINDINGS_SHA256:
+        raise ValueError("U5 E1I-B ledger differs from its pinned bytes")
+    bindings = json.loads(payload)
+    if (bindings["freeze_revision"] != U5_E1IB_FREEZE
+            or bindings["baseline_revision"] != u5_e1ib_replay.BASELINE
+            or bindings["provenance"] != U5_E1IB_REPLAY
+            or bindings["control"] != u5_e1ib_replay.CONTROL
+            or bindings["target"] != u5_e1ib_replay.TARGET
+            or type(bindings["run_id"]) is not int or bindings["run_id"] <= 0
+            or not re.fullmatch(r"[a-f0-9]{40}", bindings["source_revision"])
+            or set(bindings["active_sha256"]) != U5_E1IB_SOURCES):
+        raise ValueError("U5 E1I-B ledger differs from the frozen source or replay scope")
+    return bindings
+
+
+U5_E1IM_PROPOSAL = "specifications/KERNEL-UNIFY-U5-E1I-M-pin-amendment.md"
+U5_E1IM_FREEZE = "0b35dd61eaf84fffd463ef58b12e2ade50c9b0ab"
+U5_E1IM_ACCEPTED_HEAD = "4a76b57d3d29692789b4f513916da0029c19b48e"
+U5_E1IM_ACCEPTANCE = "reviews/KERNEL-UNIFY/U5-E1I-M-Acceptance.md"
+U5_E1IM_RESULTS = "specifications/KERNEL-UNIFY-U5-E1I-M-results.json"
+U5_E1IM_BINDINGS = "specifications/KERNEL-UNIFY-U5-E1I-M-bindings.json"
+U5_E1IM_BINDINGS_SHA256 = "44c1232b58a55493d6b294fec1752983c943e089ba94f6d79aa9957f5aea1e47"
+U5_E1IM_REPLAY = "evidence/E1/u5-e1i-m-paired-replay.json"
+U5_E1IM_LIVE_SUCCESSORS = {
+    "CFDLean/Exec/E1/BurgersIntervalRelation.lean", "CFDLean/Exec/FV/TableauRelation.lean",
+    "CFDLean/Exec/E1/SharedIntervalLimiter.lean", "FVMain.lean", "lakefile.toml",
+}
+U5_E1IM_SOURCES = U5_E1IM_LIVE_SUCCESSORS | {
+    u5_e1im_replay.CONTROL, "scripts/replay_u5_e1im.py", ".github/workflows/u5-e1im-replay.yml",
+}
+
+
+def u5_e1im_ledger():
+    payload = read_source(U5_E1IM_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != U5_E1IM_BINDINGS_SHA256:
+        raise ValueError("U5 E1I-M ledger differs from its pinned bytes")
+    bindings = json.loads(payload)
+    if (bindings["freeze_revision"] != U5_E1IM_FREEZE
+            or bindings["baseline_revision"] != u5_e1im_replay.BASELINE
+            or bindings["provenance"] != U5_E1IM_REPLAY
+            or type(bindings["run_id"]) is not int or bindings["run_id"] <= 0
+            or not re.fullmatch(r"[a-f0-9]{40}", bindings["source_revision"])
+            or set(bindings["active_sha256"]) != U5_E1IM_SOURCES):
+        raise ValueError("U5 E1I-M ledger differs from its frozen source or replay scope")
+    return bindings
+
+
+PRE_CI_CLEANUP = "d71f4cb950ea04fa178087ac6481e6473d2d7167"
+HISTORICAL_CERTIFICATE_WORKFLOWS = {
+    ".github/workflows/e1w-b-compiled.yml",
+    ".github/workflows/lean-verification.yml",
+    ".github/workflows/u5-e1im-replay.yml",
+    ".github/workflows/u5-e1wb-replay.yml",
+    ".github/workflows/u5-generic-interval.yml",
+    ".github/workflows/u5-shadow-replay.yml",
+}
+CURRENT_CERTIFICATE_WORKFLOWS = {
+    ".github/actions/certificate-replay/action.yml",
+    ".github/workflows/certificate-replay.yml",
+    ".github/workflows/lean-verification.yml",
+}
+
+
+def certificate_source(path):
+    # Accepted replay digests bind the workflow that produced the evidence.
+    if path in HISTORICAL_CERTIFICATE_WORKFLOWS:
+        return git_blob(PRE_CI_CLEANUP, path)
+    return read_source(path)
+
+
+U5_GENERIC_BASELINE = "934f0720330b9ca39f9e71e661bc92388184c8c9"
+U5_GENERIC_FREEZE = "13e3d8dcb78e32a9d469ebc9b9ec88a7da7833b4"
+U5_GENERIC_PROPOSAL = "specifications/KERNEL-UNIFY-U5-generic-interval-proposal.md"
+U5_GENERIC_ACCEPTED_HEAD = "99e7e33f56f5eb3249d02d0b05db3409824f857e"
+U5_GENERIC_ACCEPTANCE = "reviews/KERNEL-UNIFY/U5-Generic-Interval-Acceptance.md"
+U5_GENERIC_RESULTS = "specifications/KERNEL-UNIFY-U5-generic-interval-results.json"
+U5_GENERIC_BINDINGS = "specifications/KERNEL-UNIFY-U5-generic-interval-bindings.json"
+U5_GENERIC_BINDINGS_SHA256 = "dcbaea336013f1a3912d1de1dd6c1465dbb9c735908e4d2884bc0e3d69891a48"
+U5_GENERIC_REPLAY = "evidence/E1/u5-generic-interval-replay.json"
+U5_GENERIC_APPEND = b"import CFDLean.Exec.E1.IntervalQualification\n"
+U5_GENERIC_SOURCES = {
+    "CFDLean.lean", "CFDLean/Exec/E1/IntervalQualification.lean", u5_generic_replay.FIXTURE,
+    u5_generic_replay.ORACLE, "scripts/replay_u5_generic_interval.py", ".github/workflows/u5-generic-interval.yml",
+}
+
+
+def u5_generic_ledger():
+    payload = read_source(U5_GENERIC_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != U5_GENERIC_BINDINGS_SHA256:
+        raise ValueError("U5 generic interval ledger differs from its pinned bytes")
+    bindings = json.loads(payload)
+    if (bindings["freeze_revision"] != U5_GENERIC_FREEZE
+            or bindings["baseline_revision"] != U5_GENERIC_BASELINE
+            or bindings["provenance"] != U5_GENERIC_REPLAY
+            or type(bindings["run_id"]) is not int or bindings["run_id"] <= 0
+            or not re.fullmatch(r"[a-f0-9]{40}", bindings["source_revision"])
+            or set(bindings["active_sha256"]) != U5_GENERIC_SOURCES):
+        raise ValueError("U5 generic interval ledger differs from its frozen source or replay scope")
+    return bindings
+
+
+E1E_STAGE_BASELINE = "e9a9722259a5741fc3997c0d9712244f2e96b534"
+E1E_STAGE_PATH = "CFDLean/Exec/E1/EulerInterval.lean"
+E1E_STAGE_SHA256 = "7527ddbacd1efd951f1161ccb32b6e0d7ebc4dff2825e92851b60831dcdf0dbf"
+
+
+def e1e_shared_catalog_index():
+    scope = "specifications/E1E-shared-checker-production-proposal.md"
+    freeze = "2ec633eb2e17bd0ff5dd0728dc6eaaecbbef284b"
+    accepted = "7312b19899f0598b3ef9886f570b871cd79e57c3"
+    record = "reviews/KERNEL-UNIFY/E1E-Shared-Checker-Acceptance.md"
+    results = json.loads(read_source("specifications/E1E-shared-checker-production-results.json"))
+    if (read_source(scope) != git_blob(freeze, scope)
+            or (results["scope"], results["status"], results["baseline"], results["freeze_revision"],
+                results["accepted_revision"], results["acceptance"]) !=
+               (scope, "accepted", E1E_STAGE_BASELINE, freeze, accepted, record)
+            or accepted.encode() not in read_source(record)):
+        raise ValueError("E1E shared checker acceptance differs from its reviewed scope")
+    index = catalog_index("E1E-shared", results)
+    if index != {
+        "CFDLean.Exec.E1.Interval.sharedEulerStep_compiled": ("E1E-shared", "E1E-SHARED-COST"),
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_eq": ("E1E-shared", "E1E-SHARED-REBIND"),
+    }:
+        raise ValueError("E1E shared checker witness bindings differ from the accepted results")
+    return index
+
+
+def e1e_stage_live_match(expected, active):
+    # Only the proved shared Euler stage specialization may occupy this insertion.
+    start = b"-- Materialize each stage before later FE actions read its components.\n"
+    end = b"theorem sharedEulerStep_eq "
+    before, found, block = active.partition(start)
+    _, closed, after = block.partition(end)
+    return (bool(found and closed) and before + closed + after == expected
+            and expected == git_blob(E1E_STAGE_BASELINE, E1E_STAGE_PATH)
+            and hashlib.sha256(active).hexdigest() == E1E_STAGE_SHA256)
+
+
+E1E_REBIND_BASELINE = "56ac2b3f0d6d672698c7dfcc4c18ff32823db7b6"
+E1E_REBIND_SHA256 = "7a6b28fe3d7141950e237475695219cd25422de21b8ee8e7505e5d3fe39c7d6a"
+
+
+def e1e_driver_live_match(expected, active):
+    old_call = b'            else checkEuler method count limits'
+    new_call = b'            else checkSharedEuler method count limits'
+    return (expected.count(old_call) == 1
+            and expected == git_blob(E1E_REBIND_BASELINE, "FVMain.lean")
+            and active == expected.replace(old_call, new_call, 1)
+            and hashlib.sha256(active).hexdigest() == E1E_REBIND_SHA256)
+
+
+def u5_generic_live_match(path, expected):
+    active = certificate_source(path)
+    if path in FV_MATERIALIZE_PINS:
+        return fv_materialize_live_match(path, expected, active)
+    if path == "FVMain.lean":
+        return e1e_driver_live_match(expected, active)
+    if path == E1E_STAGE_PATH:
+        return e1e_stage_live_match(expected, active)
+    if path != "CFDLean.lean":
+        return active == expected
+    bindings = u5_generic_ledger()
+    return (expected == git_blob(U5_GENERIC_BASELINE, path)
+            and active == expected + U5_GENERIC_APPEND
+            and active == git_blob(bindings["source_revision"], path)
+            and hashlib.sha256(active).hexdigest() == bindings["active_sha256"][path])
+
+
+def check_u5_generic_report(report, revision):
+    tree = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], text=True).strip()
+    if (report["source_sha"] != revision or report["source_tree"] != tree
+            or any(report[key] != hashlib.sha256(git_blob(revision, path)).hexdigest() for key, path in (
+                ("toolchain_sha256", "lean-toolchain"),
+                ("fixture_sha256", u5_generic_replay.FIXTURE),
+                ("oracle_sha256", u5_generic_replay.ORACLE)))
+            or set(report["executable_sha256"]) != set(u5_generic_replay.EXECUTABLES)
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest)
+                   for digest in report["executable_sha256"].values())
+            or not report["runner"]["platform"].startswith("Linux")
+            or report["runner"]["architecture"] != "x86_64"
+            or report["runner"]["image"] in ("", "local")):
+        raise ValueError("U5 generic interval replay does not identify its source, fixture and runner")
+    u5_generic_replay.check_observations(report["fixture"], report["regression"])
+
+
+def u5_generic_catalog_index():
+    proposal = read_source(U5_GENERIC_PROPOSAL)
+    if proposal != git_blob(U5_GENERIC_FREEZE, U5_GENERIC_PROPOSAL):
+        raise ValueError("U5 generic interval proposal differs from its frozen bytes")
+    results = json.loads(read_source(U5_GENERIC_RESULTS))
+    if (results["scope"], results["baseline"], results["freeze_revision"], results["ledger"]) != (
+            U5_GENERIC_PROPOSAL, U5_GENERIC_BASELINE, U5_GENERIC_FREEZE, U5_GENERIC_BINDINGS):
+        raise ValueError("U5 generic interval result map differs from its binding scope")
+    if (results["status"], results["accepted_revision"], results["acceptance"]) != (
+            "accepted", U5_GENERIC_ACCEPTED_HEAD, U5_GENERIC_ACCEPTANCE):
+        raise ValueError("U5 generic interval result map differs from its accepted revision")
+    if U5_GENERIC_ACCEPTED_HEAD.encode() not in read_source(U5_GENERIC_ACCEPTANCE):
+        raise ValueError("U5 generic interval acceptance record lacks its reviewed revision")
+    bindings = u5_generic_ledger()
+    revision = bindings["source_revision"]
+    lean_changes = subprocess.check_output(
+        ["git", "diff", "--name-only", U5_GENERIC_BASELINE, revision, "--", "*.lean"], text=True).splitlines()
+    if set(lean_changes) != {path for path in U5_GENERIC_SOURCES if path.endswith(".lean")}:
+        raise ValueError("U5 generic interval source differs from its frozen Lean edit scope")
+    for raw_path, digest in re.findall(rb"^\| `([^`]+)` \| `([0-9a-f]{64})` \|$", proposal, re.MULTILINE):
+        path = raw_path.decode()
+        inherited = git_blob(U5_GENERIC_BASELINE, path)
+        if hashlib.sha256(inherited).hexdigest().encode() != digest or not u5_generic_live_match(path, inherited):
+            raise ValueError(f"U5 generic interval inherited dependency differs from the frozen baseline: {path}")
+    for path, digest in bindings["active_sha256"].items():
+        source = certificate_source(path)
+        if source != git_blob(revision, path) or hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError(f"U5 generic interval active source differs from its pin: {path}")
+    payload = read_source(U5_GENERIC_REPLAY)
+    if hashlib.sha256(payload).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U5 generic interval replay differs from its binding")
+    check_u5_generic_report(json.loads(payload), revision)
+    return catalog_index("U5-generic-interval", results)
+
+
+U5_SHADOW_PROPOSAL = "specifications/KERNEL-UNIFY-U5-shadow-amendment.md"
+U5_SHADOW_FREEZE = "28b2d0733a0d62c498ac37745bd0507586ce27a8"
+U5_SHADOW_BASELINE = "31ef80bdf583388bc9c2a4ea49b1c72aed7b949a"
+U5_SHADOW_ACCEPTED_HEAD = "662743581f04ae697b8bc3681b722028b710ddaf"
+U5_SHADOW_ACCEPTANCE = "reviews/KERNEL-UNIFY/U5-Shadow-Acceptance.md"
+U5_SHADOW_RESULTS = "specifications/KERNEL-UNIFY-U5-shadow-results.json"
+U5_SHADOW_BINDINGS = "reviews/KERNEL-UNIFY/KERNEL-UNIFY-U5-shadow-bindings.json"
+U5_SHADOW_BINDINGS_SHA256 = "45c308475d0189ec3087a8cd2c1656d75831e3a6c0f46765643bfa5dc11f9604"
+U5_SHADOW_REPLAY = "evidence/E1/u5-shadow-replay.json"
+U5_SHADOW_ORACLE = "benchmarks/ReviewCases/u5_shadow_burgers_oracle.py"
+U5_SHADOW_ENTRYPOINTS = {
+    "CFDLean.lean": b"import CFDLean.Exec.E1.ShadowBurgers\n",
+    "lakefile.toml": (b'\n[[lean_exe]]\nname = "e1ShadowBurgersReplay"\n'
+                     b'srcDir = "benchmarks"\nroot = "E1ShadowBurgersReplay"\n'),
+}
+U5_SHADOW_SOURCES = U5_SHADOW_ENTRYPOINTS.keys() | {
+    "CFDLean/Exec/E1/ShadowScalar.lean", "CFDLean/Exec/E1/ShadowBurgers.lean",
+    "benchmarks/E1ShadowBurgersReplay.lean", U5_SHADOW_ORACLE,
+    "scripts/replay_u5_shadow.py", ".github/workflows/u5-shadow-replay.yml",
+}
+
+
+def u5_shadow_ledger():
+    payload = read_source(U5_SHADOW_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != U5_SHADOW_BINDINGS_SHA256:
+        raise ValueError("U5 shadow ledger differs from its pinned bytes")
+    bindings = json.loads(payload)
+    if (bindings["freeze_revision"] != U5_SHADOW_FREEZE
+            or bindings["baseline_revision"] != U5_SHADOW_BASELINE
+            or bindings["provenance"] != U5_SHADOW_REPLAY
+            or type(bindings["run_id"]) is not int or bindings["run_id"] <= 0
+            or not re.fullmatch(r"[a-f0-9]{40}", bindings["source_revision"])
+            or set(bindings["active_sha256"]) != U5_SHADOW_SOURCES):
+        raise ValueError("U5 shadow ledger differs from its frozen source or replay scope")
+    return bindings
+
+
+def u5_shadow_live_match(path, expected):
+    if path not in U5_SHADOW_ENTRYPOINTS:
+        return u5_generic_live_match(path, expected)
+    bindings = u5_shadow_ledger()
+    successor = git_blob(bindings["source_revision"], path)
+    return (expected == git_blob(U5_SHADOW_BASELINE, path)
+            and successor == expected + U5_SHADOW_ENTRYPOINTS[path]
+            and u5_generic_live_match(path, successor)
+            and hashlib.sha256(successor).hexdigest() == bindings["active_sha256"][path])
+
+
+def check_u5_shadow_report(report, revision):
+    tree = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], text=True).strip()
+    if (report["source_sha"] != revision or report["source_tree"] != tree
+            or report["toolchain_sha256"] != hashlib.sha256(git_blob(revision, "lean-toolchain")).hexdigest()
+            or report["fixture_sha256"] != hashlib.sha256(u5_shadow_replay.fixture()).hexdigest()
+            or not re.fullmatch(r"[a-f0-9]{64}", report["executable_sha256"])
+            or not report["runner"]["platform"].startswith("Linux")
+            or report["runner"]["architecture"] != "x86_64"
+            or report["runner"]["image"] in ("", "local")):
+        raise ValueError("U5 shadow replay does not identify the compiled source, fixture and runner")
+    u5_shadow_replay.check_compiled(report["compiled"])
+
+
+def u5_shadow_catalog_index():
+    proposal = read_source(U5_SHADOW_PROPOSAL)
+    if proposal != git_blob(U5_SHADOW_FREEZE, U5_SHADOW_PROPOSAL):
+        raise ValueError("U5 shadow amendment differs from its frozen proposal")
+    results = json.loads(read_source(U5_SHADOW_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["ledger"]) != (
+            U5_SHADOW_PROPOSAL, U5_SHADOW_FREEZE, U5_SHADOW_BINDINGS):
+        raise ValueError("U5 shadow result map differs from its binding scope")
+    if (results["status"], results["accepted_revision"], results["acceptance"]) != (
+            "accepted", U5_SHADOW_ACCEPTED_HEAD, U5_SHADOW_ACCEPTANCE):
+        raise ValueError("U5 shadow result map differs from its accepted revision")
+    if U5_SHADOW_ACCEPTED_HEAD.encode() not in read_source(U5_SHADOW_ACCEPTANCE):
+        raise ValueError("U5 shadow acceptance record lacks its reviewed revision")
+    bindings = u5_shadow_ledger()
+    revision = bindings["source_revision"]
+    lean_changes = subprocess.check_output(
+        ["git", "diff", "--name-only", U5_SHADOW_BASELINE, revision, "--", "*.lean"], text=True).splitlines()
+    if set(lean_changes) != {path for path in U5_SHADOW_SOURCES if path.endswith(".lean")}:
+        raise ValueError("U5 shadow replay source differs from its frozen Lean edit scope")
+    for raw_path, digest in re.findall(rb"^\| `([^`]+)` \| `([0-9a-f]{64})` \|$", proposal, re.MULTILINE):
+        path = raw_path.decode()
+        inherited = git_blob(U5_SHADOW_BASELINE, path)
+        if hashlib.sha256(inherited).hexdigest().encode() != digest or not u5_shadow_live_match(path, inherited):
+            raise ValueError(f"U5 shadow inherited dependency differs from the frozen baseline: {path}")
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(revision, path)
+        if not u5_generic_live_match(path, source) or hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError(f"U5 shadow active source differs from its pin: {path}")
+    payload = read_source(U5_SHADOW_REPLAY)
+    if hashlib.sha256(payload).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U5 shadow compiled replay differs from its binding")
+    check_u5_shadow_report(json.loads(payload), revision)
+    return catalog_index("U5-shadow", results)
+
+
+U5_E1WB_PROPOSAL = "specifications/KERNEL-UNIFY-U5-E1W-B-pin-amendment.md"
+U5_E1WB_FREEZE = "1a78f2726ca921ae25b2387381d98396ce88556f"
+U5_E1WB_ACCEPTED_HEAD = "acb6fd1c2bd2f4a77bf7d9d44aeca5e4a5244b70"
+U5_E1WB_ACCEPTANCE = "reviews/KERNEL-UNIFY/U5-E1W-B-Acceptance.md"
+U5_E1WB_RESULTS = "specifications/KERNEL-UNIFY-U5-E1W-B-results.json"
+U5_E1WB_BINDINGS = "specifications/KERNEL-UNIFY-U5-E1W-B-bindings.json"
+U5_E1WB_BINDINGS_SHA256 = "ad7e54f3c3c5f93b1e366fe542ede8ecb0913ce130d767e81e93df7ce79fc5c1"
+U5_E1WB_REPLAY = "evidence/E1/u5-e1w-b-paired-replay.json"
+U5_E1WB_RADIUS = "CFDLean/Exec/RestartRadius.lean"
+U5_E1WB_LIVE_SUCCESSORS = {U3_E1WB_CHECKER, U3_E1WB_SOUNDNESS}
+U5_E1WB_SOURCES = U5_E1WB_LIVE_SUCCESSORS | {
+    U5_E1WB_RADIUS, "scripts/replay_u5_e1wb.py", ".github/workflows/u5-e1wb-replay.yml",
+}
+
+
+def u5_e1wb_ledger():
+    payload = read_source(U5_E1WB_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != U5_E1WB_BINDINGS_SHA256:
+        raise ValueError("U5 E1W-B ledger differs from its pinned bytes")
+    bindings = json.loads(payload)
+    if (bindings["freeze_revision"] != U5_E1WB_FREEZE
+            or bindings["baseline_revision"] != u5_e1wb_replay.BASELINE
+            or bindings["provenance"] != U5_E1WB_REPLAY
+            or type(bindings["run_id"]) is not int or bindings["run_id"] <= 0
+            or not re.fullmatch(r"[a-f0-9]{40}", bindings["source_revision"])
+            or set(bindings["active_sha256"]) != U5_E1WB_SOURCES):
+        raise ValueError("U5 E1W-B ledger differs from its frozen source or replay scope")
+    return bindings
+
+
+def u5_e1wb_live_match(path, expected):
+    if path not in U5_E1WB_LIVE_SUCCESSORS:
+        return u5_shadow_live_match(path, expected)
+    active = read_source(path)
+    bindings = u5_e1wb_ledger()
+    return (expected == git_blob(bindings["baseline_revision"], path)
+            and active == git_blob(bindings["source_revision"], path)
+            and hashlib.sha256(active).hexdigest() == bindings["active_sha256"][path])
+
+
+def check_u5_e1wb_source_scope():
+    baseline = u5_e1wb_replay.BASELINE
+    imports = re.findall(rb"^import ([^\n]+)$", read_source(U5_E1WB_RADIUS), re.MULTILINE)
+    if imports != [b"Mathlib.Data.Rat.Cast.Order", b"Mathlib.Basic.Real.Basic"]:
+        raise ValueError("U5 E1W-B generic recurrence imports differ from their approved model-independent scope")
+    checker = read_source(U3_E1WB_CHECKER)
+    before = git_blob(baseline, U3_E1WB_CHECKER).split(b"\ndef checkShared ", 1)[0]
+    before = before.replace(b"import CFDLean.Exec.FV.SSPRK3Slots\n",
+                            b"import CFDLean.Exec.FV.SSPRK3Slots\nimport CFDLean.Exec.RestartRadius\n", 1)
+    before = before.replace(b"(k+1) checked.after (r+d) tail",
+                            b"(k+1) checked.after (RestartRadius.advance r d) tail", 1)
+    before = before.replace(b"simpa only [\xe2\x86\x90 sameDefect] using rest.property",
+                            b"simpa only [RestartRadius.advance, \xe2\x86\x90 sameDefect] using rest.property", 1)
+    if (not checker.startswith(before)
+            or re.findall(rb"^(?:def|theorem) (\w+)", checker[len(before):], re.MULTILINE)
+            != [b"checkRestart", b"checkRestart_eq", b"checkShared", b"checkShared_eq"]
+            or b"  checkRestart method dxWord budget count coeffs initial steps\n" not in checker):
+        raise ValueError("U5 E1W-B changed the checker outside the radius and delegation scope")
+    sound = read_source(U3_E1WB_SOUNDNESS)
+    expected = git_blob(baseline, U3_E1WB_SOUNDNESS)
+    if (not sound.startswith(expected.split(b"theorem CheckedTrace.sound ", 1)[0])
+            or re.findall(rb"^theorem ([^ {]+)", sound, re.MULTILINE)
+            != [b"exact_local_defect", b"CheckedTrace.sound", b"check_sound", b"checkRestart_sound",
+                b"checkShared_sound"]
+            or not u5_shadow_live_match("CFDLean.lean", git_blob(baseline, "CFDLean.lean"))):
+        raise ValueError("U5 E1W-B changed the soundness declarations or umbrella outside the frozen scope")
+
+
+def u5_e1wb_catalog_index():
+    proposal = read_source(U5_E1WB_PROPOSAL)
+    if proposal != git_blob(U5_E1WB_FREEZE, U5_E1WB_PROPOSAL):
+        raise ValueError("U5 E1W-B amendment differs from its frozen proposal")
+    results = json.loads(read_source(U5_E1WB_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["ledger"]) != (
+            U5_E1WB_PROPOSAL, U5_E1WB_FREEZE, U5_E1WB_BINDINGS):
+        raise ValueError("U5 E1W-B result map differs from its binding scope")
+    if (results["status"], results["accepted_revision"], results["acceptance"]) != (
+            "accepted", U5_E1WB_ACCEPTED_HEAD, U5_E1WB_ACCEPTANCE):
+        raise ValueError("U5 E1W-B result map differs from its accepted revision")
+    if U5_E1WB_ACCEPTED_HEAD.encode() not in read_source(U5_E1WB_ACCEPTANCE):
+        raise ValueError("U5 E1W-B acceptance record lacks its reviewed revision")
+    bindings = u5_e1wb_ledger()
+    baseline, revision = bindings["baseline_revision"], bindings["source_revision"]
+    for raw_path, digest in re.findall(rb"^\| `([^`]+)` \| `([0-9a-f]{64})` \|$", proposal, re.MULTILINE):
+        path = raw_path.decode()
+        inherited = git_blob(baseline, path)
+        if hashlib.sha256(inherited).hexdigest().encode() != digest or not u5_e1wb_live_match(path, inherited):
+            raise ValueError(f"U5 E1W-B inherited dependency differs from the frozen baseline: {path}")
+    for path, digest in bindings["active_sha256"].items():
+        source = certificate_source(path)
+        if source != git_blob(revision, path) or hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError(f"U5 E1W-B replacement source differs from its pin: {path}")
+    check_u5_e1wb_source_scope()
+
+    payload = read_source(U5_E1WB_REPLAY)
+    if hashlib.sha256(payload).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U5 E1W-B paired replay differs from its binding")
+    report = json.loads(payload)
+    tree = lambda commit: subprocess.check_output(["git", "rev-parse", commit + "^{tree}"], text=True).strip()
+    if (report["candidate"] != revision or report["tested_tree"] != tree(revision)
+            or report["baseline_revision"] != baseline or report["baseline_tree"] != tree(baseline)
+            or report["platform"] != "Linux x86_64" or not report["runner"]["version"]
+            or report["build_command"] != u5_e1wb_replay.BUILD
+            or report["controls"] != ["control-stage 2 radius-sensitive", "exact controls passed"]
+            or set(report["executable_sha256"]) != {"baseline", "candidate"}
+            or set(report["raw_sha256"]) != set(u5_e1wb_replay.RAW_FILES)
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in (
+                *report["executable_sha256"].values(), *report["raw_sha256"].values(), report["artifact_sha256"]))):
+        raise ValueError("U5 E1W-B replay does not identify both compiled sources and the runner")
+    original = json.loads(read_source(U3_E1WB_REPLAY))
+    if report["observations"] != original["observations"]:
+        raise ValueError("U5 E1W-B replay differs from the accepted stage words or exact prefixes")
+    e1wb_replay.validate_results(report)
+    if report["ratios"] != u5_e1wb_replay.ratios(report):
+        raise ValueError("U5 E1W-B paired ratios differ from the checker timings")
+    return catalog_index("U5-E1W-B", results)
+
+
+def u5_e1im_live_match(path, expected):
+    if path not in U5_E1IM_LIVE_SUCCESSORS:
+        return u5_e1wb_live_match(path, expected)
+    bindings = u5_e1im_ledger()
+    source = git_blob(bindings["source_revision"], path)
+    return (expected == git_blob(bindings["baseline_revision"], path)
+            and u5_shadow_live_match(path, source)
+            and hashlib.sha256(source).hexdigest() == bindings["active_sha256"][path])
+
+
+def check_u5_e1im_source_scope():
+    baseline = u5_e1im_replay.BASELINE
+    driver = git_blob(baseline, "FVMain.lean")
+    call = b"            else checkMuscl L method count limits dx initial saved"
+    import_line = b"import CFDLean.Exec.E1.IntervalLimiter\n"
+    if (driver.count(call) != 1 or driver.count(import_line) != 1
+            or not e1e_driver_live_match(driver.replace(
+                import_line, import_line + b"import CFDLean.Exec.E1.SharedIntervalLimiter\n", 1
+            ).replace(call, call.replace(b"checkMuscl", b"checkDirectMuscl"), 1),
+                read_source("FVMain.lean"))):
+        raise ValueError("U5 E1I-M changed the driver outside the approved import and checker call")
+    if not u5_shadow_live_match("lakefile.toml", git_blob(baseline, "lakefile.toml") + u5_e1im_replay.REGISTRATION):
+        raise ValueError("U5 E1I-M changed lakefile outside its replay registration")
+    tableau = "CFDLean/Exec/FV/TableauRelation.lean"
+    old = git_blob(baseline, tableau)
+    closing = b"end CFDLean.Exec.FV\n"
+    if not read_source(tableau).startswith(old.removesuffix(closing)):
+        raise ValueError("U5 E1I-M must preserve the pure tableau proof before its audited extension")
+    shared = "CFDLean/Exec/E1/SharedIntervalLimiter.lean"
+    preamble, _ = git_blob(baseline, shared).split(b"def sharedMusclStep ", 1)
+    expected = preamble.replace(
+        b"import CFDLean.Exec.E1.SharedLimiter\n",
+        b"import CFDLean.Exec.E1.SharedLimiter\nimport CFDLean.Exec.E1.BurgersIntervalRelation\n", 1
+    ).replace(b"open CFDLean.Exec CFDLean.Exec.FV1D.Compatibility",
+              b"open CFDLean.Exec CFDLean.Exec.FV CFDLean.Exec.FV1D.Compatibility", 1)
+    if not read_source(shared).startswith(expected):
+        raise ValueError("U5 E1I-M changed the limiter preamble outside the approved imports")
+
+
+def u5_e1im_catalog_index():
+    proposal = read_source(U5_E1IM_PROPOSAL)
+    if proposal != git_blob(U5_E1IM_FREEZE, U5_E1IM_PROPOSAL):
+        raise ValueError("U5 E1I-M amendment differs from its frozen proposal")
+    results = json.loads(read_source(U5_E1IM_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["ledger"]) != (
+            U5_E1IM_PROPOSAL, U5_E1IM_FREEZE, U5_E1IM_BINDINGS):
+        raise ValueError("U5 E1I-M result map differs from its binding scope")
+    if (results["status"], results["accepted_revision"], results["acceptance"]) != (
+            "accepted", U5_E1IM_ACCEPTED_HEAD, U5_E1IM_ACCEPTANCE):
+        raise ValueError("U5 E1I-M result map differs from its accepted revision")
+    if U5_E1IM_ACCEPTED_HEAD.encode() not in read_source(U5_E1IM_ACCEPTANCE):
+        raise ValueError("U5 E1I-M acceptance record lacks its reviewed revision")
+    bindings = u5_e1im_ledger()
+    baseline, revision = bindings["baseline_revision"], bindings["source_revision"]
+    for raw_path, digest in re.findall(rb"^\| `([^`]+)` \| `([0-9a-f]{64})` \|$", proposal, re.MULTILINE):
+        path = raw_path.decode()
+        inherited = git_blob(baseline, path)
+        if hashlib.sha256(inherited).hexdigest().encode() != digest or not u5_e1im_live_match(path, inherited):
+            raise ValueError(f"U5 E1I-M inherited dependency differs from the frozen baseline: {path}")
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(revision, path)
+        if not u5_shadow_live_match(path, source) or hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError(f"U5 E1I-M replacement source differs from its pin: {path}")
+    check_u5_e1im_source_scope()
+
+    payload = read_source(U5_E1IM_REPLAY)
+    if hashlib.sha256(payload).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U5 E1I-M paired replay differs from its binding")
+    report = json.loads(payload)
+    tree = lambda commit: subprocess.check_output(["git", "rev-parse", commit + "^{tree}"], text=True).strip()
+    if (report["candidate"] != revision or report["tested_tree"] != tree(revision)
+            or report["baseline_revision"] != baseline or report["baseline_tree"] != tree(baseline)
+            or report["platform"] != "Linux x86_64" or not report["runner_image"]
+            or report["lake_manifest_sha256"] != hashlib.sha256(read_source("lake-manifest.json")).hexdigest()
+            or report["fixture_sha256"] != bindings["active_sha256"][u5_e1im_replay.CONTROL]
+            or report["build_command"] != u5_e1im_replay.BUILD
+            or set(report["executable_sha256"]) != {
+                "baseline_driver", "baseline_controls", "baseline_measure",
+                "candidate_driver", "candidate_controls", "candidate_measure", "legacy_controls",
+            }
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in report["executable_sha256"].values())):
+        raise ValueError("U5 E1I-M replay does not identify both compiled sources and the runner")
+    original = json.loads(read_source(U3_E1IM_REPLAY))
+    if (report["oracle"] != original["oracle"] or report["candidate_controls"] != original["shared"]
+            or report["legacy_controls"] != original["legacy"]):
+        raise ValueError("U5 E1I-M compiled controls differ from the accepted U3 observations")
+    if report["ratios"] != u5_e1im_replay.comparison(report) or Fraction(report["ratios"]["baseline_driver"]) > Fraction(6, 5):
+        raise ValueError("U5 E1I-M failed the paired cost gate")
+    return catalog_index("U5-E1I-M", results)
+
+
+def u5_e1ib_live_match(path, expected):
+    if path == "lakefile.toml":
+        return u5_e1im_live_match(path, expected + u5_e1ib_replay.REGISTRATION)
+    if path == U5_E1IB_SHARED:
+        bindings = u5_e1ib_ledger()
+        active = read_source(path)
+        return (expected == git_blob(bindings["baseline_revision"], path)
+                and active == git_blob(bindings["source_revision"], path)
+                and hashlib.sha256(active).hexdigest() == bindings["active_sha256"][path])
+    return u5_e1im_live_match(path, expected)
+
+
+def check_u5_e1ib_shared_scope(baseline, replacement):
+    declaration = re.compile(
+        rb"^(?:(?:private|noncomputable) |@\[csimp\] )?(?:def|theorem) ([^ {(:\n]+)", re.MULTILINE)
+
+    def bodies(source):
+        matches = list(declaration.finditer(source))
+        return {match[1]: source[match.start():end].strip()
+                for match, end in zip(matches, [m.start() for m in matches[1:]]
+                                      + [source.index(b"\nend CFDLean.Exec.E1.Interval")], strict=True)}
+
+    old, new = bodies(baseline), bodies(replacement)
+    additions = {b"directBurgersAdapter", b"checkDirectBurgers", b"directBurgersAdapter_eq",
+                 b"checkDirectBurgers_eq", b"directBurgersAdapter_sound", b"checkDirectBurgers_sound"}
+    compatible = {b"sharedBurgersAdapter", b"checkSharedBurgers", b"sharedBurgersAdapter_eq",
+                  b"checkSharedBurgers_eq", b"checkSharedBurgers_sound"}
+    if (set(new) != set(old) | additions
+            or any(new[name] != old[name] for name in set(old) - compatible)
+            or not new[b"sharedBurgersAdapter"].endswith(b":=\n  directBurgersAdapter method p dx x")
+            or not new[b"checkSharedBurgers"].endswith(b":=\n  checkDirectBurgers method p count limits dx initial steps")):
+        raise ValueError("U5 E1I-B changed SharedInterval outside its checker delegation scope")
+
+
+def u5_e1ib_catalog_index():
+    proposal = read_source(U5_E1IB_PROPOSAL)
+    if proposal != git_blob(U5_E1IB_FREEZE, U5_E1IB_PROPOSAL):
+        raise ValueError("U5 E1I-B amendment differs from its frozen proposal")
+    results = json.loads(read_source(U5_E1IB_RESULTS))
+    if (results["scope"], results["freeze_revision"], results["ledger"]) != (
+            U5_E1IB_PROPOSAL, U5_E1IB_FREEZE, U5_E1IB_BINDINGS):
+        raise ValueError("U5 E1I-B result map differs from its binding scope")
+    if (results["status"], results["accepted_revision"], results["acceptance"]) != (
+            "accepted", U5_E1IB_ACCEPTED_HEAD, U5_E1IB_ACCEPTANCE):
+        raise ValueError("U5 E1I-B result map differs from its accepted revision")
+    if U5_E1IB_ACCEPTED_HEAD.encode() not in read_source(U5_E1IB_ACCEPTANCE):
+        raise ValueError("U5 E1I-B acceptance record lacks its reviewed revision")
+    bindings = u5_e1ib_ledger()
+    baseline, revision = bindings["baseline_revision"], bindings["source_revision"]
+    for raw_path, digest in re.findall(rb"^\| `([^`]+)` \| `([0-9a-f]{64})` \|$", proposal, re.MULTILINE):
+        path = raw_path.decode()
+        inherited = git_blob(baseline, path)
+        if hashlib.sha256(inherited).hexdigest().encode() != digest or not u5_e1ib_live_match(path, inherited):
+            raise ValueError(f"U5 E1I-B inherited dependency differs from the frozen baseline: {path}")
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(revision, path)
+        if hashlib.sha256(source).hexdigest() != digest or not u5_e1im_live_match(path, source):
+            raise ValueError(f"U5 E1I-B replacement source differs from its pin: {path}")
+    check_u5_e1ib_shared_scope(git_blob(baseline, U5_E1IB_SHARED), read_source(U5_E1IB_SHARED))
+
+    payload = read_source(U5_E1IB_REPLAY)
+    if hashlib.sha256(payload).hexdigest() != bindings["replay_sha256"]:
+        raise ValueError("U5 E1I-B paired replay differs from its binding")
+    report = json.loads(payload)
+    tree = lambda commit: subprocess.check_output(["git", "rev-parse", commit + "^{tree}"], text=True).strip()
+    if (report["candidate"] != revision or report["tested_tree"] != tree(revision)
+            or report["baseline_revision"] != baseline or report["baseline_tree"] != tree(baseline)
+            or report["exit_status"] != 0 or report["platform"] != "Linux x86_64" or not report["runner_image"]
+            or report["lake_manifest_sha256"] != hashlib.sha256(read_source("lake-manifest.json")).hexdigest()
+            or report["fixture_sha256"] != bindings["active_sha256"][u5_e1ib_replay.CONTROL]
+            or report["build_commands"] != {"candidate": u5_e1ib_replay.BUILD,
+                                            "baseline": u5_e1ib_replay.BASELINE_BUILD}
+            or set(report["executable_sha256"]) != {
+                "direct", "baseline", "legacy", "direct_endpoints", "baseline_endpoints",
+            }
+            or any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in report["executable_sha256"].values())):
+        raise ValueError("U5 E1I-B replay does not identify both compiled sources and the runner")
+    check_u3_e1ib_observations({"legacy": report["legacy"], "shared": report["direct"], "oracle": report["oracle"]})
+    if report["direct_over_baseline"] != u5_e1ib_replay.comparison(report):
+        raise ValueError("U5 E1I-B paired timing ratios differ from the replay")
+    return catalog_index("U5-E1I-B", results)
+
+
+def u4_helpers_live_match(family, path, expected):
+    if family not in U4_HELPERS_LIVE_CHECKS.get(path, ()):
+        return u5_e1ib_live_match(path, expected)
+    bindings = json.loads(read_source(U4_HELPERS_BINDINGS))
+    return (expected == git_blob(U4_HELPERS_BASE, path)
+            and u5_e1ib_live_match(path, git_blob(bindings["source_revision"], path)))
+
+
+def check_u4_helpers(rows):
+    if read_source(U4_HELPERS_PROPOSAL) != git_blob(U4_HELPERS_FREEZE, U4_HELPERS_PROPOSAL):
+        raise ValueError("U4 helper amendment differs from its frozen proposal")
+    payload = read_source(U4_HELPERS_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != U4_HELPERS_BINDINGS_SHA256:
+        raise ValueError("U4 helper ledger differs from its pinned bytes")
+    bindings = json.loads(payload)
+    revision = bindings["source_revision"]
+    if (bindings["freeze_revision"] != U4_HELPERS_FREEZE
+            or not re.fullmatch(r"[a-f0-9]{40}", revision)
+            or set(bindings["active_sha256"]) != U4_HELPERS_LIVE_CHECKS.keys() | U4_HELPERS_IMPORTS.keys()
+            or set(bindings["replays"]) != U4_HELPERS_REPLAYS.keys()):
+        raise ValueError("U4 helper binding differs from the frozen source or replay scope")
+    for path, digest in bindings["active_sha256"].items():
+        source = git_blob(revision, path)
+        if not u5_e1ib_live_match(path, source) or hashlib.sha256(source).hexdigest() != digest:
+            raise ValueError(f"U4 helper source differs from its pin: {path}")
+        if path in U4_HELPERS_IMPORTS:
+            imports = [line for line in source.splitlines() if line.startswith(b"import ")]
+            if imports != [U4_HELPERS_IMPORTS[path]]:
+                raise ValueError(f"U4 helper imports differ from their shared-layer scope: {path}")
+    for name, module in U4_HELPERS_THEOREMS.items():
+        row = rows[name]
+        if (row["kind"] != "theorem" or row["module"] != module or not row["root"] or row["unsafe"]
+                or not set(row["axioms"]) <= ALLOWED):
+            raise ValueError(f"U4 helper theorem differs from its audited scope: {name}")
+    tree = subprocess.check_output(["git", "rev-parse", revision + "^{tree}"], text=True).strip()
+    replay_paths = []
+    for family, check in U4_HELPERS_REPLAYS.items():
+        path = f"evidence/E1/u4-helpers-{family.lower()}-native-replay.json"
+        replay_paths.append(path)
+        payload = read_source(path)
+        record = bindings["replays"][family]
+        replay = json.loads(payload)
+        if (hashlib.sha256(payload).hexdigest() != record["sha256"]
+                or replay["candidate"] != revision or replay["tested_tree"] != tree
+                or type(record["run_id"]) is not int or record["run_id"] <= 0
+                or replay["platform"] != "Linux x86_64"
+                or not replay["executable_sha256"]
+                or any(not re.fullmatch(r"[a-f0-9]{64}", digest)
+                       for digest in replay["executable_sha256"].values())):
+            raise ValueError(f"U4 helper replay differs from its hosted record: {family}")
+        check(replay)
+    return replay_paths
+
+
 def main(record_raw_types=False):
     os.chdir(ROOT)
     evidence = ROOT / "evidence"
@@ -1085,6 +2840,8 @@ def main(record_raw_types=False):
     forbidden_scanned = check_forbidden_tokens(
         [path for path in lean_sources if path.startswith(FORBIDDEN_ROOT + "/")], read_source)
     fv_indices = {}
+    active_u1_driver = u1_driver_pins()
+    check_u2_driver_pins()
     for milestone, stem, freeze in FV_CONTRACTS:
         for suffix in (".md", "-approval.md"):
             path = stem + suffix
@@ -1139,29 +2896,431 @@ def main(record_raw_types=False):
         ("SA", "MD-scalar-advection", "MD-scalar-advection", "f32c86233f92f5c4de6b2749a5ff82cb0915e140", ["SA-F", "SA-K", "SA-C"]),
         ("LR", "MD-linear-reconstruction", "MD-linear-reconstruction", "2430f5d99417ce8e378eb152066e210acd067ba3",
          ["LR-K", "LR-A", "LR-O", "LR-R", "LR-Z"]),
+        ("LR-A1", "MD-linear-reconstruction-amendment-1", "MD-linear-reconstruction-amendment-1",
+         "1a4f35d6814065b43f9abb711dcab5afc6d08098",
+         ["LR-A1-K", "LR-A1-A", "LR-A1-O", "LR-A1-R", "LR-A1-Z", "MD-MESH-LR"]),
+        ("MD-MUSCL-X", "MD-muscl-exec", "MD-muscl-exec", "8585f8006b93be9bacb14a7dce0fbd50daf78127",
+         ["MD-MUSCL-X-I", "MD-MUSCL-X-E", "MD-MUSCL-X-S"]),
+        ("MD-BURGERS-2D", "MD-burgers-2d", "MD-burgers-2d", "84307852031243252f4e1829253e5b3a6c758364",
+         ["MD-BURGERS-2D-" + suffix for suffix in "CKRZES"]),
+        ("FV1D-U", "FV1D-unified", "FV1D-unified", "d7ff84b2575ea8b736b902f651081304f32853ce",
+         ["U-L1", "U-L2", "U-L3", "U-L4", "U-L5", "U-L6", "U-S1", "U-S2", "U-S3", "U-S4",
+          "U-B1", "U-B2", "U-B3", "U-I"]),
+        ("MD-MUSCL", "MD-muscl", "MD-muscl", "309058d8a910e8b0bfa6d3f689256039fed40490",
+         ["MD-MUSCL-F", "MD-MUSCL-B", "MD-MUSCL-Z", "MD-MUSCL-K", "MD-MUSCL-C", "MD-MUSCL-R",
+          "MD-MUSCL-A"]),
         ("MD-MESH", "MD-periodic-mesh", "MD-periodic-mesh", "62b07fde1c85ca88275d63a02a08c9ab3bbfdce5",
          ["MD-MESH-G", "MD-MESH-I", "MD-MESH-LR", "MD-MESH-X"]),
         ("E1P", "E1P-propagation", "E1P", "11bffaf02132192c537312845ee18e22a4675c49",
          ["E1P-1", "E1P-2", "E1P-3", "E1P-4"]),
+        ("E1S", "E1S-ssprk3", "E1S", "712c37dcf9f7299c0417cdd97303fa48121e6d2d",
+         ["E1S-1", "E1S-2", "E1S-3", "E1S-4"]),
+        ("E1M", "E1M-limiter", "E1M", "8b5dee59343479c6f548db53d366d210071b3dd3",
+         ["E1M-1", "E1M-2", "E1M-3"]),
+        ("E1I-B", "E1I-B-interval", "E1I-B", "6a624a64c19bc6834c6426ead27ae59a2c4d20b0",
+         ["E1I-B-1", "E1I-B-2", "E1I-B-3", "E1I-B-4"]),
+        ("E1I-M", "E1I-M-limiter", "E1I-M", "7b178be0a229b460597a247526608ed09c5519dd",
+         ["E1I-M-1", "E1I-M-2", "E1I-M-3", "E1I-M-4"]),
+        ("E1E", "E1E-euler", "E1E", "aff45e8749c0068c22e80e5b5c8e348fff3dad29",
+         ["E1E-1", "E1E-2", "E1E-3", "E1E-4"]),
+        ("E1W-B", "E1W-B", "E1W-B", "bf34b22a0908043f3ca8d9e0e60bab56626c49d7",
+         ["E1W-B-1", "E1W-B-2", "E1W-B-3", "E1W-B-4"]),
+        ("FP-1", "FP1-binary64-standard-model", "FP1", "f4189f7c9bac3723235934942a00aed3821f778f",
+         ["FP-1a", "FP-1b", "FP-1c", "FP-1d"]),
     ]:
         record = json.loads(read_source(f"specifications/{results_stem}-results.json"))
-        scope = f"specifications/{stem}-proposal.md"
+        scope_name = stem if milestone == "LR-A1" else f"{stem}-proposal"
+        scope = f"specifications/{scope_name}.md"
         if record["scope"] != scope or read_source(scope) != git_blob(revision, scope):
             raise ValueError(f"{milestone} scope differs from its pinned proposal revision")
         results = record["results"]
         if [r["id"] for r in results] != ids:
             raise ValueError(f"Unexpected {milestone} result IDs")
-        if milestone == "MD-MESH":
+        if milestone == "E1S":
+            oracle = "benchmarks/ReviewCases/e1s_ssprk3_oracle.py"
+            if results[-1]["proposal_oracle"] != oracle or read_source(oracle) != git_blob(revision, oracle):
+                raise ValueError("E1S oracle differs from its pinned proposal revision")
+            acceptance = "reviews/E1S/Acceptance.md"
+            if record["status"] != "accepted" or record.get("acceptance") != acceptance:
+                raise ValueError("Missing E1S implementation acceptance")
+            read_source(acceptance)
+            for control in results[-1]["controls"]:
+                if not (ROOT / control).is_file():
+                    raise ValueError(f"Missing E1S control: {control}")
+        if milestone == "FV1D-U":
+            oracle = "benchmarks/ReviewCases/fv1d_unified_oracle.py"
+            if read_source(oracle) != git_blob(revision, oracle):
+                raise ValueError("FV1D-U oracle differs from its pinned proposal revision")
+            reviewed_revision = "1ea778cf1c032f6fd29352cb6f1d9cb2a3f5d1cc"
+            reviewed = json.loads(git_blob(reviewed_revision, "specifications/FV1D-unified-results.json"))
+            acceptance = "reviews/FV1D-U/Acceptance.md"
+            if record != (reviewed | {"status": "accepted", "acceptance": acceptance}):
+                raise ValueError("FV1D-U scope differs from its accepted implementation")
+            if reviewed_revision.encode() not in read_source(acceptance):
+                raise ValueError("FV1D-U acceptance lacks its reviewed implementation revision")
+            pinned_sources = {
+                "reviews/FV1D-U/Contract_Freeze.md": "79977bfa747c9d91d134db73947ccc2bd1ee1de9",
+                "reviews/FV1D-U/Amendment-1_Freeze.md": "4fc36f37f653a914206f5f2147e2b52380a84bd6",
+                "reviews/FV1D-U/U1L-1_Acceptance.md": "68f8ef7453d646105546a320ea01b188205b703c",
+                "specifications/FV1D-unified-amendment-1.md": "1b37aef4f5c910229b61c3df75801369e9686869",
+                "benchmarks/ReviewCases/FV1DUnifiedAmendment1.lean": "1b37aef4f5c910229b61c3df75801369e9686869",
+            }
+            for path, source_revision in pinned_sources.items():
+                if read_source(path) != git_blob(source_revision, path):
+                    raise ValueError(f"FV1D-U source differs from its reviewed revision: {path}")
+            controls = {path for result in results for path in result["controls"]}
+            for path in controls:
+                read_source(path)
+            fv1d_u_evidence = controls | pinned_sources.keys() | {acceptance}
+            fv_indices[milestone] = catalog_index(milestone, record)
+            continue
+        if milestone == "E1M":
+            freeze = "reviews/E1M/Contract_Freeze.md"
+            reviewed = json.loads(git_blob(revision, "specifications/E1M-results.json"))
+            read_source(freeze)
+            oracle = reviewed["proposal_oracle"]
+            if read_source(oracle) != git_blob(revision, oracle):
+                raise ValueError("E1M oracle differs from its pinned proposal revision")
+            for path, digest in (reviewed["kernel_source_sha256"] | reviewed["e1_source_sha256"]).items():
+                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                    raise ValueError(f"E1M source differs from its pinned revision: {path}")
+            if record["status"] == "frozen":
+                if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                    raise ValueError("E1M freeze must preserve the reviewed result map with empty bindings")
+                continue
+            replay = "benchmarks/E1LimiterReplay.lean"
+            executed = [
+                reviewed["results"][0] | {"declarations": [
+                    "CFDLean.Exec.E1.E1M.cast_isPos", "CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray"]},
+                reviewed["results"][1] | {"declarations": ["CFDLean.Exec.E1.E1M.checkLimiterStep_sound"]},
+                reviewed["results"][2] | {"controls": [replay]},
+            ]
+            del executed[-1]["planned_controls"]
+            acceptance = "reviews/E1M/Acceptance.md"
+            if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
+                                     "acceptance": acceptance, "results": executed}):
+                raise ValueError("Incomplete E1M implementation bindings or changed frozen scope")
+            read_source(replay)
+            read_source(acceptance)
+            fv_indices[milestone] = catalog_index(milestone, record)
+            continue
+        if milestone == "E1I-B":
+            freeze = "reviews/E1I-B/Contract_Freeze.md"
+            reviewed = json.loads(git_blob(revision, "specifications/E1I-B-results.json"))
+            if revision.encode() not in read_source(freeze):
+                raise ValueError("E1I-B freeze lacks its reviewed revision")
+            oracle = reviewed["proposal_oracle"]
+            if read_source(oracle) != git_blob(revision, oracle):
+                raise ValueError("E1I-B oracle differs from its pinned proposal revision")
+            pinned_sources = reviewed["kernel_source_sha256"] | reviewed["comparison_and_decoder_source_sha256"]
+            for path, digest in pinned_sources.items():
+                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                    raise ValueError(f"E1I-B source differs from its pinned revision: {path}")
+            if record["status"] == "frozen":
+                if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                    raise ValueError("E1I-B freeze must preserve the reviewed result map with empty bindings")
+                continue
+            replay = "benchmarks/E1IntervalReplay.lean"
+            names = [
+                ["round_encloses", "singleton_encloses", "singleton_endpoints", "add_encloses", "sub_encloses", "neg_encloses", "mul_encloses", "div_encloses", "divisor_ne_zero", "absolute_encloses", "maximum_encloses", "compareLE_sound", "compareLT_sound", "positive_sound", "scalar_min_encloses", "maxmodSame_encloses"],
+                ["euler_encloses", "ssprk3_encloses"],
+                ["check_sound", "checkBurgers_sound"],
+                [],
+            ]
+            executed = [
+                result | {"declarations": ["CFDLean.Exec.E1.Interval." + name for name in bindings]}
+                for result, bindings in zip(reviewed["results"], names, strict=True)
+            ]
+            executed[-1]["controls"] = [oracle, replay]
+            acceptance = "reviews/E1I-B/Acceptance.md"
+            if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
+                                     "acceptance": acceptance, "results": executed}):
+                raise ValueError("Incomplete E1I-B implementation bindings or changed frozen scope")
+            read_source(replay)
+            if b"ea3af6aeb1d82021649276f7d2e53d26e4b1dbed" not in read_source(acceptance):
+                raise ValueError("E1I-B acceptance lacks its reviewed implementation revision")
+            fv_indices[milestone] = catalog_index(milestone, record)
+            continue
+        if milestone == "E1I-M":
+            freeze = "reviews/E1I-M/Contract_Freeze.md"
+            reviewed = json.loads(git_blob(revision, "specifications/E1I-M-results.json"))
+            if revision.encode() not in read_source(freeze):
+                raise ValueError("E1I-M freeze lacks its reviewed revision")
+            oracle = reviewed["proposal_oracle"]
+            generator = "benchmarks/ReviewCases/e1im_case_fixtures.py"
+            for path, digest in ((scope, reviewed["scope_sha256"]),
+                                 (oracle, reviewed["proposal_oracle_sha256"]),
+                                 (generator, reviewed["case_fixture_generator_sha256"])):
+                source = read_source(path)
+                if source != git_blob(revision, path) or hashlib.sha256(source).hexdigest() != digest:
+                    raise ValueError(f"E1I-M reviewed input differs from its pin: {path}")
+            accepted = record["status"] == "accepted"
+            for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
+                for path, digest in reviewed[group].items():
+                    source = read_source(path)
+                    if accepted and path == "CFDLean/Exec/E1/DyadicInterval.lean":
+                        constructor = b"  | undecidedSign\n"
+                        preceding = b"  | endpointLimit | wordBinding | widthBudget | errorBudget\n"
+                        if source.count(constructor) != 1 or preceding + constructor not in source:
+                            raise ValueError("E1I-M must append exactly the allowed failure constructor")
+                        source = source.replace(constructor, b"", 1)
+                    if hashlib.sha256(source).hexdigest() != digest:
+                        raise ValueError(f"E1I-M source differs from its pinned revision: {path}")
+            for path, digest in reviewed["driver_baseline_sha256"].items():
+                baseline = git_blob(reviewed["driver_revision"], path)
+                if hashlib.sha256(baseline).hexdigest() != digest or (not accepted and read_source(path) != baseline):
+                    raise ValueError(f"E1I-M driver differs from its pinned baseline: {path}")
+            if record["status"] == "frozen":
+                if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                    raise ValueError("E1I-M freeze must preserve the reviewed result map with empty bindings")
+                continue
+            e1im_replays = ("benchmarks/E1IntervalLimiterReplay.lean", "benchmarks/ReviewCases/e1im_driver_replay.py")
+            names = [
+                ["auditSign_agrees", "audit_guard_agrees", "limiterSlope_fits", "auditedStep_eq", "auditedStep_fits"],
+                ["musclAdapter_sound", "checkMuscl_sound"],
+                ["musclScopeReason_none_iff"],
+                [],
+            ]
+            executed = [
+                result | {"declarations": ["CFDLean.Exec.E1.Interval." + name for name in declarations]}
+                for result, declarations in zip(reviewed["results"], names, strict=True)
+            ]
+            executed[-1]["controls"] = executed[-1]["controls"] + list(e1im_replays)
+            acceptance = "reviews/E1I-M/Acceptance.md"
+            if "040d7e568955800d29c7a53ce83442591e089346".encode() not in read_source(acceptance):
+                raise ValueError("E1I-M acceptance lacks its reviewed implementation revision")
+            if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
+                                     "acceptance": acceptance, "results": executed}):
+                raise ValueError("Incomplete E1I-M implementation bindings or changed frozen scope")
+            for replay in e1im_replays:
+                read_source(replay)
+            old_types = json.loads(git_blob(reviewed["kernel_revision"], RAW_TYPES))["theorems"]
+            current_types = json.loads(read_source(RAW_TYPES))["theorems"]
+            for name in fv_indices["E1I-B"]:
+                if current_types.get(name) != old_types[name]:
+                    raise ValueError(f"E1I-M changed an accepted E1I-B theorem type: {name}")
+            fv_indices[milestone] = catalog_index(milestone, record)
+            continue
+        if milestone == "E1E":
+            freeze = "reviews/E1E/Contract_Freeze.md"
+            reviewed = json.loads(git_blob(revision, "specifications/E1E-results.json"))
+            if revision.encode() not in read_source(freeze):
+                raise ValueError("E1E freeze lacks its reviewed amendment revision")
+            oracle = reviewed["proposal_oracle"]
+            for path, digest in ((scope, reviewed["scope_sha256"]), (oracle, reviewed["proposal_oracle_sha256"])):
+                source = read_source(path)
+                if source != git_blob(revision, path) or hashlib.sha256(source).hexdigest() != digest:
+                    raise ValueError(f"E1E reviewed input differs from its pin: {path}")
+            for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
+                for path, digest in reviewed[group].items():
+                    if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                        raise ValueError(f"E1E source differs from its pin: {path}")
+            frozen = record["status"] == "frozen"
+            for path, digest in reviewed["driver_baseline_sha256"].items():
+                baseline = git_blob(reviewed["driver_revision"], path)
+                mutable = not frozen and path in {"FVMain.lean", "RunOutput.lean"}
+                active = baseline if frozen else active_u1_driver.get(path, baseline)
+                if hashlib.sha256(baseline).hexdigest() != digest or (not mutable and read_source(path) != active):
+                    raise ValueError(f"E1E driver differs from its verified source: {path}")
+            lean_source = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "src/lean"
+            for path, digest in reviewed["toolchain_source_sha256"].items():
+                if hashlib.sha256((lean_source / path).read_bytes()).hexdigest() != digest:
+                    raise ValueError(f"E1E Lean source differs from its pin: {path}")
+            if frozen:
+                if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
+                    raise ValueError("E1E freeze must preserve the reviewed result map with empty bindings")
+                continue
+            e1e_controls = (oracle, "benchmarks/E1EulerIntervalReplay.lean",
+                            "benchmarks/ReviewCases/e1e_driver_replay.py")
+            names = [
+                ["checkedSqrt_encloses", "sqrtInterval_encloses", "evalSqrt_fits", "auditEulerState_sound",
+                 "eulerStage_admissible", "eulerSpeed_fits"],
+                ["firstOrderEuler_valid_irrelevant", "auditedEulerStep_eq", "auditedEulerStep_fits",
+                 "unpackEuler_packEuler", "packEuler_unpackEuler", "eulerAdapter_sound", "checkEuler_sound"],
+                ["eulerScopeReason_none_iff"],
+                [],
+            ]
+            executed = [
+                result | {"declarations": ["CFDLean.Exec.E1.Interval." + name for name in declarations]}
+                for result, declarations in zip(reviewed["results"], names, strict=True)
+            ]
+            executed[-1]["controls"] = list(e1e_controls)
+            acceptance = "reviews/E1E/Acceptance.md"
+            if b"65a67bed860a1a564561aae0314bfbe279c55149" not in read_source(acceptance):
+                raise ValueError("E1E acceptance lacks its reviewed implementation revision")
+            if record != (reviewed | {"status": "accepted", "freeze_record": freeze,
+                                     "acceptance": acceptance, "results": executed}):
+                raise ValueError("Incomplete E1E acceptance bindings or changed frozen scope")
+            for control in e1e_controls:
+                read_source(control)
+            baseline_types = json.loads(git_blob(reviewed["kernel_revision"], RAW_TYPES))["theorems"]
+            current_types = json.loads(read_source(RAW_TYPES))["theorems"]
+            for name, previous in baseline_types.items():
+                if current_types.get(name) != previous:
+                    raise ValueError(f"E1E changed an accepted theorem type: {name}")
+            fv_indices[milestone] = catalog_index(milestone, record)
+            continue
+        if milestone == "E1W-B":
+            frozen = json.loads(git_blob(revision, "specifications/E1W-B-results.json"))
+            for key, pinned in frozen.items():
+                if key not in {"results", "status"} and record.get(key) != pinned:
+                    raise ValueError(f"E1W-B changed frozen metadata: {key}")
+            acceptance = "reviews/E1W-B/Acceptance.md"
+            reviewed_revision = "8e6c8ffcdb3ee8190e0814a222bb443d1f0acd8c"
+            reviewed = json.loads(git_blob(reviewed_revision, "specifications/E1W-B-results.json"))
+            if record != (reviewed | {"status": "accepted", "acceptance": acceptance}):
+                raise ValueError("E1W-B acceptance must retain the reviewed bindings")
+            if reviewed_revision.encode() not in read_source(acceptance):
+                raise ValueError("E1W-B acceptance is missing the reviewed revision")
+            for r, original in zip(results, frozen["results"], strict=True):
+                if r["claim"] != original["claim"] or any(
+                        path not in r.get("controls", []) for path in original.get("controls", [])):
+                    raise ValueError(f"E1W-B changed frozen claim or control: {r['id']}")
+                for path in r.get("controls", []):
+                    read_source(path)
+            for path, digest in {**frozen["dependency_sha256"], scope: frozen["scope_sha256"],
+                                 frozen["proposal_oracle"]: frozen["proposal_oracle_sha256"]}.items():
+                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                    raise ValueError(f"E1W-B source differs from its pin: {path}")
+            if read_source(frozen["freeze_record"]) != git_blob(revision, frozen["freeze_record"]):
+                raise ValueError("E1W-B freeze record changed")
+            baseline_types = json.loads(git_blob(revision, RAW_TYPES))["theorems"]
+            current_types = json.loads(read_source(RAW_TYPES))["theorems"]
+            if any(current_types.get(name) != previous for name, previous in baseline_types.items()):
+                raise ValueError("E1W-B changed an accepted theorem type")
+            fv_indices[milestone] = catalog_index(milestone, record)
+            continue
+        if milestone == "FP-1":
+            # FP-1 builds in the separate package fp/ (FP verification workflow), so its declarations are not in the
+            # root inventory or the root catalog. The FP job checks each binding against the built environment, the
+            # axiom audit and the comparator configurations; here each binding must be declared in the fp/ sources
+            # and stated in the comparator challenge.
+            freeze = "reviews/FP1/Contract_Freeze.md"
+            acceptance = "reviews/FP1/Acceptance.md"
+            if (record["status"] != "accepted" or record.get("freeze_record") != freeze
+                    or record.get("acceptance") != acceptance):
+                raise ValueError("Missing FP-1 acceptance or freeze record")
+            read_source(freeze)
+            read_source(acceptance)
+            fp_sources = "".join(read_source(str(path.relative_to(ROOT))).decode()
+                                 for path in sorted((ROOT / "fp/CFDLeanFP/Binary64").glob("*.lean")))
+            fp_challenge = read_source("fp/Challenges/FP1.lean").decode()
+            for result in results:
+                if not result["declarations"]:
+                    raise ValueError(f"Incomplete FP-1 implementation bindings: {result['id']}")
+                for name in result["declarations"]:
+                    short = name.removeprefix("CFDLeanFP.Binary64.")
+                    pattern = rf"^theorem {re.escape(short)}\b"
+                    if (short == name or not re.search(pattern, fp_sources, re.M)
+                            or not re.search(pattern, fp_challenge, re.M)):
+                        raise ValueError(f"FP-1 binding not declared in fp/ or not in its challenge: {name}")
+            continue
+        if milestone == "MD-BURGERS-2D":
+            freeze = "reviews/MD-BURGERS-2D/Contract_Freeze.md"
+            acceptance = "reviews/MD-BURGERS-2D/Implementation_Acceptance.md"
+            reviewed_revision = "ca7be1bed0447764aeea490ba38e8849c139b646"
+            reviewed = json.loads(git_blob(reviewed_revision, "specifications/MD-burgers-2d-results.json"))
+            if record != (reviewed | {"status": "accepted", "acceptance": acceptance}):
+                raise ValueError("MD-BURGERS-2D acceptance must retain the reviewed bindings")
+            if reviewed_revision.encode() not in read_source(acceptance):
+                raise ValueError("MD-BURGERS-2D acceptance is missing the reviewed revision")
+            if read_source(freeze) != git_blob("5c1afb862e9e16e27b955d1e96028da609436431", freeze):
+                raise ValueError("MD-BURGERS-2D freeze record differs from its pinned revision")
+            for path in ("benchmarks/ReviewCases/md_burgers_2d_oracle.py", "CFDLean/Exec/PeriodicMUSCL.lean",
+                         "CFDLean/Exec/PeriodicMUSCLRefinement.lean", "CFDLean/Exec/FixedMesh.lean",
+                         "FV1DUnifiedDriver.lean"):
+                baseline = git_blob(revision, path)
+                if path == "FV1DUnifiedDriver.lean":
+                    if baseline != git_blob("1cc3a42f38a24d7f77d655106a185441ac805ace", path):
+                        raise ValueError("MD-BURGERS-2D historical driver differs from the shared E1E baseline")
+                    baseline = active_u1_driver[path]
+                if read_source(path) != baseline:
+                    raise ValueError(f"MD-BURGERS-2D inherited source differs from its pin: {path}")
+            for result in results:
+                for name in result["declarations"]:
+                    entry = rows[name]
+                    if "✝" in entry["type"] or "_private." in json.dumps(entry["raw_type"]):
+                        raise ValueError(f"MD-BURGERS-2D binding exposes a private definition: {name}")
+        if milestone == "MD-MUSCL-X":
+            for control in ("md_muscl_exec_oracle.py", "md_muscl_oracle.py", "lr_periodic_seam_oracle.py",
+                            "periodic_mesh_oracle.py", "fixed_mesh_linear_oracle.py"):
+                oracle = f"benchmarks/ReviewCases/{control}"
+                if read_source(oracle) != git_blob(revision, oracle):
+                    raise ValueError(f"MD-MUSCL-X oracle differs from its pinned proposal revision: {oracle}")
+            freeze = "reviews/MD-MUSCL-X/Contract_Freeze.md"
+            acceptance = "reviews/MD-MUSCL-X/Acceptance.md"
+            if (record["status"] != "accepted" or record.get("freeze_record") != freeze
+                    or record.get("acceptance") != acceptance):
+                raise ValueError("Missing MD-MUSCL-X freeze or implementation acceptance")
+            read_source(freeze)
+            read_source(acceptance)
+            if not all(r["declarations"] for r in results):
+                raise ValueError("Incomplete MD-MUSCL-X implementation bindings")
+        if milestone == "MD-MUSCL":
+            for control in ("md_muscl_oracle.py", "lr_periodic_seam_oracle.py", "periodic_mesh_oracle.py"):
+                oracle = f"benchmarks/ReviewCases/{control}"
+                if read_source(oracle) != git_blob(revision, oracle):
+                    raise ValueError(f"MD-MUSCL oracle differs from its pinned proposal revision: {oracle}")
+            freeze = "reviews/MD-MUSCL/Contract_Freeze.md"
+            acceptance = "reviews/MD-MUSCL/Acceptance.md"
+            if (record["status"] != "accepted" or record.get("freeze_record") != freeze
+                    or record.get("acceptance") != acceptance):
+                raise ValueError("Missing MD-MUSCL freeze or implementation acceptance")
+            read_source(freeze)
+            read_source(acceptance)
+            if not all(r["declarations"] for r in results):
+                raise ValueError("Incomplete MD-MUSCL implementation bindings")
+        if milestone == "LR-A1":
+            for control in ("periodic_mesh_oracle.py", "lr_periodic_seam_oracle.py"):
+                oracle = f"benchmarks/ReviewCases/{control}"
+                if read_source(oracle) != git_blob(revision, oracle):
+                    raise ValueError(f"LR-A1 oracle differs from its pinned proposal revision: {oracle}")
+            freeze = "reviews/LR/Amendment-1_Contract_Freeze.md"
+            acceptance = "reviews/LR/Amendment-1_Acceptance.md"
+            if (record["status"] != "accepted" or record.get("freeze_record") != freeze
+                    or record.get("acceptance") != acceptance):
+                raise ValueError("Missing LR-A1 freeze or implementation acceptance")
+            read_source(freeze)
+            read_source(acceptance)
+            seam = next(r for r in results if r["id"] == "MD-MESH-LR")
+            if (not all(r["declarations"] for r in results if r is not seam) or seam["declarations"]
+                    or seam.get("bound_in") != "specifications/MD-periodic-mesh-results.json"):
+                raise ValueError("Bind LR-A1 claims here and MD-MESH-LR only in the mesh result map")
+        elif milestone == "MD-MESH":
+            seam = next(r for r in results if r["id"] == "MD-MESH-LR")
             if (record["status"] != "accepted"
-                    or any(bool(r["declarations"]) == (r["id"] == "MD-MESH-LR") for r in results)
-                    or [r["id"] for r in results if r.get("status") == "deferred"] != ["MD-MESH-LR"]):
-                raise ValueError("Incomplete MD-MESH implementation or premature amendment bindings")
+                    or not all(r["declarations"] for r in results)
+                    or any(r.get("status") == "deferred" for r in results)
+                    or seam.get("status") != "accepted"
+                    or seam.get("acceptance") != "reviews/LR/Amendment-1_Acceptance.md"):
+                raise ValueError("Missing MD-MESH or MD-MESH-LR implementation acceptance")
             oracle = "benchmarks/ReviewCases/periodic_mesh_oracle.py"
             if read_source(oracle) != git_blob(revision, oracle):
                 raise ValueError("MD-MESH oracle differs from its pinned proposal revision")
         elif not all(r["declarations"] for r in results):
             raise ValueError(f"Incomplete {milestone} result bindings")
-        fv_indices[milestone] = catalog_index(milestone, record)
+        if milestone == "E1S":
+            fv_indices[milestone] = e1s_catalog_index(record, fv_indices["E1P"])
+        else:
+            fv_indices[milestone] = catalog_index(milestone, record)
+    fv_indices["KU2"] = u2_catalog_index()
+    fv_indices["U3-E1"] = u3_e1_catalog_index()
+    fv_indices["U3-E1P"] = u3_e1p_catalog_index()
+    fv_indices["U3-E1S"] = u3_e1s_catalog_index()
+    fv_indices["U3-E1M"] = u3_e1m_catalog_index()
+    fv_indices["U3-E1I-B"] = u3_e1ib_catalog_index()
+    fv_indices["U3-E1I-M"] = u3_e1im_catalog_index()
+    fv_indices["U3-E1E"] = u3_e1e_catalog_index()
+    fv_indices["U3-E1W-B"] = u3_e1wb_catalog_index()
+    check_u3_e1wb_types(rows)
+    u4_helper_replays = check_u4_helpers(rows)
+    fv_indices["U5-E1I-B"] = u5_e1ib_catalog_index()
+    fv_indices["U5-E1I-M"] = u5_e1im_catalog_index()
+    fv_indices["U5-E1W-B"] = u5_e1wb_catalog_index()
+    fv_indices["U5-shadow"] = u5_shadow_catalog_index()
+    fv_indices["U5-generic-interval"] = u5_generic_catalog_index()
+    fv_indices["E1E-shared"] = e1e_shared_catalog_index()
+    check_u3_e1m_rational_sign(rows)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
     for milestone, index in [(m, catalog_index(m, r)) for m, r in
                              [("M2", contract), ("M3", m3), ("M4", m4), ("M5", m5), ("MC-N", mcn)] + list(
@@ -1210,14 +3369,70 @@ def main(record_raw_types=False):
             raise ValueError(f"Dependency revision or tracked source mismatch: {package['name']}")
     files = [ROOT / name for name in [".gitignore", "README.md", "lean-toolchain", "lakefile.toml",
                                      "lake-manifest.json", "CFDLean.lean", "Integrity.lean", "KernelAudit.lean",
-                                     "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean", "FV2Main.lean", RAW_TYPES]]
-    files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE))
-    for directory in ["CFDLean", "Challenges", "references", "specifications", "scripts"]:
+                                     "StatementChecks.lean", "Driver.lean", "RunOutput.lean", "FVMain.lean",
+                                     "FV1DDriverStages.lean", "FV1DUnifiedDriver.lean", "FV2Main.lean", "FV2Burgers.lean",
+                                     "benchmarks/FV1DDriverStageReplay.lean", "benchmarks/FV2DDriverStageReplay.lean",
+                                     "benchmarks/FV2DIndexedCaseReplay.lean",
+                                     "benchmarks/ReviewCases/e1w_study_oracle.py",
+                                     "benchmarks/ReviewCases/e1w_euler_basis_oracle.py",
+                                     "benchmarks/fv2d/indexed-case-output-baseline.json",
+                                     "benchmarks/fv1d/burgers-uniform.txt",
+                                     "benchmarks/fv1d/burgers-uniform-unified.txt",
+                                     "benchmarks/fv1d/burgers-uniform-case.txt",
+                                     "benchmarks/fv2d/periodic-case-baseline.json", "CaseCheckMain.lean",
+                                     "CaseFile.lean", RAW_TYPES]]
+    files.extend(ROOT / path for path in (U3_E1_CONTROL, U3_E1_REPLAY, U3_E1_ACCEPTANCE,
+                                          U3_E1P_CONTROL, U3_E1P_REPLAY, U3_E1P_ACCEPTANCE,
+                                          U3_E1S_CONTROL, U3_E1S_REPLAY, U3_E1S_ACCEPTANCE,
+                                          U3_E1M_CONTROL, U3_E1M_REPLAY, U3_E1M_ACCEPTANCE,
+                                          U3_E1IB_CONTROL, U3_E1IB_REPLAY, U3_E1IB_ACCEPTANCE,
+                                          U3_E1IM_CONTROL, U3_E1IM_REPLAY, U3_E1IM_ACCEPTANCE,
+                                          U3_E1E_CONTROL, U3_E1E_REPLAY, U3_E1E_ACCEPTANCE,
+                                          U3_E1WB_CONTROL, U3_E1WB_REPLAY, U3_E1WB_ACCEPTANCE))
+    files.extend(ROOT / path for path in (native["provenance"], E1_ACCEPTANCE, "reviews/E1S/Acceptance.md",
+                                          "reviews/E1M/Contract_Freeze.md", "reviews/E1I-B/Contract_Freeze.md",
+                                          "reviews/E1I-M/Contract_Freeze.md", "reviews/E1E/Contract_Freeze.md"))
+    if "FV1D-U" in fv_indices:
+        files.extend(ROOT / path for path in fv1d_u_evidence)
+    if "E1M" in fv_indices:
+        files.extend(ROOT / path for path in ("benchmarks/E1LimiterReplay.lean", "reviews/E1M/Acceptance.md"))
+    if "E1I-B" in fv_indices:
+        files.extend(ROOT / path for path in ("benchmarks/E1IntervalReplay.lean", "reviews/E1I-B/Acceptance.md"))
+    if "E1I-M" in fv_indices:
+        files.extend(ROOT / path for path in (*e1im_replays, "reviews/E1I-M/Acceptance.md"))
+    if "E1E" in fv_indices:
+        files.extend(ROOT / path for path in (*e1e_controls, "reviews/E1E/Acceptance.md"))
+    if "E1W-B" in fv_indices:
+        files.extend(ROOT / path for path in ("reviews/E1W-B/Contract_Freeze.md",
+            "reviews/E1W-B/Acceptance.md",
+            "benchmarks/E1WBReplay.lean", "benchmarks/ReviewCases/e1w_b_burgers_oracle.py",
+            "benchmarks/ReviewCases/e1w_b_compiled_replay.py"))
+    if "MD-BURGERS-2D" in fv_indices:
+        files.extend(ROOT / path for path in ("reviews/MD-BURGERS-2D/Implementation_Acceptance.md",
+                                              "reviews/MD-BURGERS-2D/Implementation_Evidence.md"))
+    files.extend(ROOT / path for path in ("reviews/KERNEL-UNIFY/U1-driver-implementation.md", U2_ACCEPTANCE, U2_REPLAY))
+    files.extend(ROOT / path for path in u4_helper_replays)
+    files.extend(ROOT / path for path in (".github/workflows/fv-state-materialization.yml",
+                                          "benchmarks/ReviewCases/euler2d_binary64_oracle.py"))
+    files.append(ROOT / "reviews/KERNEL-UNIFY/E1E-Shared-Checker-Acceptance.md")
+    files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
+                                          U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
+                                          U5_E1WB_ACCEPTANCE, U5_SHADOW_BINDINGS, U5_SHADOW_REPLAY,
+                                          U5_SHADOW_ACCEPTANCE, "reviews/KERNEL-UNIFY/U5-Acceptance.md"))
+    files.extend(ROOT / path for path in
+                 (U5_SHADOW_SOURCES | U5_GENERIC_SOURCES) - HISTORICAL_CERTIFICATE_WORKFLOWS
+                 | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
+    files.extend((ROOT / "cases").glob("*.json"))
+    for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and "__pycache__" not in path.parts)
+    # FP-1 package sources and pins (the staged copy and builds under fp/.lake are not sources).
+    files.extend(ROOT / "fp" / name for name in ["lakefile.toml", "lean-toolchain", "lake-manifest.json"])
+    files.append(ROOT / "reviews/FP1/Acceptance.md")
+    files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)
     (evidence / "SHA256SUMS").write_text("".join(
         f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(ROOT)}\n"
-        for path in sorted(files)))
+        for path in sorted(set(files))))
     (evidence / "verification.json").write_text(json.dumps({
         "lean": subprocess.check_output(["lean", "--version"], text=True).strip(),
         "stage": m5["current_stage"], "m4_stage": m4["current_stage"], "m3_stage": m3["current_stage"], "m2_stage": contract["current_stage"], "promised_theorems": promised,

@@ -28,6 +28,10 @@ name = "Challenges"
 
 [[lean_lib]]
 name = "Driver"
+[[lean_lib]]
+name = "FV1DDriverStages"
+[[lean_lib]]
+name = "FV1DUnifiedDriver"
 
 [[lean_exe]]
 name = "fv1d"
@@ -45,6 +49,14 @@ srcDir = "benchmarks"
 root = "E1NativeReplay"
 
 [[lean_exe]]
+name = "e1SharedReplay"
+srcDir = "benchmarks"
+root = "E1SharedReplay"
+
+[[lean_lib]]
+name = "FV2Burgers"
+
+[[lean_exe]]
 name = "fv2d"
 root = "FV2Main"
 
@@ -60,3 +72,97 @@ root = "E1TrajectoryReplay"
 name = "e1PropagationReplay"
 srcDir = "benchmarks"
 root = "E1PropagationReplay"
+
+[[lean_exe]]
+name = "e1SSPRK3Replay"
+srcDir = "benchmarks"
+root = "E1SSPRK3Replay"
+
+[[lean_exe]]
+name = "e1LimiterReplay"
+srcDir = "benchmarks"
+root = "E1LimiterReplay"
+
+[[lean_exe]]
+name = "e1IntervalReplay"
+srcDir = "benchmarks"
+root = "E1IntervalReplay"
+
+[[lean_exe]]
+name = "e1IntervalLimiterReplay"
+srcDir = "benchmarks"
+root = "E1IntervalLimiterReplay"
+
+[[lean_exe]]
+name = "e1EulerIntervalReplay"
+srcDir = "benchmarks"
+root = "E1EulerIntervalReplay"
+
+# User-defined case files are trusted driver code outside the proofs (docs/guides/case-files.md).
+[[lean_lib]]
+name = "CaseFile"
+globs = ["CaseFile", "CaseFile.+"]
+
+[[lean_exe]]
+name = "caseCheck"
+root = "CaseCheckMain"
+
+[[lean_exe]]
+name = "fv1dStageReplay"
+srcDir = "benchmarks"
+root = "FV1DDriverStageReplay"
+
+[[lean_exe]]
+name = "e1WBReplay"
+srcDir = "benchmarks"
+root = "E1WBReplay"
+
+[[lean_exe]]
+name = "e1SharedPropagationReplay"
+srcDir = "benchmarks"
+root = "E1SharedPropagationReplay"
+
+[[lean_exe]]
+name = "e1SharedSSPRK3Replay"
+srcDir = "benchmarks"
+root = "E1SharedSSPRK3Replay"
+
+[[lean_exe]]
+name = "e1SharedLimiterReplay"
+srcDir = "benchmarks"
+root = "E1SharedLimiterReplay"
+
+[[lean_exe]]
+name = "e1SharedIntervalReplay"
+srcDir = "benchmarks"
+root = "E1SharedIntervalReplay"
+
+[[lean_exe]]
+name = "e1SharedIntervalLimiterReplay"
+srcDir = "benchmarks"
+root = "E1SharedIntervalLimiterReplay"
+
+[[lean_exe]]
+name = "e1SharedEulerIntervalReplay"
+srcDir = "benchmarks"
+root = "E1SharedEulerIntervalReplay"
+
+[[lean_exe]]
+name = "e1SharedWBReplay"
+srcDir = "benchmarks"
+root = "E1SharedWBReplay"
+
+[[lean_exe]]
+name = "e1DirectIntervalReplay"
+srcDir = "benchmarks"
+root = "E1DirectIntervalReplay"
+
+[[lean_exe]]
+name = "e1DirectIntervalLimiterReplay"
+srcDir = "benchmarks"
+root = "E1DirectIntervalLimiterReplay"
+
+[[lean_exe]]
+name = "e1ShadowBurgersReplay"
+srcDir = "benchmarks"
+root = "E1ShadowBurgersReplay"

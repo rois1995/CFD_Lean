@@ -19,3 +19,15 @@ and proof chain, follow the milestone's [specification](../specifications/) and 
 | Native execution and refinement | [Array kernels, real refinement and driver](../CFDLean/Exec/README.md) |
 | Paper 1 and shared numerical results | [JST1 statements and proofs](../specifications/JST1/README.md), [MC-N contract](../specifications/MC-N.md) |
 | Trusted statement, bridge and comparator | [B0 statement](../CFDLean/Verification/BurgersB0Challenge.lean), [B0 bridge](../CFDLean/Verification/BurgersB0Verify.lean), [B0 comparator](../Challenges/BurgersB0.comparator.json), [B0 traceability](../references/Burgers-B0.md) |
+
+## Executable finite-volume extension points
+
+| I want to… | Start here |
+|---|---|
+| Add a physical model | [`FV.Model` and `Components`](../CFDLean/Exec/FV/Kernel.lean) and the [existing instance modules](../CFDLean/Exec/FV/Instances/) |
+| Adapt a mesh or field | [`Mesh`, `Space` and `cellSpace`](../CFDLean/Exec/FV/Mesh.lean), [periodic 1D](../CFDLean/Exec/FV/Periodic1D.lean), [periodic 2D](../CFDLean/Exec/FV/Periodic2DCompatibility.lean) and [indexed 2D](../CFDLean/Exec/FV/Indexed2D.lean) |
+| Supply a reconstruction or face transfer | [Component lift, oriented transfers and residual assembly](../CFDLean/Exec/FV/Kernel.lean), [1D reconstruction](../CFDLean/Exec/FV/Reconstruction1D.lean) and [2D reconstruction](../CFDLean/Exec/FV/Reconstruction2D.lean) |
+| Change an explicit schedule or stage observation | [`runTableau`](../CFDLean/Exec/FV/Tableau.lean) and the [native observation binding](../FV1DDriverStages.lean) |
+
+See the [architecture crosswalk](../ARCHITECTURE.md#extending-the-shared-finite-volume-kernel) for the exercised
+driver paths and the [contributor rule](../AGENTS.md#models-and-dimensions) for qualifying an extension.

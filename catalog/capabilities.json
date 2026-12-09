@@ -363,6 +363,72 @@
       ]
     },
     {
+      "id": "e1m",
+      "label": "E1M one-step binary64 certificate for uniform Burgers MUSCL",
+      "parent": "machine_arithmetic",
+      "kind": "certificate",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "E1M"
+        ]
+      },
+      "docs": [
+        "references/E1M.md",
+        "reviews/E1M/Acceptance.md"
+      ]
+    },
+    {
+      "id": "e1i_b",
+      "label": "E1I-B dyadic trajectory certificate for first-order Burgers",
+      "parent": "machine_arithmetic",
+      "kind": "certificate",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "E1I-B"
+        ]
+      },
+      "docs": [
+        "references/E1I-B.md",
+        "reviews/E1I-B/Acceptance.md"
+      ]
+    },
+    {
+      "id": "e1i_m",
+      "label": "E1I-M dyadic trajectory certificate for Burgers MUSCL",
+      "parent": "machine_arithmetic",
+      "kind": "certificate",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "E1I-M"
+        ]
+      },
+      "docs": [
+        "references/E1I-M.md",
+        "reviews/E1I-M/Contract_Freeze.md",
+        "reviews/E1I-M/Acceptance.md"
+      ]
+    },
+    {
+      "id": "e1e",
+      "label": "E1E dyadic trajectory certificate for first-order Euler",
+      "parent": "machine_arithmetic",
+      "kind": "certificate",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "E1E"
+        ]
+      },
+      "docs": [
+        "references/E1E.md",
+        "reviews/E1E/Contract_Freeze.md",
+        "reviews/E1E/Acceptance.md"
+      ]
+    },
+    {
       "id": "multidimensional",
       "label": "Multidimensional",
       "parent": "cfd_lean",
@@ -488,14 +554,85 @@
       "kind": "geometry",
       "status": "accepted",
       "evidence": {
-        "milestones": [
-          "MD-MESH"
+        "result_ids": [
+          "MD-MESH-G",
+          "MD-MESH-I",
+          "MD-MESH-X"
         ]
       },
       "docs": [
         "references/MD-periodic-mesh.md",
         "reviews/MD-MESH/Contract_Freeze.md",
         "reviews/MD-MESH/Acceptance.md"
+      ]
+    },
+    {
+      "id": "periodic_linear_traces",
+      "label": "Periodic scalar linear traces and stencil refinement",
+      "parent": "multidimensional",
+      "kind": "numerical_method",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "LR-A1"
+        ],
+        "result_ids": [
+          "MD-MESH-LR"
+        ]
+      },
+      "docs": [
+        "references/MD-linear-reconstruction-amendment-1.md",
+        "reviews/LR/Amendment-1_Contract_Freeze.md",
+        "reviews/LR/Amendment-1_Acceptance.md"
+      ]
+    },
+    {
+      "id": "periodic_scalar_muscl",
+      "label": "Periodic scalar MUSCL and local trace bounds",
+      "parent": "multidimensional",
+      "kind": "numerical_method",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "MD-MUSCL"
+        ]
+      },
+      "docs": [
+        "references/MD-muscl.md",
+        "reviews/MD-MUSCL/Contract_Freeze.md",
+        "reviews/MD-MUSCL/Acceptance.md"
+      ]
+    },
+    {
+      "id": "indexed_periodic_scalar_muscl",
+      "label": "Indexed periodic scalar MUSCL and SSP refinement",
+      "parent": "multidimensional",
+      "kind": "execution",
+      "status": "accepted",
+      "evidence": {
+        "milestones": [
+          "MD-MUSCL-X"
+        ]
+      },
+      "docs": [
+        "references/MD-muscl-exec.md",
+        "reviews/MD-MUSCL-X/Contract_Freeze.md",
+        "reviews/MD-MUSCL-X/Acceptance.md"
+      ]
+    },
+    {
+      "id": "indexed_periodic_burgers",
+      "label": "Periodic 2D Burgers and exact-real SSP refinement",
+      "parent": "multidimensional",
+      "kind": "execution",
+      "status": "accepted",
+      "evidence": {
+        "milestones": ["MD-BURGERS-2D"]
+      },
+      "docs": [
+        "references/MD-burgers-2d.md",
+        "reviews/MD-BURGERS-2D/Contract_Freeze.md",
+        "reviews/MD-BURGERS-2D/Implementation_Acceptance.md"
       ]
     },
     {
@@ -603,6 +740,53 @@
       },
       "docs": [
         "specifications/JST1/README.md"
+      ]
+    },
+    {
+      "id": "unified_1d_muscl_burgers_ssp",
+      "label": "Euler MUSCL and Burgers SSP array refinement",
+      "parent": "execution",
+      "kind": "execution",
+      "status": "accepted",
+      "evidence": {
+        "result_ids": [
+          "U-L1",
+          "U-L2",
+          "U-L3",
+          "U-L4",
+          "U-L5",
+          "U-L6",
+          "U-B1",
+          "U-B2",
+          "U-B3"
+        ]
+      },
+      "docs": [
+        "references/FV1D-unified.md",
+        "reviews/FV1D-U/Acceptance.md",
+        "reviews/FV1D-U/Contract_Freeze.md",
+        "reviews/FV1D-U/Amendment-1_Freeze.md"
+      ]
+    },
+    {
+      "id": "unified_1d_euler_ssp_dispatch",
+      "label": "Euler SSP refinement and shared 1D dispatch",
+      "parent": "execution",
+      "kind": "execution",
+      "status": "accepted",
+      "evidence": {
+        "result_ids": [
+          "U-S1",
+          "U-S2",
+          "U-S3",
+          "U-S4",
+          "U-I"
+        ]
+      },
+      "docs": [
+        "references/FV1D-unified.md",
+        "reviews/FV1D-U/Acceptance.md",
+        "reviews/FV1D-U/Contract_Freeze.md"
       ]
     }
   ]

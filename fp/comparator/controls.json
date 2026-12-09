@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenges.FP1",
+  "solution_module": "CFDLeanFP",
+  "theorem_names": [
+    "CFDLeanFP.Binary64.c1_point_one_add_point_two",
+    "CFDLeanFP.Binary64.c2_subnormal_add_exact",
+    "CFDLeanFP.Binary64.c3_subnormal_mul",
+    "CFDLeanFP.Binary64.c4_subnormal_div",
+    "CFDLeanFP.Binary64.c5_overflow_add",
+    "CFDLeanFP.Binary64.c6_two",
+    "CFDLeanFP.Binary64.c7_max_signed_zero",
+    "CFDLeanFP.Binary64.c8_max_distinct",
+    "CFDLeanFP.Binary64.c3_mul_error_instance",
+    "CFDLeanFP.Binary64.c4_div_error_instance",
+    "CFDLeanFP.Binary64.c5_add_isFinite_instance"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

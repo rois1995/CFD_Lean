@@ -222,6 +222,38 @@
       <data key="node_parent">machine_arithmetic</data>
       <data key="node_status">accepted</data>
     </node>
+    <node id="e1m">
+      <data key="node_docs">["references/E1M.md", "reviews/E1M/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "E1M", "paths": ["specifications/E1M-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_kind">certificate</data>
+      <data key="node_label">E1M one-step binary64 certificate for uniform Burgers MUSCL</data>
+      <data key="node_parent">machine_arithmetic</data>
+      <data key="node_status">accepted</data>
+    </node>
+    <node id="e1i_b">
+      <data key="node_docs">["references/E1I-B.md", "reviews/E1I-B/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "E1I-B", "paths": ["specifications/E1I-B-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_kind">certificate</data>
+      <data key="node_label">E1I-B dyadic trajectory certificate for first-order Burgers</data>
+      <data key="node_parent">machine_arithmetic</data>
+      <data key="node_status">accepted</data>
+    </node>
+    <node id="e1i_m">
+      <data key="node_docs">["references/E1I-M.md", "reviews/E1I-M/Contract_Freeze.md", "reviews/E1I-M/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "E1I-M", "paths": ["specifications/E1I-M-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_kind">certificate</data>
+      <data key="node_label">E1I-M dyadic trajectory certificate for Burgers MUSCL</data>
+      <data key="node_parent">machine_arithmetic</data>
+      <data key="node_status">accepted</data>
+    </node>
+    <node id="e1e">
+      <data key="node_docs">["references/E1E.md", "reviews/E1E/Contract_Freeze.md", "reviews/E1E/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "E1E", "paths": ["specifications/E1E-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_kind">certificate</data>
+      <data key="node_label">E1E dyadic trajectory certificate for first-order Euler</data>
+      <data key="node_parent">machine_arithmetic</data>
+      <data key="node_status">accepted</data>
+    </node>
     <node id="multidimensional">
       <data key="node_docs">[]</data>
       <data key="node_evidence">[]</data>
@@ -287,9 +319,41 @@
     </node>
     <node id="periodic_mesh_2d">
       <data key="node_docs">["references/MD-periodic-mesh.md", "reviews/MD-MESH/Contract_Freeze.md", "reviews/MD-MESH/Acceptance.md"]</data>
-      <data key="node_evidence">[{"id": "MD-MESH", "paths": ["specifications/MD-periodic-mesh-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_evidence">[{"id": "MD-MESH-G", "paths": ["specifications/MD-periodic-mesh-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "MD-MESH-I", "paths": ["specifications/MD-periodic-mesh-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "MD-MESH-X", "paths": ["specifications/MD-periodic-mesh-results.json"], "status": "accepted", "type": "result_ids"}]</data>
       <data key="node_kind">geometry</data>
       <data key="node_label">Periodic Cartesian and sheared 2D mesh</data>
+      <data key="node_parent">multidimensional</data>
+      <data key="node_status">accepted</data>
+    </node>
+    <node id="periodic_linear_traces">
+      <data key="node_docs">["references/MD-linear-reconstruction-amendment-1.md", "reviews/LR/Amendment-1_Contract_Freeze.md", "reviews/LR/Amendment-1_Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "LR-A1", "paths": ["specifications/MD-linear-reconstruction-amendment-1-results.json"], "status": "accepted", "type": "milestones"}, {"id": "MD-MESH-LR", "paths": ["specifications/MD-periodic-mesh-results.json"], "status": "accepted", "type": "result_ids"}]</data>
+      <data key="node_kind">numerical_method</data>
+      <data key="node_label">Periodic scalar linear traces and stencil refinement</data>
+      <data key="node_parent">multidimensional</data>
+      <data key="node_status">accepted</data>
+    </node>
+    <node id="periodic_scalar_muscl">
+      <data key="node_docs">["references/MD-muscl.md", "reviews/MD-MUSCL/Contract_Freeze.md", "reviews/MD-MUSCL/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "MD-MUSCL", "paths": ["specifications/MD-muscl-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_kind">numerical_method</data>
+      <data key="node_label">Periodic scalar MUSCL and local trace bounds</data>
+      <data key="node_parent">multidimensional</data>
+      <data key="node_status">accepted</data>
+    </node>
+    <node id="indexed_periodic_scalar_muscl">
+      <data key="node_docs">["references/MD-muscl-exec.md", "reviews/MD-MUSCL-X/Contract_Freeze.md", "reviews/MD-MUSCL-X/Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "MD-MUSCL-X", "paths": ["specifications/MD-muscl-exec-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_kind">execution</data>
+      <data key="node_label">Indexed periodic scalar MUSCL and SSP refinement</data>
+      <data key="node_parent">multidimensional</data>
+      <data key="node_status">accepted</data>
+    </node>
+    <node id="indexed_periodic_burgers">
+      <data key="node_docs">["references/MD-burgers-2d.md", "reviews/MD-BURGERS-2D/Contract_Freeze.md", "reviews/MD-BURGERS-2D/Implementation_Acceptance.md"]</data>
+      <data key="node_evidence">[{"id": "MD-BURGERS-2D", "paths": ["specifications/MD-burgers-2d-results.json"], "status": "accepted", "type": "milestones"}]</data>
+      <data key="node_kind">execution</data>
+      <data key="node_label">Periodic 2D Burgers and exact-real SSP refinement</data>
       <data key="node_parent">multidimensional</data>
       <data key="node_status">accepted</data>
     </node>
@@ -363,6 +427,22 @@
       <data key="node_label">JST paper 1 formalization</data>
       <data key="node_parent">verification</data>
       <data key="node_status">review</data>
+    </node>
+    <node id="unified_1d_muscl_burgers_ssp">
+      <data key="node_docs">["references/FV1D-unified.md", "reviews/FV1D-U/Acceptance.md", "reviews/FV1D-U/Contract_Freeze.md", "reviews/FV1D-U/Amendment-1_Freeze.md"]</data>
+      <data key="node_evidence">[{"id": "U-L1", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-L2", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-L3", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-L4", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-L5", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-L6", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-B1", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-B2", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-B3", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}]</data>
+      <data key="node_kind">execution</data>
+      <data key="node_label">Euler MUSCL and Burgers SSP array refinement</data>
+      <data key="node_parent">execution</data>
+      <data key="node_status">accepted</data>
+    </node>
+    <node id="unified_1d_euler_ssp_dispatch">
+      <data key="node_docs">["references/FV1D-unified.md", "reviews/FV1D-U/Acceptance.md", "reviews/FV1D-U/Contract_Freeze.md"]</data>
+      <data key="node_evidence">[{"id": "U-S1", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-S2", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-S3", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-S4", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}, {"id": "U-I", "paths": ["specifications/FV1D-unified-results.json"], "status": "accepted", "type": "result_ids"}]</data>
+      <data key="node_kind">execution</data>
+      <data key="node_label">Euler SSP refinement and shared 1D dispatch</data>
+      <data key="node_parent">execution</data>
+      <data key="node_status">accepted</data>
     </node>
     <edge source="cfd_lean" target="physics">
       <data key="edge_kind">contains</data>
@@ -445,6 +525,18 @@
     <edge source="machine_arithmetic" target="e1">
       <data key="edge_kind">contains</data>
     </edge>
+    <edge source="machine_arithmetic" target="e1m">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="machine_arithmetic" target="e1i_b">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="machine_arithmetic" target="e1i_m">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="machine_arithmetic" target="e1e">
+      <data key="edge_kind">contains</data>
+    </edge>
     <edge source="cfd_lean" target="multidimensional">
       <data key="edge_kind">contains</data>
     </edge>
@@ -472,6 +564,18 @@
     <edge source="multidimensional" target="periodic_mesh_2d">
       <data key="edge_kind">contains</data>
     </edge>
+    <edge source="multidimensional" target="periodic_linear_traces">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="multidimensional" target="periodic_scalar_muscl">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="multidimensional" target="indexed_periodic_scalar_muscl">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="multidimensional" target="indexed_periodic_burgers">
+      <data key="edge_kind">contains</data>
+    </edge>
     <edge source="multidimensional" target="fixed_mesh_fv2d">
       <data key="edge_kind">contains</data>
     </edge>
@@ -497,6 +601,12 @@
       <data key="edge_kind">contains</data>
     </edge>
     <edge source="verification" target="jst1">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="execution" target="unified_1d_muscl_burgers_ssp">
+      <data key="edge_kind">contains</data>
+    </edge>
+    <edge source="execution" target="unified_1d_euler_ssp_dispatch">
       <data key="edge_kind">contains</data>
     </edge>
   </graph>

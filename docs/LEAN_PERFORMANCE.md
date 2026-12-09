@@ -89,6 +89,9 @@ independent modules in parallel (the JST1 P8 proofs, on their own branch, use `I
 - `congr` on a sum over a big index type can recurse very deeply; use `refine congrArg (fun z => …) ?_`.
 - `decide` needs one decidable instance for the whole statement; very large statements can fail instance search.
   Split them into several lemmas.
+- `norm_num` and `ring` do not evaluate a power with an exponent above 256 (`exponentiation.threshold`). For
+  constants such as `2^1074`, rewrite them through one small unit instead (`2^-1074 = 2·2^-1075` by `zpow_add_one₀`)
+  and prove the remaining linear fact in that unit (FP-1 `Controls.lean`).
 
 ## 9. Keep each closed check small for the external kernels
 
@@ -121,6 +124,17 @@ Rules:
   equality `tetsOf RefCell.hex = hexTL` by `decide +kernel` let the chunk lemmas run on fixed data. This alone
   saves little (13 %); it is what makes the chunking possible.
 - `rfl` lemmas that tie a check to its fast form (rule 2) are cheap in the external kernels too.
+- **Write no Mathlib division in a `decide +kernel` statement over `ℚ`.** `nanoda` must unfold Mathlib's field
+  structure on `ℚ` to evaluate `1 / 2`, and does not finish. Measured on FP-1 (2026-12-03): the control
+  `value (Float.ofBits 0x3FE0000000000000) = some (1 / 2)` ran more than 56 min in `nanoda` on CI (the other five
+  kernels accepted in under a minute); the same check with `some ((2 : ℚ) ^ (-1 : ℤ))` takes 7 s, and the whole
+  controls challenge went from a time-out to 181 s. Write a dyadic constant as a power of two, or as an integer
+  times a power of two, in a computed statement. Division in a statement proved by an ordinary proof is fine.
+- **A short proof can still be slow in export replay.** FloatLib's private `NativeBinary64.addComponents_same_equal`
+  (a `rw` chain closed by `rfl`) checks in seconds during the build, but no external kernel finishes it from the
+  export, so FP-1 avoids FloatLib's subtraction lemmas
+  ([spike record](../benchmarks/fp-feasibility/build-record/fp1-spike/README.md)). When a dependency lemma times out
+  in the comparator, bisect the exported set one declaration at a time and route around it.
 
 How to measure, locally, in minutes:
 
@@ -143,3 +157,34 @@ The full build dominates the integration run (35 min before the change of rule 2
 reuses the compiled modules of unchanged files from a build cache. Release verification builds from scratch and
 re-checks every proof with five external checkers (`lake comparator --paranoid`), which repeats every closed
 computation. Prefer the fast forms above for any new closed check.
+
+## Materialize function-valued states between compiled stages
+
+A stage can return an array of functions from component indices to values.
+Constructing that array stores the functions. If the next stage reads a
+component several times, each read can repeat the work captured by its
+function. Across several stages, the repeated work can dominate the cost
+even for small arrays.
+
+Profile a complete trajectory first. If native successor reconstruction
+dominates and stage consumers repeatedly read the same components, evaluate
+each component once at the stage boundary and store the results in a
+fixed-size vector. Subsequent reads index that vector. Preserve the tableau,
+component order, and Float operation order. Prove the materialization is
+pointwise equal to the original state before using it in a compiled
+specialization.
+
+The [Euler implementation](../CFDLean/Exec/E1/EulerInterval.lean) uses
+`storeEuler`, `storeEuler_eq`, and the `@[csimp]` equality
+`sharedEulerStep_compiled`. Use the
+[E1E paired benchmark and reproduction commands](../reviews/KERNEL-UNIFY/E1E-Stage-Materialization.md)
+as a template. Compare separately built executables on one runner, check
+complete results including rejection prefixes, and measure repeated-stage
+and single-stage cases. For E1E the optimized SSPRK3 checker used
+0.673–0.691× the frozen production time across three native traces.
+
+The [unified `fv1d` driver](../FV1DUnifiedDriver.lean) already materializes cell
+components through `storeCells` after both FE and blend. Check the existing
+stage boundaries before adding another copy. For a solver that only runs
+Forward Euler, profile repeated timesteps and test whether avoiding
+recomputation across steps offsets the cost of storing the components.

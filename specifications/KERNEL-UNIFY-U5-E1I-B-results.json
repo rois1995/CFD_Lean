@@ -1,0 +1,89 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U5-E1I-B-pin-amendment.md",
+  "freeze_revision": "1165e6d43d752cc36d51fca7ad9887e939c31863",
+  "status": "accepted",
+  "accepted_revision": "a0baee3334d069a0676c1afc16d628f03ccd6565",
+  "acceptance": "reviews/KERNEL-UNIFY/U5-E1I-B-Acceptance.md",
+  "ledger": "specifications/KERNEL-UNIFY-U5-E1I-B-bindings.json",
+  "results": [
+    {
+      "id": "KU5-A",
+      "claim": "Dyadic primitive and constant inclusion at the E1I-B operation boundaries.",
+      "principles": [
+        1,
+        2,
+        7,
+        11,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.Eval.fitsAdd",
+        "CFDLean.Exec.E1.Interval.Eval.fitsSub",
+        "CFDLean.Exec.E1.Interval.Eval.fitsMul",
+        "CFDLean.Exec.E1.Interval.Eval.fitsDiv",
+        "CFDLean.Exec.E1.Interval.Eval.fitsNeg",
+        "CFDLean.Exec.E1.Interval.Eval.fitsAbs",
+        "CFDLean.Exec.E1.Interval.Eval.fitsMax",
+        "CFDLean.Exec.E1.Interval.Eval.fitsConstant"
+      ]
+    },
+    {
+      "id": "KU5-L",
+      "claim": "FV layer and labelled tableau relations with first-order periodic Burgers instances.",
+      "principles": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        10,
+        17
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.lift_related",
+        "CFDLean.Exec.FV.transfers_related",
+        "CFDLean.Exec.FV.scatterSlots_related",
+        "CFDLean.Exec.FV.volume_related",
+        "CFDLean.Exec.FV.advanceFE_related",
+        "CFDLean.Exec.FV.advanceUniformScalar_related",
+        "CFDLean.Exec.FV.evaluateTableau_related",
+        "CFDLean.Exec.E1.Interval.uniformBurgersFirstOrder_related",
+        "CFDLean.Exec.E1.Interval.uniformBurgersSSPRK3_related"
+      ]
+    },
+    {
+      "id": "KU5-D",
+      "claim": "The direct interval checker certifies the enclosure and observed-word bounds at every accepted prefix.",
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.directBurgersAdapter_sound",
+        "CFDLean.Exec.E1.Interval.checkDirectBurgers_sound"
+      ]
+    },
+    {
+      "id": "KU5-P",
+      "claim": "The E1I-B successor preserves complete accepted checker results and ordered rejections.",
+      "principles": [
+        1,
+        2,
+        7,
+        12,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.directBurgersAdapter_eq",
+        "CFDLean.Exec.E1.Interval.checkDirectBurgers_eq"
+      ]
+    }
+  ]
+}

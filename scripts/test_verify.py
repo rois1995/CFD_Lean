@@ -400,6 +400,17 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify.catalog_index("M2", {"results": [{"id": "M2-J", "stage": "M2a", "declarations": ["A.x", "A.x"]}]})
 
+    def test_e1s_per_cell_keeps_e1p_owner(self):
+        name = verify.E1S_PER_CELL
+        e1p = {name: ("E1P", "E1P-3")}
+        binding = {"id": "E1S-3", "declarations": [name]}
+        self.assertEqual(verify.e1s_catalog_index({"results": [binding]}, e1p), {})
+        for wrong in ({"results": []}, {"results": [dict(binding, id="E1S-4")]}):
+            with self.assertRaises(ValueError):
+                verify.e1s_catalog_index(wrong, e1p)
+        with self.assertRaises(ValueError):
+            verify.e1s_catalog_index({"results": [binding]}, {})
+
     def test_exact_cover_accepted(self):
         self.assertEqual(verify.check_catalog(self.catalog, self.expected, self.rows), 7)
 
@@ -442,6 +453,62 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify.check_catalog_readme(self.catalog, text + "edit\n", render)
 
+    def test_e1s_archive_rejects_mismatched_observations(self):
+        path = verify.ROOT / verify.U3_E1S_REPLAY
+        for trace, error in (("oracle", "oracle differs"), ("driver", "pinned structured driver trace")):
+            archive = json.loads(path.read_bytes())
+            observation = archive["oracle"] if trace == "oracle" else archive["structured"]["driver"]
+            observation["stage_words"][0][0][0] = "0000000000000000"
+            with self.subTest(trace=trace), self.assertRaisesRegex(ValueError, error):
+                verify.check_u3_e1s_observations(archive)
+
+    def test_e1m_archive_rejects_mismatched_observations(self):
+        archive = json.loads((verify.ROOT / verify.U3_E1M_REPLAY).read_bytes())
+        archive["oracle"]["underflow"]["vanLeer"]["rational_cells"][0] = "0/1"
+        with self.assertRaisesRegex(ValueError, "differs from the independent oracle"):
+            verify.check_u3_e1m_observations(archive)
+
+    def test_e1ib_archive_rejects_mismatched_observations(self):
+        archive = json.loads((verify.ROOT / verify.U3_E1IB_REPLAY).read_bytes())
+        archive["oracle"]["short"][0]["words"][0] = "0000000000000000"
+        with self.assertRaisesRegex(ValueError, "short interval traces differ"):
+            verify.check_u3_e1ib_observations(archive)
+
+    def test_e1im_archive_rejects_mismatched_driver_bounds(self):
+        archive = json.loads((verify.ROOT / verify.U3_E1IM_REPLAY).read_bytes())
+        case = archive["driver_cases"]["default-limiter.json"]
+        case["driver"]["maximum_bound"] = "-1/1"
+        with self.assertRaisesRegex(ValueError, "shared checker bounds differ"):
+            verify.check_u3_e1im_observations(archive)
+
+    def test_e1e_archive_rejects_mismatched_driver_prefix(self):
+        archive = json.loads((verify.ROOT / verify.U3_E1E_REPLAY).read_bytes())
+        archive["driver_cases"]["e1e-wave-cfl-0.5-ssprk3"]["driver"]["step"] = 12
+        with self.assertRaisesRegex(ValueError, "Euler driver first rejection differs"):
+            verify.check_u3_e1e_observations(archive)
+
+    def test_e1e_rejects_a_change_before_the_approved_addition(self):
+        source = verify.git_blob
+        proposal = source(verify.U3_E1E_FREEZE, verify.U3_E1E_PROPOSAL)
+        with self.assertRaisesRegex(ValueError, "module is not the frozen source"):
+            verify.check_u3_e1e_base_sources(
+                proposal, lambda path: verify.read_source(path).replace(b"def eulerStage ", b"def changedStage ", 1))
+
+    def test_e1wb_rejects_an_edited_frozen_structure(self):
+        path = verify.U3_E1WB_CHECKER
+        base = verify.git_blob(verify.U3_E1WB_BASE, path)
+        revision = json.loads(verify.read_source(verify.U3_E1WB_BINDINGS))["source_revision"]
+        active = verify.git_blob(revision, path)
+        with self.assertRaisesRegex(ValueError, "changed the frozen section"):
+            verify.check_u3_e1wb_checker_sources(base, active.replace("  timeNonneg : 0 ≤ dt".encode(),
+                                                                    b"  timeNonneg : True", 1))
+
+    def test_e1wb_rejects_a_checker_time_at_the_cap(self):
+        archive = json.loads((verify.ROOT / verify.U3_E1WB_REPLAY).read_bytes())
+        archive["shared"]["sine-ssprk3"]["checker_ns"] = 60_000_000_000
+        with self.assertRaisesRegex(ValueError, "paired result or time gate differs"):
+            verify.e1wb_replay.validate_results(archive)
+
     def test_committed_catalog_covers_result_maps(self):
         root = verify.ROOT
         expected = verify.m1_accepted_theorems((root / "Integrity.lean").read_text())
@@ -457,20 +524,53 @@ class CatalogTests(unittest.TestCase):
                                 ("E2", "specifications/MD-euler-fv2d-results.json"),
                                 ("LR", "specifications/MD-linear-reconstruction-results.json"),
                                 ("E1P", "specifications/E1P-results.json"),
-                                ("MD-MESH", "specifications/MD-periodic-mesh-results.json")] + [
+                                ("E1S", "specifications/E1S-results.json"),
+                                ("E1M", "specifications/E1M-results.json"),
+                                ("E1I-B", "specifications/E1I-B-results.json"),
+                                ("E1I-M", "specifications/E1I-M-results.json"),
+                                ("E1E", "specifications/E1E-results.json"),
+                                ("E1W-B", "specifications/E1W-B-results.json"),
+                                ("LR-A1", "specifications/MD-linear-reconstruction-amendment-1-results.json"),
+                                ("MD-MESH", "specifications/MD-periodic-mesh-results.json"),
+                                ("MD-MUSCL", "specifications/MD-muscl-results.json"),
+                                ("MD-MUSCL-X", "specifications/MD-muscl-exec-results.json"),
+                                ("MD-BURGERS-2D", "specifications/MD-burgers-2d-results.json"),
+                                ("FV1D-U", "specifications/FV1D-unified-results.json")] + [
                                     (m, stem + "-results.json") for m, stem, _ in verify.FV_CONTRACTS] + [
                                     (m, pins["results"]) for m, pins in verify.BURGERS.items()]:
-            expected.update(verify.catalog_index(milestone, json.loads((root / path).read_text())))
+            result_map = json.loads((root / path).read_text())
+            index = (verify.e1s_catalog_index(result_map, expected) if milestone == "E1S"
+                     else verify.catalog_index(milestone, result_map))
+            expected.update(index)
         expected.update(verify.jst1_catalog_index([json.loads((root / path).read_text())
                                                    for path, _ in verify.JST1_RESULTS]))
+        expected.update(verify.u2_catalog_index())
+        expected.update(verify.u3_e1_catalog_index())
+        expected.update(verify.u3_e1p_catalog_index())
+        expected.update(verify.u3_e1s_catalog_index())
+        expected.update(verify.u3_e1m_catalog_index())
+        expected.update(verify.u3_e1ib_catalog_index())
+        expected.update(verify.u3_e1im_catalog_index())
+        expected.update(verify.u3_e1e_catalog_index())
+        expected.update(verify.u3_e1wb_catalog_index())
+        expected.update(verify.u5_e1ib_catalog_index())
+        expected.update(verify.u5_e1im_catalog_index())
+        expected.update(verify.u5_e1wb_catalog_index())
+        expected.update(verify.u5_shadow_catalog_index())
+        expected.update(verify.u5_generic_catalog_index())
+        expected.update(verify.e1e_shared_catalog_index())
+        self.assertEqual({rid for m, rid in expected.values() if m == "KU2"},
+                         {"KU2-L", "KU2-E", "KU2-R"})
         catalog = json.loads((root / verify.CATALOG).read_text(encoding="utf-8"))
         fv1d_claims = {"FV1D-B", "FV1D-F", "FV1D-K", "FV1D-C"}
         self.assertCountEqual([rid for milestone, rid in expected.values() if milestone == "FV1D"], fv1d_claims)
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVA"], ['FVA-B', 'FVA-E'])
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVP"], ['FVP-P'])
         self.assertEqual(len(expected), 15 + verify.MC_PORT_COUNT + verify.MC_N_COUNT + len(fv1d_claims) + 3
-                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "MD-MESH"} for milestone, _ in expected.values())
+                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "MD-BURGERS-2D", "FV1D-U", "KU2", "U3-E1", "U3-E1P", "U3-E1S", "U3-E1M", "U3-E1I-B", "U3-E1I-M", "U3-E1E", "U3-E1W-B", "U5-E1I-B", "U5-E1I-M", "U5-E1W-B", "U5-shadow", "U5-generic-interval", "E1E-shared"} for milestone, _ in expected.values())
                          + sum(pins["count"] for pins in verify.BURGERS.values()) + verify.JST1_COUNT)
+        self.assertEqual({rid for m, rid in expected.values() if m == "MD-BURGERS-2D"},
+                         {f"MD-BURGERS-2D-{suffix}" for suffix in "CKRZES"})
         rows = json.loads((root / "evidence/verification.json").read_text())["declarations"]
         self.assertEqual(verify.check_catalog(catalog, expected, rows), len(expected))
         verify.check_catalog_readme(catalog, (root / verify.CATALOG_README).read_text(encoding="utf-8"),

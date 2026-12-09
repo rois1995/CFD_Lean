@@ -1,0 +1,74 @@
+name: Indexed FV state materialization
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - .github/workflows/fv-state-materialization.yml
+      - CFDLean/Exec/FV/**
+      - CFDLean/Exec/Euler2D.lean
+      - FV2Main.lean
+      - CaseFile/Indexed.lean
+      - cases/fixed-*.json
+      - scripts/replay_fv_state_materialization.py
+      - scripts/study_euler2d_materialization.py
+      - benchmarks/ReviewCases/euler2d_binary64_oracle.py
+      - lean-toolchain
+      - lake-manifest.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indexed-paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Run compiled parity and paired cost checks
+        shell: bash
+        run: |
+          set -euxo pipefail
+          export LEAN_NUM_THREADS=2
+          baseline="$RUNNER_TEMP/fv-materialization-baseline"
+          report="$RUNNER_TEMP/fv-materialization"
+          exe=.lake/build/bin/fv2d
+          mkdir "$report"
+          git worktree add --detach "$baseline" e0834eff1d0cee6e33f6b0fe566702376b15e5d7
+          cmp lean-toolchain "$baseline/lean-toolchain"
+          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          mkdir -p "$baseline/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
+          python3 scripts/replay_fv_state_materialization.py instrument FV2Main.lean "$baseline/FV2Main.lean"
+          git diff -- FV2Main.lean > "$report/candidate-instrumentation.diff"
+          git -C "$baseline" diff -- FV2Main.lean > "$report/baseline-instrumentation.diff"
+          lake build --wfail fv2d
+          (cd "$baseline" && lake build --wfail fv2d)
+          {
+            git rev-parse HEAD
+            git -C "$baseline" rev-parse HEAD
+            lean --version
+            lscpu | awk -F: '/^Model name/ {print $2}'
+            printf 'runner=%s version=%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+            sha256sum "$exe" "$baseline/$exe"
+            sha256sum cases/fixed-euler-{triangles,patch,grid16}.json cases/fixed-scalar-{triangles,patch}.json
+          } > "$report/environment.txt"
+          ulimit -v 16777216
+          python3 scripts/replay_fv_state_materialization.py measure "$baseline/$exe" "$GITHUB_WORKSPACE/$exe" "$report" \
+            | tee "$report/comparison.jsonl"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: fv-state-materialization-2d
+          path: ${{ runner.temp }}/fv-materialization
+          if-no-files-found: warn

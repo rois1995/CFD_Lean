@@ -27,24 +27,34 @@ flowchart TD
     n_25["🟡 Comparator, catalog and evidence"]
     n_26["Machine arithmetic"]
     n_27["✅ E1 one-step binary64 certificate and native replay"]
-    n_28["Multidimensional"]
-    n_29["✅ Median-dual Euler/Roe residual and boundaries"]
-    n_30["✅ Median-dual Euler explicit update"]
-    n_31["✅ Oriented-face two-triangle control"]
-    n_32["✅ Fixed-mesh conservative assembly and update"]
-    n_33["✅ Fixed-mesh scalar upwind advection"]
-    n_34["✅ Fixed geometry and cellwise relabeling"]
-    n_35["✅ Fixed-mesh 2D scalar linear traces"]
-    n_36["✅ Periodic Cartesian and sheared 2D mesh"]
-    n_37["✅ Shared fixed-mesh execution and refinement"]
-    n_38["✅ Indexed scalar face traversal and exact-real refinement"]
-    n_39["✅ First-order fixed-mesh Euler and fv2d"]
-    n_40["Future refinement and backends"]
-    n_41["⬜ ALE"]
-    n_42["⬜ AMR"]
-    n_43["⬜ MPI"]
-    n_44["⬜ GPU"]
-    n_45["🧪 JST paper 1 formalization"]
+    n_28["✅ E1M one-step binary64 certificate for uniform Burgers MUSCL"]
+    n_29["✅ E1I-B dyadic trajectory certificate for first-order Burgers"]
+    n_30["✅ E1I-M dyadic trajectory certificate for Burgers MUSCL"]
+    n_31["✅ E1E dyadic trajectory certificate for first-order Euler"]
+    n_32["Multidimensional"]
+    n_33["✅ Median-dual Euler/Roe residual and boundaries"]
+    n_34["✅ Median-dual Euler explicit update"]
+    n_35["✅ Oriented-face two-triangle control"]
+    n_36["✅ Fixed-mesh conservative assembly and update"]
+    n_37["✅ Fixed-mesh scalar upwind advection"]
+    n_38["✅ Fixed geometry and cellwise relabeling"]
+    n_39["✅ Fixed-mesh 2D scalar linear traces"]
+    n_40["✅ Periodic Cartesian and sheared 2D mesh"]
+    n_41["✅ Periodic scalar linear traces and stencil refinement"]
+    n_42["✅ Periodic scalar MUSCL and local trace bounds"]
+    n_43["✅ Indexed periodic scalar MUSCL and SSP refinement"]
+    n_44["✅ Periodic 2D Burgers and exact-real SSP refinement"]
+    n_45["✅ Shared fixed-mesh execution and refinement"]
+    n_46["✅ Indexed scalar face traversal and exact-real refinement"]
+    n_47["✅ First-order fixed-mesh Euler and fv2d"]
+    n_48["Future refinement and backends"]
+    n_49["⬜ ALE"]
+    n_50["⬜ AMR"]
+    n_51["⬜ MPI"]
+    n_52["⬜ GPU"]
+    n_53["🧪 JST paper 1 formalization"]
+    n_54["✅ Euler MUSCL and Burgers SSP array refinement"]
+    n_55["✅ Euler SSP refinement and shared 1D dispatch"]
     n_0 --> n_1
     n_1 --> n_2
     n_1 --> n_3
@@ -72,21 +82,31 @@ flowchart TD
     n_23 --> n_25
     n_0 --> n_26
     n_26 --> n_27
-    n_0 --> n_28
-    n_28 --> n_29
-    n_28 --> n_30
-    n_28 --> n_31
-    n_28 --> n_32
-    n_28 --> n_33
-    n_28 --> n_34
-    n_28 --> n_35
-    n_28 --> n_36
-    n_28 --> n_37
-    n_28 --> n_38
-    n_28 --> n_39
-    n_0 --> n_40
-    n_40 --> n_41
-    n_40 --> n_42
-    n_40 --> n_43
-    n_40 --> n_44
-    n_23 --> n_45
+    n_26 --> n_28
+    n_26 --> n_29
+    n_26 --> n_30
+    n_26 --> n_31
+    n_0 --> n_32
+    n_32 --> n_33
+    n_32 --> n_34
+    n_32 --> n_35
+    n_32 --> n_36
+    n_32 --> n_37
+    n_32 --> n_38
+    n_32 --> n_39
+    n_32 --> n_40
+    n_32 --> n_41
+    n_32 --> n_42
+    n_32 --> n_43
+    n_32 --> n_44
+    n_32 --> n_45
+    n_32 --> n_46
+    n_32 --> n_47
+    n_0 --> n_48
+    n_48 --> n_49
+    n_48 --> n_50
+    n_48 --> n_51
+    n_48 --> n_52
+    n_23 --> n_53
+    n_19 --> n_54
+    n_19 --> n_55

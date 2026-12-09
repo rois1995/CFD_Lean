@@ -1,0 +1,56 @@
+{
+  "scope": "specifications/E1M-limiter-proposal.md",
+  "scope_sha256": "a991cf1979de2402ad84c15c4fa6bfd8dbe32e62d54701477456f17ba935de7c",
+  "status": "accepted",
+  "kernel_revision": "afa398913c04022eb816566533ada8e40fc6c930",
+  "kernel": "CFDLean.Exec.limiterEulerStepArray",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "kernel_source_sha256": {
+    "CFDLean/Exec/Kernel.lean": "5a01cf45d28ff448ef4a9e823d5c9c6ebb23819ebea49045139b953b90b692ac",
+    "CFDLean/Exec/MusclKernel.lean": "adf7819d7da436a969a52c76443f61b2661691da03f2d8dd7086f8aa9acac380",
+    "CFDLean/Exec/LimiterKernel.lean": "ca3223409971be33a593ed31d8e28f64a55e74a083711393ed96db7c9bf32e50",
+    "CFDLean/Exec/LimiterRefinement.lean": "33570793580a9bc61bd13b992a7d665fc5cefb6aa53fd81d9e02ad2d16910e03",
+    "CFDLean/Exec/RealScalar.lean": "1ffa874a796385474f160a5508233bf91d48a356d655477beacb78e9ca5ad17c",
+    "CFDLean/Exec/RealScalarSign.lean": "d0959ddb8e4b4cda2b31b5cc1947ae3bbea5cfb7450ad8f0d12334497d43a6e2"
+  },
+  "proposal_oracle": "benchmarks/ReviewCases/e1m_limiter_oracle.py",
+  "proposal_oracle_sha256": "a802765874dd4cde36c046b649156bc044fef50dc647d6514fc452aab3c34604",
+  "results": [
+    {
+      "id": "E1M-1",
+      "claim": "Rational E0c Forward Euler execution casts to the exact-real periodic kernel for all six limiters",
+      "declarations": [
+        "CFDLean.Exec.E1.E1M.cast_isPos",
+        "CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray"
+      ]
+    },
+    {
+      "id": "E1M-2",
+      "claim": "A fail-closed one-step checker binds observed words and proves the real per-cell budget, including across machine/exact branch differences",
+      "declarations": [
+        "CFDLean.Exec.E1.E1M.checkLimiterStep_sound"
+      ]
+    },
+    {
+      "id": "E1M-3",
+      "claim": "Native and exact replay for every limiter, underflow sign flips, rejection and acceptance controls, and checker-cost observations",
+      "declarations": [],
+      "controls": [
+        "benchmarks/E1LimiterReplay.lean"
+      ]
+    }
+  ],
+  "propagation": {
+    "status": "proposal-only",
+    "deferred_milestone": "E1I",
+    "recommended_option": "verified dyadic interval trajectory enclosure"
+  },
+  "e1_source_sha256": {
+    "CFDLean/Exec/E1/Binary64.lean": "5741ec6216b01a748df80820180e7e2b058bba02666457a0d8dba84f294d5cbf",
+    "CFDLean/Exec/E1/ExactStep.lean": "6ed302bb09ef4d901bef77466ae82d53c8fd68cb931e4b2cb4a0c1d9ee673567",
+    "CFDLean/Exec/E1/Budget.lean": "5b42798dca6ff14d3d31b9f9bf7d727825fe116081707c805eb9626063402691",
+    "CFDLean/Exec/E1/Propagation.lean": "d11d62a92dbff70bce08acaf8c75f686ad73020f6d48b71d303a569228c5c836"
+  },
+  "freeze_record": "reviews/E1M/Contract_Freeze.md",
+  "acceptance": "reviews/E1M/Acceptance.md"
+}

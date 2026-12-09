@@ -24,6 +24,24 @@ For inherited theorem types, see the [v4.36 port notes](evidence/port-types.md) 
 | A statement or proof tied to a specific paper | [Papers](CFDLean/Papers/) |
 | A trusted challenge statement or its proof bridge | [Verification](CFDLean/Verification/) and [Challenges](Challenges/) |
 
+## Extending the shared finite-volume kernel
+
+| Extension | Shared interface and exercised path |
+|---|---|
+| Model and state | [`FV.Model` and `Components`](CFDLean/Exec/FV/Kernel.lean) supply state operations, physical flux, speed, admissibility and component access. See the 1D [advection](CFDLean/Exec/FV/Instances/Advection.lean), [Burgers](CFDLean/Exec/FV/Instances/Burgers.lean) and [Euler](CFDLean/Exec/FV/Instances/Euler.lean) instances, the [periodic 2D scalar models](CFDLean/Exec/FV/Periodic2DCompatibility.lean), and the [indexed 2D Euler adapter](CFDLean/Exec/FV/Fixed2DCompatibility.lean). |
+| Mesh and field | [`FV.Mesh`, `Space` and `cellSpace`](CFDLean/Exec/FV/Mesh.lean) connect cell means to oriented faces, incidences and volumes. See the [periodic 1D view](CFDLean/Exec/FV/Periodic1D.lean), the [Cartesian and sheared periodic 2D views](CFDLean/Exec/FV/Periodic2DCompatibility.lean), and the [indexed view](CFDLean/Exec/FV/Indexed2D.lean) used by fixed triangle and patch fixtures. |
+| Reconstruction | [`ScalarReconstruction` and the component lift](CFDLean/Exec/FV/Kernel.lean) build state traces. Use [periodic 1D MUSCL and WENO](CFDLean/Exec/FV/Reconstruction1D.lean), [periodic 2D gradients and limiting](CFDLean/Exec/FV/Reconstruction2D.lean), or the first-order trace used by the indexed fixtures. |
+| Transfer and residual | [`NumericalTransfer`, `ExteriorTrace`, `fvResidual` and `SemiDiscrete`](CFDLean/Exec/FV/Kernel.lean) assemble oriented upwind or Rusanov transfers, signed residuals and volume mass action. Periodic faces use their neighbors. Fixed indexed fixtures supply exterior face states through the [fixed 2D adapter](CFDLean/Exec/FV/Fixed2DCompatibility.lean). |
+| Time | [`FV.runTableau`](CFDLean/Exec/FV/Tableau.lean) runs FE, SSPRK2 and SSPRK3 through the same callbacks. The [driver stage binding](FV1DDriverStages.lean) connects FE and blend actions to the stage observations and failure handling. |
+
+Trace the native entry points through [`fv1d` physics bindings](FV1DUnifiedDriver.lean), the shared
+[`fv2d` periodic binding](FV2Burgers.lean) and the [`fv2d` periodic and fixed dispatch](FV2Main.lean).
+For a missing capability, generalize the existing path with equality witnesses for its affected instances,
+then add the model or geometry view. The [U1 driver record](reviews/KERNEL-UNIFY/U1-driver-implementation.md)
+and [U2 acceptance](reviews/KERNEL-UNIFY/U2-Acceptance.md) show how the equality and native replay gates apply.
+The [U4 level inventory](specifications/KERNEL-UNIFY-U4-proposal.md#u0-a1-implemented-and-paper-only-levels)
+records which architecture levels are exercised and which extensions are still paper checks.
+
 ## Dependencies and proof boundaries
 
 - Keep the PDE model, spatial discretization, time integration and execution distinct. Reuse the periodic grid and

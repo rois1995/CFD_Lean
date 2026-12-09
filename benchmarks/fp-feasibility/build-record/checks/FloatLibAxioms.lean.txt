@@ -1,0 +1,24 @@
+import FloatLib.Floats.Formats.IEEE754.Native.AddSub
+import FloatLib.Floats.Formats.BinaryInterchange.Configured.MixedError
+import FloatLib.Floats.Formats.IEEE754.Native.Roundoff
+
+open FloatLib.Floats
+
+-- relative error with gradual-underflow absolute term (real-valued rounding)
+#check @Formats.BinaryInterchange.Model.one_add_mul_abs_roundAt_sub_le_add
+#print axioms Formats.BinaryInterchange.Model.one_add_mul_abs_roundAt_sub_le_add
+-- sum of two grid points: relative error only
+#print axioms Formats.BinaryInterchange.Model.abs_roundAt_add_sub_le_of_genericFormat
+-- configured binary add/sqrt mixed error, Sterbenz
+#print axioms ExecFloat.Binary.mixedError_toReal_add
+#print axioms ExecFloat.Binary.mixedError_toReal_sqrt
+#check @ExecFloat.Binary.sub_of_sterbenz
+#print axioms ExecFloat.Binary.sub_of_sterbenz
+-- bridge to Lean core Float
+#check @ExecFloat.Binary.ofFloat_add_of_isFinite
+#print axioms ExecFloat.Binary.ofFloat_add_of_isFinite
+#print axioms ExecFloat.Binary.toModel_ofFloat_add_of_isFinite
+#print axioms ExecFloat.Binary.toReal_ofFloat_sqrt
+
+-- kernel evaluation of a core-Float bridge instance
+example : ((0.1 : Float) + 0.2).toBits = 0x3FD3333333333334 := by decide +kernel

@@ -1,0 +1,5 @@
+command: con-ron <scratch>/b3/exp/fl_abs_toReal_sub_sub_le_unitRoundoffAt.ndjson
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 20038 declarations (--verified)
+time 32.56 s peak 493492 kB exit 0
+timeout-exit 0

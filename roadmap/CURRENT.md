@@ -66,6 +66,15 @@ executable controls. This acceptance does not assert positivity of reconstructed
 [WENO review](../reviews/FV1D/2026-11-29/Reconstruction_WENO_Final_Review.md) ·
 [Euler review](../reviews/FV1D/2026-11-29/Euler_Reconstruction_Final_Review.md)
 
+## Generic certificate engine (U5)
+
+The accepted E1I-B, E1I-M and E1W-B rebindings use the shared FV layers.
+The generic interval instance now covers ordered scatter, positive mass,
+Forward Euler and the labelled tableau. The restart recurrence and the
+Burgers fixed-grid shadow checker have independent qualification.
+The exact rational E1, E1P, E1S and E1M checkers and production E1E
+binding retain their accepted scope. [U5 acceptance record](../reviews/KERNEL-UNIFY/U5-Acceptance.md)
+
 ## Burgers line
 
 Merged into `main`:
@@ -93,18 +102,11 @@ granted for these statements at revision `a8f77fb30da85a28ec4d7db599d4c5ed04c8f1
 
 ## Executable status
 
-`lake exe fv1d --model burgers` supports:
-
-- first-order Rusanov;
-- MUSCL + Rusanov, unlimited with `--muscl`, or with `--limiter none|minmod|mc|superbee|vanleer|vanalbada`;
-- SSPRK3 execution;
-- Float arithmetic;
-- integral diagnostics;
-- optional final-state dump.
-
-The [model-selecting driver](../CFDLean/Exec/README.md#model-selecting-driver) also runs the first-order Euler density wave
-to time 1/8. Both models accept explicit cell widths. The external reviewer
-accepted the implementation at `f297eea`. [Driver acceptance](../reviews/FV1D/Driver_Acceptance.md)
+`lake exe fv1d --case cases/burgers-sine.json` runs the Burgers sine in binary64. Case files select the model,
+mesh, initial condition, reconstruction and time scheme. They can also supply an exact solution for the saved
+reference and L1 errors. The driver supports first-order, MUSCL and WENO-JS5 reconstruction for Burgers and Euler,
+with FE, SSPRK2 and SSPRK3. [Case-file guide](../docs/guides/case-files.md) ·
+[Driver amendment 3](../specifications/FV1D-driver-amendment-3.md)
 
 Formal refinement currently connects the executable kernel instantiated over `Real` to the mathematical schemes.
 E1 has [independent acceptance](../reviews/E1/Acceptance.md) for an a posteriori per-cell budget on one

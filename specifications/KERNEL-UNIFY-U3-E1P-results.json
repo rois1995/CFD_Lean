@@ -1,0 +1,31 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U3-E1P-pin-amendment.md",
+  "status": "accepted",
+  "freeze_revision": "a11d5be3bd6feb60461e5db32767e99052f42c1e",
+  "results": [
+    {
+      "id": "U3-E1P-B",
+      "claim": "An accepted E1P trace gives the shared successor words and bounds every prefix against the shared exact-real evolution.",
+      "declarations": [
+        "CFDLean.Exec.E1.checkPropagation_shared_sound"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ],
+      "controls": [
+        "benchmarks/E1SharedPropagationReplay.lean",
+        "evidence/E1/u3-shared-propagation-native-replay.json"
+      ]
+    }
+  ],
+  "accepted_revision": "606ea22100ed0438b6f8a54a921e8ec57ee7d17e",
+  "acceptance": "reviews/KERNEL-UNIFY/U3-E1P-Acceptance.md"
+}

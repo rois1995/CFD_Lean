@@ -1,0 +1,3526 @@
+{
+  "candidate": "4d2b3c4f20338f95d8f5866ff50e7229617aa99b",
+  "tested_tree": "b9742f5b3508ab9b36aa1cbc8fa72d643207dc3c",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "platform": "Linux x86_64",
+  "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "lake_manifest_sha256": "15607fa372b965d83bd80517c694e8dddf7ea9841212572e828ca8814c9f0f06",
+  "build_command": [
+    "lake",
+    "build",
+    "--wfail",
+    "e1IntervalLimiterReplay",
+    "e1SharedIntervalLimiterReplay",
+    "fv1d"
+  ],
+  "commands": {
+    "legacy": [
+      ".lake/build/bin/e1IntervalLimiterReplay"
+    ],
+    "shared": [
+      ".lake/build/bin/e1SharedIntervalLimiterReplay"
+    ],
+    "oracle": [
+      "python3",
+      "benchmarks/ReviewCases/e1im_muscl_oracle.py"
+    ],
+    "driver_replay": [
+      "python3",
+      "scripts/replay_e1_shared_interval_limiter.py",
+      "{candidate}",
+      "{baseline}/FVMain.lean",
+      "{lean}"
+    ],
+    "structured_replay": [
+      ".lake/build/bin/e1SharedIntervalLimiterReplay",
+      "{driver_trace}"
+    ]
+  },
+  "driver_baseline": "f380a64a615e035c7b071a01c9c461ffe8253057",
+  "executable_sha256": {
+    "legacy": "5d29bf17e524af894822a73e6d93782aef7b4702aaa7924ffb8e93d48c3b6d3e",
+    "shared": "76eb425cdb240c626ca3daf087336f3882687c1beb33798e5c4c3c4edb253827",
+    "driver": "be451e4e568bd1a6be2b74bc508a8e630c448b2988d0a64a21b6f6cf9297c51b"
+  },
+  "exit_status": 0,
+  "oracle": [
+    {
+      "limiter": "none",
+      "method": "fe",
+      "words": [
+        [
+          "bfffc15555555555",
+          "bfef00aaaaaaaaab",
+          "3fef000000000000",
+          "400ed92aaaaaaaab",
+          "3fc5455555555555",
+          "bff8995555555555"
+        ],
+        [
+          "bfff9ec8ccea5ed0",
+          "bfee871cb18612f7",
+          "3fee841c7547b426",
+          "400e51c505bc425f",
+          "3fcf0d243be00000",
+          "bff8e4e5a7eaf684"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "1/1208925819614629174706176",
+          "bound": "178956971/1208925819614629174706176"
+        },
+        {
+          "width": "1/604462909807314587353088",
+          "bound": "24855135/151115727451828646838272"
+        }
+      ]
+    },
+    {
+      "limiter": "none",
+      "method": "ssprk2",
+      "words": [
+        [
+          "bfffbe1e223fb426",
+          "bfef06c75c30bda2",
+          "3fef041c7547b426",
+          "400ee52fb066ed0a",
+          "3fc46a7991355555",
+          "bff8983afd404bda"
+        ],
+        [
+          "bfff9af9a040f80c",
+          "bfee8e9a877d3310",
+          "3fee895c87885672",
+          "400e5fdc018ffa1e",
+          "3fce0ad0cbc3f1e2",
+          "bff8e3797c5d0c1c"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "1/604462909807314587353088",
+          "bound": "278377511/1208925819614629174706176"
+        },
+        {
+          "width": "5/1208925819614629174706176",
+          "bound": "450380827/1208925819614629174706176"
+        }
+      ]
+    },
+    {
+      "limiter": "none",
+      "method": "ssprk3",
+      "words": [
+        [
+          "bfffbe38976d4496",
+          "bfef06bf2276f7b0",
+          "3fef04235bedb6c2",
+          "400ee4f28162f92e",
+          "3fc46d08a7850139",
+          "bff897ff9d04ad78"
+        ],
+        [
+          "bfff9b16ee41e720",
+          "bfee8e90fbb9083a",
+          "3fee896289c79018",
+          "400e5f9b8e517f06",
+          "3fce0d7a2082c22f",
+          "bff8e3383978b324"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "11/1208925819614629174706176",
+          "bound": "96482607/604462909807314587353088"
+        },
+        {
+          "width": "25/1208925819614629174706176",
+          "bound": "312854961/302231454903657293676544"
+        }
+      ]
+    },
+    {
+      "limiter": "minmod",
+      "method": "fe",
+      "words": [
+        [
+          "bfffaeaaaaaaaaab",
+          "bfef400000000000",
+          "3fef4aaaaaaaaaab",
+          "400e64aaaaaaaaab",
+          "3fca200000000000",
+          "bff8640000000000"
+        ],
+        [
+          "bfff866780e84bda",
+          "bfeee34cf038e38e",
+          "3feeeb4e1bf684be",
+          "400db99253684bda",
+          "3fd27d1c80000000",
+          "bff89004dbc71c72"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "1/1208925819614629174706176",
+          "bound": "178956971/1208925819614629174706176"
+        },
+        {
+          "width": "3/1208925819614629174706176",
+          "bound": "14913081/302231454903657293676544"
+        }
+      ]
+    },
+    {
+      "limiter": "minmod",
+      "method": "ssprk2",
+      "words": [
+        [
+          "bfffaf122b92f685",
+          "bfef434cf038e38e",
+          "3fef45f8c6a12f68",
+          "400e873cfe12f685",
+          "3fc7ea3900000000",
+          "bff85e04dbc71c72"
+        ],
+        [
+          "bfff86ea964d605f",
+          "bfeee75bea11fe70",
+          "3feee7b164e1b9ff",
+          "400ddfcc0f53ebe6",
+          "3fd1401c0559dc69",
+          "bff888df4718cc4f"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "1/604462909807314587353088",
+          "bound": "34797189/302231454903657293676544"
+        },
+        {
+          "width": "5/1208925819614629174706176",
+          "bound": "127819027/604462909807314587353088"
+        }
+      ]
+    },
+    {
+      "limiter": "minmod",
+      "method": "ssprk3",
+      "words": [
+        [
+          "bfffaf135f36f1ba",
+          "bfef434980c713bc",
+          "3fef46ddb566a8ae",
+          "400e85c5b98e0938",
+          "3fc800112b60e170",
+          "bff85e4453a10760"
+        ],
+        [
+          "bfff86ebee03d2d8",
+          "bfeee757c2058baa",
+          "3feee89281a719ea",
+          "400dde53012b1362",
+          "3fd14b2f4258861d",
+          "bff8892344b93c98"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "5/604462909807314587353088",
+          "bound": "242617395/302231454903657293676544"
+        },
+        {
+          "width": "23/1208925819614629174706176",
+          "bound": "591112863/604462909807314587353088"
+        }
+      ]
+    },
+    {
+      "limiter": "mc",
+      "method": "fe",
+      "words": [
+        [
+          "bfffd6aaaaaaaaab",
+          "bfef02aaaaaaaaab",
+          "3feed80000000000",
+          "400eac8000000000",
+          "3fc8b00000000000",
+          "bff8830000000000"
+        ],
+        [
+          "bfffbf8aa82aaaab",
+          "bfee8a5d511f425f",
+          "3fee4dedabd92f68",
+          "400e169833fd5ed1",
+          "3fd1bdfa3517b426",
+          "bff8beec7a72f685"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "1/1208925819614629174706176",
+          "bound": "44739243/604462909807314587353088"
+        },
+        {
+          "width": "3/1208925819614629174706176",
+          "bound": "218725187/1208925819614629174706176"
+        }
+      ]
+    },
+    {
+      "limiter": "mc",
+      "method": "ssprk2",
+      "words": [
+        [
+          "bfffd43552d55556",
+          "bfef0907fbc9ed0a",
+          "3feee1edabd92f68",
+          "400ec05833fd5ed0",
+          "3fc723f46a2f684c",
+          "bff87d6c7a72f685"
+        ],
+        [
+          "bfffbcaadf0ad276",
+          "bfee921d7ced69e2",
+          "3fee59e3fb9c9778",
+          "400e2d5e55a4a503",
+          "3fd0d9725e5f492c",
+          "bff8b851a32de0a9"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "1/604462909807314587353088",
+          "bound": "159072863/604462909807314587353088"
+        },
+        {
+          "width": "1/302231454903657293676544",
+          "bound": "243938629/1208925819614629174706176"
+        }
+      ]
+    },
+    {
+      "limiter": "mc",
+      "method": "ssprk3",
+      "words": [
+        [
+          "bfffd44915afc37a",
+          "bfef08f6955f4636",
+          "3feee1ce99200f58",
+          "400ebfc774bcb2b0",
+          "3fc72c399119c62c",
+          "bff87d3907cd3f3e"
+        ],
+        [
+          "bfffbcc05181aca7",
+          "bfee920a02443e16",
+          "3fee59c177746558",
+          "400e2cc7888cf726",
+          "3fd0ddca352ea5ef",
+          "bff8b81d077bfec4"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "5/604462909807314587353088",
+          "bound": "652043019/1208925819614629174706176"
+        },
+        {
+          "width": "23/1208925819614629174706176",
+          "bound": "1015981695/1208925819614629174706176"
+        }
+      ]
+    },
+    {
+      "limiter": "superbee",
+      "method": "fe",
+      "words": [
+        [
+          "c000000000000000",
+          "bfeecaaaaaaaaaab",
+          "3fee6aaaaaaaaaab",
+          "400ed55555555555",
+          "3fc8555555555555",
+          "bff8855555555555"
+        ],
+        [
+          "bffff9204e84bda1",
+          "bfee3db4da12f685",
+          "3fedb159f97b425f",
+          "400e5519e38e38e3",
+          "3fd16796da12f684",
+          "bff8c4cbbed097b4"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "1/1208925819614629174706176",
+          "bound": "178956971/1208925819614629174706176"
+        },
+        {
+          "width": "3/1208925819614629174706176",
+          "bound": "298261619/1208925819614629174706176"
+        }
+      ]
+    },
+    {
+      "limiter": "superbee",
+      "method": "ssprk2",
+      "words": [
+        [
+          "bffff9204e84bda1",
+          "bfeed85f84bda130",
+          "3fee7c04a425ed0a",
+          "400eea6f38e38e39",
+          "3fc6a483097b425e",
+          "bff882211425ed0a"
+        ],
+        [
+          "bffff136f6de0db0",
+          "bfee4e16df1d5bce",
+          "3fedc59e2596fc73",
+          "400e6c8dede7f9fe",
+          "3fd072d86e89f6aa",
+          "bff8c05ea3d1344a"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "1/604462909807314587353088",
+          "bound": "34797189/302231454903657293676544"
+        },
+        {
+          "width": "5/1208925819614629174706176",
+          "bound": "78543817/302231454903657293676544"
+        }
+      ]
+    },
+    {
+      "limiter": "superbee",
+      "method": "ssprk3",
+      "words": [
+        [
+          "bffff96667dc70c2",
+          "bfeed81a8756902c",
+          "3fee7b87a477a79e",
+          "400eea09c184acce",
+          "3fc6ad4a672401f5",
+          "bff8820cf6a1f4d5"
+        ],
+        [
+          "bffff181b595da6c",
+          "bfee4dcc0f45548c",
+          "3fedc51a4e94b144",
+          "400e6c617c0b38b9",
+          "3fd075ff0a3dd900",
+          "bff8c06824b7bba8"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "3/302231454903657293676544",
+          "bound": "508373333/604462909807314587353088"
+        },
+        {
+          "width": "27/1208925819614629174706176",
+          "bound": "458970015/302231454903657293676544"
+        }
+      ]
+    },
+    {
+      "limiter": "vanLeer",
+      "method": "fe",
+      "words": [
+        [
+          "bfffc925ed097b42",
+          "bfef1a5bc7dea00c",
+          "3feeefe1a8c536fe",
+          "400e95170c0b9f4c",
+          "3fc949745d1745d1",
+          "bff874f9a723f78a"
+        ],
+        [
+          "bfffaccca5b47cbb",
+          "bfeeabaebe5a567d",
+          "3fee6ec843a75205",
+          "400df99eae6358a6",
+          "3fd20f5d4ab9c15a",
+          "bff8abd4cc6722ac"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "1/1208925819614629174706176",
+          "bound": "47547/295147905179352825856"
+        },
+        {
+          "width": "3/1208925819614629174706176",
+          "bound": "45600373/302231454903657293676544"
+        }
+      ]
+    },
+    {
+      "limiter": "vanLeer",
+      "method": "ssprk2",
+      "words": [
+        [
+          "bfffc839af2fbf1a",
+          "bfef1e80da6b0676",
+          "3feef6d76f44b686",
+          "400eaf13285d8900",
+          "3fc77a0066e7dfcc",
+          "bff87157f8d526e7"
+        ],
+        [
+          "bfffabb489e76f08",
+          "bfeeb0d2f764a1cc",
+          "3fee77a0a4c031d5",
+          "400e16ce8ef3dc52",
+          "3fd1078ff9b4d012",
+          "bff8a733691b45a2"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "1/604462909807314587353088",
+          "bound": "66345611/604462909807314587353088"
+        },
+        {
+          "width": "3/604462909807314587353088",
+          "bound": "11169813/37778931862957161709568"
+        }
+      ]
+    },
+    {
+      "limiter": "vanLeer",
+      "method": "ssprk3",
+      "words": [
+        [
+          "bfffc843e26db062",
+          "bfef1e7b17a25e00",
+          "3feef6f1b2b50d14",
+          "400eae57eb710972",
+          "3fc78701279a9534",
+          "bff8718766f10cb1"
+        ],
+        [
+          "bfffabbfcb77900d",
+          "bfeeb0cbd67d59bf",
+          "3fee77b852bc1941",
+          "400e160fc4c40656",
+          "3fd10e4bd7c94fe7",
+          "bff8a768f2223057"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "3/302231454903657293676544",
+          "bound": "133145539/604462909807314587353088"
+        },
+        {
+          "width": "13/604462909807314587353088",
+          "bound": "399524993/1208925819614629174706176"
+        }
+      ]
+    },
+    {
+      "limiter": "vanAlbada",
+      "method": "fe",
+      "words": [
+        [
+          "bfffbe4b17e4b17e",
+          "bfef2bceccadc6ec",
+          "3fef04fd1c9e96b6",
+          "400e830b04b4102c",
+          "3fc9bea1e04c4f1d",
+          "bff86c36558560a3"
+        ],
+        [
+          "bfff9d5591147f86",
+          "bfeec4df96c72418",
+          "3fee8b3f445a2ef8",
+          "400de2f2b0df90f5",
+          "3fd2452725080628",
+          "bff89d0970b6295f"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "1/1208925819614629174706176",
+          "bound": "199998401/1208925819614629174706176"
+        },
+        {
+          "width": "3/1208925819614629174706176",
+          "bound": "418637755/1208925819614629174706176"
+        }
+      ]
+    },
+    {
+      "limiter": "vanAlbada",
+      "method": "ssprk2",
+      "words": [
+        [
+          "bfffbe30052226c8",
+          "bfef2ef8307040a2",
+          "3fef08c0b60ae39d",
+          "400ea16d2e8588e0",
+          "3fc7aafd59e9e4c2",
+          "bff866ee45f3790e"
+        ],
+        [
+          "bfff9d3829253492",
+          "bfeec8d000970f08",
+          "3fee90ce3124b8e0",
+          "400e04aa7208032d",
+          "3fd11a117518e1d4",
+          "bff896a03077df2a"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "1/604462909807314587353088",
+          "bound": "27279045/151115727451828646838272"
+        },
+        {
+          "width": "5/1208925819614629174706176",
+          "bound": "60656881/302231454903657293676544"
+        }
+      ]
+    },
+    {
+      "limiter": "vanAlbada",
+      "method": "ssprk3",
+      "words": [
+        [
+          "bfffbe33f149ebfa",
+          "bfef2ef719e30dce",
+          "3fef091eb0e1d02e",
+          "400ea05fbff0f57a",
+          "3fc7bc401f817fa9",
+          "bff867275e079022"
+        ],
+        [
+          "bfff9d3c89240ab7",
+          "bfeec8ce11889994",
+          "3fee9128e3121810",
+          "400e039bb1f95906",
+          "3fd122d94f0b3101",
+          "bff896de975632d4"
+        ]
+      ],
+      "summaries": [
+        {
+          "width": "0/1",
+          "bound": "0/1"
+        },
+        {
+          "width": "11/1208925819614629174706176",
+          "bound": "410038941/604462909807314587353088"
+        },
+        {
+          "width": "13/604462909807314587353088",
+          "bound": "432696401/1208925819614629174706176"
+        }
+      ]
+    }
+  ],
+  "legacy": {
+    "traces": [
+      {
+        "limiter": "none",
+        "method": "fe",
+        "words": [
+          [
+            "bfffc15555555555",
+            "bfef00aaaaaaaaab",
+            "3fef000000000000",
+            "400ed92aaaaaaaab",
+            "3fc5455555555555",
+            "bff8995555555555"
+          ],
+          [
+            "bfff9ec8ccea5ed0",
+            "bfee871cb18612f7",
+            "3fee841c7547b426",
+            "400e51c505bc425f",
+            "3fcf0d243be00000",
+            "bff8e4e5a7eaf684"
+          ]
+        ]
+      },
+      {
+        "limiter": "none",
+        "method": "ssprk2",
+        "words": [
+          [
+            "bfffbe1e223fb426",
+            "bfef06c75c30bda2",
+            "3fef041c7547b426",
+            "400ee52fb066ed0a",
+            "3fc46a7991355555",
+            "bff8983afd404bda"
+          ],
+          [
+            "bfff9af9a040f80c",
+            "bfee8e9a877d3310",
+            "3fee895c87885672",
+            "400e5fdc018ffa1e",
+            "3fce0ad0cbc3f1e2",
+            "bff8e3797c5d0c1c"
+          ]
+        ]
+      },
+      {
+        "limiter": "none",
+        "method": "ssprk3",
+        "words": [
+          [
+            "bfffbe38976d4496",
+            "bfef06bf2276f7b0",
+            "3fef04235bedb6c2",
+            "400ee4f28162f92e",
+            "3fc46d08a7850139",
+            "bff897ff9d04ad78"
+          ],
+          [
+            "bfff9b16ee41e720",
+            "bfee8e90fbb9083a",
+            "3fee896289c79018",
+            "400e5f9b8e517f06",
+            "3fce0d7a2082c22f",
+            "bff8e3383978b324"
+          ]
+        ]
+      },
+      {
+        "limiter": "minmod",
+        "method": "fe",
+        "words": [
+          [
+            "bfffaeaaaaaaaaab",
+            "bfef400000000000",
+            "3fef4aaaaaaaaaab",
+            "400e64aaaaaaaaab",
+            "3fca200000000000",
+            "bff8640000000000"
+          ],
+          [
+            "bfff866780e84bda",
+            "bfeee34cf038e38e",
+            "3feeeb4e1bf684be",
+            "400db99253684bda",
+            "3fd27d1c80000000",
+            "bff89004dbc71c72"
+          ]
+        ]
+      },
+      {
+        "limiter": "minmod",
+        "method": "ssprk2",
+        "words": [
+          [
+            "bfffaf122b92f685",
+            "bfef434cf038e38e",
+            "3fef45f8c6a12f68",
+            "400e873cfe12f685",
+            "3fc7ea3900000000",
+            "bff85e04dbc71c72"
+          ],
+          [
+            "bfff86ea964d605f",
+            "bfeee75bea11fe70",
+            "3feee7b164e1b9ff",
+            "400ddfcc0f53ebe6",
+            "3fd1401c0559dc69",
+            "bff888df4718cc4f"
+          ]
+        ]
+      },
+      {
+        "limiter": "minmod",
+        "method": "ssprk3",
+        "words": [
+          [
+            "bfffaf135f36f1ba",
+            "bfef434980c713bc",
+            "3fef46ddb566a8ae",
+            "400e85c5b98e0938",
+            "3fc800112b60e170",
+            "bff85e4453a10760"
+          ],
+          [
+            "bfff86ebee03d2d8",
+            "bfeee757c2058baa",
+            "3feee89281a719ea",
+            "400dde53012b1362",
+            "3fd14b2f4258861d",
+            "bff8892344b93c98"
+          ]
+        ]
+      },
+      {
+        "limiter": "mc",
+        "method": "fe",
+        "words": [
+          [
+            "bfffd6aaaaaaaaab",
+            "bfef02aaaaaaaaab",
+            "3feed80000000000",
+            "400eac8000000000",
+            "3fc8b00000000000",
+            "bff8830000000000"
+          ],
+          [
+            "bfffbf8aa82aaaab",
+            "bfee8a5d511f425f",
+            "3fee4dedabd92f68",
+            "400e169833fd5ed1",
+            "3fd1bdfa3517b426",
+            "bff8beec7a72f685"
+          ]
+        ]
+      },
+      {
+        "limiter": "mc",
+        "method": "ssprk2",
+        "words": [
+          [
+            "bfffd43552d55556",
+            "bfef0907fbc9ed0a",
+            "3feee1edabd92f68",
+            "400ec05833fd5ed0",
+            "3fc723f46a2f684c",
+            "bff87d6c7a72f685"
+          ],
+          [
+            "bfffbcaadf0ad276",
+            "bfee921d7ced69e2",
+            "3fee59e3fb9c9778",
+            "400e2d5e55a4a503",
+            "3fd0d9725e5f492c",
+            "bff8b851a32de0a9"
+          ]
+        ]
+      },
+      {
+        "limiter": "mc",
+        "method": "ssprk3",
+        "words": [
+          [
+            "bfffd44915afc37a",
+            "bfef08f6955f4636",
+            "3feee1ce99200f58",
+            "400ebfc774bcb2b0",
+            "3fc72c399119c62c",
+            "bff87d3907cd3f3e"
+          ],
+          [
+            "bfffbcc05181aca7",
+            "bfee920a02443e16",
+            "3fee59c177746558",
+            "400e2cc7888cf726",
+            "3fd0ddca352ea5ef",
+            "bff8b81d077bfec4"
+          ]
+        ]
+      },
+      {
+        "limiter": "superbee",
+        "method": "fe",
+        "words": [
+          [
+            "c000000000000000",
+            "bfeecaaaaaaaaaab",
+            "3fee6aaaaaaaaaab",
+            "400ed55555555555",
+            "3fc8555555555555",
+            "bff8855555555555"
+          ],
+          [
+            "bffff9204e84bda1",
+            "bfee3db4da12f685",
+            "3fedb159f97b425f",
+            "400e5519e38e38e3",
+            "3fd16796da12f684",
+            "bff8c4cbbed097b4"
+          ]
+        ]
+      },
+      {
+        "limiter": "superbee",
+        "method": "ssprk2",
+        "words": [
+          [
+            "bffff9204e84bda1",
+            "bfeed85f84bda130",
+            "3fee7c04a425ed0a",
+            "400eea6f38e38e39",
+            "3fc6a483097b425e",
+            "bff882211425ed0a"
+          ],
+          [
+            "bffff136f6de0db0",
+            "bfee4e16df1d5bce",
+            "3fedc59e2596fc73",
+            "400e6c8dede7f9fe",
+            "3fd072d86e89f6aa",
+            "bff8c05ea3d1344a"
+          ]
+        ]
+      },
+      {
+        "limiter": "superbee",
+        "method": "ssprk3",
+        "words": [
+          [
+            "bffff96667dc70c2",
+            "bfeed81a8756902c",
+            "3fee7b87a477a79e",
+            "400eea09c184acce",
+            "3fc6ad4a672401f5",
+            "bff8820cf6a1f4d5"
+          ],
+          [
+            "bffff181b595da6c",
+            "bfee4dcc0f45548c",
+            "3fedc51a4e94b144",
+            "400e6c617c0b38b9",
+            "3fd075ff0a3dd900",
+            "bff8c06824b7bba8"
+          ]
+        ]
+      },
+      {
+        "limiter": "vanLeer",
+        "method": "fe",
+        "words": [
+          [
+            "bfffc925ed097b42",
+            "bfef1a5bc7dea00c",
+            "3feeefe1a8c536fe",
+            "400e95170c0b9f4c",
+            "3fc949745d1745d1",
+            "bff874f9a723f78a"
+          ],
+          [
+            "bfffaccca5b47cbb",
+            "bfeeabaebe5a567d",
+            "3fee6ec843a75205",
+            "400df99eae6358a6",
+            "3fd20f5d4ab9c15a",
+            "bff8abd4cc6722ac"
+          ]
+        ]
+      },
+      {
+        "limiter": "vanLeer",
+        "method": "ssprk2",
+        "words": [
+          [
+            "bfffc839af2fbf1a",
+            "bfef1e80da6b0676",
+            "3feef6d76f44b686",
+            "400eaf13285d8900",
+            "3fc77a0066e7dfcc",
+            "bff87157f8d526e7"
+          ],
+          [
+            "bfffabb489e76f08",
+            "bfeeb0d2f764a1cc",
+            "3fee77a0a4c031d5",
+            "400e16ce8ef3dc52",
+            "3fd1078ff9b4d012",
+            "bff8a733691b45a2"
+          ]
+        ]
+      },
+      {
+        "limiter": "vanLeer",
+        "method": "ssprk3",
+        "words": [
+          [
+            "bfffc843e26db062",
+            "bfef1e7b17a25e00",
+            "3feef6f1b2b50d14",
+            "400eae57eb710972",
+            "3fc78701279a9534",
+            "bff8718766f10cb1"
+          ],
+          [
+            "bfffabbfcb77900d",
+            "bfeeb0cbd67d59bf",
+            "3fee77b852bc1941",
+            "400e160fc4c40656",
+            "3fd10e4bd7c94fe7",
+            "bff8a768f2223057"
+          ]
+        ]
+      },
+      {
+        "limiter": "vanAlbada",
+        "method": "fe",
+        "words": [
+          [
+            "bfffbe4b17e4b17e",
+            "bfef2bceccadc6ec",
+            "3fef04fd1c9e96b6",
+            "400e830b04b4102c",
+            "3fc9bea1e04c4f1d",
+            "bff86c36558560a3"
+          ],
+          [
+            "bfff9d5591147f86",
+            "bfeec4df96c72418",
+            "3fee8b3f445a2ef8",
+            "400de2f2b0df90f5",
+            "3fd2452725080628",
+            "bff89d0970b6295f"
+          ]
+        ]
+      },
+      {
+        "limiter": "vanAlbada",
+        "method": "ssprk2",
+        "words": [
+          [
+            "bfffbe30052226c8",
+            "bfef2ef8307040a2",
+            "3fef08c0b60ae39d",
+            "400ea16d2e8588e0",
+            "3fc7aafd59e9e4c2",
+            "bff866ee45f3790e"
+          ],
+          [
+            "bfff9d3829253492",
+            "bfeec8d000970f08",
+            "3fee90ce3124b8e0",
+            "400e04aa7208032d",
+            "3fd11a117518e1d4",
+            "bff896a03077df2a"
+          ]
+        ]
+      },
+      {
+        "limiter": "vanAlbada",
+        "method": "ssprk3",
+        "words": [
+          [
+            "bfffbe33f149ebfa",
+            "bfef2ef719e30dce",
+            "3fef091eb0e1d02e",
+            "400ea05fbff0f57a",
+            "3fc7bc401f817fa9",
+            "bff867275e079022"
+          ],
+          [
+            "bfff9d3c89240ab7",
+            "bfeec8ce11889994",
+            "3fee9128e3121810",
+            "400e039bb1f95906",
+            "3fd122d94f0b3101",
+            "bff896de975632d4"
+          ]
+        ]
+      }
+    ],
+    "rejections": [],
+    "zero_width_failure": false
+  },
+  "shared": {
+    "traces": [
+      {
+        "limiter": "none",
+        "method": "fe",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "178956971/1208925819614629174706176",
+            "width": "1/1208925819614629174706176"
+          },
+          {
+            "bound": "24855135/151115727451828646838272",
+            "width": "1/604462909807314587353088"
+          }
+        ],
+        "words": [
+          [
+            "bfffc15555555555",
+            "bfef00aaaaaaaaab",
+            "3fef000000000000",
+            "400ed92aaaaaaaab",
+            "3fc5455555555555",
+            "bff8995555555555"
+          ],
+          [
+            "bfff9ec8ccea5ed0",
+            "bfee871cb18612f7",
+            "3fee841c7547b426",
+            "400e51c505bc425f",
+            "3fcf0d243be00000",
+            "bff8e4e5a7eaf684"
+          ]
+        ]
+      },
+      {
+        "limiter": "none",
+        "method": "ssprk2",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "278377511/1208925819614629174706176",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "450380827/1208925819614629174706176",
+            "width": "5/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "bfffbe1e223fb426",
+            "bfef06c75c30bda2",
+            "3fef041c7547b426",
+            "400ee52fb066ed0a",
+            "3fc46a7991355555",
+            "bff8983afd404bda"
+          ],
+          [
+            "bfff9af9a040f80c",
+            "bfee8e9a877d3310",
+            "3fee895c87885672",
+            "400e5fdc018ffa1e",
+            "3fce0ad0cbc3f1e2",
+            "bff8e3797c5d0c1c"
+          ]
+        ]
+      },
+      {
+        "limiter": "none",
+        "method": "ssprk3",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "96482607/604462909807314587353088",
+            "width": "11/1208925819614629174706176"
+          },
+          {
+            "bound": "312854961/302231454903657293676544",
+            "width": "25/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "bfffbe38976d4496",
+            "bfef06bf2276f7b0",
+            "3fef04235bedb6c2",
+            "400ee4f28162f92e",
+            "3fc46d08a7850139",
+            "bff897ff9d04ad78"
+          ],
+          [
+            "bfff9b16ee41e720",
+            "bfee8e90fbb9083a",
+            "3fee896289c79018",
+            "400e5f9b8e517f06",
+            "3fce0d7a2082c22f",
+            "bff8e3383978b324"
+          ]
+        ]
+      },
+      {
+        "limiter": "minmod",
+        "method": "fe",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "178956971/1208925819614629174706176",
+            "width": "1/1208925819614629174706176"
+          },
+          {
+            "bound": "14913081/302231454903657293676544",
+            "width": "3/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "bfffaeaaaaaaaaab",
+            "bfef400000000000",
+            "3fef4aaaaaaaaaab",
+            "400e64aaaaaaaaab",
+            "3fca200000000000",
+            "bff8640000000000"
+          ],
+          [
+            "bfff866780e84bda",
+            "bfeee34cf038e38e",
+            "3feeeb4e1bf684be",
+            "400db99253684bda",
+            "3fd27d1c80000000",
+            "bff89004dbc71c72"
+          ]
+        ]
+      },
+      {
+        "limiter": "minmod",
+        "method": "ssprk2",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "34797189/302231454903657293676544",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "127819027/604462909807314587353088",
+            "width": "5/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "bfffaf122b92f685",
+            "bfef434cf038e38e",
+            "3fef45f8c6a12f68",
+            "400e873cfe12f685",
+            "3fc7ea3900000000",
+            "bff85e04dbc71c72"
+          ],
+          [
+            "bfff86ea964d605f",
+            "bfeee75bea11fe70",
+            "3feee7b164e1b9ff",
+            "400ddfcc0f53ebe6",
+            "3fd1401c0559dc69",
+            "bff888df4718cc4f"
+          ]
+        ]
+      },
+      {
+        "limiter": "minmod",
+        "method": "ssprk3",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "242617395/302231454903657293676544",
+            "width": "5/604462909807314587353088"
+          },
+          {
+            "bound": "591112863/604462909807314587353088",
+            "width": "23/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "bfffaf135f36f1ba",
+            "bfef434980c713bc",
+            "3fef46ddb566a8ae",
+            "400e85c5b98e0938",
+            "3fc800112b60e170",
+            "bff85e4453a10760"
+          ],
+          [
+            "bfff86ebee03d2d8",
+            "bfeee757c2058baa",
+            "3feee89281a719ea",
+            "400dde53012b1362",
+            "3fd14b2f4258861d",
+            "bff8892344b93c98"
+          ]
+        ]
+      },
+      {
+        "limiter": "mc",
+        "method": "fe",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "44739243/604462909807314587353088",
+            "width": "1/1208925819614629174706176"
+          },
+          {
+            "bound": "218725187/1208925819614629174706176",
+            "width": "3/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "bfffd6aaaaaaaaab",
+            "bfef02aaaaaaaaab",
+            "3feed80000000000",
+            "400eac8000000000",
+            "3fc8b00000000000",
+            "bff8830000000000"
+          ],
+          [
+            "bfffbf8aa82aaaab",
+            "bfee8a5d511f425f",
+            "3fee4dedabd92f68",
+            "400e169833fd5ed1",
+            "3fd1bdfa3517b426",
+            "bff8beec7a72f685"
+          ]
+        ]
+      },
+      {
+        "limiter": "mc",
+        "method": "ssprk2",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "159072863/604462909807314587353088",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "243938629/1208925819614629174706176",
+            "width": "1/302231454903657293676544"
+          }
+        ],
+        "words": [
+          [
+            "bfffd43552d55556",
+            "bfef0907fbc9ed0a",
+            "3feee1edabd92f68",
+            "400ec05833fd5ed0",
+            "3fc723f46a2f684c",
+            "bff87d6c7a72f685"
+          ],
+          [
+            "bfffbcaadf0ad276",
+            "bfee921d7ced69e2",
+            "3fee59e3fb9c9778",
+            "400e2d5e55a4a503",
+            "3fd0d9725e5f492c",
+            "bff8b851a32de0a9"
+          ]
+        ]
+      },
+      {
+        "limiter": "mc",
+        "method": "ssprk3",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "652043019/1208925819614629174706176",
+            "width": "5/604462909807314587353088"
+          },
+          {
+            "bound": "1015981695/1208925819614629174706176",
+            "width": "23/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "bfffd44915afc37a",
+            "bfef08f6955f4636",
+            "3feee1ce99200f58",
+            "400ebfc774bcb2b0",
+            "3fc72c399119c62c",
+            "bff87d3907cd3f3e"
+          ],
+          [
+            "bfffbcc05181aca7",
+            "bfee920a02443e16",
+            "3fee59c177746558",
+            "400e2cc7888cf726",
+            "3fd0ddca352ea5ef",
+            "bff8b81d077bfec4"
+          ]
+        ]
+      },
+      {
+        "limiter": "superbee",
+        "method": "fe",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "178956971/1208925819614629174706176",
+            "width": "1/1208925819614629174706176"
+          },
+          {
+            "bound": "298261619/1208925819614629174706176",
+            "width": "3/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "c000000000000000",
+            "bfeecaaaaaaaaaab",
+            "3fee6aaaaaaaaaab",
+            "400ed55555555555",
+            "3fc8555555555555",
+            "bff8855555555555"
+          ],
+          [
+            "bffff9204e84bda1",
+            "bfee3db4da12f685",
+            "3fedb159f97b425f",
+            "400e5519e38e38e3",
+            "3fd16796da12f684",
+            "bff8c4cbbed097b4"
+          ]
+        ]
+      },
+      {
+        "limiter": "superbee",
+        "method": "ssprk2",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "34797189/302231454903657293676544",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "78543817/302231454903657293676544",
+            "width": "5/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "bffff9204e84bda1",
+            "bfeed85f84bda130",
+            "3fee7c04a425ed0a",
+            "400eea6f38e38e39",
+            "3fc6a483097b425e",
+            "bff882211425ed0a"
+          ],
+          [
+            "bffff136f6de0db0",
+            "bfee4e16df1d5bce",
+            "3fedc59e2596fc73",
+            "400e6c8dede7f9fe",
+            "3fd072d86e89f6aa",
+            "bff8c05ea3d1344a"
+          ]
+        ]
+      },
+      {
+        "limiter": "superbee",
+        "method": "ssprk3",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "508373333/604462909807314587353088",
+            "width": "3/302231454903657293676544"
+          },
+          {
+            "bound": "458970015/302231454903657293676544",
+            "width": "27/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "bffff96667dc70c2",
+            "bfeed81a8756902c",
+            "3fee7b87a477a79e",
+            "400eea09c184acce",
+            "3fc6ad4a672401f5",
+            "bff8820cf6a1f4d5"
+          ],
+          [
+            "bffff181b595da6c",
+            "bfee4dcc0f45548c",
+            "3fedc51a4e94b144",
+            "400e6c617c0b38b9",
+            "3fd075ff0a3dd900",
+            "bff8c06824b7bba8"
+          ]
+        ]
+      },
+      {
+        "limiter": "vanLeer",
+        "method": "fe",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "47547/295147905179352825856",
+            "width": "1/1208925819614629174706176"
+          },
+          {
+            "bound": "45600373/302231454903657293676544",
+            "width": "3/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "bfffc925ed097b42",
+            "bfef1a5bc7dea00c",
+            "3feeefe1a8c536fe",
+            "400e95170c0b9f4c",
+            "3fc949745d1745d1",
+            "bff874f9a723f78a"
+          ],
+          [
+            "bfffaccca5b47cbb",
+            "bfeeabaebe5a567d",
+            "3fee6ec843a75205",
+            "400df99eae6358a6",
+            "3fd20f5d4ab9c15a",
+            "bff8abd4cc6722ac"
+          ]
+        ]
+      },
+      {
+        "limiter": "vanLeer",
+        "method": "ssprk2",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "66345611/604462909807314587353088",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "11169813/37778931862957161709568",
+            "width": "3/604462909807314587353088"
+          }
+        ],
+        "words": [
+          [
+            "bfffc839af2fbf1a",
+            "bfef1e80da6b0676",
+            "3feef6d76f44b686",
+            "400eaf13285d8900",
+            "3fc77a0066e7dfcc",
+            "bff87157f8d526e7"
+          ],
+          [
+            "bfffabb489e76f08",
+            "bfeeb0d2f764a1cc",
+            "3fee77a0a4c031d5",
+            "400e16ce8ef3dc52",
+            "3fd1078ff9b4d012",
+            "bff8a733691b45a2"
+          ]
+        ]
+      },
+      {
+        "limiter": "vanLeer",
+        "method": "ssprk3",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "133145539/604462909807314587353088",
+            "width": "3/302231454903657293676544"
+          },
+          {
+            "bound": "399524993/1208925819614629174706176",
+            "width": "13/604462909807314587353088"
+          }
+        ],
+        "words": [
+          [
+            "bfffc843e26db062",
+            "bfef1e7b17a25e00",
+            "3feef6f1b2b50d14",
+            "400eae57eb710972",
+            "3fc78701279a9534",
+            "bff8718766f10cb1"
+          ],
+          [
+            "bfffabbfcb77900d",
+            "bfeeb0cbd67d59bf",
+            "3fee77b852bc1941",
+            "400e160fc4c40656",
+            "3fd10e4bd7c94fe7",
+            "bff8a768f2223057"
+          ]
+        ]
+      },
+      {
+        "limiter": "vanAlbada",
+        "method": "fe",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "199998401/1208925819614629174706176",
+            "width": "1/1208925819614629174706176"
+          },
+          {
+            "bound": "418637755/1208925819614629174706176",
+            "width": "3/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "bfffbe4b17e4b17e",
+            "bfef2bceccadc6ec",
+            "3fef04fd1c9e96b6",
+            "400e830b04b4102c",
+            "3fc9bea1e04c4f1d",
+            "bff86c36558560a3"
+          ],
+          [
+            "bfff9d5591147f86",
+            "bfeec4df96c72418",
+            "3fee8b3f445a2ef8",
+            "400de2f2b0df90f5",
+            "3fd2452725080628",
+            "bff89d0970b6295f"
+          ]
+        ]
+      },
+      {
+        "limiter": "vanAlbada",
+        "method": "ssprk2",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "27279045/151115727451828646838272",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "60656881/302231454903657293676544",
+            "width": "5/1208925819614629174706176"
+          }
+        ],
+        "words": [
+          [
+            "bfffbe30052226c8",
+            "bfef2ef8307040a2",
+            "3fef08c0b60ae39d",
+            "400ea16d2e8588e0",
+            "3fc7aafd59e9e4c2",
+            "bff866ee45f3790e"
+          ],
+          [
+            "bfff9d3829253492",
+            "bfeec8d000970f08",
+            "3fee90ce3124b8e0",
+            "400e04aa7208032d",
+            "3fd11a117518e1d4",
+            "bff896a03077df2a"
+          ]
+        ]
+      },
+      {
+        "limiter": "vanAlbada",
+        "method": "ssprk3",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "410038941/604462909807314587353088",
+            "width": "11/1208925819614629174706176"
+          },
+          {
+            "bound": "432696401/1208925819614629174706176",
+            "width": "13/604462909807314587353088"
+          }
+        ],
+        "words": [
+          [
+            "bfffbe33f149ebfa",
+            "bfef2ef719e30dce",
+            "3fef091eb0e1d02e",
+            "400ea05fbff0f57a",
+            "3fc7bc401f817fa9",
+            "bff867275e079022"
+          ],
+          [
+            "bfff9d3c89240ab7",
+            "bfeec8ce11889994",
+            "3fee9128e3121810",
+            "400e039bb1f95906",
+            "3fd122d94f0b3101",
+            "bff896de975632d4"
+          ]
+        ]
+      }
+    ],
+    "rejections": [
+      [
+        "undecidedSign",
+        2
+      ],
+      [
+        "undecidedSign",
+        2
+      ],
+      [
+        "undecidedSign",
+        1
+      ],
+      [
+        "undecidedSign",
+        2
+      ],
+      [
+        "undecidedSign",
+        2
+      ],
+      [
+        "undecidedSign",
+        1
+      ],
+      [
+        "wordBinding",
+        2
+      ]
+    ],
+    "zero_width_failure": true
+  },
+  "driver_cases": {
+    "sine-none-fe.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "3/1208925819614629174706176",
+        "maximum_bound": "71561487/1208925819614629174706176"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "none",
+        "method": "fe",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567135425217168509,
+            "output": [
+              4605663123839562982,
+              4608785956006662163,
+              4609378424947080328,
+              4607879680267545992,
+              4602746518489617264,
+              13817737180913296128,
+              13825793400831497421,
+              13823592049410242690,
+              4594793361455319834
+            ]
+          },
+          {
+            "dt": 4567135425217168509,
+            "output": [
+              4605568932194231788,
+              4608740676890409907,
+              4609389128024117995,
+              4607933868523373097,
+              4602816171743794023,
+              13817789768108378883,
+              13825808836085176701,
+              13823547164454398380,
+              4594728305077790148
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "15755829/302231454903657293676544",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "71561487/1208925819614629174706176",
+            "width": "3/1208925819614629174706176"
+          }
+        ]
+      }
+    },
+    "sine-none-ssprk2.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "5/1208925819614629174706176",
+        "maximum_bound": "345085527/1208925819614629174706176"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "none",
+        "method": "ssprk2",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567135425217168509,
+            "output": [
+              4605664197473474035,
+              4608785763781259524,
+              4609377463419973756,
+              4607879672774583964,
+              4602747495458220468,
+              13817737145529954740,
+              13825793006460553430,
+              13823592274357723524,
+              4594794074778765024
+            ]
+          },
+          {
+            "dt": 4567135425217168509,
+            "output": [
+              4605571032924574212,
+              4608740351452061268,
+              4609387222477663128,
+              4607933784822011339,
+              4602818155191343431,
+              13817789640810647986,
+              13825808059986351255,
+              13823547610686055250,
+              4594729698823476898
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "166309789/1208925819614629174706176",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "345085527/1208925819614629174706176",
+            "width": "5/1208925819614629174706176"
+          }
+        ]
+      }
+    },
+    "sine-none-ssprk3.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "15/1208925819614629174706176",
+        "maximum_bound": "47352199/302231454903657293676544"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "none",
+        "method": "ssprk3",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567135425217168509,
+            "output": [
+              4605664193761165046,
+              4608785771944302588,
+              4609377466686552636,
+              4607879662910382146,
+              4602747495957407814,
+              13817737138459223279,
+              13825793008625188447,
+              13823592273881915970,
+              4594794071414814062
+            ]
+          },
+          {
+            "dt": 4567135425217168509,
+            "output": [
+              4605571025557458122,
+              4608740367081005919,
+              4609387229762228401,
+              4607933765408634762,
+              4602818155272971218,
+              13817789626390457457,
+              13825808064278890476,
+              13823547609742824846,
+              4594729692242790411
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "47352199/302231454903657293676544",
+            "width": "7/1208925819614629174706176"
+          },
+          {
+            "bound": "34556095/302231454903657293676544",
+            "width": "15/1208925819614629174706176"
+          }
+        ]
+      }
+    },
+    "sine-minmod-fe.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "3/1208925819614629174706176",
+        "maximum_bound": "78850099/604462909807314587353088"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "minmod",
+        "method": "fe",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605665306143082343,
+              4608793010615169070,
+              4609357189570105976,
+              4607882967552917203,
+              4602761846402747252,
+              13817759666540806166,
+              13825764356717952083,
+              13823603003138506142,
+              4594796773310438589
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605572834688571480,
+              4608754924509610239,
+              4609348217638095287,
+              4607938283765536349,
+              4602848192313670395,
+              13817832864528737118,
+              13825751496391133486,
+              13823568917061933631,
+              4594734515265541200
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "75567073/1208925819614629174706176",
+            "width": "1/1208925819614629174706176"
+          },
+          {
+            "bound": "78850099/604462909807314587353088",
+            "width": "3/1208925819614629174706176"
+          }
+        ]
+      }
+    },
+    "sine-minmod-ssprk2.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "3/604462909807314587353088",
+        "maximum_bound": "148778337/1208925819614629174706176"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "minmod",
+        "method": "ssprk2",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605666148720643881,
+              4608792887590859690,
+              4609357008226962402,
+              4607881880395665590,
+              4602763505743158654,
+              13817758693740133857,
+              13825764336613531822,
+              13823603150661491150,
+              4594797179872640550
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605574494858931166,
+              4608754697574944670,
+              4609347855334252176,
+              4607936148046851784,
+              4602851368941139676,
+              13817830725034664108,
+              13825751456962454635,
+              13823569208947933117,
+              4594735333152339546
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "148778337/1208925819614629174706176",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "17703365/151115727451828646838272",
+            "width": "3/604462909807314587353088"
+          }
+        ]
+      }
+    },
+    "sine-minmod-ssprk3.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "15/1208925819614629174706176",
+        "maximum_bound": "97869349/302231454903657293676544"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "minmod",
+        "method": "ssprk3",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605666147675684102,
+              4608792889818610002,
+              4609357008401804519,
+              4607881892905121880,
+              4602763472809736888,
+              13817758676439393230,
+              13825764336742913839,
+              13823603150402906569,
+              4594797178930631225
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605574492768376724,
+              4608754701953752726,
+              4609347855779217405,
+              4607936172537354534,
+              4602851304648070770,
+              13817830692604270072,
+              13825751457191194272,
+              13823569208434372354,
+              4594735331172588370
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "117422063/604462909807314587353088",
+            "width": "7/1208925819614629174706176"
+          },
+          {
+            "bound": "97869349/302231454903657293676544",
+            "width": "15/1208925819614629174706176"
+          }
+        ]
+      }
+    },
+    "sine-mc-fe.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "3/1208925819614629174706176",
+        "maximum_bound": "188353709/1208925819614629174706176"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "mc",
+        "method": "fe",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605659816464220596,
+              4608789850223581479,
+              4609365589959869229,
+              4607889288640359489,
+              4602749063102910085,
+              13817759102040995790,
+              13825776341412089011,
+              13823597416275414271,
+              4594789607702570387
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605562372048063925,
+              4608747550004641188,
+              4609365431108899267,
+              4607951701152084726,
+              4602821842730975091,
+              13817832926489650495,
+              13825775575192294906,
+              13823557440840184481,
+              4594720980459024091
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "100187135/1208925819614629174706176",
+            "width": "1/1208925819614629174706176"
+          },
+          {
+            "bound": "188353709/1208925819614629174706176",
+            "width": "3/1208925819614629174706176"
+          }
+        ]
+      }
+    },
+    "sine-mc-ssprk2.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "5/1208925819614629174706176",
+        "maximum_bound": "86871507/604462909807314587353088"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "mc",
+        "method": "ssprk2",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605660917400390104,
+              4608789200338375164,
+              4609365614962364392,
+              4607888589088939778,
+              4602750330951811002,
+              13817758724720590546,
+              13825776376014112532,
+              13823597412550616574,
+              4594790412469381996
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605564530017376578,
+              4608746275177742432,
+              4609365476382057927,
+              4607950318030649150,
+              4602824342702548878,
+              13817832109902409242,
+              13825775643639222834,
+              13823557433436277691,
+              4594722555595684738
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "109082157/1208925819614629174706176",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "86871507/604462909807314587353088",
+            "width": "5/1208925819614629174706176"
+          }
+        ]
+      }
+    },
+    "sine-mc-ssprk3.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "17/1208925819614629174706176",
+        "maximum_bound": "166434951/1208925819614629174706176"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "mc",
+        "method": "ssprk3",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605660913893096567,
+              4608789202293854924,
+              4609365615266738026,
+              4607888594670052306,
+              4602750317692654686,
+              13817758716230186251,
+              13825776376395836088,
+              13823597412725880782,
+              4594790409431025264
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605564523193523870,
+              4608746279002172427,
+              4609365476997998010,
+              4607950329050576312,
+              4602824316470789079,
+              13817832093264588748,
+              13825775644386571797,
+              13823557433781724796,
+              4594722549683528478
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "166434951/1208925819614629174706176",
+            "width": "1/151115727451828646838272"
+          },
+          {
+            "bound": "155367769/1208925819614629174706176",
+            "width": "17/1208925819614629174706176"
+          }
+        ]
+      }
+    },
+    "sine-superbee-fe.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "1/302231454903657293676544",
+        "maximum_bound": "97663515/1208925819614629174706176"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "superbee",
+        "method": "fe",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605654824299615188,
+              4608794239402838954,
+              4609365789137618386,
+              4607895095266710338,
+              4602737308725255793,
+              13817758537541185413,
+              13825777138123085637,
+              13823600410830786577,
+              4594780452037676831
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605553055031859511,
+              4608755881603163272,
+              4609365789126991597,
+              4607963877705104368,
+              4602797384225886854,
+              13817832248175274627,
+              13825777119526498664,
+              13823563289403883875,
+              4594703260668552685
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "91161381/1208925819614629174706176",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "97663515/1208925819614629174706176",
+            "width": "1/302231454903657293676544"
+          }
+        ]
+      }
+    },
+    "sine-superbee-ssprk2.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "5/1208925819614629174706176",
+        "maximum_bound": "335161413/1208925819614629174706176"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "superbee",
+        "method": "ssprk2",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605656258892287896,
+              4608793366137636206,
+              4609365793971410556,
+              4607894677365449600,
+              4602738101699266884,
+              13817758385563402612,
+              13825777148181214411,
+              13823600336832466272,
+              4594781552574146292
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605555820754492319,
+              4608754197055051892,
+              4609365793962845680,
+              4607962312205206806,
+              4602800427614975724,
+              13817831902864841087,
+              13825777136123697492,
+              13823563147430559634,
+              4594705389856220484
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "180957779/1208925819614629174706176",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "335161413/1208925819614629174706176",
+            "width": "5/1208925819614629174706176"
+          }
+        ]
+      }
+    },
+    "sine-superbee-ssprk3.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "1/75557863725914323419136",
+        "maximum_bound": "31373429/151115727451828646838272"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "superbee",
+        "method": "ssprk3",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605656247943255938,
+              4608793372631181072,
+              4609365795449410559,
+              4607894676908934179,
+              4602738097868856856,
+              13817758376798484646,
+              13825777148828281035,
+              13823600337559549856,
+              4594781545555061109
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605555799792905148,
+              4608754209487650116,
+              4609365795446553839,
+              4607962355437655287,
+              4602800334098435475,
+              13817831883213224826,
+              13825777137470206306,
+              13823563148823072456,
+              4594705376405118251
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "2361819/18889465931478580854784",
+            "width": "7/1208925819614629174706176"
+          },
+          {
+            "bound": "31373429/151115727451828646838272",
+            "width": "1/75557863725914323419136"
+          }
+        ]
+      }
+    },
+    "sine-vanleer-fe.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "1/302231454903657293676544",
+        "maximum_bound": "15957629/151115727451828646838272"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "vanLeer",
+        "method": "fe",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605660683673551199,
+              4608792109578734545,
+              4609362523180764070,
+              4607887412701439597,
+              4602752858081339099,
+              13817759274443352705,
+              13825772063566024485,
+              13823600393538300218,
+              4594789997090507558
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605563977097743369,
+              4608752597406289137,
+              4609358944574925086,
+              4607947531484035942,
+              4602830045390882534,
+              13817833028537976094,
+              13825766880465858438,
+              13823563573360741836,
+              4594721597660244053
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "15957629/151115727451828646838272",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "55881565/604462909807314587353088",
+            "width": "1/302231454903657293676544"
+          }
+        ]
+      }
+    },
+    "sine-vanleer-ssprk2.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "3/604462909807314587353088",
+        "maximum_bound": "31682995/302231454903657293676544"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "vanLeer",
+        "method": "ssprk2",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605661719925229826,
+              4608791724039199139,
+              4609362371695377301,
+              4607886504254915386,
+              4602754432281764724,
+              13817758775744753345,
+              13825772028650894298,
+              13823600478810895252,
+              4594790721069991976
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605566015846137790,
+              4608751869208882679,
+              4609358624288021841,
+              4607945722904014973,
+              4602833143076239282,
+              13817831938592485428,
+              13825766809945650914,
+              13823563744547949492,
+              4594723019828394348
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "95851007/1208925819614629174706176",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "31682995/302231454903657293676544",
+            "width": "3/604462909807314587353088"
+          }
+        ]
+      }
+    },
+    "sine-vanleer-ssprk3.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "17/1208925819614629174706176",
+        "maximum_bound": "460298725/1208925819614629174706176"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "vanLeer",
+        "method": "ssprk3",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605661716487853066,
+              4608791727634933838,
+              4609362371931735379,
+              4607886514636799528,
+              4602754405670825802,
+              13817758765074581646,
+              13825772029309463798,
+              13823600478715163859,
+              4594790718006943848
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605566009042063762,
+              4608751876339824848,
+              4609358624882846484,
+              4607945743524772879,
+              4602833090058953954,
+              13817831917876769263,
+              13825766811235750692,
+              13823563744352500402,
+              4594723013815219203
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "206397415/1208925819614629174706176",
+            "width": "7/1208925819614629174706176"
+          },
+          {
+            "bound": "460298725/1208925819614629174706176",
+            "width": "17/1208925819614629174706176"
+          }
+        ]
+      }
+    },
+    "sine-vanalbada-fe.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "1/302231454903657293676544",
+        "maximum_bound": "148988905/1208925819614629174706176"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "vanAlbada",
+        "method": "fe",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605661667739158937,
+              4608795038394686836,
+              4609358736042499695,
+              4607885820454934301,
+              4602756078320608571,
+              13817759417428388230,
+              13825766938433702496,
+              13823603947952052754,
+              4594789785969434370
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605565786515475494,
+              4608758628797464997,
+              4609351408659906028,
+              4607944003186879219,
+              4602836908186002626,
+              13817833064162649229,
+              13825756676369419535,
+              13823570699314366593,
+              4594721050715879377
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "13832131/151115727451828646838272",
+            "width": "1/604462909807314587353088"
+          },
+          {
+            "bound": "148988905/1208925819614629174706176",
+            "width": "1/302231454903657293676544"
+          }
+        ]
+      }
+    },
+    "sine-vanalbada-ssprk2.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "7/1208925819614629174706176",
+        "maximum_bound": "91907251/604462909807314587353088"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "vanAlbada",
+        "method": "ssprk2",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605662624634095888,
+              4608794739734787069,
+              4609358603737867772,
+              4607884740106337025,
+              4602757863679324770,
+              13817758793557089912,
+              13825766926602674846,
+              13823604041787707630,
+              4594790447597809638
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605567676666043312,
+              4608758054731326635,
+              4609351139360925334,
+              4607941869531112124,
+              4602840385527497028,
+              13817831700216058140,
+              13825756652430730131,
+              13823570885525234212,
+              4594722357512485059
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "74494453/1208925819614629174706176",
+            "width": "3/1208925819614629174706176"
+          },
+          {
+            "bound": "91907251/604462909807314587353088",
+            "width": "7/1208925819614629174706176"
+          }
+        ]
+      }
+    },
+    "sine-vanalbada-ssprk3.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "9/604462909807314587353088",
+        "maximum_bound": "184774711/604462909807314587353088"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "vanAlbada",
+        "method": "ssprk3",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605662621296247948,
+              4608794743777952150,
+              4609358603214517302,
+              4607884755442621605,
+              4602757827327383312,
+              13817758782035434802,
+              13825766926820788851,
+              13823604041834177400,
+              4594790444515686145
+            ]
+          },
+          {
+            "dt": 4567322946792469381,
+            "output": [
+              4605567670004926737,
+              4608758062712624188,
+              4609351138422015530,
+              4607941899687868731,
+              4602840314066315139,
+              13817831678253397896,
+              13825756652839781840,
+              13823570885619029582,
+              4594722351451557968
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "153865511/1208925819614629174706176",
+            "width": "1/151115727451828646838272"
+          },
+          {
+            "bound": "184774711/604462909807314587353088",
+            "width": "9/604462909807314587353088"
+          }
+        ]
+      }
+    },
+    "plateau-vanleer.json": {
+      "driver": {
+        "status": "rejected",
+        "reason": "undecided-sign",
+        "step": 2,
+        "maximum_width": null,
+        "maximum_bound": null
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "vanLeer",
+        "method": "fe",
+        "dx": 4595172819793696085,
+        "initial": [
+          4599075939470750515,
+          4599075939470750515,
+          4599075939470750515,
+          4599075939470750515,
+          4599075939470750515,
+          4604480259023595110
+        ],
+        "count": 3,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4584235506412939167,
+            "output": [
+              4599847985121156886,
+              4599075939470750515,
+              4599075939470750515,
+              4599075939470750515,
+              4599204613745818243,
+              4604029899060858060
+            ]
+          },
+          {
+            "dt": 4584235506412939167,
+            "output": [
+              4600436081508422898,
+              4599081070353230702,
+              4599075939470750515,
+              4599075939487839785,
+              4599281363247518846,
+              4603694910666590024
+            ]
+          },
+          {
+            "dt": 4584235506412939167,
+            "output": [
+              4600902910412379434,
+              4599099614340069009,
+              4599075940507644287,
+              4599075939624983390,
+              4599326777690436932,
+              4603429516412714872
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "reason": "undecidedSign",
+        "status": "rejected",
+        "step": 2
+      }
+    },
+    "plateau-vanalbada.json": {
+      "driver": {
+        "status": "rejected",
+        "reason": "undecided-sign",
+        "step": 2,
+        "maximum_width": null,
+        "maximum_bound": null
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "vanAlbada",
+        "method": "fe",
+        "dx": 4595172819793696085,
+        "initial": [
+          4599075939470750515,
+          4599075939470750515,
+          4599075939470750515,
+          4599075939470750515,
+          4599075939470750515,
+          4604480259023595110
+        ],
+        "count": 3,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4584235506412939167,
+            "output": [
+              4599847985121156886,
+              4599075939470750515,
+              4599075939470750515,
+              4599075939470750515,
+              4599204613745818243,
+              4604029899060858060
+            ]
+          },
+          {
+            "dt": 4584235506412939167,
+            "output": [
+              4600428176516335971,
+              4599095046032584271,
+              4599075939470750515,
+              4599075949314526016,
+              4599286543786258038,
+              4603689280140243992
+            ]
+          },
+          {
+            "dt": 4584235506412939167,
+            "output": [
+              4600884163926699239,
+              4599126502341408295,
+              4599076444684824361,
+              4599075973984488956,
+              4599338594493859785,
+              4603419267984831079
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "reason": "undecidedSign",
+        "status": "rejected",
+        "step": 2
+      }
+    },
+    "scope-first-order.json": {
+      "driver": {
+        "status": "out-of-scope",
+        "reason": "requires-muscl-reconstruction",
+        "step": null,
+        "maximum_width": null,
+        "maximum_bound": null
+      },
+      "replayed": false
+    },
+    "scope-weno.json": {
+      "driver": {
+        "status": "out-of-scope",
+        "reason": "weno-out-of-scope",
+        "step": null,
+        "maximum_width": null,
+        "maximum_bound": null
+      },
+      "replayed": false
+    },
+    "scope-widths.json": {
+      "driver": {
+        "status": "out-of-scope",
+        "reason": "requires-uniform-mesh",
+        "step": null,
+        "maximum_width": null,
+        "maximum_bound": null
+      },
+      "replayed": false
+    },
+    "scope-euler.json": {
+      "driver": {
+        "status": "out-of-scope",
+        "reason": "requires-burgers-model",
+        "step": null,
+        "maximum_width": null,
+        "maximum_bound": null
+      },
+      "replayed": false
+    },
+    "default-limiter.json": {
+      "driver": {
+        "status": "accepted",
+        "reason": null,
+        "step": null,
+        "maximum_width": "15/1208925819614629174706176",
+        "maximum_bound": "47352199/302231454903657293676544"
+      },
+      "replayed": true,
+      "trace": {
+        "limiter": "none",
+        "method": "ssprk3",
+        "dx": 4592670820000712476,
+        "initial": [
+          4605759462752716282,
+          4608830850672109141,
+          4609365798815829516,
+          4607825477025794831,
+          4602678819172646913,
+          13817684522951530596,
+          13825777176835930158,
+          13823637384261048668,
+          4594859844479739900
+        ],
+        "count": 2,
+        "widthBudget": [
+          1,
+          72057594037927936
+        ],
+        "errorBudget": [
+          1,
+          17592186044416
+        ],
+        "steps": [
+          {
+            "dt": 4567135425217168509,
+            "output": [
+              4605664193761165046,
+              4608785771944302588,
+              4609377466686552636,
+              4607879662910382146,
+              4602747495957407814,
+              13817737138459223279,
+              13825793008625188447,
+              13823592273881915970,
+              4594794071414814062
+            ]
+          },
+          {
+            "dt": 4567135425217168509,
+            "output": [
+              4605571025557458122,
+              4608740367081005919,
+              4609387229762228401,
+              4607933765408634762,
+              4602818155272971218,
+              13817789626390457457,
+              13825808064278890476,
+              13823547609742824846,
+              4594729692242790411
+            ]
+          }
+        ]
+      },
+      "shared": {
+        "status": "accepted",
+        "summaries": [
+          {
+            "bound": "0/1",
+            "width": "0/1"
+          },
+          {
+            "bound": "47352199/302231454903657293676544",
+            "width": "7/1208925819614629174706176"
+          },
+          {
+            "bound": "34556095/302231454903657293676544",
+            "width": "15/1208925819614629174706176"
+          }
+        ]
+      }
+    }
+  },
+  "legacy_driver_comparison": "passed"
+}

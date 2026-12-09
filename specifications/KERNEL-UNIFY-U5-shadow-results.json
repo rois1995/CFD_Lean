@@ -1,0 +1,45 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U5-shadow-amendment.md",
+  "freeze_revision": "28b2d0733a0d62c498ac37745bd0507586ce27a8",
+  "status": "accepted",
+  "ledger": "reviews/KERNEL-UNIFY/KERNEL-UNIFY-U5-shadow-bindings.json",
+  "results": [
+    {
+      "id": "KU5-A",
+      "claim": "Fixed-grid scalar rounding and checked sign agree with the shared FV producer.",
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        12,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Shadow.floorPoint_bounds",
+        "CFDLean.Exec.E1.Shadow.floorPoint_decode",
+        "CFDLean.Exec.E1.Shadow.checkedSign_agrees",
+        "CFDLean.Exec.E1.Shadow.produce_uses_shared_tableau"
+      ]
+    },
+    {
+      "id": "KU5-S",
+      "claim": "Fixed-mesh Burgers FE and SSPRK3 certify every native prefix via the supplied shadow centers.",
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Shadow.check_sound"
+      ]
+    }
+  ],
+  "accepted_revision": "662743581f04ae697b8bc3681b722028b710ddaf",
+  "acceptance": "reviews/KERNEL-UNIFY/U5-Shadow-Acceptance.md"
+}

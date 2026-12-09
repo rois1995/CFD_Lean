@@ -53,6 +53,7 @@ nav:
       - Time integrator: guides/time-integrator.md
       - Executable kernel: guides/executable-kernel.md
       - Saved solver runs: guides/run-output.md
+      - Case files: guides/case-files.md
       - Proof certificate: guides/proof-certificate.md
       - Proposal to acceptance: guides/proposal-to-acceptance.md
       - Lean performance: LEAN_PERFORMANCE.md

@@ -1,0 +1,42 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U5-E1W-B-pin-amendment.md",
+  "freeze_revision": "1a78f2726ca921ae25b2387381d98396ce88556f",
+  "status": "accepted",
+  "accepted_revision": "acb6fd1c2bd2f4a77bf7d9d44aeca5e4a5244b70",
+  "acceptance": "reviews/KERNEL-UNIFY/U5-E1W-B-Acceptance.md",
+  "ledger": "specifications/KERNEL-UNIFY-U5-E1W-B-bindings.json",
+  "results": [
+    {
+      "id": "KU5-R",
+      "claim": "Model-independent restart radius recurrence and the qualified Burgers prefix bound.",
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.RestartRadius.advance_sound",
+        "CFDLean.Exec.E1.Restart.checkRestart_sound"
+      ]
+    },
+    {
+      "id": "KU5-P",
+      "claim": "The successor preserves the whole dependent E1W-B checker result.",
+      "principles": [
+        1,
+        2,
+        7,
+        12,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Restart.checkRestart_eq"
+      ]
+    }
+  ]
+}

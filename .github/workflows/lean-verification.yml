@@ -39,6 +39,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           python3 -m unittest discover -s .github/scripts
+          python3 .github/scripts/check_proposals.py "$BASE_SHA" HEAD
           docs_only=$(python3 .github/scripts/check_docs.py "$BASE_SHA" "$HEAD_SHA")
           echo "Documentation fast path: $docs_only" >&2
           echo "only=$docs_only" >> "$GITHUB_OUTPUT"
@@ -84,23 +85,70 @@ jobs:
       - name: Check the native fv1d and fv2d drivers and reference fixtures
         if: steps.docs.outputs.only != 'true'
         run: |
-          ~/.elan/bin/lake build --wfail fv1d fv2d
+          ~/.elan/bin/lake build --wfail fv1d fv2d fv1dStageReplay CFDLean.Exec.FixedMeshFixtures
+          ./.lake/build/bin/fv1dStageReplay
+          ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DDriverStageReplay.lean
+          ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DIndexedCaseReplay.lean
+          ./.lake/build/bin/fv1d --case cases/burgers-sine-e1s.json --cells 8
+          ./.lake/build/bin/fv1d --case cases/euler-density-wave-vanleer.json
           python3 scripts/test_fv1d.py -v
+          ~/.elan/bin/lake build --wfail caseCheck
+          python3 scripts/test_case_file.py -v
+          python3 scripts/test_case_runs.py -v
+          ./.lake/build/bin/fv2d --case cases/advection2d-sine-cosine-sheared-bj.json --cells 8
           python3 scripts/test_fv2d.py -v
+          python3 scripts/test_fv2d_burgers.py -v
           python3 scripts/test_run_output.py -v
           python3 -m unittest discover -s tools -v
+      - name: Replay native U2 baseline bytes
+        if: steps.docs.outputs.only != 'true'
+        id: u2-native-replay
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/cfdlean-u2-baseline"
+          git worktree add --detach "$baseline" c376a0b3f3aefc415a21c23bd97d29cb7f965001
+          cmp lean-toolchain "$baseline/lean-toolchain"
+          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          mkdir -p "$baseline/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
+          (cd "$baseline" && ~/.elan/bin/lake build --wfail fv2d)
+          python3 scripts/replay_u2_native.py "$baseline/.lake/build/bin/fv2d" .lake/build/bin/fv2d "$(git rev-parse HEAD)" \
+            | tee "$RUNNER_TEMP/u2-native-replay.jsonl"
+      - name: Upload the U2 native replay report
+        if: ${{ always() && (steps.u2-native-replay.outcome == 'success' || steps.u2-native-replay.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u2-native-replay
+          path: ${{ runner.temp }}/u2-native-replay.jsonl
+      - name: Replay accepted native certificates
+        if: steps.docs.outputs.only != 'true'
+        uses: ./.github/actions/certificate-replay
+        with:
+          base: ${{ github.event.pull_request.base.sha || github.event.before }}
       - name: Check proposed arithmetic and finite-volume controls
         if: steps.docs.outputs.only != 'true'
         run: |
-          ~/.elan/bin/lake build --wfail ReviewCases e1NativeReplay e1TrajectoryReplay e1PropagationReplay
+          ~/.elan/bin/lake build --wfail ReviewCases e1TrajectoryReplay
           ~/.elan/bin/lean --version
-          sha256sum .lake/build/bin/e1NativeReplay
-          .lake/build/bin/e1NativeReplay
           sha256sum .lake/build/bin/e1TrajectoryReplay
           .lake/build/bin/e1TrajectoryReplay
-          sha256sum .lake/build/bin/e1PropagationReplay
-          .lake/build/bin/e1PropagationReplay
-          python3 benchmarks/ReviewCases/e1p_propagation_oracle.py
+          python3 benchmarks/ReviewCases/fixed_mesh_linear_oracle.py
+          python3 benchmarks/ReviewCases/periodic_mesh_oracle.py
+          python3 benchmarks/ReviewCases/lr_periodic_seam_oracle.py
+          python3 benchmarks/ReviewCases/md_muscl_oracle.py
+          python3 benchmarks/ReviewCases/md_muscl_exec_oracle.py
+          python3 benchmarks/ReviewCases/md_burgers_2d_oracle.py
+          python3 benchmarks/ReviewCases/u2_coupled_snapshots.py
+          e1e_cases=$(mktemp -d)
+          python3 benchmarks/ReviewCases/e1e_euler_oracle.py --measure --write-cases "$e1e_cases"
+          for case_file in "$e1e_cases"/*.json; do
+            ./.lake/build/bin/fv1d --case "$case_file"
+          done
+          python3 benchmarks/ReviewCases/fv1d_unified_oracle.py
+          PATH="$HOME/.elan/bin:$PATH" python3 benchmarks/ReviewCases/fv1d_unified_physical_reference.py
+          git rev-parse HEAD
+          uname -sm
+          sha256sum .lake/build/bin/e1IntervalReplay
       - name: Build Burgers modules
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Schemes.Burgers.Controls CFDLean.Schemes.Burgers.GridControls CFDLean.Schemes.Burgers.StabilityControls CFDLean.Schemes.Burgers.SSPControls CFDLean.Schemes.Burgers.MusclControls CFDLean.Schemes.Burgers.LimiterControls CFDLean.Entropy.Scalar.Controls CFDLean.Discrete.Periodic.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformControls CFDLean.Schemes.Euler.NonuniformControls CFDLean.Exec.NonuniformControls CFDLean.Exec.NonuniformKernelSmoke
@@ -130,11 +178,12 @@ jobs:
       - name: Run the Burgers and shared-kernel smoke cases
         if: steps.docs.outputs.only != 'true'
         run: |
-          ./.lake/build/bin/fv1d --model burgers 200 200 0.4
+          ./.lake/build/bin/fv1d --case cases/burgers-sine.json
           ~/.elan/bin/lake env lean --run scripts/FV1DSmoke.lean
-          ./.lake/build/bin/fv1d --model burgers 200 200 0.12 --muscl
-          ./.lake/build/bin/fv1d --model burgers 200 200 0.12 --limiter vanleer
-          ./.lake/build/bin/fv1d --model burgers 200 200 0.15 --limiter minmod
+          ./.lake/build/bin/fv1d --case cases/burgers-sine-unlimited-fixed.json
+          ./.lake/build/bin/fv1d --case cases/burgers-sine-unlimited-time.json
+          ./.lake/build/bin/fv1d --case cases/burgers-sine-vanleer-smoke.json
+          ./.lake/build/bin/fv1d --case cases/burgers-sine-minmod-smoke.json
       - name: Audit axioms and unsafe dependency closure
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake env lean -DwarningAsError=true KernelAudit.lean

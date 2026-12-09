@@ -1,0 +1,31 @@
+{
+  "scope": "specifications/KERNEL-UNIFY-U3-E1M-pin-amendment.md",
+  "status": "accepted",
+  "freeze_revision": "7ad2a3c2523191872b2e7cecaa66fd13dd1b6db9",
+  "results": [
+    {
+      "id": "U3-E1M-B",
+      "claim": "An accepted limiter observation gives the shared Forward Euler words and exact-real per-cell budget for every limiter.",
+      "declarations": [
+        "CFDLean.Exec.E1.E1M.checkSharedLimiterStep_sound"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ],
+      "controls": [
+        "benchmarks/E1SharedLimiterReplay.lean",
+        "evidence/E1/u3-shared-limiter-native-replay.json"
+      ]
+    }
+  ],
+  "accepted_revision": "755bef0d8ae0d2b3539034203672c078192292a6",
+  "acceptance": "reviews/KERNEL-UNIFY/U3-E1M-Acceptance.md"
+}

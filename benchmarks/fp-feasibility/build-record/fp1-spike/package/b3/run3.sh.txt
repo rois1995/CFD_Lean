@@ -1,0 +1,11 @@
+#!/bin/bash
+S=<scratch>
+cd $S/fpspike/cfd/fp; B=$S/b3; export LEAN_NUM_THREADS=2
+for C in route routeset; do
+  LOG=$B/logs/b33-comparator-$C.log
+  { echo "command: lake comparator --paranoid --config b3-$C.comparator.json (timeout 1800 s)"; cat b3-$C.comparator.json; } > $LOG
+  start=$(date +%s)
+  /usr/bin/time -f "time %e s peak %M kB exit %x" -a -o $LOG timeout 1800 systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0 nice -n 19 lake comparator --paranoid --config b3-$C.comparator.json 2>&1 | while IFS= read -r line; do echo "+$(( $(date +%s) - start ))s $line"; done >> $LOG
+  echo "end $(date -Is) b33 $C: $(grep -cE 'kernel accepts' $LOG) accepts; $(tail -1 $LOG)" >> $B/logs/progress.txt
+done
+echo DONE-3 >> $B/logs/progress.txt

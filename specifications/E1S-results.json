@@ -1,0 +1,46 @@
+{
+  "scope": "specifications/E1S-ssprk3-proposal.md",
+  "status": "accepted",
+  "acceptance": "reviews/E1S/Acceptance.md",
+  "review": "reviews/E1S/Contract_Freeze.md",
+  "results": [
+    {
+      "id": "E1S-1",
+      "claim": "Stage-wise Euler and affine checks give a local weighted L1 budget including represented coefficient error",
+      "declarations": [
+        "CFDLean.Exec.E1.SSPRK3.step_words",
+        "CFDLean.Exec.E1.SSPRK3.local_bound"
+      ]
+    },
+    {
+      "id": "E1S-2",
+      "claim": "Exact SSPRK3 retains the shared box and contracts L1 under the E1P CFL",
+      "declarations": [
+        "CFDLean.Burgers.Rusanov.ssprk3Stages_mem_sharedBox",
+        "CFDLean.Burgers.Rusanov.ssprk3Step_mem_sharedBox",
+        "CFDLean.Burgers.Rusanov.ssprk3Step_monotoneOn",
+        "CFDLean.Burgers.Rusanov.ssprk3Step_l1_contraction"
+      ]
+    },
+    {
+      "id": "E1S-3",
+      "claim": "Weighted L1 prefix enclosure and per-cell corollary for represented variable timesteps",
+      "declarations": [
+        "CFDLean.Exec.E1.SSPRK3.propagation_bound",
+        "CFDLean.Exec.E1.cell_error_le"
+      ]
+    },
+    {
+      "id": "E1S-4",
+      "claim": "Sound fail-closed SSPRK3 trace checker and native structured-run evidence",
+      "declarations": [
+        "CFDLean.Exec.E1.SSPRK3.checkTrace_sound"
+      ],
+      "proposal_oracle": "benchmarks/ReviewCases/e1s_ssprk3_oracle.py",
+      "controls": [
+        "benchmarks/E1SSPRK3Replay.lean",
+        "scripts/test_run_output.py"
+      ]
+    }
+  ]
+}

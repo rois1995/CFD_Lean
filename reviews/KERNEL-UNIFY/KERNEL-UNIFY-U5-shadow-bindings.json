@@ -1,0 +1,18 @@
+{
+  "freeze_revision": "28b2d0733a0d62c498ac37745bd0507586ce27a8",
+  "baseline_revision": "31ef80bdf583388bc9c2a4ea49b1c72aed7b949a",
+  "source_revision": "c85e81360c2ae1bb903c2260dc08fbc564e0657d",
+  "run_id": 48155723333,
+  "provenance": "evidence/E1/u5-shadow-replay.json",
+  "replay_sha256": "d7d1a1a249292b6d39b224caf7af363f72c2537aac076db0ee639714556eef15",
+  "active_sha256": {
+    ".github/workflows/u5-shadow-replay.yml": "5da3b56027ff84f2ef99cd2543dabcc338860d559492ecc18fea9a55eebfc8a1",
+    "CFDLean.lean": "c37740ac8dc63b8ee28ec7d3140918d0bfa825c58bb3eb915dd3c77b81709e6a",
+    "CFDLean/Exec/E1/ShadowBurgers.lean": "330bee774eb64fbb3b84c8e6e862e7e1f6d60b48535aff54664fa19d223b8ef7",
+    "CFDLean/Exec/E1/ShadowScalar.lean": "6c02b559dfef8b3e591c0b807112d67401dd292ee523926ab8019c91a758cdc2",
+    "benchmarks/E1ShadowBurgersReplay.lean": "00fe38717e3b39949947d67919f74506af6fefeaafd19237865fb402b469dab5",
+    "benchmarks/ReviewCases/u5_shadow_burgers_oracle.py": "712723838f6d38bf532def4182b5ed19d8a279cc67c335f5254c7b6e8be5c65f",
+    "lakefile.toml": "2a8bb8b775be53547bde39ccbdc6958d546bc9739fa495da7966418c1e39e209",
+    "scripts/replay_u5_shadow.py": "769af96e43a519fc77bda969ee6541e7a43596e448a2ab27c9a21663c4471767"
+  }
+}

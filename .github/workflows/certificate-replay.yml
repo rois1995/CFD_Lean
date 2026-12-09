@@ -1,0 +1,353 @@
+name: Certificate replay
+
+on:
+  pull_request:
+    branches: [develop, 'feat/**', 'proposal/**']
+    paths:
+      - '.github/workflows/certificate-replay.yml'
+      - '.github/actions/certificate-replay/**'
+      - 'CFDLean/Exec/**'
+      - 'CFDLean/Time/**'
+      - 'CFDLean/Schemes/**'
+      - 'CFDLean.lean'
+      - 'FV*.lean'
+      - 'Driver.lean'
+      - 'RunOutput.lean'
+      - 'CaseFile.lean'
+      - 'CaseFile/**'
+      - 'cases/**'
+      - 'benchmarks/**'
+      - 'scripts/replay_e1*.py'
+      - 'scripts/replay_u5*.py'
+      - 'specifications/E1*-results.json'
+      - 'specifications/KERNEL-UNIFY-U5-*-bindings.json'
+      - 'references/E1*.md'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: certificate-replay-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    # Integration runs the same action on PRs under its required check.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - uses: ./.github/actions/certificate-replay
+        with:
+          base: ${{ github.event.before }}
+  restart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build and replay the compiled checker
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          mkdir e1w-b-compiled
+          lake build --wfail +E1WBReplay
+          lake build --wfail e1WBReplay e1SharedWBReplay
+          {
+            git rev-parse HEAD
+            lean --version
+            uname -sm
+            lscpu | awk -F: '/^Model name/ {print $2}'
+            sha256sum .lake/build/bin/e1WBReplay .lake/build/bin/e1SharedWBReplay
+          } | tee e1w-b-compiled/environment.txt
+          python3 benchmarks/ReviewCases/e1w_b_burgers_oracle.py
+          python3 benchmarks/ReviewCases/e1w_b_compiled_replay.py --write-words e1w-b-compiled/words.txt
+          .lake/build/bin/e1WBReplay e1w-b-compiled/words.txt > e1w-b-compiled/prefixes.txt
+          .lake/build/bin/e1SharedWBReplay e1w-b-compiled/words.txt > e1w-b-compiled/shared-prefixes.txt
+          python3 benchmarks/ReviewCases/e1w_b_compiled_replay.py --compare e1w-b-compiled/prefixes.txt \
+            | tee e1w-b-compiled/results.txt
+          python3 scripts/replay_e1_shared_restart.py e1w-b-compiled "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: e1w-b-compiled-replay
+          path: e1w-b-compiled
+          if-no-files-found: error
+  limiter-cost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check paired replay scope
+        id: scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null && \
+            git diff --quiet "$BASE_SHA" HEAD -- \
+            .github/workflows/certificate-replay.yml lean-toolchain lake-manifest.json \
+            CFDLean/Exec/E1/BurgersIntervalRelation.lean CFDLean/Exec/E1/SharedIntervalLimiter.lean \
+            CFDLean/Exec/FV/TableauRelation.lean FVMain.lean \
+            benchmarks/E1DirectIntervalLimiterReplay.lean scripts/replay_u5_e1im.py; then
+            exit 0
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        if: steps.scope.outputs.run == 'true'
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Run the paired E1I-M qualification
+        if: steps.scope.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          ulimit -v 16777216
+          revision=$(PYTHONPATH=scripts python3 -c 'from replay_u5_e1im import BASELINE; print(BASELINE)')
+          baseline="$RUNNER_TEMP/cfdlean-u5-e1im-baseline"
+          git worktree add --detach "$baseline" "$revision"
+          cmp lean-toolchain "$baseline/lean-toolchain"
+          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          mkdir -p "$baseline/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
+          cp benchmarks/E1DirectIntervalLimiterReplay.lean "$baseline/benchmarks/"
+          PYTHONPATH=scripts python3 -c 'from replay_u5_e1im import REGISTRATION; import sys; sys.stdout.buffer.write(REGISTRATION)' >> "$baseline/lakefile.toml"
+          lake build --wfail e1IntervalLimiterReplay e1SharedIntervalLimiterReplay fv1d e1DirectIntervalLimiterReplay
+          (cd "$baseline" && lake build --wfail e1IntervalLimiterReplay e1SharedIntervalLimiterReplay fv1d e1DirectIntervalLimiterReplay)
+          python3 scripts/replay_u5_e1im.py "$baseline" > "$RUNNER_TEMP/u5-e1i-m-paired-replay.json"
+      - name: Upload the U5 E1I-M paired replay
+        if: always() && steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u5-e1i-m-paired-replay
+          path: ${{ runner.temp }}/u5-e1i-m-paired-replay.json
+          if-no-files-found: ignore
+  restart-paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check paired replay scope
+        id: scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null && \
+            git diff --quiet "$BASE_SHA" HEAD -- \
+            .github/workflows/certificate-replay.yml lean-toolchain lake-manifest.json \
+            CFDLean/Exec/RestartRadius.lean CFDLean/Exec/E1/RestartChecker.lean \
+            CFDLean/Exec/E1/RestartSoundness.lean scripts/replay_u5_e1wb.py; then
+            exit 0
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        if: steps.scope.outputs.run == 'true'
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Run the paired E1W-B qualification
+        if: steps.scope.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          ulimit -v 16777216
+          revision=$(PYTHONPATH=scripts python3 -c 'from replay_u5_e1wb import BASELINE; print(BASELINE)')
+          baseline="$RUNNER_TEMP/cfdlean-u5-e1wb-baseline"
+          report="$RUNNER_TEMP/u5-e1wb-replay"
+          mkdir "$report"
+          git worktree add --detach "$baseline" "$revision"
+          cmp lean-toolchain "$baseline/lean-toolchain"
+          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          mkdir -p "$baseline/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
+          lake build --wfail e1SharedWBReplay
+          (cd "$baseline" && lake build --wfail e1SharedWBReplay)
+          python3 benchmarks/ReviewCases/e1w_b_compiled_replay.py --write-words "$report/words.txt"
+          "$baseline/.lake/build/bin/e1SharedWBReplay" "$report/words.txt" > "$report/baseline-prefixes.txt"
+          .lake/build/bin/e1SharedWBReplay "$report/words.txt" > "$report/candidate-prefixes.txt"
+          python3 scripts/replay_u5_e1wb.py "$report" "$baseline"
+      - name: Upload the U5 E1W-B paired replay
+        if: always() && steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u5-e1w-b-paired-replay
+          path: |
+            ${{ runner.temp }}/u5-e1wb-replay/u5-e1w-b-paired-replay.json
+            ${{ runner.temp }}/u5-e1wb-replay/native-outputs.tar.gz
+          if-no-files-found: warn
+  generic-interval-qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Run the generic fixture and compiled interval regression controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          ulimit -v 16777216
+          lake build --wfail CFDLean.Exec.E1.IntervalQualification e1SharedIntervalReplay e1DirectIntervalReplay e1SharedIntervalLimiterReplay e1DirectIntervalLimiterReplay
+          python3 scripts/replay_u5_generic_interval.py > "$RUNNER_TEMP/u5-generic-interval-replay.json"
+      - name: Upload the checked interval observations
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u5-generic-interval-replay
+          path: ${{ runner.temp }}/u5-generic-interval-replay.json
+          if-no-files-found: error
+  shadow-compiled:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Run compiled shadow qualification
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          ulimit -v 16777216
+          lake build --wfail e1ShadowBurgersReplay
+          python3 scripts/replay_u5_shadow.py > "$RUNNER_TEMP/u5-shadow-replay.json"
+      - name: Upload the checked shadow observations
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: u5-shadow-replay
+          path: ${{ runner.temp }}/u5-shadow-replay.json
+          if-no-files-found: error
+  euler-cost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check paired replay scope
+        id: scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null && \
+            git diff --quiet "$BASE_SHA" HEAD -- \
+            .github/workflows/certificate-replay.yml lean-toolchain lake-manifest.json lakefile.toml \
+            CFDLean/Exec/E1/EulerInterval.lean CFDLean/Exec/E1/EulerIntervalTrajectory.lean \
+            CFDLean/Exec/E1/IntervalTrajectory.lean CFDLean/Exec/FV CFDLean/Exec/FV1D.lean \
+            CFDLean/Exec/FV1DUnifiedSSP.lean FVMain.lean \
+            benchmarks/U4EulerCost.lean scripts/replay_e1e_cost.py; then
+            exit 0
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        if: steps.scope.outputs.run == 'true'
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Qualify the shared Euler checker against pinned production
+        if: steps.scope.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -euxo pipefail
+          export LEAN_NUM_THREADS=2
+          ulimit -v 16777216
+          baseline="$RUNNER_TEMP/e1e-production"
+          report="$RUNNER_TEMP/e1e-paired-cost"
+          archive="$GITHUB_WORKSPACE/evidence/E1/u4-helpers-e1e-native-replay.json"
+          executable=".lake/build/bin/u4EulerCost"
+          mkdir "$report"
+          git worktree add --detach "$baseline" e9a9722259a5741fc3997c0d9712244f2e96b534
+          cmp lean-toolchain "$baseline/lean-toolchain"
+          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          cmp "$archive" "$baseline/evidence/E1/u4-helpers-e1e-native-replay.json"
+          mkdir -p "$baseline/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
+          cp benchmarks/U4EulerCost.lean "$baseline/benchmarks/"
+          for tree in "$GITHUB_WORKSPACE" "$baseline"; do
+            (
+              cd "$tree"
+              cat >> lakefile.toml <<'TOML'
+
+          [[lean_exe]]
+          name = "u4EulerCost"
+          srcDir = "benchmarks"
+          root = "U4EulerCost"
+          TOML
+              lake build --wfail u4EulerCost
+            )
+          done
+          {
+            printf 'candidate=%s\n' "$(git rev-parse HEAD)"
+            printf 'baseline=%s\n' "$(git -C "$baseline" rev-parse HEAD)"
+            lean --version
+            uname -sm
+            lscpu | awk -F: '/^Model name/ {print $2}'
+            printf 'runner=%s version=%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+            sha256sum benchmarks/U4EulerCost.lean scripts/replay_e1e_cost.py "$archive" \
+              lean-toolchain lake-manifest.json "$executable" "$baseline/$executable"
+          } > "$report/environment.txt"
+          lake env lean -DautoImplicit=false -DwarningAsError=true --run benchmarks/U4EulerCost.lean \
+            --profile "$archive" wave-fe-16-8 wave-ssprk3-16-8 | tee "$report/evaluator.jsonl"
+          python3 scripts/replay_e1e_cost.py "$baseline/$executable" "$GITHUB_WORKSPACE/$executable" \
+            "$archive" | tee "$report/native.json"
+      - name: Upload the paired E1E measurements
+        if: always() && steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: e1e-paired-checker-cost
+          path: ${{ runner.temp }}/e1e-paired-cost
+          if-no-files-found: warn

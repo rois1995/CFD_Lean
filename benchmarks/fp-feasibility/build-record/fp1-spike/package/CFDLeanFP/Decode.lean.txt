@@ -1,0 +1,21 @@
+import CFDLean.Exec.E1.Binary64
+
+/-! FP-1a route check: a public restatement of the body of `E1.value`, whose helper `unpackedValue` is private.
+It is proved by `rfl`, so E1 needs no change. -/
+namespace CFDLeanFP.Decode
+
+theorem value_eq_match (x : Float) :
+    CFDLean.Exec.E1.value x =
+      match x.toModel.unpack with
+      | .zero _ => some 0
+      | .finite sign mantissa exponent _ =>
+        some (match sign with
+          | .positive => (mantissa : Rat) * (2 : Rat) ^ exponent
+          | .negative => -((mantissa : Rat) * (2 : Rat) ^ exponent))
+      | .infinity _ | .notANumber => none := by
+  unfold CFDLean.Exec.E1.value
+  cases x.toModel.unpack <;> rfl
+
+#print axioms value_eq_match
+
+end CFDLeanFP.Decode

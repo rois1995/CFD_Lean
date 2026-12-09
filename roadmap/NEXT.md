@@ -22,12 +22,33 @@ The [MD-MESH contract](../specifications/MD-periodic-mesh-proposal.md) has an
 [independent freeze](../reviews/MD-MESH/Contract_Freeze.md) for the periodic geometry, indexing and
 arithmetic-polymorphic generator. The [implementation](../references/MD-periodic-mesh.md) has
 [independent acceptance](../reviews/MD-MESH/Acceptance.md) for G, I and X.
-[LR seam amendment 1](../specifications/MD-linear-reconstruction-amendment-1.md) can now be submitted for
-its own freeze review. Limited reconstruction and solver stepping require their own contract.
+[LR seam amendment 1](../specifications/MD-linear-reconstruction-amendment-1.md) has an
+[independent freeze](../reviews/LR/Amendment-1_Contract_Freeze.md). The
+[implementation](../references/MD-linear-reconstruction-amendment-1.md) has
+[independent acceptance](../reviews/LR/Amendment-1_Acceptance.md).
+The [MD-MUSCL contract](../specifications/MD-muscl-proposal.md) and its exact oracle have an
+[independent freeze](../reviews/MD-MUSCL/Contract_Freeze.md). The
+[exact-real implementation](../references/MD-muscl.md) has
+[independent acceptance](../reviews/MD-MUSCL/Acceptance.md). The [MD-MUSCL-X contract](../specifications/MD-muscl-exec-proposal.md)
+and stage oracle have an [independent freeze](../reviews/MD-MUSCL-X/Contract_Freeze.md).
+The [indexed kernel and real SSP refinement](../references/MD-muscl-exec.md) have
+[independent acceptance](../reviews/MD-MUSCL-X/Acceptance.md).
+
+- [x] MD-MUSCL-X is complete. The periodic `fv2d` driver, native regression and
+  [empirical study](../reviews/MD-MUSCL-X/Driver_Study.md) have
+  [independent driver acceptance](../reviews/MD-MUSCL-X/Driver_Acceptance.md).
 
 Binary64 work on the existing 1D step can proceed independently. Burgers and Euler already use
 first order, MUSCL and WENO through `fv1d` on implicit uniform, explicit uniform and graded meshes.
 [1D executable regression matrix](https://github.com/rois1995/CFD_Lean/pull/65)
+
+The [a priori binary64 feasibility study](../references/FP-a-priori-feasibility.md) compares floating-point
+foundations and proposes an a priori track (FP-1 to FP-3) beside the a posteriori E1P/E1S route. It is a study,
+not a contract.
+The [FP-1 proposal](../specifications/FP1-binary64-standard-model-proposal.md) (binary64 standard model through FloatLib) has an
+[independent freeze](../reviews/FP1/Contract_Freeze.md). The [`fp/` package](../references/FP1-binary64-standard-model.md) proves
+FP-1a–FP-1d with controls and the statements-only comparator replay. It has
+[independent implementation acceptance](../reviews/FP1/Acceptance.md).
 
 The trusted Burgers statements B0 through E0c have an independent
 [scientific assessment](../reviews/Burgers-Implementation/Scientific_Review_2026-11-29.md) (PASS) and
@@ -210,8 +231,14 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
    order, MUSCL with limiters, SSPRK3, diagnostics, dump) plus a non-uniform mesh option. CI checks that
    `fv1d --model burgers` reproduces the `burgers1d` output on the same input. [Driver acceptance](../reviews/FV1D/Driver_Acceptance.md)
 3. [x] **Retire `burgers1d`** — the [driver amendment](../specifications/FV1D-driver-amendment.md) removes the
-   standalone target. CI runs `fv1d --model burgers` against the recorded legacy output. The external reviewer accepted
+   standalone target. At that checkpoint CI compared the driver against the recorded legacy output. The external reviewer accepted
    the amendment at `6fbbd2a`. [Retirement acceptance](../reviews/FV1D/Driver_Retirement_Acceptance.md)
+
+4. **FV1D-U** — the [Lean implementation](../references/FV1D-unified.md) of all fourteen claims has
+   [independent acceptance](../reviews/FV1D-U/Acceptance.md). The [original freeze](../reviews/FV1D-U/Contract_Freeze.md)
+   and the [U-L3 width-alignment amendment](../reviews/FV1D-U/Amendment-1_Freeze.md) govern the claims.
+   [PR-U1a](https://github.com/rois1995/CFD_Lean/pull/127) exposes all 96 combinations in `fv1d` through the
+   accepted `burgersStep` and `eulerStep` dispatch. It includes the combinations originally planned for PR-U1b.
 
 ## Priority 2 - E1 machine arithmetic strategy
 
@@ -220,7 +247,42 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
 - [x] Record the [independent E1P freeze](../reviews/E1P/Contract_Freeze.md).
 - [x] Implement [E1P Forward Euler propagation](../references/E1P.md) and replay its controls.
 - [x] Record [independent E1P implementation acceptance](../reviews/E1P/Acceptance.md).
-- [ ] Review SSPRK3 propagation (E1S) after E1P, then review uniform limited MUSCL one-step coverage (E1M).
+- [x] Record the [independent E1S scope freeze](../reviews/E1S/Contract_Freeze.md).
+- [x] Implement the [E1S SSPRK3 trajectory certificate](../references/E1S.md) and its structured run evidence.
+- [x] Record [independent E1S implementation acceptance](../reviews/E1S/Acceptance.md).
+- [x] Record the [independent E1M scope freeze](../reviews/E1M/Contract_Freeze.md).
+- [x] Implement the [E1M uniform limiter one-step certificate](../references/E1M.md).
+- [x] Record [independent E1M implementation acceptance](../reviews/E1M/Acceptance.md).
+- [x] Draft the [E1I-B interval backend and first-order Burgers trajectory proposal](../specifications/E1I-B-interval-proposal.md)
+  and its independent numerical controls.
+- [x] Record the [independent E1I-B scope freeze](../reviews/E1I-B/Contract_Freeze.md).
+- [x] Implement the [E1I-B interval backend and first-order checker](../references/E1I-B.md)
+  and replay the compiled controls.
+- [x] Record [independent E1I-B implementation acceptance](../reviews/E1I-B/Acceptance.md).
+- [x] Draft the [E1I-M uniform Burgers MUSCL trajectory proposal](../specifications/E1I-M-limiter-proposal.md)
+  and its independent numerical controls.
+- [x] Record the [independent E1I-M scope freeze](../reviews/E1I-M/Contract_Freeze.md).
+- [x] Implement the [E1I-M MUSCL trajectory checker and case evidence](../references/E1I-M.md).
+- [x] Record [independent E1I-M implementation acceptance](../reviews/E1I-M/Acceptance.md).
+- [x] Draft the [E1E first-order Euler trajectory proposal](../specifications/E1E-euler-proposal.md)
+  and its independent numerical controls.
+- [x] Record the [independent E1E scope freeze](../reviews/E1E/Contract_Freeze.md).
+- [x] Implement the [E1E Euler trajectory checker and case evidence](../references/E1E.md).
+- [x] Record [independent E1E implementation acceptance](../reviews/E1E/Acceptance.md).
+- [x] Record [independent E1W-B implementation acceptance](../reviews/E1W-B/Acceptance.md).
+- [ ] Scope E1W-B case-file integration for `fv1d`, including all five SSPRK3 stage-output
+  arrays per step. Consider an optional per-cell budget for fine grids.
+
+The [U5 acceptance record](../reviews/KERNEL-UNIFY/U5-Acceptance.md)
+consolidates the three checker rebindings and the generic interval,
+restart and Burgers shadow qualifications. Track retained-reference
+call-site and structural checks as follow-ups. The
+[E1E shared checker acceptance](../reviews/KERNEL-UNIFY/E1E-Shared-Checker-Acceptance.md)
+closes the SSPRK3 cost item. The
+[Euler 2D study](../reviews/KERNEL-UNIFY/Euler2D-Materialization-Study.md)
+records the measured materialization gain on the indexed route.
+E1T and the E1W-E certificate keep their separate gates. The v0.2.0
+release requires the owner's explicit approval and release CI.
 
 The Burgers array kernels already use `Scalar α`, with `ScalarSign α` where a limiter needs a sign test. The current
 refinement theorems cover the kernel interpreted over `ℝ`. The native driver selects Lean `Float` (binary64). E1 starts
@@ -261,6 +323,25 @@ mathematics.
    hashes.
 3. Keep diagnostics separate from solution-field output.
 4. Plan checkpoint/restart metadata so a restarted run can retain provenance.
+5. Done: user-defined case files. JSON cases with expressions, mesh grading, sampling, γ and an optional exact
+   solution run with `fv1d --case` ([guide](../docs/guides/case-files.md)). What follows:
+   - legacy CLI retirement is done ([independent acceptance](../reviews/FV1D/Legacy_CLI_Retirement_Acceptance.md));
+   - PR-T: separate the [planning CFL and stage stop threshold](../docs/guides/time-integrator.md#stage-stop-threshold),
+   - PR-C delivers [case-file convergence studies](../docs/guides/run-output.md#convergence-study-of-your-own-case).
+   - fv1d case-file only: done. [Driver amendment 3](../specifications/FV1D-driver-amendment-3.md) ·
+     [Independent acceptance](../reviews/FV1D/Case_Only_Acceptance.md)
+   - PR-D, periodic 2D case files: done. [Driver amendment](../specifications/MD-muscl-exec-driver-amendment-1.md) ·
+     [Independent acceptance](../reviews/MD-MUSCL-X/Driver_Amendment_1_Acceptance.md)
+   - Fixed-mesh 2D case files migrate triangles and patch under
+     [fixed-mesh driver amendment 1](../specifications/MD-fixed-mesh-driver-amendment-1.md), pending independent acceptance.
+     A separate amendment can add SU2 mesh files after acceptance.
+   - [MD-BURGERS-2D](https://github.com/rois1995/CFD_Lean/pull/142) implements the
+     [frozen scope](../reviews/MD-BURGERS-2D/Contract_Freeze.md) on the 2D case interface.
+     [Proof and replay map](../references/MD-burgers-2d.md) ·
+     [Independent implementation acceptance](../reviews/MD-BURGERS-2D/Implementation_Acceptance.md).
+   - Follow up with **MD-BURGERS-2D-M** before 2D binary64 certification. Freeze and prove a first-order
+     maximum principle, monotonicity and L¹ contraction under an explicit, provable 2D CFL condition.
+     [FP feasibility study](../references/FP-a-priori-feasibility.md#45-2d-burgers-first-order-rusanov-on-the-refinable-periodic-mesh--conditional-estimate)
 
 The driver itself can remain outside the strongest proof boundary initially; the format should nevertheless be
 designed so later certification can attach to it.
