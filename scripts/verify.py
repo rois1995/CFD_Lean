@@ -87,7 +87,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "accepted", "E1E-shared": "accepted"}
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -3303,6 +3303,16 @@ def main(record_raw_types=False):
             fv_indices[milestone] = e1s_catalog_index(record, fv_indices["E1P"])
         else:
             fv_indices[milestone] = catalog_index(milestone, record)
+    c1 = json.loads(read_source("specifications/CONTRACTS-C1-results.json"))
+    c1_freeze = "ba9f5dc445a0ce22939e76a71995a4e87e0f3b4c"
+    if (c1["reviewed_proposal_revision"] != c1_freeze or
+            read_source(c1["scope"]) != git_blob(c1_freeze, "specifications/CONTRACTS-C1-proposal.md")):
+        raise ValueError("C1 scientific scope differs from its independent freeze")
+    frozen_c1 = json.loads(git_blob(c1_freeze, "specifications/CONTRACTS-C1-results.json"))
+    if ([{k: v for k, v in row.items() if k != "declarations"} for row in c1["results"]] !=
+            [{k: v for k, v in row.items() if k != "declarations"} for row in frozen_c1["results"]]):
+        raise ValueError("C1 claims differ from the frozen result map")
+    fv_indices["C1"] = catalog_index("C1", c1)
     fv_indices["KU2"] = u2_catalog_index()
     fv_indices["U3-E1"] = u3_e1_catalog_index()
     fv_indices["U3-E1P"] = u3_e1p_catalog_index()

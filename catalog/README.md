@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-962 promised theorems, grouped by layer.
+968 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 333 | 0 | 311 | 0 | 22 |
-| **Total** | 962 | 17 | 722 | 30 | 193 |
+| Execution | 339 | 0 | 317 | 0 | 22 |
+| **Total** | 968 | 17 | 728 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 752 |
+| FVM | 758 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -124,6 +124,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1I-M | accepted | 3 |
 | U3-E1E | accepted | 4 |
 | U3-E1W-B | accepted | 4 |
+| C1 | pending | 6 |
 
 ## Foundations (12)
 
@@ -789,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (333)
+## Execution (339)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1126,3 +1127,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.Qualification.slots_related` | KU5-L | FVM | accepted | The shared FE and SSPRK3 evaluator relates each successful labelled slot. |
 | `CFDLean.Exec.E1.Interval.sharedEulerStep_compiled` | E1E-SHARED-COST | FVM | accepted | The compiled shared Euler schedule stores each stage without changing its result. |
 | `CFDLean.Exec.E1.Interval.checkSharedEuler_eq` | E1E-SHARED-REBIND | FVM | accepted | The shared Euler checker returns exactly the accepted checker outcome. |
+| `CFDLean.Exec.FV.Contracts.rusanov_zero` | C1-FACE | FVM | pending | At zero face speed the executed transfer equals the central physical flux. |
+| `CFDLean.Exec.FV.Contracts.rusanov_face` | C1-FACE | FVM | pending | The same executed Rusanov transfer supplies the left and right bar-state corrections. |
+| `CFDLean.Exec.FV.Contracts.rusanov_reverse` | C1-FACE | FVM | pending | Reversing the orientation and exchanging traces negates the transfer under odd physical flux and symmetric speed. |
+| `CFDLean.Exec.FV.Contracts.advance_firstOrder` | C1-FE | FVM | pending | The selected first-order traces give the two-neighbour update of the assembled periodic step. |
+| `CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition` | C1-FE | FVM | pending | A convex decomposition with nonnegative unit-sum weights places the actual updated cell in the domain. |
+| `CFDLean.Exec.FV.Contracts.advance_rusanov_mem` | C1-FE | FVM | pending | The two incident bar states and the local face-sum CFL preserve a convex domain for the periodic Rusanov update. |
