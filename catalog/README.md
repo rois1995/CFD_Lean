@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-985 promised theorems, grouped by layer.
+991 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 356 | 0 | 334 | 0 | 22 |
-| **Total** | 985 | 17 | 745 | 30 | 193 |
+| Execution | 362 | 0 | 340 | 0 | 22 |
+| **Total** | 991 | 17 | 751 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 775 |
+| FVM | 781 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (356)
+## Execution (362)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1150,3 +1150,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.euler_minmod_profile_pair` | C1b-TRACE | FVM | pending | The uniform FV1D Euler minmod profile returns the FVT selected pair. |
 | `CFDLean.Exec.FV.Contracts.euler_minmod_trace_domain` | C1b-TRACE | FVM | pending | Both canonical Euler minmod traces of an admissible mean are admissible and average to that mean. |
 | `CFDLean.Exec.FV.Contracts.euler_minmod_profile_domain` | C1b-TRACE | FVM | pending | Both uniform FV1D Euler minmod traces of an admissible mean are admissible and average to that mean. |
+| `CFDLean.Exec.FV.Contracts.advance_reconstructed_cell` | C1b-UPDATE | FVM | pending | The executed periodic scatter uses the four selected traces on the two external faces. |
+| `CFDLean.Exec.FV.Contracts.advance_reconstructed_halves` | C1b-UPDATE | FVM | pending | Two half-width updates with one common internal transfer give exactly the assembled mean update. |
+| `CFDLean.Exec.FV.Contracts.advance_reconstructed_mem` | C1b-UPDATE | FVM | pending | A convex domain contains the reconstructed mean update when it contains both subcell updates. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_step_profile` | C1b-E | FVM | pending | The canonical real Euler minmod update agrees in every cell with the uniform FV1D driver profile. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_admissible` | C1b-E | FVM | pending | The two CFL bounds on selected traces imply strict updated Euler admissibility via C1 on the doubled line. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_profile_admissible` | C1b-E | FVM | pending | Every updated mean of the uniform FV1D Euler minmod profile has strictly positive density and pressure under the two half-cell CFLs. |
