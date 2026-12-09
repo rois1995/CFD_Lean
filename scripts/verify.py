@@ -2145,8 +2145,26 @@ def u5_generic_ledger():
     return bindings
 
 
+E1E_STAGE_BASELINE = "e9a9722259a5741fc3997c0d9712244f2e96b534"
+E1E_STAGE_PATH = "CFDLean/Exec/E1/EulerInterval.lean"
+E1E_STAGE_SHA256 = "7527ddbacd1efd951f1161ccb32b6e0d7ebc4dff2825e92851b60831dcdf0dbf"
+
+
+def e1e_stage_live_match(expected, active):
+    # Only the proved shared Euler stage specialization may occupy this insertion.
+    start = b"-- Materialize each stage before later FE actions read its components.\n"
+    end = b"theorem sharedEulerStep_eq "
+    before, found, block = active.partition(start)
+    _, closed, after = block.partition(end)
+    return (bool(found and closed) and before + closed + after == expected
+            and expected == git_blob(E1E_STAGE_BASELINE, E1E_STAGE_PATH)
+            and hashlib.sha256(active).hexdigest() == E1E_STAGE_SHA256)
+
+
 def u5_generic_live_match(path, expected):
     active = certificate_source(path)
+    if path == E1E_STAGE_PATH:
+        return e1e_stage_live_match(expected, active)
     if path != "CFDLean.lean":
         return active == expected
     bindings = u5_generic_ledger()
@@ -2245,27 +2263,9 @@ def u5_shadow_ledger():
     return bindings
 
 
-E1E_STAGE_BASELINE = "e9a9722259a5741fc3997c0d9712244f2e96b534"
-E1E_STAGE_PATH = "CFDLean/Exec/E1/EulerInterval.lean"
-E1E_STAGE_SHA256 = "7527ddbacd1efd951f1161ccb32b6e0d7ebc4dff2825e92851b60831dcdf0dbf"
-
-
-def e1e_stage_live_match(expected, active):
-    # Only the proved shared Euler stage specialization may occupy this insertion.
-    start = b"-- Materialize each stage before later FE actions read its components.\n"
-    end = b"theorem sharedEulerStep_eq "
-    before, found, block = active.partition(start)
-    _, closed, after = block.partition(end)
-    return (bool(found and closed) and before + closed + after == expected
-            and expected == git_blob(E1E_STAGE_BASELINE, E1E_STAGE_PATH)
-            and hashlib.sha256(active).hexdigest() == E1E_STAGE_SHA256)
-
-
 def u5_shadow_live_match(path, expected):
-    if path == E1E_STAGE_PATH:
-        return e1e_stage_live_match(expected, read_source(path))
     if path not in U5_SHADOW_ENTRYPOINTS:
-        return certificate_source(path) == expected
+        return u5_generic_live_match(path, expected)
     bindings = u5_shadow_ledger()
     successor = git_blob(bindings["source_revision"], path)
     return (expected == git_blob(U5_SHADOW_BASELINE, path)
