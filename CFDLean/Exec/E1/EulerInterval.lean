@@ -252,17 +252,12 @@ def Method.eulerIntegrator : Method → TimeIntegrator
 
 -- Cache the component values before the next stage reads them several times.
 private def storeEuler {α : Type} (u : Array (EulerState α)) : Array (EulerState α) :=
-  let values := u.map fun q => (#v[q 0, q 1, q 2] : Vector α 3)
-  values.map fun q k => q[k]
+  u.map (FV.conservedComponents α 3).materialize
 
 private theorem storeEuler_eq {α : Type} (u : Array (EulerState α)) : storeEuler u = u := by
-  apply Array.ext
-  · simp [storeEuler]
-  intro i hi hj
-  unfold storeEuler at hi ⊢
-  simp only [Array.getElem_map]
-  funext k
-  fin_cases k <;> rfl
+  have store : (FV.conservedComponents α 3).materialize = id :=
+    funext ((FV.conservedComponents α 3).materialize_eq (fun _ => rfl))
+  simp [storeEuler, store]
 
 def eulerStage (dx gamma dt : Eval p) (u : Array (EulerState (Eval p))) :
     Except Failure (Array (EulerState (Eval p))) := do
