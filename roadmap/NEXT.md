@@ -273,6 +273,14 @@ Burgers stays the line where shared capabilities are built first; Euler follows 
 - [ ] Scope E1W-B case-file integration for `fv1d`, including all five SSPRK3 stage-output
   arrays per step. Consider an optional per-cell budget for fine grids.
 
+The [U5 acceptance record](../reviews/KERNEL-UNIFY/U5-Acceptance.md)
+consolidates the three checker rebindings and the generic interval,
+restart and Burgers shadow qualifications. Track retained-reference
+call-site and structural checks as follow-ups. The
+[E1E SSPRK3 cost item](../reviews/KERNEL-UNIFY/U4-Acceptance.md#open-e1e-ssprk3-cost-item),
+E1T and the E1W-E certificate keep their separate gates. The v0.2.0
+release requires the owner's explicit approval and release CI.
+
 The Burgers array kernels already use `Scalar α`, with `ScalarSign α` where a limiter needs a sign test. The current
 refinement theorems cover the kernel interpreted over `ℝ`. The native driver selects Lean `Float` (binary64). E1 starts
 with a design proposal defining an arithmetic backend and its refinement contract. Backend implementations follow
