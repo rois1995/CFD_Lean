@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-C1g-proposal.md",
-  "status": "proposed",
+  "status": "frozen; implementation pending",
   "baseline": "596787c637f365bb1233e57e6b3dcba9e8b4e092",
   "results": [
     {
@@ -42,5 +42,6 @@
       ],
       "declarations": []
     }
-  ]
+  ],
+  "reviewed_proposal_revision": "06879f72455e70bc4365faa98f5c44c1c5e9fd59"
 }
