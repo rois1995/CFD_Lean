@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-960 promised theorems, grouped by layer.
+962 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 331 | 0 | 309 | 0 | 22 |
-| **Total** | 960 | 17 | 720 | 30 | 193 |
+| Execution | 333 | 0 | 311 | 0 | 22 |
+| **Total** | 962 | 17 | 722 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 750 |
+| FVM | 752 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -789,7 +789,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (331)
+## Execution (333)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1124,3 +1124,5 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.Qualification.euler_related` | KU5-L | FVM | accepted | The generic Forward Euler path preserves the scalar enclosure relation. |
 | `CFDLean.Exec.E1.Interval.Qualification.checkedEuler_related` | KU5-L | FVM | accepted | Successful checked Forward Euler relates the collected interval field to the real step. |
 | `CFDLean.Exec.E1.Interval.Qualification.slots_related` | KU5-L | FVM | accepted | The shared FE and SSPRK3 evaluator relates each successful labelled slot. |
+| `CFDLean.Exec.E1.Interval.sharedEulerStep_compiled` | E1E-SHARED-COST | FVM | accepted | The compiled shared Euler schedule stores each stage without changing its result. |
+| `CFDLean.Exec.E1.Interval.checkSharedEuler_eq` | E1E-SHARED-REBIND | FVM | accepted | The shared Euler checker returns exactly the accepted checker outcome. |

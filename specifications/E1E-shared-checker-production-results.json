@@ -1,19 +1,43 @@
 {
   "scope": "specifications/E1E-shared-checker-production-proposal.md",
-  "status": "proposed",
+  "status": "accepted",
   "baseline": "e9a9722259a5741fc3997c0d9712244f2e96b534",
   "results": [
     {
       "id": "E1E-SHARED-COST",
       "claim": "Attribute full-trajectory E1E cost by phase and qualify the shared checker against the accepted same-runner native performance gate.",
-      "principles": [7, 11, 12, 14, 17, 18],
-      "declarations": []
+      "principles": [
+        7,
+        11,
+        12,
+        14,
+        17,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.sharedEulerStep_compiled"
+      ]
     },
     {
       "id": "E1E-SHARED-REBIND",
       "claim": "Rebind the production E1E certificate to the shared checker with unchanged complete outcomes, pins and driver scope.",
-      "principles": [1, 2, 7, 10, 11, 12, 14, 17, 18],
-      "declarations": []
+      "principles": [
+        1,
+        2,
+        7,
+        10,
+        11,
+        12,
+        14,
+        17,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_eq"
+      ]
     }
-  ]
+  ],
+  "freeze_revision": "2ec633eb2e17bd0ff5dd0728dc6eaaecbbef284b",
+  "accepted_revision": "7312b19899f0598b3ef9886f570b871cd79e57c3",
+  "acceptance": "reviews/KERNEL-UNIFY/E1E-Shared-Checker-Acceptance.md"
 }

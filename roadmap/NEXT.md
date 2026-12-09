@@ -277,7 +277,10 @@ The [U5 acceptance record](../reviews/KERNEL-UNIFY/U5-Acceptance.md)
 consolidates the three checker rebindings and the generic interval,
 restart and Burgers shadow qualifications. Track retained-reference
 call-site and structural checks as follow-ups. The
-[E1E SSPRK3 cost item](../reviews/KERNEL-UNIFY/U4-Acceptance.md#open-e1e-ssprk3-cost-item),
+[E1E shared checker acceptance](../reviews/KERNEL-UNIFY/E1E-Shared-Checker-Acceptance.md)
+closes the SSPRK3 cost item. The
+[Euler 2D study](../reviews/KERNEL-UNIFY/Euler2D-Materialization-Study.md)
+records the measured materialization gain on the indexed route.
 E1T and the E1W-E certificate keep their separate gates. The v0.2.0
 release requires the owner's explicit approval and release CI.
 
