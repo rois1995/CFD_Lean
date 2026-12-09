@@ -375,7 +375,7 @@ theorem burgersPhysics_step_eq_legacy (r : ReconstructionOption Float) (s : Time
     exact periodicPhysics_fe_size _ _ _ _ _ _ _ _ _ v
   · exact burgersPhysics_blend_eq_legacy r mesh u.size
   · intro a b v w
-    simp [burgersPhysics, periodicPhysics, storeCells, Components.materialize]
+    simp [burgersPhysics, periodicPhysics, storeCells, FV.Components.materialize]
   · rfl
 
 theorem eulerPhysics_step_eq_legacy (r : ReconstructionOption Float) (s : TimeIntegrator)
