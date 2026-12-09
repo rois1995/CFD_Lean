@@ -13,7 +13,12 @@
         8,
         11
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.euler_minmod_selected",
+        "CFDLean.Exec.FV.Contracts.euler_minmod_profile_pair",
+        "CFDLean.Exec.FV.Contracts.euler_minmod_trace_domain",
+        "CFDLean.Exec.FV.Contracts.euler_minmod_profile_domain"
+      ]
     },
     {
       "id": "C1b-UPDATE",
