@@ -20,8 +20,11 @@ private def line (label : String) (xs : List Float) : IO Unit :=
   IO.println (String.intercalate " " (label :: xs.map toString))
 
 private def report2d (c : CaseFile.Indexed.Case) {S : Type}
-    (operations : Model Float (Area Float) S) (coordinates : Components Float S)
-    (flux : NumericalTransfer (Area Float) S) (coords : S → List Float)
+    (operations : Model Float (Area Float) S)
+    (step : Indexed2D.Topology Float c.records.cells.size c.records.faces.size c.records.boundaries.size →
+      Values S c.records.cells.size → Values S c.records.boundaries.size →
+      Values S c.records.cells.size × Values S c.records.faces.size × Values S c.records.boundaries.size)
+    (coords : S → List Float)
     (u : Values S c.records.cells.size)
     (exterior : Values S c.records.cells.size → Values S c.records.boundaries.size)
     (valid : S → Bool) (dump : Bool) (output : Option RunOutput.Options) (model : String) (args : List String)
@@ -47,7 +50,7 @@ private def report2d (c : CaseFile.Indexed.Case) {S : Type}
   let mut faces := #[]
   let mut boundary := operations.zero
   for i in [:c.steps] do
-    let (next, fs, bs) := Fixed2D.firstOrderStep m topology operations coordinates flux 1 c.dt state (exterior state)
+    let (next, fs, bs) := step topology state (exterior state)
     for (value, j) in next.toArray.zipIdx do
       unless valid value do
         throw (IO.userError s!"run stopped at step {i + 1}: invalid updated state in cell {j}")
@@ -70,14 +73,18 @@ private def indexedRun (c : CaseFile.Indexed.Case) (dump : Bool)
     (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
   match c.input with
   | .scalar velocity u ext =>
-    report2d c (Periodic2D.advectionModel velocity) (scalarComponents Float)
-      (CFDLean.Exec.FV.upwind (PeriodicMUSCL.dotPair velocity)) (fun a => [a]) u (fun _ => ext) Float.isFinite dump output "scalar" args
+    let operations := Periodic2D.advectionModel velocity
+    let flux := CFDLean.Exec.FV.upwind (PeriodicMUSCL.dotPair velocity)
+    report2d c operations (fun topology =>
+      Fixed2D.firstOrderStep c.mesh topology operations (scalarComponents Float) flux 1 c.dt)
+      (fun a => [a]) u (fun _ => ext) Float.isFinite dump output "scalar" args
       [("velocity", toJson [RunOutput.number velocity.1, RunOutput.number velocity.2])] ["u"]
   | .euler gamma u =>
     let valid := CaseFile.Indexed.admissible gamma
     let operations := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
-    report2d c operations (conservedComponents Float 4)
-      (Fixed2D.eulerTransfer gamma Float.abs Float.sqrt max (fun u => valid u = true) valid)
+    let flux := Fixed2D.eulerTransfer gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
+    report2d c operations (fun topology =>
+      Fixed2D.firstOrderStepStored c.mesh topology operations (conservedComponents Float 4) flux 1 c.dt)
       CaseFile.Indexed.eulerCoordinates u (CaseFile.Indexed.copyOwner c.mesh) (CaseFile.Indexed.admissible gamma)
       dump output "euler" args [("gamma", RunOutput.number gamma)] CaseFile.Indexed.eulerComponents
   return 0

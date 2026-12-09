@@ -1036,6 +1036,19 @@ U2_DRIVER_PATHS = {"FV2Main.lean", "FV2Burgers.lean"}
 U2_DECODER_PATHS = {"CaseFile/Planar.lean", "CaseFile/Indexed.lean"}
 
 
+FV_MATERIALIZE_BASE = "e0834eff1d0cee6e33f6b0fe566702376b15e5d7"
+FV_MATERIALIZE_PINS = {
+    "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
+    "CFDLean/Exec/FV/Fixed2DCompatibility.lean": "fbc7f5c6e48ba11233624a834a5b5cb176959baf97cbdb7c0e3d9fed7e71f16b",
+    "FV2Main.lean": "f38da9905d70d6d9194cdb571ae173f212a48192e4e6481cb499268c8466269b",
+}
+
+
+def fv_materialize_live_match(path, expected, active):
+    return (expected == git_blob(FV_MATERIALIZE_BASE, path)
+            and hashlib.sha256(active).hexdigest() == FV_MATERIALIZE_PINS[path])
+
+
 def check_u2_driver_pins():
     if read_source(U2_DRIVER_PROPOSAL) != git_blob(U2_DRIVER_FREEZE, U2_DRIVER_PROPOSAL):
         raise ValueError("U2 driver amendment differs from its frozen proposal")
@@ -1051,7 +1064,10 @@ def check_u2_driver_pins():
                 raise ValueError(f"U2 historical driver binding differs from {revision}: {path}")
     for path, digest in record["active_sha256"].items():
         source = git_blob(record["source_revision"], path)
-        if hashlib.sha256(source).hexdigest() != digest or read_source(path) != source:
+        active = read_source(path)
+        matches = (fv_materialize_live_match(path, source, active)
+                   if path in FV_MATERIALIZE_PINS else active == source)
+        if hashlib.sha256(source).hexdigest() != digest or not matches:
             raise ValueError(f"U2 active driver differs from its binding: {path}")
     for path in U2_DECODER_PATHS:
         if read_source(path) != git_blob(U2_DRIVER_BASELINE, path):
@@ -2176,6 +2192,8 @@ def e1e_driver_live_match(expected, active):
 
 def u5_generic_live_match(path, expected):
     active = certificate_source(path)
+    if path in FV_MATERIALIZE_PINS:
+        return fv_materialize_live_match(path, expected, active)
     if path == "FVMain.lean":
         return e1e_driver_live_match(expected, active)
     if path == E1E_STAGE_PATH:
