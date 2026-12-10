@@ -2766,6 +2766,13 @@
       "path": "benchmarks/FV2DIndexedCaseReplay.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.C3EulerClosure",
+      "label": "benchmarks.ReviewCases.C3EulerClosure",
+      "module": "benchmarks.ReviewCases.C3EulerClosure",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/C3EulerClosure.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.E1.Binary64",
       "label": "benchmarks.ReviewCases.E1.Binary64",
       "module": "benchmarks.ReviewCases.E1.Binary64",
@@ -10193,6 +10200,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3EulerClosure",
+      "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.E1.Binary64",

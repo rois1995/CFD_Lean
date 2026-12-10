@@ -394,6 +394,7 @@ digraph {
   "benchmarks.FV1DDriverStageReplay" [label="benchmarks.FV1DDriverStageReplay", layer="Benchmarks", module="benchmarks.FV1DDriverStageReplay", path="benchmarks/FV1DDriverStageReplay.lean"];
   "benchmarks.FV2DDriverStageReplay" [label="benchmarks.FV2DDriverStageReplay", layer="Benchmarks", module="benchmarks.FV2DDriverStageReplay", path="benchmarks/FV2DDriverStageReplay.lean"];
   "benchmarks.FV2DIndexedCaseReplay" [label="benchmarks.FV2DIndexedCaseReplay", layer="Benchmarks", module="benchmarks.FV2DIndexedCaseReplay", path="benchmarks/FV2DIndexedCaseReplay.lean"];
+  "benchmarks.ReviewCases.C3EulerClosure" [label="benchmarks.ReviewCases.C3EulerClosure", layer="Benchmarks", module="benchmarks.ReviewCases.C3EulerClosure", path="benchmarks/ReviewCases/C3EulerClosure.lean"];
   "benchmarks.ReviewCases.E1.Binary64" [label="benchmarks.ReviewCases.E1.Binary64", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Binary64", path="benchmarks/ReviewCases/E1/Binary64.lean"];
   "benchmarks.ReviewCases.E1.Budget" [label="benchmarks.ReviewCases.E1.Budget", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Budget", path="benchmarks/ReviewCases/E1/Budget.lean"];
   "benchmarks.ReviewCases.E1.Controls" [label="benchmarks.ReviewCases.E1.Controls", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Controls", path="benchmarks/ReviewCases/E1/Controls.lean"];
@@ -1455,6 +1456,7 @@ digraph {
   "benchmarks.FV2DDriverStageReplay" -> "FV2Main" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.FV2DIndexedCaseReplay" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.FV2DIndexedCaseReplay" -> "CaseFile.Indexed" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
+  "benchmarks.ReviewCases.C3EulerClosure" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.Binary64" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.Budget" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.ExactStep" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
