@@ -3557,6 +3557,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                                           "benchmarks/ReviewCases/FP2FEFixture.lean",
                                           "benchmarks/ReviewCases/fp2_fe_oracle.py"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
+    files.append(ROOT / "reviews/CONTRACTS/FP2-RUN-Contract-Freeze.md")
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
                                           U5_E1WB_ACCEPTANCE, U5_SHADOW_BINDINGS, U5_SHADOW_REPLAY,
