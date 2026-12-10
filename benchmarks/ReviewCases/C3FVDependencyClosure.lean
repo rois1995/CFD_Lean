@@ -13,7 +13,8 @@ private def requireIndependent (label : String) (roots : List Name)
   while let name :: rest := pending do
     pending := rest
     if seen.contains name then continue
-    if retired.contains name then
+    let userName := (privateToUserName? name).getD name
+    if retired.any (·.isPrefixOf userName) then
       throwError "{label} depends on legacy declaration {name}"
     seen := seen.insert name
     let some info := env.find? name | throwError "Unknown declaration {name}"

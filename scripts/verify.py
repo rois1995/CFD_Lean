@@ -2205,7 +2205,8 @@ C3_ARCHIVE_SUCCESSORS = {
     "benchmarks/E1SharedEulerIntervalReplay.lean": "9319e2a7ca48a51ec029dba6562d83277c3af218a62603fa68adbd26d1c81e5e",
 }
 C3_EULER_STAGE_SOURCE = {
-    "CFDLean/Exec/E1/EulerInterval.lean": "dfca0f43c98da2aa4cca77fdc09ae8d2dd332e9ceaaa2444fa3aa05cb02f7521",
+    "CFDLean/Exec/E1/EulerInterval.lean": "9a60261e499ba5e3a4ae8ed0ac5548de5010c216e6c2f2a8b9b90dd3940c444f",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean": "3f607159f03e8169de925a9f1172577921bb5cb53e1e41a1e353f273fa038af7",
 }
 
 
