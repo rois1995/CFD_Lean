@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1033 promised theorems, grouped by layer.
+1037 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 404 | 0 | 382 | 0 | 22 |
-| **Total** | 1033 | 17 | 793 | 30 | 193 |
+| Execution | 408 | 0 | 386 | 0 | 22 |
+| **Total** | 1037 | 17 | 797 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 823 |
+| FVM | 827 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (404)
+## Execution (408)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1198,3 +1198,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Certification.firstOrder_real_dispatch` | C2m-REF | FVM | pending | The first-order Burgers exact reference equals the real uniform driver scheme with the selected integrator. |
 | `CFDLean.Exec.FV.Contracts.Certification.Covers.report_at_prefix` | C2m-INT | FVM | pending | The full report list links each positive prefix to its exact trajectory, observed words and checked component bounds. |
 | `CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted` | C2m-NORM | FVM | pending | The zero-prefix report has zero weighted error relative to the exact decoding of the observed initial words. |
+| `CFDLean.Exec.FV.Contracts.Certification.reconstructed_output` | C2m-REF | FVM | pending | The final reconstructed Burgers stage is the production step at the actual saved input and timestep. |
+| `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.trace_sound` | C2m-SHADOW | FVM | pending | For the accepted weighted L1 norm, the checker proves the prefix recurrence on stages bound to every saved word. |
+| `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.initial_weighted` | C2m-SHADOW | FVM | pending | The initial checker report bounds weighted L1 error on the decoded initial frame and respects the requested budget. |
+| `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.weighted_prefix` | C2m-SHADOW | FVM | pending | Each positive report bounds weighted L1 error on the observed output at its callback number and decoded timetable. |

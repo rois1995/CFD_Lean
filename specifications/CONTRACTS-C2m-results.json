@@ -46,7 +46,11 @@
         14,
         18
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.trace_sound",
+        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.initial_weighted",
+        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.weighted_prefix"
+      ]
     },
     {
       "id": "C2m-RUN",
@@ -83,7 +87,8 @@
         "CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference",
         "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component",
         "CFDLean.Exec.FV.Contracts.Certification.euler_run_packing",
-        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_real_dispatch"
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_real_dispatch",
+        "CFDLean.Exec.FV.Contracts.Certification.reconstructed_output"
       ]
     },
     {

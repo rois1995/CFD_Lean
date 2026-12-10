@@ -3348,7 +3348,7 @@ def main(record_raw_types=False):
         if ([{k: v for k, v in row.items() if k != "declarations"} for row in current["results"]] !=
                 [{k: v for k, v in row.items() if k != "declarations"} for row in frozen["results"]]):
             raise ValueError(f"{milestone} claims differ from the frozen result map")
-        c2_required = {"C2m-PATH", "C2m-INT", "C2m-NORM", "C2m-REF"}
+        c2_required = {"C2m-PATH", "C2m-INT", "C2m-NORM", "C2m-REF", "C2m-SHADOW"}
         if any(not row["declarations"] for row in current["results"]
                if milestone != "C2m" or row["id"] in c2_required):
             raise ValueError(f"Missing {milestone} result bindings")
