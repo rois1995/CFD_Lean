@@ -548,9 +548,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 10625,
+    "roots": 10626,
     "unsafe_reached": [],
-    "visited": 74073
+    "visited": 74084
   },
   "source_modules": {
     "CFDLean": {
@@ -923,7 +923,7 @@
     },
     "CFDLean.Exec.FV.Contracts.ShadowEvidence": {
       "path": "CFDLean/Exec/FV/Contracts/ShadowEvidence.lean",
-      "sha256": "69faabf2bc800b118d535828ec8fece9642940dd5d163ed7138eb3f5fa8b59d7"
+      "sha256": "ad036c31fd5aff6386ab1623db964df39e48937f018ec28c328c6adfa84ec9ff"
     },
     "CFDLean.Exec.FV.EulerCompatibility": {
       "path": "CFDLean/Exec/FV/EulerCompatibility.lean",
@@ -1855,7 +1855,7 @@
     },
     "CFDLean.Verification.ContractsRun": {
       "path": "CFDLean/Verification/ContractsRun.lean",
-      "sha256": "b9a6f8e80ab179c1e709a2fc8eb16ea95174226d7c907eab505e523e94efb608"
+      "sha256": "e257cdf6e5bc2a920ed4f94bd14dd5e133cbb1ba61c75befd04ccc43dc65c6d0"
     },
     "CFDLean.Verification.ContractsShadow": {
       "path": "CFDLean/Verification/ContractsShadow.lean",
@@ -55620,16 +55620,18 @@
         "CFDLean.Exec.E1.Restart.Frame.sameSize",
         "CFDLean.Exec.E1.Shadow.Prefix.radius",
         "CFDLean.Exec.E1.Restart.Frame.vec",
+        "CFDLean.Exec.E1.Shadow.Checked.initialTotal",
         "CFDLean.Exec.E1.value",
         "CFDLean.Exec.E1.Shadow.Checked.nonzero",
+        "CFDLean.Exec.E1.Shadow.Prefix.nativeDistance",
         "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
       "name": "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.initial_weighted",
-      "raw_type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : Nat} {norm : CFDLean.Exec.E1.Shadow.NormClaim}\n  {budget : Rat} {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved),\n  And (Eq (Array.mapM CFDLean.Exec.E1.value initial) (some run.checked.first.rats))\n    (And (Eq initial.size run.checked.n)\n      (And (Eq (CFDLean.Exec.E1.value width) (some run.checked.dx))\n        (And\n          (LE.le\n            (HMul.hMul run.checked.dx.cast\n              (CFDLean.Time.l1Distance (CFDLean.Exec.E1.Restart.real run.checked.first.vec)\n                (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view run.checked.n run.checked.first.rats))))\n            run.checked.initialReport.total.cast)\n          (LE.le run.checked.initialReport.total budget))))",
+      "raw_type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : Nat} {norm : CFDLean.Exec.E1.Shadow.NormClaim}\n  {budget : Rat} {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved),\n  And (Eq (Array.mapM CFDLean.Exec.E1.value initial) (some run.checked.first.rats))\n    (And (Eq initial.size run.checked.n)\n      (And (Eq (CFDLean.Exec.E1.value width) (some run.checked.dx))\n        (And\n          (LE.le\n            (HMul.hMul run.checked.dx.cast\n              (CFDLean.Time.l1Distance (CFDLean.Exec.E1.Restart.real run.checked.first.vec)\n                (CFDLean.Exec.E1.Restart.real run.checked.center)))\n            run.checked.initialReport.radius.cast)\n          (And\n            (Eq run.checked.initialReport.total\n              (HAdd.hAdd run.checked.initialReport.radius run.checked.initialReport.nativeDistance))\n            (And\n              (LE.le\n                (HMul.hMul run.checked.dx.cast\n                  (CFDLean.Time.l1Distance (CFDLean.Exec.E1.Restart.real run.checked.first.vec)\n                    (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view run.checked.n run.checked.first.rats))))\n                run.checked.initialReport.total.cast)\n              (LE.le run.checked.initialReport.total budget))))))",
       "root": true,
-      "type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : \u2115} {norm : CFDLean.Exec.E1.Shadow.NormClaim} {budget : \u211a}\n  {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved),\n  Array.mapM CFDLean.Exec.E1.value initial = some run.checked.first.rats \u2227\n    initial.size = run.checked.n \u2227\n      CFDLean.Exec.E1.value width = some run.checked.dx \u2227\n        \u2191run.checked.dx *\n              CFDLean.Time.l1Distance (CFDLean.Exec.E1.Restart.real run.checked.first.vec)\n                (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view run.checked.n run.checked.first.rats)) \u2264\n            \u2191run.checked.initialReport.total \u2227\n          run.checked.initialReport.total \u2264 budget",
+      "type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : \u2115} {norm : CFDLean.Exec.E1.Shadow.NormClaim} {budget : \u211a}\n  {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved),\n  Array.mapM CFDLean.Exec.E1.value initial = some run.checked.first.rats \u2227\n    initial.size = run.checked.n \u2227\n      CFDLean.Exec.E1.value width = some run.checked.dx \u2227\n        \u2191run.checked.dx *\n              CFDLean.Time.l1Distance (CFDLean.Exec.E1.Restart.real run.checked.first.vec)\n                (CFDLean.Exec.E1.Restart.real run.checked.center) \u2264\n            \u2191run.checked.initialReport.radius \u2227\n          run.checked.initialReport.total =\n              run.checked.initialReport.radius + run.checked.initialReport.nativeDistance \u2227\n            \u2191run.checked.dx *\n                  CFDLean.Time.l1Distance (CFDLean.Exec.E1.Restart.real run.checked.first.vec)\n                    (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view run.checked.n run.checked.first.rats)) \u2264\n                \u2191run.checked.initialReport.total \u2227\n              run.checked.initialReport.total \u2264 budget",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.matchesSaved": {
@@ -276190,23 +276192,23 @@
       "type": null,
       "unsafe": null
     },
-    "List.beq._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2": {
+    "List.beq._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.beq._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2",
+      "name": "List.beq._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "List.beq._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._boxed": {
+    "List.beq._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.beq._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._boxed",
+      "name": "List.beq._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -276949,6 +276951,28 @@
       "type": null,
       "unsafe": null
     },
+    "List.filterTR.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.filterTR.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.filterTR.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_10._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.filterTR.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_10._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "List.find?._at_._private.CFDLean.Exec.FV.Contracts.RunManifest.0.CFDLean.Exec.FV.Contracts.Certification.outcomes.spec_0": {
       "axioms": [],
       "direct": [],
@@ -277263,61 +277287,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.RunManifest",
       "name": "List.forIn'.loop._at_.CFDLean.Exec.FV.Contracts.Certification.collectionCapacity.spec_0._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3.spec_3": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3.spec_3",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3.spec_3._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3.spec_3._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3.spec_3._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3.spec_3._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3.spec_3._redArg._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3.spec_3._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_.List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3.spec_3._redArg._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_.List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3.spec_3._redArg._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -277862,122 +277831,78 @@
       "type": null,
       "unsafe": null
     },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1": {
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1._boxed": {
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1._boxed",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1._redArg": {
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1._redArg",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1._redArg._boxed": {
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1._redArg._boxed",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1._redArg._closed_0": {
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._closed_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1._redArg._closed_0",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1._redArg._closed_1": {
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._closed_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1._redArg._closed_1",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._closed_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1._redArg._closed_2": {
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._closed_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1._redArg._closed_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3._redArg._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_3._redArg._boxed",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._closed_2",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -278033,149 +277958,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
       "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_2": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_3": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_3",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_4": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_4",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_5": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_5",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_6": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._closed_6",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_0._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_0._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_0._closed_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_0._closed_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_1._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_1._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_1._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4._redArg._lam_1._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -278258,6 +278040,127 @@
       "type": null,
       "unsafe": null
     },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_0._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_0._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_0._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_0._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_1._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_5._redArg._lam_1._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6": {
       "axioms": [],
       "direct": [],
@@ -278324,122 +278227,12 @@
       "type": null,
       "unsafe": null
     },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_1._boxed_const_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_1._boxed_const_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_10": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_10",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_11": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_11",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
       "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_3": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_3",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_4": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_4",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_5": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_5",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_6": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_6",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_7": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_7",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_8": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_8",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_9": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsRun",
-      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_6._redArg._closed_9",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -278511,6 +278304,39 @@
       "type": null,
       "unsafe": null
     },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_1._boxed_const_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_1._boxed_const_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_11": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_11",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_2": {
       "axioms": [],
       "direct": [],
@@ -278550,6 +278376,149 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
       "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_7._redArg._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_8._redArg._closed_4",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -279958,6 +279927,28 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsRun",
       "name": "List.mapTR.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.mapTR.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.mapTR.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.mapTR.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.mapTR.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_9",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -319535,6 +319526,7 @@
       "direct": [
         "CFDLean.Exec.FV.Contracts.Certification.GuaranteeRequest",
         "CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler",
+        "CFDLean.Exec.FV.Contracts.Certification.conditionalNames",
         "CFDLean.Exec.FV.Contracts.Certification.Family.eulerDyadic",
         "CFDLean.Exec.FV.Contracts.Certification.Path.mk",
         "CFDLean.Exec.FV1D.ReconstructionOption",
@@ -319543,10 +319535,12 @@
         "CFDLean.Exec.FV.Contracts.Certification.Family",
         "CFDLean.Exec.FV.Contracts.Certification.legacyRefinementIds",
         "CFDLean.Exec.Limiter.mc",
+        "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage._proof_1",
         "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.match_3",
         "CFDLean.Exec.Limiter.superbee",
         "CFDLean.Exec.FV.Contracts.Certification.collectionCapacity",
         "CFDLean.Exec.FV.Contracts.Certification.Path",
+        "CFDLean.Exec.FV.Contracts.Certification.Family.binding",
         "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.match_1",
         "CFDLean.Exec.Limiter.minmod",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
@@ -319556,6 +319550,7 @@
         "CFDLean.Exec.FV1D.MeshOption",
         "CFDLean.Exec.FV.Contracts.Certification.Family.musclDyadic",
         "CFDLean.Exec.Limiter.vanLeer",
+        "CFDLean.Exec.FV.Contracts.Certification.families",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
         "CFDLean.Exec.FV1D.ReconstructionOption.muscl",
         "CFDLean.Exec.FV.Contracts.Certification.available",
@@ -319653,6 +319648,65 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage._proof_1",
+      "raw_type": "LawfulBEq String",
+      "root": true,
+      "type": "LawfulBEq String",
+      "unsafe": false
     },
     "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage._sparseCasesOn_3": {
       "axioms": [
