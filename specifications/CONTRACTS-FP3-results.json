@@ -1,0 +1,25 @@
+{
+  "scope": "specifications/CONTRACTS-FP3-proposal.md",
+  "status": "proposed",
+  "baseline": "34ee30775baa0a41d73f01f24f5ed03010ded06d",
+  "results": [
+    {
+      "id": "FP3-BLEND",
+      "claim": "Binary64 SSPRK3 blends are finite under the peak guard and have an a priori defect relative to the decoded coefficients.",
+      "principles": [2, 9, 10, 11, 14, 18],
+      "declarations": []
+    },
+    {
+      "id": "FP3-STEP",
+      "claim": "The five SSPRK3 stage outputs stay within the finite envelope and the exact step has the stated local weighted L1 bound.",
+      "principles": [2, 8, 9, 10, 11, 14, 18],
+      "declarations": []
+    },
+    {
+      "id": "FP3-TRAJ",
+      "claim": "Each decoded SSPRK3 trajectory prefix satisfies the a priori weighted L1 bound for the given schedule and fixed envelope.",
+      "principles": [2, 8, 10, 11, 14, 18],
+      "declarations": []
+    }
+  ]
+}
