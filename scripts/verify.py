@@ -87,7 +87,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "pending", "C1g": "pending"}
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "pending", "C1b": "pending", "C1g": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -272,7 +272,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "9be0073960df2aed50b9aa2be28c5f6cc805701e4fd65c3a475bde6aad316e7d"
+RAW_TYPES_SHA256 = "433ddbc3aa3c1c4618c525bcbe7b11bf75b79a615bef8f1b62b6c723bf7fdbcd"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -3320,6 +3320,7 @@ def main(record_raw_types=False):
         else:
             fv_indices[milestone] = catalog_index(milestone, record)
     for milestone, freeze in (("C1", "ba9f5dc445a0ce22939e76a71995a4e87e0f3b4c"),
+                              ("C1b", "dfb5b956fc7682960c19d150facdf3f4a2109cc8"),
                               ("C1g", "06879f72455e70bc4365faa98f5c44c1c5e9fd59")):
         stem = f"specifications/CONTRACTS-{milestone}"
         path = stem + "-results.json"
@@ -3331,7 +3332,7 @@ def main(record_raw_types=False):
         if ([{k: v for k, v in row.items() if k != "declarations"} for row in current["results"]] !=
                 [{k: v for k, v in row.items() if k != "declarations"} for row in frozen["results"]]):
             raise ValueError(f"{milestone} claims differ from the frozen result map")
-        required = {row["id"] for row in frozen["results"]} if milestone == "C1" else {"C1g-BAL", "C1g-PER"}
+        required = {row["id"] for row in frozen["results"]} if milestone != "C1g" else {"C1g-BAL", "C1g-PER"}
         if any(not row["declarations"] for row in current["results"] if row["id"] in required):
             raise ValueError(f"Missing {milestone} result bindings")
         fv_indices[milestone] = catalog_index(milestone, current)
