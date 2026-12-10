@@ -1,5 +1,6 @@
 import CFDLean.Exec.FV.Reconstruction1D
 import CFDLean.Exec.FV.TimeCompatibility
+import CFDLean.Exec.FV.Instances.Burgers
 import Init.Omega
 
 /-! The 1D gather realization and the arithmetic expressions required by the legacy FE kernels. -/
@@ -8,7 +9,7 @@ namespace CFDLean.Exec.FV1D.Compatibility
 
 variable {α S : Type}
 
-private theorem nextOfPrevious {n : Nat} (i : Fin n) : nextIdx (prevIdx i) = i := by
+theorem nextOfPrevious {n : Nat} (i : Fin n) : nextIdx (prevIdx i) = i := by
   apply Fin.ext
   have inRange := i.isLt
   simp only [nextIdx, prevIdx]
@@ -74,7 +75,13 @@ def unitModel (model : FV1D.Model α S) (zero : S) (valid : S → Bool) : FV.Mod
   admissible := fun u => valid u = true
   testAdmissible := valid
 
-def legacyBurgers : FV.Model α α α := unitModel FV1D.burgers 0 (fun _ => true)
+/-- Preserve the unit-face flux and speed expressions used by the one-dimensional profiles. -/
+def legacyBurgers : FV.Model α α α :=
+  let model : FV.Model α α α := FV.Instances.burgers
+  { model with
+    flux := fun _ => Scalar.burgersFlux
+    speed := fun _ l r => Scalar.max (Scalar.abs l) (Scalar.abs r)
+    admissible := fun _ => (true : Bool) = true }
 
 theorem advanceGather_eq_profile (model : FV1D.Model α S) (zero : S) (valid : S → Bool)
     (half one dt : α) (u : Array S) (width : Fin u.size → α)
@@ -130,6 +137,14 @@ private theorem uniformStep {n : Nat} (dx one half time dt : α) (u : Fin n → 
 def uniformBurgersFirstOrder (dx dt : α) (u : Array α) : Array α :=
   Array.ofFn (Internal.periodicStep .uniformBurgers (fun _ : Fin u.size => dx) 0 legacyBurgers
     (scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 dt (fun i => u[i]))
+
+theorem uniformBurgersFirstOrder_apply (dx dt : α) (u : Array α) (i : Fin u.size) :
+    (uniformBurgersFirstOrder dx dt u)[i.val]'(by simp [uniformBurgersFirstOrder]) =
+      u[i] + dt * (-(Scalar.rusanov u[i] u[nextIdx i] -
+        Scalar.rusanov u[prevIdx i] u[i]) / dx) := by
+  simp only [uniformBurgersFirstOrder, Array.getElem_ofFn]
+  rw [uniformStep, nextOfPrevious]
+  rfl
 
 def uniformBurgersMUSCL (limit : α → α → α) (dx dt : α) (u : Array α) : Array α :=
   Array.ofFn (Internal.periodicStep .uniformBurgers (fun _ : Fin u.size => dx) 0 legacyBurgers
@@ -191,7 +206,7 @@ theorem nuLimiterEulerStepArray_eqGeneric [ScalarSign α] (limiter : Limiter) (d
 
 def burgersWenoProfile [∀ n, OfNat α n] (epsilon dt : α) (w u : Array α) : Array α :=
   Array.ofFn (Internal.periodicStep .fv1d (fun i : Fin u.size => widthAt w i.val) 1
-    (unitModel burgers 0 (fun _ => true)) (scalarComponents α) (Periodic1D.wenoJS5 epsilon)
+    legacyBurgers (scalarComponents α) (Periodic1D.wenoJS5 epsilon)
     (fun i => #[i]) Scalar.half 0 dt (fun i => u[i]))
 
 theorem burgersWenoStep_eqGeneric [∀ n, OfNat α n] (epsilon dt : α) (w u : Array α) :
@@ -205,7 +220,7 @@ theorem burgersWenoStep_eqGeneric [∀ n, OfNat α n] (epsilon dt : α) (w u : A
 
 def burgersFirstOrderProfile (widthZero one dt : α) (w u : Array α) : Array α :=
   Array.ofFn (Internal.periodicStep .fv1d (fun i : Fin u.size => @widthAt α ⟨widthZero⟩ w i.val) one
-    (unitModel burgers 0 (fun _ => true)) (scalarComponents α) FV.firstOrder
+    legacyBurgers (scalarComponents α) FV.firstOrder
     (fun i => #[i]) Scalar.half 0 dt (fun i => u[i]))
 
 theorem burgersNonuniformEuler_eqGeneric [Zero α] (one dt : α) (w u : Array α) :

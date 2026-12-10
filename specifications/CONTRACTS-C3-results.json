@@ -1,0 +1,26 @@
+{
+  "scope": "specifications/CONTRACTS-C3-proposal.md",
+  "status": "proposed",
+  "baseline": "34ee30775baa0a41d73f01f24f5ed03010ded06d",
+  "results": [
+    {
+      "id": "C3-E1E",
+      "claim": "The shared first-order Euler interval checker retains its accepted guarantees, verdicts and performance without an active dependency on the retired checker, with reproducible historical replay.",
+      "principles": [
+        2,
+        9,
+        11,
+        12,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_sound",
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.TraceFirstRejection",
+        "CFDLean.Exec.E1.Interval.EulerFirstRejection"
+      ]
+    }
+  ]
+}

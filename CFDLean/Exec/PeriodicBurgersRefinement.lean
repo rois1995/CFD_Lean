@@ -29,7 +29,8 @@ def refStep (mode : Mode) (h : 2 ≤ N) (s dt : ℝ) (u : Cell N → ℝ) : Cell
   FixedMesh.step (PeriodicMesh2D.geometry h s).volume dt u (refResidual mode h s u)
 
 theorem flux_refines (a : Area ℝ) (l r : ℝ) : flux a l r = realFlux (areaVector a) l r := by
-  simp [flux, realFlux, dissipation, Scalar.burgersFlux, Scalar.two, Scalar.abs, Scalar.max,
+  rw [flux, FV.Instances.burgersDiagonalTransfer_apply]
+  simp [realFlux, Scalar.burgersFlux, Scalar.two, Scalar.abs, Scalar.max,
     Burgers.physicalFlux, areaVector, pow_two]
 
 theorem traces_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N * N)) (f : Face N) :

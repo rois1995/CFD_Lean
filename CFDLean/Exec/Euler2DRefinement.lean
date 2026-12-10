@@ -24,7 +24,11 @@ theorem flux_refines (γ : ℝ) (a : Area ℝ) (l r : State ℝ) :
     flux γ abs Real.sqrt max a l r = FixedEuler.flux γ (areaVector a) l r := by
   have ha : a.1 * a.1 + a.2 * a.2 = dot (areaVector a) (areaVector a) := by
     simp [dot, areaVector, Fin.sum_univ_two]
-  unfold flux waveSpeed FV1D.face
+  funext k
+  change (1 / 2 : ℝ) * (physical γ a l k + physical γ a r k) -
+    (waveSpeed γ abs Real.sqrt max a l r * (1 / 2)) * (r k - l k) =
+    FixedEuler.flux γ (areaVector a) l r k
+  unfold waveSpeed
   simp only [pressure_eq, momentum_eq, ha, physical_refines]
   rfl
 

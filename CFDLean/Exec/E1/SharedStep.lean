@@ -13,7 +13,16 @@ theorem real_shared_cell_bound {dx dt : Float} {old : Array Float} {budget x t :
       some r) :
     ∃ q : ℚ, ((uniformBurgersFirstOrder dx dt old)[i]?.bind value) = some q ∧
       |(q : ℝ) - r| ≤ (budget : ℝ) := by
-  rw [← eulerStepArray_eqGeneric] at hr ⊢
-  exact real_cell_bound accepted hx ht hu i r hr
+  obtain ⟨x', t', qs', hx', ht', hu', _, _, hc⟩ := sharedCheckStep_sound accepted
+  rw [hx] at hx'
+  rw [ht] at ht'
+  rw [hu] at hu'
+  cases hx'
+  cases ht'
+  cases hu'
+  rw [← cast_shared_step, Array.getElem?_map] at hr
+  obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp hr
+  obtain ⟨hi, rfl⟩ := getElem?_eq_some_iff.mp ha
+  exact hc ⟨i, hi⟩
 
 end CFDLean.Exec.E1

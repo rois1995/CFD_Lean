@@ -1,15 +1,38 @@
 import CFDLean.Exec.E1.ExactStep
+import CFDLean.Exec.E1.Limiter
 import CFDLean.Exec.FV.Contracts.BurgersMinmodTVD
 
 namespace CFDLean.Verification.ContractsC1bTVD
 
 open CFDLean.Exec
+open CFDLean.Exec.FV1D (burgersStep)
 open CFDLean.Exec.FV1D.Compatibility (uniformBurgersMUSCL gradedBurgersMUSCL)
-open scoped CFDLean.Exec.E1
+open scoped CFDLean.Exec.E1 CFDLean.Exec.E1.E1M
 
 private def field := #[(0 : ℚ), 1/2, 1]
 private def uniform := uniformBurgersMUSCL Scalar.minmod 1 (1/8) field
 private def graded := gradedBurgersMUSCL Scalar.minmod (1/8) #[1, 2, 1] field
+private def firstOrder := burgersStep .firstOrder .forwardEuler (.uniform (1 : ℚ)) (1/8) field
+
+-- Hold the field, model, Rusanov transfer, mesh and FE tableau fixed.
+example : firstOrder = #[13/128, 31/64, 117/128] := by decide +kernel
+example : burgersStep (.muscl .minmod) .forwardEuler (.uniform (1 : ℚ)) (1/8) field = uniform := by
+  decide +kernel
+example : firstOrder.toList.sum = field.toList.sum ∧ uniform.toList.sum = field.toList.sum := by
+  decide +kernel
+
+-- The same reconstruction at 3/2 exceeds the sufficient CFL and leaves [0,1].
+example : let out := burgersStep (.muscl .minmod) .forwardEuler (.uniform (1 : ℚ)) (3/2) field
+    ¬ (6 * (3/2 : ℚ) ≤ 1) ∧ out[0]! = 147/128 ∧ 1 < out[0]! := by
+  decide +kernel
+
+private def unequalSlopes : Array ℚ := #[0, 1/4, 1]
+
+-- Change just the limiter on unequal same-sign slopes so its choice affects the step.
+example : burgersStep (.muscl .minmod) .forwardEuler (.uniform (1 : ℚ)) (1/8) unequalSlopes =
+    #[193/2048, 259/1024, 1849/2048] := by decide +kernel
+example : burgersStep (.muscl .vanLeer) .forwardEuler (.uniform (1 : ℚ)) (1/8) unequalSlopes =
+    #[769/8192, 1015/4096, 7441/8192] := by decide +kernel
 
 example : uniform = #[49/512, 119/256, 481/512] ∧ graded = #[109/1152, 551/1152, 1093/1152] := by
   decide +kernel

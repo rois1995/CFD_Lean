@@ -99,7 +99,7 @@ runs:
       baseline="$RUNNER_TEMP/cfdlean-u5-e1ib-baseline"
       git worktree add --detach "$baseline" "$revision"
       cmp lean-toolchain "$baseline/lean-toolchain"
-      cmp lake-manifest.json "$baseline/lake-manifest.json"
+      python3 scripts/compare_replay_manifest.py "$baseline/lake-manifest.json"
       mkdir -p "$baseline/.lake"
       ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
       cp benchmarks/E1DirectIntervalReplay.lean "$baseline/benchmarks/"
@@ -121,7 +121,7 @@ runs:
       reference="$RUNNER_TEMP/certificate-driver-reference"
       git worktree add --detach "$reference" ab7976a057b94e028db196fe02139593192d35e3
       cmp lean-toolchain "$reference/lean-toolchain"
-      cmp lake-manifest.json "$reference/lake-manifest.json"
+      python3 scripts/compare_replay_manifest.py "$reference/lake-manifest.json"
       mkdir -p "$reference/.lake"
       ln -s "$GITHUB_WORKSPACE/.lake/packages" "$reference/.lake/packages"
       (cd "$reference" && lake build --wfail +Driver +CaseFile +FV1DUnifiedDriver \
@@ -156,7 +156,15 @@ runs:
     shell: bash
     run: |
       set -euo pipefail
-      ~/.elan/bin/lake build --wfail e1EulerIntervalReplay e1SharedEulerIntervalReplay fv1d
+      export PATH="$HOME/.elan/bin:$PATH"
+      archive="$RUNNER_TEMP/cfdlean-c3-euler-archive"
+      git worktree add --detach "$archive" 34ee30775baa0a41d73f01f24f5ed03010ded06d
+      cmp lean-toolchain "$archive/lean-toolchain"
+      python3 scripts/compare_replay_manifest.py "$archive/lake-manifest.json"
+      mkdir -p "$archive/.lake"
+      ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
+      (cd "$archive" && lake build --wfail e1SharedEulerIntervalReplay)
+      lake build --wfail e1SharedEulerIntervalReplay fv1d
       e1e_baseline=$(mktemp -d)
       git show 1cc3a42f38a24d7f77d655106a185441ac805ace:RunOutput.lean > "$e1e_baseline/RunOutput.lean"
       git show 1cc3a42f38a24d7f77d655106a185441ac805ace:FVMain.lean > "$e1e_baseline/FVMain.lean"
@@ -164,7 +172,7 @@ runs:
       LEAN_PATH="$e1e_lean_path" ~/.elan/bin/lean --root="$e1e_baseline" \
         -o "$e1e_baseline/RunOutput.olean" "$e1e_baseline/RunOutput.lean"
       PATH="$HOME/.elan/bin:$PATH" LEAN_PATH="$e1e_baseline:$e1e_lean_path" \
-        python3 scripts/replay_e1_shared_euler_interval.py "$CANDIDATE" \
+        python3 scripts/replay_c3_archived_euler.py "$archive" --driver "$CANDIDATE" \
         "$e1e_baseline/FVMain.lean" "$HOME/.elan/bin/lean" > "$RUNNER_TEMP/u3-e1e-native-replay.json"
   - name: Upload the U3 E1E native and driver replay report
     if: ${{ !cancelled() && steps.u3-e1e-replay.outcome == 'success' }}

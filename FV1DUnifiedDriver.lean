@@ -297,7 +297,6 @@ theorem burgersPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : Mes
       periodicReconstruction]
   case wenoJS5.uniform =>
     simp only [burgersWenoProfile, Internal.periodicStep, MeshOption.toWidths]
-    rfl
   all_goals try rw [uniformWidth]
   all_goals
     simp only [uniformBurgersFirstOrder, uniformBurgersMUSCL, gradedBurgersMUSCL,
@@ -311,12 +310,12 @@ theorem burgersPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : Mes
     rfl
 
 open FV FV1D.Compatibility in
-theorem eulerPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
+theorem eulerPhysics_fe_eq_profile (r : ReconstructionOption Float) (mesh : MeshOption Float)
     (gamma : Float) (valid : EulerState Float → Bool) (dt : Float) (u : Array (EulerState Float)) :
     (eulerPhysics r mesh u.size gamma valid).fe dt u =
-      eulerForwardEuler r mesh gamma Float.sqrt valid dt u := by
+      eulerProfileForward r mesh gamma Float.sqrt valid dt u := by
   unfold eulerPhysics
-  rw [periodicPhysics_fe_eq _ _ _ _ _ _ _ _ _ _ (fun _ => rfl), eulerForwardEuler_eqGeneric]
+  rw [periodicPhysics_fe_eq _ _ _ _ _ _ _ _ _ _ (fun _ => rfl)]
   have readState (j : Fin u.size) : u[j.val]?.getD (eulerProfileModel gamma Float.sqrt valid).zero = u[j] := by
     rw [Array.getElem?_eq_getElem j.isLt]
     rfl
@@ -329,6 +328,13 @@ theorem eulerPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : MeshO
     all_goals rfl
   | muscl limiter => cases limiter <;> rfl
   | wenoJS5 epsilon => rfl
+
+theorem eulerPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
+    (gamma : Float) (valid : EulerState Float → Bool) (dt : Float) (u : Array (EulerState Float)) :
+    (eulerPhysics r mesh u.size gamma valid).fe dt u =
+      eulerForwardEuler r mesh gamma Float.sqrt valid dt u :=
+  (eulerPhysics_fe_eq_profile r mesh gamma valid dt u).trans
+    (FV1D.Compatibility.eulerForwardEuler_eqGeneric r mesh gamma Float.sqrt valid dt u).symm
 
 open FV in
 theorem burgersPhysics_blend_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
@@ -381,6 +387,29 @@ theorem burgersPhysics_step_eq_legacy (r : ReconstructionOption Float) (s : Time
   · intro a b v w
     simp [burgersPhysics, periodicPhysics, storeCells]
   · rfl
+
+open FV1D.Compatibility in
+/-- Uniform first-order Euler uses the shared spatial profile at each observed stage. -/
+theorem eulerPhysics_firstOrder_observed (s : TimeIntegrator) (dx gamma : Float)
+    (valid : EulerState Float → Bool) (dt : Float) (u : Array (EulerState Float)) :
+    observedStep (M := Id) s (fun _ _ => ()) ((eulerPhysics .firstOrder (.uniform dx) u.size gamma valid).fe dt)
+      (eulerPhysics .firstOrder (.uniform dx) u.size gamma valid).blend u =
+      runLegacySchedule s (eulerProfileForward .firstOrder (.uniform dx) gamma Float.sqrt valid dt)
+        eulerBlend u := by
+  let p := eulerPhysics .firstOrder (.uniform dx) u.size gamma valid
+  let fe := eulerProfileForward .firstOrder (.uniform dx) gamma Float.sqrt valid dt
+  have observed : observedStep (M := Id) s (fun _ _ => ()) (p.fe dt) p.blend u =
+      observedStep (M := Id) s (fun _ _ => ()) fe eulerBlend u := by
+    apply observedStep_eq_on_size (n := u.size)
+    · intro v hv
+      simpa only [p, fe, hv] using eulerPhysics_fe_eq_profile .firstOrder (.uniform dx) gamma valid dt v
+    · intro v
+      exact periodicPhysics_fe_size _ _ _ _ _ _ _ _ _ v
+    · exact eulerPhysics_blend_eq_legacy .firstOrder (.uniform dx) u.size gamma valid
+    · intro a b v w
+      simp [p, eulerPhysics, periodicPhysics, storeCells]
+    · rfl
+  exact observed.trans (by cases s <;> rfl)
 
 theorem eulerPhysics_step_eq_legacy (r : ReconstructionOption Float) (s : TimeIntegrator)
     (mesh : MeshOption Float) (gamma : Float) (valid : EulerState Float → Bool)
@@ -531,17 +560,19 @@ structure StageCfl where
   maximum : Float := 0
   abovePlanned : Nat := 0
 
+private def observeStage {S : Type} (physics : Physics S) (options : NumericalOptions)
+    (h dt : Float) (step stage : Nat) (v : Array S) : StateT StageCfl (Except String) Unit := do
+  let (speed, cell) ← checkedRadius physics step (toString stage) v
+  let used := dt * speed / h
+  -- Allow roundoff from the separately rounded product and quotient at the CFL boundary.
+  if !used.isFinite || dt * speed > options.cflMax * h * (1 + 1e-12) then
+    throw s!"step {step} stage {stage} cell {cell}: CFL stop (nu_eff={sci used}, NU={sci options.cfl}, NUMAX={sci options.cflMax})"
+  let excess := if used > options.cfl * (1 + 1e-12) && used <= options.cflMax then 1 else 0
+  modify fun summary => ⟨max used summary.maximum, summary.abovePlanned + excess⟩
+
 private def advance {S : Type} (physics : Physics S) (options : NumericalOptions) (h dt : Float)
     (step : Nat) (u : Array S) : Except String (Array S × StageCfl) := do
-  let observe (stage : Nat) (v : Array S) : StateT StageCfl (Except String) Unit := do
-    let (speed, cell) ← checkedRadius physics step (toString stage) v
-    let used := dt * speed / h
-    -- Allow roundoff from the separately rounded product and quotient at the CFL boundary.
-    if !used.isFinite || dt * speed > options.cflMax * h * (1 + 1e-12) then
-      throw s!"step {step} stage {stage} cell {cell}: CFL stop (nu_eff={sci used}, NU={sci options.cfl}, NUMAX={sci options.cflMax})"
-    let excess := if used > options.cfl * (1 + 1e-12) && used <= options.cflMax then 1 else 0
-    modify fun summary => ⟨max used summary.maximum, summary.abovePlanned + excess⟩
-  let (next, summary) ← (observedStep options.integrator observe (physics.fe dt) physics.blend u).run {}
+  let (next, summary) ← (observedStep options.integrator (observeStage physics options h dt step) (physics.fe dt) physics.blend u).run {}
   checkState physics step "final" next
   return (next, summary)
 
@@ -554,41 +585,112 @@ structure SavedStep (S : Type) where
   input : Array S
   output : Array S
 
+private def prepareSavedStep {S : Type} (physics : Physics S) (options : NumericalOptions)
+    (plan : Plan) (h t : Float) (i : Nat) (u : Array S) :
+    Except String {out : SavedStep S × StageCfl // out.1.number = i ∧ out.1.input = u ∧
+      advance physics options h out.1.dt i u = .ok (out.1.output, out.2)} := do
+  if i > maxSteps then throw stepCapMessage
+  let target := options.schedule.target
+  let remaining := target.getD 0 - t
+  let dt ← match plan.dt with
+    | some dt => pure dt
+    | none =>
+      match checkedRadius physics i "1" u with
+      | .error msg => throw msg
+      | .ok (speed, _) => pure (if speed == 0 then remaining else min (options.cfl * h / speed) remaining)
+  let time := match plan.count, target with
+    | some k, some finish => if i == k then finish else i.toFloat * dt
+    | some _, none => i.toFloat * dt
+    | none, some finish => if dt == remaining then finish else min finish (t + dt)
+    | none, none => t + dt
+  if !dt.isFinite || dt <= 0 || !time.isFinite || time <= t || t + dt <= t then
+    throw s!"step {i} stage 1: timestep cannot advance time"
+  let final := plan.count.elim (target.any (time >= ·)) (i == ·)
+  match accepted : advance physics options h dt i u with
+  | .error msg => throw msg
+  | .ok (next, stageCfl) =>
+    return ⟨(⟨i, time, dt, stageCfl.maximum, final, u, next⟩, stageCfl), rfl, rfl, accepted⟩
+
+/-- One scheduled step and the one callback fed from that same result. -/
+def evolveStep {S : Type} (physics : Physics S) (options : NumericalOptions) (plan : Plan)
+    (h t : Float) (i : Nat) (u : Array S) (save : SavedStep S → IO Unit) :
+    IO (Except String (SavedStep S × StageCfl)) := do
+  match prepareSavedStep physics options plan h t i u with
+  | .error msg => return .error msg
+  | .ok prepared =>
+    save prepared.val.1
+    return .ok prepared.val
+
+private theorem advance_fe_output {S : Type} (physics : Physics S) (options : NumericalOptions)
+    (h dt : Float) (i : Nat) (u output : Array S) (summary : StageCfl)
+    (method : options.integrator = .forwardEuler)
+    (accepted : advance physics options h dt i u = .ok (output, summary)) :
+    output = observedStep (M := Id) .forwardEuler (fun _ _ => ()) (physics.fe dt) physics.blend u := by
+  let run := (observedStep .forwardEuler (observeStage physics options h dt i)
+    (physics.fe dt) physics.blend u).run {}
+  unfold advance at accepted
+  rw [method] at accepted
+  change (do
+    let (next, st) ← run
+    checkState physics i "final" next
+    pure (next, st)) = .ok (output, summary) at accepted
+  cases result : run with
+  | error msg => simp [result, bind, Except.bind] at accepted
+  | ok pair =>
+    rcases pair with ⟨next, nextSummary⟩
+    cases checked : checkState physics i "final" next <;>
+      simp [result, checked, bind, Except.bind, pure, Except.pure] at accepted
+    have eqStep : output = next := accepted.1.symm
+    subst output
+    change next = physics.fe dt u
+    unfold run at result
+    rw [observedStep_eq_legacy] at result
+    change (do
+      let (_, state) ← (observeStage physics options h dt i 1 u).run {}
+      pure (physics.fe dt u, state)) = .ok (next, nextSummary) at result
+    cases observed : (observeStage physics options h dt i 1 u).run {} with
+    | error msg => simp [observed, bind, Except.bind] at result
+    | ok pair =>
+      rcases pair with ⟨ignored, state⟩
+      cases ignored
+      simp [observed, bind, Except.bind] at result
+      change Except.ok (physics.fe dt u, state) = Except.ok (next, nextSummary) at result
+      exact (congrArg Prod.fst (Except.ok.inj result)).symm
+
+/-- An accepted prepared FE row contains the pure FE output and is the value passed to the callback. -/
+theorem evolveStep_fe_callback {S : Type} (physics : Physics S) (options : NumericalOptions)
+    (plan : Plan) (h t : Float) (i : Nat) (u : Array S) (save : SavedStep S → IO Unit)
+    (method : options.integrator = .forwardEuler) :
+    (∃ msg, evolveStep physics options plan h t i u save = pure (.error msg)) ∨
+      ∃ (saved : SavedStep S) (summary : StageCfl), saved.number = i ∧ saved.input = u ∧
+        saved.output = observedStep (M := Id) .forwardEuler (fun _ _ => ()) (physics.fe saved.dt) physics.blend u ∧
+        evolveStep physics options plan h t i u save = (do
+          save saved
+          pure (.ok (saved, summary))) := by
+  unfold evolveStep
+  cases prepared : prepareSavedStep physics options plan h t i u with
+  | error msg => exact .inl ⟨msg, rfl⟩
+  | ok out =>
+    exact .inr ⟨out.val.1, out.val.2, out.property.1, out.property.2.1,
+      advance_fe_output _ _ _ _ _ _ _ _ method out.property.2.2, rfl⟩
+
 def evolve {S : Type} (physics : Physics S) (options : NumericalOptions) (plan : Plan)
     (h : Float) (initial : Array S) (save : SavedStep S → IO Unit) :
     IO (Except String (Nat × Float × Array S × StageCfl)) := do
   if plan.count == some 0 then return .ok (0, 0, initial, {})
-  let target := options.schedule.target
   let mut t := 0.0
   let mut u := initial
   let mut steps := 0
   let mut summary : StageCfl := {}
   repeat
     let i := steps + 1
-    if i > maxSteps then return .error stepCapMessage
-    let remaining := target.getD 0 - t
-    let dt ← match plan.dt with
-      | some dt => pure dt
-      | none =>
-        match checkedRadius physics i "1" u with
-        | .error msg => return .error msg
-        | .ok (speed, _) => pure (if speed == 0 then remaining else min (options.cfl * h / speed) remaining)
-    let time := match plan.count, target with
-      | some k, some finish => if i == k then finish else i.toFloat * dt
-      | some _, none => i.toFloat * dt
-      | none, some finish => if dt == remaining then finish else min finish (t + dt)
-      | none, none => t + dt
-    if !dt.isFinite || dt <= 0 || !time.isFinite || time <= t || t + dt <= t then
-      return .error s!"step {i} stage 1: timestep cannot advance time"
-    let final := plan.count.elim (target.any (time >= ·)) (i == ·)
-    match advance physics options h dt i u with
+    match ← evolveStep physics options plan h t i u save with
     | .error msg => return .error msg
-    | .ok (next, stageCfl) =>
-      save ⟨i, time, dt, stageCfl.maximum, final, u, next⟩
+    | .ok (saved, stageCfl) =>
       summary := ⟨max summary.maximum stageCfl.maximum, summary.abovePlanned + stageCfl.abovePlanned⟩
-      if final then return .ok (i, time, next, summary)
-      steps := i
-      t := time
-      u := next
+      if saved.final then return .ok (saved.number, saved.time, saved.output, summary)
+      steps := saved.number
+      t := saved.time
+      u := saved.output
 
 end FV1DDriver

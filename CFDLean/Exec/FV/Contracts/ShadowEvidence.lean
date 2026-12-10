@@ -16,8 +16,10 @@ theorem reconstructed_output (m : Method) (width : Float) (s : FV1DDriver.SavedS
   rw [← firstOrder_native_dispatch m 80 width 0 s.dt s.input]
   change (Restart.Record.mk s.dt (Restart.sharedNativeStages m width s.dt s.input)).output =
     m.sharedStep width s.dt s.input
-  rw [Restart.sharedNativeStages_eq, Method.sharedStep_eq]
-  cases m <;> rfl
+  cases m
+  · rfl
+  · simp only [Restart.Record.output, Restart.sharedNativeStages, Restart.nativeStages, FV.ssprk3Slots_eq]
+    rfl
 
 inductive ShadowCenters where
   | internal

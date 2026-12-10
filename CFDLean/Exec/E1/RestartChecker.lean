@@ -32,11 +32,11 @@ structure Record where
 def Record.output (r : Record) : Array Float := r.stages.back!
 
 def nativeStages (method : Method) (dx dt : Float) (old : Array Float) : Array (Array Float) :=
+  let step := Method.sharedStep .forwardEuler dx dt
   match method with
-  | .forwardEuler => #[eulerStepArray dx dt old]
+  | .forwardEuler => #[step old]
   | .ssprk3 =>
-    let s := SSPRK3.observe dx dt old default
-    #[s.first, s.second, s.blend, s.third, s.output]
+    (FV.ssprk3Slots (0 : Float) step axpby old).toArray
 
 def stageWords (a : Array (Array Float)) : Array (Array UInt64) := a.map (·.map Float.toBits)
 
@@ -338,20 +338,10 @@ def check (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
   checkWith legacyKernels method dxWord budget count coeffs initial steps
 
 def sharedNativeStages (method : Method) (dx dt : Float) (old : Array Float) : Array (Array Float) :=
-  let step := Method.sharedStep .forwardEuler dx dt
-  match method with
-  | .forwardEuler => #[step old]
-  | .ssprk3 =>
-    (FV.ssprk3Slots (0 : Float) step axpby old).toArray
+  nativeStages method dx dt old
 
 theorem sharedNativeStages_eq (method : Method) (dx dt : Float) (old : Array Float) :
-    sharedNativeStages method dx dt old = nativeStages method dx dt old := by
-  have fe : Method.sharedStep .forwardEuler dx dt = eulerStepArray dx dt := by
-    funext a
-    exact Method.sharedStep_eq .forwardEuler dx dt a
-  unfold sharedNativeStages
-  rw [fe]
-  cases method <;> rfl
+    sharedNativeStages method dx dt old = nativeStages method dx dt old := rfl
 
 
 private def sharedKernels : Kernels :=
@@ -364,9 +354,7 @@ private def sharedKernels : Kernels :=
 private theorem sharedKernels_eq : sharedKernels = legacyKernels := by
   unfold sharedKernels legacyKernels
   congr 1
-  · exact sharedKernels.stages_eq
-  · exact sharedKernels.euler_eq
-  · exact sharedKernels.step_eq
+  exact sharedKernels.step_eq
 
 def checkRestart (method : Method) (dxWord : Float) (budget : ℚ) (count : Nat)
     (coeffs : Array UInt64) (initial : Array Float) (steps : Array Record) :

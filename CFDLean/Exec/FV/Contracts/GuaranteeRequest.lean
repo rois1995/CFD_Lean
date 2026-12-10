@@ -1,5 +1,6 @@
 import CFDLean.Exec.FV.Contracts.ShadowEvidence
 import CaseFile.Sha256
+import CFDLean.Exec.FV.Contracts.APrioriRequest
 
 namespace CFDLean.Exec.FV.Contracts.Certification
 
@@ -24,6 +25,11 @@ structure ShadowRequest where
   normName : String
   centers : ShadowCenters
 
+inductive APrioriSelection where
+  | probe
+  | invalidShape
+  | fields (maxSteps : Option Nat) (parameters : Except APriori.Failure APriori.Request)
+
 structure GuaranteeRequest where
   digest : String
   source : Json
@@ -31,7 +37,7 @@ structure GuaranteeRequest where
   muscl : Option DyadicRequest
   euler : Option DyadicRequest
   shadow : Option ShadowRequest
-  aPriori : Bool
+  aPriori : Option APrioriSelection
 
 private def budgetAt (o : CaseFile.Obj) (key : String) : Except String ℚ := do
   let value ← CaseFile.str (o.at key) (← o.req key)
@@ -71,17 +77,39 @@ private def shadowRequest (path : String) (j : Json) : Except String ShadowReque
 
 def parseGuarantees (bytes : ByteArray) : Except String GuaranteeRequest := do
   let some s := String.fromUTF8? bytes | throw "guarantees file is not valid UTF-8"
-  let j ← Json.parse s
+  let selected ← Std.Internal.Parsec.String.Parser.run FP2RequestLex.select s
+  let sanitized ← match selected with
+    | none | some ⟨_, _, .probe⟩ => pure s
+    | some entry =>
+      if bytes.size > 128 * 1024 * 1024 then throw "a-priori guarantees request exceeds the byte limit"
+      let some sanitized := String.fromUTF8? (FP2RequestLex.sanitized bytes entry)
+        | throw "guarantees file is not valid UTF-8"
+      pure sanitized
+  let j ← Json.parse sanitized
+  let (prior, source) := match selected with
+    | none => (none, j)
+    | some ⟨_, _, .probe⟩ => (some APrioriSelection.probe, j)
+    | some ⟨_, _, .invalid⟩ => (some .invalidShape, j)
+    | some ⟨_, _, .fields fields⟩ =>
+      let raw : FP2RequestValues.Raw := ⟨fields.getD "amplitude_word" "", fields.getD "timestep_cap_word" "",
+        fields.getD "max_steps" "", fields.getD "error_budget" ""⟩
+      let steps := FP2RequestValues.steps raw
+      let parameters := FP2RequestValues.validate raw steps
+      let entry := some (APrioriSelection.fields steps.toOption parameters)
+      match parameters with
+      | .error _ => (entry, j)
+      | .ok _ =>
+        let content := Json.mkObj (fields.toList.map fun (name, value) => (name, toJson value))
+        let methods := (j.getObjVal? "methods").toOption.getD Json.null
+        (entry, j.setObjVal! "methods" (methods.setObjVal! "a-priori" content))
   let o ← CaseFile.obj "$" j ["schema_version", "methods"]
   let v ← CaseFile.natAtLeast "$.schema_version" 0 (← o.req "schema_version")
   if v != 1 then throw "$.schema_version: unsupported guarantees schema"
   let methods ← CaseFile.obj "$.methods" (← o.req "methods") ("a-priori" :: families.map Family.key)
   let dyadic := fun (f : Family) => (methods.get? f.key).mapM (dyadicRequest (methods.at f.key))
-  if let some a := methods.get? "a-priori" then
-    let _ ← CaseFile.obj "$.methods.a-priori" a []
-  return ⟨CaseFile.Sha256.hash bytes, j, ← dyadic .burgersDyadic, ← dyadic .musclDyadic,
+  return ⟨CaseFile.Sha256.hash bytes, source, ← dyadic .burgersDyadic, ← dyadic .musclDyadic,
     ← dyadic .eulerDyadic, ← (methods.get? Family.burgersShadow.key).mapM (shadowRequest "$.methods.burgers-shadow"),
-    (methods.get? "a-priori").isSome⟩
+    prior⟩
 
 /-- Strip the FV1D-only option before the archived argument and output parsers run. -/
 def splitGuarantees (args : List String) : Except String (List String × Option String) :=

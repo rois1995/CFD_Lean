@@ -1,5 +1,5 @@
 import CFDLean.Exec.FixedMesh
-import CFDLean.Exec.FV1D
+import CFDLean.Exec.FV.Kernel
 
 namespace CFDLean.Exec.Mesh2D.Euler
 
@@ -26,9 +26,18 @@ def waveSpeed (γ : α) (abs sqrt : α → α) (max : α → α → α) (a : Are
   let speed := fun u => abs (normalMomentum u a / u 0) + sqrt (γ * pressure γ u / u 0) * length
   fun l r => max (speed l) (speed r)
 
+def model (zero : State α) (γ : α) (abs sqrt : α → α) (max : α → α → α)
+    (admissible : State α → Prop) (test : State α → Bool) : FV.Model α (Area α) (State α) where
+  zero := zero
+  add := fun l r k => l k + r k
+  sub := fun l r k => l k - r k
+  scale := fun a u k => a * u k
+  flux := physical γ
+  speed := waveSpeed γ abs sqrt max
+  admissible := admissible
+  testAdmissible := test
+
 def flux (γ : α) (abs sqrt : α → α) (max : α → α → α) (a : Area α) : State α → State α → State α :=
-  FV1D.face { add := fun x y k => x k + y k, sub := fun x y k => x k - y k,
-              scale := fun s x k => s*x k, flux := physical γ a, speed := waveSpeed γ abs sqrt max a }
-    (1/2)
+  FV.rusanov (model (fun _ => 1 - 1) γ abs sqrt max (fun _ => True) (fun _ => true)) (1 / 2) a
 
 end CFDLean.Exec.Mesh2D.Euler

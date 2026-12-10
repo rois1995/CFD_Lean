@@ -108,7 +108,7 @@ jobs:
           baseline="$RUNNER_TEMP/cfdlean-u2-baseline"
           git worktree add --detach "$baseline" c376a0b3f3aefc415a21c23bd97d29cb7f965001
           cmp lean-toolchain "$baseline/lean-toolchain"
-          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          python3 scripts/compare_replay_manifest.py "$baseline/lake-manifest.json"
           mkdir -p "$baseline/.lake"
           ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
           (cd "$baseline" && ~/.elan/bin/lake build --wfail fv2d)
@@ -248,11 +248,25 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
       - name: Install bubblewrap sandbox
-        if: inputs.release
+        if: inputs.release || (steps.docs.outputs.only != 'true' && hashFiles('benchmarks/ReviewCases/fp2_run_native_replay.py') != '')
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Replay FP2-RUN with a sandboxed fixture qualification
+        if: steps.docs.outputs.only != 'true' && hashFiles('benchmarks/ReviewCases/fp2_run_native_replay.py') != ''
+        run: |
+          set -euo pipefail
+          python3 benchmarks/ReviewCases/fp2_run_native_replay.py .lake/build/bin/fv1d "$GITHUB_SHA" "$("$HOME/.elan/bin/lean" --print-prefix)" \
+            > evidence/fp2-run-native-replay.json
+          cat evidence/fp2-run-native-replay.json
+      - name: Upload FP2-RUN native replay
+        if: steps.docs.outputs.only != 'true' && hashFiles('evidence/fp2-run-native-replay.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fp2-run-native-replay
+          path: evidence/fp2-run-native-replay.json
+          if-no-files-found: error
       - name: Judge each bridge against its trusted challenge (kernel and five external checkers)
         if: inputs.release
         run: |

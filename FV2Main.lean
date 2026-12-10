@@ -134,8 +134,8 @@ private def parseCaseArgs : List String → Option String → Option Nat → Boo
 def FV2Driver.physics {n : Nat} (mode : PeriodicMUSCL.Mode) (r : CaseFile.Planar.Resolved n)
     (shear : Float) (velocity : Area Float) (speed : Float) : FV1DDriver.Physics Float :=
   let radius := constantCellRateMaximum (fun _ => true) speed
-  periodicPhysics (Periodic2D.advectionModel velocity) .periodicAdvection2D
-    (fun _ => CFDLean.Exec.FV.upwind (PeriodicMUSCL.dotPair velocity)) mode r shear
+  periodicPhysics (Periodic2D.advectionModel velocity)
+    (CFDLean.Exec.FV.upwind (PeriodicMUSCL.dotPair velocity)) mode r shear
     (fun _ _ => radius)
 
 open FV1DDriver in
