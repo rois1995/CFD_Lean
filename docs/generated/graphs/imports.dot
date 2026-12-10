@@ -1406,8 +1406,8 @@ digraph {
   "FV2Main" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Entry points", target_layer="Exec"];
-  "FVMain" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Entry points", target_layer="Exec"];
+  "FVMain" -> "CFDLean.Exec.E1.SharedSSPRK3" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CFDLean.Exec.FV.Contracts.RunManifest" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FVMain" -> "CaseFile" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];

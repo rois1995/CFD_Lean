@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-C3-Burgers-checkers-proposal.md",
-  "status": "proposed",
+  "status": "implementation pending independent acceptance",
   "functional_archive": "443ac2714e60dd429c91709a23d1754fec04d539",
   "archive_tree": "a824fb278156f9b202335a3a534f8f1440842bce",
   "archive_sha256": {
@@ -117,5 +117,5 @@
       "type_sha256": "49a7336fce4671104c21ec3fc347f1a31b07e8a77b96adcf916bddcd5a9eb35c"
     }
   },
-  "intermediate_revision": null
+  "intermediate_revision": "73faf907afe0b8a770a7c32fb19a22fd912ef944"
 }

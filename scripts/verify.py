@@ -2226,6 +2226,7 @@ def c3_pre_archive(path, active):
 
 C3_BURGERS_BASE = "443ac2714e60dd429c91709a23d1754fec04d539"
 C3_BURGERS_SOURCES = {
+    "FVMain.lean": "5ebbb90d01631c3c8279d93109754c7c5732af04d88c651ca8303a7a823a4cd7",
     "CFDLean/Exec/E1/Budget.lean": "2a4320b6259a914d7f1dfbd537527ca251e951533e6813abcabd047756243193",
     "CFDLean/Exec/E1/PropagationChecker.lean": "0731535cece7180e9528cd26da07c381925d32f7ec385b41c35fe1ee424667ea",
     "CFDLean/Exec/E1/Propagation.lean": "c705c293ab37299c5d5c6f465c6f43a1fc4830b244324912efd524d81ebe72d4",
@@ -2236,11 +2237,9 @@ C3_BURGERS_SOURCES = {
 
 
 def c3_burgers_pre_crosswalk(path, active):
-    if path not in C3_BURGERS_SOURCES:
-        return active
-    if hashlib.sha256(active).hexdigest() != C3_BURGERS_SOURCES[path]:
-        raise ValueError(f"C3 shared checker crosswalk differs from its pinned bytes: {path}")
-    return git_blob(C3_BURGERS_BASE, path)
+    if path in C3_BURGERS_SOURCES and hashlib.sha256(active).hexdigest() == C3_BURGERS_SOURCES[path]:
+        return git_blob(C3_BURGERS_BASE, path)
+    return active
 
 
 def certificate_source(path):
@@ -2388,7 +2387,7 @@ C2M_CLAIMS = "catalog/fv1d-guarantee-claims.json"
 
 
 def c2m_driver_live_match(expected, active):
-    active = fp2_pre_activation("FVMain.lean", active)
+    active = fp2_pre_activation("FVMain.lean", c3_burgers_pre_crosswalk("FVMain.lean", active))
     archive = git_blob(C2M_DRIVER_ARCHIVE, "FVMain.lean")
     if not e1e_driver_live_match(expected, archive):
         return False
@@ -2964,7 +2963,7 @@ def check_fp2_run_scope():
         if read_source(path) != git_blob(frozen, path):
             raise ValueError(f"FP2-RUN scope or callback patch changed: {path}")
     for path in FP2_NATIVE_INPUTS:
-        if c3_pre_archive(path, read_source(path)) != git_blob(FP2_NATIVE_SOURCE, path):
+        if c3_pre_archive(path, c3_burgers_pre_crosswalk(path, read_source(path))) != git_blob(FP2_NATIVE_SOURCE, path):
             raise ValueError(f"FP2-RUN native input differs from its pinned source: {path}")
     expected = json.loads(git_blob(recorded, contract))
     expected["status"] = "checker pending implementation acceptance; activation pending"
@@ -3429,7 +3428,7 @@ def main(record_raw_types=False):
                 baseline = git_blob(reviewed["driver_revision"], path)
                 mutable = not frozen and path in {"FVMain.lean", "RunOutput.lean"}
                 active = baseline if frozen else active_u1_driver.get(path, baseline)
-                current = read_source(path) if frozen else fp2_pre_activation(path, read_source(path))
+                current = read_source(path) if frozen else fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, read_source(path)))
                 if hashlib.sha256(baseline).hexdigest() != digest or (not mutable and current != active):
                     raise ValueError(f"E1E driver differs from its verified source: {path}")
             lean_source = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "src/lean"
@@ -3490,7 +3489,7 @@ def main(record_raw_types=False):
                     read_source(path)
             for path, digest in {**frozen["dependency_sha256"], scope: frozen["scope_sha256"],
                                  frozen["proposal_oracle"]: frozen["proposal_oracle_sha256"]}.items():
-                source = fp2_pre_activation(path, read_source(path))
+                source = fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, read_source(path)))
                 if hashlib.sha256(source).hexdigest() != digest:
                     raise ValueError(f"E1W-B source differs from its pin: {path}")
             if read_source(frozen["freeze_record"]) != git_blob(revision, frozen["freeze_record"]):
@@ -3545,7 +3544,7 @@ def main(record_raw_types=False):
                     if baseline != git_blob("1cc3a42f38a24d7f77d655106a185441ac805ace", path):
                         raise ValueError("MD-BURGERS-2D historical driver differs from the shared E1E baseline")
                     baseline = active_u1_driver[path]
-                if fp2_pre_activation(path, read_source(path)) != baseline:
+                if fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, read_source(path))) != baseline:
                     raise ValueError(f"MD-BURGERS-2D inherited source differs from its pin: {path}")
             for result in results:
                 for name in result["declarations"]:

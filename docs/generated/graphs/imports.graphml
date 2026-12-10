@@ -7478,12 +7478,12 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="FVMain" target="CFDLean.Exec.E1.SSPRK3Checker">
+    <edge source="FVMain" target="CFDLean.Exec.E1.SharedIntervalLimiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="FVMain" target="CFDLean.Exec.E1.SharedIntervalLimiter">
+    <edge source="FVMain" target="CFDLean.Exec.E1.SharedSSPRK3">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>

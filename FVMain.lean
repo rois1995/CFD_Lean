@@ -1,6 +1,6 @@
 import RunOutput
 import CFDLean.Exec.FV.Contracts.RunManifest
-import CFDLean.Exec.E1.SSPRK3Checker
+import CFDLean.Exec.E1.SharedSSPRK3
 import CFDLean.Exec.E1.IntervalLimiter
 import CFDLean.Exec.E1.SharedIntervalLimiter
 import CFDLean.Exec.E1.EulerIntervalTrajectory
@@ -51,7 +51,7 @@ private def e1Revision (flag : String) : IO String := do
 private def e1Stage (budget : Rat) (revision : String) (dx dt : Float)
     (u first : Array Float) : IO (List (String × Json)) := do
   let words := toJson (u.map binary64Word)
-  let accepted := E1.checkStep dx dt u budget
+  let accepted := E1.sharedCheckStep dx dt u budget
   let app ← IO.appPath
   let exeHash ← sha256 #["--zero", "--", app.toString]
   let inputHash ← sha256 #[] (some words.compress)
@@ -75,7 +75,7 @@ private def e1Stage (budget : Rat) (revision : String) (dx dt : Float)
 private def e1sTrace (revision : String) (dx radius : Float) (initial : Array Float)
     (steps : Nat) (traceSteps : Array E1.SSPRK3.Step) : IO (List (String × Json)) := do
   let coefficients := E1.SSPRK3.kernelCoefficientWords
-  let bounds := E1.SSPRK3.checkTrace dx radius initial steps coefficients traceSteps
+  let bounds := E1.SSPRK3.sharedCheckTrace dx radius initial steps coefficients traceSteps
   let words (u : Array Float) := toJson (u.map binary64Word)
   let input := words initial
   let inputHash ← sha256 #[] (some input.compress)
@@ -134,7 +134,7 @@ private def burgersCertificates (eligible : Bool) (output : Option RunOutput.Opt
   let trace ← IO.mkRef (#[] : Array E1.SSPRK3.Step)
   return {
     observe := fun saved => do
-      let record := trajectory.map fun b => E1.SSPRK3.observe dx saved.dt saved.input ⟨b, b, b, b, b⟩
+      let record := trajectory.map fun b => E1.SSPRK3.observeShared dx saved.dt saved.input ⟨b, b, b, b, b⟩
       if let some observed := record then
         trace.modify (·.push observed)
       if let (1, some budget, some rev) := (saved.number, request, revision) then
