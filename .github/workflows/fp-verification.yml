@@ -140,7 +140,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local, FP2-trajectory, FP2-run, FP3-blend]
+        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local, FP2-trajectory, FP2-run, FP3-blend, FP3-step]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

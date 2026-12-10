@@ -1,5 +1,6 @@
 import CFDLeanFP.BurgersFE.Local
 import CFDLean.Exec.E1.Propagation
+import CFDLean.Exec.E1.SSPRK3
 
 namespace CFDLeanFP.BurgersFE
 open CFDLean CFDLean.Exec FV.Contracts.APriori FV.Contracts.Certification
@@ -180,5 +181,209 @@ example :
     4 * (1 : ℚ) * T = d ∧
       ¬ (1 + (forwardEuler 1 d T).error ≤ 1) ∧ ¬ (4 * (17/16 : ℚ) * T ≤ d) := by
   decide +kernel
+
+open CFDLean.Exec.E1.SSPRK3
+
+/-- An array is the binary64 representation of a fixed number of rational cells. -/
+structure DecodedCells {n : Nat} (words : Array Float) (q : Fin n → ℚ) : Prop where
+  size : words.size = n
+  word : ∀ i, words[i.val]?.bind E1.value = some (q i)
+
+private theorem DecodedCells.ofFn {n : Nat} {words : Fin n → Float} {q : Fin n → ℚ}
+    (h : ∀ i, E1.value (words i) = some (q i)) : DecodedCells (Array.ofFn words) q :=
+  ⟨by simp, fun i => by simpa [i.isLt] using h i⟩
+
+private theorem fe_stage {n : Nat} [NeZero n] {old : Array Float} {q : Fin n → ℚ}
+    {width dt : Float} {d t A T M : ℚ} (decoded : DecodedCells old q)
+    (bounds : ∀ i, |q i| ≤ M) (hMA : M ≤ A) (hM : 0 ≤ M) (hA : 0 ≤ A)
+    (w : E1.value width = some d) (time : E1.value dt = some t)
+    (ht : 0 ≤ t) (hT : t ≤ T) (hd : 0 < d) (safe : (forwardEuler A d T).peak ≤ maxFinite)
+    (cap : 4*A*T ≤ d) :
+    let D := (forwardEuler A d T).error
+    ∃ r : Fin n → ℚ, DecodedCells (eulerStepArray width dt old) r ∧
+      (∀ i, |r i| ≤ M+D) ∧
+      ∀ i, |(r i : ℝ) - eulerStep (finGrid n) (d : ℝ) (t : ℝ) (Restart.real q) i| ≤ (D : ℝ) := by
+  let next := eulerStepArray width dt old
+  let oldCells (i : Fin n) : Float := old[i.val]'(by simpa only [decoded.size] using i.isLt)
+  have sizeNext : next.size = n := by simp [next, eulerStepArray, decoded.size]
+  let nextCells (i : Fin n) : Float := next[i.val]'(by simpa only [sizeNext] using i.isLt)
+  have oldEq : Array.ofFn oldCells = old := by
+    apply Array.ext
+    · simp [decoded.size]
+    · intro i h₁ h₂
+      simp [oldCells]
+  have nextEq : Array.ofFn nextCells = next := by
+    apply Array.ext
+    · simp [sizeNext]
+    · intro i h₁ h₂
+      simp [nextCells]
+  have decodeOld (i : Fin n) : E1.value (oldCells i) = some (q i) := by
+    have hi : i.val < old.size := by simpa only [decoded.size] using i.isLt
+    simpa only [oldCells, Array.getElem?_eq_getElem hi, Option.bind_some] using decoded.word i
+  have observed : let ws := Array.ofFn oldCells
+                  let physics := FV1DDriver.burgersPhysics .firstOrder (.uniform width) ws.size
+                  Array.ofFn nextCells = (FV1DDriver.observedStep (M := Id) .forwardEuler (fun _ _ => ())
+                    (physics.fe dt) physics.blend ws : Array Float) := by
+    dsimp
+    rw [nextEq, oldEq]
+    exact (Method.sharedStep_eq .forwardEuler width dt old).symm.trans
+      (firstOrder_native_dispatch .forwardEuler 0 width 0 dt old)
+  obtain ⟨r, hr, error⟩ := local_index decodeOld (fun i => (bounds i).trans hMA)
+    w time (by simpa [abs_of_nonneg ht] using hT) hd safe observed
+  have ideal := Restart.halfCFL_mem .forwardEuler hd ht hM
+    (cfl_at hA ht hT hMA cap) (Restart.shared_real bounds)
+  refine ⟨r, ?_, ?_, error⟩
+  · change DecodedCells next r
+    rw [← nextEq]
+    exact DecodedCells.ofFn hr
+  · intro i
+    have idealAt : |Restart.realStep .forwardEuler d t (Restart.real q) i| ≤ (M : ℝ) :=
+      abs_le.mpr ⟨ideal.1 i, ideal.2 i⟩
+    exact_mod_cast abs_step_le (error i) idealAt
+
+private theorem blend_stage {n : Nat} {left right : Array Float} {u v : Fin n → ℚ}
+    {aWord bWord : Float} {a b A M : ℚ} (leftDecoded : DecodedCells left u)
+    (rightDecoded : DecodedCells right v) (aDecoded : E1.value aWord = some a)
+    (bDecoded : E1.value bWord = some b) (leftBound : ∀ i, |u i| ≤ M)
+    (rightBound : ∀ i, |v i| ≤ M) (hM : 0 ≤ M) (hMA : M ≤ A) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (convex : a+b ≤ 1) (safe : (blendBound A a b).peak ≤ maxFinite) :
+    let R := (blendBound A a b).error
+    ∃ z : Fin n → ℚ, DecodedCells (axpby aWord left bWord right) z ∧
+      (∀ i, |z i| ≤ M+R) ∧
+      ∀ i, |(z i : ℝ) - mix (a : ℝ) (Restart.real u) (b : ℝ) (Restart.real v) i| ≤ (R : ℝ) := by
+  intro R
+  let next := axpby aWord left bWord right
+  have sizeNext : next.size = n := by simp [next, axpby, leftDecoded.size, rightDecoded.size]
+  have cell (i : Fin n) : ∃ q, next[i.val]?.bind E1.value = some q ∧
+      |q - (a*u i+b*v i)| ≤ R := by
+    have hL : i.val < left.size := by simpa only [leftDecoded.size] using i.isLt
+    have hR : i.val < right.size := by simpa only [rightDecoded.size] using i.isLt
+    obtain ⟨_, _, q, value, error⟩ := blend_cell_finite aDecoded bDecoded
+      (by simpa only [Array.getElem?_eq_getElem hL, Option.bind_some] using leftDecoded.word i)
+      (by simpa only [Array.getElem?_eq_getElem hR, Option.bind_some] using rightDecoded.word i)
+      ((leftBound i).trans hMA) ((rightBound i).trans hMA) safe
+    have hN : i.val < next.size := by simpa only [sizeNext] using i.isLt
+    refine ⟨q, ?_, error⟩
+    rw [Array.getElem?_eq_getElem hN, Option.bind_some]
+    simpa only [next, axpby, Array.getElem_zipWith] using value
+  choose z hz defect using cell
+  refine ⟨z, ⟨sizeNext,hz⟩, ?_, ?_⟩
+  · intro i
+    have ideal : |a*u i+b*v i| ≤ M := calc
+      _ ≤ |a*u i| + |b*v i| := abs_add_le ..
+      _ ≤ a*M + b*M := by
+        rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb]
+        exact add_le_add (mul_le_mul_of_nonneg_left (leftBound i) ha)
+          (mul_le_mul_of_nonneg_left (rightBound i) hb)
+      _ = (a+b)*M := by ring
+      _ ≤ M := by simpa only [one_mul] using mul_le_mul_of_nonneg_right convex hM
+    rw [show z i = (z i - (a*u i+b*v i)) + (a*u i+b*v i) by ring]
+    exact (abs_add_le ..).trans (by linarith [defect i])
+  · intro i
+    change |(z i : ℝ) - ((a : ℝ)*(u i : ℝ)+(b : ℝ)*(v i : ℝ))| ≤ (R : ℝ)
+    exact_mod_cast defect i
+
+private theorem coefficient_value {i : Nat} {word reference : Float} {r : ℚ}
+    (matchWords : kernelCoefficientWords = coefficientWords)
+    (native : kernelCoefficientWords[i]? = some word.toBits)
+    (expected : coefficientWords[i]? = some reference.toBits)
+    (decoded : E1.value reference = some r) : E1.value word = some r := by
+  have same := native.symm.trans (matchWords ▸ expected)
+  rw [toBits_injective (Option.some.inj same)]
+  exact decoded
+
+private theorem blend_error_nonneg {A a b : ℚ} (hA : 0 ≤ A) : 0 ≤ (blendBound A a b).error :=
+  (sum_nonnegative
+    (product_nonnegative (input_nonnegative (abs_nonneg a)) (input_nonnegative hA))
+    (product_nonnegative (input_nonnegative (abs_nonneg b)) (input_nonnegative hA))).2
+
+def stageBudgets (A d T : ℚ) : Budgets :=
+  let D := (forwardEuler A d T).error
+  ⟨D, D, (blendBound A (3/4) (1/4)).error, D, (blendBound A thirdQ twoThirdsQ).error⟩
+
+def stageGrowth (A d T : ℚ) : ℚ :=
+  let b := stageBudgets A d T
+  3*b.e1+b.r2+b.r3
+
+/-- All five outputs of the binary64 SSPRK3 observation are finite and obey the stage bounds. -/
+theorem step_bound {n : Nat} [NeZero n] {old : Array Float} {u : Fin n → ℚ}
+    {width dt : Float} {d t A T M : ℚ} (decoded : DecodedCells old u)
+    (inputBound : ∀ i, |u i| ≤ M) (hM : 0 ≤ M) (hA : 0 ≤ A) (nonnegCap : 0 ≤ T)
+    (w : E1.value width = some d) (time : E1.value dt = some t)
+    (ht : 0 ≤ t) (hT : t ≤ T) (hd : 0 < d)
+    (feSafe : (forwardEuler A d T).peak ≤ maxFinite)
+    (midSafe : (blendBound A (3/4) (1/4)).peak ≤ maxFinite)
+    (endSafe : (blendBound A thirdQ twoThirdsQ).peak ≤ maxFinite)
+    (cap : 4*A*T ≤ d) (retained : M + stageGrowth A d T ≤ A)
+    (words : kernelCoefficientWords = coefficientWords) :
+    let b := stageBudgets A d T
+    let obs := observe width dt old b
+    ∃ y₁ y₂ z y₃ final : Fin n → ℚ,
+      DecodedCells obs.first y₁ ∧ DecodedCells obs.second y₂ ∧ DecodedCells obs.blend z ∧
+      DecodedCells obs.third y₃ ∧ DecodedCells obs.output final ∧
+      (∀ i, |y₁ i| ≤ M+b.e1) ∧ (∀ i, |y₂ i| ≤ M+2*b.e1) ∧
+      (∀ i, |z i| ≤ M+2*b.e1+b.r2) ∧ (∀ i, |y₃ i| ≤ M+3*b.e1+b.r2) ∧
+      (∀ i, |final i| ≤ M+stageGrowth A d T) ∧
+      (d : ℝ) * Time.l1Distance (Restart.real final) (Restart.realStep .ssprk3 d t (Restart.real u)) ≤
+        (n : ℝ) * (d : ℝ) * (localBudget A b : ℝ) := by
+  intro b obs
+  let D := (forwardEuler A d T).error
+  let R₂ := (blendBound A (3/4) (1/4)).error
+  let R₃ := (blendBound A thirdQ twoThirdsQ).error
+  have d0 : 0 ≤ D := error_nonneg hA hd nonnegCap
+  have r20 : 0 ≤ R₂ := blend_error_nonneg hA
+  have r30 : 0 ≤ R₃ := blend_error_nonneg hA
+  change M+(3*D+R₂+R₃) ≤ A at retained
+  have c₀ : E1.value (Scalar.threeQuarters : Float) = some (3/4) :=
+    coefficient_value (i := 0) (reference := Float.ofBits 0x3fe8000000000000) words
+      (by simp [kernelCoefficientWords]) (by decide +kernel) (by decide +kernel)
+  have c₁ : E1.value (Scalar.quarter : Float) = some (1/4) :=
+    coefficient_value (i := 1) (reference := Float.ofBits 0x3fd0000000000000) words
+      (by simp [kernelCoefficientWords]) (by decide +kernel) (by decide +kernel)
+  have c₂ : E1.value (Scalar.third : Float) = some thirdQ :=
+    coefficient_value (i := 2) (reference := Float.ofBits 0x3fd5555555555555) words
+      (by simp [kernelCoefficientWords]) (by decide +kernel) (by decide +kernel)
+  have c₃ : E1.value (Scalar.twoThirds : Float) = some twoThirdsQ :=
+    coefficient_value (i := 3) (reference := Float.ofBits 0x3fe5555555555555) words
+      (by simp [kernelCoefficientWords]) (by decide +kernel) (by decide +kernel)
+  obtain ⟨y₁, dy₁, ay₁, ey₁⟩ := fe_stage decoded inputBound (by linarith) hM hA w time ht hT hd feSafe cap
+  have ay₁' : ∀ i, |y₁ i| ≤ M+D := ay₁
+  obtain ⟨y₂, dy₂, ay₂, ey₂⟩ := fe_stage dy₁ ay₁' (by linarith) (by linarith)
+    hA w time ht hT hd feSafe cap
+  have ay₂' (i : Fin n) : |y₂ i| ≤ M+2*D := (ay₂ i).trans (by change M+D+D ≤ _; linarith)
+  obtain ⟨z, dz, az, ez⟩ := blend_stage decoded dy₂ c₀ c₁
+    (fun i => (inputBound i).trans (by linarith)) ay₂' (by linarith) (by linarith)
+    (by norm_num) (by norm_num) (by norm_num) midSafe
+  have az' : ∀ i, |z i| ≤ M+2*D+R₂ := az
+  obtain ⟨y₃, dy₃, ay₃, ey₃⟩ := fe_stage dz az' (by linarith) (by linarith)
+    hA w time ht hT hd feSafe cap
+  have ay₃' (i : Fin n) : |y₃ i| ≤ M+3*D+R₂ := (ay₃ i).trans (by change M+2*D+R₂+D ≤ _; linarith)
+  obtain ⟨out, dout, aout, eout⟩ := blend_stage decoded dy₃ c₂ c₃
+    (fun i => (inputBound i).trans (by linarith)) ay₃' (by linarith) (by linarith)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) endSafe
+  refine ⟨y₁, y₂, z, y₃, out, dy₁, dy₂, dz, dy₃, dout, ay₁', ay₂', az', ay₃', ?_, ?_⟩
+  · intro i
+    exact (aout i).trans (by change M+3*D+R₂+R₃ ≤ M+(3*D+R₂+R₃); linarith)
+  have stepCFL : 4*A*t ≤ d := (mul_le_mul_of_nonneg_left hT (by positivity)).trans cap
+  have boxU : Restart.real u ∈ Box n (A : ℝ) :=
+    Restart.shared_real (fun i => (inputBound i).trans (by linarith))
+  have box₁ : Restart.real y₁ ∈ Box n (A : ℝ) :=
+    Restart.shared_real (fun i => (ay₁' i).trans (by linarith))
+  have boxZ : Restart.real z ∈ Box n (A : ℝ) :=
+    Restart.shared_real (fun i => (az' i).trans (by linarith))
+  have box₃ : Restart.real y₃ ∈ Box n (A : ℝ) :=
+    Restart.shared_real (fun i => (ay₃' i).trans (by linarith))
+  have ez' : ∀ i, |Restart.real z i - mix (3/4) (Restart.real u) (1/4) (Restart.real y₂) i| ≤
+      (b.r2 : ℝ) := by
+    change ∀ i, |(z i : ℝ) - mix (3/4) (Restart.real u) (1/4) (Restart.real y₂) i| ≤
+      ((blendBound A (3/4) (1/4)).error : ℝ)
+    simpa only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_one] using ez
+  have bound := local_bound (u := Restart.real u) (y₁ := Restart.real y₁) (y₂ := Restart.real y₂)
+    (z := Restart.real z) (y₃ := Restart.real y₃) (w := Restart.real out)
+    (by exact_mod_cast hd) (by exact_mod_cast ht) (by exact_mod_cast hA)
+    (by exact_mod_cast stepCFL) boxU box₁ boxZ box₃ b ey₁ ey₂ ez' ey₃ eout
+  change (d : ℝ) * Time.l1Distance (Restart.real out) (ssprk3Step (finGrid n) (d : ℝ) (t : ℝ) (Restart.real u)) ≤ _
+  simpa only [localBudget, Rat.cast_add, Rat.cast_mul, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat] using bound
+
 
 end CFDLeanFP.BurgersFE
