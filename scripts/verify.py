@@ -2812,8 +2812,26 @@ def check_fp2_scope():
         raise ValueError("FP2 result map differs from its reviewed scope and implementation bindings")
 
 
+def check_fp2_run_scope():
+    scope = "specifications/CONTRACTS-FP2-run-amendment-proposal.md"
+    contract = "specifications/CONTRACTS-FP2-run-amendment-results.json"
+    patch = "specifications/CONTRACTS-FP2-run-FV1D-driver.patch"
+    frozen = "4fc38cc4ad9ec38f6a2aca412a47207c4370e4dc"
+    recorded = "5841354811cc47f5b644979a3fa0a58753f1d08e"
+    for path in (scope, patch):
+        if read_source(path) != git_blob(frozen, path):
+            raise ValueError(f"FP2-RUN scope or callback patch changed: {path}")
+    expected = json.loads(git_blob(recorded, contract))
+    expected["status"] = "checker pending implementation acceptance; activation pending"
+    expected["results"][0]["declarations"] = ["CFDLeanFP.BurgersFE.manifest_sound"]
+    expected["results"][0]["comparator"] = ["fp/comparator/FP2-run.json"]
+    if json.loads(read_source(contract)) != expected:
+        raise ValueError("FP2-RUN checker bindings differ from the approved proposal")
+
+
 def main(record_raw_types=False):
     check_fp2_scope()
+    check_fp2_run_scope()
     os.chdir(ROOT)
     evidence = ROOT / "evidence"
     evidence.mkdir(exist_ok=True)
@@ -3574,7 +3592,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "reviews/FP1/Acceptance.md")
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP2-Contract-Freeze.md",
         "reviews/CONTRACTS/FP2-Acceptance.md", "reviews/CONTRACTS/FP2-Local-Statement-Review.md", "reviews/CONTRACTS/FP2-Trajectory-Statement-Review.md",
-        "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json", "fp/comparator/FP2-trajectory.json",
+        "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json", "fp/comparator/FP2-trajectory.json", "fp/comparator/FP2-run.json",
         ".github/workflows/fp-verification.yml"))
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)
     (evidence / "SHA256SUMS").write_text("".join(

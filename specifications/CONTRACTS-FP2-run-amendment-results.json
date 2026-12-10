@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-FP2-run-amendment-proposal.md",
-  "status": "scope accepted; checker and activation pending",
+  "status": "checker pending implementation acceptance; activation pending",
   "baseline": "c30821b62ba78bb8a71ccfeb9652e2d0edfc221a",
   "results": [
     {
@@ -15,7 +15,9 @@
         15,
         18
       ],
-      "declarations": [],
+      "declarations": [
+        "CFDLeanFP.BurgersFE.manifest_sound"
+      ],
       "target": "CFDLeanFP.BurgersFE.manifest_sound",
       "uses": [
         {
@@ -31,7 +33,10 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "solution_module": "CFDLeanFP.BurgersFE.Manifest"
+      "solution_module": "CFDLeanFP.BurgersFE.Manifest",
+      "comparator": [
+        "fp/comparator/FP2-run.json"
+      ]
     }
   ],
   "accepted_fp2_revision": "5d167ae7c2cd32d9f84bbe84ece39317b23e821b",

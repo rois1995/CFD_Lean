@@ -59,6 +59,17 @@ def check_bindings(audited):
     for row in rows.values():
         if row["declarations"]:
             groups.append((row["id"], row["declarations"], row["comparator"]))
+    run = json.loads((root / "specifications/CONTRACTS-FP2-run-amendment-results.json").read_text())
+    row, = run["results"]
+    config = "fp/comparator/FP2-run.json"
+    if (row["id"] != "FP2-RUN" or row["declarations"] != ["CFDLeanFP.BurgersFE.manifest_sound"]
+            or row["comparator"] != [config]):
+        sys.exit("Missing or unexpected pure FP2-RUN binding")
+    target = json.loads((root / config).read_text())
+    if (target["definition_names"] or target["challenge_module"] != "Challenges.FP2Run"
+            or target["solution_module"] != "CFDLeanFP"):
+        sys.exit("FP2-RUN requires its independent challenge with no definition holes")
+    groups.append((row["id"], row["declarations"], row["comparator"]))
     named = set()
     for config in sorted((root / "fp" / "comparator").glob("*.json")):
         named |= set(json.loads(config.read_text())["theorem_names"])
