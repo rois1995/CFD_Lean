@@ -1,5 +1,6 @@
 """Build, inventory elaborated mathematical declarations, and verify the frozen contracts."""
 from fractions import Fraction
+import difflib
 import hashlib
 import importlib.util
 import json
@@ -2238,12 +2239,41 @@ def e1e_driver_live_match(expected, active):
             and hashlib.sha256(active).hexdigest() == E1E_REBIND_SHA256)
 
 
+C2M_DRIVER_ARCHIVE = "596787c637f365bb1233e57e6b3dcba9e8b4e092"
+C2M_DRIVER_PATCH = "reviews/CONTRACTS/C2m-FVMain.patch"
+C2M_PATCH_SHA256 = "ef5a33e13ae486e19a8102ef16beca63f40490174989f375daba4c2cd934fe27"
+C2M_DRIVER_SHA256 = "6bfe872a3f8cc166abe5ffad13f407f8b9eaa837501e6ce7ad3e0b12c75d3f99"
+C2M_CLAIMS = "catalog/fv1d-guarantee-claims.json"
+
+
+def c2m_driver_live_match(expected, active):
+    archive = git_blob(C2M_DRIVER_ARCHIVE, "FVMain.lean")
+    if not e1e_driver_live_match(expected, archive):
+        return False
+    patch = read_source(C2M_DRIVER_PATCH)
+    actual = b"".join(difflib.diff_bytes(difflib.unified_diff, archive.splitlines(True),
+                                         active.splitlines(True), b"a/FVMain.lean", b"b/FVMain.lean"))
+    return (hashlib.sha256(active).hexdigest() == C2M_DRIVER_SHA256 and
+            hashlib.sha256(patch).hexdigest() == C2M_PATCH_SHA256 and re.sub(rb"^ $", b"", actual, flags=re.M) == patch)
+
+
+def check_c2m_claims(entries, catalog, declarations):
+    expected = {row["name"]: row for row in catalog["theorems"]}
+    for key, entry in entries.items():
+        name = entry["declaration"]
+        row = expected.get(name)
+        if (row is None or key != name.rsplit(".", 1)[-1] or name not in declarations or
+                entry != {"declaration": name, "id": row["id"], "summary": row["summary"],
+                          "catalog_status": row["status"], "statement": declarations[name]["type"]}):
+            raise ValueError(f"C2m manifest statement or catalog disposition mismatch: {key}")
+
+
 def u5_generic_live_match(path, expected):
     active = certificate_source(path)
     if path in FV_MATERIALIZE_PINS:
         return fv_materialize_live_match(path, expected, active)
     if path == "FVMain.lean":
-        return e1e_driver_live_match(expected, active)
+        return c2m_driver_live_match(expected, active)
     if path == E1E_STAGE_PATH:
         return e1e_stage_live_match(expected, active)
     if path != "CFDLean.lean":
@@ -2537,7 +2567,7 @@ def check_u5_e1im_source_scope():
     call = b"            else checkMuscl L method count limits dx initial saved"
     import_line = b"import CFDLean.Exec.E1.IntervalLimiter\n"
     if (driver.count(call) != 1 or driver.count(import_line) != 1
-            or not e1e_driver_live_match(driver.replace(
+            or not c2m_driver_live_match(driver.replace(
                 import_line, import_line + b"import CFDLean.Exec.E1.SharedIntervalLimiter\n", 1
             ).replace(call, call.replace(b"checkMuscl", b"checkDirectMuscl"), 1),
                 read_source("FVMain.lean"))):
@@ -2806,6 +2836,11 @@ def main(record_raw_types=False):
         # The trusted-statement bridges are not in the `CFDLean` umbrella; KernelAudit.lean imports them.
         bridges = [burgers_bridge(m) for m in BURGERS] + [JST1_SOLUTION]
         subprocess.run(["lake", "build"] + bridges, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+        subprocess.run(["lake", "build", "fv1d"], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
+        subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_manifest_replay.py"),
+                        str(ROOT / ".lake/build/bin/fv1d")], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
     result = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "KernelAudit.lean"],
                             env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (evidence / "kernel-inventory.log").write_text(result.stdout)
@@ -3348,9 +3383,7 @@ def main(record_raw_types=False):
         if ([{k: v for k, v in row.items() if k != "declarations"} for row in current["results"]] !=
                 [{k: v for k, v in row.items() if k != "declarations"} for row in frozen["results"]]):
             raise ValueError(f"{milestone} claims differ from the frozen result map")
-        c2_required = {"C2m-PATH", "C2m-INT", "C2m-NORM", "C2m-REF", "C2m-SHADOW"}
-        if any(not row["declarations"] for row in current["results"]
-               if milestone != "C2m" or row["id"] in c2_required):
+        if any(not row["declarations"] for row in current["results"]):
             raise ValueError(f"Missing {milestone} result bindings")
         if milestone in implementation_acceptance:
             revision = implementation_acceptance[milestone]
@@ -3398,6 +3431,7 @@ open CFDLean.Exec.FV.Contracts.Certification
 """
     bindings = subprocess.check_output(["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],
                                        input=family_query, text=True, env=env)
+    check_c2m_claims(json.loads(read_source(C2M_CLAIMS)), catalog, rows)
     check_c2m_catalog(json.loads(bindings), catalog,
                       rows["CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound"]["direct"])
     check_catalog_readme(catalog, (ROOT / CATALOG_README).read_text(encoding="utf-8"), load_catalog_renderer())
@@ -3482,6 +3516,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in (".github/workflows/fv-state-materialization.yml",
                                           "benchmarks/ReviewCases/euler2d_binary64_oracle.py"))
     files.append(ROOT / "reviews/KERNEL-UNIFY/E1E-Shared-Checker-Acceptance.md")
+    files.extend(ROOT / item for item in (C2M_DRIVER_PATCH, C2M_CLAIMS, "benchmarks/ReviewCases/contracts_manifest_replay.py"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,

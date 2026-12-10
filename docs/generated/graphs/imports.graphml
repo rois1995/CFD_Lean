@@ -482,6 +482,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.EulerMinmodUpdate</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.GuaranteeRequest">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.GuaranteeRequest</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.GuaranteeRequest</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.IndexedBalance">
       <data key="node_label">CFDLean.Exec.FV.Contracts.IndexedBalance</data>
       <data key="node_layer">Exec</data>
@@ -500,6 +506,18 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.InvariantDomain</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/InvariantDomain.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.ManifestClaims">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.ManifestClaims</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.ManifestClaims</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/ManifestClaims.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.ManifestEvidence">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.ManifestEvidence</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.ManifestEvidence</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/ManifestEvidence.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Periodic2DBalance">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Periodic2DBalance</data>
       <data key="node_layer">Exec</data>
@@ -517,6 +535,12 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.Contracts.ReconstructedUpdate</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/ReconstructedUpdate.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.RunManifest">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.RunManifest</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.RunManifest</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/RunManifest.lean</data>
     </node>
     <node id="CFDLean.Exec.FV.Contracts.Rusanov">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Rusanov</data>
@@ -1928,6 +1952,12 @@
       <data key="node_module">CFDLean.Verification.ContractsGeometryPeriodic</data>
       <data key="node_path">CFDLean/Verification/ContractsGeometryPeriodic.lean</data>
     </node>
+    <node id="CFDLean.Verification.ContractsRun">
+      <data key="node_label">CFDLean.Verification.ContractsRun</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsRun</data>
+      <data key="node_path">CFDLean/Verification/ContractsRun.lean</data>
+    </node>
     <node id="CFDLean.Verification.ContractsShadow">
       <data key="node_label">CFDLean.Verification.ContractsShadow</data>
       <data key="node_layer">Verification</data>
@@ -3230,6 +3260,16 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.GuaranteeRequest" target="CFDLean.Exec.FV.Contracts.ShadowEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.GuaranteeRequest" target="CaseFile.Sha256">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Entry points</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.IndexedBalance" target="CFDLean.Exec.FV.Indexed2DRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3255,6 +3295,16 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.ManifestClaims" target="CFDLean.Exec.FV.Contracts.GuaranteeRequest">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.ManifestEvidence" target="CFDLean.Exec.FV.Contracts.GuaranteeRequest">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Periodic2DBalance" target="CFDLean.Exec.FV.Indexed2DRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3266,6 +3316,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.ReconstructedUpdate" target="CFDLean.Exec.FV.Contracts.InvariantDomain">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.RunManifest" target="CFDLean.Exec.FV.Contracts.ManifestClaims">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.RunManifest" target="CFDLean.Exec.FV.Contracts.ManifestEvidence">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5725,6 +5785,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Verification.ContractsRun" target="CFDLean.Exec.FV.Contracts.RunManifest">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Verification.ContractsShadow" target="CFDLean.Exec.FV.Contracts.ShadowEvidence">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -7250,6 +7315,11 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="FVMain" target="CFDLean.Exec.FV.Contracts.RunManifest">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="FVMain" target="CaseFile">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
@@ -7366,6 +7436,11 @@
       <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.ContractsGeometryPeriodic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsRun">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1037 promised theorems, grouped by layer.
+1039 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 408 | 0 | 386 | 0 | 22 |
-| **Total** | 1037 | 17 | 797 | 30 | 193 |
+| Execution | 410 | 0 | 388 | 0 | 22 |
+| **Total** | 1039 | 17 | 799 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 827 |
+| FVM | 829 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (408)
+## Execution (410)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1202,3 +1202,5 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.trace_sound` | C2m-SHADOW | FVM | pending | For the accepted weighted L1 norm, the checker proves the prefix recurrence on stages bound to every saved word. |
 | `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.initial_weighted` | C2m-SHADOW | FVM | pending | The initial checker report bounds weighted L1 error on the decoded initial frame and respects the requested budget. |
 | `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.weighted_prefix` | C2m-SHADOW | FVM | pending | Each positive report bounds weighted L1 error on the observed output at its callback number and decoded timetable. |
+| `CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_sound` | C2m-RUN | FVM | pending | Every serialized interval row comes from the successful selected checker with its corresponding dyadic coverage. |
+| `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.serialized_sound` | C2m-RUN | FVM | pending | Every serialized shadow row uses the actual prefix of a successful weighted L1 checker run. |

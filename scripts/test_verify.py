@@ -15,6 +15,13 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
+    def test_c2m_driver_patch_rejects_archive_and_active_mutations(self):
+        old = verify.git_blob(verify.E1E_REBIND_BASELINE, "FVMain.lean")
+        live = verify.read_source("FVMain.lean")
+        self.assertTrue(verify.c2m_driver_live_match(old, live))
+        self.assertFalse(verify.c2m_driver_live_match(old.replace(b"import RunOutput", b"import Other", 1), live))
+        self.assertFalse(verify.c2m_driver_live_match(old, live.replace(b"private def integral", b"def integral", 1)))
+
     def test_c2m_catalog_requires_the_applied_accepted_theorem(self):
         bindings = [(rid, "theorem" + str(i)) for i, rid in
                     enumerate(["U3-E1I-B-B", "KU5-D", "U3-E1E-B", "KU5-S"])]
