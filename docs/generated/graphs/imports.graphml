@@ -476,6 +476,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.BurgersMinmodTVD</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/BurgersMinmodTVD.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.C4CFL">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.C4CFL</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.C4CFL</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/C4CFL.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.C4Residual">
       <data key="node_label">CFDLean.Exec.FV.Contracts.C4Residual</data>
       <data key="node_layer">Exec</data>
@@ -2414,6 +2420,12 @@
       <data key="node_module">benchmarks.FV2DIndexedCaseReplay</data>
       <data key="node_path">benchmarks/FV2DIndexedCaseReplay.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.C4Fixture">
+      <data key="node_label">benchmarks.ReviewCases.C4Fixture</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.C4Fixture</data>
+      <data key="node_path">benchmarks/ReviewCases/C4Fixture.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.E1.Binary64">
       <data key="node_label">benchmarks.ReviewCases.E1.Binary64</data>
       <data key="node_layer">Benchmarks</data>
@@ -3287,6 +3299,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD" target="CFDLean.Exec.NonuniformTransfer">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.C4CFL" target="CFDLean.Exec.FV.Contracts.C4Residual">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.C4CFL" target="CFDLean.Exec.NonuniformRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5886,7 +5908,7 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.ContractsC4" target="CFDLean.Exec.FV.Contracts.C4Residual">
+    <edge source="CFDLean.Verification.ContractsC4" target="CFDLean.Exec.FV.Contracts.C4CFL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -7810,6 +7832,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C4Fixture" target="CFDLean.Exec.FV.Contracts.C4CFL">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.E1.Binary64" target="CFDLean.Exec.E1.Binary64">
       <data key="edge_kind">import</data>

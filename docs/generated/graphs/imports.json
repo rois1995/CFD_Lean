@@ -547,6 +547,13 @@
       "path": "CFDLean/Exec/FV/Contracts/BurgersMinmodTVD.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.C4CFL",
+      "label": "CFDLean.Exec.FV.Contracts.C4CFL",
+      "module": "CFDLean.Exec.FV.Contracts.C4CFL",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/C4CFL.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.C4Residual",
       "label": "CFDLean.Exec.FV.Contracts.C4Residual",
       "module": "CFDLean.Exec.FV.Contracts.C4Residual",
@@ -2808,6 +2815,13 @@
       "path": "benchmarks/FV2DIndexedCaseReplay.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.C4Fixture",
+      "label": "benchmarks.ReviewCases.C4Fixture",
+      "module": "benchmarks.ReviewCases.C4Fixture",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/C4Fixture.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.E1.Binary64",
       "label": "benchmarks.ReviewCases.E1.Binary64",
       "module": "benchmarks.ReviewCases.E1.Binary64",
@@ -3988,6 +4002,20 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
       "target": "CFDLean.Exec.NonuniformTransfer",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.C4CFL",
+      "target": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.C4CFL",
+      "target": "CFDLean.Exec.NonuniformRefinement",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7627,7 +7655,7 @@
     },
     {
       "source": "CFDLean.Verification.ContractsC4",
-      "target": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "target": "CFDLean.Exec.FV.Contracts.C4CFL",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
@@ -10319,6 +10347,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C4Fixture",
+      "target": "CFDLean.Exec.FV.Contracts.C4CFL",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.E1.Binary64",

@@ -2940,8 +2940,18 @@ def main(record_raw_types=False):
         # The trusted-statement bridges are not in the `CFDLean` umbrella; KernelAudit.lean imports them.
         bridges = [burgers_bridge(m) for m in BURGERS] + [JST1_SOLUTION]
         subprocess.run(["lake", "build"] + bridges, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
-        subprocess.run(["lake", "build", "fv1d", "CFDLean.Exec.FV.Contracts.APriori"], cwd=ROOT, env=env,
+        subprocess.run(["lake", "build", "fv1d", "CFDLean.Exec.FV.Contracts.APriori",
+                        "CFDLean.Exec.FV.Contracts.C4CFL"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
+        c4_fixture = subprocess.check_output(
+            ["lake", "env", "lean", "-DwarningAsError=true", "--run", "benchmarks/ReviewCases/C4Fixture.lean"],
+            cwd=ROOT, env=env, stderr=log)
+        c4_expected = subprocess.check_output(
+            [sys.executable, "benchmarks/ReviewCases/c4_periodic_transport_oracle.py"],
+            cwd=ROOT, env=env, stderr=log)
+        if json.loads(c4_fixture) != json.loads(c4_expected):
+            raise ValueError("C4 kernel fixtures differ from the independent rational oracle")
+        log.write(c4_fixture.decode())
         subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_manifest_replay.py"),
                         str(ROOT / ".lake/build/bin/fv1d"), "--fp2"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
@@ -3634,6 +3644,8 @@ open CFDLean.Exec.FV.Contracts.Certification
                                           "benchmarks/ReviewCases/FP2FEFixture.lean",
                                           "benchmarks/ReviewCases/fp2_fe_oracle.py"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
+    files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C4Fixture.lean",
+                 "benchmarks/ReviewCases/c4_periodic_transport_oracle.py", "reviews/CONTRACTS/C4-Contract-Freeze.md"))
     files.append(ROOT / "reviews/CONTRACTS/FP2-RUN-Contract-Freeze.md")
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
