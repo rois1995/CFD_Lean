@@ -18,6 +18,7 @@ from u5_shadow_burgers_oracle import DX, DT, GRID, INITIAL, observations
 ROOT = Path(__file__).resolve().parents[2]
 INTERVAL = {"precision": 80, "width_budget": "1/262144", "error_budget": "1/262144"}
 SHADOW = {"precision": 32, "budget": "1/262144", "norm": "weighted-l1", "producer": "internal"}
+BASELINE = ROOT / "evidence/CONTRACTS/c2m-legacy-replay.json"
 B, M, E, S = "burgers-dyadic", "burgers-muscl-dyadic", "euler-dyadic", "burgers-shadow"
 
 
@@ -46,11 +47,11 @@ def invoke(exe, revision, work, case, methods=None, flags=()):
     output = work / "output"
     if output.exists():
         shutil.rmtree(output)
-    args = [str(exe), "--case", str(casefile), "--output", str(output), *flags]
+    args = [str(exe), "--case", casefile.name, "--output", output.name, *flags]
     if methods is not None:
         request = work / "request.json"
         request.write_text(json.dumps({"schema_version": 1, "methods": methods}) + "\n")
-        args += ["--guarantees", str(request)]
+        args += ["--guarantees", request.name]
     subprocess.run(args, cwd=work, env={**os.environ, "CFDLEAN_REVISION": revision}, check=True, stdout=subprocess.PIPE)
     j = json.loads((output / "run.json").read_bytes())
     require(j["revision"] == revision, "driver build revision")
@@ -61,33 +62,55 @@ def invoke(exe, revision, work, case, methods=None, flags=()):
     return j
 
 
-def compare_legacy(exe, rev, old, old_rev, work, case, flags):
-    def observation(binary, revision, candidate):
-        manifest = invoke(binary, revision, work, case, flags=flags)
-        if candidate:
-            require(manifest.pop("guarantees")["results"] == {}, "no request issued evidence")
-        require(manifest["revision"] == revision, "legacy revision")
-        manifest["revision"] = "<build>"
-        for key in ("certification", "trajectory_certification", "interval_trajectory_certification",
-                    "euler_interval_trajectory_certification"):
-            cert = manifest.get(key, {})
-            for field, value in (("claimed_build_revision", revision), ("executable_sha256", digest(binary))):
-                if field in cert and cert[field] is not None:
-                    require(cert[field] == value, f"{key}.{field} differs from actual build")
-                    cert[field] = "<build>"
-        files = {f.relative_to(work / "output").as_posix(): digest(f) for f in (work / "output").rglob("*")
-                 if f.is_file() and f.name != "run.json"}
-        return manifest, files
+def legacy_observation(binary, revision, work, case, flags, candidate):
+    manifest = invoke(binary, revision, work, case, flags=flags)
+    if candidate:
+        require(manifest.pop("guarantees")["results"] == {}, "no request issued evidence")
+    require(manifest["revision"] == revision, "legacy revision")
+    manifest["revision"] = "<build>"
+    for key in ("certification", "trajectory_certification", "interval_trajectory_certification",
+                "euler_interval_trajectory_certification"):
+        cert = manifest.get(key, {})
+        for field, value in (("claimed_build_revision", revision), ("executable_sha256", digest(binary))):
+            if field in cert and cert[field] is not None:
+                require(cert[field] == value, f"{key}.{field} differs from actual build")
+                cert[field] = "<build>"
+    files = {f.relative_to(work / "output").as_posix(): digest(f) for f in (work / "output").rglob("*")
+             if f.is_file() and f.name != "run.json"}
+    encoded = json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return {"run_json_sha256": hashlib.sha256(encoded).hexdigest(), "files": files}
 
-    baseline = observation(old, old_rev, False)
-    require(observation(exe, rev, True) == baseline, "legacy fields or exported numeric bytes changed")
+
+def legacy_cases():
+    gas = fixture(steps=1)
+    gas["model"] = {"name": "euler", "gamma": 2}
+    gas["initial_condition"] = {"sampling": {"kind": "center"}, "density": "1", "velocity": "0", "pressure": "1"}
+    yield "burgers-fe", fixture(), ()
+    yield "burgers-ssprk3-e1s", fixture("ssprk3"), ("--e1-budget", "1/16", "--e1s-budget", "1/16")
+    yield "burgers-muscl-e1im", burgers("vanleer", cells=4, steps=1, cfl=0.125, u="0.5"), (
+        "--e1i-budget", "1/16", "--e1i-width", "1/16")
+    yield "euler-first-order-e1e", gas, ("--e1e-budget", "1/16", "--e1e-width", "1/16")
+    yield "explicit-equal-widths", burgers("minmod", cells=8, grading={"kind": "widths", "values": [0.125]*8}), ()
+    yield "burgers-weno", burgers(reconstruction="weno-js5"), ()
+    yield "burgers-ssprk2", fixture("ssprk2"), ()
+    adv = fixture(steps=1)
+    adv["model"] = {"name": "advection", "velocity": 1}
+    yield "advection-upwind", adv, ()
+    gas["scheme"] = {"reconstruction": "muscl", "limiter": "minmod"}
+    yield "euler-muscl", gas, ()
+
+
+def legacy_matrix(binary, revision, work, candidate):
+    return {name: legacy_observation(binary, revision, work, case, flags, candidate)
+            for name, case, flags in legacy_cases()}
 
 
 def check_common(exe, rev, work, method, external):
     oracle = observations(method, external)
     shadow = dict(SHADOW)
     if external:
-        shadow.update(producer="external", initial_center=[int(x * GRID) for x in INITIAL], centers=oracle["centers"])
+        shadow.update(producer="external", initial_center=[str(int(x * GRID)) for x in INITIAL],
+                      centers=[[str(v) for v in row] for row in oracle["centers"]])
     manifest = invoke(exe, rev, work, fixture(method), {B: INTERVAL, S: shadow, "a-priori": {}},
                       flags=("--e1i-budget", "1/262144", "--e1i-width", "1/262144"))
     g = manifest["guarantees"]
@@ -103,6 +126,9 @@ def check_common(exe, rev, work, method, external):
     require([[int(x) for x in frame] for frame in checked["centers"]] == oracle["centers"], "center words")
     require([[[int(x) for x in frame] for frame in step] for step in checked["stage_words"]] == oracle["words"],
             "stage words")
+    require("agreement of native Float with Float.Model" in g["trust_assumptions"]
+            and g["outside_provenance_scope"] == ["timestep choice", "accumulated time", "stopping rule"],
+            "scope of native trust")
     trace = g["replay"]["steps"]
     old = g["replay"]["initial_words"]
     exact = list(map(Q, INITIAL))
@@ -139,9 +165,12 @@ def replay(exe, rev, old=None, old_rev=None):
                 check_common(exe, rev, work, method, external)
         case = fixture()
         reject(invoke(exe, rev, work, case, {S: SHADOW | {"norm": "linf"}}), S, "unsupported-norm", 0)
-        reject(invoke(exe, rev, work, case, {B: INTERVAL | {"error_budget": "0/1"}}), B, "error-budget", 4)
+        reject(invoke(exe, rev, work, case, {B: INTERVAL | {"error_budget": "0"}}), B, "error-budget", 4)
         external = SHADOW | {"producer": "external", "initial_center": [int(x*GRID) for x in INITIAL],
                              "centers": deepcopy(observations("fe", True)["centers"])}
+        extra = external | {"centers": external["centers"] + [external["centers"][-1]]}
+        reject(invoke(exe, rev, work, case, {S: extra}), S, "extra-external-center-frame", 5)
+        reject(invoke(exe, rev, work, case, {B: INTERVAL | {"precision": 999999}}), B, "resource-limit", 0)
         external["centers"][0][0] = -GRID-1
         reject(invoke(exe, rev, work, case, {S: external}), S, "native/contraction-domain", 1)
         reject(invoke(exe, rev, work, fixture(steps=0), {B: INTERVAL, S: SHADOW}), B, "resource-limit", 0)
@@ -165,12 +194,15 @@ def replay(exe, rev, old=None, old_rev=None):
         gas_result = invoke(exe, rev, work, gas, {E: INTERVAL})["guarantees"]
         require(gas_result["results"][E]["status"] == "accepted" and len(gas_result["replay"]["initial_words"]) == 12,
                 "Euler packed conserved words")
+        pinned = json.loads(BASELINE.read_bytes())
         if old is not None:
-            compare_legacy(exe, rev, old, old_rev, work, fixture(), ())
-            compare_legacy(exe, rev, old, old_rev, work, fixture("ssprk3"),
-                           ("--e1-budget", "1/16", "--e1s-budget", "1/16"))
-            compare_legacy(exe, rev, old, old_rev, work, limited, ("--e1i-budget", "1/16", "--e1i-width", "1/16"))
-            compare_legacy(exe, rev, old, old_rev, work, gas, ("--e1e-budget", "1/16", "--e1e-width", "1/16"))
+            require(old_rev == pinned["revision"] and digest(old) == pinned["executable_sha256"],
+                    "incorrect historical replay binary")
+            require(legacy_matrix(old, old_rev, work, False) == pinned["cases"], "historical outputs changed")
+        actual = legacy_matrix(exe, rev, work, True)
+        require(actual.keys() == pinned["cases"].keys(), "missing legacy cases")
+        for name, obs in actual.items():
+            require(obs == pinned["cases"][name], f"legacy fields or exported bytes changed for {name}")
     return {"executable_sha256": digest(exe), "candidate_revision": rev,
             "legacy_executable_sha256": digest(old) if old else None, "legacy_revision": old_rev,
             "common_fe_final_weighted_l1_error": str(Q(27, 2**61))}

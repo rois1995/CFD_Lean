@@ -28,6 +28,12 @@ class AuditChecks(unittest.TestCase):
         self.assertTrue(verify.c2m_driver_live_match(old, live))
         with patch.object(verify, "git_blob", changed_archive):
             self.assertFalse(verify.c2m_driver_live_match(old, live))
+        different_patch = verify.read_source(verify.C2M_DRIVER_PATCH) + b"\n"
+        import hashlib
+        read = verify.read_source
+        with patch.object(verify, "read_source", lambda path: different_patch if path == verify.C2M_DRIVER_PATCH else read(path)), \
+                patch.object(verify, "C2M_PATCH_SHA256", hashlib.sha256(different_patch).hexdigest()):
+            self.assertFalse(verify.c2m_driver_live_match(old, live))
         self.assertFalse(verify.c2m_driver_live_match(old.replace(b"import RunOutput", b"import Other", 1), live))
         self.assertFalse(verify.c2m_driver_live_match(old, live.replace(b"private def integral", b"def integral", 1)))
 

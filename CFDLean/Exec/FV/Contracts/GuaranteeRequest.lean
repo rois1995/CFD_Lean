@@ -35,7 +35,8 @@ structure GuaranteeRequest where
 
 private def budgetAt (o : CaseFile.Obj) (key : String) : Except String ℚ := do
   let value ← CaseFile.str (o.at key) (← o.req key)
-  let problem := s!"{o.at key}: expected a nonnegative rational N/D"
+  let problem := s!"{o.at key}: expected a nonnegative integer or rational N/D"
+  if let some n := value.toNat? then return (n : ℚ)
   let [n, d] := value.splitOn "/" | throw problem
   let some numerator := n.toNat? | throw problem
   let some (denominator+1) := d.toNat? | throw problem
@@ -46,13 +47,20 @@ private def dyadicRequest (path : String) (j : Json) : Except String DyadicReque
   return ⟨← CaseFile.natAtLeast (o.at "precision") 0 (← o.req "precision"),
     ⟨← budgetAt o "width_budget", ← budgetAt o "error_budget"⟩⟩
 
+private def centerFrame (frame : Json) : Except String (Array Int) := do
+  (← frame.getArr?).mapM fun j => do
+    if let .str s := j then
+      let some i := s.toInt? | throw "invalid integer center"
+      return i
+    fromJson? j
+
 private def shadowRequest (path : String) (j : Json) : Except String ShadowRequest := do
   let o ← CaseFile.obj path j ["precision", "budget", "norm", "producer", "initial_center", "centers"]
   let norm ← CaseFile.str (o.at "norm") (← o.req "norm")
   let producer ← CaseFile.choice (o.at "producer") ["internal", "external"] (← o.req "producer")
   let centers ← if producer == "external" then do
-      let first ← fromJson? (α := Array Int) (← o.req "initial_center")
-      let frames ← fromJson? (α := Array (Array Int)) (← o.req "centers")
+      let first ← centerFrame (← o.req "initial_center")
+      let frames ← (← (← o.req "centers").getArr?).mapM centerFrame
       pure (ShadowCenters.external first frames)
     else do
       if (o.get? "initial_center").isSome || (o.get? "centers").isSome then

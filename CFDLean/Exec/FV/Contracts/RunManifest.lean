@@ -90,7 +90,10 @@ private def issueFamily {path : Path} (w : Witness path) (req : GuaranteeRequest
   | _, .shadow width method =>
     let some opt := req.shadow | return Json.mkObj [("status", "not-requested")]
     match checkSavedShadow method width opt.precision opt.norm opt.budget opt.centers initial saved with
-    | .error e => return rejection (shadowReason e.reason) e.step
+    | .error e =>
+      if e.step == saved.size + 1 then
+        return rejection "extra-external-center-frame" e.step
+      return rejection (shadowReason e.reason) e.step
     | .ok issued =>
       let toPoints := fun (a : Array Int) => toJson (a.map toString)
       let producer := match opt.centers with | .internal => "Shadow.produce" | .external .. => "request"
@@ -186,7 +189,8 @@ def collectGuarantees {S : Type} (p : Path) (req : Option GuaranteeRequest) (cel
       ("request_sha256", toJson (req.map (·.digest))), ("replay", if req.isSome then replay else .null),
       ("claimed_build_revision", toJson (provenance.map Prod.fst)), ("executable_sha256", toJson (provenance.map Prod.snd)),
       ("trust_assumptions", toJson ["faithful compiled checker and native execution", "faithful callback word capture",
-        "accurate build provenance"]), ("reference", "exact discrete evolution from decoded initial and timestep words")]
+        "accurate build provenance", "agreement of native Float with Float.Model"]),
+      ("outside_provenance_scope", toJson ["timestep choice", "accumulated time", "stopping rule"]), ("reference", "exact discrete evolution from decoded initial and timestep words")]
   return ⟨observe, finish⟩
 
 end CFDLean.Exec.FV.Contracts.Certification

@@ -15,6 +15,18 @@ private def coverage : IO Unit := do
       for recon in recons do
         for time in [FV1D.TimeIntegrator.forwardEuler, .ssprk2, .ssprk3] do
           let path : Path := ⟨model, recon, time, mesh⟩
+          let driverModel : FV1DDriver.Model := match model with
+            | .burgers => .burgers | .advection _ => .advection | .euler _ => .euler
+          unless legacyRefinementIds path == FV1DDriver.refinementIds driverModel recon time mesh do
+            throw (IO.userError "legacy driver refinement IDs disagree")
+          let expected : List Family := match mesh, model, recon, time with
+            | .uniform _, .burgers, .muscl _, _ => [.musclDyadic]
+            | .uniform _, .burgers, .firstOrder, .forwardEuler | .uniform _, .burgers, .firstOrder, .ssprk3 =>
+              [.burgersDyadic, .burgersShadow]
+            | .uniform _, .euler _, .firstOrder, .forwardEuler | .uniform _, .euler _, .firstOrder, .ssprk3 =>
+              [.eulerDyadic]
+            | _, _, _, _ => []
+          unless available path == expected do throw (IO.userError "unexpected certificate families")
           for id in legacyRefinementIds path do
             let names := refinementNames path id
             if names.isEmpty then throw (IO.userError s!"unbound FV refinement {id}")

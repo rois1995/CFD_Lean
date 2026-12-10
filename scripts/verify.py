@@ -3516,7 +3516,8 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in (".github/workflows/fv-state-materialization.yml",
                                           "benchmarks/ReviewCases/euler2d_binary64_oracle.py"))
     files.append(ROOT / "reviews/KERNEL-UNIFY/E1E-Shared-Checker-Acceptance.md")
-    files.extend(ROOT / item for item in (C2M_DRIVER_PATCH, C2M_CLAIMS, "benchmarks/ReviewCases/contracts_manifest_replay.py"))
+    files.extend(ROOT / item for item in (C2M_DRIVER_PATCH, C2M_CLAIMS, "evidence/CONTRACTS/c2m-legacy-replay.json",
+                                          "benchmarks/ReviewCases/contracts_manifest_replay.py"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,

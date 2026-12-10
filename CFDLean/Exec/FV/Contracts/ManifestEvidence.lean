@@ -51,6 +51,37 @@ theorem IssuedDyadic.serialized_sound {path w p count limits cfl cflMax initial 
   intro i r h
   simp [IssuedDyadic.serialized, List.getElem?_mapIdx, h]
 
+/-- The weighted field in a serialized Burgers row bounds the observed error
+at that same positive prefix, using the number of initially decoded cells. -/
+theorem IssuedDyadic.serialized_weighted_prefix {m width p count limits cfl cflMax initial steps}
+    (issued : IssuedDyadic (.burgers width m) p count limits cfl cflMax initial steps)
+    (prior : List Step) (last : Step) (later : List Step) (split : steps.toList = prior ++ last :: later) :
+    ∃ (x : ℚ) (start exactState : Array ℝ) (words : Array ℚ) (r : Summary)
+      (sizes : words.size = exactState.size),
+      E1.value width = some x ∧ 0 < x ∧
+      ArrayRel (fun w v => ∃ q : ℚ, E1.value w = some q ∧ (q : ℝ) = v) initial start ∧
+      decodedTrajectory (sharedBurgersExact m x) start (prior ++ [last]) = some exactState ∧
+      ArrayRel (fun w q => E1.value w = some q) last.output words ∧ initial.size = words.size ∧
+      (let k := prior.length + 1
+       let bound := x * (initial.size : ℚ) * r.error
+       issued.serialized[k]? = some (Json.mkObj [
+         ("prefix", toJson k), ("componentwise_absolute_error", toJson (toString r.error)),
+         ("enclosure_width", toJson (toString r.width)), ("weighted_l1_upper_bound", toJson (toString bound))]) ∧
+       (x : ℝ) * CFDLean.Time.l1Distance (fun i : Fin words.size => (words[i] : ℝ))
+         (fun i => exactState[i.val]'(sizes ▸ i.isLt)) ≤ (bound : ℝ)) := by
+  obtain ⟨x, start, exactState, words, r, sizes, nonempty, hx, pos, decoded, path, indexed,
+    index, observed, _, dist⟩ := firstOrder_weighted_prefix m width p count limits cfl cflMax
+      initial steps issued.reports prior last later split issued.accepted
+  have length : initial.size = words.size := by
+    cases times : (prior ++ [last]).mapM (fun (s : Step) => E1.value s.dt) with
+    | none => simp [times] at indexed
+    | some ts =>
+      simp only [times, Option.map_some, Option.some.injEq] at indexed
+      rw [decoded.size_eq, sizes, ← indexed, Array.size_ofFn]
+  refine ⟨x, start, exactState, words, r, sizes, hx, pos, decoded, path, observed, length, ?_, ?_⟩
+  · simpa [commonWeight, hx, dyadicReport] using issued.serialized_sound.2 _ _ index
+  · simpa [length] using dist
+
 def CheckedShadowRun.serialized {m width p norm budget initial saved}
     (issued : CheckedShadowRun m width p norm budget initial saved) : List Json :=
   (issued.checked.initialReport :: issued.checked.reports).mapIdx shadowReport

@@ -13538,6 +13538,19 @@
       ],
       "summary": "Every serialized shadow row uses the actual prefix of a successful weighted L1 checker run.",
       "source": "specifications/CONTRACTS-C2m-results.json C2m-RUN"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_weighted_prefix",
+      "id": "C2m-RUN",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "At every positive Burgers prefix the exact rational weighted L1 field bounds the decoded trajectory error on the original cell count.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-RUN"
     }
   ]
 }
