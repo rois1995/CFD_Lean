@@ -47,8 +47,7 @@ private def validateQualification (bytes : ByteArray) (digest : String) : Except
       hex 64 (← value "runtime_sha256") do
     throw "qualification metadata mismatch"
   let flags : List String ← fromJson? (← record.req "compiler_flags")
-  unless flags.contains "-ffp-contract=off" && flags.contains "-fno-fast-math" &&
-      !flags.any (fun f => f == "-mfma" || f == "-march=native") do
+  unless flags == ["-ffp-contract=off", "-fno-fast-math"] do
     throw "qualification has incompatible C compiler flags"
   return CaseFile.Sha256.hash bytes
 
@@ -91,12 +90,18 @@ def collectPrior (p : Path) (selection : APrioriSelection) (cells : Nat) (planne
     unless ← Fp2Native.environmentOK do stable.set false
   let (cap, checked) := match selection with
     | .probe => (0, fun (_ : Nat) (_ : Array (FV1DDriver.SavedStep Float)) => unavailable "quantitative-trajectory-bound-unavailable")
-    | .rejected reason => (0, fun _ _ => rejection ⟨reason, 0⟩)
-    | .checked req =>
-      match APriori.prepare req cells planned width (initial ()) with
+    | .invalidShape => (0, fun _ _ => rejection ⟨.invalidParameters, 0⟩)
+    | .fields cap parameters =>
+      let prepared := do
+        let req ← parameters.mapError fun reason =>
+          if cells > 4096 || cap.any (fun k => cells*k > 1048576 ||
+              (0 < k && planned.any (· > k))) then APriori.Failure.resourceLimit else reason
+        let checked ← APriori.prepare req cells planned width (initial ())
+        return (req.maxSteps, fun count saved => APriori.issuePrepared checked count saved qualification)
+      match prepared with
       | .error reason => (0, fun _ _ => rejection ⟨reason, 0⟩)
-      | .ok params => (req.maxSteps, fun count saved =>
-        match APriori.issuePrepared params count saved.toList qualification with
+      | .ok (limit, issue) => (limit, fun count saved =>
+        match issue count saved.toList with
         | .error failure => rejection failure
         | .ok row => row)
   return ⟨cap, sample, fun count saved => do

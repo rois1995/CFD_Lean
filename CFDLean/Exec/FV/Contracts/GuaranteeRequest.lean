@@ -27,8 +27,8 @@ structure ShadowRequest where
 
 inductive APrioriSelection where
   | probe
-  | rejected (reason : APriori.Failure)
-  | checked (parameters : APriori.Request)
+  | invalidShape
+  | fields (maxSteps : Option Nat) (parameters : Except APriori.Failure APriori.Request)
 
 structure GuaranteeRequest where
   digest : String
@@ -89,16 +89,19 @@ def parseGuarantees (bytes : ByteArray) : Except String GuaranteeRequest := do
   let (prior, source) := match selected with
     | none => (none, j)
     | some ⟨_, _, .probe⟩ => (some APrioriSelection.probe, j)
-    | some ⟨_, _, .invalid⟩ => (some (.rejected .invalidParameters), j)
+    | some ⟨_, _, .invalid⟩ => (some .invalidShape, j)
     | some ⟨_, _, .fields fields⟩ =>
       let raw : FP2RequestValues.Raw := ⟨fields.getD "amplitude_word" "", fields.getD "timestep_cap_word" "",
         fields.getD "max_steps" "", fields.getD "error_budget" ""⟩
-      match FP2RequestValues.validate raw with
-      | .error reason => (some (.rejected reason), j)
-      | .ok parameters =>
+      let steps := FP2RequestValues.steps raw
+      let parameters := FP2RequestValues.validate raw steps
+      let entry := some (APrioriSelection.fields steps.toOption parameters)
+      match parameters with
+      | .error _ => (entry, j)
+      | .ok _ =>
         let content := Json.mkObj (fields.toList.map fun (name, value) => (name, toJson value))
         let methods := (j.getObjVal? "methods").toOption.getD Json.null
-        (some (.checked parameters), j.setObjVal! "methods" (methods.setObjVal! "a-priori" content))
+        (entry, j.setObjVal! "methods" (methods.setObjVal! "a-priori" content))
   let o ← CaseFile.obj "$" j ["schema_version", "methods"]
   let v ← CaseFile.natAtLeast "$.schema_version" 0 (← o.req "schema_version")
   if v != 1 then throw "$.schema_version: unsupported guarantees schema"

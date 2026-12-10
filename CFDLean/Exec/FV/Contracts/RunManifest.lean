@@ -139,7 +139,10 @@ private def outcomes (p : Path) (req : GuaranteeRequest) (cells count : Nat) (cf
     (initial : Array Float) (saved : Array (FV1DDriver.SavedStep Float)) : List (String × Json) :=
   families.filterMap fun f => if !requested req f then none else
     some (f.key, match (witnesses p).find? (fun w => w.family == f) with
-      | some w => issueFamily w req cells count cfl cflMax initial saved
+      | some w =>
+        let cap := methodCapacity f cells
+        let slice := if saved.size ≤ cap then saved else saved.extract 0 cap
+        issueFamily w req cells count cfl cflMax initial slice
       | none => Json.mkObj [("status", "unavailable"), ("reason", toJson (unavailableReason p f))])
 
 /-- Legacy evidence is referenced at its original scope. Preserve the verdict and

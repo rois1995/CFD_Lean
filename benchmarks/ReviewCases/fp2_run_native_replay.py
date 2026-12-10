@@ -11,7 +11,7 @@ import struct
 import subprocess
 import tempfile
 
-from contracts_manifest_replay import B, S, INTERVAL, SHADOW, decoded, digest, fixture, require
+from contracts_manifest_replay import B, S, INTERVAL, SHADOW, check_common_evidence, digest, fixture, require
 from fp2_fe_oracle import forward_majorant
 from u5_shadow_burgers_oracle import GRID, INITIAL, observations
 
@@ -101,11 +101,10 @@ def replay(executable, revision, toolchain, work):
         require(row["prefixes"] == [
             {"prefix": k, "weighted_l1_upper_bound": str(k * defect)} for k in range(5)
         ], "exact a priori prefix bounds")
-        require(manifest["results"][B]["status"] == manifest["results"][S]["status"] == "accepted",
-                "existing certificates on common fixture")
-        steps = manifest["replay"]["steps"]
-        require(all(decoded(step["dt_word"]) == timestep for step in steps), "saved timetable")
-        require(all(x["output_words"] == y["input_words"] for x, y in zip(steps, steps[1:])), "saved word chain")
+        tiny_peak = forward_majorant(Q(1), Q(16, 2**1074), Q(1, 2**1074))[2]
+        checked = check_common_evidence(manifest, "fe", external, (Q(row["D"]), Q(row["peak"]), tiny_peak))
+        require([value["a_priori"] for value in checked] ==
+                [value["weighted_l1_upper_bound"] for value in row["prefixes"]], "same certified prefixes")
 
     def adjusted(name, fields, reason, prefix, selected_case=case):
         verdict(name, invoke(selected_case, {"a-priori": prior | fields}), "rejected", reason, prefix)
@@ -114,6 +113,15 @@ def replay(executable, revision, toolchain, work):
     adjusted("cap one word below the first timestep",
              {"timestep_cap_word": str(int(word(timestep)) - 1)}, "timestep-cap", 1)
     adjusted("fixed plan above cap", {"max_steps": "3"}, "resource-limit", 0)
+    long_cap = invoke(case, {"a-priori": prior | {"max_steps": "300"}, B: INTERVAL})
+    verdict("shared trace with a priori cap above dyadic capacity", long_cap, "accepted")
+    require(long_cap["results"][B]["status"] == "accepted", "dyadic capacity unchanged")
+    many_cells = fixture(steps=1)
+    many_cells["mesh"]["cells"] = 4097
+    adjusted("cell capacity before a zero step limit", {"max_steps": "0"}, "resource-limit", 0, many_cells)
+    explicit = fixture()
+    explicit["mesh"]["grading"] = {"kind": "widths", "values": [0.25] * 4}
+    verdict("explicit equal widths", invoke(explicit, {"a-priori": prior}), "unavailable", "path-unavailable")
     adaptive = fixture()
     adaptive["time"].pop("steps")
     adaptive["time"].update(policy="adaptive", final_time=0.125)
@@ -137,6 +145,13 @@ def replay(executable, revision, toolchain, work):
     invoke(case, None, raw=b'{"schema_version":1,"methods":{"a-priori":{},"a-prior\\u0069":{}}}',
            file_error=b"duplicate")
     checks.append("duplicate escaped reserved name")
+    deep = b'{"schema_version":1,"methods":{"a-priori":' + b"[" * 10**6 + b"0" + b"]" * 10**6 + b"}}"
+    verdict("million-level reserved array", invoke(case, None, raw=deep), "rejected", "invalid-parameters", 0)
+    record.write_text(json.dumps(qualification | {
+        "compiler_flags": qualification["compiler_flags"] + ["-ffp-contract=fast"]
+    }) + "\n")
+    verdict("disallowed flag in qualification", invoke(case, {"a-priori": prior}),
+            "unavailable", "native-qualification-unavailable")
     record.write_text(json.dumps(qualification | {"executable_sha256": "0" * 64}) + "\n")
     verdict("mismatched qualification", invoke(case, {"a-priori": prior}),
             "unavailable", "native-qualification-unavailable")

@@ -55,32 +55,61 @@ private def object {σ : Type} (visit : σ → String → Parser σ) (empty : σ
   ws
   if (← peek!) == '}' then skip *> pure empty else members visit empty
 
-mutual
-private partial def skipCheckedValue : Parser Unit := do
-  match ← peek! with
-  | '{' =>
-    let _ ← object (fun (keys : Std.TreeMap.Raw String Unit) key => do
-      if keys.contains key then fail s!"duplicate object key {key.quote}"
-      skipCheckedValue
-      pure (keys.insert key ())) ∅
-  | '[' =>
-    skip
-    ws
-    if (← peek!) == ']' then skip else skipCheckedArray
-  | '"' => let _ ← quoted
-  | 't' => skipString "true"
-  | 'f' => skipString "false"
-  | 'n' => skipString "null"
-  | _ => skipNumber
+private inductive Container where
+  | array
+  | object (keys : Std.TreeMap.Raw String Unit)
 
-private partial def skipCheckedArray : Parser Unit := do
-  skipCheckedValue
+private def objectKey (keys : Std.TreeMap.Raw String Unit) : Parser (Std.TreeMap.Raw String Unit) := do
+  let key ← quoted
+  if keys.contains key then fail s!"duplicate object key {key.quote}"
   ws
-  match ← any with
-  | ']' => pure ()
-  | ',' => ws *> skipCheckedArray
-  | _ => fail "expected ',' or ']'"
-end
+  skipChar ':'
+  ws
+  return keys.insert key ()
+
+/-- Keep the JSON nesting stack in data, including each object's duplicate-key state. -/
+private partial def scanValue (stack : Array Container) (valueExpected : Bool) : Parser Unit := do
+  if valueExpected then
+    match ← peek! with
+    | '{' =>
+      skip
+      ws
+      if (← peek!) == '}' then
+        skip
+        scanValue stack false
+      else
+        let keys ← objectKey ∅
+        scanValue (stack.push (.object keys)) true
+    | '[' =>
+      skip
+      ws
+      if (← peek!) == ']' then
+        skip
+        scanValue stack false
+      else
+        scanValue (stack.push .array) true
+    | c =>
+      match c with
+      | '"' => let _ ← quoted
+      | 't' => skipString "true"
+      | 'f' => skipString "false"
+      | 'n' => skipString "null"
+      | _ => skipNumber
+      scanValue stack false
+  else
+    let some parent := stack.back? | return ()
+    ws
+    match ← any, parent with
+    | ']', .array | '}', .object _ => scanValue stack.pop false
+    | ',', .array => ws *> scanValue stack true
+    | ',', .object keys =>
+      ws
+      let keys ← objectKey keys
+      scanValue (stack.pop.push (.object keys)) true
+    | _, .array => fail "expected ',' or ']'"
+    | _, .object _ => fail "expected ',' or '}'"
+
+private def skipCheckedValue : Parser Unit := scanValue #[] true
 
 private def fieldNames : List String := ["amplitude_word", "timestep_cap_word", "max_steps", "error_budget"]
 
@@ -177,6 +206,7 @@ open Lean
 private structure Cursor where
   bytes : ByteArray := .empty
   index : Nat := 0
+  spool : Option IO.FS.Handle := none
 
 private abbrev Scan := StateT Cursor IO
 
@@ -184,7 +214,8 @@ private def peek (h : IO.FS.Handle) : Scan (Option UInt8) := do
   let c ← get
   if let some byte := c.bytes[c.index]? then return some byte
   let bytes ← h.read 65536
-  set ({ bytes := bytes } : Cursor)
+  if let some spool := c.spool then spool.write bytes
+  set { c with bytes, index := 0 }
   return bytes[0]?
 
 private def consume (h : IO.FS.Handle) : Scan (Option UInt8) := do
@@ -281,12 +312,12 @@ private def scanMethods (h : IO.FS.Handle) : Scan Bool := do
   skipValue h
   return false
 
-def substantive (h : IO.FS.Handle) : IO Bool := do
+private def substantive (h : IO.FS.Handle) (start : Cursor := {}) : IO Bool := do
   let scanner : Scan Bool := do
     let some 0x7b ← nextNonspace h | return false
     let _ ← consume h
     scanMembers h "methods" (scanMethods h)
-  scanner.run' {}
+  scanner.run' start
 
 private partial def readThrough (h : IO.FS.Handle) (cap : Nat) (bytes : ByteArray) : IO ByteArray := do
   if bytes.size > cap then return bytes
@@ -294,15 +325,31 @@ private partial def readThrough (h : IO.FS.Handle) (cap : Nat) (bytes : ByteArra
   if next.isEmpty then return bytes
   readThrough h cap (bytes ++ next)
 
-/-- The same open file handle is used for classification and reading. -/
+private partial def copyRest (input spool : IO.FS.Handle) : IO Unit := do
+  let bytes ← input.read 65536
+  unless bytes.isEmpty do
+    spool.write bytes
+    copyRest input spool
+
+/-- Count the prefix before accepting a substantive request. Oversized legacy streams
+may require the entire input, including their first buffer. -/
 def read (path : System.FilePath) (maxBytes := 128 * 1024 * 1024) : IO ByteArray := do
   let h ← IO.FS.Handle.mk path .read
   let within ← readThrough h maxBytes .empty
   if within.size ≤ maxBytes then return within
-  h.rewind
-  if ← substantive h then throw (IO.userError "a-priori guarantees request exceeds the byte limit")
-  h.rewind
-  h.readBinToEnd
+  let tooBig := IO.userError "a-priori guarantees request exceeds the byte limit"
+  let regular ← try pure ((← path.metadata).type == .file) catch _ => pure false
+  if regular then
+    h.rewind
+    if ← substantive h then throw tooBig
+    h.rewind
+    return ← h.readBinToEnd
+  IO.FS.withTempFile fun spool saved => do
+    spool.write within
+    if ← substantive h {bytes := within, spool := some spool} then throw tooBig
+    copyRest h spool
+    spool.flush
+    IO.FS.readBinFile saved
 
 end FP2RequestStream
 
@@ -346,10 +393,11 @@ private def validatedWord (n : Nat) : Except Failure Float := do
   if q < 0 then throw .invalidParameters
   return w
 
-def validate (raw : Raw) : Except Failure Request := do
+def steps (raw : Raw) : Except Failure Nat := limit (decimal raw.steps.toSlice 20) 4096
+
+def validate (raw : Raw) (K := steps raw) : Except Failure Request := do
   let A := decimal raw.amplitude.toSlice 20
   let T := decimal raw.timestepCap.toSlice 20
-  let K := limit (decimal raw.steps.toSlice 20) 4096
   let budget := components raw.budget
   if A == .error .resourceLimit || T == .error .resourceLimit ||
      K == .error .resourceLimit || budget == .error .resourceLimit then throw .resourceLimit

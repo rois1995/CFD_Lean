@@ -117,6 +117,11 @@ def check_common(exe, rev, work, method, external, fp2_majorants=None):
     require(manifest["interval_trajectory_certification"]["status"] == "out-of-scope", "legacy MUSCL scope changed")
     require(g["exact_real"]["legacy_refinement_ids"] == manifest["exact_real_refinement"], "refinement crosswalk")
     require(g["results"]["a-priori"]["status"] == "unavailable", "unqualified a priori bound")
+    return check_common_evidence(g, method, external, fp2_majorants)
+
+
+def check_common_evidence(g, method, external, fp2_majorants=None):
+    oracle = observations(method, external)
     dyadic, checked = g["results"][B], g["results"][S]
     require(dyadic["status"] == checked["status"] == "accepted", "common trace was rejected")
     require(checked["stage_provenance"] == "reconstructed" and
