@@ -25,7 +25,8 @@
         "FV1DDriver.observedStep_success_output",
         "FV1DDriver.evolveStep_pure_callback",
         "CFDLean.Exec.FV.Contracts.APriori.burgers_ssprk3_observation_output"
-      ]
+      ],
+      "declarations": []
     },
     {
       "id": "FP3-RUN-CHECK",
@@ -41,7 +42,8 @@
       "claim": "Every accepted serialized prefix binds the exact decoded data, the shared Burgers SSPRK3 trajectory and the proved weighted-L1 error.",
       "planned_declarations": [
         "CFDLeanFP.BurgersFE.ssprk3_manifest_sound"
-      ]
+      ],
+      "declarations": []
     },
     {
       "id": "FP3-RUN-QUALIFY",
@@ -52,7 +54,8 @@
         18
       ],
       "claim": "Native issuance requires the method-specific reviewed executable qualification. The common run and strict truncation controls replay using the three scoped methods.",
-      "planned_declarations": []
+      "planned_declarations": [],
+      "declarations": []
     }
   ],
   "proof_evidence": {
