@@ -60,14 +60,22 @@ def check(executable, revision):
     require(not qualifies(initial_max, DX, DT, initial_max, STEPS, growth, max_peak), "no-margin control")
     require(not qualifies(envelope, DX, DT, initial_max, STEPS, growth, blend_majorant(MAX_FINITE, 1, 1)[1]),
             "blend overflow control")
-    require(float(HALF_SUBNORMAL) == 0 and blend_majorant(2 * HALF_SUBNORMAL, Q(1, 2), 0)[0] >= HALF_SUBNORMAL,
-            "half-subnormal control")
+    least_subnormal = float.fromhex("0x0.0000000000001p-1022")
+    rounded = Q.from_float(0.5 * least_subnormal + 0.0)
+    exact_blend = Q.from_float(least_subnormal) / 2
+    require(rounded == 0 and exact_blend == HALF_SUBNORMAL
+            and abs(rounded - exact_blend) <= blend_majorant(2 * HALF_SUBNORMAL, Q(1, 2), 0)[0],
+            "half-subnormal product and rounded blend")
 
     replay = result["replay"]
     old_words = replay["initial_words"]
     exact = list(map(Q, INITIAL))
     require(list(map(decoded, old_words)) == exact and decoded(replay["width_word"]) == DX, "initial data or width")
     require(len(replay["steps"]) == STEPS, "common SSPRK3 prefix count")
+    for result in (dyadic, shadow):
+        prefixes = result["prefixes"]
+        require(len(prefixes) == STEPS + 1 and prefixes[0]["prefix"] == 0
+                and Q(prefixes[0]["weighted_l1_upper_bound"]) == 0, "SSPRK3 zero prefix")
     for k, (saved, words) in enumerate(zip(replay["steps"], expected["words"], strict=True), 1):
         require(saved["prefix"] == k and saved["input_words"] == old_words
                 and list(map(int, saved["output_words"])) == words[-1], "saved SSPRK3 callback binding")

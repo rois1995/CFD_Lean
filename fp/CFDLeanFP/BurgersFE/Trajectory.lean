@@ -485,4 +485,19 @@ theorem ssprk3_trajectory_prefix {n : Nat} [NeZero n] {width : Float} {d A T B�
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h
   exact h.trans_eq (by ring)
 
+/-- The modeled SSPRK3 coefficients have the four frozen E1S words. -/
+theorem fp3_coefficient_words : kernelCoefficientWords = coefficientWords := by decide +kernel
+
+-- Same decoded width, time cap, amplitude and four-step horizon as the compiled replay.
+example :
+    let A : ℚ := 17/16
+    let d : ℚ := 1/4
+    let T : ℚ := 1/32
+    (forwardEuler A d T).peak ≤ maxFinite ∧
+    (blendBound A (3/4) (1/4)).peak ≤ maxFinite ∧
+    (blendBound A thirdQ twoThirdsQ).peak ≤ maxFinite ∧
+    4*A*T ≤ d ∧ 1 + 4*stageGrowth A d T ≤ A := by decide +kernel
+
+example : ¬ (4 * (17/16 : ℚ) * ((1/4) * (2/5) / (17/16)) ≤ 1/4) := by decide +kernel
+
 end CFDLeanFP.BurgersFE
