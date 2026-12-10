@@ -1,0 +1,48 @@
+{
+  "scope": "specifications/CONTRACTS-C4-proposal.md",
+  "status": "implementation pending independent acceptance",
+  "baseline": "7570d34f2f74d96f8a99807d0dff8e6f238e00f3",
+  "results": [
+    {
+      "id": "C4-RESIDUAL",
+      "claim": "The shared periodic Forward Euler step uses the separately identifiable convective, diffusive and source residual terms.",
+      "principles": [
+        3,
+        4,
+        5,
+        6,
+        9,
+        10,
+        16,
+        17
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C4-BALANCE",
+      "claim": "Both face contributions telescope and the volume-weighted amount changes by the integrated prescribed source.",
+      "principles": [
+        5,
+        7,
+        8,
+        10,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C4-CFL",
+      "claim": "The joint advection\u2013diffusion CFL gives nonnegative cell weights summing to one and the stated source-shifted interval.",
+      "principles": [
+        7,
+        8,
+        10,
+        11,
+        16
+      ],
+      "declarations": []
+    }
+  ],
+  "freeze_record": "reviews/CONTRACTS/C4-Contract-Freeze.md",
+  "reviewed_proposal_revision": "33e34748d03254a5790ed7ce16b3eae4a0e5498a"
+}
