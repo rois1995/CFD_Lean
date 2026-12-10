@@ -6,8 +6,18 @@
     {
       "id": "C3-E1E",
       "claim": "The shared first-order Euler interval checker retains its accepted guarantees, verdicts and performance without an active dependency on the retired checker, with reproducible historical replay.",
-      "principles": [2, 9, 11, 12, 14, 18],
-      "declarations": []
+      "principles": [
+        2,
+        9,
+        11,
+        12,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_sound",
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff"
+      ]
     }
   ]
 }
