@@ -15,7 +15,15 @@
         15,
         18
       ],
-      "declarations": []
+      "declarations": [],
+      "target": "CFDLeanFP.BurgersFE.manifest_sound",
+      "uses": [
+        "CFDLeanFP.BurgersFE.trajectory_prefix"
+      ],
+      "forbidden_axioms": [
+        "sorryAx"
+      ]
     }
-  ]
+  ],
+  "accepted_fp2_revision": "5d167ae7c2cd32d9f84bbe84ece39317b23e821b"
 }
