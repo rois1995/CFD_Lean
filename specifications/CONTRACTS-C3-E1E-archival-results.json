@@ -1,0 +1,18 @@
+{
+  "scope": "specifications/CONTRACTS-C3-E1E-archival-proposal.md",
+  "status": "proposed",
+  "baseline": "061a19a96de369bea70a10f9cfe0d902038e4a2f",
+  "historical_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d",
+  "cost_baseline": "e9a9722259a5741fc3997c0d9712244f2e96b534",
+  "results": [
+    {
+      "id": "C3-E1E-ARCHIVE",
+      "claim": "The active shared Euler interval checker retains its verdicts, guarantees and cost gate, with no active dependency on the retired path and with reproducible archived replay.",
+      "principles": [2, 9, 11, 12, 14, 18],
+      "declarations": [
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_sound",
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff"
+      ]
+    }
+  ]
+}
