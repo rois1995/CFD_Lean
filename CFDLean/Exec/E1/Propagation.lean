@@ -151,15 +151,15 @@ theorem checkPropagation_sound {dx dt A : Float} {states : Array (Array Float)}
           (x : ℝ) * l1Distance (U k)
             ((eulerStep (finGrid (states[0]?.getD #[]).size) (x : ℝ) (t : ℝ))^[k] (U 0)) ≤ (b : ℝ) := by
   cases hx : value dx with
-  | none => simp [checkPropagation, hx] at accepted
+  | none => simp [checkPropagation, checkPropagationWith, hx] at accepted
   | some x =>
     cases ht : value dt with
-    | none => simp [checkPropagation, hx, ht] at accepted
+    | none => simp [checkPropagation, checkPropagationWith, hx, ht] at accepted
     | some t =>
       cases ha : value A with
-      | none => simp [checkPropagation, hx, ht, ha] at accepted
+      | none => simp [checkPropagation, checkPropagationWith, hx, ht, ha] at accepted
       | some a =>
-        simp only [checkPropagation, hx, ht, ha, Bool.and_eq_true,
+        simp only [checkPropagation, checkPropagationWith, hx, ht, ha, Bool.and_eq_true,
           decide_eq_true_eq] at accepted
         split at accepted
         next h =>
@@ -195,7 +195,7 @@ theorem checkPropagation_sound {dx dt A : Float} {states : Array (Array Float)}
           have localError (k : ℕ) (hk : k < budgets.size) (i : Fin n) :
               |U (k+1) i - eulerStep (finGrid n) (x : ℝ) (t : ℝ) (U k) i| ≤ (budgets[k]! : ℝ) := by
             have hs := h.2 ⟨k, hk⟩
-            simp only [stepOK, Bool.and_eq_true, decide_eq_true_eq, Fin.getElem_fin] at hs
+            simp only [stepOK, stepOKWith, Bool.and_eq_true, decide_eq_true_eq, Fin.getElem_fin] at hs
             have hwords := (Array.map_inj_right (fun _ _ hw => toBits_injective hw)).mp hs.1
             have href := eulerStepArray_refines (x : ℝ) (t : ℝ) (rep k hk.le)
             have hi : i.val < (eulerStepArray (x : ℝ) (t : ℝ) ((Q k).map fun q : ℚ => (q : ℝ))).size := by

@@ -2224,6 +2224,25 @@ def c3_pre_archive(path, active):
     return active
 
 
+C3_BURGERS_BASE = "443ac2714e60dd429c91709a23d1754fec04d539"
+C3_BURGERS_SOURCES = {
+    "CFDLean/Exec/E1/Budget.lean": "2a4320b6259a914d7f1dfbd537527ca251e951533e6813abcabd047756243193",
+    "CFDLean/Exec/E1/PropagationChecker.lean": "0731535cece7180e9528cd26da07c381925d32f7ec385b41c35fe1ee424667ea",
+    "CFDLean/Exec/E1/Propagation.lean": "c705c293ab37299c5d5c6f465c6f43a1fc4830b244324912efd524d81ebe72d4",
+    "CFDLean/Exec/E1/SharedPropagation.lean": "fc5fc5aa7c5a770effde1f1c06e87a71f5b706242ea10c77ddddf44585beb36c",
+    "CFDLean/Exec/E1/SSPRK3Checker.lean": "915e295f09fd9dc8ea251cf9f424d07e44e0f847679758db21e2b757729de7d2",
+    "CFDLean/Exec/E1/SSPRK3.lean": "f4c714ca946a8826e619725e845ecf153d94ec5e0c74096c46f49476bfc00f82",
+}
+
+
+def c3_burgers_pre_crosswalk(path, active):
+    if path not in C3_BURGERS_SOURCES:
+        return active
+    if hashlib.sha256(active).hexdigest() != C3_BURGERS_SOURCES[path]:
+        raise ValueError(f"C3 shared checker crosswalk differs from its pinned bytes: {path}")
+    return git_blob(C3_BURGERS_BASE, path)
+
+
 def certificate_source(path):
     # Accepted replay digests bind the workflow that produced the evidence.
     if path in HISTORICAL_CERTIFICATE_WORKFLOWS:
@@ -2232,7 +2251,7 @@ def certificate_source(path):
         if (ROOT / path).exists():
             raise ValueError("Archived Euler replay is still in the active package")
         return git_blob(C3_PROOF_BASE, path)
-    active = c3_pre_archive(path, read_source(path))
+    active = c3_pre_archive(path, c3_burgers_pre_crosswalk(path, read_source(path)))
     return c3_pre_proofs(path, fp2_pre_activation(path, active))
 
 
@@ -3059,6 +3078,12 @@ def main(record_raw_types=False):
     (evidence / "kernel-inventory.log").write_text(result.stdout)
     result.check_returncode()
     rows = parse_axioms(result.stdout)
+    c3_burgers = json.loads(read_source("specifications/CONTRACTS-C3-Burgers-checkers-results.json"))
+    for claim in c3_burgers["results"]:
+        for name in claim["planned_declarations"] + claim["existing_crosswalk"]:
+            row = rows[name]
+            if row["kind"] != "theorem" or not row["root"] or row["unsafe"]:
+                raise ValueError(f"C3 shared checker comparison is absent from the trusted inventory: {name}")
     c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
     c4_names = [name for claim in c4_results["results"] for name in claim["declarations"]]
     if len(c4_names) != len(set(c4_names)) or set(c4_names) != c4_results["raw_type_sha256"].keys():
@@ -3152,7 +3177,7 @@ def main(record_raw_types=False):
                  "CFDLean/Exec/E1/Binary64.lean", "CFDLean/Exec/E1/ExactStep.lean",
                  "CFDLean/Exec/E1/Budget.lean", native["control"], native["provenance"],
                  "specifications/E1-results.json"):
-        if read_source(path) != git_blob(E1_ACCEPTED_REVISION, path):
+        if c3_burgers_pre_crosswalk(path, read_source(path)) != git_blob(E1_ACCEPTED_REVISION, path):
             raise ValueError(f"E1 accepted source differs from reviewed revision: {path}")
     fv_indices["E1"] = catalog_index("E1", e1)
     traces = json.loads(read_source("specifications/FV1D-euler-traces-results.json"))

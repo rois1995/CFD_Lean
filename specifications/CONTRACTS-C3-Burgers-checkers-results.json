@@ -29,7 +29,9 @@
     "scripts/replay_e1_shared_ssprk3.py": "49dfa725c948633705676322163729f879e75731a4bf75f72b8e621c2cfd2589",
     "CFDLean/Exec/FV/SSPRK3Slots.lean": "9ac8753efc172ed2f8f7b594c555018d7d68b9f58aabf81c3c19301ef877898f",
     "CFDLean/Exec/E1/SharedSSPRK3.lean": "cf3b0af48a04cba53a559f4ea8d02a534c1be8897e9f85211683c6d74477cf05",
-    "CFDLean/Exec/E1/SharedPropagation.lean": "46efd77e7406a81d0004b5b7bdba7cec7d9bf5fbf2a91b64f9035c5693b97b90"
+    "CFDLean/Exec/E1/SharedPropagation.lean": "46efd77e7406a81d0004b5b7bdba7cec7d9bf5fbf2a91b64f9035c5693b97b90",
+    "CFDLean/Exec/E1/Propagation.lean": "d11d62a92dbff70bce08acaf8c75f686ad73020f6d48b71d303a569228c5c836",
+    "CFDLean/Exec/E1/SSPRK3.lean": "405c34b086e7ebe2b4a4f642afac339be1a6ff76869358306c523d96e7eca3c2"
   },
   "existing_bindings": [
     {

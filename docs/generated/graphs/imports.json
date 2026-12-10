@@ -3370,6 +3370,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.E1.Budget",
+      "target": "CFDLean.Exec.FV.SpatialCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.E1.BurgersIntervalRelation",
       "target": "CFDLean.Exec.E1.DyadicRelation",
       "kind": "import",
