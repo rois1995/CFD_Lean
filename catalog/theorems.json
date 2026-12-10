@@ -12998,7 +12998,7 @@
       "id": "C1g-BAL",
       "milestone": "C1g",
       "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13011,7 +13011,7 @@
       "id": "C1g-BAL",
       "milestone": "C1g",
       "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13024,7 +13024,7 @@
       "id": "C1g-BAL",
       "milestone": "C1g",
       "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13037,7 +13037,7 @@
       "id": "C1g-BAL",
       "milestone": "C1g",
       "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13050,7 +13050,7 @@
       "id": "C1g-PER",
       "milestone": "C1g",
       "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13063,7 +13063,7 @@
       "id": "C1g-PER",
       "milestone": "C1g",
       "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13076,7 +13076,7 @@
       "id": "C1g-PER",
       "milestone": "C1g",
       "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13089,7 +13089,7 @@
       "id": "C1g-PER",
       "milestone": "C1g",
       "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13102,7 +13102,7 @@
       "id": "C1g-PER",
       "milestone": "C1g",
       "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13115,7 +13115,7 @@
       "id": "C1g-PER",
       "milestone": "C1g",
       "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13128,7 +13128,7 @@
       "id": "C1g-BC",
       "milestone": "C1g",
       "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13141,7 +13141,7 @@
       "id": "C1g-BC",
       "milestone": "C1g",
       "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
