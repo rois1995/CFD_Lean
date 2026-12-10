@@ -1,13 +1,43 @@
 import CFDLean.Exec.FV.Contracts.APriori
 import CFDLean.Exec.FV.Contracts.DyadicEvidence
-import CFDLeanFP.BurgersFE.Trace
 
 /-! FP2-LOCAL. The comparator checks these statements against CFDLeanFP.
-The instrumented scalar and the rational majorant are shared definitions. -/
+The flag semantics are independently specified here. Keep the definition-hole list empty
+so the comparator follows the complete bodies from the target theorem types. -/
 set_option warningAsError false
 
 namespace CFDLeanFP.BurgersFE
 open CFDLean.Exec CFDLean.Exec.FV1D.Compatibility CFDLean.Exec.FV.Contracts.APriori
+
+structure Seen where
+  word : Float
+  finite : Bool
+
+def Seen.input (w : Float) : Seen := ⟨w, w.isFinite⟩
+
+def Seen.unary (f : Float → Float) (a : Seen) : Seen :=
+  let v := f a.word
+  ⟨v, a.finite && v.isFinite⟩
+
+def Seen.binary (f : Float → Float → Float) (a b : Seen) : Seen :=
+  let v := f a.word b.word
+  ⟨v, a.finite && b.finite && v.isFinite⟩
+
+instance : Scalar Seen where
+  add := Seen.binary (·+·)
+  sub := Seen.binary (·-·)
+  mul := Seen.binary (·*·)
+  div := Seen.binary (·/·)
+  neg := Seen.unary (-·)
+  abs := Seen.unary Float.abs
+  max := Seen.binary Scalar.max
+  zero := Seen.input 0
+  two := Seen.input Scalar.two
+  half := Seen.input Scalar.half
+  third := Seen.input Scalar.third
+  twoThirds := Seen.input Scalar.twoThirds
+  quarter := Seen.input Scalar.quarter
+  threeQuarters := Seen.input Scalar.threeQuarters
 
 theorem local_words {n : Nat} (width dt : Float) (initial : Fin n → Float) :
     let old := Array.ofFn initial

@@ -45,6 +45,9 @@ def check_bindings(audited):
     expected = {"CFDLeanFP.BurgersFE." + n for n in ("local_words", "local_finite", "local_defect")}
     if set(rows["FP2-LOCAL"]["declarations"]) != expected:
         sys.exit("Missing or unexpected local FE binding")
+    config = json.loads((root / "fp/comparator/FP2-local.json").read_text())
+    if config["definition_names"] or config["challenge_module"] != "Challenges.FP2" or config["solution_module"] != "CFDLeanFP":
+        sys.exit("FP2-LOCAL requires its independent challenge with no definition holes")
     for row in rows.values():
         if row["declarations"]:
             groups.append((row["id"], row["declarations"], row["comparator"]))

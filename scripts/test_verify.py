@@ -15,6 +15,16 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
+    def test_fp2_rejects_a_permanently_true_finite_flag(self):
+        from unittest.mock import patch
+        read = verify.read_source
+        path = "fp/CFDLeanFP/BurgersFE/Trace.lean"
+        changed = read(path).replace(b"a.finite && b.finite && v.isFinite", b"true")
+        self.assertNotEqual(changed, read(path))
+        with patch.object(verify, "read_source", side_effect=lambda f: changed if f == path else read(f)):
+            with self.assertRaisesRegex(ValueError, "finite flag changed"):
+                verify.check_fp2_local_scope()
+
     def test_fp2_scope_rejects_premature_production_binding(self):
         from unittest.mock import patch
         read = verify.read_source

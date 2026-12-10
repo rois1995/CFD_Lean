@@ -2787,6 +2787,10 @@ def check_fp2_local_scope():
     recorded = "bf1409838c2ac200bdbcb6cb08eb5d719576b709"
     if read_source(scope) != git_blob(frozen, scope) or read_source(freeze) != git_blob(recorded, freeze):
         raise ValueError("FP2 frozen scope or independent verdict changed")
+    # These are the definitions the statement reviewer inspected; the flag challenge is independent.
+    for path in ("CFDLean/Exec/FV/Contracts/APriori.lean", "fp/CFDLeanFP/BurgersFE/Trace.lean"):
+        if read_source(path) != git_blob("5c2f614eef940a499bf41110eb0a349a541abe35", path):
+            raise ValueError(f"FP2 local arithmetic or finite flag changed: {path}")
     expected = json.loads(git_blob(recorded, contract))
     row = expected["results"][0]
     row["declarations"] = ["CFDLeanFP.BurgersFE." + n for n in ("local_words", "local_finite", "local_defect")]
