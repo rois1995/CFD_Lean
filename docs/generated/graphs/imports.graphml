@@ -2408,6 +2408,12 @@
       <data key="node_module">benchmarks.ReviewCases.EulerTraces</data>
       <data key="node_path">benchmarks/ReviewCases/EulerTraces.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.FP2FEFixture">
+      <data key="node_label">benchmarks.ReviewCases.FP2FEFixture</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.FP2FEFixture</data>
+      <data key="node_path">benchmarks/ReviewCases/FP2FEFixture.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.FV1DUnified">
       <data key="node_label">benchmarks.ReviewCases.FV1DUnified</data>
       <data key="node_layer">Benchmarks</data>
@@ -7703,6 +7709,11 @@
       <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="benchmarks.ReviewCases.EulerTraces" target="CFDLean.Exec.EulerTraces">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.FP2FEFixture" target="CFDLean.Exec.FV.Contracts.APriori">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
