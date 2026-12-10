@@ -43,7 +43,11 @@
       "planned_declarations": [
         "CFDLeanFP.BurgersFE.ssprk3_manifest_sound"
       ],
-      "declarations": []
+      "declarations": [],
+      "verification": {
+        "declaration": "CFDLeanFP.BurgersFE.ssprk3_manifest_sound",
+        "comparator": "fp/comparator/FP3-run.json"
+      }
     },
     {
       "id": "FP3-RUN-QUALIFY",

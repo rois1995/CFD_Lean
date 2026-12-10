@@ -29,11 +29,26 @@ theorem ssprk3_manifest_sound (req : Request) (n : Nat) (planned : Option Nat) (
     (captured : CapturedSSPRK3 width saved) :
     ∃ rows : List Lean.Json,
       prepareSSPRK3 req n planned width initial = .ok params ∧
-      row = acceptedSSPRK3Json params qualification rows ∧
+      (let rat (q : ℚ) := Lean.toJson (toString q)
+       let inputs := params.inputs
+       let bounds := params.bounds
+       let budgets := bounds.stageBudgets
+       row = Lean.Json.mkObj [
+         ("status", "accepted"), ("norm", "weighted-l1"), ("integrator", "ssprk3"),
+         ("B₀", rat inputs.B₀), ("B", rat inputs.B), ("d", rat inputs.d), ("T", rat inputs.T),
+         ("budget", rat req.budget), ("N", Lean.toJson n), ("K", Lean.toJson req.maxSteps),
+         ("stage_allowances", Lean.Json.mkObj [("e1", rat budgets.e1), ("e2", rat budgets.e2),
+           ("r2", rat budgets.r2), ("e3", rat budgets.e3), ("r3", rat budgets.r3)]),
+         ("operation_peaks", Lean.Json.mkObj [("euler", rat bounds.euler.peak),
+           ("middle_blend", rat bounds.middle.peak), ("final_blend", rat bounds.final.peak)]),
+         ("stage_growth", rat bounds.growth), ("local_allowance", rat (bounds.localAllowance inputs.B)),
+         ("native_qualification", Lean.toJson qualification), ("prefixes", Lean.toJson rows)]) ∧
       saved.length = count ∧ 0 < count ∧ count ≤ req.maxSteps ∧ rows.length = count + 1 ∧
       ∀ k ≤ count, (∀ j < k, E1.value (wordAt saved j) = some (timeAt saved j) ∧
           0 ≤ timeAt saved j ∧ timeAt saved j ≤ params.inputs.T) ∧
-        rows[k]? = some (prefixSSPRK3Json params k) ∧ params.boundAt k ≤ req.budget ∧
+        rows[k]? = some (Lean.Json.mkObj [("prefix", Lean.toJson k),
+          ("weighted_l1_upper_bound", Lean.toJson (toString (params.boundAt k)))]) ∧
+        params.boundAt k ≤ req.budget ∧
         ∃ qs : Fin n → ℚ, DecodedCells (stateAt initial saved k) qs ∧
           (∀ i, |qs i| ≤ params.inputs.B₀ + (k : ℚ) * params.bounds.growth) ∧
           letI : NeZero n := ⟨Nat.ne_of_gt params.inputs.positiveCells⟩
@@ -107,8 +122,9 @@ theorem ssprk3_manifest_sound (req : Request) (n : Nat) (planned : Option Nat) (
         (wordAt saved) (timeAt saved) inputs.frame.vec first inputs.initialBound
         inputs.widthDecoded inputs.widthPositive amplitude inputs.capNonnegative schedule observed hFE hMiddle hFinal
         params.cflGuard hRetention fp3_coefficient_words k within
-    refine ⟨fun j hj => schedule j (by omega), by simp [rows, show k < count + 1 by omega],
-      budget, qs, decoded, ?_, box, ?_⟩
+    have emitted : rows[k]? = some (prefixSSPRK3Json params k) := by
+      simp [rows, show k < count + 1 by omega]
+    refine ⟨fun j hj => schedule j (by omega), emitted, budget, qs, decoded, ?_, box, ?_⟩
     · simpa only [hGrowth] using retained
     · rw [PreparedSSPRK3.boundAt, params.boundsComputed]
       push_cast

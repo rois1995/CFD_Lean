@@ -3632,6 +3632,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/FP2-Acceptance.md", "reviews/CONTRACTS/FP2-Local-Statement-Review.md", "reviews/CONTRACTS/FP2-Trajectory-Statement-Review.md",
         "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json", "fp/comparator/FP2-trajectory.json", "fp/comparator/FP2-run.json",
         "fp/comparator/FP3-blend.json", "fp/comparator/FP3-step.json", "fp/comparator/FP3-trajectory.json",
+        "fp/comparator/FP3-run.json", "benchmarks/ReviewCases/fp3_run_native_replay.py",
         "reviews/CONTRACTS/FP3-Contract-Freeze.md",
         ".github/workflows/fp-verification.yml"))
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)
