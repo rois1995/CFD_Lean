@@ -19,7 +19,14 @@
     "specifications/KERNEL-UNIFY-U3-E1S-bindings.json": "a62378eb62b0e780842595c848391a372544327696ed6895f650c4f38bb9e604",
     "evidence/E1/u3-shared-native-replay.json": "07c98bfe48ce6974a34a9272af2de010fde11745a70f1b165863e91914d266ea",
     "evidence/E1/u3-shared-propagation-native-replay.json": "ed033304b15b59de5db7b2293576a733419e98ae68d1cfca551c38fcb43c4197",
-    "evidence/E1/u3-shared-ssprk3-native-replay.json": "eecd2d1b3d68592ffc0168ce03fd05b85d91b3986bc2c38e7afcdea4ef63e268"
+    "evidence/E1/u3-shared-ssprk3-native-replay.json": "eecd2d1b3d68592ffc0168ce03fd05b85d91b3986bc2c38e7afcdea4ef63e268",
+    "CFDLean/Exec/E1/Binary64.lean": "5741ec6216b01a748df80820180e7e2b058bba02666457a0d8dba84f294d5cbf",
+    "CFDLean/Exec/FV/TimeCompatibility.lean": "8f63e66b35e18841a5038a9d66ad967e53ff6e3e85365a0ddde92d8ae576407a",
+    "cases/burgers-sine-e1.json": "3d3e4e1f6c416811c40eb124a6e1ab5ae04e1e0bfbb23349e676359425460414",
+    "cases/burgers-sine-e1s.json": "6384fbbb1e38de9f3fcb1966f08c320614c9b3f69bad43df3dbf4722bd56bbbe",
+    "scripts/replay_e1_shared.py": "bc712d98b81a5d396d985bb0cdd8dbaec8353e86fe67155548c315f4396b245b",
+    "scripts/replay_e1_shared_propagation.py": "34f1a625028fbfdfd63036cc6da527be81d5ade25f97e9b046c1ed145a3c92ca",
+    "scripts/replay_e1_shared_ssprk3.py": "49dfa725c948633705676322163729f879e75731a4bf75f72b8e621c2cfd2589"
   },
   "existing_bindings": [
     {
@@ -70,7 +77,28 @@
         14,
         18
       ],
-      "declarations": []
+      "declarations": [],
+      "planned_declarations": [
+        "CFDLean.Exec.E1.sharedCheckStep_eq",
+        "CFDLean.Exec.E1.Propagation.sharedPropagationStepOK_eq",
+        "CFDLean.Exec.E1.sharedCheckPropagation_eq",
+        "CFDLean.Exec.E1.SSPRK3.sharedObserve_eq",
+        "CFDLean.Exec.E1.SSPRK3.sharedSSPRK3StepOK_eq",
+        "CFDLean.Exec.E1.SSPRK3.sharedCheckTrace_eq"
+      ]
     }
-  ]
+  ],
+  "observation_archive_dispositions": {
+    "CFDLean.Exec.ssprk3StepArray": {
+      "source": "CFDLean/Exec/Kernel.lean",
+      "kind": "definition",
+      "type_sha256": "90129a36c6dd78b8f38bb2580b7f437b0151c61001b0ba19b2a0ee5940b1ff8b"
+    },
+    "CFDLean.Exec.E1.SSPRK3.observe_output": {
+      "source": "CFDLean/Exec/E1/SSPRK3Checker.lean",
+      "kind": "theorem",
+      "type_sha256": "49a7336fce4671104c21ec3fc347f1a31b07e8a77b96adcf916bddcd5a9eb35c"
+    }
+  },
+  "intermediate_revision": null
 }

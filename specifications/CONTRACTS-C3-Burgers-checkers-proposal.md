@@ -23,6 +23,11 @@ where both names exist, prove the following equalities on the whole results.
 | `E1.SSPRK3.stepOK` and `E1.SSPRK3.checkTrace` | Equality of the Boolean and the whole optional list of exact prefix bounds, including failure of any stage, shape, word or budget guard. |
 
 Factor the checker logic only where necessary to compare its two evaluators.
+Use the `sharedCheckStep_eq`, `sharedPropagationStepOK_eq`,
+`sharedCheckPropagation_eq`, `sharedObserve_eq`, `sharedSSPRK3StepOK_eq`
+and `sharedCheckTrace_eq` theorem names listed in the result map. Pin the
+intermediate revision by full commit SHA before acceptance.
+
 Both intermediate paths use the same decoder, comparison, guards and prefix
 arithmetic. The live path retains only the shared evaluator. The existing
 entry points keep their names, inputs and result meanings during the migration.
@@ -39,8 +44,14 @@ inventory before changing any existing binding.
 
 The first implementation tranche migrates the checker and observation paths.
 `FVMain` must consume the shared observations and preserve the certificate
-schema, keys, labels, reasons and values. The shared SSPRK3 FE observation
-already supplies the data needed by `E1S`. FP3 native issuance requires its
+schema, keys, labels, reasons and values. The shared `E1.SSPRK3.observe` in
+[`SSPRK3Checker.lean`](../CFDLean/Exec/E1/SSPRK3Checker.lean) supplies the five
+stage outputs needed by E1S. At the intermediate revision, prove
+`observe_output` by equality with the old observation and its old output
+theorem. The successor statement relates the output to the shared SSPRK3
+tableau with `uniformBurgersFirstOrder` and `axpby`. Retire the old
+`ssprk3StepArray` body and the old output theorem after all consumers migrate,
+keeping the original theorem and executable at the functional archive. FP3 native issuance requires its
 own run binding under the separate [FP3 contract](CONTRACTS-FP3-proposal.md).
 
 Retire the `eulerStepArray` body, its obsolete dispatch and the old-only proof
