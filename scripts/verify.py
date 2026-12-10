@@ -2236,11 +2236,28 @@ def certificate_source(path):
     return c3_pre_proofs(path, fp2_pre_activation(path, active))
 
 
-def check_c3_archive_bindings(indices, rows):
+def c3_archive_results():
     for path in (C3_ARCHIVE_SCOPE, C3_ARCHIVE_RESULTS):
         if read_source(path) != git_blob(C3_ARCHIVE_FREEZE, path):
             raise ValueError(f"C3 Euler archival freeze changed: {path}")
-    archive = json.loads(read_source(C3_ARCHIVE_RESULTS))
+    return json.loads(read_source(C3_ARCHIVE_RESULTS))
+
+
+def c3_historical_types():
+    types = json.loads(read_source(RAW_TYPES))["theorems"]
+    historical = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
+    for entry in c3_archive_results()["archived_bindings"]:
+        name = entry["declaration"]
+        recorded = historical[name]
+        if (name in types or entry["type_source"] != C3_PROOF_BASE
+                or hashlib.sha256(recorded["raw_type"].encode()).hexdigest() != entry["raw_type_sha256"]):
+            raise ValueError(f"C3 archived type differs from its pin: {name}")
+        types[name] = recorded
+    return types
+
+
+def check_c3_archive_bindings(indices, rows):
+    archive = c3_archive_results()
     retired_suffixes = tuple(".CFDLean.Exec.E1.Interval." + name for name in C3_EULER_RETIRED_NAMES)
     for name in rows:
         if ("." + name).endswith(retired_suffixes):
@@ -3435,7 +3452,7 @@ def main(record_raw_types=False):
             if read_source(frozen["freeze_record"]) != git_blob(revision, frozen["freeze_record"]):
                 raise ValueError("E1W-B freeze record changed")
             baseline_types = json.loads(git_blob(revision, RAW_TYPES))["theorems"]
-            current_types = json.loads(read_source(RAW_TYPES))["theorems"]
+            current_types = c3_historical_types()
             if any(current_types.get(name) != previous for name, previous in baseline_types.items()):
                 raise ValueError("E1W-B changed an accepted theorem type")
             fv_indices[milestone] = catalog_index(milestone, record)
