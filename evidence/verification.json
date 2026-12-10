@@ -286,6 +286,7 @@
     "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate",
     "CFDLean.Exec.FV.Contracts.IndexedBalance",
     "CFDLean.Exec.FV.Contracts.InvariantDomain",
+    "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
     "CFDLean.Exec.FV.Contracts.PeriodicBindings",
     "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
     "CFDLean.Exec.FV.Contracts.Rusanov",
@@ -519,6 +520,7 @@
     "CFDLean.Verification.ContractsC1bTraces",
     "CFDLean.Verification.ContractsC1bUpdate",
     "CFDLean.Verification.ContractsGeometry",
+    "CFDLean.Verification.ContractsGeometryPeriodic",
     "CFDLean.Verification.FV1DNonuniformArrayChallenge",
     "CFDLean.Verification.FV1DNonuniformArrayVerify",
     "CFDLean.Verification.FV1DNonuniformChallenge",
@@ -534,9 +536,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 10045,
+    "roots": 10068,
     "unsafe_reached": [],
-    "visited": 70374
+    "visited": 70397
   },
   "source_modules": {
     "CFDLean": {
@@ -858,6 +860,10 @@
     "CFDLean.Exec.FV.Contracts.InvariantDomain": {
       "path": "CFDLean/Exec/FV/Contracts/InvariantDomain.lean",
       "sha256": "d9bdfb0b69b31b7bb0e6a2a1c070764e13d381a7e3844384af92caa55ea6b72b"
+    },
+    "CFDLean.Exec.FV.Contracts.Periodic2DBalance": {
+      "path": "CFDLean/Exec/FV/Contracts/Periodic2DBalance.lean",
+      "sha256": "3357e9489185fc0c36ef8b0f398e746b47d2762e35ebfa2fa4a351965df0b612"
     },
     "CFDLean.Exec.FV.Contracts.PeriodicBindings": {
       "path": "CFDLean/Exec/FV/Contracts/PeriodicBindings.lean",
@@ -1790,6 +1796,10 @@
     "CFDLean.Verification.ContractsGeometry": {
       "path": "CFDLean/Verification/ContractsGeometry.lean",
       "sha256": "a0137ea1ea92abd8fa186a33a8821318a990eae8bcffc540ce840a988f5022ac"
+    },
+    "CFDLean.Verification.ContractsGeometryPeriodic": {
+      "path": "CFDLean/Verification/ContractsGeometryPeriodic.lean",
+      "sha256": "4276012c66d7137fb7c6bee041a6153bece288feaad0d8fe60ce6ebadbfee1a7"
     },
     "CFDLean.Verification.FV1DNonuniformArrayChallenge": {
       "path": "CFDLean/Verification/FV1DNonuniformArrayChallenge.lean",
@@ -55626,6 +55636,30 @@
       "type": "\u2200 {n : \u2115} (dx dt : \u211d) (u : Fin n \u2192 \u211d),\n  CFDLean.Exec.FV.Contracts.burgersStep dx dt u =\n    CFDLean.Exec.FV.Contracts.uniformStep CFDLean.Exec.FV.Instances.burgers (CFDLean.Exec.FV.scalarComponents \u211d) dx dt u",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
+        "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Periodic2D.burgersModel",
+        "CFDLean.Exec.FV.Periodic2D.burgersTransfer",
+        "CFDLean.Exec.Scalar.burgersFlux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "name": "CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1],\n  Eq CFDLean.Exec.FV.Periodic2D.burgersTransfer\n    (CFDLean.Exec.FV.Internal.rusanovScalar2DProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D\n      CFDLean.Exec.FV.Periodic2D.burgersModel CFDLean.Exec.Scalar.burgersFlux fun area value =>\n      HMul.hMul (HAdd.hAdd area.1 area.2) value)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1],\n  CFDLean.Exec.FV.Periodic2D.burgersTransfer =\n    CFDLean.Exec.FV.Internal.rusanovScalar2DProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D\n      CFDLean.Exec.FV.Periodic2D.burgersModel CFDLean.Exec.Scalar.burgersFlux fun area value =>\n      (area.1 + area.2) * value",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.burgers_balance": {
       "axioms": [
         "propext",
@@ -56928,6 +56962,108 @@
       "type": "\u2200 (\u03b3 : \u211d), (CFDLean.Exec.FV.Contracts.eulerModel \u03b3).speed 1 = CFDLean.Euler1D.speed \u03b3",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.generated_metric_closed": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.PeriodicMesh2D.closure",
+        "CFDLean.Assembly.Interfaces.head",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.Periodic.geometry_refines",
+        "CFDLean.FixedMesh.interior",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.geometry",
+        "CFDLean.Assembly.Interfaces.owner",
+        "CFDLean.Vector",
+        "CFDLean.Assembly.Interfaces.tail",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.FixedMesh.Geometry.reindex",
+        "CFDLean.FixedMesh.Geometry.closure_reindex",
+        "CFDLean.Exec.Mesh2D.geometry",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh",
+        "CFDLean.PeriodicMesh2D.faceIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "name": "CFDLean.Exec.FV.Contracts.generated_metric_closed",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (i : Fin (HMul.hMul N N)),\n  have actual := CFDLean.Exec.Mesh2D.geometry (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s);\n  Eq (CFDLean.FixedMesh.residual actual.interfaces actual.interiorArea actual.boundaryArea i) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (i : Fin (N * N)),\n  have actual := CFDLean.Exec.Mesh2D.geometry (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s);\n  CFDLean.FixedMesh.residual actual.interfaces actual.interiorArea actual.boundaryArea i = 0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.generated_volume_positive": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Periodic.Generated",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.FV.Contracts.periodic2d_step_balance._proof_1",
+        "CFDLean.PeriodicMesh2D.neighbor",
+        "CFDLean.Exec.Mesh2D.Interior.mk.congr_simp",
+        "CFDLean.Exec.Mesh2D.Interior.mk",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.Mesh.mk",
+        "CFDLean.Exec.Mesh2D.Periodic.generate.match_1",
+        "CFDLean.Exec.Scalar.toNeg",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Contracts.generated_volume_positive._proof_1_1",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.Periodic.generate._proof_1",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh",
+        "CFDLean.PeriodicMesh2D.faceIndex",
+        "CFDLean.Exec.Mesh2D.Periodic.generate._proof_2",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mk",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "name": "CFDLean.Exec.FV.Contracts.generated_volume_positive",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (i : Fin (HMul.hMul N N)),\n  LT.lt (OfNat.ofNat 0) (getElem (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s).volume i \u22ef)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (i : Fin (N * N)), 0 < (CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s).volume[i]",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.generated_volume_positive._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "name": "CFDLean.Exec.FV.Contracts.generated_volume_positive._proof_1_1",
+      "raw_type": "\u2200 {N : Nat}, LE.le (OfNat.ofNat 2) N \u2192 Not (LT.lt (OfNat.ofNat 0) N) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115}, 2 \u2264 N \u2192 \u00ac0 < N \u2192 False",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.graded_minmod_stable": {
       "axioms": [
         "propext",
@@ -57262,6 +57398,135 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.periodic2d_advection_balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.periodic2d_step_balance._proof_1",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.FV.Periodic2D.generatedTopology",
+        "CFDLean.Exec.FV.Contracts.generated_volume_positive",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.FV.Periodic2D.step",
+        "CFDLean.Exec.FV.Periodic2D.advectionModel",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.upwind",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Contracts.periodic2d_step_balance",
+        "CFDLean.Exec.FV.Model.sub",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "name": "CFDLean.Exec.FV.Contracts.periodic2d_advection_balance",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s : Real)\n  (velocity : CFDLean.Exec.Mesh2D.Area Real) (dt : Real) (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)),\n  have grid := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s;\n  have topology := CFDLean.Exec.FV.Periodic2D.generatedTopology N (fun n => n.cast) s;\n  have seam := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s;\n  have next :=\n    CFDLean.Exec.FV.Periodic2D.step grid topology seam (CFDLean.Exec.FV.Periodic2D.advectionModel velocity)\n      (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode (OfNat.ofNat 1))\n      (CFDLean.Exec.FV.upwind (CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair velocity)) (OfNat.ofNat 1) dt u;\n  Eq (Finset.univ.sum fun i => HMul.hMul (getElem grid.volume i \u22ef) (getElem next i \u22ef))\n    (Finset.univ.sum fun i => HMul.hMul (getElem grid.volume i \u22ef) (getElem u i \u22ef))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s : \u211d) (velocity : CFDLean.Exec.Mesh2D.Area \u211d)\n  (dt : \u211d) (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)),\n  have grid := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s;\n  have topology := CFDLean.Exec.FV.Periodic2D.generatedTopology N (fun n => \u2191n) s;\n  have seam := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s;\n  have next :=\n    CFDLean.Exec.FV.Periodic2D.step grid topology seam (CFDLean.Exec.FV.Periodic2D.advectionModel velocity)\n      (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode 1)\n      (CFDLean.Exec.FV.upwind (CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair velocity)) 1 dt u;\n  \u2211 i, grid.volume[i] * next[i] = \u2211 i, grid.volume[i] * u[i]",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.periodic2d_step_balance._proof_1",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.FV.Periodic2D.generatedTopology",
+        "CFDLean.Exec.FV.Contracts.generated_volume_positive",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.FV.Periodic2D.step",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Periodic2D.burgersModel",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Periodic2D.burgersTransfer",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Contracts.periodic2d_step_balance",
+        "CFDLean.Exec.FV.Model.sub",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "name": "CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s dt : Real)\n  (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)),\n  have grid := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s;\n  have topology := CFDLean.Exec.FV.Periodic2D.generatedTopology N (fun n => n.cast) s;\n  have seam := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s;\n  have next :=\n    CFDLean.Exec.FV.Periodic2D.step grid topology seam CFDLean.Exec.FV.Periodic2D.burgersModel\n      (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode (OfNat.ofNat 1))\n      CFDLean.Exec.FV.Periodic2D.burgersTransfer (OfNat.ofNat 1) dt u;\n  Eq (Finset.univ.sum fun i => HMul.hMul (getElem grid.volume i \u22ef) (getElem next i \u22ef))\n    (Finset.univ.sum fun i => HMul.hMul (getElem grid.volume i \u22ef) (getElem u i \u22ef))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s dt : \u211d)\n  (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)),\n  have grid := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s;\n  have topology := CFDLean.Exec.FV.Periodic2D.generatedTopology N (fun n => \u2191n) s;\n  have seam := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s;\n  have next :=\n    CFDLean.Exec.FV.Periodic2D.step grid topology seam CFDLean.Exec.FV.Periodic2D.burgersModel\n      (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode 1)\n      CFDLean.Exec.FV.Periodic2D.burgersTransfer 1 dt u;\n  \u2211 i, grid.volume[i] * next[i] = \u2211 i, grid.volume[i] * u[i]",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.periodic2d_step_balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Fixed2D.advance_refines._proof_1",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.periodic2d_step_balance._proof_1",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Periodic2D.step",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Periodic2D.stageTraces",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Fixed2D.advance_amount_balance",
+        "CFDLean.Exec.FV.Fixed2D.faceArrays",
+        "CFDLean.Exec.FV.Model.sub",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "name": "CFDLean.Exec.FV.Contracts.periodic2d_step_balance",
+      "raw_type": "\u2200 {N : Nat} (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid Real N)\n  (topology :\n    CFDLean.Exec.FV.Indexed2D.Topology Real (HMul.hMul N N) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul N N)) (OfNat.ofNat 0))\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData Real N)\n  (model : CFDLean.Exec.FV.Model Real (CFDLean.Exec.Mesh2D.Area Real) Real),\n  Eq model.zero (OfNat.ofNat 0) \u2192\n    (Eq model.add fun x1 x2 => HAdd.hAdd x1 x2) \u2192\n      (Eq model.sub fun x1 x2 => HSub.hSub x1 x2) \u2192\n        (Eq model.scale fun x1 x2 => HMul.hMul x1 x2) \u2192\n          (\u2200 (i : Fin (HMul.hMul N N)), LT.lt (OfNat.ofNat 0) (getElem grid.volume i \u22ef)) \u2192\n            \u2200 (reconstruction : CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Indexed2D.mesh grid topology))\n              (transfer : CFDLean.Exec.FV.NumericalTransfer (CFDLean.Exec.Mesh2D.Area Real) Real) (dt : Real)\n              (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)),\n              have next :=\n                CFDLean.Exec.FV.Periodic2D.step grid topology seam model reconstruction transfer (OfNat.ofNat 1) dt u;\n              Eq (Finset.univ.sum fun i => HMul.hMul (getElem grid.volume i \u22ef) (getElem next i \u22ef))\n                (Finset.univ.sum fun i => HMul.hMul (getElem grid.volume i \u22ef) (getElem u i \u22ef))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u211d N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u211d (N * N) (2 * (N * N)) 0)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u211d N) (model : CFDLean.Exec.FV.Model \u211d (CFDLean.Exec.Mesh2D.Area \u211d) \u211d),\n  model.zero = 0 \u2192\n    (model.add = fun x1 x2 => x1 + x2) \u2192\n      (model.sub = fun x1 x2 => x1 - x2) \u2192\n        (model.scale = fun x1 x2 => x1 * x2) \u2192\n          (\u2200 (i : Fin (N * N)), 0 < grid.volume[i]) \u2192\n            \u2200 (reconstruction : CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Indexed2D.mesh grid topology))\n              (transfer : CFDLean.Exec.FV.NumericalTransfer (CFDLean.Exec.Mesh2D.Area \u211d) \u211d) (dt : \u211d)\n              (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)),\n              have next := CFDLean.Exec.FV.Periodic2D.step grid topology seam model reconstruction transfer 1 dt u;\n              \u2211 i, grid.volume[i] * next[i] = \u2211 i, grid.volume[i] * u[i]",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.periodic2d_step_balance._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "name": "CFDLean.Exec.FV.Contracts.periodic2d_step_balance._proof_1",
+      "raw_type": "\u2200 {N : Nat} (i : Fin (HMul.hMul N N)), Not (LT.lt i.val (HMul.hMul N N)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (i : Fin (N * N)), \u00ac\u2191i < N * N \u2192 False",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.reconstructedTrace": {
       "axioms": [
@@ -58321,6 +58586,193 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
       "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_5._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_4._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_4._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_5._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3._redArg._lam_5._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -81693,6 +82145,94 @@
       "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192 (N : \u2115) \u2192 (\u2115 \u2192 \u03b1) \u2192 \u03b1 \u2192 CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._lam_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.generatedTopology._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology.spec_0._lam_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Periodic2D.generatedTopology._proof_1": {
       "axioms": [
         "propext"
@@ -82334,6 +82874,193 @@
       "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    {N : \u2115} \u2192\n      (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) \u2192\n        (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0) \u2192\n          CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192\n            CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) \u03b1 \u2192\n              CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Indexed2D.mesh grid topology) \u2192\n                CFDLean.Exec.FV.NumericalTransfer (CFDLean.Exec.Mesh2D.Area \u03b1) \u03b1 \u2192\n                  \u03b1 \u2192 \u03b1 \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 (N * N) \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_5._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_5._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_5._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_5._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_6._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_6._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_7._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1._lam_7._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Periodic2D.step._redArg": {
       "axioms": [],
       "direct": [],
@@ -82498,6 +83225,61 @@
       "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      [inst : LT \u03b1] \u2192\n        [DecidableLT \u03b1] \u2192\n          \u03b1 \u2192\n            CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192 (Fin (N * N) \u2192 \u03b1) \u2192 Fin (N * N) \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Reconstruction2D.barthJespersen._redArg": {
       "axioms": [],
       "direct": [],
@@ -82614,6 +83396,50 @@
       "root": true,
       "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192 (Fin (N * N) \u2192 \u03b1) \u2192 Fin (N * N) \u2192 CFDLean.Exec.Mesh2D.Area \u03b1",
       "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradient._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradient._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradient._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradient._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradient._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_1._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradient._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_1._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradient._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_1._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradient._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_1._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.FV.Reconstruction2D.rawGradient._boxed": {
       "axioms": [],
@@ -82738,6 +83564,61 @@
       "root": true,
       "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      [inst : LT \u03b1] \u2192\n        [DecidableLT \u03b1] \u2192\n          (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) \u2192\n            (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0) \u2192\n              CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192\n                CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode \u2192\n                  \u03b1 \u2192 CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Indexed2D.mesh grid topology)",
       "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.FV.Reconstruction2D.reconstruct._boxed": {
       "axioms": [],
@@ -84986,6 +85867,50 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
       "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_6._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_12": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_12",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_12._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_12._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_12._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_12._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_12._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_12._redArg._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -87862,6 +88787,50 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
       "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_5._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_11": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_11",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_11._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_11._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_11._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_11._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_11._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Periodic2D.step._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_1.spec_3.spec_11._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -113601,6 +114570,193 @@
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 {N : \u2115} \u2192 2 \u2264 N \u2192 (\u2115 \u2192 \u03b1) \u2192 \u03b1 \u2192 CFDLean.Exec.Mesh2D.Periodic.Generated \u03b1 N",
       "unsafe": false
     },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_5._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generate._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid.spec_0._redArg._lam_5._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.Mesh2D.Periodic.generate._proof_1": {
       "axioms": [
         "propext",
@@ -113834,6 +114990,116 @@
       "root": true,
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 {N : \u2115} \u2192 2 \u2264 N \u2192 (\u2115 \u2192 \u03b1) \u2192 \u03b1 \u2192 CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N",
       "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.Periodic.generateSeam._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam.spec_0._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.Mesh2D.Periodic.generateSeam._proof_1": {
       "axioms": [
@@ -118570,6 +119836,17 @@
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 [inst : LT \u03b1] \u2192 [DecidableLT \u03b1] \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.candidate._at_.CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1.spec_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.candidate._at_.CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1.spec_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.candidate._redArg": {
       "axioms": [],
       "direct": [],
@@ -118614,6 +119891,28 @@
       "root": true,
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 \u03b1",
       "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_1": {
       "axioms": [],
@@ -119582,6 +120881,17 @@
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 (Fin 4 \u2192 \u03b1) \u2192 \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.maxFour._at_.CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1.spec_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.maxFour._at_.CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1.spec_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.maxFour._redArg": {
       "axioms": [],
       "direct": [],
@@ -119627,6 +120937,17 @@
       "root": true,
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 (Fin 4 \u2192 \u03b1) \u2192 \u03b1",
       "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.minFour._at_.CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1.spec_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.minFour._at_.CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1.spec_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.minFour._proof_1": {
       "axioms": [
@@ -119684,6 +121005,17 @@
       "root": true,
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1",
       "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.minScalar._at_.CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1.spec_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.minScalar._at_.CFDLean.Exec.FV.Reconstruction2D.barthJespersen._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_1.spec_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.minScalar._redArg": {
       "axioms": [],
@@ -120861,6 +122193,28 @@
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 CFDLean.Exec.Mesh2D.Area \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.scalePair._redArg": {
       "axioms": [],
       "direct": [],
@@ -120904,6 +122258,28 @@
       "root": true,
       "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 CFDLean.Exec.Mesh2D.Area \u03b1",
       "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.solve._at_.CFDLean.Exec.FV.Reconstruction2D.rawGradient._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_1.spec_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.solve._at_.CFDLean.Exec.FV.Reconstruction2D.rawGradient._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_1.spec_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.solve._at_.CFDLean.Exec.FV.Reconstruction2D.rawGradient._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_1.spec_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.solve._at_.CFDLean.Exec.FV.Reconstruction2D.rawGradient._at_._private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0.spec_1.spec_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.solve._redArg": {
       "axioms": [],
@@ -259165,6 +260541,28 @@
       "type": "\u2200 {n : \u2115} {motive : Fin (n + 1) \u2192 Sort u_1} (zero : motive 0) (succ : (i : Fin n) \u2192 motive i.succ) (i : Fin (n + 1)),\n  Fin.cases zero succ i = Fin.induction zero (fun i x => succ i) i",
       "unsafe": false
     },
+    "Fin.foldl.loop._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "Fin.foldl.loop._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Fin.foldl.loop._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "Fin.foldl.loop._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "Fin.induction.eq_1": {
       "axioms": [
         "propext"
@@ -282564,6 +283962,50 @@
       "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) \u2192\n        (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0) \u2192\n          CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192\n            ((Fin (N * N) \u2192 \u03b1) \u2192 Fin (N * N) \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 \u03b1) \u2192\n              CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Indexed2D.mesh grid topology)",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._at_.CFDLean.Exec.FV.Reconstruction2D.reconstruct._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next.spec_0.spec_0._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.CFDLean.Exec.FV.Reconstruction2D.0.CFDLean.Exec.FV.Reconstruction2D.reconstructWith._boxed": {
       "axioms": [],
       "direct": [],
@@ -295226,6 +296668,457 @@
       "type": "NeZero (3 + 1)",
       "unsafe": false
     },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._proof_4",
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._proof_3",
+        "CFDLean.Exec.Mesh2D.Mesh.volume"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.Mesh2D.Values \u211a 4 \u2192 \u211a",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._proof_1",
+      "raw_type": "\u2200 (i : Fin (OfNat.ofNat 4)), Not (LT.lt i.val (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 2))) \u2192 False",
+      "root": true,
+      "type": "\u2200 (i : Fin 4), \u00ac\u2191i < 2 * 2 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._proof_2",
+      "raw_type": "\u2200 (i : Fin (OfNat.ofNat 4)), Not (LT.lt i.val (OfNat.ofNat 4)) \u2192 False",
+      "root": true,
+      "type": "\u2200 (i : Fin 4), \u00ac\u2191i < 4 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._proof_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._proof_3",
+      "raw_type": "\u2200 (i : Fin (OfNat.ofNat 4)), LT.lt i.val (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 2))",
+      "root": true,
+      "type": "\u2200 (i : Fin 4), \u2191i < 2 * 2",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._proof_4": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._proof_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount._proof_4",
+      "raw_type": "\u2200 (i : Fin (OfNat.ofNat 4)), LT.lt i.val (OfNat.ofNat 4)",
+      "root": true,
+      "type": "\u2200 (i : Fin 4), \u2191i < 4",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Area",
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._proof_2",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.Mesh2D.Values (CFDLean.Exec.Mesh2D.Area \u211a) 8",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._proof_1",
+      "raw_type": "\u2200 (f : Fin (OfNat.ofNat 8)),\n  Not (LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 2)))) \u2192 False",
+      "root": true,
+      "type": "\u2200 (f : Fin 8), \u00ac\u2191f < 2 * (2 * 2) \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.faceAreas._proof_2",
+      "raw_type": "\u2200 (f : Fin (OfNat.ofNat 8)), LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul (OfNat.ofNat 2) (OfNat.ofNat 2)))",
+      "root": true,
+      "type": "\u2200 (f : Fin 8), \u2191f < 2 * (2 * 2)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid._proof_1",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Periodic.generate",
+        "CFDLean.Exec.Mesh2D.Periodic.Generated.mesh",
+        "CFDLean.Exec.E1.ratScalar"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.Mesh2D.Mesh \u211a (2 * 2) (2 * (2 * 2)) 0",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid._proof_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid._proof_1",
+      "raw_type": "LE.le (OfNat.ofNat 2) (OfNat.ofNat 2)",
+      "root": true,
+      "type": "2 \u2264 2",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.means": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.means._proof_1",
+        "CFDLean.Exec.Mesh2D.Values"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.means",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.Mesh2D.Values \u211a 4",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.means._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.means._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.means._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.means._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.means._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.means._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.means._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.means._proof_1",
+      "raw_type": "Eq\n  (List.cons (OfNat.ofNat 1)\n        (List.cons (OfNat.ofNat 2)\n          (List.cons (Neg.neg (OfNat.ofNat 1)) (List.cons (OfNat.ofNat 3) List.nil)))).toArray.size\n  (List.cons (OfNat.ofNat 1)\n        (List.cons (OfNat.ofNat 2)\n          (List.cons (Neg.neg (OfNat.ofNat 1)) (List.cons (OfNat.ofNat 3) List.nil)))).toArray.size",
+      "root": true,
+      "type": "#[1, 2, -1, 3].size = #[1, 2, -1, 3].size",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.Mesh2D.Area",
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid",
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.means",
+        "CFDLean.Exec.FV.Periodic2D.step",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct",
+        "CFDLean.Exec.Mesh2D.Values",
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology",
+        "CFDLean.Exec.E1.ratScalar"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Model \u211a (CFDLean.Exec.Mesh2D.Area \u211a) \u211a \u2192\n  CFDLean.Exec.FV.NumericalTransfer (CFDLean.Exec.Mesh2D.Area \u211a) \u211a \u2192 CFDLean.Exec.Mesh2D.Values \u211a (2 * 2)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.next._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.grid._proof_1",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.Mesh2D.Periodic.generateSeam",
+        "CFDLean.Exec.E1.ratScalar"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.Mesh2D.Periodic.SeamData \u211a 2",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.seam._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Periodic2D.generatedTopology",
+        "CFDLean.Exec.E1.ratScalar"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Indexed2D.Topology \u211a (2 * 2) (2 * (2 * 2)) 0",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "name": "_private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.topology._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_0": {
       "axioms": [],
       "direct": [],
@@ -297629,7 +299522,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 1001,
+  "catalog_entries": 1007,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -298233,5 +300126,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 1001
+  "raw_types_checked": 1007
 }

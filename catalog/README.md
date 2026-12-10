@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1001 promised theorems, grouped by layer.
+1007 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 372 | 0 | 350 | 0 | 22 |
-| **Total** | 1001 | 17 | 761 | 30 | 193 |
+| Execution | 378 | 0 | 356 | 0 | 22 |
+| **Total** | 1007 | 17 | 767 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 791 |
+| FVM | 797 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (372)
+## Execution (378)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1166,3 +1166,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.indexed_stored_balance` | C1g-BAL | FVM | pending | Materializing a round-tripping state representation preserves the full indexed boundary balance. |
 | `CFDLean.Exec.FV.Contracts.indexed_observable_balance` | C1g-BAL | FVM | pending | Every real linear state observable inherits the boundary balance of the executed indexed step. |
 | `CFDLean.Exec.FV.Contracts.indexed_euler_component_balance` | C1g-BAL | FVM | pending | Each of the four stored Euler components balances its own realized boundary transfers. |
+| `CFDLean.Exec.FV.Contracts.periodic2d_step_balance` | C1g-PER | FVM | pending | Volume is conserved by the full scalar periodic step for arbitrary reconstruction, seam data and numerical transfer. |
+| `CFDLean.Exec.FV.Contracts.generated_volume_positive` | C1g-PER | FVM | pending | Every cell on the generated rectangular or sheared periodic mesh has strictly positive volume. |
+| `CFDLean.Exec.FV.Contracts.generated_metric_closed` | C1g-PER | FVM | pending | The signed sum of the actual generated indexed area vectors vanishes at each periodic cell. |
+| `CFDLean.Exec.FV.Contracts.periodic2d_advection_balance` | C1g-PER | FVM | pending | Periodic advection conserves weighted amount for the selected real upwind and reconstruction paths. |
+| `CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance` | C1g-PER | FVM | pending | Periodic Burgers conserves weighted amount on the selected real Rusanov arithmetic profile. |
+| `CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch` | C1g-PER | FVM | pending | The periodic Burgers transfer equals the arithmetic profile selected by the driver for every scalar backend. |
