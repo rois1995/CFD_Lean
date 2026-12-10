@@ -2151,7 +2151,7 @@ CURRENT_CERTIFICATE_WORKFLOWS = {
 }
 
 
-FP2_NATIVE_SOURCE = "9ba936a0153038df1aece043e66959a09c8559f1"
+FP2_NATIVE_SOURCE = "df304e7d546d77040ee6deeacfac078449791738"
 FP2_NATIVE_BASE = "5c412c05a4f859d5fc0b4405d72d826d743308ce"
 FP2_NATIVE_TRANSITIONS = ("FV1DUnifiedDriver.lean", "FVMain.lean", "lakefile.toml", "lake-manifest.json")
 FP2_NATIVE_INPUTS = FP2_NATIVE_TRANSITIONS + (
@@ -2161,7 +2161,9 @@ FP2_NATIVE_INPUTS = FP2_NATIVE_TRANSITIONS + (
     "native/fp2/Fp2Native.lean", "native/fp2/fpenv.c", "native/fp2/lakefile.lean",
     "native/fp2/lake-manifest.json", "benchmarks/ReviewCases/fp2_run_native_replay.py",
     "benchmarks/ReviewCases/contracts_manifest_replay.py", ".github/workflows/lean-verification.yml",
-    "reviews/CONTRACTS/FP2-RUN-Native-Provenance.md",
+    "reviews/CONTRACTS/FP2-RUN-Native-Provenance.md", "scripts/compare_replay_manifest.py",
+    ".github/actions/certificate-replay/action.yml", ".github/workflows/certificate-replay.yml",
+    ".github/workflows/fv-state-materialization.yml",
 )
 
 
