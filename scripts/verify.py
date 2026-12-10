@@ -87,7 +87,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "pending"}
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "pending", "C1b": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -272,7 +272,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "328ae4c678d9199a7542cda09cba3261406169fc326f712b49f48e62f1dae9be"
+RAW_TYPES_SHA256 = "b79595658f8d456c1279ef7e4d9421d4c6745cff3edfd4b01247f62081488925"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -3319,18 +3319,21 @@ def main(record_raw_types=False):
             fv_indices[milestone] = e1s_catalog_index(record, fv_indices["E1P"])
         else:
             fv_indices[milestone] = catalog_index(milestone, record)
-    c1 = json.loads(read_source("specifications/CONTRACTS-C1-results.json"))
-    c1_freeze = "ba9f5dc445a0ce22939e76a71995a4e87e0f3b4c"
-    if (c1["reviewed_proposal_revision"] != c1_freeze or
-            read_source(c1["scope"]) != git_blob(c1_freeze, "specifications/CONTRACTS-C1-proposal.md")):
-        raise ValueError("C1 scientific scope differs from its independent freeze")
-    frozen_c1 = json.loads(git_blob(c1_freeze, "specifications/CONTRACTS-C1-results.json"))
-    if ([{k: v for k, v in row.items() if k != "declarations"} for row in c1["results"]] !=
-            [{k: v for k, v in row.items() if k != "declarations"} for row in frozen_c1["results"]]):
-        raise ValueError("C1 claims differ from the frozen result map")
-    if any(not row["declarations"] for row in c1["results"]):
-        raise ValueError("Missing C1 result bindings")
-    fv_indices["C1"] = catalog_index("C1", c1)
+    for milestone, freeze in (("C1", "ba9f5dc445a0ce22939e76a71995a4e87e0f3b4c"),
+                              ("C1b", "dfb5b956fc7682960c19d150facdf3f4a2109cc8")):
+        stem = f"specifications/CONTRACTS-{milestone}"
+        path = stem + "-results.json"
+        current = json.loads(read_source(path))
+        frozen = json.loads(git_blob(freeze, path))
+        if (current["reviewed_proposal_revision"] != freeze or current["scope"] != frozen["scope"] or
+                read_source(current["scope"]) != git_blob(freeze, frozen["scope"])):
+            raise ValueError(f"{milestone} scientific scope differs from its independent freeze")
+        if ([{k: v for k, v in row.items() if k != "declarations"} for row in current["results"]] !=
+                [{k: v for k, v in row.items() if k != "declarations"} for row in frozen["results"]]):
+            raise ValueError(f"{milestone} claims differ from the frozen result map")
+        if any(not row["declarations"] for row in current["results"]):
+            raise ValueError(f"Missing {milestone} result bindings")
+        fv_indices[milestone] = catalog_index(milestone, current)
     check_c1_independence(fv_indices["C1"], rows)
     fv_indices["KU2"] = u2_catalog_index()
     fv_indices["U3-E1"] = u3_e1_catalog_index()
