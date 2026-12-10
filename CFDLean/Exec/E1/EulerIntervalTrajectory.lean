@@ -267,6 +267,61 @@ def checkSharedEuler (method : Method) (count : Nat) (limits : Limits) (params :
   let exact ← eulerSetup method params initial.size
   check (sharedEulerAdapter method params exact) eulerPrecision count limits initial steps
 
+def EulerFirstRejection (method : Method) (count : Nat) (limits : Limits)
+    (params : EulerParameters Float) (initial : Array Float) (steps : Array Step)
+    (r : Rejection) : Prop :=
+  match eulerSetup method params initial.size with
+  | .error e => r = e
+  | .ok exact => TraceFirstRejection (sharedEulerAdapter method params exact)
+      eulerPrecision count limits initial steps r
+
+theorem checkSharedEuler_rejection_iff (method : Method) (count : Nat)
+    (limits : Limits) (params : EulerParameters Float) (initial : Array Float)
+    (steps : Array Step) (r : Rejection) :
+    (checkSharedEuler method count limits params initial steps = .error r ↔
+      EulerFirstRejection method count limits params initial steps r) ∧
+    (EulerFirstRejection method count limits params initial steps r →
+      0 < r.step → ∀ steps' : Array Step, steps'.size = count →
+        steps'.toList.take r.step = steps.toList.take r.step →
+        checkSharedEuler method count limits params initial steps' = .error r) := by
+  unfold checkSharedEuler EulerFirstRejection
+  cases hsetup : eulerSetup method params initial.size with
+  | error e =>
+    constructor
+    · change Except.error e = Except.error r ↔ r = e
+      simp [eq_comm]
+    · intro hr positive
+      change r = e at hr
+      have hzero : e.step = 0 := by
+        unfold eulerSetup at hsetup
+        simp only [bind, Except.bind, throw] at hsetup
+        split at hsetup
+        · cases hsetup
+          rfl
+        split at hsetup
+        · cases hsetup
+          rfl
+        split at hsetup
+        · cases hsetup
+          rfl
+        cases hd : decodeEulerParameters params <;> simp [hd, Except.mapError] at hsetup
+        cases hsetup
+        rfl
+      rw [hr, hzero] at positive
+      omega
+  | ok exact =>
+    constructor
+    · change check (sharedEulerAdapter method params exact) eulerPrecision count limits initial steps =
+        .error r ↔ TraceFirstRejection (sharedEulerAdapter method params exact)
+          eulerPrecision count limits initial steps r
+      exact check_firstRejection_iff
+    · intro h positive replacement size same
+      change TraceFirstRejection (sharedEulerAdapter method params exact) eulerPrecision count
+        limits initial steps r at h
+      change check (sharedEulerAdapter method params exact) eulerPrecision count limits initial
+        replacement = .error r
+      exact check_firstRejection_iff.mpr (h.replaceSuffix positive size same)
+
 theorem sharedEulerAdapter_eq (method : Method) (native : EulerParameters Float) (exact : EulerParameters ℚ) :
     sharedEulerAdapter method native exact = eulerAdapter method native exact := by
   have enclose : sharedIntervalEulerStep method exact.dx exact.gamma = intervalEulerStep method exact.dx exact.gamma := by
