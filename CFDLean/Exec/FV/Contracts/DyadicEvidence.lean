@@ -54,8 +54,8 @@ theorem firstOrder_native_dispatch (m : Method) (p : Nat) (dx : Float) (x : ℚ)
       FV1DDriver.observedStep (M := Id) m.eulerIntegrator (fun _ _ => ())
         ((FV1DDriver.burgersPhysics .firstOrder (.uniform dx) u.size).fe dt)
         (FV1DDriver.burgersPhysics .firstOrder (.uniform dx) u.size).blend u := by
-  rw [FV1DDriver.burgersPhysics_step_eq_legacy]
-  exact firstOrder_step_dispatch m dx dt u
+  rw [FV1DDriver.burgersPhysics_firstOrder_observed]
+  cases m <;> rfl
 
 theorem muscl_real_dispatch (l : Limiter) (t : TimeIntegrator) (x dt : ℚ) (u : Array ℝ) :
     sharedMusclExact l t x dt u = burgersStep (.muscl l) t (.uniform (x : ℝ)) (dt : ℝ) u :=

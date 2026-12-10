@@ -281,12 +281,12 @@ private theorem uniformWidth (dx : Float) {n : Nat} :
   simp
 
 open FV FV1D.Compatibility in
-theorem burgersPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
+theorem burgersPhysics_fe_eq_profile (r : ReconstructionOption Float) (mesh : MeshOption Float)
     (dt : Float) (u : Array Float) :
     (burgersPhysics r mesh u.size).fe dt u =
-      burgersStep r .forwardEuler (stageMesh r mesh u.size) dt u := by
+      burgersProfileStep r .forwardEuler (stageMesh r mesh u.size) dt u := by
   unfold burgersPhysics
-  rw [periodicPhysics_fe_eq _ _ _ _ _ _ _ _ _ _ (fun _ => rfl), burgersStep_eqGeneric]
+  rw [periodicPhysics_fe_eq _ _ _ _ _ _ _ _ _ _ (fun _ => rfl)]
   have readState (j : Fin u.size) : u[j.val]?.getD (legacyBurgers (α := Float)).zero = u[j] := by
     rw [Array.getElem?_eq_getElem j.isLt]
     rfl
@@ -309,6 +309,13 @@ theorem burgersPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : Mes
       Internal.fvResidualProfile, Internal.assemble, Periodic1D.gather_apply, transfers, facePair]
     repeat rw [lift_scalar _ _ _ _ _ _ _ rfl rfl]
     rfl
+
+theorem burgersPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
+    (dt : Float) (u : Array Float) :
+    (burgersPhysics r mesh u.size).fe dt u =
+      burgersStep r .forwardEuler (stageMesh r mesh u.size) dt u :=
+  (burgersPhysics_fe_eq_profile r mesh dt u).trans
+    (FV1D.Compatibility.burgersStep_eqGeneric r .forwardEuler (stageMesh r mesh u.size) dt u).symm
 
 open FV FV1D.Compatibility in
 theorem eulerPhysics_fe_eq_profile (r : ReconstructionOption Float) (mesh : MeshOption Float)
@@ -373,6 +380,29 @@ private theorem observedStep_eq_on_size {S : Type} {n : Nat}
       mix' third u twoThirds (step' (mix' threeQuarters u quarter (step' (step' u))))
     rw [mixEq _ _ _ _ hu (stepSize _), stepEq _ (mixSize _ _ _ _),
       mixEq _ _ _ _ hu (stepSize _), stepEq _ (stepSize _), stepEq u hu]
+
+open FV1D.Compatibility in
+/-- Uniform first-order Burgers uses the shared FE operator at every observed stage. -/
+theorem burgersPhysics_firstOrder_observed (s : TimeIntegrator) (dx dt : Float) (u : Array Float) :
+    observedStep (M := Id) s (fun _ _ => ()) ((burgersPhysics .firstOrder (.uniform dx) u.size).fe dt)
+      (burgersPhysics .firstOrder (.uniform dx) u.size).blend u =
+      runLegacySchedule s (uniformBurgersFirstOrder dx dt) axpby u := by
+  let p := burgersPhysics .firstOrder (.uniform dx) u.size
+  have observed : observedStep (M := Id) s (fun _ _ => ()) (p.fe dt) p.blend u =
+      observedStep (M := Id) s (fun _ _ => ()) (uniformBurgersFirstOrder dx dt) axpby u := by
+    apply observedStep_eq_on_size (n := u.size)
+    · intro v hv
+      have step : (burgersPhysics .firstOrder (.uniform dx) v.size).fe dt v =
+          uniformBurgersFirstOrder dx dt v :=
+        burgersPhysics_fe_eq_profile .firstOrder (.uniform dx) dt v
+      simpa only [p, hv] using step
+    · intro v
+      exact periodicPhysics_fe_size _ _ _ _ _ _ _ _ _ v
+    · exact burgersPhysics_blend_eq_legacy .firstOrder (.uniform dx) u.size
+    · intro a b v w
+      simp [p, burgersPhysics, periodicPhysics, storeCells]
+    · rfl
+  exact observed.trans (by cases s <;> rfl)
 
 theorem burgersPhysics_step_eq_legacy (r : ReconstructionOption Float) (s : TimeIntegrator)
     (mesh : MeshOption Float) (dt : Float) (u : Array Float) :

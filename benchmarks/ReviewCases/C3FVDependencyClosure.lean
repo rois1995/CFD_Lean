@@ -9,6 +9,7 @@ import CFDLean.Exec.E1.SharedSSPRK3
 import CFDLean.Exec.E1.RestartSoundness
 import CFDLean.Exec.E1.ShadowBurgers
 import CFDLean.Exec.FV.Contracts.DyadicEvidence
+import CFDLean.Exec.FV.Contracts.ShadowEvidence
 
 open Lean Elab Command
 
@@ -130,4 +131,10 @@ run_cmd
 run_cmd
   requireIndependent "Fixed-grid Burgers shadow checker and soundness" [
     `CFDLean.Exec.E1.Shadow.check, `CFDLean.Exec.E1.Shadow.check_sound] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgers]
+
+run_cmd
+  requireIndependent "Burgers observation binding to the native driver and shadow record" [
+    `CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch,
+    `CFDLean.Exec.FV.Contracts.Certification.reconstructed_output] [
     `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgers]
