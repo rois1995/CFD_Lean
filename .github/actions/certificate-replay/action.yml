@@ -99,7 +99,7 @@ runs:
       baseline="$RUNNER_TEMP/cfdlean-u5-e1ib-baseline"
       git worktree add --detach "$baseline" "$revision"
       cmp lean-toolchain "$baseline/lean-toolchain"
-      cmp lake-manifest.json "$baseline/lake-manifest.json"
+      python3 scripts/compare_replay_manifest.py "$baseline/lake-manifest.json"
       mkdir -p "$baseline/.lake"
       ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
       cp benchmarks/E1DirectIntervalReplay.lean "$baseline/benchmarks/"
@@ -121,7 +121,7 @@ runs:
       reference="$RUNNER_TEMP/certificate-driver-reference"
       git worktree add --detach "$reference" ab7976a057b94e028db196fe02139593192d35e3
       cmp lean-toolchain "$reference/lean-toolchain"
-      cmp lake-manifest.json "$reference/lake-manifest.json"
+      python3 scripts/compare_replay_manifest.py "$reference/lake-manifest.json"
       mkdir -p "$reference/.lake"
       ln -s "$GITHUB_WORKSPACE/.lake/packages" "$reference/.lake/packages"
       (cd "$reference" && lake build --wfail +Driver +CaseFile +FV1DUnifiedDriver \
