@@ -526,6 +526,13 @@
       "path": "CFDLean/Exec/FV/Contracts/CertificateSelection.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "label": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/DyadicEvidence.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Euler",
       "label": "CFDLean.Exec.FV.Contracts.Euler",
       "module": "CFDLean.Exec.FV.Contracts.Euler",
@@ -2206,6 +2213,13 @@
       "path": "CFDLean/Verification/ContractsCertificateSelection.lean"
     },
     {
+      "id": "CFDLean.Verification.ContractsDyadic",
+      "label": "CFDLean.Verification.ContractsDyadic",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsDyadic.lean"
+    },
+    {
       "id": "CFDLean.Verification.ContractsGeometry",
       "label": "CFDLean.Verification.ContractsGeometry",
       "module": "CFDLean.Verification.ContractsGeometry",
@@ -3844,6 +3858,13 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Entry points"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "target": "CFDLean.Exec.FV.Contracts.CertificateSelection",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.Euler",
@@ -7332,6 +7353,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.ContractsDyadic",
+      "target": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.ContractsGeometry",
       "target": "CFDLean.Exec.E1.ExactStep",
       "kind": "import",
@@ -9644,6 +9672,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsCertificateSelection",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsDyadic",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1014 promised theorems, grouped by layer.
+1033 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 385 | 0 | 363 | 0 | 22 |
-| **Total** | 1014 | 17 | 774 | 30 | 193 |
+| Execution | 404 | 0 | 382 | 0 | 22 |
+| **Total** | 1033 | 17 | 793 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 804 |
+| FVM | 823 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (385)
+## Execution (404)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1179,3 +1179,22 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Certification.available_nodup` | C2m-PATH | FVM | pending | A resolved path lists each matching C2m family at most once. |
 | `CFDLean.Exec.FV.Contracts.Certification.unavailableReason_none_iff` | C2m-PATH | FVM | pending | The unavailability reason is absent exactly when a typed witness for that family exists. |
 | `CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound` | C2m-PATH | FVM | pending | Every selected witness carries the full conditional soundness theorem specialized to its method and resolved numerical parameters. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_reference` | C2m-REF | FVM | pending | First-order Burgers dyadic and shadow one-step exact references agree under the finite array representation. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_reference` | C2m-REF | FVM | pending | Dyadic and shadow references agree for any finite list of decoded timesteps. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_size` | C2m-REF | FVM | pending | The common exact discrete path preserves its initial cell count. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch` | C2m-REF | FVM | pending | The polymorphic first-order checker step equals the selected uniform Burgers dispatch. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch` | C2m-REF | FVM | pending | The uniform Burgers native interval step equals the observed driver step at the selected time method. |
+| `CFDLean.Exec.FV.Contracts.Certification.muscl_native_dispatch` | C2m-REF | FVM | pending | The direct MUSCL native adapter equals the actual uniform Burgers driver step with its selected limiter. |
+| `CFDLean.Exec.FV.Contracts.Certification.muscl_real_dispatch` | C2m-REF | FVM | pending | The MUSCL interval exact reference uses the uniform Burgers dispatch with that limiter and integrator. |
+| `CFDLean.Exec.FV.Contracts.Certification.euler_real_dispatch` | C2m-REF | FVM | pending | The packed Euler reference is the uniform first-order real driver scheme under its actual validity callback. |
+| `CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch` | C2m-REF | FVM | pending | The Euler native interval adapter equals the packed production-driver step with the actual validity callback. |
+| `CFDLean.Exec.FV.Contracts.Certification.checkDyadic_sound` | C2m-INT | FVM | pending | A successful selected interval checker binds the decoded parameters, initial words, prefix zero and sound trace. |
+| `CFDLean.Exec.FV.Contracts.Certification.report_at_prefix` | C2m-INT | FVM | pending | At each positive prefix of an accepted interval trace the reported enclosure width and componentwise error bound hold on the decoded trajectory. |
+| `CFDLean.Exec.FV.Contracts.Certification.weightedL1_of_componentwise` | C2m-NORM | FVM | pending | The weighted L1 error is bounded by the common componentwise error times the width and cell count. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix` | C2m-NORM | FVM | pending | Each accepted first-order Burgers prefix bounds the native weighted L1 error at the same decoded timestep schedule. |
+| `CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference` | C2m-REF | FVM | pending | Decoding the actual prefix timestep words yields precisely the indexed Burgers shadow reference trajectory, including decoder failure. |
+| `CFDLean.Exec.FV.Contracts.Certification.euler_packed_component` | C2m-REF | FVM | pending | Every packed Euler word at index 3i+k equals conserved component k of cell i. |
+| `CFDLean.Exec.FV.Contracts.Certification.euler_run_packing` | C2m-REF | FVM | pending | An accepted Euler run has exact packing round trips for the initial words, decoded real start and every observed output. |
+| `CFDLean.Exec.FV.Contracts.Certification.firstOrder_real_dispatch` | C2m-REF | FVM | pending | The first-order Burgers exact reference equals the real uniform driver scheme with the selected integrator. |
+| `CFDLean.Exec.FV.Contracts.Certification.Covers.report_at_prefix` | C2m-INT | FVM | pending | The full report list links each positive prefix to its exact trajectory, observed words and checked component bounds. |
+| `CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted` | C2m-NORM | FVM | pending | The zero-prefix report has zero weighted error relative to the exact decoding of the observed initial words. |
