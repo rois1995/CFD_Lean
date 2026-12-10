@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenges.FP2Run",
+  "solution_module": "CFDLeanFP",
+  "theorem_names": [
+    "CFDLeanFP.BurgersFE.manifest_sound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -7,3 +7,4 @@ import CFDLeanFP.Binary64.StandardModel
 import CFDLeanFP.Binary64.Overflow
 import CFDLeanFP.Binary64.Controls
 import CFDLeanFP.BurgersFE.Trajectory
+import CFDLeanFP.BurgersFE.Manifest

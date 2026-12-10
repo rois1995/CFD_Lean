@@ -158,3 +158,7 @@ axiom outside `propext`, `Classical.choice` and `Quot.sound` (`check_audit.py`).
 -- FP2-TRAJ prefix theorem and its transitive axiom dependencies
 #check @CFDLeanFP.BurgersFE.trajectory_prefix
 #print axioms CFDLeanFP.BurgersFE.trajectory_prefix
+
+-- FP2-RUN, pure checker with an explicit driver capture premise
+#check @CFDLeanFP.BurgersFE.manifest_sound
+#print axioms CFDLeanFP.BurgersFE.manifest_sound
