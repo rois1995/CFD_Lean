@@ -25,7 +25,9 @@
     {
       "id": "FP2-TRAJ",
       "claim": "Retention, finiteness and exact weighted L1 bounds for every prefix under a checked uniform envelope.",
-      "declarations": [],
+      "declarations": [
+        "CFDLeanFP.BurgersFE.trajectory_prefix"
+      ],
       "scope_status": "frozen",
       "principles": [
         1,
@@ -33,6 +35,9 @@
         11,
         15,
         18
+      ],
+      "comparator": [
+        "fp/comparator/FP2-trajectory.json"
       ]
     },
     {

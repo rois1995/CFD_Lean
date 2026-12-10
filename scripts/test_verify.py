@@ -23,7 +23,7 @@ class AuditChecks(unittest.TestCase):
         self.assertNotEqual(changed, read(path))
         with patch.object(verify, "read_source", side_effect=lambda f: changed if f == path else read(f)):
             with self.assertRaisesRegex(ValueError, "finite flag changed"):
-                verify.check_fp2_local_scope()
+                verify.check_fp2_scope()
 
     def test_fp2_scope_rejects_premature_production_binding(self):
         from unittest.mock import patch
@@ -31,10 +31,10 @@ class AuditChecks(unittest.TestCase):
         path = "specifications/CONTRACTS-FP2-results.json"
         record = json.loads(read(path))
         record["results"][-1]["declarations"] = ["CFDLeanFP.unreviewed"]
-        verify.check_fp2_local_scope()
+        verify.check_fp2_scope()
         with patch.object(verify, "read_source", side_effect=lambda f: json.dumps(record).encode() if f == path else read(f)):
             with self.assertRaisesRegex(ValueError, "FP2 result map"):
-                verify.check_fp2_local_scope()
+                verify.check_fp2_scope()
 
     def test_c2m_driver_patch_rejects_archive_and_active_mutations(self):
         old = verify.git_blob(verify.E1E_REBIND_BASELINE, "FVMain.lean")

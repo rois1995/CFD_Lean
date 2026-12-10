@@ -42,12 +42,20 @@ def check_bindings(audited):
     rows = {r["id"]: r for r in fp2["results"]}
     if list(rows) != ["FP2-LOCAL", "FP2-TRAJ", "FP2-RUN"] or len(rows) != len(fp2["results"]):
         sys.exit("Unexpected FP2 result set")
-    expected = {"CFDLeanFP.BurgersFE." + n for n in ("local_words", "local_finite", "local_defect")}
-    if set(rows["FP2-LOCAL"]["declarations"]) != expected:
-        sys.exit("Missing or unexpected local FE binding")
-    config = json.loads((root / "fp/comparator/FP2-local.json").read_text())
-    if config["definition_names"] or config["challenge_module"] != "Challenges.FP2" or config["solution_module"] != "CFDLeanFP":
-        sys.exit("FP2-LOCAL requires its independent challenge with no definition holes")
+    contracts = {
+        "FP2-LOCAL": ("FP2-local", "Challenges.FP2", {"local_words", "local_finite", "local_defect"}),
+        "FP2-TRAJ": ("FP2-trajectory", "Challenges.FP2Trajectory", {"trajectory_prefix"}),
+    }
+    for result, (config, challenge, names) in contracts.items():
+        expected = {"CFDLeanFP.BurgersFE." + name for name in names}
+        if set(rows[result]["declarations"]) != expected:
+            sys.exit(f"Missing or unexpected bindings for {result}")
+        target = json.loads((root / "fp" / "comparator" / f"{config}.json").read_text())
+        if (target["definition_names"] or target["challenge_module"] != challenge
+                or target["solution_module"] != "CFDLeanFP"):
+            sys.exit(f"{result} requires its independent challenge with no definition holes")
+    if rows["FP2-RUN"]["declarations"]:
+        sys.exit("FP2-RUN requires a reviewed production amendment")
     for row in rows.values():
         if row["declarations"]:
             groups.append((row["id"], row["declarations"], row["comparator"]))
