@@ -309,6 +309,7 @@ theorem burgersPhysics_fe_eq_profile (r : ReconstructionOption Float) (mesh : Me
     repeat rw [lift_scalar _ _ _ _ _ _ _ rfl rfl]
     rfl
 
+open FV FV1D.Compatibility in
 theorem burgersPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
     (dt : Float) (u : Array Float) :
     (burgersPhysics r mesh u.size).fe dt u =

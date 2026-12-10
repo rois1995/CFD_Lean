@@ -145,6 +145,10 @@ run_cmd
 
 run_cmd
   requireIndependent "Burgers observation binding to the native driver and shadow record" [
+    `FV1DDriver.burgersPhysics_fe_eq_profile, `FV1DDriver.burgersPhysics_firstOrder_observed,
     `CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch,
     `CFDLean.Exec.FV.Contracts.Certification.reconstructed_output] [
-    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgers]
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgers,
+    `CFDLean.Exec.FV1D.burgersStep, `FV1DDriver.burgersPhysics_step_eq_legacy,
+    `FV1DDriver.burgersPhysics_fe_eq_legacy,
+    `CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch]
