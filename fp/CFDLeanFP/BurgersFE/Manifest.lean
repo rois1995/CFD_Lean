@@ -140,10 +140,11 @@ private theorem validated_prefix_sound {req : Request} {n : Nat} {width : Float}
 /-- The issued row syntax and weighted bound are derived from the exact preflight and trace validators. -/
 theorem manifest_sound (req : Request) (n : Nat) (planned : Option Nat) (width : Float)
     (initial : Array Float) (count : Nat) (saved : List (FV1DDriver.SavedStep Float))
-    (qualification : String) {row : Lean.Json}
-    (checked : issue req n planned width initial count saved qualification = .ok row)
+    (params : Prepared req n width initial) (qualification : String) {row : Lean.Json}
+    (prepared : prepare req n planned width initial = .ok params)
+    (checked : issuePrepared params count saved qualification = .ok row)
     (captured : CapturedFE width saved) :
-    ∃ (params : Prepared req n width initial) (rows : List Lean.Json),
+    ∃ rows : List Lean.Json,
       prepare req n planned width initial = .ok params ∧
       (let rat (q : ℚ) := Lean.toJson (toString q)
        row = Lean.Json.mkObj [
@@ -164,16 +165,13 @@ theorem manifest_sound (req : Request) (n : Nat) (planned : Option Nat) (width :
             (fun state t => Restart.realStep .forwardEuler params.d t state) (Restart.real params.frame.vec)
           exactState ∈ Set.Icc (fun _ => -(params.B₀ : ℝ)) (fun _ => (params.B₀ : ℝ)) ∧
             (params.d : ℝ) * Time.l1Distance (Restart.real qs) exactState ≤ (boundAt params k : ℝ) := by
-  unfold issue at checked
-  cases hprep : prepare req n planned width initial with
-  | error bad => simp [hprep, Except.mapError, bind, Except.bind] at checked
-  | ok params =>
-    cases hcheck : CFDLean.Exec.FV.Contracts.APriori.check params count saved with
-    | error bad => simp [hprep, hcheck, Except.mapError, bind, Except.bind] at checked
-    | ok rows =>
-      have rowEq : acceptedJson params qualification rows = row := by
-        simpa [hprep, hcheck, Except.mapError, bind, Except.bind, pure, Except.pure] using checked
-      have each k within := validated_prefix_sound params hcheck captured k within
-      exact ⟨params, rows, rfl, rowEq.symm, (each 0 (Nat.zero_le _)).1, fun k within => (each k within).2⟩
+  unfold issuePrepared at checked
+  cases hcheck : CFDLean.Exec.FV.Contracts.APriori.check params count saved with
+  | error bad => simp [hcheck, bind, Except.bind] at checked
+  | ok rows =>
+    have rowEq : acceptedJson params qualification rows = row := by
+      simpa [hcheck, bind, Except.bind, pure, Except.pure] using checked
+    have each k within := validated_prefix_sound params hcheck captured k within
+    exact ⟨rows, prepared, rowEq.symm, (each 0 (Nat.zero_le _)).1, fun k within => (each k within).2⟩
 
 end CFDLeanFP.BurgersFE

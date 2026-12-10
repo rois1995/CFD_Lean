@@ -2830,9 +2830,9 @@ def check_fp2_run_scope():
     # The independent challenge uses these concrete checker definitions.
     for path, digest in {
         "CFDLean/Exec/FV/Contracts/APrioriRun.lean":
-            "fe8031fdf0be3b67a18dfbeb36ca0fe44f12ddefac01a9b1c61780e7658ee17d",
+            "6d3b0209d8db6e9929ddcc61b808555753a490a8ba0825a446c15c3808820569",
         "fp/Challenges/FP2Run.lean":
-            "92e18a4933393f30ac62de9aecb79d56dd5ed6f1c1c6395d419127e37f968d8b",
+            "33f672f03c4ac52d156cccbe438885016acadce1b558fbac0f7863b3e91eea4e",
         "fp/comparator/FP2-run.json":
             "6a31841b16549c71d4f9b862e5bc06891b8c816248f5184190ce7e826ccac8e1",
     }.items():

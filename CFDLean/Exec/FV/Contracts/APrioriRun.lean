@@ -203,12 +203,18 @@ def acceptedJson {req : Request} {n : Nat} {width : Float} {initial : Array Floa
     ("N", Lean.toJson n), ("K", Lean.toJson req.maxSteps),
     ("native_qualification", Lean.toJson qualification), ("prefixes", Lean.toJson prefixes)]
 
+/-- Finish with the preflight data computed before allocating the trace. -/
+def issuePrepared {req : Request} {n : Nat} {width : Float} {initial : Array Float}
+    (params : Prepared req n width initial) (count : Nat)
+    (saved : List (FV1DDriver.SavedStep Float)) (qualification : String) : Except Rejection Lean.Json := do
+  let prefixes ← check params count saved
+  return acceptedJson params qualification prefixes
+
 /-- Pure run issuer. The native collector supplies the scheduled and captured data. -/
 def issue (req : Request) (n : Nat) (planned : Option Nat) (width : Float) (initial : Array Float)
     (count : Nat) (saved : List (FV1DDriver.SavedStep Float)) (qualification : String) :
     Except Rejection Lean.Json := do
   let params ← (prepare req n planned width initial).mapError fun reason => ⟨reason, 0⟩
-  let prefixes ← check params count saved
-  return acceptedJson params qualification prefixes
+  issuePrepared params count saved qualification
 
 end CFDLean.Exec.FV.Contracts.APriori

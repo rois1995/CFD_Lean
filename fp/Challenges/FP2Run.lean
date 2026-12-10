@@ -11,10 +11,11 @@ open E1 E1.Interval
 
 theorem manifest_sound (req : Request) (n : Nat) (planned : Option Nat) (width : Float)
     (initial : Array Float) (count : Nat) (saved : List (FV1DDriver.SavedStep Float))
-    (qualification : String) {row : Lean.Json}
-    (checked : issue req n planned width initial count saved qualification = .ok row)
+    (params : Prepared req n width initial) (qualification : String) {row : Lean.Json}
+    (prepared : prepare req n planned width initial = .ok params)
+    (checked : issuePrepared params count saved qualification = .ok row)
     (captured : CapturedFE width saved) :
-    ∃ (params : Prepared req n width initial) (rows : List Lean.Json),
+    ∃ rows : List Lean.Json,
       prepare req n planned width initial = .ok params ∧
       (let rat (q : ℚ) := Lean.toJson (toString q)
        row = Lean.Json.mkObj [
