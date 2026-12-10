@@ -1162,18 +1162,18 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.graded_muscl_stable` | C1b-TVD | FVM | accepted | A proved slope bound, graded mesh ratio and cell CFL imply array interval preservation and non-increasing total variation. |
 | `CFDLean.Exec.FV.Contracts.uniform_minmod_stable` | C1b-TVD | FVM | accepted | Uniform minmod at θ = 1 preserves the array bounds and total variation inequality under the factor-six CFL. |
 | `CFDLean.Exec.FV.Contracts.graded_minmod_stable` | C1b-TVD | FVM | accepted | On positive graded widths the minmod slope at θ = 1 preserves array bounds and the total variation inequality under the factor-eight CFL. |
-| `CFDLean.Exec.FV.Contracts.indexed_step_balance` | C1g-BAL | FVM | pending | The volume-weighted state change equals the loss returned on the boundary of the executed indexed step. |
-| `CFDLean.Exec.FV.Contracts.indexed_stored_balance` | C1g-BAL | FVM | pending | Materializing a round-tripping state representation preserves the full indexed boundary balance. |
-| `CFDLean.Exec.FV.Contracts.indexed_observable_balance` | C1g-BAL | FVM | pending | Every real linear state observable inherits the boundary balance of the executed indexed step. |
-| `CFDLean.Exec.FV.Contracts.indexed_euler_component_balance` | C1g-BAL | FVM | pending | Each of the four stored Euler components balances its own realized boundary transfers. |
-| `CFDLean.Exec.FV.Contracts.periodic2d_step_balance` | C1g-PER | FVM | pending | Volume is conserved by the full scalar periodic step for arbitrary reconstruction, seam data and numerical transfer. |
-| `CFDLean.Exec.FV.Contracts.generated_volume_positive` | C1g-PER | FVM | pending | Every cell on the generated rectangular or sheared periodic mesh has strictly positive volume. |
-| `CFDLean.Exec.FV.Contracts.generated_metric_closed` | C1g-PER | FVM | pending | The signed sum of the actual generated indexed area vectors vanishes at each periodic cell. |
-| `CFDLean.Exec.FV.Contracts.periodic2d_advection_balance` | C1g-PER | FVM | pending | Periodic advection conserves weighted amount for the selected real upwind and reconstruction paths. |
-| `CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance` | C1g-PER | FVM | pending | Periodic Burgers conserves weighted amount on the selected real Rusanov arithmetic profile. |
-| `CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch` | C1g-PER | FVM | pending | The periodic Burgers transfer equals the arithmetic profile selected by the driver for every scalar backend. |
-| `CFDLean.Exec.FV.Contracts.indexed_advection_boundary` | C1g-BC | FVM | pending | The returned boundary transfer selects the owner or its own indexed exterior value according to the outward integrated speed. |
-| `CFDLean.Exec.FV.Contracts.indexed_advection_constant` | C1g-BC | FVM | pending | Signed area closure at a cell preserves its constant mean on the full real indexed advection step with matching exterior states. |
+| `CFDLean.Exec.FV.Contracts.indexed_step_balance` | C1g-BAL | FVM | accepted | The volume-weighted state change equals the loss returned on the boundary of the executed indexed step. |
+| `CFDLean.Exec.FV.Contracts.indexed_stored_balance` | C1g-BAL | FVM | accepted | Materializing a round-tripping state representation preserves the full indexed boundary balance. |
+| `CFDLean.Exec.FV.Contracts.indexed_observable_balance` | C1g-BAL | FVM | accepted | Every real linear state observable inherits the boundary balance of the executed indexed step. |
+| `CFDLean.Exec.FV.Contracts.indexed_euler_component_balance` | C1g-BAL | FVM | accepted | Each of the four stored Euler components balances its own realized boundary transfers. |
+| `CFDLean.Exec.FV.Contracts.periodic2d_step_balance` | C1g-PER | FVM | accepted | Volume is conserved by the full scalar periodic step for arbitrary reconstruction, seam data and numerical transfer. |
+| `CFDLean.Exec.FV.Contracts.generated_volume_positive` | C1g-PER | FVM | accepted | Every cell on the generated rectangular or sheared periodic mesh has strictly positive volume. |
+| `CFDLean.Exec.FV.Contracts.generated_metric_closed` | C1g-PER | FVM | accepted | The signed sum of the actual generated indexed area vectors vanishes at each periodic cell. |
+| `CFDLean.Exec.FV.Contracts.periodic2d_advection_balance` | C1g-PER | FVM | accepted | Periodic advection conserves weighted amount for the selected real upwind and reconstruction paths. |
+| `CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance` | C1g-PER | FVM | accepted | Periodic Burgers conserves weighted amount on the selected real Rusanov arithmetic profile. |
+| `CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch` | C1g-PER | FVM | accepted | The periodic Burgers transfer equals the arithmetic profile selected by the driver for every scalar backend. |
+| `CFDLean.Exec.FV.Contracts.indexed_advection_boundary` | C1g-BC | FVM | accepted | The returned boundary transfer selects the owner or its own indexed exterior value according to the outward integrated speed. |
+| `CFDLean.Exec.FV.Contracts.indexed_advection_constant` | C1g-BC | FVM | accepted | Signed area closure at a cell preserves its constant mean on the full real indexed advection step with matching exterior states. |
 | `CFDLean.Exec.FV.Contracts.Certification.witness_mem` | C2m-PATH | FVM | pending | Enumeration includes every typed witness for the selected binary64 FV1D path. |
 | `CFDLean.Exec.FV.Contracts.Certification.available_iff` | C2m-PATH | FVM | pending | Each available method family is witnessed on that exact path, and every witnessed family is available. |
 | `CFDLean.Exec.FV.Contracts.Certification.available_nodup` | C2m-PATH | FVM | pending | A resolved path lists each matching C2m family at most once. |
