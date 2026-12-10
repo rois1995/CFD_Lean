@@ -105,7 +105,7 @@ def legacy_matrix(binary, revision, work, candidate):
             for name, case, flags in legacy_cases()}
 
 
-def check_common(exe, rev, work, method, external):
+def check_common(exe, rev, work, method, external, fp2_bounds=None):
     oracle = observations(method, external)
     shadow = dict(SHADOW)
     if external:
@@ -143,12 +143,17 @@ def check_common(exe, rev, work, method, external):
         errors.append(DX * sum(abs(q - decoded(w)) for w, q in zip(old, exact, strict=True)))
     if method == "fe":
         require(errors == [0, 0, 0, 0, Q(27, 2**61)], "independent exact FE errors")
+    comparison = []
     for k, (err, d, s) in enumerate(zip(errors, dyadic["prefixes"], checked["prefixes"], strict=True)):
         require(k == d["prefix"] == s["prefix"], "serialized prefix number")
         require(err <= Q(d["weighted_l1_upper_bound"]) == len(old)*DX*Q(d["componentwise_absolute_error"]),
                 "dyadic bound in common norm")
         require(err <= Q(s["weighted_l1_upper_bound"]), "shadow bound in common norm")
-    return errors
+        if fp2_bounds is not None:
+            require(err <= fp2_bounds[k], f"FP2 bound missed exact error at prefix {k}")
+            comparison.append({"prefix": k, "exact_error": str(err), "a_priori": str(fp2_bounds[k]),
+                               "dyadic": d["weighted_l1_upper_bound"], "shadow": s["weighted_l1_upper_bound"]})
+    return comparison
 
 
 def reject(j, family, why, idx):
@@ -157,12 +162,25 @@ def reject(j, family, why, idx):
             f"wrong rejection for {family}: {r}")
 
 
-def replay(exe, rev, old=None, old_rev=None):
+def replay(exe, rev, old=None, old_rev=None, compare_fp2=False):
+    fp2_bounds = None
+    comparison = {}
+    if compare_fp2:
+        from fp2_fe_oracle import check_fixture
+
+        probe = ROOT / "benchmarks/ReviewCases/FP2FEFixture.lean"
+        output = subprocess.check_output(
+            ["lake", "env", "lean", "-DwarningAsError=true", "--run", str(probe)], cwd=ROOT, text=True
+        )
+        defect, peak = map(Q, output.splitlines())
+        fp2_bounds = check_fixture(defect, peak, DX, DT)
     with tempfile.TemporaryDirectory(prefix="cfdlean-contracts-run-") as directory:
         work = Path(directory)
         for method in ("fe", "ssprk3"):
             for external in (False, True):
-                check_common(exe, rev, work, method, external)
+                prefixes = check_common(exe, rev, work, method, external, fp2_bounds if method == "fe" else None)
+                if prefixes:
+                    comparison["external" if external else "internal"] = prefixes
         case = fixture()
         reject(invoke(exe, rev, work, case, {S: SHADOW | {"norm": "linf"}}), S, "unsupported-norm", 0)
         reject(invoke(exe, rev, work, case, {B: INTERVAL | {"error_budget": "0"}}), B, "error-budget", 4)
@@ -203,9 +221,12 @@ def replay(exe, rev, old=None, old_rev=None):
         require(actual.keys() == pinned["cases"].keys(), "missing legacy cases")
         for name, obs in actual.items():
             require(obs == pinned["cases"][name], f"legacy fields or exported bytes changed for {name}")
-    return {"executable_sha256": digest(exe), "candidate_revision": rev,
-            "legacy_executable_sha256": digest(old) if old else None, "legacy_revision": old_rev,
-            "common_fe_final_weighted_l1_error": str(Q(27, 2**61))}
+    report = {"executable_sha256": digest(exe), "candidate_revision": rev,
+              "legacy_executable_sha256": digest(old) if old else None, "legacy_revision": old_rev,
+              "common_fe_final_weighted_l1_error": str(Q(27, 2**61))}
+    if comparison:
+        report["fp2_common_fe"] = comparison
+    return report
 
 
 if __name__ == "__main__":
@@ -213,9 +234,10 @@ if __name__ == "__main__":
     parser.add_argument("executable", type=Path)
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--baseline-revision")
+    parser.add_argument("--fp2", action="store_true", help="compare the offline FP2 bound on the FE fixture")
     args = parser.parse_args()
     if bool(args.baseline) != bool(args.baseline_revision):
         parser.error("supply both --baseline and --baseline-revision")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     print(json.dumps(replay(args.executable.resolve(), revision,
-                            args.baseline.resolve() if args.baseline else None, args.baseline_revision), sort_keys=True))
+                            args.baseline.resolve() if args.baseline else None, args.baseline_revision, args.fp2), sort_keys=True))
