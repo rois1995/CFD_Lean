@@ -4596,6 +4596,13 @@
     },
     {
       "source": "CFDLean.Exec.FV.SpatialCompatibility",
+      "target": "CFDLean.Exec.FV.Instances.Burgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.SpatialCompatibility",
       "target": "CFDLean.Exec.FV.Reconstruction1D",
       "kind": "import",
       "source_layer": "Exec",
@@ -10494,6 +10501,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "FV1DUnifiedDriver",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
     },
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",

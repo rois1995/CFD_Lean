@@ -2316,8 +2316,14 @@ C3_BURGERS_SSPRK3_SOURCES = {
 }
 
 
+C3_BURGERS_UNIT_MODEL_SHA256 = "22c1b28f0549eb127e89fd4f7f7f0324ddfdc1c8e0bfc94a4cd33757f052e663"
+
+
 def c3_burgers_pre_crosswalk(path, active):
-    if hashlib.sha256(active).hexdigest() in (
+    digest = hashlib.sha256(active).hexdigest()
+    if path == "CFDLean/Exec/FV/SpatialCompatibility.lean" and digest == C3_BURGERS_UNIT_MODEL_SHA256:
+        return git_blob(C3_BURGERS_BASE, path)
+    if digest in (
             C3_BURGERS_SOURCES.get(path), C3_BURGERS_FE_SOURCES.get(path),
             C3_BURGERS_PROPAGATION_SOURCES.get(path), C3_BURGERS_SSPRK3_SOURCES.get(path)):
         return git_blob(C3_BURGERS_BASE, path)

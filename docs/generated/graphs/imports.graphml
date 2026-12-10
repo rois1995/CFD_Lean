@@ -3726,6 +3726,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.FV.Instances.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.FV.Reconstruction1D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -7940,6 +7945,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="FV1DUnifiedDriver">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Entry points</data>
     </edge>
     <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="FV2Main">
       <data key="edge_kind">import</data>

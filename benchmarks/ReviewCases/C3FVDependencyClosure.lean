@@ -1,5 +1,6 @@
 import Lean
 import FV2Main
+import FV1DUnifiedDriver
 import CFDLean.Exec.FV.Contracts.IndexedBalance
 import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.E1.SharedStep
@@ -27,6 +28,11 @@ example {α : Type} [Scalar α] :
     FV.Periodic2D.burgersModel (α := α) = FV.Instances.burgersDiagonal ∧
       FV.Periodic2D.burgersTransfer (α := α) = FV.Instances.burgersDiagonalTransfer :=
   ⟨rfl, rfl⟩
+
+open CFDLean.Exec in
+example {α : Type} [Scalar α] :
+    (FV1D.Compatibility.legacyBurgers : FV.Model α α α) =
+      FV1D.Compatibility.unitModel FV1D.burgers 0 (fun _ => true) := rfl
 
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do
@@ -95,3 +101,13 @@ run_cmd
   requireIndependent "Euler dyadic certificate binding to the observed native driver" [
     `CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch] [
     `CFDLean.Exec.FV1D.face, `CFDLean.Exec.FV1D.stepArray]
+
+run_cmd
+  requireIndependent "Burgers one-dimensional model and native spatial stages" [
+    `CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder,
+    `CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL,
+    `CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL,
+    `CFDLean.Exec.FV1D.Compatibility.burgersWenoProfile,
+    `CFDLean.Exec.FV1D.Compatibility.burgersFirstOrderProfile,
+    `FV1DDriver.burgersPhysics] [
+    `CFDLean.Exec.FV1D.burgers, `CFDLean.Exec.FV1D.face, `CFDLean.Exec.FV1D.stepArray]
