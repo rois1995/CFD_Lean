@@ -279,6 +279,7 @@
     "CFDLean.Exec.EulerTraces",
     "CFDLean.Exec.FV.AdvectionRefinement",
     "CFDLean.Exec.FV.CellRates",
+    "CFDLean.Exec.FV.Contracts.APriori",
     "CFDLean.Exec.FV.Contracts.Burgers",
     "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
     "CFDLean.Exec.FV.Contracts.CertificateSelection",
@@ -520,6 +521,7 @@
     "CFDLean.Verification.BurgersE0bVerify",
     "CFDLean.Verification.BurgersE0cChallenge",
     "CFDLean.Verification.BurgersE0cVerify",
+    "CFDLean.Verification.ContractsAPriori",
     "CFDLean.Verification.ContractsC1",
     "CFDLean.Verification.ContractsC1Burgers",
     "CFDLean.Verification.ContractsC1Euler",
@@ -548,9 +550,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 10604,
+    "roots": 10637,
     "unsafe_reached": [],
-    "visited": 74038
+    "visited": 74071
   },
   "source_modules": {
     "CFDLean": {
@@ -844,6 +846,10 @@
     "CFDLean.Exec.FV.CellRates": {
       "path": "CFDLean/Exec/FV/CellRates.lean",
       "sha256": "9b704741745367b7c700af92b4c0f2eab1248e2dc6e5aaa37517a378b88ec1cf"
+    },
+    "CFDLean.Exec.FV.Contracts.APriori": {
+      "path": "CFDLean/Exec/FV/Contracts/APriori.lean",
+      "sha256": "b6ec55ec38536cab8e66ac0003f35428185d115fe4faa4b8cc91e021d70c8154"
     },
     "CFDLean.Exec.FV.Contracts.Burgers": {
       "path": "CFDLean/Exec/FV/Contracts/Burgers.lean",
@@ -1808,6 +1814,10 @@
     "CFDLean.Verification.BurgersE0cVerify": {
       "path": "CFDLean/Verification/BurgersE0cVerify.lean",
       "sha256": "3f5bac1599460a0ac45425279ea0e4b7c332ed87f74975a5eec0c5222f173471"
+    },
+    "CFDLean.Verification.ContractsAPriori": {
+      "path": "CFDLean/Verification/ContractsAPriori.lean",
+      "sha256": "319258c620359d1f0d0256f241d697d3a2ce9a49b7bf8429133a0186590af76c"
     },
     "CFDLean.Verification.ContractsC1": {
       "path": "CFDLean/Verification/ContractsC1.lean",
@@ -55374,6 +55384,870 @@
       "root": true,
       "type": "{\u03b1 S : Type} \u2192 (self : CFDLean.Exec.FV.Components \u03b1 S) \u2192 S \u2192 Fin self.count \u2192 \u03b1",
       "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound",
+      "raw_type": null,
+      "root": true,
+      "type": "Type",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound._sizeOf_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.rec",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound._sizeOf_1",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound._sizeOf_inst": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound._sizeOf_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound._sizeOf_inst",
+      "raw_type": null,
+      "root": true,
+      "type": "SizeOf CFDLean.Exec.FV.Contracts.APriori.Bound",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.casesOn": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.rec",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.APriori.Bound) \u2192\n    ((magnitude error peak : \u211a) \u2192 motive { magnitude := magnitude, error := error, peak := peak }) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.ctorIdx": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.ctorIdx",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 \u2115",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.error": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.error",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 \u211a",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.input": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.input",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a \u2192 CFDLean.Exec.FV.Contracts.APriori.Bound",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.input._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.input._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.magnitude": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.magnitude",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 \u211a",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.mk": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.mk",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a \u2192 \u211a \u2192 \u211a \u2192 CFDLean.Exec.FV.Contracts.APriori.Bound",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.mk._flat_ctor": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.mk._flat_ctor",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a \u2192 \u211a \u2192 \u211a \u2192 CFDLean.Exec.FV.Contracts.APriori.Bound",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.mk.inj": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk.noConfusion",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.mk.inj",
+      "raw_type": "\u2200 {magnitude error peak magnitude_1 error_1 peak_1 : Rat},\n  Eq { magnitude := magnitude, error := error, peak := peak }\n      { magnitude := magnitude_1, error := error_1, peak := peak_1 } \u2192\n    And (Eq magnitude magnitude_1) (And (Eq error error_1) (Eq peak peak_1))",
+      "root": true,
+      "type": "\u2200 {magnitude error peak magnitude_1 error_1 peak_1 : \u211a},\n  { magnitude := magnitude, error := error, peak := peak } =\n      { magnitude := magnitude_1, error := error_1, peak := peak_1 } \u2192\n    magnitude = magnitude_1 \u2227 error = error_1 \u2227 peak = peak_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.mk.injEq": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk.inj",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.mk.injEq",
+      "raw_type": "\u2200 (magnitude error peak magnitude_1 error_1 peak_1 : Rat),\n  Eq\n    (Eq { magnitude := magnitude, error := error, peak := peak }\n      { magnitude := magnitude_1, error := error_1, peak := peak_1 })\n    (And (Eq magnitude magnitude_1) (And (Eq error error_1) (Eq peak peak_1)))",
+      "root": true,
+      "type": "\u2200 (magnitude error peak magnitude_1 error_1 peak_1 : \u211a),\n  ({ magnitude := magnitude, error := error, peak := peak } =\n      { magnitude := magnitude_1, error := error_1, peak := peak_1 }) =\n    (magnitude = magnitude_1 \u2227 error = error_1 \u2227 peak = peak_1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.mk.noConfusion": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.noConfusion"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.mk.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{P : Sort u} \u2192\n  {magnitude error peak magnitude' error' peak' : \u211a} \u2192\n    { magnitude := magnitude, error := error, peak := peak } =\n        { magnitude := magnitude', error := error', peak := peak' } \u2192\n      (magnitude = magnitude' \u2192 error = error' \u2192 peak = peak' \u2192 P) \u2192 P",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.mk.sizeOf_spec": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound._sizeOf_inst",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.mk.sizeOf_spec",
+      "raw_type": "\u2200 (magnitude error peak : Rat),\n  Eq (sizeOf { magnitude := magnitude, error := error, peak := peak })\n    (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (OfNat.ofNat 1) (sizeOf magnitude)) (sizeOf error)) (sizeOf peak))",
+      "root": true,
+      "type": "\u2200 (magnitude error peak : \u211a),\n  sizeOf { magnitude := magnitude, error := error, peak := peak } = 1 + sizeOf magnitude + sizeOf error + sizeOf peak",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.noConfusion": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.noConfusionType",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.casesOn"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.noConfusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{P : Sort u} \u2192\n  {t t' : CFDLean.Exec.FV.Contracts.APriori.Bound} \u2192\n    t = t' \u2192 CFDLean.Exec.FV.Contracts.APriori.Bound.noConfusionType P t t'",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.noConfusionType": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.casesOn"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.noConfusionType",
+      "raw_type": null,
+      "root": true,
+      "type": "Sort u \u2192 CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 Sort u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.peak": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.peak",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 \u211a",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.product": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.magnitude",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.round",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.underflowError",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.peak",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.error"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.product",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.APriori.Bound \u2192\n  CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 CFDLean.Exec.FV.Contracts.APriori.Bound",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.quotient": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.magnitude",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.round",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.underflowError",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.peak",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.error"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.quotient",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 \u211a \u2192 CFDLean.Exec.FV.Contracts.APriori.Bound",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.rec": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 Sort u} \u2192\n  ((magnitude error peak : \u211a) \u2192 motive { magnitude := magnitude, error := error, peak := peak }) \u2192\n    (t : CFDLean.Exec.FV.Contracts.APriori.Bound) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.recOn": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.rec",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.recOn",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Contracts.APriori.Bound) \u2192\n    ((magnitude error peak : \u211a) \u2192 motive { magnitude := magnitude, error := error, peak := peak }) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.round": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.unitRoundoff",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.mk"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.round",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a \u2192 \u211a \u2192 \u211a \u2192 \u211a \u2192 CFDLean.Exec.FV.Contracts.APriori.Bound",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.Bound.sum": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.magnitude",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.round",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.peak",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.error"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.Bound.sum",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.APriori.Bound \u2192\n  CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 CFDLean.Exec.FV.Contracts.APriori.Bound",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.forwardEuler": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.quotient",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.sum",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.input",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.product"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.forwardEuler",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a \u2192 \u211a \u2192 \u211a \u2192 CFDLean.Exec.FV.Contracts.APriori.Bound",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound",
+      "raw_type": null,
+      "root": true,
+      "type": "Repr CFDLean.Exec.FV.Contracts.APriori.Bound",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.magnitude",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.peak",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.error"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.FV.Contracts.APriori.Bound \u2192 \u2115 \u2192 Format",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_11": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_11",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_12": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_12",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_13": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_13",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_14": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_14",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_15": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_15",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_16": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_16",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_17": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_17",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_18": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_18",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_19": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_19",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_20": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_20",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_21": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_21",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_22": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_22",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_23": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_23",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.instReprBound.repr._redArg._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.maxFinite": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.maxFinite",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.maxFinite._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.maxFinite._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.maxFinite._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.maxFinite._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.maxFinite._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.maxFinite._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.underflowError": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.underflowError",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.underflowError._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.underflowError._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.underflowError._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.underflowError._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.unitRoundoff": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.unitRoundoff",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211a",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.unitRoundoff._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.unitRoundoff._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.unitRoundoff._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.unitRoundoff._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.unitRoundoff._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.unitRoundoff._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.APriori.unitRoundoff._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "name": "CFDLean.Exec.FV.Contracts.APriori.unitRoundoff._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun": {
       "axioms": [
@@ -266032,6 +266906,92 @@
       "raw_type": "\u2200 (L : CFDLean.Exec.Limiter), Eq (CFDLean.Verification.BurgersE0cChallenge.thetaOf L) L.theta",
       "root": true,
       "type": "\u2200 (L : CFDLean.Exec.Limiter), CFDLean.Verification.BurgersE0cChallenge.thetaOf L = L.theta",
+      "unsafe": false
+    },
+    "CFDLean.Verification.ContractsAPriori.four_cells": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.maxFinite",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.forwardEuler",
+        "CFDLean.Verification.ContractsAPriori.four_cells._proof_1_1",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.peak",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.error"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsAPriori",
+      "name": "CFDLean.Verification.ContractsAPriori.four_cells",
+      "raw_type": "have b :=\n  CFDLean.Exec.FV.Contracts.APriori.forwardEuler (HDiv.hDiv (OfNat.ofNat 17) (OfNat.ofNat 16))\n    (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)) (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 32));\nAnd (LE.le b.peak CFDLean.Exec.FV.Contracts.APriori.maxFinite)\n  (And\n    (LE.le\n      (HMul.hMul (HMul.hMul (OfNat.ofNat 4) (HDiv.hDiv (OfNat.ofNat 17) (OfNat.ofNat 16)))\n        (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 32)))\n      (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)))\n    (And\n      (LE.le (HAdd.hAdd (OfNat.ofNat 1) (HMul.hMul (OfNat.ofNat 4) b.error))\n        (HDiv.hDiv (OfNat.ofNat 17) (OfNat.ofNat 16)))\n      (And\n        (LE.le (HDiv.hDiv (OfNat.ofNat 27) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 61)))\n          (HMul.hMul (OfNat.ofNat 4) b.error))\n        (LT.lt (HMul.hMul (OfNat.ofNat 4) b.error)\n          (HDiv.hDiv (OfNat.ofNat 1) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 46)))))))",
+      "root": true,
+      "type": "have b := CFDLean.Exec.FV.Contracts.APriori.forwardEuler (17 / 16) (1 / 4) (1 / 32);\nb.peak \u2264 CFDLean.Exec.FV.Contracts.APriori.maxFinite \u2227\n  4 * (17 / 16) * (1 / 32) \u2264 1 / 4 \u2227 1 + 4 * b.error \u2264 17 / 16 \u2227 27 / 2 ^ 61 \u2264 4 * b.error \u2227 4 * b.error < 1 / 2 ^ 46",
+      "unsafe": false
+    },
+    "CFDLean.Verification.ContractsAPriori.four_cells._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.maxFinite",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound",
+        "CFDLean.Exec.FV.Contracts.APriori.forwardEuler",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.peak",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.error"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsAPriori",
+      "name": "CFDLean.Verification.ContractsAPriori.four_cells._proof_1_1",
+      "raw_type": "let b :=\n  CFDLean.Exec.FV.Contracts.APriori.forwardEuler (HDiv.hDiv (OfNat.ofNat 17) (OfNat.ofNat 16))\n    (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)) (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 32));\nAnd (LE.le b.peak CFDLean.Exec.FV.Contracts.APriori.maxFinite)\n  (And\n    (LE.le\n      (HMul.hMul (HMul.hMul (OfNat.ofNat 4) (HDiv.hDiv (OfNat.ofNat 17) (OfNat.ofNat 16)))\n        (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 32)))\n      (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)))\n    (And\n      (LE.le (HAdd.hAdd (OfNat.ofNat 1) (HMul.hMul (OfNat.ofNat 4) b.error))\n        (HDiv.hDiv (OfNat.ofNat 17) (OfNat.ofNat 16)))\n      (And\n        (LE.le (HDiv.hDiv (OfNat.ofNat 27) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 61)))\n          (HMul.hMul (OfNat.ofNat 4) b.error))\n        (LT.lt (HMul.hMul (OfNat.ofNat 4) b.error)\n          (HDiv.hDiv (OfNat.ofNat 1) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 46)))))))",
+      "root": true,
+      "type": "let b := CFDLean.Exec.FV.Contracts.APriori.forwardEuler (17 / 16) (1 / 4) (1 / 32);\nb.peak \u2264 CFDLean.Exec.FV.Contracts.APriori.maxFinite \u2227\n  4 * (17 / 16) * (1 / 32) \u2264 1 / 4 \u2227 1 + 4 * b.error \u2264 17 / 16 \u2227 27 / 2 ^ 61 \u2264 4 * b.error \u2227 4 * b.error < 1 / 2 ^ 46",
+      "unsafe": false
+    },
+    "CFDLean.Verification.ContractsAPriori.tiny_width": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.ContractsAPriori.tiny_width._proof_1_1",
+        "CFDLean.Exec.FV.Contracts.APriori.maxFinite",
+        "CFDLean.Exec.eulerStepArray",
+        "CFDLean.Exec.FV.Contracts.APriori.forwardEuler",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.peak",
+        "CFDLean.Exec.instScalarFloat"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsAPriori",
+      "name": "CFDLean.Verification.ContractsAPriori.tiny_width",
+      "raw_type": "have d := HDiv.hDiv (OfNat.ofNat 16) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 1074));\nhave t := HDiv.hDiv (OfNat.ofNat 1) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 1074));\nAnd (LE.le (HMul.hMul (OfNat.ofNat 4) t) d)\n  (And\n    (LT.lt CFDLean.Exec.FV.Contracts.APriori.maxFinite\n      (CFDLean.Exec.FV.Contracts.APriori.forwardEuler (OfNat.ofNat 1) d t).peak)\n    (Eq\n      (Array.map Float.isFinite\n        (CFDLean.Exec.eulerStepArray (Float.ofBits (OfNat.ofNat 16)) (Float.ofBits (OfNat.ofNat 1))\n          (List.cons (Neg.neg (OfNat.ofNat 1))\n              (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 1) List.nil))).toArray))\n      (List.cons false (List.cons false (List.cons false List.nil))).toArray))",
+      "root": true,
+      "type": "have d := 16 / 2 ^ 1074;\nhave t := 1 / 2 ^ 1074;\n4 * t \u2264 d \u2227\n  CFDLean.Exec.FV.Contracts.APriori.maxFinite < (CFDLean.Exec.FV.Contracts.APriori.forwardEuler 1 d t).peak \u2227\n    Array.map Float.isFinite (CFDLean.Exec.eulerStepArray (Float.ofBits 16) (Float.ofBits 1) #[-1, 1, 1]) =\n      #[false, false, false]",
+      "unsafe": false
+    },
+    "CFDLean.Verification.ContractsAPriori.tiny_width._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.APriori.maxFinite",
+        "CFDLean.Exec.eulerStepArray",
+        "CFDLean.Exec.FV.Contracts.APriori.forwardEuler",
+        "CFDLean.Exec.FV.Contracts.APriori.Bound.peak",
+        "CFDLean.Exec.instScalarFloat"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsAPriori",
+      "name": "CFDLean.Verification.ContractsAPriori.tiny_width._proof_1_1",
+      "raw_type": "let d := HDiv.hDiv (OfNat.ofNat 16) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 1074));\nlet t := HDiv.hDiv (OfNat.ofNat 1) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 1074));\nAnd (LE.le (HMul.hMul (OfNat.ofNat 4) t) d)\n  (And\n    (LT.lt CFDLean.Exec.FV.Contracts.APriori.maxFinite\n      (CFDLean.Exec.FV.Contracts.APriori.forwardEuler (OfNat.ofNat 1) d t).peak)\n    (Eq\n      (Array.map Float.isFinite\n        (CFDLean.Exec.eulerStepArray (Float.ofBits (OfNat.ofNat 16)) (Float.ofBits (OfNat.ofNat 1))\n          (List.cons (Neg.neg (OfNat.ofNat 1))\n              (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 1) List.nil))).toArray))\n      (List.cons false (List.cons false (List.cons false List.nil))).toArray))",
+      "root": true,
+      "type": "let d := 16 / 2 ^ 1074;\nlet t := 1 / 2 ^ 1074;\n4 * t \u2264 d \u2227\n  CFDLean.Exec.FV.Contracts.APriori.maxFinite < (CFDLean.Exec.FV.Contracts.APriori.forwardEuler 1 d t).peak \u2227\n    Array.map Float.isFinite (CFDLean.Exec.eulerStepArray (Float.ofBits 16) (Float.ofBits 1) #[-1, 1, 1]) =\n      #[false, false, false]",
       "unsafe": false
     },
     "CFDLean.Verification.FV1DNonuniformArrayChallenge.EntriesBetween": {

@@ -3,7 +3,6 @@ import CFDLean.Exec.FV.Contracts.DyadicEvidence
 import CFDLeanFP.BurgersFE.Trace
 import CFDLeanFP.Binary64.Overflow
 import CFDLeanFP.Binary64.StandardModel
-import Mathlib.Tactic
 
 namespace CFDLeanFP.BurgersFE
 
