@@ -28,6 +28,40 @@ def shadowCapacity (precision cells count : Nat) : Bool :=
   16 ≤ precision && precision ≤ 256 && 0 < cells && cells ≤ 4096 &&
     0 < count && count ≤ 4096 && cells * count ≤ 262144
 
+/-- An accepted checker input satisfies the limits used before saving the native trace. -/
+theorem shadowAccepted_preflight {m : Method} {width : Float} {p : Nat} {budget : ℚ}
+    {initial : Array Float} {points : Array ℤ} {steps : Array Shadow.Step}
+    {checked : Shadow.Checked m p width budget initial points steps.toList}
+    (accepted : Shadow.check m p .weightedL1 width budget SSPRK3.kernelCoefficientWords initial points steps =
+      .ok checked) :
+    shadowCapacity p initial.size steps.size = true ∧
+      ∃ dx, E1.value width = some dx ∧ 0 < dx ∧ 0 ≤ budget ∧
+        budget.num.natAbs < 2^2048 ∧ budget.den < 2^2048 := by
+  unfold Shadow.check at accepted
+  simp only [ne_eq, not_true_eq_false, ↓reduceIte] at accepted
+  split at accepted
+  · contradiction
+  · rename_i capacity
+    split at accepted
+    · rename_i nonempty
+      split at accepted
+      · contradiction
+      · rename_i dx hdx
+        split at accepted
+        · rename_i positive
+          split at accepted
+          · contradiction
+          · rename_i parameters
+            simp only [not_or, not_lt, not_le] at capacity parameters
+            have stepsPos : 0 < steps.size := by
+              by_contra h
+              exact capacity.2.2.2.1 (Array.isEmpty_iff_size_eq_zero.mpr (by omega))
+            exact ⟨by simp [shadowCapacity, capacity.1, capacity.2.1, Nat.pos_of_ne_zero nonempty,
+              capacity.2.2.1, stepsPos,
+              capacity.2.2.2.2.1, capacity.2.2.2.2.2], dx, hdx, positive, parameters⟩
+        · contradiction
+    · contradiction
+
 /-- Each row retains the saved step number, actual timestep, and bit-exact input and output.
 The intermediate SSPRK3 arrays come from the production reconstruction. -/
 inductive ShadowMatches (m : Method) (width : Float) :
@@ -126,7 +160,7 @@ private theorem saved_prefix_bound {n : Nat} [NeZero n] {m : Method} {p k : Nat}
     (sound : Shadow.PrefixSound m p width dx budget q before center r steps reports) :
     ∃ (times : List ℚ) (words : Array ℚ) (report : Shadow.Prefix),
       (prior ++ [last]).mapM (fun s => E1.value s.dt) = some times ∧
-      last.number = k + prior.length ∧ last.output.mapM E1.value = some words ∧
+      last.number = k + prior.length ∧ last.output.mapM E1.value = some words ∧ last.output.size = n ∧
       reports[prior.length]? = some report ∧ report.total = report.radius + report.nativeDistance ∧
       report.total ≤ budget ∧ (dx : ℝ) * CFDLean.Time.l1Distance
         (times.foldl (fun u dt => Restart.realStep m dx dt u) q)
@@ -139,7 +173,7 @@ private theorem saved_prefix_bound {n : Nat} [NeZero n] {m : Method} {p k : Nat}
       | cons dt ht _ frame _ _ _ _ _ _ total native budgetOK _ =>
         have decoded : E1.value last.dt = some dt := by simpa [stages, reconstructedRecord] using ht
         exact ⟨[dt], frame.rats, _, by simp [List.mapM_cons, decoded], by simpa using number,
-          output ▸ frame.decoded, rfl, total, budgetOK, native⟩
+          output ▸ frame.decoded, output ▸ frame.sameSize, rfl, total, budgetOK, native⟩
   | cons s rest ih =>
     cases bound with
     | cons _ _ stages output tail =>
@@ -147,9 +181,9 @@ private theorem saved_prefix_bound {n : Nat} [NeZero n] {m : Method} {p k : Nat}
       | cons dt ht _ _ _ _ _ _ _ _ _ _ _ tailSound =>
         have decoded : E1.value s.dt = some dt := by simpa [stages, reconstructedRecord] using ht
         rw [output] at tailSound
-        obtain ⟨times, words, rep, schedule, idx, frame, atIndex, fields, limit, dist⟩ := ih tail tailSound
+        obtain ⟨times, words, rep, schedule, idx, frame, size, atIndex, fields, limit, dist⟩ := ih tail tailSound
         exact ⟨dt :: times, words, rep, by simp [List.mapM_cons, decoded, schedule],
-          by simp only [List.length_cons]; omega, frame, by simpa using atIndex, fields, limit, dist⟩
+          by simp only [List.length_cons]; omega, frame, size, by simpa using atIndex, fields, limit, dist⟩
 
 /-- The issued trace binds the reported defects, radii, native distances and totals
 to the accepted weighted-L1 checker on these exact cells, centers and stage words. -/
@@ -169,12 +203,14 @@ theorem CheckedShadowRun.trace_sound {m width p norm budget initial saved}
 /-- Prefix zero refers to the decoded initial frame and to the first report of this checker run. -/
 theorem CheckedShadowRun.initial_weighted {m width p norm budget initial saved}
     (run : CheckedShadowRun m width p norm budget initial saved) :
-    initial.mapM E1.value = some run.checked.first.rats ∧ E1.value width = some run.checked.dx ∧
+    initial.mapM E1.value = some run.checked.first.rats ∧ initial.size = run.checked.n ∧
+      E1.value width = some run.checked.dx ∧
       (run.checked.dx : ℝ) * CFDLean.Time.l1Distance
-        (Restart.real run.checked.first.vec) (Restart.real run.checked.first.vec) ≤ run.checked.initialReport.total ∧
+        (Restart.real run.checked.first.vec) (Restart.real (Restart.view run.checked.n run.checked.first.rats)) ≤
+        run.checked.initialReport.total ∧
       run.checked.initialReport.total ≤ budget := by
   obtain ⟨dx, decoded, _, initialBound, limit, _⟩ := Shadow.check_sound run.accepted
-  exact ⟨decoded, dx, initialBound, limit⟩
+  exact ⟨decoded, run.checked.first.sameSize, dx, initialBound, limit⟩
 
 /-- The positive-prefix error uses the callback's output words and the exact trajectory
 at the decoded saved timesteps. The index is the callback's step number. -/
@@ -185,19 +221,21 @@ theorem CheckedShadowRun.weighted_prefix {m width p norm budget initial saved}
     ∃ (times : List ℚ) (words : Array ℚ) (report : Shadow.Prefix),
       (prior ++ [last]).mapM (fun s => E1.value s.dt) = some times ∧
       last.number = prior.length + 1 ∧ last.output.mapM E1.value = some words ∧
+      initial.size = run.checked.n ∧ last.output.size = run.checked.n ∧
       (run.checked.initialReport :: run.checked.reports)[last.number]? = some report ∧
       report.total = report.radius + report.nativeDistance ∧ report.total ≤ budget ∧
       (run.checked.dx : ℝ) * CFDLean.Time.l1Distance
         (times.foldl (fun u dt => @Restart.realStep run.checked.n run.checked.nonzero m run.checked.dx dt u)
-          (Restart.real run.checked.first.vec))
+          (Restart.real (Restart.view run.checked.n run.checked.first.rats)))
         (Restart.real (Restart.view run.checked.n words)) ≤ (report.total : ℝ) := by
   let _ := run.checked.nonzero
   have observed := run.matchesSaved
   rw [split] at observed
   obtain ⟨_, _, _, _, _, checked⟩ := Shadow.check_sound run.accepted
-  obtain ⟨times, words, report, schedule, number, frame, atIndex, fields, limit, dist⟩ :=
+  obtain ⟨times, words, report, schedule, number, frame, size, atIndex, fields, limit, dist⟩ :=
     saved_prefix_bound prior last later observed checked
   have idx : last.number = prior.length + 1 := by omega
-  exact ⟨times, words, report, schedule, idx, frame, by simpa [idx] using atIndex, fields, limit, dist⟩
+  exact ⟨times, words, report, schedule, idx, frame, run.checked.first.sameSize, size,
+    by simpa [idx] using atIndex, fields, limit, dist⟩
 
 end CFDLean.Exec.FV.Contracts.Certification
