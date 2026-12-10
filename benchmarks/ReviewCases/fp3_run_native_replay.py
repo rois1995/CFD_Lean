@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 
 from contracts_manifest_replay import B, INTERVAL, S, SHADOW, digest, fixture, require
+from e1im_case_fixtures import burgers
 from fp3_ssprk3_oracle import COEFF_WORDS, check_observations, stage_majorants
 from u5_shadow_burgers_oracle import DT, DX, GRID, INITIAL, STEPS, observations
 
@@ -60,7 +61,7 @@ def replay(executable, revision, scientific_revision, toolchain, work):
     }
     cases = []
 
-    def invoke(case, methods, installed=()):
+    def invoke(case, methods, installed=(), stage_stop=None):
         case_dir = Path(tempfile.mkdtemp(prefix="case-", dir=work))
         (case_dir / "case.json").write_text(json.dumps(case) + "\n")
         source = (json.dumps({"schema_version": 1, "methods": methods}) + "\n").encode()
@@ -73,6 +74,10 @@ def replay(executable, revision, scientific_revision, toolchain, work):
                     "--e1i-budget", "1/262144", "--e1i-width", "1/262144"])
         finished = subprocess.run(cmd, cwd=case_dir, capture_output=True, timeout=90,
                                   env={**os.environ, "CFDLEAN_REVISION": revision})
+        if stage_stop is not None:
+            require(finished.returncode == 2 and stage_stop in finished.stderr
+                    and not (case_dir / "output" / "run.json").exists(), finished.stderr.decode())
+            return None
         require(finished.returncode == 0, finished.stderr.decode())
         output = json.loads((case_dir / "output" / "run.json").read_bytes())["guarantees"]
         require(output["request_sha256"] == hashlib.sha256(source).hexdigest(), "request SHA-256")
@@ -136,6 +141,11 @@ def replay(executable, revision, scientific_revision, toolchain, work):
     require(row["prefixes"][-1] == {
         "prefix": STEPS - 1, "weighted_l1_upper_bound": str((STEPS - 1) * per_step),
     }, "strict prefix differs from its original bound")
+
+    stop = burgers("none", integrator="ssprk3", cells=4, steps=1, cfl=0.25, u="if x < 0.5 then -1 else 1")
+    stop["time"]["cfl_max"] = 0.26
+    invoke(stop, only_prior, (ssprk3_dir,), stage_stop=b"step 1 stage 2 cell 0: CFL stop")
+    cases.append("later stage CFL rejection issues no manifest")
 
     return {"executable_sha256": executable_hash, "scientific_revision": scientific_revision,
             "qualification_sha256": qualification, "compiled_coefficient_words": list(COEFF_WORDS),
