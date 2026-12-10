@@ -512,6 +512,20 @@
       "path": "CFDLean/Exec/FV/Contracts/APriori.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.APrioriNative",
+      "label": "CFDLean.Exec.FV.Contracts.APrioriNative",
+      "module": "CFDLean.Exec.FV.Contracts.APrioriNative",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/APrioriNative.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.APrioriRequest",
+      "label": "CFDLean.Exec.FV.Contracts.APrioriRequest",
+      "module": "CFDLean.Exec.FV.Contracts.APrioriRequest",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/APrioriRequest.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.APrioriRun",
       "label": "CFDLean.Exec.FV.Contracts.APrioriRun",
       "module": "CFDLean.Exec.FV.Contracts.APrioriRun",
@@ -2213,6 +2227,13 @@
       "path": "CFDLean/Verification/ContractsAPriori.lean"
     },
     {
+      "id": "CFDLean.Verification.ContractsAPrioriCapture",
+      "label": "CFDLean.Verification.ContractsAPrioriCapture",
+      "module": "CFDLean.Verification.ContractsAPrioriCapture",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsAPrioriCapture.lean"
+    },
+    {
       "id": "CFDLean.Verification.ContractsAPrioriRun",
       "label": "CFDLean.Verification.ContractsAPrioriRun",
       "module": "CFDLean.Verification.ContractsAPrioriRun",
@@ -3881,6 +3902,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.APrioriNative",
+      "target": "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.APrioriRequest",
+      "target": "CFDLean.Exec.FV.Contracts.APrioriRun",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.APrioriRun",
       "target": "CFDLean.Exec.E1.RestartChecker",
       "kind": "import",
@@ -4022,6 +4057,13 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
+      "target": "CFDLean.Exec.FV.Contracts.APrioriRequest",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
       "target": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
       "kind": "import",
       "source_layer": "Exec",
@@ -4100,6 +4142,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
       "target": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.RunManifest",
+      "target": "CFDLean.Exec.FV.Contracts.APrioriNative",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7451,6 +7500,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.ContractsAPrioriCapture",
+      "target": "CFDLean.Exec.FV.Contracts.APrioriRun",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.ContractsAPrioriRun",
       "target": "CFDLean.Exec.FV.Contracts.APrioriRun",
       "kind": "import",
@@ -9819,6 +9875,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsAPriori",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsAPrioriCapture",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"

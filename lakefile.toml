@@ -2,6 +2,7 @@ name = "cfdlean"
 version = "0.1.0"
 defaultTargets = ["CFDLean", "Integrity"]
 allowNonModules = true
+moreLeancArgs = ["-ffp-contract=off", "-fno-fast-math"]
 
 [leanOptions]
 autoImplicit = false
@@ -11,6 +12,10 @@ warningAsError = true
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[require]]
+name = "fp2_native"
+path = "native/fp2"
 
 # The default build covers the umbrella `CFDLean` and the trusted-statement bridges `CFDLean.Verification.*` (Burgers
 # B0-B4, B3b, E0, E0b, E0c and JST1), which no library module imports but KernelAudit.lean does.

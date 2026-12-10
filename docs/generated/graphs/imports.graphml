@@ -446,6 +446,18 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.APriori</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/APriori.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.APrioriNative">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.APrioriNative</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.APrioriNative</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/APrioriNative.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.Contracts.APrioriRequest">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.APrioriRequest</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.APrioriRequest</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/APrioriRequest.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.APrioriRun">
       <data key="node_label">CFDLean.Exec.FV.Contracts.APrioriRun</data>
       <data key="node_layer">Exec</data>
@@ -1904,6 +1916,12 @@
       <data key="node_module">CFDLean.Verification.ContractsAPriori</data>
       <data key="node_path">CFDLean/Verification/ContractsAPriori.lean</data>
     </node>
+    <node id="CFDLean.Verification.ContractsAPrioriCapture">
+      <data key="node_label">CFDLean.Verification.ContractsAPrioriCapture</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsAPrioriCapture</data>
+      <data key="node_path">CFDLean/Verification/ContractsAPrioriCapture.lean</data>
+    </node>
     <node id="CFDLean.Verification.ContractsAPrioriRun">
       <data key="node_label">CFDLean.Verification.ContractsAPrioriRun</data>
       <data key="node_layer">Verification</data>
@@ -3205,6 +3223,16 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.APrioriNative" target="CFDLean.Exec.FV.Contracts.GuaranteeRequest">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.APrioriRequest" target="CFDLean.Exec.FV.Contracts.APrioriRun">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.APrioriRun" target="CFDLean.Exec.E1.RestartChecker">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3305,6 +3333,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.GuaranteeRequest" target="CFDLean.Exec.FV.Contracts.APrioriRequest">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.GuaranteeRequest" target="CFDLean.Exec.FV.Contracts.ShadowEvidence">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3361,6 +3394,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.ReconstructedUpdate" target="CFDLean.Exec.FV.Contracts.InvariantDomain">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.RunManifest" target="CFDLean.Exec.FV.Contracts.APrioriNative">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5755,6 +5793,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Verification.ContractsAPrioriCapture" target="CFDLean.Exec.FV.Contracts.APrioriRun">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Verification.ContractsAPrioriRun" target="CFDLean.Exec.FV.Contracts.APrioriRun">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -7446,6 +7489,11 @@
       <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.ContractsAPriori">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsAPrioriCapture">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>

@@ -25,7 +25,7 @@ def check_staged_sources():
     ).decode().split("\0")
 
     def build_source(name):
-        return name.endswith(".lean") or pathlib.Path(name).name in {
+        return name.endswith((".lean", ".c")) or pathlib.Path(name).name in {
             "lean-toolchain", "lakefile.toml", "lake-manifest.json"
         }
 

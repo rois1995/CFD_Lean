@@ -136,7 +136,7 @@ jobs:
           baseline="$RUNNER_TEMP/cfdlean-u5-e1im-baseline"
           git worktree add --detach "$baseline" "$revision"
           cmp lean-toolchain "$baseline/lean-toolchain"
-          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          python3 scripts/compare_replay_manifest.py "$baseline/lake-manifest.json"
           mkdir -p "$baseline/.lake"
           ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
           cp benchmarks/E1DirectIntervalLimiterReplay.lean "$baseline/benchmarks/"
@@ -194,7 +194,7 @@ jobs:
           mkdir "$report"
           git worktree add --detach "$baseline" "$revision"
           cmp lean-toolchain "$baseline/lean-toolchain"
-          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          python3 scripts/compare_replay_manifest.py "$baseline/lake-manifest.json"
           mkdir -p "$baseline/.lake"
           ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
           lake build --wfail e1SharedWBReplay
@@ -341,6 +341,7 @@ jobs:
           check_sha256 "$(jq -er '.live_toolchain.post_fp2_lake_manifest_sha256' "$map")" lake-manifest.json
           fp2_path=$(jq -er '.live_toolchain.local_fp2_source_path' "$map")
           test "$(git rev-parse "HEAD:$fp2_path")" = "$(jq -er '.live_toolchain.local_fp2_source_tree' "$map")"
+          python3 scripts/compare_replay_manifest.py "$baseline/lake-manifest.json"
           cmp "$archive" "$baseline/evidence/E1/u4-helpers-e1e-native-replay.json"
           cmp "$archive" "$historical/evidence/E1/u4-helpers-e1e-native-replay.json"
           check_sha256 "$(jq -er '.executable_closure.audit_sha256' "$map")" "$audit"

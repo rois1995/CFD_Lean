@@ -46,7 +46,7 @@ jobs:
           mkdir "$report"
           git worktree add --detach "$baseline" e0834eff1d0cee6e33f6b0fe566702376b15e5d7
           cmp lean-toolchain "$baseline/lean-toolchain"
-          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          python3 scripts/compare_replay_manifest.py "$baseline/lake-manifest.json"
           mkdir -p "$baseline/.lake"
           ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
           python3 scripts/replay_fv_state_materialization.py instrument FV2Main.lean "$baseline/FV2Main.lean"
