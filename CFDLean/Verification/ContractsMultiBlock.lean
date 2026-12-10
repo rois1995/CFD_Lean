@@ -27,4 +27,12 @@ example : assembled.toList.sum = inputs.toList.sum ∧
     assembled ≠ burgersStep (.muscl .minmod) .ssprk3 (.uniform (1/4)) (1/32) inputs := by
   decide +kernel
 
+private def scalarAdvectionTransfer : FV.NumericalTransfer ℚ ℚ := FV.upwind id
+
+-- A scalar advection transfer cannot be selected for three-component Euler states.
+example : True := by
+  fail_if_success
+    let bad : FV.NumericalTransfer ℚ (FV1D.EulerState ℚ) := scalarAdvectionTransfer
+  trivial
+
 end CFDLean.Verification.ContractsMultiBlock
