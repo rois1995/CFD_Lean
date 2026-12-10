@@ -2328,6 +2328,12 @@ C3_BURGERS_COMMON_REFERENCE_SOURCES = {
 }
 
 
+C3_BURGERS_SHADOW_SOURCES = {
+    "CFDLean/Exec/E1/RestartArithmetic.lean": "99291badf1c4adc794a4f826cfce96a195df2110d04b931275763a22de91e431",
+    "CFDLean/Exec/E1/RestartChecker.lean": "9b6e6ac68a5ae3187ca717a4549582337bdcfe90831b0eaf2f5b4e57ed552391",
+}
+
+
 def c3_burgers_pre_crosswalk(path, active):
     digest = hashlib.sha256(active).hexdigest()
     if path == "CFDLean/Exec/FV/SpatialCompatibility.lean" and digest == C3_BURGERS_UNIT_MODEL_SHA256:
@@ -2335,7 +2341,7 @@ def c3_burgers_pre_crosswalk(path, active):
     if digest in (
             C3_BURGERS_SOURCES.get(path), C3_BURGERS_FE_SOURCES.get(path),
             C3_BURGERS_PROPAGATION_SOURCES.get(path), C3_BURGERS_SSPRK3_SOURCES.get(path),
-            C3_BURGERS_COMMON_REFERENCE_SOURCES.get(path)):
+            C3_BURGERS_COMMON_REFERENCE_SOURCES.get(path), C3_BURGERS_SHADOW_SOURCES.get(path)):
         return git_blob(C3_BURGERS_BASE, path)
     return active
 

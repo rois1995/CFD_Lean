@@ -6,6 +6,7 @@ import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.E1.SharedStep
 import CFDLean.Exec.E1.SharedPropagation
 import CFDLean.Exec.E1.SharedSSPRK3
+import CFDLean.Exec.E1.RestartSoundness
 import CFDLean.Exec.FV.Contracts.DyadicEvidence
 
 open Lean Elab Command
@@ -118,3 +119,9 @@ run_cmd
     `CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference,
     `CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix] [
     `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray]
+
+run_cmd
+  requireIndependent "Burgers shadow restart checker and trajectory soundness" [
+    `CFDLean.Exec.E1.Restart.nativeStages, `CFDLean.Exec.E1.Restart.cast_ratStep,
+    `CFDLean.Exec.E1.Restart.checkRestart, `CFDLean.Exec.E1.Restart.checkRestart_sound] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgers]

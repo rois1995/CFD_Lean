@@ -1494,6 +1494,7 @@ digraph {
   "benchmarks.FV2DIndexedCaseReplay" -> "CaseFile.Indexed" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.C3EulerClosure" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.RestartSoundness" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.SharedPropagation" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.SharedSSPRK3" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.SharedStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

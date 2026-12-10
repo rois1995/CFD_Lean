@@ -5,7 +5,7 @@ import CFDLean.Exec.E1.IntervalTrajectory
 
 namespace CFDLean.Exec.E1.Restart
 
-open CFDLean.Burgers.Rusanov CFDLean.Time
+open CFDLean.Burgers.Rusanov CFDLean.Time FV1D.Compatibility
 open scoped CFDLean.Exec.E1 BigOperators
 open CFDLean.Exec.E1.Interval (Method)
 
@@ -36,19 +36,19 @@ theorem cast_mix {n : ℕ} (a : ℚ) (u : Fin n → ℚ) (b : ℚ) (v : Fin n �
 
 -- Materialize each stage once so a cell lookup does not recompute the whole stencil.
 def ratEuler {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=
-  eulerStepArray dx dt (Array.ofFn u)
+  uniformBurgersFirstOrder dx dt (Array.ofFn u)
 
 theorem cast_euler {n : ℕ} [NeZero n] (dx dt : ℚ) (u : Fin n → ℚ) :
     real (view n (ratEuler dx dt u)) = eulerStep (finGrid n) (dx : ℝ) (dt : ℝ) (real u) := by
-  have rep := eulerStepArray_refines (dx : ℝ) (dt : ℝ) (represents_ofFn (real u))
+  have rep := uniformBurgersFirstOrder_refines (dx : ℝ) (dt : ℝ) (represents_ofFn (real u))
   have arr := ((represents_iff_eq_ofFn _ _).mp rep)
   have fcast : (Array.ofFn u).map (fun q : ℚ => (q : ℝ)) = Array.ofFn (real u) := by
     simp only [Array.map_ofFn]
     rfl
-  rw [← fcast, ← cast_step] at arr
+  rw [← fcast, ← cast_shared_step] at arr
   funext i
-  have hi : i.val < (eulerStepArray dx dt (Array.ofFn u)).size := by
-    simp [eulerStepArray]
+  have hi : i.val < (uniformBurgersFirstOrder dx dt (Array.ofFn u)).size := by
+    simp [uniformBurgersFirstOrder]
   have h := congrArg (fun a : Array ℝ => a[i.val]!) arr
   simpa [real, ratEuler, view, getElem!_pos, hi] using h
 
@@ -97,7 +97,7 @@ theorem eulerStepArray_rat_eqGeneric (dx dt : ℚ) (u : Array ℚ) :
 
 theorem sharedRatEuler_eq {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) :
     sharedRatEuler dx dt u = ratEuler dx dt u :=
-  (eulerStepArray_rat_eqGeneric dx dt (Array.ofFn u)).symm
+  rfl
 
 
 def sharedRatStep {n : ℕ} (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=
@@ -121,12 +121,11 @@ private theorem ratBlend_eq {n : ℕ} (a b : ℚ) (u : Fin n → ℚ) (v : Array
 
 theorem sharedRatStep_eq {n : ℕ} (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) :
     sharedRatStep method dx dt u = ratStep method dx dt u := by
-  rw [sharedRatStep, Method.sharedStep_eq]
   cases method
   · rfl
-  · let step := eulerStepArray dx dt
+  · let step := uniformBurgersFirstOrder dx dt
     let a := Array.ofFn u
-    have size (w : Array ℚ) : (step w).size = w.size := by simp [step, eulerStepArray]
+    have size (w : Array ℚ) : (step w).size = w.size := by simp [step, uniformBurgersFirstOrder]
     change axpby Scalar.third a Scalar.twoThirds
       (step (axpby Scalar.threeQuarters a Scalar.quarter (step (step a)))) =
         Array.ofFn (ratMix (1/3) u (2/3)
