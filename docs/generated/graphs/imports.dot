@@ -379,7 +379,6 @@ digraph {
   "StatementChecks" [label="StatementChecks", layer="Verification", module="StatementChecks", path="StatementChecks.lean"];
   "benchmarks.E1DirectIntervalLimiterReplay" [label="benchmarks.E1DirectIntervalLimiterReplay", layer="Benchmarks", module="benchmarks.E1DirectIntervalLimiterReplay", path="benchmarks/E1DirectIntervalLimiterReplay.lean"];
   "benchmarks.E1DirectIntervalReplay" [label="benchmarks.E1DirectIntervalReplay", layer="Benchmarks", module="benchmarks.E1DirectIntervalReplay", path="benchmarks/E1DirectIntervalReplay.lean"];
-  "benchmarks.E1EulerIntervalReplay" [label="benchmarks.E1EulerIntervalReplay", layer="Benchmarks", module="benchmarks.E1EulerIntervalReplay", path="benchmarks/E1EulerIntervalReplay.lean"];
   "benchmarks.E1GenericIntervalQualification" [label="benchmarks.E1GenericIntervalQualification", layer="Benchmarks", module="benchmarks.E1GenericIntervalQualification", path="benchmarks/E1GenericIntervalQualification.lean"];
   "benchmarks.E1IntervalLimiterReplay" [label="benchmarks.E1IntervalLimiterReplay", layer="Benchmarks", module="benchmarks.E1IntervalLimiterReplay", path="benchmarks/E1IntervalLimiterReplay.lean"];
   "benchmarks.E1IntervalReplay" [label="benchmarks.E1IntervalReplay", layer="Benchmarks", module="benchmarks.E1IntervalReplay", path="benchmarks/E1IntervalReplay.lean"];
@@ -401,6 +400,7 @@ digraph {
   "benchmarks.FV1DDriverStageReplay" [label="benchmarks.FV1DDriverStageReplay", layer="Benchmarks", module="benchmarks.FV1DDriverStageReplay", path="benchmarks/FV1DDriverStageReplay.lean"];
   "benchmarks.FV2DDriverStageReplay" [label="benchmarks.FV2DDriverStageReplay", layer="Benchmarks", module="benchmarks.FV2DDriverStageReplay", path="benchmarks/FV2DDriverStageReplay.lean"];
   "benchmarks.FV2DIndexedCaseReplay" [label="benchmarks.FV2DIndexedCaseReplay", layer="Benchmarks", module="benchmarks.FV2DIndexedCaseReplay", path="benchmarks/FV2DIndexedCaseReplay.lean"];
+  "benchmarks.ReviewCases.C3EulerClosure" [label="benchmarks.ReviewCases.C3EulerClosure", layer="Benchmarks", module="benchmarks.ReviewCases.C3EulerClosure", path="benchmarks/ReviewCases/C3EulerClosure.lean"];
   "benchmarks.ReviewCases.C4Fixture" [label="benchmarks.ReviewCases.C4Fixture", layer="Benchmarks", module="benchmarks.ReviewCases.C4Fixture", path="benchmarks/ReviewCases/C4Fixture.lean"];
   "benchmarks.ReviewCases.E1.Binary64" [label="benchmarks.ReviewCases.E1.Binary64", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Binary64", path="benchmarks/ReviewCases/E1/Binary64.lean"];
   "benchmarks.ReviewCases.E1.Budget" [label="benchmarks.ReviewCases.E1.Budget", layer="Benchmarks", module="benchmarks.ReviewCases.E1.Budget", path="benchmarks/ReviewCases/E1/Budget.lean"];
@@ -1447,8 +1447,6 @@ digraph {
   "StatementChecks" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
   "benchmarks.E1DirectIntervalLimiterReplay" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1DirectIntervalReplay" -> "CFDLean.Exec.E1.SharedInterval" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
-  "benchmarks.E1EulerIntervalReplay" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
-  "benchmarks.E1EulerIntervalReplay" -> "CFDLean.Exec.E1.Limiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1GenericIntervalQualification" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1GenericIntervalQualification" -> "CFDLean.Exec.E1.IntervalQualification" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1IntervalLimiterReplay" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
@@ -1477,6 +1475,7 @@ digraph {
   "benchmarks.FV2DDriverStageReplay" -> "FV2Main" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.FV2DIndexedCaseReplay" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.FV2DIndexedCaseReplay" -> "CaseFile.Indexed" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
+  "benchmarks.ReviewCases.C3EulerClosure" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C4Fixture" -> "CFDLean.Exec.FV.Contracts.C4CFL" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.Binary64" -> "CFDLean.Exec.E1.Binary64" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.E1.Budget" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

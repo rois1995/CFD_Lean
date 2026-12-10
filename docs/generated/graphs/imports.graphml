@@ -2288,12 +2288,6 @@
       <data key="node_module">benchmarks.E1DirectIntervalReplay</data>
       <data key="node_path">benchmarks/E1DirectIntervalReplay.lean</data>
     </node>
-    <node id="benchmarks.E1EulerIntervalReplay">
-      <data key="node_label">benchmarks.E1EulerIntervalReplay</data>
-      <data key="node_layer">Benchmarks</data>
-      <data key="node_module">benchmarks.E1EulerIntervalReplay</data>
-      <data key="node_path">benchmarks/E1EulerIntervalReplay.lean</data>
-    </node>
     <node id="benchmarks.E1GenericIntervalQualification">
       <data key="node_label">benchmarks.E1GenericIntervalQualification</data>
       <data key="node_layer">Benchmarks</data>
@@ -2419,6 +2413,12 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.FV2DIndexedCaseReplay</data>
       <data key="node_path">benchmarks/FV2DIndexedCaseReplay.lean</data>
+    </node>
+    <node id="benchmarks.ReviewCases.C3EulerClosure">
+      <data key="node_label">benchmarks.ReviewCases.C3EulerClosure</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.C3EulerClosure</data>
+      <data key="node_path">benchmarks/ReviewCases/C3EulerClosure.lean</data>
     </node>
     <node id="benchmarks.ReviewCases.C4Fixture">
       <data key="node_label">benchmarks.ReviewCases.C4Fixture</data>
@@ -7683,16 +7683,6 @@
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="benchmarks.E1EulerIntervalReplay" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="benchmarks.E1EulerIntervalReplay" target="CFDLean.Exec.E1.Limiter">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="benchmarks.E1GenericIntervalQualification" target="CFDLean.Exec.E1.ExactStep">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
@@ -7832,6 +7822,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3EulerClosure" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.C4Fixture" target="CFDLean.Exec.FV.Contracts.C4CFL">
       <data key="edge_kind">import</data>

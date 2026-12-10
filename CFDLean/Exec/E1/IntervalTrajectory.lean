@@ -142,6 +142,163 @@ def check (a : Adapter) (p count : Nat) (limits : Limits) (initial : Array Float
   | .error e => .error ⟨e, 0⟩
   | .ok box => (loop a limits 1 initial box steps.toList).map (⟨0, 0⟩ :: ·)
 
+inductive TraceFirstFailure (a : Adapter) (limits : Limits) :
+    Nat → Array Float → Array Dyadic → List Step → Rejection → Prop where
+  | here {k old box step tail reason}
+      (failed : checkStep a limits old box step = .error reason) :
+      TraceFirstFailure a limits k old box (step :: tail) ⟨reason, k⟩
+  | later {k old box step tail dt words next report r}
+      (passed : checkStep a limits old box step = .ok ((dt, words, next), report))
+      (rest : TraceFirstFailure a limits (k + 1) step.output next tail r) :
+      TraceFirstFailure a limits k old box (step :: tail) r
+
+def TraceFirstRejection (a : Adapter) (p count : Nat) (limits : Limits)
+    (initial : Array Float) (steps : Array Step) (r : Rejection) : Prop :=
+  if steps.size ≠ count then r = ⟨.shape, 0⟩
+  else if ¬ (16 ≤ p ∧ p ≤ 256 ∧ 0 < initial.size ∧ initial.size ≤ 4096 ∧
+      0 < count ∧ count ≤ 256 ∧ initial.size * count ≤ 262144) then
+    r = ⟨.resourceLimit, 0⟩
+  else if ¬ (boundedBudget limits.width ∧ boundedBudget limits.error) then
+    r = ⟨.invalidParameters, 0⟩
+  else match initial.mapM (fun w => (decode w).bind singleton) with
+    | .error e => r = ⟨e, 0⟩
+    | .ok box => TraceFirstFailure a limits 1 initial box steps.toList r
+
+private theorem loop_firstFailure_iff {a : Adapter} {limits : Limits} {k : Nat}
+    {old : Array Float} {box : Array Dyadic} {steps : List Step} {r : Rejection} :
+    loop a limits k old box steps = .error r ↔ TraceFirstFailure a limits k old box steps r := by
+  induction steps generalizing k old box with
+  | nil =>
+    constructor
+    · simp [loop]
+    · intro h
+      cases h
+  | cons step tail ih =>
+    cases hstep : checkStep a limits old box step with
+    | error e =>
+      constructor
+      · intro h
+        have hr : r = ⟨e, k⟩ := by simpa [loop, hstep, eq_comm] using h
+        rw [hr]
+        exact .here hstep
+      · intro h
+        cases h with
+        | here failed =>
+          rw [hstep] at failed
+          cases failed
+          simp [loop, hstep]
+        | later passed _ =>
+          simp [hstep] at passed
+    | ok data =>
+      obtain ⟨⟨dt, words, next⟩, report⟩ := data
+      constructor
+      · intro h
+        have recur : loop a limits (k+1) step.output next tail = .error r := by
+          simp only [loop, hstep] at h
+          cases hr : loop a limits (k+1) step.output next tail <;> simp_all [Except.map]
+        exact .later hstep (ih.mp recur)
+      · intro h
+        cases h with
+        | here failed => simp [hstep] at failed
+        | later passed rest =>
+          rw [hstep] at passed
+          cases passed
+          simp [loop, hstep, ih.mpr rest, Except.map]
+
+
+theorem check_firstRejection_iff {a : Adapter} {p count : Nat} {limits : Limits}
+    {initial : Array Float} {steps : Array Step} {r : Rejection} :
+    check a p count limits initial steps = .error r ↔
+      TraceFirstRejection a p count limits initial steps r := by
+  unfold check TraceFirstRejection
+  by_cases shape : steps.size = count
+  · have notShapeFailure : ¬ (steps.size ≠ count) := fun fail => fail shape
+    by_cases size : 16 ≤ p ∧ p ≤ 256 ∧ 0 < initial.size ∧ initial.size ≤ 4096 ∧
+        0 < count ∧ count ≤ 256 ∧ initial.size * count ≤ 262144
+    · by_cases budget : boundedBudget limits.width ∧ boundedBudget limits.error
+      · simp only [ensure, ite_eq_left shape, ite_eq_left size, ite_eq_left budget,
+          ite_eq_right notShapeFailure, ite_eq_right (not_not_intro size),
+          ite_eq_right (not_not_intro budget), bind, ok_bind]
+        cases initial.mapM (fun w => (decode w).bind singleton) with
+        | error e =>
+          change Except.error ⟨e, 0⟩ = Except.error r ↔ r = ⟨e, 0⟩
+          simp [eq_comm]
+        | ok box =>
+          change (loop a limits 1 initial box steps.toList).map (⟨0, 0⟩ :: ·) = .error r ↔
+            TraceFirstFailure a limits 1 initial box steps.toList r
+          rw [← loop_firstFailure_iff]
+          cases loop a limits 1 initial box steps.toList <;> simp [Except.map]
+      · simp only [ensure, ite_eq_left shape, ite_eq_left size, ite_eq_right budget,
+          ite_eq_right notShapeFailure, ite_eq_right (not_not_intro size),
+          ite_eq_left budget, bind, ok_bind, error_bind, Except.error.injEq]
+        exact eq_comm
+    · simp only [ensure, ite_eq_left shape, ite_eq_right size, ite_eq_right notShapeFailure,
+        ite_eq_left size, bind, ok_bind, error_bind, Except.error.injEq]
+      exact eq_comm
+  · simp only [ensure, ite_eq_right shape, ite_eq_left shape, bind, error_bind, Except.error.injEq]
+    exact eq_comm
+
+private theorem TraceFirstFailure.step_ge {a : Adapter} {limits : Limits} {k : Nat}
+    {old : Array Float} {box : Array Dyadic} {steps : List Step} {r : Rejection}
+    (failure : TraceFirstFailure a limits k old box steps r) : k ≤ r.step := by
+  induction failure with
+  | here => exact Nat.le_refl _
+  | later _ _ ih => omega
+
+private theorem TraceFirstFailure.replaceSuffix {a : Adapter} {limits : Limits} {k : Nat}
+    {old : Array Float} {box : Array Dyadic} {steps : List Step} {r : Rejection}
+    (failure : TraceFirstFailure a limits k old box steps r) {replacement : List Step}
+    (same : replacement.take (r.step + 1 - k) = steps.take (r.step + 1 - k)) :
+    TraceFirstFailure a limits k old box replacement r := by
+  induction failure generalizing replacement with
+  | @here k old box step tail reason failed =>
+    have n : k + 1 - k = 1 := by omega
+    cases replacement with
+    | nil => simp [n] at same
+    | cons val rest =>
+      have eq : val = step := by simpa [n] using same
+      cases eq
+      exact .here failed
+  | @later k old box step tail dt words next report r passed failure ih =>
+    have ge := failure.step_ge
+    have n : r.step + 1 - k = (r.step + 1 - (k + 1)) + 1 := by omega
+    cases replacement with
+    | nil => simp [n] at same
+    | cons val rest =>
+      simp only [n, List.take_succ_cons, List.cons.injEq] at same
+      obtain ⟨rfl, ht⟩ := same
+      exact .later passed (ih ht)
+
+
+theorem TraceFirstRejection.replaceSuffix {a : Adapter} {p count : Nat} {limits : Limits}
+    {initial : Array Float} {steps : Array Step} {r : Rejection}
+    (failure : TraceFirstRejection a p count limits initial steps r) (positive : 0 < r.step)
+    {replacement : Array Step} (sizeReplacement : replacement.size = count)
+    (same : replacement.toList.take r.step = steps.toList.take r.step) :
+    TraceFirstRejection a p count limits initial replacement r := by
+  unfold TraceFirstRejection at failure ⊢
+  split at failure
+  · subst r
+    simp at positive
+  · simp only [ite_eq_right (not_not_intro sizeReplacement)]
+    split at failure <;> rename_i sizeOK
+    · subst r
+      simp at positive
+    · rw [ite_eq_right sizeOK]
+      split at failure <;> rename_i budgetOK
+      · subst r
+        simp at positive
+      · rw [ite_eq_right budgetOK]
+        cases hinit : initial.mapM (fun w => (decode w).bind singleton) with
+        | error e =>
+          simp only [hinit] at failure
+          subst r
+          simp at positive
+        | ok box =>
+          have trace : TraceFirstFailure a limits 1 initial box steps.toList r := by
+            simpa only [hinit] using failure
+          simpa only [hinit] using trace.replaceSuffix (by simpa using same)
+
 /-- A node states the observed-word binding and all bounds at its prefix. Its tail starts
 from the exact successor and the new enclosure, independently of the observed successor. -/
 inductive TraceSound (a : Adapter) (exactStep : ℚ → Array ℝ → Array ℝ) (limits : Limits) :
