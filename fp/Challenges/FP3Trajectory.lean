@@ -1,4 +1,6 @@
-import Challenges.FP3Step
+import CFDLean.Exec.FV.Contracts.APriori
+import CFDLean.Exec.E1.SSPRK3
+import CFDLean.Exec.E1.RestartArithmetic
 
 /-! FP3 trajectory contract against the exact SSPRK3 schedule. -/
 
@@ -8,6 +10,23 @@ namespace CFDLeanFP.BurgersFE
 
 open CFDLean CFDLean.Exec FV.Contracts.APriori
 open E1 E1.Interval E1.SSPRK3 Burgers.Rusanov
+
+def blendBound (amplitude a b : ℚ) : Bound :=
+  ((Bound.input |a|).product (Bound.input amplitude)).sum
+    ((Bound.input |b|).product (Bound.input amplitude))
+
+/-- An array is the binary64 representation of a fixed number of rational cells. -/
+structure DecodedCells {n : Nat} (words : Array Float) (q : Fin n → ℚ) : Prop where
+  size : words.size = n
+  word : ∀ i, words[i.val]?.bind E1.value = some (q i)
+
+def stageBudgets (A d T : ℚ) : Budgets :=
+  let D := (forwardEuler A d T).error
+  ⟨D, D, (blendBound A (3/4) (1/4)).error, D, (blendBound A thirdQ twoThirdsQ).error⟩
+
+def stageGrowth (A d T : ℚ) : ℚ :=
+  let b := stageBudgets A d T
+  3*b.e1+b.r2+b.r3
 
 /-- The box and weighted error bound hold at every prefix of the decoded SSPRK3 schedule. -/
 theorem ssprk3_trajectory_prefix {n : Nat} [NeZero n] {width : Float} {d A T B₀ : ℚ}
