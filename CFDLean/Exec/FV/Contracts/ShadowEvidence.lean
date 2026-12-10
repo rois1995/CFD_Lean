@@ -18,7 +18,7 @@ theorem reconstructed_output (m : Method) (width : Float) (s : FV1DDriver.SavedS
     m.sharedStep width s.dt s.input
   cases m
   · rfl
-  · simp only [Restart.Record.output, Restart.sharedNativeStages, FV.ssprk3Slots_eq]
+  · simp only [Restart.Record.output, Restart.sharedNativeStages, Restart.nativeStages, FV.ssprk3Slots_eq]
     rfl
 
 inductive ShadowCenters where

@@ -37,6 +37,16 @@ example {α : Type} [Scalar α] :
     (FV1D.Compatibility.legacyBurgers : FV.Model α α α) =
       FV1D.Compatibility.unitModel FV1D.burgers 0 (fun _ => true) := rfl
 
+open CFDLean.Exec in
+-- Keep the compiled-model equality available here until the legacy array bodies are archived.
+example (m : E1.Interval.Method) (dx dt : Float) (u : Array Float) :
+    E1.Restart.nativeStages m dx dt u = match m with
+      | .forwardEuler => #[eulerStepArray dx dt u]
+      | .ssprk3 => (FV.ssprk3Slots (0 : Float) (eulerStepArray dx dt) axpby u).toArray := by
+  have step_eq : E1.Interval.Method.sharedStep .forwardEuler dx dt = eulerStepArray dx dt :=
+    funext (E1.Interval.Method.sharedStep_eq .forwardEuler dx dt)
+  cases m <;> simp only [E1.Restart.nativeStages, step_eq]
+
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do
   let env ← getEnv
