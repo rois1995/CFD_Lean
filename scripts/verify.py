@@ -2827,6 +2827,17 @@ def check_fp2_run_scope():
     expected["results"][0]["comparator"] = ["fp/comparator/FP2-run.json"]
     if json.loads(read_source(contract)) != expected:
         raise ValueError("FP2-RUN checker bindings differ from the approved proposal")
+    # The independent challenge uses these concrete checker definitions.
+    for path, digest in {
+        "CFDLean/Exec/FV/Contracts/APrioriRun.lean":
+            "fe8031fdf0be3b67a18dfbeb36ca0fe44f12ddefac01a9b1c61780e7658ee17d",
+        "fp/Challenges/FP2Run.lean":
+            "92e18a4933393f30ac62de9aecb79d56dd5ed6f1c1c6395d419127e37f968d8b",
+        "fp/comparator/FP2-run.json":
+            "6a31841b16549c71d4f9b862e5bc06891b8c816248f5184190ce7e826ccac8e1",
+    }.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"FP2-RUN checker definition or challenge changed: {path}")
 
 
 def main(record_raw_types=False):

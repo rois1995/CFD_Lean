@@ -71,6 +71,9 @@ private theorem validated_prefix_sound {req : Request} {n : Nat} {width : Float}
     (params : Prepared req n width initial) {count : Nat} {saved : List (FV1DDriver.SavedStep Float)}
     {rows : List Lean.Json} (checked : CFDLean.Exec.FV.Contracts.APriori.check params count saved = .ok rows)
     (captured : CapturedFE width saved) (k : Nat) (within : k ≤ count) :
+    rows.length = count + 1 ∧
+    (∀ j < k, E1.value (wordAt saved j) = some (timeAt saved j) ∧
+      0 ≤ timeAt saved j ∧ timeAt saved j ≤ params.T) ∧
     rows[k]? = some (prefixJson params k) ∧ (boundAt params k) ≤ req.budget ∧
     ∃ qs : Fin n → ℚ,
       (∀ i, E1.value (Restart.view n (stateAt initial saved k) i) = some (qs i)) ∧
@@ -128,7 +131,8 @@ private theorem validated_prefix_sound {req : Request} {n : Nat} {width : Float}
     have row : rows[k]? = some (prefixJson params k) := by
       rw [← hrows]
       simp [show k < count + 1 by omega]
-    refine ⟨row, budget, qs, decoded, retained, ?_⟩
+    have cardinality : rows.length = count + 1 := by rw [← hrows]; simp
+    refine ⟨cardinality, fun j hj => schedule j (by omega), row, budget, qs, decoded, retained, ?_⟩
     rw [boundAt, params.boundComputed]
     push_cast
     exact dist
@@ -136,23 +140,40 @@ private theorem validated_prefix_sound {req : Request} {n : Nat} {width : Float}
 /-- The issued row syntax and weighted bound are derived from the exact preflight and trace validators. -/
 theorem manifest_sound (req : Request) (n : Nat) (planned : Option Nat) (width : Float)
     (initial : Array Float) (count : Nat) (saved : List (FV1DDriver.SavedStep Float))
-    {rows : List Lean.Json} (checked : issue req n planned width initial count saved = .ok rows)
-    (captured : CapturedFE width saved) (k : Nat) (within : k ≤ count) :
-    ∃ params, prepare req n planned width initial = .ok params ∧
-      rows[k]? = some (prefixJson params k) ∧ (boundAt params k) ≤ req.budget ∧
-      ∃ qs : Fin n → ℚ,
-        (∀ i, E1.value (Restart.view n (stateAt initial saved k) i) = some (qs i)) ∧
-        letI : NeZero n := ⟨Nat.ne_of_gt params.positiveCells⟩
-        let exactState := ((List.range k).map (timeAt saved)).foldl
-          (fun state t => Restart.realStep .forwardEuler params.d t state) (Restart.real params.frame.vec)
-        exactState ∈ Set.Icc (fun _ => -(params.B₀ : ℝ)) (fun _ => (params.B₀ : ℝ)) ∧
-          (params.d : ℝ) * Time.l1Distance (Restart.real qs) exactState ≤ (boundAt params k : ℝ) := by
+    (qualification : String) {row : Lean.Json}
+    (checked : issue req n planned width initial count saved qualification = .ok row)
+    (captured : CapturedFE width saved) :
+    ∃ (params : Prepared req n width initial) (rows : List Lean.Json),
+      prepare req n planned width initial = .ok params ∧
+      (let rat (q : ℚ) := Lean.toJson (toString q)
+       row = Lean.Json.mkObj [
+         ("status", Lean.toJson "accepted"), ("norm", Lean.toJson "weighted-l1"),
+         ("B₀", rat params.B₀), ("B", rat params.B), ("d", rat params.d), ("T", rat params.T),
+         ("D", rat params.bound.error), ("peak", rat params.bound.peak), ("budget", rat req.budget),
+         ("N", Lean.toJson n), ("K", Lean.toJson req.maxSteps),
+         ("native_qualification", Lean.toJson qualification), ("prefixes", Lean.toJson rows)]) ∧
+      rows.length = count + 1 ∧
+      ∀ k ≤ count,
+        (∀ j < k, E1.value (wordAt saved j) = some (timeAt saved j) ∧
+          0 ≤ timeAt saved j ∧ timeAt saved j ≤ params.T) ∧
+        rows[k]? = some (prefixJson params k) ∧ boundAt params k ≤ req.budget ∧
+        ∃ qs : Fin n → ℚ,
+          (∀ i, E1.value (Restart.view n (stateAt initial saved k) i) = some (qs i)) ∧
+          letI : NeZero n := ⟨Nat.ne_of_gt params.positiveCells⟩
+          let exactState := ((List.range k).map (timeAt saved)).foldl
+            (fun state t => Restart.realStep .forwardEuler params.d t state) (Restart.real params.frame.vec)
+          exactState ∈ Set.Icc (fun _ => -(params.B₀ : ℝ)) (fun _ => (params.B₀ : ℝ)) ∧
+            (params.d : ℝ) * Time.l1Distance (Restart.real qs) exactState ≤ (boundAt params k : ℝ) := by
   unfold issue at checked
   cases hprep : prepare req n planned width initial with
   | error bad => simp [hprep, Except.mapError, bind, Except.bind] at checked
   | ok params =>
-    have accepted : CFDLean.Exec.FV.Contracts.APriori.check params count saved = .ok rows := by
-      simpa [hprep, Except.mapError, bind, Except.bind] using checked
-    exact ⟨params, rfl, validated_prefix_sound params accepted captured k within⟩
+    cases hcheck : CFDLean.Exec.FV.Contracts.APriori.check params count saved with
+    | error bad => simp [hprep, hcheck, Except.mapError, bind, Except.bind] at checked
+    | ok rows =>
+      have rowEq : acceptedJson params qualification rows = row := by
+        simpa [hprep, hcheck, Except.mapError, bind, Except.bind, pure, Except.pure] using checked
+      have each k within := validated_prefix_sound params hcheck captured k within
+      exact ⟨params, rows, rfl, rowEq.symm, (each 0 (Nat.zero_le _)).1, fun k within => (each k within).2⟩
 
 end CFDLeanFP.BurgersFE

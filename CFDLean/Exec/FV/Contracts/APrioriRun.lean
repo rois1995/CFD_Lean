@@ -54,19 +54,20 @@ private def require (condition : Prop) [Decidable condition] (why : Failure) :
 /-- The same pure preflight checks shape, resource limits and hypotheses of the satellite theorem. -/
 def prepare (req : Request) (n : Nat) (planned : Option Nat) (width : Float) (initial : Array Float) :
     Except Failure (Prepared req n width initial) := do
-  let ⟨_, hn⟩ ← require (0 < n) .shape
   let ⟨_, hnMax⟩ ← require (n ≤ 4096) .resourceLimit
-  let ⟨_, hK⟩ ← require (0 < req.maxSteps ∧ req.maxSteps ≤ 4096) .resourceLimit
+  let ⟨_, hKMax⟩ ← require (req.maxSteps ≤ 4096) .resourceLimit
   let ⟨_, hWords⟩ ← require (n * req.maxSteps ≤ 1048576) .resourceLimit
   if let some count := planned then
-    if count > req.maxSteps then throw .resourceLimit
-    if count == 0 then throw .emptyRun
+    if 0 < req.maxSteps ∧ count > req.maxSteps then throw .resourceLimit
   if req.budget.num.natAbs ≥ 2^2048 || req.budget.den ≥ 2^2048 then throw .resourceLimit
+  let ⟨_, hKPositive⟩ ← require (0 < req.maxSteps) .invalidParameters
   let ⟨_, hBudget⟩ ← require (0 ≤ req.budget) .invalidParameters
   let ⟨B, ampDecoded⟩ ← decode req.amplitudeWord .invalidParameters
   let ⟨T, capDecoded⟩ ← decode req.timestepCapWord .invalidParameters
   if B < 0 then throw .invalidParameters
   let ⟨_, hT⟩ ← require (0 ≤ T) .invalidParameters
+  if planned == some 0 then throw .emptyRun
+  let ⟨_, hn⟩ ← require (0 < n) .shape
   let ⟨d, widthDecoded⟩ ← decode width .width
   let ⟨_, hd⟩ ← require (0 < d) .width
   let frame ← (Restart.decodeFrame n initial).mapError fun
@@ -80,7 +81,7 @@ def prepare (req : Request) (n : Nat) (planned : Option Nat) (width : Float) (in
   let ⟨_, hs⟩ ← require (computed.peak ≤ maxFinite) .overflow
   let ⟨_, hc⟩ ← require (4 * B * T ≤ d) .cfl
   let ⟨_, hr⟩ ← require (B₀ + (req.maxSteps : ℚ) * computed.error ≤ B) .retention
-  return ⟨hn, hnMax, hK, hWords, d, widthDecoded, hd, frame, B₀, B, T,
+  return ⟨hn, hnMax, ⟨hKPositive, hKMax⟩, hWords, d, widthDecoded, hd, frame, B₀, B, T,
     ampDecoded, capDecoded, hT, bounds, he, computed, rfl, hs, hc, hr, hBudget⟩
 
 structure SavedWitness {req : Request} {n : Nat} {width : Float} {initial : Array Float}
@@ -165,7 +166,7 @@ def prefixJson {req : Request} {n : Nat} {width : Float} {initial : Array Float}
   Lean.Json.mkObj [("prefix", Lean.toJson k),
     ("weighted_l1_upper_bound", Lean.toJson (toString (boundAt params k)))]
 
-/-- These are the exact result rows the manifest can publish after a successful validation. -/
+/-- Build exactly one bound for each validated prefix, starting with prefix zero. -/
 def check {req : Request} {n : Nat} {width : Float} {initial : Array Float}
     (params : Prepared req n width initial) (count : Nat) (saved : List (FV1DDriver.SavedStep Float)) :
     Except Rejection (List Lean.Json) := do
@@ -190,10 +191,24 @@ def wordAt (saved : List (FV1DDriver.SavedStep Float)) (j : Nat) : Float :=
 
 def timeAt (saved : List (FV1DDriver.SavedStep Float)) (j : Nat) : ℚ := (E1.value (wordAt saved j)).getD 0
 
+/-- The native qualification identifier is supplied by the production caller. -/
+def acceptedJson {req : Request} {n : Nat} {width : Float} {initial : Array Float}
+    (params : Prepared req n width initial) (qualification : String)
+    (prefixes : List Lean.Json) : Lean.Json :=
+  let rat (q : ℚ) := Lean.toJson (toString q)
+  Lean.Json.mkObj [
+    ("status", Lean.toJson "accepted"), ("norm", Lean.toJson "weighted-l1"),
+    ("B₀", rat params.B₀), ("B", rat params.B), ("d", rat params.d), ("T", rat params.T),
+    ("D", rat params.bound.error), ("peak", rat params.bound.peak), ("budget", rat req.budget),
+    ("N", Lean.toJson n), ("K", Lean.toJson req.maxSteps),
+    ("native_qualification", Lean.toJson qualification), ("prefixes", Lean.toJson prefixes)]
+
 /-- Pure run issuer. The native collector supplies the scheduled and captured data. -/
 def issue (req : Request) (n : Nat) (planned : Option Nat) (width : Float) (initial : Array Float)
-    (count : Nat) (saved : List (FV1DDriver.SavedStep Float)) : Except Rejection (List Lean.Json) := do
+    (count : Nat) (saved : List (FV1DDriver.SavedStep Float)) (qualification : String) :
+    Except Rejection Lean.Json := do
   let params ← (prepare req n planned width initial).mapError fun reason => ⟨reason, 0⟩
-  check params count saved
+  let prefixes ← check params count saved
+  return acceptedJson params qualification prefixes
 
 end CFDLean.Exec.FV.Contracts.APriori
