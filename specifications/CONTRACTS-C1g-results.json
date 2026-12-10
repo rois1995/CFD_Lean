@@ -1,0 +1,62 @@
+{
+  "scope": "specifications/CONTRACTS-C1g-proposal.md",
+  "status": "frozen; implementation pending",
+  "baseline": "596787c637f365bb1233e57e6b3dcba9e8b4e092",
+  "results": [
+    {
+      "id": "C1g-BAL",
+      "claim": "Volume balance on both full fixed-step return paths and linear observations.",
+      "principles": [
+        3,
+        5,
+        7,
+        8,
+        10,
+        16
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.indexed_step_balance",
+        "CFDLean.Exec.FV.Contracts.indexed_stored_balance",
+        "CFDLean.Exec.FV.Contracts.indexed_observable_balance",
+        "CFDLean.Exec.FV.Contracts.indexed_euler_component_balance"
+      ]
+    },
+    {
+      "id": "C1g-PER",
+      "claim": "Generated periodic metric closure, positive measures and volume conservation on the shared scalar step.",
+      "principles": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        16
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.periodic2d_step_balance",
+        "CFDLean.Exec.FV.Contracts.generated_volume_positive",
+        "CFDLean.Exec.FV.Contracts.generated_metric_closed",
+        "CFDLean.Exec.FV.Contracts.periodic2d_advection_balance",
+        "CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance",
+        "CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch"
+      ]
+    },
+    {
+      "id": "C1g-BC",
+      "claim": "Actual boundary-upwind selection and cellwise constant preservation under signed closure.",
+      "principles": [
+        3,
+        5,
+        7,
+        9,
+        17
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.indexed_advection_boundary",
+        "CFDLean.Exec.FV.Contracts.indexed_advection_constant"
+      ]
+    }
+  ],
+  "reviewed_proposal_revision": "06879f72455e70bc4365faa98f5c44c1c5e9fd59"
+}

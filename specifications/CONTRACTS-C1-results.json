@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-C1-proposal.md",
-  "status": "frozen; implementation pending",
+  "status": "accepted",
   "baseline": "286f3097c1577cce970ee0539304297509748bec",
   "results": [
     {
@@ -97,5 +97,7 @@
     }
   ],
   "freeze": "reviews/CONTRACTS/C1-Contract-Freeze.md",
-  "reviewed_proposal_revision": "ba9f5dc445a0ce22939e76a71995a4e87e0f3b4c"
+  "reviewed_proposal_revision": "ba9f5dc445a0ce22939e76a71995a4e87e0f3b4c",
+  "accepted_revision": "509e0da2516987ef08e9e04ce23118b4e3648512",
+  "acceptance_record": "reviews/CONTRACTS/C1-Acceptance.md"
 }
