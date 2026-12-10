@@ -22,6 +22,7 @@ on:
       - '*.lean'
       - 'specifications/FP1-*'
       - 'specifications/CONTRACTS-FP2-*'
+      - 'benchmarks/ReviewCases/FP2FEFixture.lean'
       - '.github/workflows/fp-verification.yml'
   push:
     branches: [develop]
@@ -65,7 +66,7 @@ jobs:
         run: |
           if [ "$RELEASE" = true ] || [ "$EVENT" != pull_request ]; then echo "comparator=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           changed=$(git diff --name-only "origin/$BASE...HEAD")
-          if grep -qE '^(fp/(lean-toolchain|lakefile\.toml|lake-manifest\.json|Challenges/|comparator/|CFDLeanFP/)|CFDLean/|[^/]+\.lean$|lean-toolchain$|lakefile\.toml$|lake-manifest\.json$|specifications/(FP1-|CONTRACTS-FP2-)|\.github/workflows/fp-verification\.yml$)' <<< "$changed"; then
+          if grep -qE '^(fp/(lean-toolchain|lakefile\.toml|lake-manifest\.json|Challenges/|comparator/|CFDLeanFP/)|CFDLean/|[^/]+\.lean$|lean-toolchain$|lakefile\.toml$|lake-manifest\.json$|benchmarks/ReviewCases/FP2FEFixture\.lean$|specifications/(FP1-|CONTRACTS-FP2-)|\.github/workflows/fp-verification\.yml$)' <<< "$changed"; then
             echo "comparator=true" >> "$GITHUB_OUTPUT"
           else
             echo "comparator=false" >> "$GITHUB_OUTPUT"
