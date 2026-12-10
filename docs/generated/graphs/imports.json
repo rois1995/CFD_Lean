@@ -512,6 +512,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Burgers.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Euler",
+      "label": "CFDLean.Exec.FV.Contracts.Euler",
+      "module": "CFDLean.Exec.FV.Contracts.Euler",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Euler.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "label": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
@@ -2092,6 +2099,13 @@
       "module": "CFDLean.Verification.ContractsC1Burgers",
       "layer": "Verification",
       "path": "CFDLean/Verification/ContractsC1Burgers.lean"
+    },
+    {
+      "id": "CFDLean.Verification.ContractsC1Euler",
+      "label": "CFDLean.Verification.ContractsC1Euler",
+      "module": "CFDLean.Verification.ContractsC1Euler",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsC1Euler.lean"
     },
     {
       "id": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
@@ -3676,6 +3690,27 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Euler",
+      "target": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Euler",
+      "target": "CFDLean.Exec.FV.EulerCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Euler",
+      "target": "CFDLean.Schemes.Euler.FV1DPositivity",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Schemes"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.InvariantDomain",
@@ -7024,6 +7059,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.ContractsC1Euler",
+      "target": "CFDLean.Exec.FV.Contracts.Euler",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "target": "CFDLean.Exec.FV1D",
       "kind": "import",
@@ -9252,6 +9294,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsC1Burgers",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsC1Euler",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"

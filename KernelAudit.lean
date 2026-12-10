@@ -13,6 +13,7 @@ import CFDLean.Verification.FV1DNonuniformArrayVerify
 import CFDLean.Verification.FV1DUnifiedVerify
 import CFDLean.Verification.ContractsC1
 import CFDLean.Verification.ContractsC1Burgers
+import CFDLean.Verification.ContractsC1Euler
 import CFDLean.Verification.JST1Verify
 import Lean
 

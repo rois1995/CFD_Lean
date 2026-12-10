@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-972 promised theorems, grouped by layer.
+977 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 343 | 0 | 321 | 0 | 22 |
-| **Total** | 972 | 17 | 732 | 30 | 193 |
+| Execution | 348 | 0 | 326 | 0 | 22 |
+| **Total** | 977 | 17 | 737 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 762 |
+| FVM | 767 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -124,7 +124,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1I-M | accepted | 3 |
 | U3-E1E | accepted | 4 |
 | U3-E1W-B | accepted | 4 |
-| C1 | pending | 10 |
+| C1 | pending | 15 |
 
 ## Foundations (12)
 
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (343)
+## Execution (348)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1137,3 +1137,8 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.burgers_step_bounds` | C1-B | FVM | pending | The shared update recovers the original ZMod Burgers bounds with the accepted quantified type. |
 | `CFDLean.Exec.FV.Contracts.burgers_profile_eq` | C1-B | FVM | pending | The real uniform driver profile and the unit-area canonical update agree on every sampled periodic field. |
 | `CFDLean.Exec.FV.Contracts.burgers_balance` | C1-BAL | FVM | pending | The selected Burgers update preserves the volume-weighted state and its linear observations. |
+| `CFDLean.Exec.FV.Contracts.euler_split_update` | C1-E | FVM | pending | The actual real Euler step splits into the center, incoming positive and outgoing negative flux states. |
+| `CFDLean.Exec.FV.Contracts.euler_admissible` | C1-E | FVM | pending | Strict Euler admissibility survives the selected first-order FV update under the adjacent-rate CFL with factor two. |
+| `CFDLean.Exec.FV.Contracts.euler_step_admissible` | C1-E | FVM | pending | The shared update recovers the accepted FVP-P statement on conservative states and the periodic ZMod grid. |
+| `CFDLean.Exec.FV.Contracts.euler_profile_eq` | C1-E | FVM | pending | The canonical exact-real update agrees with the existing first-order Euler profile on admissible sampled states. |
+| `CFDLean.Exec.FV.Contracts.euler_balance` | C1-BAL | FVM | pending | The selected Euler update preserves the volume-weighted state and every linear component observation. |
