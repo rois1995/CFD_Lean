@@ -9,6 +9,7 @@ import CFDLean.Exec.E1.SharedSSPRK3
 import CFDLean.Exec.E1.RestartSoundness
 import CFDLean.Exec.E1.ShadowBurgers
 import CFDLean.Exec.FV.Contracts.DyadicEvidence
+import CFDLean.Exec.FV.Contracts.ShadowEvidence
 
 open Lean Elab Command
 
@@ -35,6 +36,16 @@ open CFDLean.Exec in
 example {α : Type} [Scalar α] :
     (FV1D.Compatibility.legacyBurgers : FV.Model α α α) =
       FV1D.Compatibility.unitModel FV1D.burgers 0 (fun _ => true) := rfl
+
+open CFDLean.Exec in
+-- Keep the compiled-model equality available here until the legacy array bodies are archived.
+example (m : E1.Interval.Method) (dx dt : Float) (u : Array Float) :
+    E1.Restart.nativeStages m dx dt u = match m with
+      | .forwardEuler => #[eulerStepArray dx dt u]
+      | .ssprk3 => (FV.ssprk3Slots (0 : Float) (eulerStepArray dx dt) axpby u).toArray := by
+  have step_eq : E1.Interval.Method.sharedStep .forwardEuler dx dt = eulerStepArray dx dt :=
+    funext (E1.Interval.Method.sharedStep_eq .forwardEuler dx dt)
+  cases m <;> simp only [E1.Restart.nativeStages, step_eq]
 
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do
@@ -131,3 +142,13 @@ run_cmd
   requireIndependent "Fixed-grid Burgers shadow checker and soundness" [
     `CFDLean.Exec.E1.Shadow.check, `CFDLean.Exec.E1.Shadow.check_sound] [
     `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgers]
+
+run_cmd
+  requireIndependent "Burgers observation binding to the native driver and shadow record" [
+    `FV1DDriver.burgersPhysics_fe_eq_profile, `FV1DDriver.burgersPhysics_firstOrder_observed,
+    `CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch,
+    `CFDLean.Exec.FV.Contracts.Certification.reconstructed_output] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgers,
+    `CFDLean.Exec.FV1D.burgersStep, `FV1DDriver.burgersPhysics_step_eq_legacy,
+    `FV1DDriver.burgersPhysics_fe_eq_legacy,
+    `CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch]

@@ -2249,8 +2249,16 @@ FP2_NATIVE_INPUTS = FP2_NATIVE_TRANSITIONS + (
 
 C3_EULER_DRIVER_PROOF = "1bc648079a7ff9fdb1912e7f4685e7c237be71958f3a70030d85cd32cba11c8d"
 
+C3_BURGERS_UNIT_MODEL_DRIVER_PROOF = "ead117bc17de5fceb1a37111cf56929365fddb0c5138798f24041928ddaf5d36"
+
+
+C3_BURGERS_OBSERVATION_DRIVER_PROOF = "ff93f192c4f83c797cacd4a45abace695a6488125733b649054d4af45e349f19"
+
+
 def c3_euler_driver_pre_proof(path, active):
-    if path == "FV1DUnifiedDriver.lean" and hashlib.sha256(active).hexdigest() == C3_EULER_DRIVER_PROOF:
+    if path == "FV1DUnifiedDriver.lean" and hashlib.sha256(active).hexdigest() in (
+            C3_EULER_DRIVER_PROOF, C3_BURGERS_UNIT_MODEL_DRIVER_PROOF,
+            C3_BURGERS_OBSERVATION_DRIVER_PROOF):
         return git_blob(FP2_NATIVE_SOURCE, path)
     return active
 
