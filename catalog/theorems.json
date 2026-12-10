@@ -13460,6 +13460,58 @@
       ],
       "summary": "The zero-prefix report has zero weighted error relative to the exact decoding of the observed initial words.",
       "source": "specifications/CONTRACTS-C2m-results.json C2m-NORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.reconstructed_output",
+      "id": "C2m-REF",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The final reconstructed Burgers stage is the production step at the actual saved input and timestep.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-REF"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.trace_sound",
+      "id": "C2m-SHADOW",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For the accepted weighted L1 norm, the checker proves the prefix recurrence on stages bound to every saved word.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-SHADOW"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.initial_weighted",
+      "id": "C2m-SHADOW",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The initial checker report bounds weighted L1 error on the decoded initial frame and respects the requested budget.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-SHADOW"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.weighted_prefix",
+      "id": "C2m-SHADOW",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each positive report bounds weighted L1 error on the observed output at its callback number and decoded timetable.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-SHADOW"
     }
   ]
 }
