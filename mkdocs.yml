@@ -51,7 +51,9 @@ nav:
       - Numerical flux: guides/numerical-flux.md
       - Reconstruction: guides/reconstruction.md
       - Limiter: guides/limiter.md
-      - Geometry: guides/geometry.md
+      - Mesh and geometry: guides/geometry.md
+      - Boundary rule: guides/boundary-rule.md
+      - Diffusion and sources: guides/residual-terms.md
       - Time integrator: guides/time-integrator.md
       - Executable kernel: guides/executable-kernel.md
       - Saved solver runs: guides/run-output.md

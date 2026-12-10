@@ -18,4 +18,16 @@ A periodic uniform first-order Burgers path can use a qualified [shadow checker]
 
 The three certification methods use different evidence. A priori analysis applies a bound once its premises are checked. Dyadic interval checking encloses operations and checks the applicable branch or domain conditions. Shadow checking propagates verified local defects around supplied centres and accounts for the distance from the saved machine values to those centres. See the [common reference and method contracts](../../specifications/CONTRACTS-proposal.md#52-three-methods-one-exact-reference) and [run output guide](../guides/run-output.md).
 
-To extend a path, start with the guides for [models](../guides/physics-model.md), [mesh and boundary rules](../guides/geometry.md), [reconstruction](../guides/reconstruction.md), [limiters](../guides/limiter.md), [fluxes](../guides/numerical-flux.md) and [time integrators](../guides/time-integrator.md).
+## Contributor guides by block
+
+| To add | Guide |
+| --- | --- |
+| An equation or physical model | [Physics model](../guides/physics-model.md) |
+| A mesh, space or stencil view | [Mesh and geometry](../guides/geometry.md) |
+| A rule for exterior traces | [Boundary rule](../guides/boundary-rule.md) |
+| A trace reconstruction or a limiter | [Reconstruction](../guides/reconstruction.md) · [Limiter](../guides/limiter.md) |
+| A numerical flux | [Numerical flux](../guides/numerical-flux.md) |
+| A time discretization | [Time integrator](../guides/time-integrator.md) |
+| A diffusive term or source | [Diffusion and sources](../guides/residual-terms.md) |
+| An execution representation or backend | [Executable kernel](../guides/executable-kernel.md) |
+| A proof or machine certificate | [Proof certificate](../guides/proof-certificate.md) |
