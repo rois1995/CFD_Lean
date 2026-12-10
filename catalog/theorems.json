@@ -12992,6 +12992,162 @@
       ],
       "summary": "On positive graded widths the minmod slope at θ = 1 preserves array bounds and the total variation inequality under the factor-eight CFL.",
       "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_step_balance",
+      "id": "C1g-BAL",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The volume-weighted state change equals the loss returned on the boundary of the executed indexed step.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_stored_balance",
+      "id": "C1g-BAL",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Materializing a round-tripping state representation preserves the full indexed boundary balance.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_observable_balance",
+      "id": "C1g-BAL",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every real linear state observable inherits the boundary balance of the executed indexed step.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_euler_component_balance",
+      "id": "C1g-BAL",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Each of the four stored Euler components balances its own realized boundary transfers.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.periodic2d_step_balance",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Volume is conserved by the full scalar periodic step for arbitrary reconstruction, seam data and numerical transfer.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.generated_volume_positive",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every cell on the generated rectangular or sheared periodic mesh has strictly positive volume.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.generated_metric_closed",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The signed sum of the actual generated indexed area vectors vanishes at each periodic cell.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.periodic2d_advection_balance",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Periodic advection conserves weighted amount for the selected real upwind and reconstruction paths.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Periodic Burgers conserves weighted amount on the selected real Rusanov arithmetic profile.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch",
+      "id": "C1g-PER",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic Burgers transfer equals the arithmetic profile selected by the driver for every scalar backend.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_advection_boundary",
+      "id": "C1g-BC",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The returned boundary transfer selects the owner or its own indexed exterior value according to the outward integrated speed.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BC"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_advection_constant",
+      "id": "C1g-BC",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Signed area closure at a cell preserves its constant mean on the full real indexed advection step with matching exterior states.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BC"
     }
   ]
 }

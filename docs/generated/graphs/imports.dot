@@ -76,7 +76,10 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Euler" [label="CFDLean.Exec.FV.Contracts.Euler", layer="Exec", module="CFDLean.Exec.FV.Contracts.Euler", path="CFDLean/Exec/FV/Contracts/Euler.lean"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [label="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodTraces", path="CFDLean/Exec/FV/Contracts/EulerMinmodTraces.lean"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" [label="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", layer="Exec", module="CFDLean.Exec.FV.Contracts.EulerMinmodUpdate", path="CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean"];
+  "CFDLean.Exec.FV.Contracts.IndexedBalance" [label="CFDLean.Exec.FV.Contracts.IndexedBalance", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBalance", path="CFDLean/Exec/FV/Contracts/IndexedBalance.lean"];
+  "CFDLean.Exec.FV.Contracts.IndexedBoundary" [label="CFDLean.Exec.FV.Contracts.IndexedBoundary", layer="Exec", module="CFDLean.Exec.FV.Contracts.IndexedBoundary", path="CFDLean/Exec/FV/Contracts/IndexedBoundary.lean"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" [label="CFDLean.Exec.FV.Contracts.InvariantDomain", layer="Exec", module="CFDLean.Exec.FV.Contracts.InvariantDomain", path="CFDLean/Exec/FV/Contracts/InvariantDomain.lean"];
+  "CFDLean.Exec.FV.Contracts.Periodic2DBalance" [label="CFDLean.Exec.FV.Contracts.Periodic2DBalance", layer="Exec", module="CFDLean.Exec.FV.Contracts.Periodic2DBalance", path="CFDLean/Exec/FV/Contracts/Periodic2DBalance.lean"];
   "CFDLean.Exec.FV.Contracts.PeriodicBindings" [label="CFDLean.Exec.FV.Contracts.PeriodicBindings", layer="Exec", module="CFDLean.Exec.FV.Contracts.PeriodicBindings", path="CFDLean/Exec/FV/Contracts/PeriodicBindings.lean"];
   "CFDLean.Exec.FV.Contracts.ReconstructedUpdate" [label="CFDLean.Exec.FV.Contracts.ReconstructedUpdate", layer="Exec", module="CFDLean.Exec.FV.Contracts.ReconstructedUpdate", path="CFDLean/Exec/FV/Contracts/ReconstructedUpdate.lean"];
   "CFDLean.Exec.FV.Contracts.Rusanov" [label="CFDLean.Exec.FV.Contracts.Rusanov", layer="Exec", module="CFDLean.Exec.FV.Contracts.Rusanov", path="CFDLean/Exec/FV/Contracts/Rusanov.lean"];
@@ -309,6 +312,8 @@ digraph {
   "CFDLean.Verification.ContractsC1bTVD" [label="CFDLean.Verification.ContractsC1bTVD", layer="Verification", module="CFDLean.Verification.ContractsC1bTVD", path="CFDLean/Verification/ContractsC1bTVD.lean"];
   "CFDLean.Verification.ContractsC1bTraces" [label="CFDLean.Verification.ContractsC1bTraces", layer="Verification", module="CFDLean.Verification.ContractsC1bTraces", path="CFDLean/Verification/ContractsC1bTraces.lean"];
   "CFDLean.Verification.ContractsC1bUpdate" [label="CFDLean.Verification.ContractsC1bUpdate", layer="Verification", module="CFDLean.Verification.ContractsC1bUpdate", path="CFDLean/Verification/ContractsC1bUpdate.lean"];
+  "CFDLean.Verification.ContractsGeometry" [label="CFDLean.Verification.ContractsGeometry", layer="Verification", module="CFDLean.Verification.ContractsGeometry", path="CFDLean/Verification/ContractsGeometry.lean"];
+  "CFDLean.Verification.ContractsGeometryPeriodic" [label="CFDLean.Verification.ContractsGeometryPeriodic", layer="Verification", module="CFDLean.Verification.ContractsGeometryPeriodic", path="CFDLean/Verification/ContractsGeometryPeriodic.lean"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" [label="CFDLean.Verification.FV1DNonuniformArrayChallenge", layer="Verification", module="CFDLean.Verification.FV1DNonuniformArrayChallenge", path="CFDLean/Verification/FV1DNonuniformArrayChallenge.lean"];
   "CFDLean.Verification.FV1DNonuniformArrayVerify" [label="CFDLean.Verification.FV1DNonuniformArrayVerify", layer="Verification", module="CFDLean.Verification.FV1DNonuniformArrayVerify", path="CFDLean/Verification/FV1DNonuniformArrayVerify.lean"];
   "CFDLean.Verification.FV1DNonuniformChallenge" [label="CFDLean.Verification.FV1DNonuniformChallenge", layer="Verification", module="CFDLean.Verification.FV1DNonuniformChallenge", path="CFDLean/Verification/FV1DNonuniformChallenge.lean"];
@@ -544,9 +549,12 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" -> "CFDLean.Exec.FV.Contracts.Euler" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" -> "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" -> "CFDLean.Exec.FV.Contracts.ReconstructedUpdate" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.IndexedBalance" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.IndexedBoundary" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.Contracts.Rusanov" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Periodic2DBalance" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.PeriodicBindings" -> "CFDLean.Exec.FV.Contracts.InvariantDomain" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.ReconstructedUpdate" -> "CFDLean.Exec.FV.Contracts.InvariantDomain" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Rusanov" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1031,6 +1039,12 @@ digraph {
   "CFDLean.Verification.ContractsC1bTraces" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1bTraces" -> "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1bUpdate" -> "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsGeometry" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsGeometry" -> "CFDLean.Exec.FV.Contracts.IndexedBalance" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsGeometry" -> "CFDLean.Exec.FV.Contracts.IndexedBoundary" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsGeometry" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsGeometryPeriodic" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsGeometryPeriodic" -> "CFDLean.Exec.FV.Contracts.Periodic2DBalance" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Verification", target_layer="Exec"];
@@ -1355,6 +1369,8 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.ContractsC1bTVD" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsC1bTraces" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsC1bUpdate" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.ContractsGeometry" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.ContractsGeometryPeriodic" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DNonuniformArrayVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DNonuniformVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DUnifiedVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
