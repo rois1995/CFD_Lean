@@ -7,3 +7,4 @@ def main : IO Unit := do
   let bound := forwardEuler (17/16) (1/4) (1/32)
   IO.println (toString bound.error)
   IO.println (toString bound.peak)
+  IO.println (toString (forwardEuler 1 (16/2^1074) (1/2^1074)).peak)

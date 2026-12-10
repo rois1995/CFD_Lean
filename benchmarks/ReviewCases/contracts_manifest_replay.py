@@ -105,7 +105,7 @@ def legacy_matrix(binary, revision, work, candidate):
             for name, case, flags in legacy_cases()}
 
 
-def check_common(exe, rev, work, method, external, fp2_bounds=None):
+def check_common(exe, rev, work, method, external, fp2_majorants=None):
     oracle = observations(method, external)
     shadow = dict(SHADOW)
     if external:
@@ -133,6 +133,12 @@ def check_common(exe, rev, work, method, external, fp2_bounds=None):
     old = g["replay"]["initial_words"]
     exact = list(map(Q, INITIAL))
     require(list(map(decoded, old)) == exact and decoded(g["replay"]["width_word"]) == DX, "initial data or width")
+    fp2_bounds = None
+    if fp2_majorants is not None:
+        from fp2_fe_oracle import check_fixture
+
+        fp2_bounds = check_fixture(*fp2_majorants, decoded(g["replay"]["width_word"]), DT,
+                                   list(map(decoded, old)), [decoded(s["dt_word"]) for s in trace])
     errors = [Q(0)]
     for k, (s, stages) in enumerate(zip(trace, oracle["words"], strict=True), 1):
         require(s["prefix"] == k and s["input_words"] == old and list(map(int, s["output_words"])) == stages[-1],
@@ -163,22 +169,19 @@ def reject(j, family, why, idx, **details):
 
 
 def replay(exe, rev, old=None, old_rev=None, compare_fp2=False):
-    fp2_bounds = None
+    fp2_majorants = None
     comparison = {}
     if compare_fp2:
-        from fp2_fe_oracle import check_fixture
-
         probe = ROOT / "benchmarks/ReviewCases/FP2FEFixture.lean"
         output = subprocess.check_output(
             ["lake", "env", "lean", "-DwarningAsError=true", "--run", str(probe)], cwd=ROOT, text=True
         )
-        defect, peak = map(Q, output.splitlines())
-        fp2_bounds = check_fixture(defect, peak, DX, DT)
+        fp2_majorants = tuple(map(Q, output.splitlines()))
     with tempfile.TemporaryDirectory(prefix="cfdlean-contracts-run-") as directory:
         work = Path(directory)
         for method in ("fe", "ssprk3"):
             for external in (False, True):
-                prefixes = check_common(exe, rev, work, method, external, fp2_bounds if method == "fe" else None)
+                prefixes = check_common(exe, rev, work, method, external, fp2_majorants if method == "fe" else None)
                 if prefixes:
                     comparison["external" if external else "internal"] = prefixes
         case = fixture()

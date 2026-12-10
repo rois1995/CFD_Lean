@@ -2861,7 +2861,7 @@ def main(record_raw_types=False):
         # The trusted-statement bridges are not in the `CFDLean` umbrella; KernelAudit.lean imports them.
         bridges = [burgers_bridge(m) for m in BURGERS] + [JST1_SOLUTION]
         subprocess.run(["lake", "build"] + bridges, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
-        subprocess.run(["lake", "build", "fv1d"], cwd=ROOT, env=env,
+        subprocess.run(["lake", "build", "fv1d", "CFDLean.Exec.FV.Contracts.APriori"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
         subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_manifest_replay.py"),
                         str(ROOT / ".lake/build/bin/fv1d"), "--fp2"], cwd=ROOT, env=env,

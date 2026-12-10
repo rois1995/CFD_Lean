@@ -35,22 +35,28 @@ def forward_majorant(amplitude, width, time_cap):
     return add(state, multiply(time, divide(add(face, face), width)))
 
 
-def check_fixture(lean_defect, lean_peak, width, dt):
-    envelope, initial, cells, steps = Q(17, 16), Q(1), 4, 4
-    _, defect, peak = forward_majorant(envelope, width, dt)
+def check_fixture(lean_defect, lean_peak, lean_tiny_peak, width, time_cap, initial_words, schedule):
+    envelope, cells, limit = Q(17, 16), 4, 4
+    if len(initial_words) != cells or len(schedule) != limit:
+        raise ValueError("the common FP2 fixture requires four cells and four saved steps")
+    initial = max(map(abs, initial_words))
+    if initial > 1 or any(not 0 <= t <= time_cap for t in schedule):
+        raise ValueError("the saved initial state or timestep exceeds the FP2 envelope")
+    _, defect, peak = forward_majorant(envelope, width, time_cap)
     if (defect, peak) != (lean_defect, lean_peak):
         raise ValueError("the independent majorants differ from Lean")
-    if not (peak <= MAX_FINITE and 4 * envelope * dt <= width and initial + steps * defect <= envelope):
+    if not (peak <= MAX_FINITE and 4 * envelope * time_cap <= width and initial + limit * defect <= envelope):
         raise ValueError("common fixture fails a required FP2 premise")
-    if not Q(27, 2**61) <= steps * cells * width * defect < Q(1, 2**46):
+    if not Q(27, 2**61) <= limit * cells * width * defect < Q(1, 2**46):
         raise ValueError("common fixture bound lies outside its acceptance range")
 
-    endpoint = 4 * initial * dt
-    _, endpoint_defect, _ = forward_majorant(initial, endpoint, dt)
-    if not (initial + endpoint_defect > initial and 4 * envelope * dt > endpoint):
+    endpoint = 4 * time_cap
+    _, endpoint_defect, _ = forward_majorant(Q(1), endpoint, time_cap)
+    if not (endpoint_defect > 0 and 4 * envelope * time_cap > endpoint):
         raise ValueError("CFL endpoint must reject an unchanged or enlarged envelope")
     tiny_width, tiny_dt = Q(16, 2**1074), Q(1, 2**1074)
-    if not (4 * tiny_dt <= tiny_width and forward_majorant(Q(1), tiny_width, tiny_dt)[2] > MAX_FINITE):
+    if not (4 * tiny_dt <= tiny_width and forward_majorant(Q(1), tiny_width, tiny_dt)[2] == lean_tiny_peak
+            and lean_tiny_peak > MAX_FINITE):
         raise ValueError("the quotient overflow guard missed the small-width case")
     if float(HALF_SUBNORMAL) != 0.0 or float(3 * HALF_SUBNORMAL) != float(4 * HALF_SUBNORMAL):
         raise ValueError("binary64 subnormal halfway control failed")
@@ -58,9 +64,9 @@ def check_fixture(lean_defect, lean_peak, width, dt):
     if Q(signed_zero) != 0 or math.copysign(1, signed_zero) != -1:
         raise ValueError("negative zero control failed")
 
-    bounds = [k * cells * width * defect for k in range(steps + 1)]
+    bounds = [k * cells * width * defect for k in range(len(schedule) + 1)]
     below = (bounds[-2] + bounds[-1]) / 2
     rejection = next((k for k, bound in enumerate(bounds) if bound > below), None)
-    if rejection != steps or bounds[0] != 0:
+    if rejection != len(schedule) or bounds[0] != 0:
         raise ValueError("the budget control must accept prefix zero and first exceed at prefix four")
     return bounds
