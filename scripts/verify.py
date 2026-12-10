@@ -2960,6 +2960,15 @@ def main(record_raw_types=False):
     (evidence / "kernel-inventory.log").write_text(result.stdout)
     result.check_returncode()
     rows = parse_axioms(result.stdout)
+    c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
+    c4_names = [name for claim in c4_results["results"] for name in claim["declarations"]]
+    if len(c4_names) != len(set(c4_names)) or set(c4_names) != c4_results["raw_type_sha256"].keys():
+        raise ValueError("C4 claim bindings and theorem type pins differ")
+    for name in c4_names:
+        row = rows[name]
+        if (row["kind"] != "theorem" or not row["root"] or row["unsafe"]
+                or hashlib.sha256(row["raw_type"].encode()).hexdigest() != c4_results["raw_type_sha256"][name]):
+            raise ValueError(f"C4 theorem differs from its reviewed type: {name}")
     modules = [json.loads(line.split("CFDLEAN_MODULES ", 1)[1])
                for line in result.stdout.splitlines() if "CFDLEAN_MODULES " in line]
     closures = [json.loads(line.split("CFDLEAN_CLOSURE ", 1)[1])
