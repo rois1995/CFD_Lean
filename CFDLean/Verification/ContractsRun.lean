@@ -6,6 +6,8 @@ open Lean CFDLean.Exec CFDLean.Exec.FV.Contracts.Certification
 
 private def coverage : IO Unit := do
   let db ← IO.ofExcept claimCatalog
+  let registry ← IO.ofExcept db.getObj?
+  let mut namesUsed := families.map fun f => f.binding.2.getString!
   let models : List CaseFile.Model := [.burgers, .euler 2, .advection 1]
   let meshes : List (FV1D.MeshOption Float) := [.uniform 1, .explicit #[1,1]]
   let limiters : List Limiter := [.none, .minmod, .mc, .superbee, .vanLeer, .vanAlbada]
@@ -29,13 +31,21 @@ private def coverage : IO Unit := do
           unless available path == expected do throw (IO.userError "unexpected certificate families")
           for id in legacyRefinementIds path do
             let names := refinementNames path id
+            namesUsed := names ++ namesUsed
             if names.isEmpty then throw (IO.userError s!"unbound FV refinement {id}")
             for name in names do
               let row ← IO.ofExcept (db.getObjVal? name)
               unless (← IO.ofExcept (row.getObjValAs? String "id")) == id do
                 throw (IO.userError s!"incorrect catalog crosswalk {name}/{id}")
+          namesUsed := conditionalNames path ++ namesUsed
           let _ ← IO.ofExcept (exactClaims path)
           unless collectionCapacity path none 4 none == 0 do throw (IO.userError "unrequested trace allocation")
+
+  let registered := registry.toList.map Prod.fst
+  let missing := namesUsed.eraseDups.filter (· ∉ registered)
+  let unused := registered.filter (· ∉ namesUsed)
+  unless missing.isEmpty && unused.isEmpty do
+    throw (IO.userError s!"C2m registry differs from driver coverage (missing: {missing}, unused: {unused})")
 
 private def savedWordControl : IO Unit := do
   let request ← IO.ofExcept (parseGuarantees
