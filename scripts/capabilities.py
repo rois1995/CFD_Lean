@@ -5,7 +5,7 @@ from collections import defaultdict
 from hashlib import sha256
 from pathlib import Path
 
-from verify import CATALOG, CATALOG_STATUS, catalog_index, m1_accepted_theorems
+from verify import CATALOG, CATALOG_STATUS, C3_ARCHIVE_RESULTS, catalog_index, m1_accepted_theorems
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = "catalog/capabilities.json"
@@ -98,11 +98,22 @@ def load(root=ROOT):
             if name in result_maps[result_id]:
                 raise ValueError(f"Duplicate result binding: {result_id} / {name}")
             result_maps[result_id][name] = path.relative_to(root).as_posix()
+    archived = set()
+    archive = root / C3_ARCHIVE_RESULTS
+    if archive.is_file():
+        for binding in read_json(archive)["archived_bindings"]:
+            result_id, name = binding["result"], binding["declaration"]
+            if name in archived or name not in result_maps[result_id]:
+                raise ValueError(f"Unknown or duplicate archived theorem: {result_id} / {name}")
+            del result_maps[result_id][name]
+            archived.add(name)
     m1 = m1_accepted_theorems((root / "Integrity.lean").read_text(encoding="utf-8"))
     by_milestone, by_result = defaultdict(list), defaultdict(list)
     seen = set()
     for row in read_json(root / CATALOG)["theorems"]:
         name, result_id, milestone = row["name"], row["id"], row["milestone"]
+        if name in archived:
+            raise ValueError(f"Archived theorem in active catalog: {name}")
         if name in seen:
             raise ValueError(f"Duplicate catalog theorem: {name}")
         seen.add(name)
