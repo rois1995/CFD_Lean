@@ -173,10 +173,10 @@
   },
   "executable_closure": {
     "audit": "benchmarks/ReviewCases/C3EulerClosure.lean",
-    "audit_sha256": "dc74a642bc8648c79c9622bfa5c76a137850a5ecbde9f48f154e7b74299c0fee",
-    "constants": 1908,
-    "historical_sha256": "8b9a31528af718f1185333f6d7f108af95592ed836658e56f2da6e02e35c36b3",
-    "expected_live_sha256": "8b9a31528af718f1185333f6d7f108af95592ed836658e56f2da6e02e35c36b3"
+    "audit_sha256": "d26f448a7f025babd9083ce5dce79b6c5d81ddb6dcc2412eb975e215c9edbcba",
+    "constants": 2030,
+    "historical_sha256": "b2ac5f45c3b6262c56e1603c827e00489855e8bf2565dd87fe5dae161d883a81",
+    "expected_live_sha256": "b2ac5f45c3b6262c56e1603c827e00489855e8bf2565dd87fe5dae161d883a81"
   },
   "archives": {
     "functional": {
@@ -206,12 +206,14 @@
     "benchmarks/E1SharedEulerIntervalReplay.lean": "34ee30775baa0a41d73f01f24f5ed03010ded06d",
     "scripts/replay_e1_shared_euler_interval.py": "34ee30775baa0a41d73f01f24f5ed03010ded06d",
     "evidence/E1/u4-helpers-e1e-native-replay.json": "34ee30775baa0a41d73f01f24f5ed03010ded06d",
-    "benchmarks/ReviewCases/c3_euler_archive_controls.json": "this archival specification"
+    "benchmarks/ReviewCases/c3_euler_archive_controls.json": "30fb152e6197d87200cd08ee80a42908ddffc968"
   },
   "live_toolchain": {
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "frozen_shared_fv_lake_manifest_sha256": "15607fa372b965d83bd80517c694e8dddf7ea9841212572e828ca8814c9f0f06",
     "post_fp2_lake_manifest_sha256": "08dde1bf0521d4b49e686c20f1310f113b231ff26b985c60a0b52c9a4f645a3a",
-    "post_fp2_manifest_source": "4ae62996aefde7b05dbe8cff9bb989d99d3c9f13"
+    "post_fp2_manifest_source": "4ae62996aefde7b05dbe8cff9bb989d99d3c9f13",
+    "local_fp2_source_path": "native/fp2",
+    "local_fp2_source_tree": "f09415e2d4f1a133e1c748989e5aab76058f49ec"
   }
 }
