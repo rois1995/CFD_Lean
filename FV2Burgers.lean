@@ -23,8 +23,7 @@ def periodicPhysics {n : Nat} (model : FV.Model Float (Area Float) Float)
 def burgersPhysics {n : Nat} (mode : PeriodicMUSCL.Mode) (r : CaseFile.Planar.Resolved n)
     (shear q : Float) : FV1DDriver.Physics Float :=
   periodicPhysics Periodic2D.burgersModel .periodicBurgers2D
-    (fun profile => FV.Internal.rusanovScalar2DProfile profile Periodic2D.burgersModel Scalar.burgersFlux
-      (fun area value => (area.1 + area.2) * value))
+    (fun _ => Periodic2D.burgersTransfer)
     mode r shear fun topology u => Periodic2D.burgersRadius r.grid.mesh topology r.seam Float.isFinite mode 1 q u
 
 end FV2Driver

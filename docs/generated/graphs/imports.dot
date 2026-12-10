@@ -695,6 +695,7 @@ digraph {
   "CFDLean.Exec.NonuniformRefinement" -> "CFDLean.Schemes.Burgers.Nonuniform" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.NonuniformRefinement" -> "CFDLean.Schemes.Euler.Nonuniform" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.NonuniformTransfer" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.PeriodicBurgers" -> "CFDLean.Exec.FV.Instances.Burgers" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicBurgers" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicBurgers" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicBurgersRefinement" -> "CFDLean.Exec.PeriodicBurgers" [kind="import", source_layer="Exec", target_layer="Exec"];

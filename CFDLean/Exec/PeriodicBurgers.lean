@@ -1,5 +1,6 @@
 import CFDLean.Exec.PeriodicMUSCL
 import CFDLean.Exec.FV.Tableau
+import CFDLean.Exec.FV.Instances.Burgers
 
 /-! Indexed Rusanov stepping for Burgers with physical flux in the direction (1, 1). -/
 namespace CFDLean.Exec.Mesh2D.PeriodicBurgers
@@ -10,11 +11,10 @@ variable {α : Type} [Scalar α]
 
 /-- Integrated local speed for the same ordered traces used by the transfer. -/
 def dissipation (area : Area α) (left right : α) : α :=
-  Scalar.abs (area.1 + area.2) * Scalar.max (Scalar.abs left) (Scalar.abs right)
+  FV.Instances.burgersDiagonal.speed area left right
 
 def flux (area : Area α) (left right : α) : α :=
-  let central := (Scalar.burgersFlux left + Scalar.burgersFlux right) / Scalar.two
-  (area.1 + area.2) * central - (dissipation area left right / Scalar.two) * (right - left)
+  FV.Instances.burgersDiagonalTransfer area left right
 
 variable {N : ℕ}
 

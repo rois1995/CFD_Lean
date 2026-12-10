@@ -4876,6 +4876,13 @@
     },
     {
       "source": "CFDLean.Exec.PeriodicBurgers",
+      "target": "CFDLean.Exec.FV.Instances.Burgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicBurgers",
       "target": "CFDLean.Exec.FV.Tableau",
       "kind": "import",
       "source_layer": "Exec",
