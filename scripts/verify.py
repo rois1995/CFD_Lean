@@ -2316,7 +2316,15 @@ C3_BURGERS_SSPRK3_SOURCES = {
 }
 
 
+# The unit-face model replacement is definitionally equal to the pinned model.
+# The shared model has a different fully qualified dependency and is pinned as a source change.
 C3_BURGERS_UNIT_MODEL_SHA256 = "22c1b28f0549eb127e89fd4f7f7f0324ddfdc1c8e0bfc94a4cd33757f052e663"
+
+
+C3_BURGERS_COMMON_REFERENCE_SOURCES = {
+    "CFDLean/Exec/Refinement.lean": "03f4399735dce62b97eb5acb75dbab2264b3c25d653c74b916a57b52dbe128c7",
+    "CFDLean/Exec/E1/SharedSSPRK3.lean": "72f9f6588be4fcf5593a74599a277099698d5622f1cac21fce86e0e341f47cf7",
+}
 
 
 def c3_burgers_pre_crosswalk(path, active):
@@ -2325,7 +2333,8 @@ def c3_burgers_pre_crosswalk(path, active):
         return git_blob(C3_BURGERS_BASE, path)
     if digest in (
             C3_BURGERS_SOURCES.get(path), C3_BURGERS_FE_SOURCES.get(path),
-            C3_BURGERS_PROPAGATION_SOURCES.get(path), C3_BURGERS_SSPRK3_SOURCES.get(path)):
+            C3_BURGERS_PROPAGATION_SOURCES.get(path), C3_BURGERS_SSPRK3_SOURCES.get(path),
+            C3_BURGERS_COMMON_REFERENCE_SOURCES.get(path)):
         return git_blob(C3_BURGERS_BASE, path)
     return active
 

@@ -108,6 +108,17 @@ theorem ssprk2StepArray_refines {n : ℕ} [NeZero n] (dx dt : ℝ) {a : Array �
     (h : Represents a u) : Represents (ssprk2StepArray dx dt a) (Rusanov.ssprk2Step (finGrid n) dx dt u) :=
   axpby_refines _ _ h (eulerStepArray_refines dx dt (eulerStepArray_refines dx dt h))
 
+open FV1D.Compatibility in
+/-- The autonomous SSPRK3 tableau refines the real Rusanov step with the shared FE update. -/
+theorem uniformBurgersSSPRK3_refines {n : ℕ} [NeZero n] (dx dt : ℝ)
+    {a : Array ℝ} {u : Fin n → ℝ} (h : Represents a u) :
+    Represents
+      (runLegacySchedule .ssprk3
+        (uniformBurgersFirstOrder dx dt) axpby a)
+      (Rusanov.ssprk3Step (finGrid n) dx dt u) :=
+  axpby_refines _ _ h (uniformBurgersFirstOrder_refines dx dt
+    (axpby_refines _ _ h (uniformBurgersFirstOrder_refines dx dt (uniformBurgersFirstOrder_refines dx dt h))))
+
 /-- 3b. The array SSPRK3 step computes the Rusanov SSPRK3 map on `finGrid n`. -/
 theorem ssprk3StepArray_refines {n : ℕ} [NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ}
     (h : Represents a u) : Represents (ssprk3StepArray dx dt a) (Rusanov.ssprk3Step (finGrid n) dx dt u) :=

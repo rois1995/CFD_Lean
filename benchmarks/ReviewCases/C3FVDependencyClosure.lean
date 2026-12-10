@@ -111,3 +111,10 @@ run_cmd
     `CFDLean.Exec.FV1D.Compatibility.burgersFirstOrderProfile,
     `FV1DDriver.burgersPhysics] [
     `CFDLean.Exec.FV1D.burgers, `CFDLean.Exec.FV1D.face, `CFDLean.Exec.FV1D.stepArray]
+
+run_cmd
+  requireIndependent "Common dyadic and shadow Burgers discrete trajectory" [
+    `CFDLean.Exec.FV.Contracts.Certification.firstOrder_reference,
+    `CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference,
+    `CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray]
