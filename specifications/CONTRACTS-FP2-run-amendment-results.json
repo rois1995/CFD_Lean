@@ -1,0 +1,21 @@
+{
+  "scope": "specifications/CONTRACTS-FP2-run-amendment-proposal.md",
+  "status": "proposal pending independent freeze",
+  "baseline": "c30821b62ba78bb8a71ccfeb9652e2d0edfc221a",
+  "results": [
+    {
+      "id": "FP2-RUN",
+      "claim": "An accepted native fv1d manifest row binds every published prefix to the observed Burgers FE run and to the FP2-TRAJ weighted error bound.",
+      "principles": [
+        1,
+        2,
+        7,
+        11,
+        14,
+        15,
+        18
+      ],
+      "declarations": []
+    }
+  ]
+}
