@@ -8,11 +8,167 @@
     {
       "id": "C3-E1E-ARCHIVE",
       "claim": "The active shared Euler interval checker retains its verdicts, guarantees and cost gate, with no active dependency on the retired path and with reproducible archived replay.",
-      "principles": [2, 9, 11, 12, 14, 18],
+      "principles": [
+        2,
+        9,
+        11,
+        12,
+        14,
+        18
+      ],
       "declarations": [
         "CFDLean.Exec.E1.Interval.checkSharedEuler_sound",
         "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff"
       ]
     }
-  ]
+  ],
+  "live_bindings": [
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.unpackEuler_packEuler",
+      "result": "E1E-2",
+      "raw_type_sha256": "5eeee9febf63dab526e06a962c8548de831969bce2a3211ad85a9d2a9388581f",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.packEuler_unpackEuler",
+      "result": "E1E-2",
+      "raw_type_sha256": "4e1a37df2b10028feacac5e30cfb91d135b577e98ade69a7477a34ef07612380",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.firstOrderEuler_valid_irrelevant",
+      "result": "E1E-2",
+      "raw_type_sha256": "2a3d559950f44b1ceaea9abc4444ed33403095665ba282d2b410c4d19b47f566",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.eulerScopeReason_none_iff",
+      "result": "E1E-3",
+      "raw_type_sha256": "9701a1e25adf32443e35fa4a14b13a7c6ab642d551b19bb161265124cdb11147",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.sharedEulerStage_admissible",
+      "result": "U3-E1E-D",
+      "raw_type_sha256": "d91b1fff03a17b9863a92d911047dec048faa1394402f3d7f5ed644b580cfda3",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits",
+      "result": "U3-E1E-F",
+      "raw_type_sha256": "733ec46e4b88f38dae79ac134d870d6a6f67a1497985eed4f829290ea4d5552d",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.checkSharedEuler_sound",
+      "result": "U3-E1E-B",
+      "raw_type_sha256": "625b259fd9d06b5a29dc55a9264342eb6feef642d08d4d824c98d665fd09190a",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.sharedEulerStep_compiled",
+      "result": "E1E-SHARED-COST",
+      "raw_type_sha256": "e26ff32ee2a04c0690964687a0b5274d0ef269fe3c37dae2b0751b23e1d2c113",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.FV.Contracts.Certification.euler_real_dispatch",
+      "result": "C2m-REF",
+      "raw_type_sha256": "a9736dd9b735c9d6d27b5b3e78bb56d93433b5f76c38d42dcd45e88acd82f703",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch",
+      "result": "C2m-REF",
+      "raw_type_sha256": "c0281754a3837c24d39a63648542446935316c6371165e749e9238074e2b1e2b",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff",
+      "result": "C3-E1E",
+      "raw_type_sha256": "03df98d18f4420e6801255d4ed332d060c5df61de016dfdacc7b7f74ddb2fcd2",
+      "type_source": "061a19a96de369bea70a10f9cfe0d902038e4a2f"
+    }
+  ],
+  "archived_bindings": [
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.eulerStage_admissible",
+      "result": "E1E-1",
+      "raw_type_sha256": "fa32629a38a2d791ab2401352632f37a19aa8e6cd7f47ba52a823de04eaa58d3",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.auditedEulerStep_eq",
+      "result": "E1E-2",
+      "raw_type_sha256": "880110804ac64bac69bea490eb89f47915a60f18b820e7407ef6a2bbfcce745d",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.auditedEulerStep_fits",
+      "result": "E1E-2",
+      "raw_type_sha256": "0cd89336b21ee70a097d4ba42875f1f2c120b61620c5e0fcdd2c0e60ecf0aa24",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.eulerAdapter_sound",
+      "result": "E1E-2",
+      "raw_type_sha256": "760b051c3deefef8a6c60e8e76b6b15726e3f94fd0695ad2de6a47ed8119277a",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.checkEuler_sound",
+      "result": "E1E-2",
+      "raw_type_sha256": "9c729b251fa171ca0f20cfa41039d48ae3bc85ff8670cb948b999336b91be950",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_eq",
+      "result": "U3-E1E-A",
+      "raw_type_sha256": "d6b2563326cbb716a60c03e0ac41a56b8b4b250a9292290d99c7a8bb0262650c",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.checkSharedEuler_eq",
+      "result": "E1E-SHARED-REBIND",
+      "raw_type_sha256": "bed3da53fd84114c8d3bd5e1e25e3fc48505d9f11cb4238c04e1502f8f4057e0",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    }
+  ],
+  "corpus": {
+    "benchmarks/E1EulerIntervalReplay.lean": "d0d57b413f70498ba954b152656856ae4e1dff065f5808d6ada795b07d5181c9",
+    "benchmarks/E1SharedEulerIntervalReplay.lean": "52651da5c61b870ae974ddd28871092e1f2b4a94c55ffe75e9e6d1e1d5140333",
+    "scripts/replay_e1_shared_euler_interval.py": "99a181a709a774e2c0db34cdbd280c553746f2275ee5247aabd77635cdcdec0c",
+    "evidence/E1/u4-helpers-e1e-native-replay.json": "67c49fa3db85a8db19b85357aa5f024461014d7007e51b22836f15e0654eead7",
+    "benchmarks/ReviewCases/c3_euler_archive_controls.json": "3c6d05bee256fe1acb33caecf94d10fcd04f49b984c114cb3f37065ffc025286"
+  },
+  "executable_closure": {
+    "audit": "benchmarks/ReviewCases/C3EulerClosure.lean",
+    "audit_sha256": "58270ed0a86e7aa9c3190ec60aaefb60819c02bf65153c33a765deab6b68108d",
+    "constants": 1715,
+    "historical_sha256": "da01cabcf854be72a519e069e418918351891ab7da2fdb404b13cf8e44de291a",
+    "expected_live_sha256": "da01cabcf854be72a519e069e418918351891ab7da2fdb404b13cf8e44de291a"
+  },
+  "archives": {
+    "functional": {
+      "revision": "34ee30775baa0a41d73f01f24f5ed03010ded06d",
+      "tree": "f7cdd68eafa0e7cd1c8181abde73f40284c740b7",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "lake_manifest_sha256": "15607fa372b965d83bd80517c694e8dddf7ea9841212572e828ca8814c9f0f06"
+    },
+    "cost": {
+      "revision": "e9a9722259a5741fc3997c0d9712244f2e96b534",
+      "tree": "a735765ec96bb02dcb33b0b91551d77181de3562",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "lake_manifest_sha256": "15607fa372b965d83bd80517c694e8dddf7ea9841212572e828ca8814c9f0f06"
+    }
+  },
+  "cost_replay": {
+    "baseline_with_harness_and_target_tree": "d5dee22b5b478769ced046ee4255b94d77d622ec",
+    "historical_harness_sha256": "4cb7662396df9aeed22541dca9747b0a4390df7737929db13e33536b2970a0d6",
+    "expected_live_harness_sha256": "55b2c1a03b47ba8df973eefd31db43d0685fc3d1f5c73873efc07bf91aa371b3",
+    "comparator_sha256": "ea2f65152f7546506916608d8ece2ece964963c3cf4ecf07a81b5bbb10f92182",
+    "maximum_ratio": "6/5",
+    "samples_per_side_per_row": 2,
+    "rows": 6
+  }
 }
