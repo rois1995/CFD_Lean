@@ -77,6 +77,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.APrioriRun" [label="CFDLean.Exec.FV.Contracts.APrioriRun", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriRun", path="CFDLean/Exec/FV/Contracts/APrioriRun.lean"];
   "CFDLean.Exec.FV.Contracts.Burgers" [label="CFDLean.Exec.FV.Contracts.Burgers", layer="Exec", module="CFDLean.Exec.FV.Contracts.Burgers", path="CFDLean/Exec/FV/Contracts/Burgers.lean"];
   "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD" [label="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD", layer="Exec", module="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD", path="CFDLean/Exec/FV/Contracts/BurgersMinmodTVD.lean"];
+  "CFDLean.Exec.FV.Contracts.C4Residual" [label="CFDLean.Exec.FV.Contracts.C4Residual", layer="Exec", module="CFDLean.Exec.FV.Contracts.C4Residual", path="CFDLean/Exec/FV/Contracts/C4Residual.lean"];
   "CFDLean.Exec.FV.Contracts.CertificateSelection" [label="CFDLean.Exec.FV.Contracts.CertificateSelection", layer="Exec", module="CFDLean.Exec.FV.Contracts.CertificateSelection", path="CFDLean/Exec/FV/Contracts/CertificateSelection.lean"];
   "CFDLean.Exec.FV.Contracts.DyadicEvidence" [label="CFDLean.Exec.FV.Contracts.DyadicEvidence", layer="Exec", module="CFDLean.Exec.FV.Contracts.DyadicEvidence", path="CFDLean/Exec/FV/Contracts/DyadicEvidence.lean"];
   "CFDLean.Exec.FV.Contracts.Euler" [label="CFDLean.Exec.FV.Contracts.Euler", layer="Exec", module="CFDLean.Exec.FV.Contracts.Euler", path="CFDLean/Exec/FV/Contracts/Euler.lean"];
@@ -101,6 +102,7 @@ digraph {
   "CFDLean.Exec.FV.Indexed2DRefinement" [label="CFDLean.Exec.FV.Indexed2DRefinement", layer="Exec", module="CFDLean.Exec.FV.Indexed2DRefinement", path="CFDLean/Exec/FV/Indexed2DRefinement.lean"];
   "CFDLean.Exec.FV.IndexedPeriodicFE" [label="CFDLean.Exec.FV.IndexedPeriodicFE", layer="Exec", module="CFDLean.Exec.FV.IndexedPeriodicFE", path="CFDLean/Exec/FV/IndexedPeriodicFE.lean"];
   "CFDLean.Exec.FV.Instances.Advection" [label="CFDLean.Exec.FV.Instances.Advection", layer="Exec", module="CFDLean.Exec.FV.Instances.Advection", path="CFDLean/Exec/FV/Instances/Advection.lean"];
+  "CFDLean.Exec.FV.Instances.AdvectionDiffusion" [label="CFDLean.Exec.FV.Instances.AdvectionDiffusion", layer="Exec", module="CFDLean.Exec.FV.Instances.AdvectionDiffusion", path="CFDLean/Exec/FV/Instances/AdvectionDiffusion.lean"];
   "CFDLean.Exec.FV.Instances.Burgers" [label="CFDLean.Exec.FV.Instances.Burgers", layer="Exec", module="CFDLean.Exec.FV.Instances.Burgers", path="CFDLean/Exec/FV/Instances/Burgers.lean"];
   "CFDLean.Exec.FV.Instances.Euler" [label="CFDLean.Exec.FV.Instances.Euler", layer="Exec", module="CFDLean.Exec.FV.Instances.Euler", path="CFDLean/Exec/FV/Instances/Euler.lean"];
   "CFDLean.Exec.FV.Kernel" [label="CFDLean.Exec.FV.Kernel", layer="Exec", module="CFDLean.Exec.FV.Kernel", path="CFDLean/Exec/FV/Kernel.lean"];
@@ -326,6 +328,7 @@ digraph {
   "CFDLean.Verification.ContractsC1bTVD" [label="CFDLean.Verification.ContractsC1bTVD", layer="Verification", module="CFDLean.Verification.ContractsC1bTVD", path="CFDLean/Verification/ContractsC1bTVD.lean"];
   "CFDLean.Verification.ContractsC1bTraces" [label="CFDLean.Verification.ContractsC1bTraces", layer="Verification", module="CFDLean.Verification.ContractsC1bTraces", path="CFDLean/Verification/ContractsC1bTraces.lean"];
   "CFDLean.Verification.ContractsC1bUpdate" [label="CFDLean.Verification.ContractsC1bUpdate", layer="Verification", module="CFDLean.Verification.ContractsC1bUpdate", path="CFDLean/Verification/ContractsC1bUpdate.lean"];
+  "CFDLean.Verification.ContractsC4" [label="CFDLean.Verification.ContractsC4", layer="Verification", module="CFDLean.Verification.ContractsC4", path="CFDLean/Verification/ContractsC4.lean"];
   "CFDLean.Verification.ContractsCertificateSelection" [label="CFDLean.Verification.ContractsCertificateSelection", layer="Verification", module="CFDLean.Verification.ContractsCertificateSelection", path="CFDLean/Verification/ContractsCertificateSelection.lean"];
   "CFDLean.Verification.ContractsDyadic" [label="CFDLean.Verification.ContractsDyadic", layer="Verification", module="CFDLean.Verification.ContractsDyadic", path="CFDLean/Verification/ContractsDyadic.lean"];
   "CFDLean.Verification.ContractsGeometry" [label="CFDLean.Verification.ContractsGeometry", layer="Verification", module="CFDLean.Verification.ContractsGeometry", path="CFDLean/Verification/ContractsGeometry.lean"];
@@ -566,6 +569,9 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Burgers" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD" -> "CFDLean.Exec.NonuniformTransfer" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.C4Residual" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.C4Residual" -> "CFDLean.Exec.FV.Instances.AdvectionDiffusion" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.C4Residual" -> "CFDLean.Exec.FV.PeriodicRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.CertificateSelection" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.CertificateSelection" -> "CFDLean.Exec.E1.ShadowBurgers" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.CertificateSelection" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -611,6 +617,7 @@ digraph {
   "CFDLean.Exec.FV.Indexed2DRefinement" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.IndexedPeriodicFE" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Advection" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Instances.AdvectionDiffusion" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Euler" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1081,6 +1088,7 @@ digraph {
   "CFDLean.Verification.ContractsC1bTraces" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1bTraces" -> "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1bUpdate" -> "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsC4" -> "CFDLean.Exec.FV.Contracts.C4Residual" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsCertificateSelection" -> "CFDLean.Exec.FV.Contracts.CertificateSelection" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsDyadic" -> "CFDLean.Exec.FV.Contracts.DyadicEvidence" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsGeometry" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Verification", target_layer="Exec"];
@@ -1419,6 +1427,7 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.ContractsC1bTVD" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsC1bTraces" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsC1bUpdate" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.ContractsC4" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsCertificateSelection" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsDyadic" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsGeometry" [kind="import", source_layer="Verification", target_layer="Verification"];

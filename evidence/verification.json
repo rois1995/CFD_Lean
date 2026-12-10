@@ -285,6 +285,7 @@
     "CFDLean.Exec.FV.Contracts.APrioriRun",
     "CFDLean.Exec.FV.Contracts.Burgers",
     "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+    "CFDLean.Exec.FV.Contracts.C4Residual",
     "CFDLean.Exec.FV.Contracts.CertificateSelection",
     "CFDLean.Exec.FV.Contracts.DyadicEvidence",
     "CFDLean.Exec.FV.Contracts.Euler",
@@ -309,6 +310,7 @@
     "CFDLean.Exec.FV.Indexed2DRefinement",
     "CFDLean.Exec.FV.IndexedPeriodicFE",
     "CFDLean.Exec.FV.Instances.Advection",
+    "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
     "CFDLean.Exec.FV.Instances.Burgers",
     "CFDLean.Exec.FV.Instances.Euler",
     "CFDLean.Exec.FV.Kernel",
@@ -534,6 +536,7 @@
     "CFDLean.Verification.ContractsC1bTVD",
     "CFDLean.Verification.ContractsC1bTraces",
     "CFDLean.Verification.ContractsC1bUpdate",
+    "CFDLean.Verification.ContractsC4",
     "CFDLean.Verification.ContractsCertificateSelection",
     "CFDLean.Verification.ContractsDyadic",
     "CFDLean.Verification.ContractsGeometry",
@@ -555,9 +558,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 11185,
+    "roots": 11219,
     "unsafe_reached": [],
-    "visited": 74979
+    "visited": 75014
   },
   "source_modules": {
     "CFDLean": {
@@ -876,6 +879,10 @@
       "path": "CFDLean/Exec/FV/Contracts/BurgersMinmodTVD.lean",
       "sha256": "d803515d19accd96f01a2b6f8d75d0c4d2598e8df84011e4491fe4e537cdc31b"
     },
+    "CFDLean.Exec.FV.Contracts.C4Residual": {
+      "path": "CFDLean/Exec/FV/Contracts/C4Residual.lean",
+      "sha256": "3e6f523cdf69e1f580e5f09fd57ee0ffb2135381ace1c09e2f29a10f3ab9ee3e"
+    },
     "CFDLean.Exec.FV.Contracts.CertificateSelection": {
       "path": "CFDLean/Exec/FV/Contracts/CertificateSelection.lean",
       "sha256": "4ef16637978ab4af661d4b9fcd02b3376cd38c09b239a6ad9461c03bf24a68cc"
@@ -971,6 +978,10 @@
     "CFDLean.Exec.FV.Instances.Advection": {
       "path": "CFDLean/Exec/FV/Instances/Advection.lean",
       "sha256": "32a75ff61f1bdcfa2925ab50d5eed2f41d0d2261b959ece79ead3135683030c8"
+    },
+    "CFDLean.Exec.FV.Instances.AdvectionDiffusion": {
+      "path": "CFDLean/Exec/FV/Instances/AdvectionDiffusion.lean",
+      "sha256": "59d8a184d46b625211579eafc989e8628d5904a780817ec4c7a4c92b7f40f838"
     },
     "CFDLean.Exec.FV.Instances.Burgers": {
       "path": "CFDLean/Exec/FV/Instances/Burgers.lean",
@@ -1871,6 +1882,10 @@
     "CFDLean.Verification.ContractsC1bUpdate": {
       "path": "CFDLean/Verification/ContractsC1bUpdate.lean",
       "sha256": "930e00bc19b4260de664fe356a774487d09b349082298181ec27bb11bd719381"
+    },
+    "CFDLean.Verification.ContractsC4": {
+      "path": "CFDLean/Verification/ContractsC4.lean",
+      "sha256": "6ba7af9041f56d2b9c38f7edbd83257a32ceee16183ee6c129c6d74f4ee92bd8"
     },
     "CFDLean.Verification.ContractsCertificateSelection": {
       "path": "CFDLean/Verification/ContractsCertificateSelection.lean",
@@ -96949,6 +96964,943 @@
       "raw_type": null,
       "root": true,
       "type": "Type \u2192 Type \u2192 Type",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.scatter",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.balance._simp_1_1",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step_eq",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Instances.advection",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Periodic1D.gather",
+        "CFDLean.Exec.FV.Periodic1D.sum_scatter",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Periodic1D.scatter_eq_gather",
+        "CFDLean.Exec.FV.Periodic1D.cellIndex",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.balance",
+      "raw_type": "\u2200 {n : Nat} (width a \u03ba time dt : Real),\n  LT.lt (OfNat.ofNat 0) width \u2192\n    \u2200 (source : Real \u2192 Fin n \u2192 Real) (u : Fin n \u2192 Real),\n      Eq\n        (Finset.univ.sum fun i =>\n          HMul.hMul width (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width a \u03ba source time dt u i))\n        (HAdd.hAdd (Finset.univ.sum fun i => HMul.hMul width (u i))\n          (HMul.hMul dt (Finset.univ.sum fun i => HMul.hMul width (source time i))))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (width a \u03ba time dt : \u211d),\n  0 < width \u2192\n    \u2200 (source : \u211d \u2192 Fin n \u2192 \u211d) (u : Fin n \u2192 \u211d),\n      \u2211 i, width * CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width a \u03ba source time dt u i =\n        \u2211 i, width * u i + dt * \u2211 i, width * source time i",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.balance._simp_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.balance._simp_1_1",
+      "raw_type": "\u2200 {\u03b9 : Type u_1} {R : Type u_4} [inst : NonUnitalNonAssocSemiring R] (s : Finset \u03b9) (f : \u03b9 \u2192 R) (a : R),\n  Eq (s.sum fun i => HMul.hMul a (f i)) (HMul.hMul a (s.sum fun i => f i))",
+      "root": true,
+      "type": "\u2200 {\u03b9 : Type u_1} {R : Type u_4} [inst : NonUnitalNonAssocSemiring R] (s : Finset \u03b9) (f : \u03b9 \u2192 R) (a : R),\n  \u2211 i \u2208 s, a * f i = a * \u2211 i \u2208 s, f i",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.cast_step": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_step_eq",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Scalar.toNeg",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV.Periodic1D.gather_apply",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Exec.FV.Periodic1D.gather",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces",
+        "CFDLean.Exec.E1.ratScalar"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.cast_step",
+      "raw_type": "\u2200 {n : Nat} (width a \u03ba time dt : Rat) (source : Rat \u2192 Fin n \u2192 Rat) (u : Fin n \u2192 Rat) (i : Fin n),\n  Eq (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width a \u03ba source time dt u i).cast\n    (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width.cast a.cast \u03ba.cast (fun x j => (source time j).cast)\n      time.cast dt.cast (fun j => (u j).cast) i)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (width a \u03ba time dt : \u211a) (source : \u211a \u2192 Fin n \u2192 \u211a) (u : Fin n \u2192 \u211a) (i : Fin n),\n  \u2191(CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width a \u03ba source time dt u i) =\n    CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step (\u2191width) (\u2191a) (\u2191\u03ba) (fun x j => \u2191(source time j)) (\u2191time) (\u2191dt)\n      (fun j => \u2191(u j)) i",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.cast_step._simp_1_4": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.cast_step._simp_1_4",
+      "raw_type": "\u2200 {q : Rat} {K : Type u_2} [inst : Field K] [inst_1 : LinearOrder K] [IsStrictOrderedRing K],\n  Eq (LE.le (OfNat.ofNat 0) q.cast) (LE.le (OfNat.ofNat 0) q)",
+      "root": true,
+      "type": "\u2200 {q : \u211a} {K : Type u_2} [inst : Field K] [inst_1 : LinearOrder K] [IsStrictOrderedRing K], (0 \u2264 \u2191q) = (0 \u2264 q)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.upwind",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192 [inst : LE \u03b1] \u2192 [DecidableLE \u03b1] \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 CFDLean.Exec.FV.NumericalTransfer \u03b1 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined.eq_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.upwind",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LE \u03b1] [inst_2 : DecidableLE \u03b1] (width a \u03ba area left right : \u03b1),\n  Eq (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined width a \u03ba area left right)\n    (HAdd.hAdd (CFDLean.Exec.FV.upwind (fun f => HMul.hMul a f) area left right)\n      (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion width \u03ba left right))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LE \u03b1] [inst_2 : DecidableLE \u03b1] (width a \u03ba area left right : \u03b1),\n  CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined width a \u03ba area left right =\n    CFDLean.Exec.FV.upwind (fun f => a * f) area left right +\n      CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion width \u03ba left right",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192 \u211d \u2192 (Fin n \u2192 \u211d) \u2192 Fin n \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Scalar.toNeg",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion.eq_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Scalar.toNeg",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (width \u03ba left right : \u03b1),\n  Eq (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion width \u03ba left right)\n    (Neg.neg (HMul.hMul \u03ba (HDiv.hDiv (HSub.hSub right left) width)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (width \u03ba left right : \u03b1),\n  CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion width \u03ba left right = -(\u03ba * ((right - left) / width))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192 \u211d \u2192 \u211d \u2192 (Fin n \u2192 \u211d) \u2192 Fin n \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.face_scatter_balance": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.scatter",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Instances.advection",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Periodic1D.sum_scatter",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Periodic1D.cellIndex",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.face_scatter_balance",
+      "raw_type": "\u2200 {n : Nat} (width a \u03ba : Real) (u : Fin n \u2192 Real),\n  have w := fun x => width;\n  have model := CFDLean.Exec.FV.Instances.advection a;\n  have reduction := CFDLean.Exec.FV.scatter model (CFDLean.Exec.FV.Periodic1D.cellIndex w (OfNat.ofNat 1));\n  And\n    (Eq (Finset.univ.sum fun i => reduction (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces a u) i)\n      (OfNat.ofNat 0))\n    (Eq (Finset.univ.sum fun i => reduction (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces width \u03ba u) i)\n      (OfNat.ofNat 0))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (width a \u03ba : \u211d) (u : Fin n \u2192 \u211d),\n  have w := fun x => width;\n  have model := CFDLean.Exec.FV.Instances.advection a;\n  have reduction := CFDLean.Exec.FV.scatter model (CFDLean.Exec.FV.Periodic1D.cellIndex w 1);\n  \u2211 i, reduction (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces a u) i = 0 \u2227\n    \u2211 i, reduction (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces width \u03ba u) i = 0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined",
+        "CFDLean.Exec.FV.Periodic1D.incidenceIndex",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.fvResidual",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1",
+        "CFDLean.Exec.FV.Instances.advection",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Periodic1D.cellIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    [inst : LE \u03b1] \u2192 [DecidableLE \u03b1] \u2192 [OfNat \u03b1 1] \u2192 {n : \u2115} \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 (\u03b1 \u2192 Fin n \u2192 \u03b1) \u2192 \u03b1 \u2192 (Fin n \u2192 \u03b1) \u2192 Fin n \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_11": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_11",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_11._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_11._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_5._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_5._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_6._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_6._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_6._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_6._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_7._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_7._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_8._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_8._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_9._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual._redArg._lam_9._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined",
+        "CFDLean.Exec.FV.Periodic1D.incidenceIndex",
+        "CFDLean.Exec.FV.fvResidual",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1",
+        "CFDLean.Exec.FV.Instances.advection",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual",
+        "CFDLean.Exec.FV.Periodic1D.cellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LE \u03b1] [inst_2 : DecidableLE \u03b1] [inst_3 : OfNat \u03b1 (OfNat.ofNat 1)]\n  {n : Nat} (width a \u03ba : \u03b1) (source : \u03b1 \u2192 Fin n \u2192 \u03b1) (time : \u03b1) (u : Fin n \u2192 \u03b1),\n  Eq (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual width a \u03ba source time u) fun i =>\n    HSub.hSub\n      (CFDLean.Exec.FV.fvResidual (CFDLean.Exec.FV.Instances.advection a)\n        (CFDLean.Exec.FV.Periodic1D.cellIndex (fun x => width) (OfNat.ofNat 1))\n        (CFDLean.Exec.FV.lift (CFDLean.Exec.FV.Instances.advection a) (CFDLean.Exec.FV.scalarComponents \u03b1)\n          CFDLean.Exec.FV.firstOrder (fun c => (List.cons c List.nil).toArray)\n          (CFDLean.Exec.FV.Periodic1D.cellIndex (fun x => width) (OfNat.ofNat 1))\n          (CFDLean.Exec.FV.Periodic1D.incidenceIndex (fun x => width) (OfNat.ofNat 1)))\n        (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined width a \u03ba)\n        (fun x x_1 tag x_2 =>\n          CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1 (fun x => width) (fun tag => \u03b1) tag)\n        time u i)\n      (HMul.hMul width (source time i))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LE \u03b1] [inst_2 : DecidableLE \u03b1] [inst_3 : OfNat \u03b1 1] {n : \u2115}\n  (width a \u03ba : \u03b1) (source : \u03b1 \u2192 Fin n \u2192 \u03b1) (time : \u03b1) (u : Fin n \u2192 \u03b1),\n  CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual width a \u03ba source time u = fun i =>\n    CFDLean.Exec.FV.fvResidual (CFDLean.Exec.FV.Instances.advection a)\n        (CFDLean.Exec.FV.Periodic1D.cellIndex (fun x => width) 1)\n        (CFDLean.Exec.FV.lift (CFDLean.Exec.FV.Instances.advection a) (CFDLean.Exec.FV.scalarComponents \u03b1)\n          CFDLean.Exec.FV.firstOrder (fun c => #[c]) (CFDLean.Exec.FV.Periodic1D.cellIndex (fun x => width) 1)\n          (CFDLean.Exec.FV.Periodic1D.incidenceIndex (fun x => width) 1))\n        (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined width a \u03ba) (fun x x_1 tag x_2 => nomatch tag) time u i -\n      width * source time i",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.Periodic1D.mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [inst : CFDLean.Exec.Scalar \u03b1] \u2192\n    [inst_1 : OfNat \u03b1 1] \u2192\n      {n : \u2115} \u2192\n        (w : Fin n \u2192 \u03b1) \u2192\n          (motive : (CFDLean.Exec.FV.Periodic1D.mesh w 1).BoundaryTag \u2192 Sort u_1) \u2192\n            (tag : (CFDLean.Exec.FV.Periodic1D.mesh w 1).BoundaryTag) \u2192 motive tag",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces",
+        "CFDLean.Exec.instScalarReal",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq",
+        "CFDLean.Exec.FV.Periodic1D.gather",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual_eq",
+      "raw_type": "\u2200 {n : Nat} (width a \u03ba time : Real) (source : Real \u2192 Fin n \u2192 Real) (u : Fin n \u2192 Real) (i : Fin n),\n  Eq (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual width a \u03ba source time u i)\n    (HSub.hSub\n      (HAdd.hAdd\n        (CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => HSub.hSub x1 x2)\n          (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces a u) i)\n        (CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => HSub.hSub x1 x2)\n          (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces width \u03ba u) i))\n      (HMul.hMul width (source time i)))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (width a \u03ba time : \u211d) (source : \u211d \u2192 Fin n \u2192 \u211d) (u : Fin n \u2192 \u211d) (i : Fin n),\n  CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual width a \u03ba source time u i =\n    CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => x1 - x2)\n          (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces a u) i +\n        CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => x1 - x2)\n          (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces width \u03ba u) i -\n      width * source time i",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.scatter_split": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.scatter",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Instances.advection",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV.Periodic1D.gather_apply",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Exec.FV.Periodic1D.gather",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Periodic1D.scatter_eq_gather",
+        "CFDLean.Exec.FV.Periodic1D.cellIndex",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.scatter_split",
+      "raw_type": "\u2200 {n : Nat} (width a \u03ba : Real) (u : Fin n \u2192 Real) (i : Fin n),\n  have w := fun x => width;\n  have model := CFDLean.Exec.FV.Instances.advection a;\n  have reduction := CFDLean.Exec.FV.scatter model (CFDLean.Exec.FV.Periodic1D.cellIndex w (OfNat.ofNat 1));\n  Eq\n    (reduction\n      (fun j =>\n        HAdd.hAdd (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces a u j)\n          (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces width \u03ba u j))\n      i)\n    (HAdd.hAdd (reduction (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces a u) i)\n      (reduction (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces width \u03ba u) i))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (width a \u03ba : \u211d) (u : Fin n \u2192 \u211d) (i : Fin n),\n  have w := fun x => width;\n  have model := CFDLean.Exec.FV.Instances.advection a;\n  have reduction := CFDLean.Exec.FV.scatter model (CFDLean.Exec.FV.Periodic1D.cellIndex w 1);\n  reduction\n      (fun j =>\n        CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces a u j +\n          CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces width \u03ba u j)\n      i =\n    reduction (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces a u) i +\n      reduction (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces width \u03ba u) i",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.fvOperator",
+        "CFDLean.Exec.FV.SemiDiscrete",
+        "CFDLean.Exec.FV.Instances.advection",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.advanceFV",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    [inst : LE \u03b1] \u2192\n      [DecidableLE \u03b1] \u2192 [OfNat \u03b1 1] \u2192 {n : \u2115} \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1 \u2192 (\u03b1 \u2192 Fin n \u2192 \u03b1) \u2192 \u03b1 \u2192 \u03b1 \u2192 (Fin n \u2192 \u03b1) \u2192 Fin n \u2192 \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step._redArg._lam_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Instances.AdvectionDiffusion",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step._redArg._lam_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.FV.fvOperator",
+        "CFDLean.Exec.FV.Instances.advection",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.FV.advanceFV",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LE \u03b1] [inst_2 : DecidableLE \u03b1] [inst_3 : OfNat \u03b1 (OfNat.ofNat 1)]\n  {n : Nat} (width a \u03ba : \u03b1) (source : \u03b1 \u2192 Fin n \u2192 \u03b1) (time dt : \u03b1) (u : Fin n \u2192 \u03b1),\n  Eq (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width a \u03ba source time dt u)\n    (CFDLean.Exec.FV.advanceFV (CFDLean.Exec.FV.Instances.advection a)\n      (CFDLean.Exec.FV.fvOperator (CFDLean.Exec.FV.Instances.advection a) (OfNat.ofNat 1)\n        (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual width a \u03ba source))\n      time dt u)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : LE \u03b1] [inst_2 : DecidableLE \u03b1] [inst_3 : OfNat \u03b1 1] {n : \u2115}\n  (width a \u03ba : \u03b1) (source : \u03b1 \u2192 Fin n \u2192 \u03b1) (time dt : \u03b1) (u : Fin n \u2192 \u03b1),\n  CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width a \u03ba source time dt u =\n    CFDLean.Exec.FV.advanceFV (CFDLean.Exec.FV.Instances.advection a)\n      (CFDLean.Exec.FV.fvOperator (CFDLean.Exec.FV.Instances.advection a) 1\n        (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual width a \u03ba source))\n      time dt u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Periodic1D.gather",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual_eq"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step_eq",
+      "raw_type": "\u2200 {n : Nat} (width a \u03ba time dt : Real) (source : Real \u2192 Fin n \u2192 Real) (u : Fin n \u2192 Real) (i : Fin n),\n  Eq (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width a \u03ba source time dt u i)\n    (HSub.hSub (u i)\n      (HMul.hMul (HDiv.hDiv dt width)\n        (HSub.hSub\n          (HAdd.hAdd\n            (CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => HSub.hSub x1 x2)\n              (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces a u) i)\n            (CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => HSub.hSub x1 x2)\n              (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces width \u03ba u) i))\n          (HMul.hMul width (source time i)))))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (width a \u03ba time dt : \u211d) (source : \u211d \u2192 Fin n \u2192 \u211d) (u : Fin n \u2192 \u211d) (i : Fin n),\n  CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width a \u03ba source time dt u i =\n    u i -\n      dt / width *\n        (CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => x1 - x2)\n              (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convectiveFaces a u) i +\n            CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => x1 - x2)\n              (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusiveFaces width \u03ba u) i -\n          width * source time i)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.zero_diffusion_and_source": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined",
+        "CFDLean.Exec.FV.SemiDiscrete.mk",
+        "CFDLean.Exec.FV.Periodic1D.advectionStep.eq_1",
+        "CFDLean.Exec.FV.Periodic1D.incidenceIndex",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
+        "CFDLean.Exec.FV.SemiDiscrete.residual",
+        "CFDLean.Exec.FV.Model.mk",
+        "CFDLean.Exec.FV.fvResidual",
+        "CFDLean.Exec.FV.fvOperator",
+        "CFDLean.Exec.FV.SemiDiscrete",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Periodic1D.advectionStep",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1",
+        "CFDLean.Exec.FV.Instances.advection",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.Scalar.toNeg",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.FV.ExteriorTrace",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Internal.periodicOperator.match_1",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.advanceFV",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.Exec.FV.Periodic1D.gather",
+        "CFDLean.Exec.FV.upwind",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic_get",
+        "CFDLean.Exec.FV.Mesh.measure",
+        "CFDLean.Exec.FV.Internal.fvResidualProfile",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion",
+        "CFDLean.Exec.FV.Periodic1D.cellIndex",
+        "CFDLean.Exec.Scalar.abs",
+        "CFDLean.Exec.FV.Model.sub",
+        "CFDLean.Exec.FV.Periodic1D.periodicOperator"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.zero_diffusion_and_source",
+      "raw_type": "\u2200 {n : Nat} (width a time dt : Real) (u : Fin n \u2192 Real),\n  Eq (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width a (OfNat.ofNat 0) (fun x x_1 => OfNat.ofNat 0) time dt u)\n    (CFDLean.Exec.FV.Periodic1D.advectionStep (fun x => width) a CFDLean.Exec.FV.firstOrder time dt u).get",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (width a time dt : \u211d) (u : Fin n \u2192 \u211d),\n  CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width a 0 (fun x x_1 => 0) time dt u =\n    (CFDLean.Exec.FV.Periodic1D.advectionStep (fun x => width) a CFDLean.Exec.FV.firstOrder time dt u).get",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Periodic1D.advanceFV_constant": {
@@ -312324,6 +313276,482 @@
       "root": true,
       "type": "\u2200 (L R : \u211d),\n  CFDLean.Exec.FV.Contracts.model\u271d.speed 1 L R = 0 \u2192\n    CFDLean.Exec.FV.Contracts.model\u271d.flux 1 L = CFDLean.Exec.FV.Contracts.model\u271d.flux 1 R",
       "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Internal.periodicOperator.match_1",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Periodic1D.mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {n : \u2115} \u2192\n    [inst : Add \u03b1] \u2192\n      [inst_1 : Zero \u03b1] \u2192\n        (width : Fin n \u2192 \u03b1) \u2192\n          (one : \u03b1) \u2192\n            let m := CFDLean.Exec.FV.Periodic1D.mesh width one;\n            (motive : m.BoundaryTag \u2192 Sort u_1) \u2192 (tag : m.BoundaryTag) \u2192 motive tag",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192 {\u03b1 : Type} \u2192 [Field \u03b1] \u2192 [inst : LinearOrder \u03b1] \u2192 [DecidableLE \u03b1] \u2192 \u03b1 \u2192 (Fin n \u2192 \u03b1) \u2192 Fin n \u2192 \u03b1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces.eq_1",
+      "raw_type": "\u2200 {n : Nat} {\u03b1 : Type} [inst : Field \u03b1] [inst_1 : LinearOrder \u03b1] [inst_2 : DecidableLE \u03b1] (a : \u03b1) (u : Fin n \u2192 \u03b1)\n  (i : Fin n),\n  Eq (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces\u271d a u i)\n    (HMul.hMul a (ite (LE.le (OfNat.ofNat 0) a) (u i) (u (CFDLean.Exec.nextIdx i))))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} {\u03b1 : Type} [inst : Field \u03b1] [inst_1 : LinearOrder \u03b1] [inst_2 : DecidableLE \u03b1] (a : \u03b1) (u : Fin n \u2192 \u03b1)\n  (i : Fin n),\n  CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces\u271d a u i =\n    a * if 0 \u2264 a then u i else u (CFDLean.Exec.nextIdx i)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192 {\u03b1 : Type} \u2192 [Field \u03b1] \u2192 [LinearOrder \u03b1] \u2192 \u03b1 \u2192 \u03b1 \u2192 (Fin n \u2192 \u03b1) \u2192 Fin n \u2192 \u03b1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces.eq_1",
+      "raw_type": "\u2200 {n : Nat} {\u03b1 : Type} [inst : Field \u03b1] [inst_1 : LinearOrder \u03b1] (width \u03ba : \u03b1) (u : Fin n \u2192 \u03b1) (i : Fin n),\n  Eq (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces\u271d width \u03ba u i)\n    (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion width \u03ba (u i) (u (CFDLean.Exec.nextIdx i)))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} {\u03b1 : Type} [inst : Field \u03b1] [inst_1 : LinearOrder \u03b1] (width \u03ba : \u03b1) (u : Fin n \u2192 \u03b1) (i : Fin n),\n  CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces\u271d width \u03ba u i =\n    CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion width \u03ba (u i) (u (CFDLean.Exec.nextIdx i))",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._proof_2",
+        "CFDLean.Exec.Scalar",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._proof_1",
+        "CFDLean.Exec.Scalar.mk",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._proof_3"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 [Field \u03b1] \u2192 [LinearOrder \u03b1] \u2192 CFDLean.Exec.Scalar \u03b1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._proof_1",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(1 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._proof_2": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._proof_2",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 2) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(2 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._proof_3": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._proof_3",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 3) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(3 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.FV.scatter",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq.match_1_1",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.combined",
+        "CFDLean.Exec.FV.Periodic1D.incidenceIndex",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "CFDLean.Exec.FV.Model.mk",
+        "CFDLean.Exec.FV.fvResidual",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Instances.advection",
+        "CFDLean.Exec.FV.Internal.assemble",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.FV.Model.testAdmissible",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.transfers",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV.Periodic1D.gather_apply",
+        "CFDLean.Exec.FV.Instances.advection.eq_1",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.Exec.FV.Periodic1D.gather",
+        "CFDLean.Exec.FV.Components.unpack",
+        "CFDLean.Exec.FV.upwind",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Periodic1D.scatter_eq_gather",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.diffusion",
+        "CFDLean.Exec.FV.Periodic1D.cellIndex",
+        "CFDLean.Exec.FV.Periodic1D.lift_pair",
+        "CFDLean.Exec.Scalar.abs",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq",
+      "raw_type": "\u2200 {n : Nat} {\u03b1 : Type} [inst : Field \u03b1] [inst_1 : LinearOrder \u03b1] [inst_2 : DecidableLE \u03b1] (width a \u03ba time : \u03b1)\n  (source : \u03b1 \u2192 Fin n \u2192 \u03b1) (u : Fin n \u2192 \u03b1) (i : Fin n),\n  Eq (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual width a \u03ba source time u i)\n    (HSub.hSub\n      (HAdd.hAdd\n        (CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => HSub.hSub x1 x2)\n          (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces\u271d a u) i)\n        (CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => HSub.hSub x1 x2)\n          (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces\u271d width \u03ba u) i))\n      (HMul.hMul width (source time i)))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} {\u03b1 : Type} [inst : Field \u03b1] [inst_1 : LinearOrder \u03b1] [inst_2 : DecidableLE \u03b1] (width a \u03ba time : \u03b1)\n  (source : \u03b1 \u2192 Fin n \u2192 \u03b1) (u : Fin n \u2192 \u03b1) (i : Fin n),\n  CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual width a \u03ba source time u i =\n    CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => x1 - x2)\n          (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces\u271d a u) i +\n        CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => x1 - x2)\n          (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces\u271d width \u03ba u) i -\n      width * source time i",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq.match_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Periodic1D.mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq.match_1_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192\n  {\u03b1 : Type} \u2192\n    [inst : Field \u03b1] \u2192\n      (w : Fin n \u2192 \u03b1) \u2192\n        (motive : (CFDLean.Exec.FV.Periodic1D.mesh w 1).BoundaryTag \u2192 Sort u_1) \u2192\n          (tag : (CFDLean.Exec.FV.Periodic1D.mesh w 1).BoundaryTag) \u2192 motive tag",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq.match_1_1.splitter": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq.match_1_1",
+        "CFDLean.Exec.FV.Periodic1D.mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq.match_1_1.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192\n  {\u03b1 : Type} \u2192\n    [inst : Field \u03b1] \u2192\n      (w : Fin n \u2192 \u03b1) \u2192\n        (motive : (CFDLean.Exec.FV.Periodic1D.mesh w 1).BoundaryTag \u2192 Sort u_1) \u2192\n          (tag : (CFDLean.Exec.FV.Periodic1D.mesh w 1).BoundaryTag) \u2192 motive tag",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq.match_1_1.splitter._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq.match_1_1.splitter._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq.match_1_1.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq.match_1_1.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq.match_1_1.splitter._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq.match_1_1.splitter._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_step_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactScalar",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_residual_eq",
+        "CFDLean.Exec.FV.Periodic1D.gather",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual",
+        "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exact_step_eq",
+      "raw_type": "\u2200 {n : Nat} {\u03b1 : Type} [inst : Field \u03b1] [inst_1 : LinearOrder \u03b1] [inst_2 : DecidableLE \u03b1] (width a \u03ba time dt : \u03b1)\n  (source : \u03b1 \u2192 Fin n \u2192 \u03b1) (u : Fin n \u2192 \u03b1) (i : Fin n),\n  Eq (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width a \u03ba source time dt u i)\n    (HSub.hSub (u i)\n      (HMul.hMul (HDiv.hDiv dt width)\n        (HSub.hSub\n          (HAdd.hAdd\n            (CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => HSub.hSub x1 x2)\n              (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces\u271d a u) i)\n            (CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => HSub.hSub x1 x2)\n              (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces\u271d width \u03ba u) i))\n          (HMul.hMul width (source time i)))))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} {\u03b1 : Type} [inst : Field \u03b1] [inst_1 : LinearOrder \u03b1] [inst_2 : DecidableLE \u03b1] (width a \u03ba time dt : \u03b1)\n  (source : \u03b1 \u2192 Fin n \u2192 \u03b1) (u : Fin n \u2192 \u03b1) (i : Fin n),\n  CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step width a \u03ba source time dt u i =\n    u i -\n      dt / width *\n        (CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => x1 - x2)\n              (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactConvectiveFaces\u271d a u) i +\n            CFDLean.Exec.FV.Periodic1D.gather (fun x1 x2 => x1 - x2)\n              (CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.exactDiffusionFaces\u271d width \u03ba u) i -\n          width * source time i)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1.splitter": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.Periodic1D.mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [inst : CFDLean.Exec.Scalar \u03b1] \u2192\n    [inst_1 : OfNat \u03b1 1] \u2192\n      {n : \u2115} \u2192\n        (w : Fin n \u2192 \u03b1) \u2192\n          (motive : (CFDLean.Exec.FV.Periodic1D.mesh w 1).BoundaryTag \u2192 Sort u_1) \u2192\n            (tag : (CFDLean.Exec.FV.Periodic1D.mesh w 1).BoundaryTag) \u2192 motive tag",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1.splitter._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1.splitter._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1.splitter._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.C4Residual",
+      "name": "_private.CFDLean.Exec.FV.Contracts.C4Residual.0.CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual.match_1.splitter._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "_private.CFDLean.Exec.FV.Contracts.CertificateSelection.0.CFDLean.Exec.FV.Contracts.Certification.unavailableReason.match_1.eq_1": {
       "axioms": [
