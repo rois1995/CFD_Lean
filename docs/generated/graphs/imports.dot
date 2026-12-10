@@ -492,8 +492,8 @@ digraph {
   "CFDLean.Exec.E1.EulerInterval" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.EulerInterval" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.EulerInterval" -> "CFDLean.Exec.FV.IndexedPeriodicFE" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.E1.EulerInterval" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.EulerIntervalTrajectory" -> "CFDLean.Exec.E1.EulerInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.ExactStep" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.ExactStep" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalKernel" -> "CFDLean.Exec.E1.DyadicInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalKernel" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -628,7 +628,6 @@ digraph {
   "CFDLean.Exec.FV.Instances.Advection" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.AdvectionDiffusion" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Euler" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Euler" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Kernel" -> "CFDLean.Exec.FV.Mesh" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1491,6 +1490,7 @@ digraph {
   "benchmarks.FV2DIndexedCaseReplay" -> "CaseFile.Indexed" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.C3EulerClosure" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.SharedStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.IndexedBalance" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "FV2Main" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.C4Fixture" -> "CFDLean.Exec.FV.Contracts.C4CFL" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

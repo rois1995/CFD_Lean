@@ -80,7 +80,7 @@ flowchart TD
 | --- | --- | ---: |
 | Benchmarks | Discrete | 6 |
 | Benchmarks | Entry points | 6 |
-| Benchmarks | Exec | 65 |
+| Benchmarks | Exec | 66 |
 | Benchmarks | Schemes | 2 |
 | Discrete | Geometry | 1 |
 | Discrete | Schemes | 4 |

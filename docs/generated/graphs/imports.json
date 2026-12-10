@@ -3454,15 +3454,15 @@
       "target_layer": "Exec"
     },
     {
-      "source": "CFDLean.Exec.E1.EulerInterval",
-      "target": "CFDLean.Exec.NonuniformRefinement",
+      "source": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "target": "CFDLean.Exec.E1.EulerInterval",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
     },
     {
-      "source": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "target": "CFDLean.Exec.E1.EulerInterval",
+      "source": "CFDLean.Exec.E1.ExactStep",
+      "target": "CFDLean.Exec.FV.SpatialCompatibility",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4401,13 +4401,6 @@
     {
       "source": "CFDLean.Exec.FV.Instances.Burgers",
       "target": "CFDLean.Exec.FV.Kernel",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean.Exec.FV.Instances.Burgers",
-      "target": "CFDLean.Exec.FV1D",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -10442,6 +10435,13 @@
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "CFDLean.Exec.E1.SharedStep",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

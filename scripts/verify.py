@@ -1067,10 +1067,11 @@ U2_DECODER_PATHS = {"CaseFile/Planar.lean", "CaseFile/Indexed.lean"}
 FV_MATERIALIZE_BASE = "e0834eff1d0cee6e33f6b0fe566702376b15e5d7"
 C3_PERIODIC_TRANSFER_SOURCES = {
     "CFDLean/Exec/PeriodicBurgers.lean": "a416a2bb7c4650a1420566dd08fab60d8390e11c304ddbacfbf17fdd52836d64",
-    "CFDLean/Exec/PeriodicBurgersRefinement.lean": "3a8412803e560b21e9ba15a2626c71e6470e1e858bec1b006e93c4cdd818582d",
-    "CFDLean/Exec/FV/Instances/Burgers.lean": "6955250eb4c447a38b109baa0e9c637026d720f0df5767b74f1862ae29797fa0",
+    "CFDLean/Exec/PeriodicBurgersRefinement.lean": "989ae25f02c3bdc301689d9bb81de47d590d988c166713865cb1390fcfa61142",
+    "CFDLean/Exec/FV/Instances/Burgers.lean": "110a49c27ae5013d7bd1932266386210d6d0eb19b0e9549103c9070f4e4a5a32",
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean": "018906a453ccefbed1eabdd5f9aa81818fa59811a5051c5deeb9abe464789796",
-    "FV2Burgers.lean": "12cbcc4fff7052fcec0eab69f2d631f329e416e0b1e235a2c2bfa0202fff3a4d",
+    "FV2Burgers.lean": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397",
+    "FV2Main.lean": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
 }
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
@@ -1096,7 +1097,17 @@ def fv_materialize_live_match(path, expected, active):
         return (digest == C3_INDEXED_TRANSFER_SOURCES[path]
                 and all(hashlib.sha256(read_source(name)).hexdigest() == pin
                         for name, pin in C3_INDEXED_TRANSFER_SOURCES.items()))
+    if path == "FV2Main.lean":
+        archived = git_blob(C3_INDEXED_TRANSFER_ARCHIVE, path)
+        return (hashlib.sha256(archived).hexdigest() == FV_MATERIALIZE_PINS[path]
+                and digest == C3_PERIODIC_TRANSFER_SOURCES[path]
+                and c3_periodic_transfer_matches())
     return digest == FV_MATERIALIZE_PINS[path]
+
+
+def c3_periodic_transfer_matches():
+    return all(hashlib.sha256(read_source(name)).hexdigest() == pin
+               for name, pin in C3_PERIODIC_TRANSFER_SOURCES.items())
 
 
 def check_u2_driver_pins():
@@ -1118,9 +1129,7 @@ def check_u2_driver_pins():
         if path in FV_MATERIALIZE_PINS:
             matches = fv_materialize_live_match(path, source, active)
         elif path == "FV2Burgers.lean":
-            matches = all(
-                hashlib.sha256(read_source(name)).hexdigest() == pin
-                for name, pin in C3_PERIODIC_TRANSFER_SOURCES.items())
+            matches = c3_periodic_transfer_matches()
         else:
             matches = active == source
         if hashlib.sha256(source).hexdigest() != digest or not matches:
@@ -2205,7 +2214,8 @@ C3_ARCHIVE_SUCCESSORS = {
     "benchmarks/E1SharedEulerIntervalReplay.lean": "9319e2a7ca48a51ec029dba6562d83277c3af218a62603fa68adbd26d1c81e5e",
 }
 C3_EULER_STAGE_SOURCE = {
-    "CFDLean/Exec/E1/EulerInterval.lean": "dfca0f43c98da2aa4cca77fdc09ae8d2dd332e9ceaaa2444fa3aa05cb02f7521",
+    "CFDLean/Exec/E1/EulerInterval.lean": "9a60261e499ba5e3a4ae8ed0ac5548de5010c216e6c2f2a8b9b90dd3940c444f",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean": "3f607159f03e8169de925a9f1172577921bb5cb53e1e41a1e353f273fa038af7",
 }
 
 
@@ -2270,9 +2280,16 @@ C3_BURGERS_SOURCES = {
     "CFDLean/Exec/E1/SSPRK3.lean": "f4c714ca946a8826e619725e845ecf153d94ec5e0c74096c46f49476bfc00f82",
 }
 
+C3_BURGERS_FE_SOURCES = {
+    "CFDLean/Exec/E1/Budget.lean": "8d4e0ce5c70326467aefeb6a5b84236ba27a38f444bf5f74e062148881480d8c",
+    "CFDLean/Exec/E1/ExactStep.lean": "752e866326ff13ed8416d915107fb799c532322566bdc6d4150ea998e000b85d",
+    "CFDLean/Exec/E1/SharedStep.lean": "c66d1988a075dcd65ae8048f89d21a7797f9823ff4c57b10841c5ff7ff6b4b8a",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean": "94a9d761e2a94a973763c9d4b06e69982e4f27ff72b52999f4849c8174d51217",
+}
+
 
 def c3_burgers_pre_crosswalk(path, active):
-    if path in C3_BURGERS_SOURCES and hashlib.sha256(active).hexdigest() == C3_BURGERS_SOURCES[path]:
+    if hashlib.sha256(active).hexdigest() in (C3_BURGERS_SOURCES.get(path), C3_BURGERS_FE_SOURCES.get(path)):
         return git_blob(C3_BURGERS_BASE, path)
     return active
 

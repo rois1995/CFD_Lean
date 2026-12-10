@@ -30,8 +30,7 @@ def refStep (mode : Mode) (h : 2 ≤ N) (s dt : ℝ) (u : Cell N → ℝ) : Cell
 
 theorem flux_refines (a : Area ℝ) (l r : ℝ) : flux a l r = realFlux (areaVector a) l r := by
   rw [flux, FV.Instances.burgersDiagonalTransfer_apply]
-  simp [realFlux, FV.Instances.burgersDiagonal, FV.Instances.burgers, FV1D.burgers,
-    Scalar.burgersFlux, Scalar.two, Scalar.abs, Scalar.max,
+  simp [realFlux, Scalar.burgersFlux, Scalar.two, Scalar.abs, Scalar.max,
     Burgers.physicalFlux, areaVector, pow_two]
 
 theorem traces_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N * N)) (f : Face N) :

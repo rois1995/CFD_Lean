@@ -3,7 +3,6 @@ import CFDLean.Exec.E1.IntervalLimiter
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Nat.Sqrt
 import CFDLean.Exec.FV.IndexedPeriodicFE
-import CFDLean.Exec.NonuniformRefinement
 
 /-! Audited interval evaluation of the first-order uniform Euler kernel. -/
 
@@ -219,7 +218,7 @@ def Method.eulerIntegrator : Method → TimeIntegrator
 
 -- Cache the component values before the next stage reads them several times.
 private def storeEuler {α : Type} (u : Array (EulerState α)) : Array (EulerState α) :=
-  let values := u.map fun q => (#v[q 0, q 1, q 2] : _root_.Vector α 3)
+  let values := u.map fun q => (#v[q 0, q 1, q 2] : Vector α 3)
   values.map fun q k => q[k]
 
 private theorem storeEuler_eq {α : Type} (u : Array (EulerState α)) : storeEuler u = u := by
@@ -304,7 +303,7 @@ private theorem sharedEulerFE_cell_direct {α : Type} [Scalar α] [∀ n, OfNat 
   change model.sub u[i] (model.scale (dt / dx) (model.sub
     ((Internal.rusanovProfile .fv1d model (conservedComponents α 3) Scalar.half) 1 _ _)
     ((Internal.rusanovProfile .fv1d model (conservedComponents α 3) Scalar.half) 1 _ _))) = _
-  rw [trace, trace, trace, trace, nextIdx_prevIdx]
+  rw [trace, trace, trace, trace, nextOfPrevious]
   rfl
 
 private theorem sharedEulerFE_fits {dx gamma dt : Eval p} {x g t : ℝ}

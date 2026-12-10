@@ -8,7 +8,7 @@ namespace CFDLean.Exec.FV1D.Compatibility
 
 variable {α S : Type}
 
-private theorem nextOfPrevious {n : Nat} (i : Fin n) : nextIdx (prevIdx i) = i := by
+theorem nextOfPrevious {n : Nat} (i : Fin n) : nextIdx (prevIdx i) = i := by
   apply Fin.ext
   have inRange := i.isLt
   simp only [nextIdx, prevIdx]

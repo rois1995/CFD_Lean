@@ -2,6 +2,7 @@ import Lean
 import FV2Main
 import CFDLean.Exec.FV.Contracts.IndexedBalance
 import CFDLean.Exec.E1.EulerIntervalTrajectory
+import CFDLean.Exec.E1.SharedStep
 
 open Lean Elab Command
 
@@ -13,7 +14,8 @@ private def requireIndependent (label : String) (roots : List Name)
   while let name :: rest := pending do
     pending := rest
     if seen.contains name then continue
-    if retired.contains name then
+    let userName := (privateToUserName? name).getD name
+    if retired.any (·.isPrefixOf userName) then
       throwError "{label} depends on legacy declaration {name}"
     seen := seen.insert name
     let some info := env.find? name | throwError "Unknown declaration {name}"
@@ -44,3 +46,13 @@ run_cmd
     `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits,
     `CFDLean.Exec.E1.Interval.checkSharedEuler_sound] [
     `CFDLean.Exec.FV1D.face, `CFDLean.Exec.FV1D.stepArray]
+
+run_cmd
+  requireIndependent "Periodic Burgers transfer and driver" [
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux, `FV2Driver.burgersPhysics] [
+    `CFDLean.Exec.FV1D.burgers]
+
+run_cmd
+  requireIndependent "Burgers FE checker and real cell bound" [
+    `CFDLean.Exec.E1.checkStep, `CFDLean.Exec.E1.sharedCheckStep_sound,
+    `CFDLean.Exec.E1.real_shared_cell_bound] [`CFDLean.Exec.eulerStepArray]
