@@ -26,6 +26,8 @@ import CFDLean.Verification.ContractsShadow
 import CFDLean.Verification.ContractsRun
 import CFDLean.Verification.ContractsAPriori
 import CFDLean.Verification.ContractsAPrioriRun
+import CFDLean.Verification.ContractsAPrioriCapture
+import CFDLean.Verification.ContractsC4
 import CFDLean.Verification.JST1Verify
 import Lean
 
