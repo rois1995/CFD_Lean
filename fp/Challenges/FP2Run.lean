@@ -24,8 +24,8 @@ theorem manifest_sound (req : Request) (n : Nat) (planned : Option Nat) (width :
          ("D", rat params.bound.error), ("peak", rat params.bound.peak), ("budget", rat req.budget),
          ("N", Lean.toJson n), ("K", Lean.toJson req.maxSteps),
          ("native_qualification", Lean.toJson qualification), ("prefixes", Lean.toJson rows)]) ∧
-      rows.length = count + 1 ∧
-      ∀ k ≤ count,
+      saved.length = count ∧ 0 < count ∧ count ≤ req.maxSteps ∧ rows.length = count + 1 ∧
+      ∀ k ≤ count, (stateAt initial saved k).size = n ∧
         (∀ j < k, E1.value (wordAt saved j) = some (timeAt saved j) ∧
           0 ≤ timeAt saved j ∧ timeAt saved j ≤ params.T) ∧
         rows[k]? = some (prefixJson params k) ∧ boundAt params k ≤ req.budget ∧

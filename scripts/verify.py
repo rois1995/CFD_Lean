@@ -2827,12 +2827,26 @@ def check_fp2_run_scope():
     expected["results"][0]["comparator"] = ["fp/comparator/FP2-run.json"]
     if json.loads(read_source(contract)) != expected:
         raise ValueError("FP2-RUN checker bindings differ from the approved proposal")
-    # The independent challenge uses these concrete checker definitions.
+    # The independently stated theorem uses these concrete checked definitions.
     for path, digest in {
         "CFDLean/Exec/FV/Contracts/APrioriRun.lean":
             "6d3b0209d8db6e9929ddcc61b808555753a490a8ba0825a446c15c3808820569",
+        "CFDLean/Exec/FV/Contracts/APriori.lean":
+            "b6ec55ec38536cab8e66ac0003f35428185d115fe4faa4b8cc91e021d70c8154",
+        "CFDLean/Exec/E1/RestartChecker.lean":
+            "c08be2b81fc2e53cf1ce8d06377b20dac794a032419fcd6c0ce70539bdc2dd75",
+        "CFDLean/Exec/E1/RestartArithmetic.lean":
+            "2a5d6cea74a7b519071fc9402a2eb6f1870c1a7c3e513bc5d60978ef28a6b01d",
+        "CFDLean/Time/L1Contraction.lean":
+            "ca1579da5c9ea7e2552f660996e0d843ce0b106d2209fb43f8931b0e9c8fb9ab",
+        "FV1DDriverStages.lean":
+            "f176cb7193e1009009d716a73261148054979958ca4e16c525fac80188c284ae",
+        "FV1DUnifiedDriver.lean":
+            "27f6ea9ef6b07970154bc543c2df6996f4b1f50985ef6d8acbc1f6ebe5c17f1f",
+        "fp/CFDLeanFP/BurgersFE/Trajectory.lean":
+            "d946a4ef65b00d40b984f901ca05d0a7d33b9662295b4be0e932926f37dc35bb",
         "fp/Challenges/FP2Run.lean":
-            "33f672f03c4ac52d156cccbe438885016acadce1b558fbac0f7863b3e91eea4e",
+            "6a6f6eb38aa443f79122d28554f00c08028b42336e1013987f72a51eeaced253",
         "fp/comparator/FP2-run.json":
             "6a31841b16549c71d4f9b862e5bc06891b8c816248f5184190ce7e826ccac8e1",
     }.items():

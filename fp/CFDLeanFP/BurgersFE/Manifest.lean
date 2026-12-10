@@ -71,7 +71,8 @@ private theorem validated_prefix_sound {req : Request} {n : Nat} {width : Float}
     (params : Prepared req n width initial) {count : Nat} {saved : List (FV1DDriver.SavedStep Float)}
     {rows : List Lean.Json} (checked : CFDLean.Exec.FV.Contracts.APriori.check params count saved = .ok rows)
     (captured : CapturedFE width saved) (k : Nat) (within : k ≤ count) :
-    rows.length = count + 1 ∧
+    saved.length = count ∧ 0 < count ∧ count ≤ req.maxSteps ∧ rows.length = count + 1 ∧
+    (stateAt initial saved k).size = n ∧
     (∀ j < k, E1.value (wordAt saved j) = some (timeAt saved j) ∧
       0 ≤ timeAt saved j ∧ timeAt saved j ≤ params.T) ∧
     rows[k]? = some (prefixJson params k) ∧ (boundAt params k) ≤ req.budget ∧
@@ -132,7 +133,8 @@ private theorem validated_prefix_sound {req : Request} {n : Nat} {width : Float}
       rw [← hrows]
       simp [show k < count + 1 by omega]
     have cardinality : rows.length = count + 1 := by rw [← hrows]; simp
-    refine ⟨cardinality, fun j hj => schedule j (by omega), row, budget, qs, decoded, retained, ?_⟩
+    refine ⟨run.exactCount, run.positive, run.withinSteps, cardinality, sizeAt k within,
+      fun j hj => schedule j (by omega), row, budget, qs, decoded, retained, ?_⟩
     rw [boundAt, params.boundComputed]
     push_cast
     exact dist
@@ -153,8 +155,8 @@ theorem manifest_sound (req : Request) (n : Nat) (planned : Option Nat) (width :
          ("D", rat params.bound.error), ("peak", rat params.bound.peak), ("budget", rat req.budget),
          ("N", Lean.toJson n), ("K", Lean.toJson req.maxSteps),
          ("native_qualification", Lean.toJson qualification), ("prefixes", Lean.toJson rows)]) ∧
-      rows.length = count + 1 ∧
-      ∀ k ≤ count,
+      saved.length = count ∧ 0 < count ∧ count ≤ req.maxSteps ∧ rows.length = count + 1 ∧
+      ∀ k ≤ count, (stateAt initial saved k).size = n ∧
         (∀ j < k, E1.value (wordAt saved j) = some (timeAt saved j) ∧
           0 ≤ timeAt saved j ∧ timeAt saved j ≤ params.T) ∧
         rows[k]? = some (prefixJson params k) ∧ boundAt params k ≤ req.budget ∧
@@ -172,6 +174,9 @@ theorem manifest_sound (req : Request) (n : Nat) (planned : Option Nat) (width :
     have rowEq : acceptedJson params qualification rows = row := by
       simpa [hcheck, bind, Except.bind, pure, Except.pure] using checked
     have each k within := validated_prefix_sound params hcheck captured k within
-    exact ⟨rows, prepared, rowEq.symm, (each 0 (Nat.zero_le _)).1, fun k within => (each k within).2⟩
+    obtain ⟨length, positive, limit, cardinality, _⟩ := each 0 (Nat.zero_le _)
+    refine ⟨rows, prepared, rowEq.symm, length, positive, limit, cardinality, ?_⟩
+    intro k within
+    exact (each k within).2.2.2.2
 
 end CFDLeanFP.BurgersFE
