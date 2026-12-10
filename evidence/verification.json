@@ -543,9 +543,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 10393,
+    "roots": 10405,
     "unsafe_reached": [],
-    "visited": 72897
+    "visited": 72912
   },
   "source_modules": {
     "CFDLean": {
@@ -902,7 +902,7 @@
     },
     "CFDLean.Exec.FV.Contracts.ShadowEvidence": {
       "path": "CFDLean/Exec/FV/Contracts/ShadowEvidence.lean",
-      "sha256": "5516a9ca77cdfb3be76dea83869bc2681cbed1c1d1e87345b79d4ad9cc73ade3"
+      "sha256": "69faabf2bc800b118d535828ec8fece9642940dd5d163ed7138eb3f5fa8b59d7"
     },
     "CFDLean.Exec.FV.EulerCompatibility": {
       "path": "CFDLean/Exec/FV/EulerCompatibility.lean",
@@ -1834,7 +1834,7 @@
     },
     "CFDLean.Verification.ContractsShadow": {
       "path": "CFDLean/Verification/ContractsShadow.lean",
-      "sha256": "d8e78fef05d0a8cd6e602891a87e7c9538dcf0bdef2ee368ca6b2fa867926825"
+      "sha256": "a2388328ac261b06a2466b7c7c040b2a8c48f769be97bfe2739809478bf87ec7"
     },
     "CFDLean.Verification.FV1DNonuniformArrayChallenge": {
       "path": "CFDLean/Verification/FV1DNonuniformArrayChallenge.lean",
@@ -47326,6 +47326,37 @@
       "type": "{method : CFDLean.Exec.E1.Interval.Method} \u2192\n  {p : \u2115} \u2192\n    {dxWord : Float} \u2192\n      {budget : \u211a} \u2192\n        {initial : Array Float} \u2192\n          {initialPoints : Array \u2124} \u2192\n            {steps : List CFDLean.Exec.E1.Shadow.Step} \u2192\n              (dx : \u211a) \u2192\n                CFDLean.Exec.E1.value dxWord = some dx \u2192\n                  0 < dx \u2192\n                    (n : \u2115) \u2192\n                      (nonzero : NeZero n) \u2192\n                        (first : CFDLean.Exec.E1.Restart.Frame n initial) \u2192\n                          (center : Fin n \u2192 \u211a) \u2192\n                            initialPoints.size = n \u2227 center = CFDLean.Exec.E1.Shadow.decodeCenter\u271d n p initialPoints \u2192\n                              (initialReport : CFDLean.Exec.E1.Shadow.Prefix) \u2192\n                                initialReport.radius = dx * CFDLean.Exec.E1.Restart.ratDistance first.vec center \u2192\n                                  initialReport.nativeDistance =\n                                      dx * CFDLean.Exec.E1.Restart.ratDistance first.vec center \u2192\n                                    initialReport.total = initialReport.radius + initialReport.nativeDistance \u2192\n                                      initialReport.total \u2264 budget \u2192\n                                        (reports : List CFDLean.Exec.E1.Shadow.Prefix) \u2192\n                                          CFDLean.Exec.E1.Shadow.PrefixSound method p dxWord dx budget\n                                              (CFDLean.Exec.E1.Restart.real first.vec) initial center\n                                              initialReport.radius steps reports \u2192\n                                            CFDLean.Exec.E1.Shadow.Checked method p dxWord budget initial initialPoints\n                                              steps",
       "unsafe": false
     },
+    "CFDLean.Exec.E1.Shadow.Checked.mk.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Restart.real",
+        "CFDLean.Exec.E1.Shadow.Step",
+        "CFDLean.Exec.E1.Shadow.Prefix",
+        "CFDLean.Exec.E1.Restart.ratDistance",
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.decodeCenter",
+        "CFDLean.Exec.E1.Shadow.Prefix.total",
+        "CFDLean.Exec.E1.Restart.Frame",
+        "CFDLean.Exec.E1.Shadow.Checked",
+        "CFDLean.Exec.E1.Shadow.PrefixSound",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Shadow.Prefix.radius",
+        "CFDLean.Exec.E1.Restart.Frame.vec",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Shadow.Checked.mk",
+        "CFDLean.Exec.E1.Shadow.Prefix.nativeDistance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "name": "CFDLean.Exec.E1.Shadow.Checked.mk.congr_simp",
+      "raw_type": "\u2200 {method : CFDLean.Exec.E1.Interval.Method} {p : Nat} {dxWord : Float} {budget : Rat} {initial : Array Float}\n  {initialPoints : Array Int} {steps : List CFDLean.Exec.E1.Shadow.Step} (dx dx_1 : Rat) (e_dx : Eq dx dx_1)\n  (widthDecoded : Eq (CFDLean.Exec.E1.value dxWord) (some dx)) (positiveWidth : LT.lt (OfNat.ofNat 0) dx) (n : Nat)\n  (nonzero : NeZero n) (first first_1 : CFDLean.Exec.E1.Restart.Frame n initial) (e_first : Eq first first_1)\n  (center center_1 : Fin n \u2192 Rat) (e_center : Eq center center_1)\n  (centersDecoded : And (Eq initialPoints.size n) (Eq center (CFDLean.Exec.E1.Shadow.decodeCenter\u271d n p initialPoints)))\n  (initialReport initialReport_1 : CFDLean.Exec.E1.Shadow.Prefix) (e_initialReport : Eq initialReport initialReport_1)\n  (initialRadius : Eq initialReport.radius (HMul.hMul dx (CFDLean.Exec.E1.Restart.ratDistance first.vec center)))\n  (initialDistance :\n    Eq initialReport.nativeDistance (HMul.hMul dx (CFDLean.Exec.E1.Restart.ratDistance first.vec center)))\n  (initialTotal : Eq initialReport.total (HAdd.hAdd initialReport.radius initialReport.nativeDistance))\n  (initialBudget : LE.le initialReport.total budget) (reports reports_1 : List CFDLean.Exec.E1.Shadow.Prefix)\n  (e_reports : Eq reports reports_1)\n  (sound :\n    CFDLean.Exec.E1.Shadow.PrefixSound method p dxWord dx budget (CFDLean.Exec.E1.Restart.real first.vec) initial center\n      initialReport.radius steps reports),\n  Eq\n    { dx := dx, widthDecoded := widthDecoded, positiveWidth := positiveWidth, n := n, nonzero := nonzero,\n      first := first, center := center, centersDecoded := centersDecoded, initialReport := initialReport,\n      initialRadius := initialRadius, initialDistance := initialDistance, initialTotal := initialTotal,\n      initialBudget := initialBudget, reports := reports, sound := sound }\n    { dx := dx_1, widthDecoded := \u22ef, positiveWidth := \u22ef, n := n, nonzero := nonzero, first := first_1,\n      center := center_1, centersDecoded := \u22ef, initialReport := initialReport_1, initialRadius := \u22ef,\n      initialDistance := \u22ef, initialTotal := \u22ef, initialBudget := \u22ef, reports := reports_1, sound := \u22ef }",
+      "root": true,
+      "type": "\u2200 {method : CFDLean.Exec.E1.Interval.Method} {p : \u2115} {dxWord : Float} {budget : \u211a} {initial : Array Float}\n  {initialPoints : Array \u2124} {steps : List CFDLean.Exec.E1.Shadow.Step} (dx dx_1 : \u211a) (e_dx : dx = dx_1)\n  (widthDecoded : CFDLean.Exec.E1.value dxWord = some dx) (positiveWidth : 0 < dx) (n : \u2115) (nonzero : NeZero n)\n  (first first_1 : CFDLean.Exec.E1.Restart.Frame n initial) (e_first : first = first_1) (center center_1 : Fin n \u2192 \u211a)\n  (e_center : center = center_1)\n  (centersDecoded : initialPoints.size = n \u2227 center = CFDLean.Exec.E1.Shadow.decodeCenter\u271d n p initialPoints)\n  (initialReport initialReport_1 : CFDLean.Exec.E1.Shadow.Prefix) (e_initialReport : initialReport = initialReport_1)\n  (initialRadius : initialReport.radius = dx * CFDLean.Exec.E1.Restart.ratDistance first.vec center)\n  (initialDistance : initialReport.nativeDistance = dx * CFDLean.Exec.E1.Restart.ratDistance first.vec center)\n  (initialTotal : initialReport.total = initialReport.radius + initialReport.nativeDistance)\n  (initialBudget : initialReport.total \u2264 budget) (reports reports_1 : List CFDLean.Exec.E1.Shadow.Prefix)\n  (e_reports : reports = reports_1)\n  (sound :\n    CFDLean.Exec.E1.Shadow.PrefixSound method p dxWord dx budget (CFDLean.Exec.E1.Restart.real first.vec) initial center\n      initialReport.radius steps reports),\n  { dx := dx, widthDecoded := widthDecoded, positiveWidth := positiveWidth, n := n, nonzero := nonzero, first := first,\n      center := center, centersDecoded := centersDecoded, initialReport := initialReport,\n      initialRadius := initialRadius, initialDistance := initialDistance, initialTotal := initialTotal,\n      initialBudget := initialBudget, reports := reports, sound := sound } =\n    { dx := dx_1, widthDecoded := \u22ef, positiveWidth := \u22ef, n := n, nonzero := nonzero, first := first_1,\n      center := center_1, centersDecoded := \u22ef, initialReport := initialReport_1, initialRadius := \u22ef,\n      initialDistance := \u22ef, initialTotal := \u22ef, initialBudget := \u22ef, reports := reports_1, sound := \u22ef }",
+      "unsafe": false
+    },
     "CFDLean.Exec.E1.Shadow.Checked.mk.inj": {
       "axioms": [
         "propext",
@@ -55544,6 +55575,7 @@
         "CFDLean.Exec.E1.Shadow.Checked.n",
         "CFDLean.Exec.E1.Shadow.Checked.reports",
         "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.checked",
+        "CFDLean.Exec.E1.Restart.view",
         "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.initialPoints",
         "CFDLean.Exec.E1.Shadow.Checked.first",
         "CFDLean.Exec.E1.Restart.Frame.rats",
@@ -55560,6 +55592,7 @@
         "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.weightedDist",
         "CFDLean.Exec.E1.Shadow.PrefixSound",
         "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Restart.Frame.sameSize",
         "CFDLean.Exec.E1.Shadow.Prefix.radius",
         "CFDLean.Exec.E1.Restart.Frame.vec",
         "CFDLean.Exec.E1.value",
@@ -55569,9 +55602,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
       "name": "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.initial_weighted",
-      "raw_type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : Nat} {norm : CFDLean.Exec.E1.Shadow.NormClaim}\n  {budget : Rat} {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved),\n  And (Eq (Array.mapM CFDLean.Exec.E1.value initial) (some run.checked.first.rats))\n    (And (Eq (CFDLean.Exec.E1.value width) (some run.checked.dx))\n      (And\n        (LE.le\n          (HMul.hMul run.checked.dx.cast\n            (CFDLean.Time.l1Distance (CFDLean.Exec.E1.Restart.real run.checked.first.vec)\n              (CFDLean.Exec.E1.Restart.real run.checked.first.vec)))\n          run.checked.initialReport.total.cast)\n        (LE.le run.checked.initialReport.total budget)))",
+      "raw_type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : Nat} {norm : CFDLean.Exec.E1.Shadow.NormClaim}\n  {budget : Rat} {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved),\n  And (Eq (Array.mapM CFDLean.Exec.E1.value initial) (some run.checked.first.rats))\n    (And (Eq initial.size run.checked.n)\n      (And (Eq (CFDLean.Exec.E1.value width) (some run.checked.dx))\n        (And\n          (LE.le\n            (HMul.hMul run.checked.dx.cast\n              (CFDLean.Time.l1Distance (CFDLean.Exec.E1.Restart.real run.checked.first.vec)\n                (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view run.checked.n run.checked.first.rats))))\n            run.checked.initialReport.total.cast)\n          (LE.le run.checked.initialReport.total budget))))",
       "root": true,
-      "type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : \u2115} {norm : CFDLean.Exec.E1.Shadow.NormClaim} {budget : \u211a}\n  {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved),\n  Array.mapM CFDLean.Exec.E1.value initial = some run.checked.first.rats \u2227\n    CFDLean.Exec.E1.value width = some run.checked.dx \u2227\n      \u2191run.checked.dx *\n            CFDLean.Time.l1Distance (CFDLean.Exec.E1.Restart.real run.checked.first.vec)\n              (CFDLean.Exec.E1.Restart.real run.checked.first.vec) \u2264\n          \u2191run.checked.initialReport.total \u2227\n        run.checked.initialReport.total \u2264 budget",
+      "type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : \u2115} {norm : CFDLean.Exec.E1.Shadow.NormClaim} {budget : \u211a}\n  {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved),\n  Array.mapM CFDLean.Exec.E1.value initial = some run.checked.first.rats \u2227\n    initial.size = run.checked.n \u2227\n      CFDLean.Exec.E1.value width = some run.checked.dx \u2227\n        \u2191run.checked.dx *\n              CFDLean.Time.l1Distance (CFDLean.Exec.E1.Restart.real run.checked.first.vec)\n                (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view run.checked.n run.checked.first.rats)) \u2264\n            \u2191run.checked.initialReport.total \u2227\n          run.checked.initialReport.total \u2264 budget",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.matchesSaved": {
@@ -55969,6 +56002,7 @@
         "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.weightedDist",
         "CFDLean.Exec.E1.Shadow.PrefixSound",
         "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Restart.Frame.sameSize",
         "CFDLean.Exec.E1.Shadow.Prefix.radius",
         "CFDLean.Exec.E1.Restart.Frame.vec",
         "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.matchesSaved",
@@ -55980,23 +56014,33 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
       "name": "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.weighted_prefix",
-      "raw_type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : Nat} {norm : CFDLean.Exec.E1.Shadow.NormClaim}\n  {budget : Rat} {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved)\n  (prior : List (FV1DDriver.SavedStep Float)) (last : FV1DDriver.SavedStep Float)\n  (later : List (FV1DDriver.SavedStep Float)),\n  Eq saved.toList (HAppend.hAppend prior (List.cons last later)) \u2192\n    Exists fun times =>\n      Exists fun words =>\n        Exists fun report =>\n          And\n            (Eq (List.mapM (fun s => CFDLean.Exec.E1.value s.dt) (HAppend.hAppend prior (List.cons last List.nil)))\n              (some times))\n            (And (Eq last.number (HAdd.hAdd prior.length (OfNat.ofNat 1)))\n              (And (Eq (Array.mapM CFDLean.Exec.E1.value last.output) (some words))\n                (And (Eq (getElem? (List.cons run.checked.initialReport run.checked.reports) last.number) (some report))\n                  (And (Eq report.total (HAdd.hAdd report.radius report.nativeDistance))\n                    (And (LE.le report.total budget)\n                      (LE.le\n                        (HMul.hMul run.checked.dx.cast\n                          (CFDLean.Time.l1Distance\n                            (List.foldl (fun u dt => CFDLean.Exec.E1.Restart.realStep m run.checked.dx dt u)\n                              (CFDLean.Exec.E1.Restart.real run.checked.first.vec) times)\n                            (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view run.checked.n words))))\n                        report.total.cast))))))",
+      "raw_type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : Nat} {norm : CFDLean.Exec.E1.Shadow.NormClaim}\n  {budget : Rat} {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved)\n  (prior : List (FV1DDriver.SavedStep Float)) (last : FV1DDriver.SavedStep Float)\n  (later : List (FV1DDriver.SavedStep Float)),\n  Eq saved.toList (HAppend.hAppend prior (List.cons last later)) \u2192\n    Exists fun times =>\n      Exists fun words =>\n        Exists fun report =>\n          And\n            (Eq (List.mapM (fun s => CFDLean.Exec.E1.value s.dt) (HAppend.hAppend prior (List.cons last List.nil)))\n              (some times))\n            (And (Eq last.number (HAdd.hAdd prior.length (OfNat.ofNat 1)))\n              (And (Eq (Array.mapM CFDLean.Exec.E1.value last.output) (some words))\n                (And (Eq initial.size run.checked.n)\n                  (And (Eq last.output.size run.checked.n)\n                    (And\n                      (Eq (getElem? (List.cons run.checked.initialReport run.checked.reports) last.number)\n                        (some report))\n                      (And (Eq report.total (HAdd.hAdd report.radius report.nativeDistance))\n                        (And (LE.le report.total budget)\n                          (LE.le\n                            (HMul.hMul run.checked.dx.cast\n                              (CFDLean.Time.l1Distance\n                                (List.foldl (fun u dt => CFDLean.Exec.E1.Restart.realStep m run.checked.dx dt u)\n                                  (CFDLean.Exec.E1.Restart.real\n                                    (CFDLean.Exec.E1.Restart.view run.checked.n run.checked.first.rats))\n                                  times)\n                                (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view run.checked.n words))))\n                            report.total.cast))))))))",
       "root": true,
-      "type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : \u2115} {norm : CFDLean.Exec.E1.Shadow.NormClaim} {budget : \u211a}\n  {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved)\n  (prior : List (FV1DDriver.SavedStep Float)) (last : FV1DDriver.SavedStep Float)\n  (later : List (FV1DDriver.SavedStep Float)),\n  saved.toList = prior ++ last :: later \u2192\n    \u2203 times words report,\n      List.mapM (fun s => CFDLean.Exec.E1.value s.dt) (prior ++ [last]) = some times \u2227\n        last.number = prior.length + 1 \u2227\n          Array.mapM CFDLean.Exec.E1.value last.output = some words \u2227\n            (run.checked.initialReport :: run.checked.reports)[last.number]? = some report \u2227\n              report.total = report.radius + report.nativeDistance \u2227\n                report.total \u2264 budget \u2227\n                  \u2191run.checked.dx *\n                      CFDLean.Time.l1Distance\n                        (List.foldl (fun u dt => CFDLean.Exec.E1.Restart.realStep m run.checked.dx dt u)\n                          (CFDLean.Exec.E1.Restart.real run.checked.first.vec) times)\n                        (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view run.checked.n words)) \u2264\n                    \u2191report.total",
+      "type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : \u2115} {norm : CFDLean.Exec.E1.Shadow.NormClaim} {budget : \u211a}\n  {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved)\n  (prior : List (FV1DDriver.SavedStep Float)) (last : FV1DDriver.SavedStep Float)\n  (later : List (FV1DDriver.SavedStep Float)),\n  saved.toList = prior ++ last :: later \u2192\n    \u2203 times words report,\n      List.mapM (fun s => CFDLean.Exec.E1.value s.dt) (prior ++ [last]) = some times \u2227\n        last.number = prior.length + 1 \u2227\n          Array.mapM CFDLean.Exec.E1.value last.output = some words \u2227\n            initial.size = run.checked.n \u2227\n              last.output.size = run.checked.n \u2227\n                (run.checked.initialReport :: run.checked.reports)[last.number]? = some report \u2227\n                  report.total = report.radius + report.nativeDistance \u2227\n                    report.total \u2264 budget \u2227\n                      \u2191run.checked.dx *\n                          CFDLean.Time.l1Distance\n                            (List.foldl (fun u dt => CFDLean.Exec.E1.Restart.realStep m run.checked.dx dt u)\n                              (CFDLean.Exec.E1.Restart.real\n                                (CFDLean.Exec.E1.Restart.view run.checked.n run.checked.first.rats))\n                              times)\n                            (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view run.checked.n words)) \u2264\n                        \u2191report.total",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.weighted_prefix._proof_1_1": {
       "axioms": [
         "propext",
+        "Classical.choice",
         "Quot.sound"
       ],
-      "direct": [],
+      "direct": [
+        "CFDLean.Exec.E1.Shadow.Step",
+        "CFDLean.Exec.E1.Shadow.Checked.n",
+        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.checked",
+        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.initialPoints",
+        "CFDLean.Exec.E1.Shadow.NormClaim",
+        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.steps",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun"
+      ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
       "name": "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.weighted_prefix._proof_1_1",
-      "raw_type": "\u2200 (prior : List (FV1DDriver.SavedStep Float)) (last : FV1DDriver.SavedStep Float),\n  Eq last.number (HAdd.hAdd (OfNat.ofNat 1) prior.length) \u2192\n    Not (Eq last.number (HAdd.hAdd prior.length (OfNat.ofNat 1))) \u2192 False",
+      "raw_type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : Nat} {norm : CFDLean.Exec.E1.Shadow.NormClaim}\n  {budget : Rat} {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved)\n  (prior : List (FV1DDriver.SavedStep Float)) (last : FV1DDriver.SavedStep Float),\n  Eq last.number (HAdd.hAdd (OfNat.ofNat 1) prior.length) \u2192\n    Not (Eq last.number (HAdd.hAdd prior.length (OfNat.ofNat 1))) \u2192 False",
       "root": true,
-      "type": "\u2200 (prior : List (FV1DDriver.SavedStep Float)) (last : FV1DDriver.SavedStep Float),\n  last.number = 1 + prior.length \u2192 \u00aclast.number = prior.length + 1 \u2192 False",
+      "type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : \u2115} {norm : CFDLean.Exec.E1.Shadow.NormClaim} {budget : \u211a}\n  {initial : Array Float} {saved : Array (FV1DDriver.SavedStep Float)}\n  (run : CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m width p norm budget initial saved)\n  (prior : List (FV1DDriver.SavedStep Float)) (last : FV1DDriver.SavedStep Float),\n  last.number = 1 + prior.length \u2192 \u00aclast.number = prior.length + 1 \u2192 False",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Certification.Covers": {
@@ -60680,6 +60724,131 @@
       "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {step : \u211a \u2192 Array \u211d \u2192 Array \u211d} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {old : Array Float} {initial : Array \u211d} {box : Array CFDLean.Exec.E1.Interval.Dyadic}\n  {reports : List CFDLean.Exec.E1.Interval.Summary} (prior : List CFDLean.Exec.E1.Interval.Step)\n  (last : CFDLean.Exec.E1.Interval.Step) (later : List CFDLean.Exec.E1.Interval.Step),\n  CFDLean.Exec.E1.Interval.TraceSound a step limits old initial box (prior ++ last :: later) reports \u2192\n    \u2203 exactState words enclosure report,\n      CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory step initial (prior ++ [last]) = some exactState \u2227\n        reports[prior.length]? = some report \u2227\n          CFDLean.Exec.E1.Interval.ArrayRel (fun w q => CFDLean.Exec.E1.value w = some q) last.output words \u2227\n            CFDLean.Exec.E1.Interval.Enclosed enclosure exactState \u2227\n              words.size = exactState.size \u2227\n                report.width \u2264 limits.width \u2227\n                  report.error \u2264 limits.error \u2227\n                    \u2200 (i : \u2115) (hw : i < words.size) (hb : i < enclosure.size) (he : i < exactState.size),\n                      enclosure[i].hi - enclosure[i].lo \u2264 report.width \u2227 |\u2191words[i] - exactState[i]| \u2264 \u2191report.error",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Restart.real",
+        "CFDLean.Exec.E1.Restart.Failure.coefficientWords",
+        "CFDLean.Exec.E1.Shadow.Step",
+        "CFDLean.Exec.E1.Restart.CoefficientsOK",
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.makePrefix",
+        "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight._simp_1_6",
+        "CFDLean.Exec.E1.Shadow.Prefix",
+        "CFDLean.Exec.E1.Restart.ratDistance",
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.scan",
+        "CFDLean.Exec.E1.Restart.ensureShared",
+        "CFDLean.Exec.E1.Restart.shared",
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.decodeCenter",
+        "CFDLean.Exec.FV.Contracts.Certification.shadowCapacity",
+        "CFDLean.Exec.E1.Shadow.Failure.native",
+        "CFDLean.Exec.E1.Shadow.instDecidableEqNormClaim",
+        "CFDLean.Exec.E1.Restart.maxAbs",
+        "CFDLean.Exec.E1.Shadow.check._proof_1",
+        "CFDLean.Exec.E1.Shadow.NormClaim",
+        "CFDLean.Exec.E1.Shadow.check._proof_4",
+        "CFDLean.Exec.E1.Restart.Failure.invalidParameters",
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.ScanSound",
+        "CFDLean.Exec.E1.Shadow.check",
+        "_private.CFDLean.Exec.FV.Contracts.ShadowEvidence.0.CFDLean.Exec.E1.Shadow.scan.match_1.splitter",
+        "CFDLean.Exec.E1.Restart.instDecidableCoefficientsOK",
+        "CFDLean.Exec.E1.Shadow.check._proof_5",
+        "CFDLean.Exec.E1.Shadow.check._proof_8",
+        "CFDLean.Exec.E1.SSPRK3.kernelCoefficientWords",
+        "CFDLean.Exec.E1.Shadow.Rejection.mk",
+        "CFDLean.Exec.E1.Shadow.check._proof_3",
+        "CFDLean.Exec.E1.Restart.Failure",
+        "CFDLean.Exec.E1.Shadow.check._proof_6",
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.scan.match_1",
+        "CFDLean.Exec.E1.Shadow.Prefix.total",
+        "CFDLean.Exec.E1.Restart.decodeFrame",
+        "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight._proof_1_7",
+        "CFDLean.Exec.E1.Restart.Frame",
+        "CFDLean.Exec.E1.Shadow.Checked",
+        "CFDLean.Exec.E1.Shadow.Rejection",
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.weightedDist",
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.readCenter",
+        "CFDLean.Exec.E1.Shadow.Failure",
+        "CFDLean.Exec.E1.Restart.Failure.errorBudget",
+        "CFDLean.Exec.E1.Restart.Failure.nonfinite",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Restart.Failure.resourceLimit",
+        "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight._simp_1_5",
+        "CFDLean.Exec.E1.Shadow.check._proof_2",
+        "CFDLean.Exec.E1.Shadow.Failure.norm",
+        "CFDLean.Exec.E1.Restart.Frame.vec",
+        "CFDLean.Exec.E1.Shadow.NormClaim.weightedL1",
+        "CFDLean.Exec.E1.Shadow.check._proof_7",
+        "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight._simp_1_4",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Shadow.Checked.mk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight",
+      "raw_type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : Nat} {budget : Rat} {initial : Array Float}\n  {points : Array Int} {steps : Array CFDLean.Exec.E1.Shadow.Step}\n  {checked : CFDLean.Exec.E1.Shadow.Checked m p width budget initial points steps.toList},\n  Eq\n      (CFDLean.Exec.E1.Shadow.check m p CFDLean.Exec.E1.Shadow.NormClaim.weightedL1 width budget\n        CFDLean.Exec.E1.SSPRK3.kernelCoefficientWords initial points steps)\n      (Except.ok checked) \u2192\n    And (Eq (CFDLean.Exec.FV.Contracts.Certification.shadowCapacity p initial.size steps.size) true)\n      (Exists fun dx =>\n        And (Eq (CFDLean.Exec.E1.value width) (some dx))\n          (And (LT.lt (OfNat.ofNat 0) dx)\n            (And (LE.le (OfNat.ofNat 0) budget)\n              (And (LT.lt budget.num.natAbs (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 2048)))\n                (LT.lt budget.den (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 2048)))))))",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {width : Float} {p : \u2115} {budget : \u211a} {initial : Array Float} {points : Array \u2124}\n  {steps : Array CFDLean.Exec.E1.Shadow.Step}\n  {checked : CFDLean.Exec.E1.Shadow.Checked m p width budget initial points steps.toList},\n  CFDLean.Exec.E1.Shadow.check m p CFDLean.Exec.E1.Shadow.NormClaim.weightedL1 width budget\n        CFDLean.Exec.E1.SSPRK3.kernelCoefficientWords initial points steps =\n      Except.ok checked \u2192\n    CFDLean.Exec.FV.Contracts.Certification.shadowCapacity p initial.size steps.size = true \u2227\n      \u2203 dx,\n        CFDLean.Exec.E1.value width = some dx \u2227\n          0 < dx \u2227 0 \u2264 budget \u2227 budget.num.natAbs < 2 ^ 2048 \u2227 budget.den < 2 ^ 2048",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight._proof_1_7": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Shadow.Step"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight._proof_1_7",
+      "raw_type": "\u2200 {p : Nat} {budget : Rat} {initial : Array Float} {steps : Array CFDLean.Exec.E1.Shadow.Step},\n  And (LE.le (OfNat.ofNat 16) p)\n      (And (LE.le p (OfNat.ofNat 256))\n        (And (LE.le initial.size (OfNat.ofNat 4096))\n          (And (Not (Eq steps.isEmpty true))\n            (And (LE.le steps.size (OfNat.ofNat 4096))\n              (LE.le (HMul.hMul initial.size steps.size) (OfNat.ofNat 262144)))))) \u2192\n    Not (LT.lt (OfNat.ofNat 0) steps.size) \u2192 Not (Eq steps.size (OfNat.ofNat 0)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {budget : \u211a} {initial : Array Float} {steps : Array CFDLean.Exec.E1.Shadow.Step},\n  16 \u2264 p \u2227\n      p \u2264 256 \u2227 initial.size \u2264 4096 \u2227 \u00acsteps.isEmpty = true \u2227 steps.size \u2264 4096 \u2227 initial.size * steps.size \u2264 262144 \u2192\n    \u00ac0 < steps.size \u2192 \u00acsteps.size = 0 \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight._simp_1_4": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight._simp_1_4",
+      "raw_type": "\u2200 {p q : Prop}, Eq (Not (Or p q)) (And (Not p) (Not q))",
+      "root": true,
+      "type": "\u2200 {p q : Prop}, (\u00ac(p \u2228 q)) = (\u00acp \u2227 \u00acq)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight._simp_1_5": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight._simp_1_5",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b : \u03b1}, Eq (Not (LT.lt a b)) (LE.le b a)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b : \u03b1}, (\u00aca < b) = (b \u2264 a)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight._simp_1_6": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.shadowAccepted_preflight._simp_1_6",
+      "raw_type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b : \u03b1}, Eq (Not (LE.le a b)) (LT.lt b a)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b : \u03b1}, (\u00aca \u2264 b) = (b < a)",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.Certification.shadowCapacity": {
       "axioms": [],
       "direct": [],
@@ -60701,6 +60870,19 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.shadowCapacity.eq_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Certification.shadowCapacity"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.shadowCapacity.eq_1",
+      "raw_type": "\u2200 (precision cells count : Nat),\n  Eq (CFDLean.Exec.FV.Contracts.Certification.shadowCapacity precision cells count)\n    (((((((decide (LE.le (OfNat.ofNat 16) precision)).and (decide (LE.le precision (OfNat.ofNat 256)))).and\n                      (decide (LT.lt (OfNat.ofNat 0) cells))).and\n                  (decide (LE.le cells (OfNat.ofNat 4096)))).and\n              (decide (LT.lt (OfNat.ofNat 0) count))).and\n          (decide (LE.le count (OfNat.ofNat 4096)))).and\n      (decide (LE.le (HMul.hMul cells count) (OfNat.ofNat 262144))))",
+      "root": true,
+      "type": "\u2200 (precision cells count : \u2115),\n  CFDLean.Exec.FV.Contracts.Certification.shadowCapacity precision cells count =\n    (decide (16 \u2264 precision) && decide (precision \u2264 256) && decide (0 < cells) && decide (cells \u2264 4096) &&\n          decide (0 < count) &&\n        decide (count \u2264 4096) &&\n      decide (cells * count \u2264 262144))",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Certification.unavailableReason": {
       "axioms": [
@@ -285132,6 +285314,28 @@
       "type": "{n : \u2115} \u2192\n  [inst : NeZero n] \u2192\n    (method : CFDLean.Exec.E1.Interval.Method) \u2192\n      (p : \u2115) \u2192\n        (dxWord : Float) \u2192\n          (dx A budget : \u211a) \u2192\n            0 < dx \u2192\n              0 \u2264 A \u2192\n                \u2115 \u2192\n                  (before : Array Float) \u2192\n                    (center : Fin n \u2192 \u211a) \u2192\n                      (r : \u211a) \u2192\n                        (steps : List CFDLean.Exec.E1.Shadow.Step) \u2192\n                          Except CFDLean.Exec.E1.Shadow.Rejection\n                            { reports //\n                              CFDLean.Exec.E1.Shadow.ScanSound\u271d method p dxWord dx A budget before center r steps\n                                reports }",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.scan.congr_simp": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Shadow.Step",
+        "CFDLean.Exec.E1.Shadow.Prefix",
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.scan",
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.ScanSound",
+        "CFDLean.Exec.E1.Shadow.Rejection",
+        "CFDLean.Exec.E1.Interval.Method"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "name": "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.scan.congr_simp",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (method : CFDLean.Exec.E1.Interval.Method) (p : Nat) (dxWord : Float) (dx A budget : Rat)\n  (hdx : LT.lt (OfNat.ofNat 0) dx) (hA : LE.le (OfNat.ofNat 0) A) (k k_1 : Nat),\n  Eq k k_1 \u2192\n    \u2200 (before : Array Float) (center : Fin n \u2192 Rat) (r : Rat) (steps : List CFDLean.Exec.E1.Shadow.Step),\n      Eq (CFDLean.Exec.E1.Shadow.scan\u271d method p dxWord dx A budget hdx hA k before center r steps)\n        (CFDLean.Exec.E1.Shadow.scan\u271d method p dxWord dx A budget hdx hA k_1 before center r steps)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] (method : CFDLean.Exec.E1.Interval.Method) (p : \u2115) (dxWord : Float) (dx A budget : \u211a)\n  (hdx : 0 < dx) (hA : 0 \u2264 A) (k k_1 : \u2115),\n  k = k_1 \u2192\n    \u2200 (before : Array Float) (center : Fin n \u2192 \u211a) (r : \u211a) (steps : List CFDLean.Exec.E1.Shadow.Step),\n      CFDLean.Exec.E1.Shadow.scan\u271d method p dxWord dx A budget hdx hA k before center r steps =\n        CFDLean.Exec.E1.Shadow.scan\u271d method p dxWord dx A budget hdx hA k_1 before center r steps",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.scan.match_1": {
       "axioms": [],
       "direct": [],
@@ -289788,6 +289992,56 @@
       "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {n : \u2115} (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 {K : Set S},\n      Convex \u211d K \u2192\n        \u2200 {a b : \u211d},\n          0 \u2264 a \u2192\n            0 \u2264 b \u2192\n              a + b = 1 \u2192\n                \u2200 {u v : Fin n \u2192 S},\n                  (\u2200 (i : Fin n), u i \u2208 K) \u2192\n                    (\u2200 (i : Fin n), v i \u2208 K) \u2192 \u2200 (i : Fin n), CFDLean.Exec.FV.blend model a u b v i \u2208 K",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.FV.Contracts.ShadowEvidence.0.CFDLean.Exec.E1.Shadow.scan.match_1.eq_1": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.scan.match_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "name": "_private.CFDLean.Exec.FV.Contracts.ShadowEvidence.0.CFDLean.Exec.E1.Shadow.scan.match_1.eq_1",
+      "raw_type": "\u2200 (motive : Option Rat \u2192 Sort u_1) (h_1 : Eq none none \u2192 motive none)\n  (h_2 : (dt : Rat) \u2192 Eq none (some dt) \u2192 motive (some dt)),\n  Eq (CFDLean.Exec.E1.Shadow.scan.match_1\u271d motive none h_1 h_2) (h_1 \u22ef)",
+      "root": true,
+      "type": "\u2200 (motive : Option \u211a \u2192 Sort u_1) (h_1 : none = none \u2192 motive none) (h_2 : (dt : \u211a) \u2192 none = some dt \u2192 motive (some dt)),\n  (match timeDecoded : none with\n    | none => h_1 timeDecoded\n    | some dt => h_2 dt timeDecoded) =\n    h_1 \u22ef",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.ShadowEvidence.0.CFDLean.Exec.E1.Shadow.scan.match_1.eq_2": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.scan.match_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "name": "_private.CFDLean.Exec.FV.Contracts.ShadowEvidence.0.CFDLean.Exec.E1.Shadow.scan.match_1.eq_2",
+      "raw_type": "\u2200 (motive : Option Rat \u2192 Sort u_1) (dt : Rat) (h_1 : Eq (some dt) none \u2192 motive none)\n  (h_2 : (dt_1 : Rat) \u2192 Eq (some dt) (some dt_1) \u2192 motive (some dt_1)),\n  Eq (CFDLean.Exec.E1.Shadow.scan.match_1\u271d motive (some dt) h_1 h_2) (h_2 dt \u22ef)",
+      "root": true,
+      "type": "\u2200 (motive : Option \u211a \u2192 Sort u_1) (dt : \u211a) (h_1 : some dt = none \u2192 motive none)\n  (h_2 : (dt_1 : \u211a) \u2192 some dt = some dt_1 \u2192 motive (some dt_1)),\n  (match timeDecoded : some dt with\n    | none => h_1 timeDecoded\n    | some dt_1 => h_2 dt_1 timeDecoded) =\n    h_2 dt \u22ef",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.ShadowEvidence.0.CFDLean.Exec.E1.Shadow.scan.match_1.splitter": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.E1.ShadowBurgers.0.CFDLean.Exec.E1.Shadow.scan.match_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "name": "_private.CFDLean.Exec.FV.Contracts.ShadowEvidence.0.CFDLean.Exec.E1.Shadow.scan.match_1.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : Option \u211a \u2192 Sort u_1) \u2192\n  (x : Option \u211a) \u2192 (x = none \u2192 motive none) \u2192 ((dt : \u211a) \u2192 x = some dt \u2192 motive (some dt)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.ShadowEvidence.0.CFDLean.Exec.E1.Shadow.scan.match_1.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "name": "_private.CFDLean.Exec.FV.Contracts.ShadowEvidence.0.CFDLean.Exec.E1.Shadow.scan.match_1.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.CFDLean.Exec.FV.Contracts.ShadowEvidence.0.CFDLean.Exec.FV.Contracts.Certification.earliestShadowFailure": {
       "axioms": [
         "propext",
@@ -289941,6 +290195,7 @@
         "CFDLean.Exec.E1.Restart.stageWords",
         "CFDLean.Exec.E1.Restart.Record.stages",
         "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Restart.Frame.sameSize",
         "CFDLean.Exec.E1.Shadow.Prefix.radius",
         "CFDLean.Exec.E1.Restart.Frame.vec",
         "CFDLean.Exec.E1.Restart.Frame.decoded",
@@ -289951,9 +290206,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
       "name": "_private.CFDLean.Exec.FV.Contracts.ShadowEvidence.0.CFDLean.Exec.FV.Contracts.Certification.saved_prefix_bound",
-      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] {m : CFDLean.Exec.E1.Interval.Method} {p k : Nat} {width : Float} {dx budget r : Rat}\n  {q : Fin n \u2192 Real} {center : Fin n \u2192 Rat} {before : Array Float} (prior : List (FV1DDriver.SavedStep Float))\n  (last : FV1DDriver.SavedStep Float) (later : List (FV1DDriver.SavedStep Float))\n  {steps : List CFDLean.Exec.E1.Shadow.Step} {reports : List CFDLean.Exec.E1.Shadow.Prefix},\n  CFDLean.Exec.FV.Contracts.Certification.ShadowMatches m width k before (HAppend.hAppend prior (List.cons last later))\n      steps \u2192\n    CFDLean.Exec.E1.Shadow.PrefixSound m p width dx budget q before center r steps reports \u2192\n      Exists fun times =>\n        Exists fun words =>\n          Exists fun report =>\n            And\n              (Eq (List.mapM (fun s => CFDLean.Exec.E1.value s.dt) (HAppend.hAppend prior (List.cons last List.nil)))\n                (some times))\n              (And (Eq last.number (HAdd.hAdd k prior.length))\n                (And (Eq (Array.mapM CFDLean.Exec.E1.value last.output) (some words))\n                  (And (Eq (getElem? reports prior.length) (some report))\n                    (And (Eq report.total (HAdd.hAdd report.radius report.nativeDistance))\n                      (And (LE.le report.total budget)\n                        (LE.le\n                          (HMul.hMul dx.cast\n                            (CFDLean.Time.l1Distance\n                              (List.foldl (fun u dt => CFDLean.Exec.E1.Restart.realStep m dx dt u) q times)\n                              (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view n words))))\n                          report.total.cast))))))",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] {m : CFDLean.Exec.E1.Interval.Method} {p k : Nat} {width : Float} {dx budget r : Rat}\n  {q : Fin n \u2192 Real} {center : Fin n \u2192 Rat} {before : Array Float} (prior : List (FV1DDriver.SavedStep Float))\n  (last : FV1DDriver.SavedStep Float) (later : List (FV1DDriver.SavedStep Float))\n  {steps : List CFDLean.Exec.E1.Shadow.Step} {reports : List CFDLean.Exec.E1.Shadow.Prefix},\n  CFDLean.Exec.FV.Contracts.Certification.ShadowMatches m width k before (HAppend.hAppend prior (List.cons last later))\n      steps \u2192\n    CFDLean.Exec.E1.Shadow.PrefixSound m p width dx budget q before center r steps reports \u2192\n      Exists fun times =>\n        Exists fun words =>\n          Exists fun report =>\n            And\n              (Eq (List.mapM (fun s => CFDLean.Exec.E1.value s.dt) (HAppend.hAppend prior (List.cons last List.nil)))\n                (some times))\n              (And (Eq last.number (HAdd.hAdd k prior.length))\n                (And (Eq (Array.mapM CFDLean.Exec.E1.value last.output) (some words))\n                  (And (Eq last.output.size n)\n                    (And (Eq (getElem? reports prior.length) (some report))\n                      (And (Eq report.total (HAdd.hAdd report.radius report.nativeDistance))\n                        (And (LE.le report.total budget)\n                          (LE.le\n                            (HMul.hMul dx.cast\n                              (CFDLean.Time.l1Distance\n                                (List.foldl (fun u dt => CFDLean.Exec.E1.Restart.realStep m dx dt u) q times)\n                                (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view n words))))\n                            report.total.cast)))))))",
       "root": true,
-      "type": "\u2200 {n : \u2115} [inst : NeZero n] {m : CFDLean.Exec.E1.Interval.Method} {p k : \u2115} {width : Float} {dx budget r : \u211a}\n  {q : Fin n \u2192 \u211d} {center : Fin n \u2192 \u211a} {before : Array Float} (prior : List (FV1DDriver.SavedStep Float))\n  (last : FV1DDriver.SavedStep Float) (later : List (FV1DDriver.SavedStep Float))\n  {steps : List CFDLean.Exec.E1.Shadow.Step} {reports : List CFDLean.Exec.E1.Shadow.Prefix},\n  CFDLean.Exec.FV.Contracts.Certification.ShadowMatches m width k before (prior ++ last :: later) steps \u2192\n    CFDLean.Exec.E1.Shadow.PrefixSound m p width dx budget q before center r steps reports \u2192\n      \u2203 times words report,\n        List.mapM (fun s => CFDLean.Exec.E1.value s.dt) (prior ++ [last]) = some times \u2227\n          last.number = k + prior.length \u2227\n            Array.mapM CFDLean.Exec.E1.value last.output = some words \u2227\n              reports[prior.length]? = some report \u2227\n                report.total = report.radius + report.nativeDistance \u2227\n                  report.total \u2264 budget \u2227\n                    \u2191dx *\n                        CFDLean.Time.l1Distance\n                          (List.foldl (fun u dt => CFDLean.Exec.E1.Restart.realStep m dx dt u) q times)\n                          (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view n words)) \u2264\n                      \u2191report.total",
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] {m : CFDLean.Exec.E1.Interval.Method} {p k : \u2115} {width : Float} {dx budget r : \u211a}\n  {q : Fin n \u2192 \u211d} {center : Fin n \u2192 \u211a} {before : Array Float} (prior : List (FV1DDriver.SavedStep Float))\n  (last : FV1DDriver.SavedStep Float) (later : List (FV1DDriver.SavedStep Float))\n  {steps : List CFDLean.Exec.E1.Shadow.Step} {reports : List CFDLean.Exec.E1.Shadow.Prefix},\n  CFDLean.Exec.FV.Contracts.Certification.ShadowMatches m width k before (prior ++ last :: later) steps \u2192\n    CFDLean.Exec.E1.Shadow.PrefixSound m p width dx budget q before center r steps reports \u2192\n      \u2203 times words report,\n        List.mapM (fun s => CFDLean.Exec.E1.value s.dt) (prior ++ [last]) = some times \u2227\n          last.number = k + prior.length \u2227\n            Array.mapM CFDLean.Exec.E1.value last.output = some words \u2227\n              last.output.size = n \u2227\n                reports[prior.length]? = some report \u2227\n                  report.total = report.radius + report.nativeDistance \u2227\n                    report.total \u2264 budget \u2227\n                      \u2191dx *\n                          CFDLean.Time.l1Distance\n                            (List.foldl (fun u dt => CFDLean.Exec.E1.Restart.realStep m dx dt u) q times)\n                            (CFDLean.Exec.E1.Restart.real (CFDLean.Exec.E1.Restart.view n words)) \u2264\n                        \u2191report.total",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.Contracts.ShadowEvidence.0.CFDLean.Exec.FV.Contracts.Certification.saved_prefix_bound._proof_1_2": {
@@ -308465,10 +308720,12 @@
         "CFDLean.Exec.E1.Shadow.Prefix",
         "CFDLean.Exec.FV.Contracts.Certification.ShadowCenters",
         "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_1",
+        "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_10",
         "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.initialPoints",
         "CFDLean.Exec.E1.Shadow.Failure.native",
         "CFDLean.Exec.E1.Shadow.NormClaim",
         "CFDLean.Exec.E1.Restart.Failure.shape",
+        "CFDLean.Exec.E1.Restart.Failure.invalidParameters",
         "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_4",
         "CFDLean.Exec.FV.Contracts.Certification.ShadowCenters.internal",
         "CFDLean.Exec.FV.Contracts.Certification.ShadowCenters.external",
@@ -308677,50 +308934,6 @@
       "type": null,
       "unsafe": null
     },
-    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_20._boxed_const_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsShadow",
-      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_20._boxed_const_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_20._boxed_const_2": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsShadow",
-      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_20._boxed_const_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_20._boxed_const_3": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsShadow",
-      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_20._boxed_const_3",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_20._boxed_const_4": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsShadow",
-      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_20._boxed_const_4",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_21": {
       "axioms": [],
       "direct": [],
@@ -308749,6 +308962,50 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsShadow",
       "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_23",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_23._boxed_const_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsShadow",
+      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_23._boxed_const_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_23._boxed_const_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsShadow",
+      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_23._boxed_const_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_23._boxed_const_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsShadow",
+      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_23._boxed_const_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_23._boxed_const_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsShadow",
+      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_23._boxed_const_4",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -308809,12 +309066,45 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_29": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsShadow",
+      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_29",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_3": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsShadow",
       "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_30": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsShadow",
+      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_30",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_31": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsShadow",
+      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._closed_31",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -308921,14 +309211,14 @@
       "type": "{\u03b1 : Type u} \u2192\n  {motive : Option \u03b1 \u2192 Sort u_1} \u2192\n    (t : Option \u03b1) \u2192 ((val : \u03b1) \u2192 motive (some val)) \u2192 (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
       "unsafe": false
     },
-    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._sparseCasesOn_8": {
+    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._sparseCasesOn_10": {
       "axioms": [
         "propext"
       ],
       "direct": [],
       "kind": "definition",
       "module": "CFDLean.Verification.ContractsShadow",
-      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._sparseCasesOn_8",
+      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._sparseCasesOn_10",
       "raw_type": null,
       "root": true,
       "type": "{\u03b5 : Type u} \u2192\n  {\u03b1 : Type v} \u2192\n    {motive : Except \u03b5 \u03b1 \u2192 Sort u_1} \u2192\n      (t : Except \u03b5 \u03b1) \u2192 ((a : \u03b1) \u2192 motive (Except.ok a)) \u2192 (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
@@ -308949,6 +309239,27 @@
       "type": "(motive : Option (Array \u2115) \u2192 Sort u_1) \u2192\n  (x : Option (Array \u2115)) \u2192 ((last : Array \u2115) \u2192 motive (some last)) \u2192 ((x : Option (Array \u2115)) \u2192 motive x) \u2192 motive x",
       "unsafe": false
     },
+    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_10": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._sparseCasesOn_10",
+        "CFDLean.Exec.E1.Shadow.Rejection",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Shadow.NormClaim.weightedL1",
+        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsShadow",
+      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_10",
+      "raw_type": null,
+      "root": true,
+      "type": "(m : CFDLean.Exec.E1.Interval.Method) \u2192\n  (initial : Array Float) \u2192\n    (saved : Array (FV1DDriver.SavedStep Float)) \u2192\n      (budget : \u211a) \u2192\n        (motive :\n            Except CFDLean.Exec.E1.Shadow.Rejection\n                (CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m (1 / 4) 32\n                  CFDLean.Exec.E1.Shadow.NormClaim.weightedL1 budget initial saved) \u2192\n              Sort u_1) \u2192\n          (x :\n              Except CFDLean.Exec.E1.Shadow.Rejection\n                (CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m (1 / 4) 32\n                  CFDLean.Exec.E1.Shadow.NormClaim.weightedL1 budget initial saved)) \u2192\n            ((run :\n                  CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m (1 / 4) 32\n                    CFDLean.Exec.E1.Shadow.NormClaim.weightedL1 budget initial saved) \u2192\n                motive (Except.ok run)) \u2192\n              ((x :\n                    Except CFDLean.Exec.E1.Shadow.Rejection\n                      (CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m (1 / 4) 32\n                        CFDLean.Exec.E1.Shadow.NormClaim.weightedL1 budget initial saved)) \u2192\n                  motive x) \u2192\n                motive x",
+      "unsafe": false
+    },
     "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_4": {
       "axioms": [
         "propext"
@@ -308961,10 +309272,25 @@
       "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_4",
       "raw_type": null,
       "root": true,
-      "type": "(motive : Option \u2115 \u2192 Sort u_1) \u2192\n  (x : Option \u2115) \u2192 ((past : \u2115) \u2192 motive (some past)) \u2192 ((x : Option \u2115) \u2192 motive x) \u2192 motive x",
+      "type": "(motive : Option (FV1DDriver.SavedStep Float) \u2192 Sort u_1) \u2192\n  (x : Option (FV1DDriver.SavedStep Float)) \u2192\n    ((firstSaved : FV1DDriver.SavedStep Float) \u2192 motive (some firstSaved)) \u2192\n      ((x : Option (FV1DDriver.SavedStep Float)) \u2192 motive x) \u2192 motive x",
       "unsafe": false
     },
     "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_6": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._sparseCasesOn_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsShadow",
+      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_6",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : Option \u2115 \u2192 Sort u_1) \u2192\n  (x : Option \u2115) \u2192 ((past : \u2115) \u2192 motive (some past)) \u2192 ((x : Option \u2115) \u2192 motive x) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_8": {
       "axioms": [
         "propext"
       ],
@@ -308974,31 +309300,10 @@
       ],
       "kind": "definition",
       "module": "CFDLean.Verification.ContractsShadow",
-      "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_6",
-      "raw_type": null,
-      "root": true,
-      "type": "(motive : Option CFDLean.Exec.E1.Shadow.Prefix \u2192 Sort u_1) \u2192\n  (x : Option CFDLean.Exec.E1.Shadow.Prefix) \u2192\n    ((final : CFDLean.Exec.E1.Shadow.Prefix) \u2192 motive (some final)) \u2192\n      ((x : Option CFDLean.Exec.E1.Shadow.Prefix) \u2192 motive x) \u2192 motive x",
-      "unsafe": false
-    },
-    "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_8": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.E1.Shadow.Rejection",
-        "CFDLean.Exec.E1.Interval.Method",
-        "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture._sparseCasesOn_8",
-        "CFDLean.Exec.E1.Shadow.NormClaim.weightedL1",
-        "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.ContractsShadow",
       "name": "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.checkFixture.match_8",
       "raw_type": null,
       "root": true,
-      "type": "(m : CFDLean.Exec.E1.Interval.Method) \u2192\n  (initial : Array Float) \u2192\n    (saved : Array (FV1DDriver.SavedStep Float)) \u2192\n      (budget : \u211a) \u2192\n        (motive :\n            Except CFDLean.Exec.E1.Shadow.Rejection\n                (CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m (1 / 4) 32\n                  CFDLean.Exec.E1.Shadow.NormClaim.weightedL1 budget initial saved) \u2192\n              Sort u_1) \u2192\n          (x :\n              Except CFDLean.Exec.E1.Shadow.Rejection\n                (CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m (1 / 4) 32\n                  CFDLean.Exec.E1.Shadow.NormClaim.weightedL1 budget initial saved)) \u2192\n            ((run :\n                  CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m (1 / 4) 32\n                    CFDLean.Exec.E1.Shadow.NormClaim.weightedL1 budget initial saved) \u2192\n                motive (Except.ok run)) \u2192\n              ((x :\n                    Except CFDLean.Exec.E1.Shadow.Rejection\n                      (CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun m (1 / 4) 32\n                        CFDLean.Exec.E1.Shadow.NormClaim.weightedL1 budget initial saved)) \u2192\n                  motive x) \u2192\n                motive x",
+      "type": "(motive : Option CFDLean.Exec.E1.Shadow.Prefix \u2192 Sort u_1) \u2192\n  (x : Option CFDLean.Exec.E1.Shadow.Prefix) \u2192\n    ((final : CFDLean.Exec.E1.Shadow.Prefix) \u2192 motive (some final)) \u2192\n      ((x : Option CFDLean.Exec.E1.Shadow.Prefix) \u2192 motive x) \u2192 motive x",
       "unsafe": false
     },
     "_private.CFDLean.Verification.ContractsShadow.0.CFDLean.Verification.ContractsShadow.controls": {
