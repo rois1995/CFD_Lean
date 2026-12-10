@@ -2918,6 +2918,10 @@ def main(record_raw_types=False):
         subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_manifest_replay.py"),
                         str(ROOT / ".lake/build/bin/fv1d"), "--fp2"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
+        fp3_revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/fp3_ssprk3_oracle.py"),
+                        str(ROOT / ".lake/build/bin/fv1d"), fp3_revision], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
     result = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "KernelAudit.lean"],
                             env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (evidence / "kernel-inventory.log").write_text(result.stdout)
@@ -3598,7 +3602,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / item for item in (C2M_DRIVER_PATCH, C2M_CLAIMS, "evidence/CONTRACTS/c2m-legacy-replay.json",
                                           "benchmarks/ReviewCases/contracts_manifest_replay.py",
                                           "benchmarks/ReviewCases/FP2FEFixture.lean",
-                                          "benchmarks/ReviewCases/fp2_fe_oracle.py"))
+                                          "benchmarks/ReviewCases/fp2_fe_oracle.py", "benchmarks/ReviewCases/fp3_ssprk3_oracle.py"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
     files.append(ROOT / "reviews/CONTRACTS/FP2-RUN-Contract-Freeze.md")
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
@@ -3618,7 +3622,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP2-Contract-Freeze.md",
         "reviews/CONTRACTS/FP2-Acceptance.md", "reviews/CONTRACTS/FP2-Local-Statement-Review.md", "reviews/CONTRACTS/FP2-Trajectory-Statement-Review.md",
         "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json", "fp/comparator/FP2-trajectory.json", "fp/comparator/FP2-run.json",
-        "fp/comparator/FP3-blend.json", "fp/comparator/FP3-step.json",
+        "fp/comparator/FP3-blend.json", "fp/comparator/FP3-step.json", "fp/comparator/FP3-trajectory.json",
         "reviews/CONTRACTS/FP3-Contract-Freeze.md",
         ".github/workflows/fp-verification.yml"))
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)

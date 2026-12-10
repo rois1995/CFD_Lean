@@ -386,4 +386,103 @@ theorem step_bound {n : Nat} [NeZero n] {old : Array Float} {u : Fin n → ℚ}
   simpa only [localBudget, Rat.cast_add, Rat.cast_mul, Rat.cast_div, Rat.cast_pow, Rat.cast_ofNat] using bound
 
 
+theorem DecodedCells.unique {n : Nat} {words : Array Float} {q r : Fin n → ℚ}
+    (hq : DecodedCells words q) (hr : DecodedCells words r) : q = r := by
+  funext i
+  exact Option.some.inj ((hq.word i).symm.trans (hr.word i))
+
+/-- The box and weighted error bound hold at every prefix of the decoded SSPRK3 schedule. -/
+theorem ssprk3_trajectory_prefix {n : Nat} [NeZero n] {width : Float} {d A T B₀ : ℚ}
+    (steps K : Nat) (count : steps ≤ K) (native : Nat → Array Float) (dt : Nat → Float)
+    (times : Nat → ℚ) (initial : Fin n → ℚ)
+    (inputDecoded : DecodedCells (native 0) initial) (initialBound : ∀ i, |initial i| ≤ B₀)
+    (w : E1.value width = some d) (hd : 0 < d) (hA : 0 ≤ A) (nonnegCap : 0 ≤ T)
+    (schedule : ∀ j < steps, E1.value (dt j) = some (times j) ∧ 0 ≤ times j ∧ times j ≤ T)
+    (observed : ∀ j < steps,
+      native (j+1) = (observe width (dt j) (native j) (stageBudgets A d T)).output)
+    (feSafe : (forwardEuler A d T).peak ≤ maxFinite)
+    (midSafe : (blendBound A (3/4) (1/4)).peak ≤ maxFinite)
+    (endSafe : (blendBound A thirdQ twoThirdsQ).peak ≤ maxFinite)
+    (cap : 4*A*T ≤ d) (retained : B₀ + (K : ℚ)*stageGrowth A d T ≤ A)
+    (words : kernelCoefficientWords = coefficientWords) (k : Nat) (within : k ≤ steps) :
+    let exactState := exactTrajectory (d : ℝ) (fun j => (times j : ℝ)) (Restart.real initial) k
+    ∃ qs : Fin n → ℚ, DecodedCells (native k) qs ∧
+      (∀ i, |qs i| ≤ B₀ + (k : ℚ)*stageGrowth A d T) ∧
+      exactState ∈ Box n (B₀ : ℝ) ∧
+      (d : ℝ) * Time.l1Distance (Restart.real qs) exactState ≤
+        (k : ℝ) * n * (d : ℝ) * (localBudget A (stageBudgets A d T) : ℝ) := by
+  let G := stageGrowth A d T
+  let b := stageBudgets A d T
+  let M (j : Nat) : ℚ := B₀ + (j : ℚ)*G
+  have B₀_nonneg : 0 ≤ B₀ :=
+    (abs_nonneg (initial ⟨0, Nat.pos_of_ne_zero (NeZero.ne n)⟩)).trans (initialBound _)
+  have G_nonneg : 0 ≤ G := by
+    change 0 ≤ 3*(forwardEuler A d T).error+(blendBound A (3/4) (1/4)).error+
+        (blendBound A thirdQ twoThirdsQ).error
+    exact add_nonneg
+      (add_nonneg (mul_nonneg (by decide) (error_nonneg hA hd nonnegCap)) (blend_error_nonneg hA))
+      (blend_error_nonneg hA)
+  have M_nonneg (j : Nat) : 0 ≤ M j := add_nonneg B₀_nonneg (mul_nonneg (by positivity) G_nonneg)
+  have M_le (j : Nat) (hj : j ≤ steps) : M j ≤ A := by
+    have cast : (j : ℚ) ≤ K := by exact_mod_cast hj.trans count
+    exact (add_le_add (le_refl B₀) (mul_le_mul_of_nonneg_right cast G_nonneg)).trans retained
+  have advance (j : Nat) (hj : j < steps) (q : Fin n → ℚ) (dec : DecodedCells (native j) q)
+      (amp : ∀ i, |q i| ≤ M j) :
+      ∃ r : Fin n → ℚ, DecodedCells (native (j+1)) r ∧ (∀ i, |r i| ≤ M (j+1)) ∧
+        (d : ℝ) * Time.l1Distance (Restart.real r) (Restart.realStep .ssprk3 d (times j) (Restart.real q)) ≤
+          (n : ℝ) * (d : ℝ) * (localBudget A b : ℝ) := by
+    obtain ⟨hdt, t0, tCap⟩ := schedule j hj
+    have growth : M j+G = M (j+1) := by simp only [M, Nat.cast_add, Nat.cast_one]; ring
+    obtain ⟨_, _, _, _, out, _, _, _, _, outDec, _, _, _, _, outAmp, error⟩ :=
+      step_bound dec amp (M_nonneg j) hA nonnegCap w hdt t0 tCap hd feSafe midSafe endSafe cap
+        (by rw [growth]; exact M_le (j+1) hj) words
+    refine ⟨out, ?_, ?_, error⟩
+    · simpa only [observed j hj] using outDec
+    · intro i
+      simpa only [← growth] using outAmp i
+  have all (j : Nat) (hj : j ≤ steps) : ∃ q : Fin n → ℚ, DecodedCells (native j) q ∧ ∀ i, |q i| ≤ M j := by
+    induction j with
+    | zero => exact ⟨initial, inputDecoded, fun i => by simpa [M] using initialBound i⟩
+    | succ j ih =>
+      obtain ⟨q, dec, amp⟩ := ih (Nat.le_of_succ_le hj)
+      obtain ⟨r, dec', amp', _⟩ := advance j hj q dec amp
+      exact ⟨r, dec', amp'⟩
+  choose! q decoded bounds using all
+  have initialEq : q 0 = initial := (decoded 0 (Nat.zero_le _)).unique inputDecoded
+  have tCFL (j : Nat) (hj : j < steps) : 4*A*times j ≤ d :=
+    (mul_le_mul_of_nonneg_left (schedule j hj).2.2 (by positivity)).trans cap
+  have box (j : Nat) (hj : j ≤ steps) : Restart.real (q j) ∈ Box n (A : ℝ) :=
+    Restart.shared_real (fun i => (bounds j hj i).trans (M_le j hj))
+  have localError (j : Nat) (hj : j < steps) :
+      (d : ℝ) * Time.l1Distance (Restart.real (q (j+1)))
+        (ssprk3Step (finGrid n) (d : ℝ) (times j : ℝ) (Restart.real (q j))) ≤
+        (n : ℝ) * (d : ℝ) * (localBudget A b : ℝ) := by
+    obtain ⟨r, next, _, error⟩ := advance j hj (q j) (decoded j hj.le) (bounds j hj.le)
+    rw [(decoded (j+1) hj).unique next]
+    exact error
+  have error := SSPRK3.propagation_bound (n := n) (A := (A : ℝ)) (dx := (d : ℝ))
+    (by exact_mod_cast hd) (by exact_mod_cast hA) (fun j => (times j : ℝ)) (fun j => Restart.real (q j))
+    (fun _ => (localBudget A b : ℝ)) steps
+    (fun j hj => ⟨by exact_mod_cast (schedule j hj).2.1, by exact_mod_cast tCFL j hj⟩)
+    box localError k within
+  have initial_le : B₀ ≤ A := (by simpa [M] using M_le 0 (Nat.zero_le steps))
+  have exactBox (j : Nat) (hj : j ≤ steps) :
+      exactTrajectory (d : ℝ) (fun j => (times j : ℝ)) (Restart.real initial) j ∈ Box n (B₀ : ℝ) := by
+    induction j with
+    | zero => exact Restart.shared_real initialBound
+    | succ j ih =>
+      have nonnegative := (schedule j hj).2.1
+      have cfl : 4*B₀*times j ≤ d := by
+        have h := mul_le_mul_of_nonneg_right initial_le nonnegative
+        linarith [tCFL j hj]
+      exact ssprk3Step_mem_sharedBox (finGrid n) (dx := (d : ℝ)) (dt := (times j : ℝ))
+        (A := (B₀ : ℝ)) (by exact_mod_cast hd)
+        (by exact_mod_cast nonnegative) (by exact_mod_cast B₀_nonneg) (by exact_mod_cast cfl)
+        (ih (Nat.le_of_succ_le hj))
+  refine ⟨q k, decoded k within, bounds k within, exactBox k within, ?_⟩
+  have h := error.2
+  rw [initialEq] at h
+  simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h
+  exact h.trans_eq (by ring)
+
 end CFDLeanFP.BurgersFE
