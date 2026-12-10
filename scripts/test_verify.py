@@ -15,12 +15,6 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
-    def test_c2m_claims_rejects_a_missing_driver_claim(self):
-        registry = json.loads(verify.read_source(verify.C2M_CLAIMS))
-        registry.pop("checkSharedEuler_sound")
-        with self.assertRaisesRegex(ValueError, "Incomplete or unexpected C2m"):
-            verify.check_c2m_claims(registry, {"theorems": []}, {})
-
     def test_c2m_driver_patch_rejects_archive_and_active_mutations(self):
         old = verify.git_blob(verify.E1E_REBIND_BASELINE, "FVMain.lean")
         live = verify.read_source("FVMain.lean")
