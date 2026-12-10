@@ -1,0 +1,56 @@
+{
+  "scope": "specifications/CONTRACTS-FP3-run-amendment-proposal.md",
+  "status": "proposed",
+  "fp3_proof_candidate": "97e404869a34b5b03fdd540b0079c552e40f4816",
+  "source": {
+    "path": "FV1DUnifiedDriver.lean",
+    "baseline_revision": "5ee4b66094dcc10b5c5025dcc8a33a9b48f02ccb",
+    "baseline_sha256": "e459759ffc1d9e0b03e9c14b04a2f7d571b3408575101a8a13dd9063ed46f19a",
+    "candidate_sha256": "43eb54e641a84b5b49affb3129889b22ecb61464446675991a6abc93b7293e62",
+    "patch": "specifications/CONTRACTS-FP3-run-FV1D-driver.patch",
+    "patch_sha256": "100b5d791ca96e040b21006c405b4dfe637d97802bfe4404695fbaa9661e1514"
+  },
+  "results": [
+    {
+      "id": "FP3-RUN-CAPTURE",
+      "principles": [
+        2,
+        7,
+        9,
+        11,
+        14
+      ],
+      "claim": "The successful existing callback receives the pure SSPRK3 output of the one executed step, with the original input, number and decoded timestep.",
+      "planned_declarations": [
+        "FV1DDriver.evolveStep_pure_callback"
+      ]
+    },
+    {
+      "id": "FP3-RUN-CHECK",
+      "principles": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        14,
+        18
+      ],
+      "claim": "Every accepted serialized prefix binds the exact decoded data, the shared Burgers SSPRK3 trajectory and the proved weighted-L1 error.",
+      "planned_declarations": [
+        "CFDLeanFP.BurgersFE.ssprk3_manifest_sound"
+      ]
+    },
+    {
+      "id": "FP3-RUN-QUALIFY",
+      "principles": [
+        11,
+        12,
+        14,
+        18
+      ],
+      "claim": "Native issuance requires the method-specific reviewed executable qualification. The common run and strict truncation controls replay using the three scoped methods.",
+      "planned_declarations": []
+    }
+  ]
+}
