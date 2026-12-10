@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-C4-proposal.md",
-  "status": "implementation pending independent acceptance",
+  "status": "accepted",
   "baseline": "7570d34f2f74d96f8a99807d0dff8e6f238e00f3",
   "results": [
     {
@@ -16,7 +16,13 @@
         16,
         17
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual_eq",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step_eq",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.scatter_split",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.cast_step",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.zero_diffusion_and_source"
+      ]
     },
     {
       "id": "C4-BALANCE",
@@ -28,7 +34,10 @@
         10,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.face_scatter_balance",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.balance"
+      ]
     },
     {
       "id": "C4-CFL",
@@ -40,9 +49,28 @@
         11,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convex_form",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.joint_weights",
+        "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.interval"
+      ]
     }
   ],
   "freeze_record": "reviews/CONTRACTS/C4-Contract-Freeze.md",
-  "reviewed_proposal_revision": "33e34748d03254a5790ed7ce16b3eae4a0e5498a"
+  "reviewed_proposal_revision": "33e34748d03254a5790ed7ce16b3eae4a0e5498a",
+  "implementation_revision": "9913d505fc1f5d578d220aac8fff55860aa57fc0",
+  "raw_type_sha256": {
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.residual_eq": "6cd743dd48bd3727eaefd85930f9d4acfe3cadd990ec1f0f3dfbcf981a9cec11",
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.step_eq": "09a37bfc57126a58374ef88473c5f06ed43fef4ebcbacc6e6704d6c323d1ab28",
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.scatter_split": "69691ec8f7be4f75dce0e6ac7bd79d6ff35d05ff9ce691aee6acacdeb84d62f5",
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.cast_step": "0500c057d37adcc0129c42b41c8557d249f9b50318b3b85919d9be764edbcfe3",
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.zero_diffusion_and_source": "963cf5714c659498800afd30e348388671c7e3ce45be576b46a560615b7ba2c8",
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.face_scatter_balance": "08f4a4b8a2da09733e50ef0d6dfef018ef2ef24c48c837e103668e238f5924f8",
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.balance": "d1eba3d2713b2c65b0a96ddf42b8cd23de160b3b182bfb2bb1e459a2add1e894",
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convex_form": "b80279023e562a5aa5c1c02ad2f782d3463e07cc510651468751050fd66c1046",
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.joint_weights": "ba96da166766a3675253b9da9e882f185c70ddac7e0a942a8dbeeef6f881223d",
+    "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.interval": "58fdbd4bd237030845b5a115ae85cb64a49d28db71d0dbecad36886e0caa7309"
+  },
+  "accepted_revision": "d95e2438439a36e429963082e0a8f6c5ce958188",
+  "acceptance_record": "reviews/CONTRACTS/C4-Acceptance.md"
 }

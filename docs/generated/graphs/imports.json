@@ -2675,13 +2675,6 @@
       "path": "benchmarks/E1DirectIntervalReplay.lean"
     },
     {
-      "id": "benchmarks.E1EulerIntervalReplay",
-      "label": "benchmarks.E1EulerIntervalReplay",
-      "module": "benchmarks.E1EulerIntervalReplay",
-      "layer": "Benchmarks",
-      "path": "benchmarks/E1EulerIntervalReplay.lean"
-    },
-    {
       "id": "benchmarks.E1GenericIntervalQualification",
       "label": "benchmarks.E1GenericIntervalQualification",
       "module": "benchmarks.E1GenericIntervalQualification",
@@ -2827,6 +2820,13 @@
       "module": "benchmarks.FV2DIndexedCaseReplay",
       "layer": "Benchmarks",
       "path": "benchmarks/FV2DIndexedCaseReplay.lean"
+    },
+    {
+      "id": "benchmarks.ReviewCases.C3EulerClosure",
+      "label": "benchmarks.ReviewCases.C3EulerClosure",
+      "module": "benchmarks.ReviewCases.C3EulerClosure",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/C3EulerClosure.lean"
     },
     {
       "id": "benchmarks.ReviewCases.C4Fixture",
@@ -10202,20 +10202,6 @@
       "target_layer": "Exec"
     },
     {
-      "source": "benchmarks.E1EulerIntervalReplay",
-      "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "benchmarks.E1EulerIntervalReplay",
-      "target": "CFDLean.Exec.E1.Limiter",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Exec"
-    },
-    {
       "source": "benchmarks.E1GenericIntervalQualification",
       "target": "CFDLean.Exec.E1.ExactStep",
       "kind": "import",
@@ -10410,6 +10396,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3EulerClosure",
+      "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.C4Fixture",

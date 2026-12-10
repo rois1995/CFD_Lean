@@ -273,7 +273,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "27334539fb244dd6bb07a190588f6ea8c8ab509cf732d44ba757a9f26832d94f"
+RAW_TYPES_SHA256 = "63688e82d3feed03448d0116a72a13600ac1365715ac5dc7fb9509c3a4820e9f"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -2151,6 +2151,41 @@ CURRENT_CERTIFICATE_WORKFLOWS = {
 }
 
 
+C3_PROOF_BASE = "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+C3_PROOF_SOURCE = {
+    "CFDLean/Exec/E1/IntervalTrajectory.lean": "17628ce3138c64356fb389928177ad0b286b6dfe6e74bc859c3d475c591cadf4",
+    "CFDLean/Exec/E1/EulerInterval.lean": "5d939202e526dc636c7070e43b6595b130317f401309666c865c54f8b4dcf248",
+    "CFDLean/Exec/E1/EulerIntervalTrajectory.lean": "7fea33dc18c20e5b43084f25d3d2cc34dd8925a26eb8d556a03649f7db7735a9",
+}
+
+C3_ARCHIVE_FREEZE = "ed04aa1b81c7818cc230bc58ee9bd6a243a8346a"
+C3_ARCHIVE_RESULTS = "specifications/CONTRACTS-C3-E1E-archival-results.json"
+C3_ARCHIVE_SCOPE = "specifications/CONTRACTS-C3-E1E-archival-proposal.md"
+C3_EULER_RETIRED_REPLAY = "benchmarks/E1EulerIntervalReplay.lean"
+C3_EULER_REPLAY_TARGET = (
+    b'[[lean_exe]]\nname = "e1EulerIntervalReplay"\nsrcDir = "benchmarks"\nroot = "E1EulerIntervalReplay"\n\n'
+)
+C3_EULER_RETIRED_NAMES = {
+    "eulerStage", "auditedEulerStep", "eulerStage_admissible", "eulerStage_eq",
+    "auditedEulerStep_eq", "auditedEulerStep_fits", "sharedEulerStage_eq", "sharedAuditedEulerStep_eq",
+    "intervalEulerStep", "eulerExact", "eulerAdapter", "eulerAdapter_sound", "checkEuler",
+    "checkEuler_sound", "sharedEulerAdapter_eq", "sharedEulerExact_eq", "checkSharedEuler_eq",
+}
+C3_ARCHIVE_SUCCESSORS = {
+    "CFDLean/Exec/E1/EulerInterval.lean": "dd7f87d39708e9e682166f4530905e22f3ab6d98cfd6fc16b000091c15c57bd6",
+    "CFDLean/Exec/E1/EulerIntervalTrajectory.lean": "4afb3f5f35c473abc2ecb2c4d86e817edd0df9a1c88b7954b91e930ea4ddb0bd",
+    "benchmarks/E1SharedEulerIntervalReplay.lean": "9319e2a7ca48a51ec029dba6562d83277c3af218a62603fa68adbd26d1c81e5e",
+}
+
+
+def c3_pre_proofs(path, active):
+    # Only the pinned proof changes can stand in for the archived source.
+    digest = hashlib.sha256(active).hexdigest()
+    if digest in (C3_PROOF_SOURCE.get(path), C3_ARCHIVE_SUCCESSORS.get(path)):
+        return git_blob(C3_PROOF_BASE, path)
+    return active
+
+
 FP2_NATIVE_SOURCE = "5ee4b66094dcc10b5c5025dcc8a33a9b48f02ccb"
 FP2_NATIVE_BASE = "5c412c05a4f859d5fc0b4405d72d826d743308ce"
 FP2_NATIVE_TRANSITIONS = ("FV1DUnifiedDriver.lean", "FVMain.lean", "lakefile.toml", "lake-manifest.json")
@@ -2174,11 +2209,75 @@ def fp2_pre_activation(path, active):
     return active
 
 
+def c3_pre_archive(path, active):
+    if path == "lakefile.toml":
+        anchor = b"# User-defined case files are trusted driver code outside the proofs"
+        if active.count(anchor) != 1 or C3_EULER_REPLAY_TARGET in active:
+            raise ValueError("Unexpected archived Euler replay registration")
+        return active.replace(anchor, C3_EULER_REPLAY_TARGET + anchor, 1)
+    if path == ".github/workflows/certificate-replay.yml":
+        milestone = b"\n  euler-cost:\n"
+        prefix, separator, job = active.partition(milestone)
+        if not separator or hashlib.sha256(job).hexdigest() != "b65e6d225d06dc2958722548b855e6c77bf4d66f3fbea2a035a1a6f979ac8766":
+            raise ValueError("C3 archived Euler workflow differs from its reviewed bytes")
+        return prefix + separator + git_blob(FP2_NATIVE_SOURCE, path).partition(milestone)[2]
+    return active
+
+
 def certificate_source(path):
     # Accepted replay digests bind the workflow that produced the evidence.
     if path in HISTORICAL_CERTIFICATE_WORKFLOWS:
         return git_blob(PRE_CI_CLEANUP, path)
-    return fp2_pre_activation(path, read_source(path))
+    if path == C3_EULER_RETIRED_REPLAY:
+        if (ROOT / path).exists():
+            raise ValueError("Archived Euler replay is still in the active package")
+        return git_blob(C3_PROOF_BASE, path)
+    active = c3_pre_archive(path, read_source(path))
+    return c3_pre_proofs(path, fp2_pre_activation(path, active))
+
+
+def c3_archive_results():
+    for path in (C3_ARCHIVE_SCOPE, C3_ARCHIVE_RESULTS):
+        if read_source(path) != git_blob(C3_ARCHIVE_FREEZE, path):
+            raise ValueError(f"C3 Euler archival freeze changed: {path}")
+    return json.loads(read_source(C3_ARCHIVE_RESULTS))
+
+
+def c3_historical_types():
+    types = json.loads(read_source(RAW_TYPES))["theorems"]
+    historical = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
+    for entry in c3_archive_results()["archived_bindings"]:
+        name = entry["declaration"]
+        recorded = historical[name]
+        if (name in types or entry["type_source"] != C3_PROOF_BASE
+                or hashlib.sha256(recorded["raw_type"].encode()).hexdigest() != entry["raw_type_sha256"]):
+            raise ValueError(f"C3 archived type differs from its pin: {name}")
+        types[name] = recorded
+    return types
+
+
+def check_c3_archive_bindings(indices, rows):
+    archive = c3_archive_results()
+    retired_suffixes = tuple(".CFDLean.Exec.E1.Interval." + name for name in C3_EULER_RETIRED_NAMES)
+    for name in rows:
+        if ("." + name).endswith(retired_suffixes):
+            raise ValueError(f"C3 retired definition remains in Lean's active inventory: {name}")
+    historical_types = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
+    for binding in archive["archived_bindings"]:
+        name = binding["declaration"]
+        raw = historical_types[name]["raw_type"].encode()
+        matches = [index for index in indices.values() if name in index]
+        if (len(matches) != 1 or matches[0][name][1] != binding["result"]
+                or binding["type_source"] != C3_PROOF_BASE or name in rows
+                or hashlib.sha256(raw).hexdigest() != binding["raw_type_sha256"]):
+            raise ValueError(f"C3 archived theorem differs from its accepted binding: {name}")
+        del matches[0][name]
+    for binding in archive["live_bindings"]:
+        name = binding["declaration"]
+        row = rows[name]
+        if (row["kind"] != "theorem" or not row["root"] or row["unsafe"]
+                or hashlib.sha256(row["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
+            raise ValueError(f"C3 live theorem differs from its accepted statement: {name}")
 
 
 U5_GENERIC_BASELINE = "934f0720330b9ca39f9e71e661bc92388184c8c9"
@@ -2846,7 +2945,7 @@ def check_fp2_run_scope():
         if read_source(path) != git_blob(frozen, path):
             raise ValueError(f"FP2-RUN scope or callback patch changed: {path}")
     for path in FP2_NATIVE_INPUTS:
-        if read_source(path) != git_blob(FP2_NATIVE_SOURCE, path):
+        if c3_pre_archive(path, read_source(path)) != git_blob(FP2_NATIVE_SOURCE, path):
             raise ValueError(f"FP2-RUN native input differs from its pinned source: {path}")
     expected = json.loads(git_blob(recorded, contract))
     expected["status"] = "checker pending implementation acceptance; activation pending"
@@ -2964,6 +3063,21 @@ def main(record_raw_types=False):
     (evidence / "kernel-inventory.log").write_text(result.stdout)
     result.check_returncode()
     rows = parse_axioms(result.stdout)
+    c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
+    c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"
+    c4_acceptance = "reviews/CONTRACTS/C4-Acceptance.md"
+    c4_reviewed = json.loads(git_blob(c4_accepted, "specifications/CONTRACTS-C4-results.json"))
+    c4_reviewed.update(status="accepted", accepted_revision=c4_accepted, acceptance_record=c4_acceptance)
+    if c4_results != c4_reviewed or c4_accepted.encode() not in read_source(c4_acceptance):
+        raise ValueError("C4 acceptance differs from the independently reviewed bindings")
+    c4_names = [name for claim in c4_results["results"] for name in claim["declarations"]]
+    if len(c4_names) != len(set(c4_names)) or set(c4_names) != c4_results["raw_type_sha256"].keys():
+        raise ValueError("C4 claim bindings and theorem type pins differ")
+    for name in c4_names:
+        row = rows[name]
+        if (row["kind"] != "theorem" or not row["root"] or row["unsafe"]
+                or hashlib.sha256(row["raw_type"].encode()).hexdigest() != c4_results["raw_type_sha256"][name]):
+            raise ValueError(f"C4 theorem differs from its reviewed type: {name}")
     modules = [json.loads(line.split("CFDLEAN_MODULES ", 1)[1])
                for line in result.stdout.splitlines() if "CFDLEAN_MODULES " in line]
     closures = [json.loads(line.split("CFDLEAN_CLOSURE ", 1)[1])
@@ -3194,7 +3308,7 @@ def main(record_raw_types=False):
                 raise ValueError("E1I-B oracle differs from its pinned proposal revision")
             pinned_sources = reviewed["kernel_source_sha256"] | reviewed["comparison_and_decoder_source_sha256"]
             for path, digest in pinned_sources.items():
-                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                if hashlib.sha256(c3_pre_proofs(path, read_source(path))).hexdigest() != digest:
                     raise ValueError(f"E1I-B source differs from its pinned revision: {path}")
             if record["status"] == "frozen":
                 if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
@@ -3237,7 +3351,7 @@ def main(record_raw_types=False):
             accepted = record["status"] == "accepted"
             for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
                 for path, digest in reviewed[group].items():
-                    source = read_source(path)
+                    source = c3_pre_proofs(path, read_source(path))
                     if accepted and path == "CFDLean/Exec/E1/DyadicInterval.lean":
                         constructor = b"  | undecidedSign\n"
                         preceding = b"  | endpointLimit | wordBinding | widthBudget | errorBudget\n"
@@ -3293,7 +3407,7 @@ def main(record_raw_types=False):
                     raise ValueError(f"E1E reviewed input differs from its pin: {path}")
             for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
                 for path, digest in reviewed[group].items():
-                    if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                    if hashlib.sha256(c3_pre_proofs(path, read_source(path))).hexdigest() != digest:
                         raise ValueError(f"E1E source differs from its pin: {path}")
             frozen = record["status"] == "frozen"
             for path, digest in reviewed["driver_baseline_sha256"].items():
@@ -3333,7 +3447,7 @@ def main(record_raw_types=False):
                                      "acceptance": acceptance, "results": executed}):
                 raise ValueError("Incomplete E1E acceptance bindings or changed frozen scope")
             for control in e1e_controls:
-                read_source(control)
+                certificate_source(control)
             baseline_types = json.loads(git_blob(reviewed["kernel_revision"], RAW_TYPES))["theorems"]
             current_types = json.loads(read_source(RAW_TYPES))["theorems"]
             for name, previous in baseline_types.items():
@@ -3367,7 +3481,7 @@ def main(record_raw_types=False):
             if read_source(frozen["freeze_record"]) != git_blob(revision, frozen["freeze_record"]):
                 raise ValueError("E1W-B freeze record changed")
             baseline_types = json.loads(git_blob(revision, RAW_TYPES))["theorems"]
-            current_types = json.loads(read_source(RAW_TYPES))["theorems"]
+            current_types = c3_historical_types()
             if any(current_types.get(name) != previous for name, previous in baseline_types.items()):
                 raise ValueError("E1W-B changed an accepted theorem type")
             fv_indices[milestone] = catalog_index(milestone, record)
@@ -3533,6 +3647,7 @@ def main(record_raw_types=False):
     fv_indices["U5-shadow"] = u5_shadow_catalog_index()
     fv_indices["U5-generic-interval"] = u5_generic_catalog_index()
     fv_indices["E1E-shared"] = e1e_shared_catalog_index()
+    check_c3_archive_bindings(fv_indices, rows)
     check_u3_e1m_rational_sign(rows)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
     for milestone, index in [(m, catalog_index(m, r)) for m, r in
@@ -3629,7 +3744,9 @@ open CFDLean.Exec.FV.Contracts.Certification
     if "E1I-M" in fv_indices:
         files.extend(ROOT / path for path in (*e1im_replays, "reviews/E1I-M/Acceptance.md"))
     if "E1E" in fv_indices:
-        files.extend(ROOT / path for path in (*e1e_controls, "reviews/E1E/Acceptance.md"))
+        files.extend(ROOT / path for path in (
+            *(control for control in e1e_controls if control != C3_EULER_RETIRED_REPLAY),
+            "reviews/E1E/Acceptance.md"))
     if "E1W-B" in fv_indices:
         files.extend(ROOT / path for path in ("reviews/E1W-B/Contract_Freeze.md",
             "reviews/E1W-B/Acceptance.md",
@@ -3649,7 +3766,8 @@ open CFDLean.Exec.FV.Contracts.Certification
                                           "benchmarks/ReviewCases/fp2_fe_oracle.py"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
     files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C4Fixture.lean",
-                 "benchmarks/ReviewCases/c4_periodic_transport_oracle.py", "reviews/CONTRACTS/C4-Contract-Freeze.md"))
+                 "benchmarks/ReviewCases/c4_periodic_transport_oracle.py", "reviews/CONTRACTS/C4-Contract-Freeze.md",
+                 c4_acceptance))
     files.append(ROOT / "reviews/CONTRACTS/FP2-RUN-Contract-Freeze.md")
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,

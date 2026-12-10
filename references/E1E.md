@@ -26,7 +26,7 @@
 - E1E-4 runs exact rational controls, an independent native binary64 replay,
   admissibility and word-binding rejection controls, and a measurement matrix.
   Timings, widths and achieved horizons are empirical.
-  [Compiled replay](../benchmarks/E1EulerIntervalReplay.lean) ·
+  [Archived compiled replay](https://github.com/rois1995/CFD_Lean/blob/34ee30775baa0a41d73f01f24f5ed03010ded06d/benchmarks/E1EulerIntervalReplay.lean) ·
   [Independent oracle](../benchmarks/ReviewCases/e1e_euler_oracle.py)
 
 E1E bounds arithmetic discrepancy relative to the exact-real discrete trajectory of the
