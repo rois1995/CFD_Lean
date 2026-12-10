@@ -88,7 +88,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "pending"}
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -2803,6 +2803,11 @@ def check_fp2_scope():
     trajectory = expected["results"][1]
     trajectory["declarations"] = ["CFDLeanFP.BurgersFE.trajectory_prefix"]
     trajectory["comparator"] = ["fp/comparator/FP2-trajectory.json"]
+    accepted_revision = "5d167ae7c2cd32d9f84bbe84ece39317b23e821b"
+    acceptance = "reviews/CONTRACTS/FP2-Acceptance.md"
+    if accepted_revision.encode() not in read_source(acceptance) or expected != json.loads(git_blob(accepted_revision, contract)):
+        raise ValueError("FP2 acceptance differs from the reviewed local and trajectory bindings")
+    expected.update(status="local and trajectory accepted", accepted_revision=accepted_revision, acceptance_record=acceptance)
     if json.loads(read_source(contract)) != expected:
         raise ValueError("FP2 result map differs from its reviewed scope and implementation bindings")
 
@@ -3395,6 +3400,7 @@ def main(record_raw_types=False):
         else:
             fv_indices[milestone] = catalog_index(milestone, record)
     implementation_acceptance = {
+        "C2m": "c30821b62ba78bb8a71ccfeb9652e2d0edfc221a",
         "C1": "509e0da2516987ef08e9e04ce23118b4e3648512",
         "C1b": "c281eb1d38e82ee355e9a0c046e90bd094854f21",
         "C1g": "0b8ced26d7dff5ee8cbcd71352fd8c21096629ba",
@@ -3566,7 +3572,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / "fp" / name for name in ["lakefile.toml", "lean-toolchain", "lake-manifest.json"])
     files.append(ROOT / "reviews/FP1/Acceptance.md")
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP2-Contract-Freeze.md",
-        "reviews/CONTRACTS/FP2-Local-Statement-Review.md", "reviews/CONTRACTS/FP2-Trajectory-Statement-Review.md",
+        "reviews/CONTRACTS/FP2-Acceptance.md", "reviews/CONTRACTS/FP2-Local-Statement-Review.md", "reviews/CONTRACTS/FP2-Trajectory-Statement-Review.md",
         "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json", "fp/comparator/FP2-trajectory.json",
         ".github/workflows/fp-verification.yml"))
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)

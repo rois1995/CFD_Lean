@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-FP2-proposal.md",
-  "status": "implementation pending independent acceptance",
+  "status": "local and trajectory accepted",
   "results": [
     {
       "id": "FP2-LOCAL",
@@ -57,5 +57,7 @@
   ],
   "baseline": "3340bae0a10b8535b8d996a4b1e5945ea1f94e4f",
   "freeze_record": "reviews/CONTRACTS/FP2-Contract-Freeze.md",
-  "reviewed_proposal_revision": "7fd8da4072de6d2662acc170595078ade8a45557"
+  "reviewed_proposal_revision": "7fd8da4072de6d2662acc170595078ade8a45557",
+  "accepted_revision": "5d167ae7c2cd32d9f84bbe84ece39317b23e821b",
+  "acceptance_record": "reviews/CONTRACTS/FP2-Acceptance.md"
 }
