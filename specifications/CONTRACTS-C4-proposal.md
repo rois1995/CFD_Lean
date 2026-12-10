@@ -14,9 +14,7 @@ Use the existing periodic mesh and cell index, first-order cell traces, signed
 scatter, mass action and Forward Euler update. The new scalar transfer adds
 a centered diffusive face contribution to the existing signed upwind
 advection transfer. The new residual subtracts the cell-integrated source
-from the assembled face residual. Supply both through ordinary function
-arguments to `fvResidual` and `fvOperator`. The current `SemiDiscrete`
-interface carries the summed residual. The proof exposes the three terms
+from the assembled face residual. Supply the combined transfer to `fvResidual`. Pass the residual function `(time, u) ↦ fvResidual … time u − h · s(time, ·)` to `fvOperator`. The current `SemiDiscrete` interface carries that residual. The proof exposes the three terms
 through an additive equality. This limits the design change to one concrete
 diffusive transfer and its source binding.
 
@@ -51,9 +49,9 @@ uses the shared scatter for both cases.
 
 | Claim | Exact-real statement |
 | --- | --- |
-| **C4-RESIDUAL** | The actual step assembled from the shared first-order traces and the canonical `advanceFV` is the displayed update. The scattered combined transfer equals the sum of the separately scattered convective and diffusive transfers. Each scatter equals the outgoing oriented face amount minus the incoming amount at that cell. For the residual and step identity take any real `a`, `κ`, `dt` and source, with `h > 0`. |
+| **C4-RESIDUAL** | The actual step assembled from the shared first-order traces and the canonical `advanceFV` is the displayed update, with the cell-integrated source subtracted in the residual function supplied to `fvOperator`. The scattered combined transfer equals the sum of the separately scattered convective and diffusive transfers. Each scatter equals the outgoing oriented face amount minus the incoming amount at that cell. For the residual and step identity take any real `a`, `κ`, `dt` and source, with `h > 0`. |
 | **C4-BALANCE** | Each convective and diffusive scatter sums to zero over the periodic cells. For the actual FE step, `Σᵢ h U'_i = Σᵢ h U_i + dt Σᵢ h s(t,i)`. This holds for any real `a`, `κ`, `dt` and source, with `h > 0`. The boundary contribution is zero on this mesh. |
-| **C4-CFL** | For `κ ≥ 0`, `dt ≥ 0`, `h > 0` and `dt (abs(a)/h + 2κ/h²) ≤ 1`, the source-free part of the actual step is a convex combination. The weights on `U_{i−1}` and `U_{i+1}` are `(dt/h)(max(a,0)+κ/h)` and `(dt/h)(max(-a,0)+κ/h)`. The center weight is one minus their sum. Each is nonnegative, including at the CFL endpoint. The actual step adds `dt s(t,i)`. If `m ≤ U_i ≤ M` and `s_min ≤ s(t,i) ≤ s_max` for all cells, then `m + dt s_min ≤ U'_i ≤ M + dt s_max`. A zero source recovers invariant intervals. |
+| **C4-CFL** | For `κ ≥ 0`, `dt ≥ 0`, `h > 0` and `dt (abs(a)/h + 2κ/h²) ≤ 1`, the source-free part of the actual step is a convex combination. The weights on `U_{i−1}` and `U_{i+1}` are `(dt/h)(max(a,0)+κ/h)` and `(dt/h)(max(-a,0)+κ/h)`. All indices are modulo `n`. Add the coefficients of any coincident cells. In particular both neighbors coincide for `n = 2`, and both also coincide with the center for `n = 1`. The center weight is one minus the two neighbor coefficients. Each is nonnegative, including at the CFL endpoint. The actual step adds `dt s(t,i)`. If `m ≤ U_i ≤ M` and `s_min ≤ s(t,i) ≤ s_max` for all cells, then `m + dt s_min ≤ U'_i ≤ M + dt s_max`. A zero source recovers invariant intervals. |
 
 Tagged boundaries, nonuniform widths, variable diffusivity, gradients beyond
 two-point differences, implicit and SSP stages, entropy and discretization
@@ -66,7 +64,7 @@ Reuse [Periodic1D.mesh, cellIndex and lift](../CFDLean/Exec/FV/Periodic1D.lean),
 [advection model](../CFDLean/Exec/FV/Instances/Advection.lean), and the
 existing `FV.upwind` with unit area. Compose the diffusive contribution
 at the face. Invoke `fvResidual` once for the combined transfer and
-`advanceFV` once on the resulting operator with the source term.
+`advanceFV` once on the operator returned by `fvOperator`. Its residual function subtracts the source exactly once.
 Use `scatter_eq_gather` and `sum_scatter` from
 [PeriodicRefinement](../CFDLean/Exec/FV/PeriodicRefinement.lean) for the
 cellwise split and cancellation. The exact proof may distribute the
@@ -112,7 +110,7 @@ own reviewed revisions.
    a two-cell periodic mesh and the zero timestep.
 4. Check the Lean axiom audit and the existing periodic paths in
    Integration CI. At the proposal commit, review the statement hypotheses,
-   controls and both no-copy checks in
+   controls and both no-copy checks (reuse shared update and refinement on the native and exact paths, and audit the dependency closure against the shared arithmetic and dispatch) in
    [CONTRIBUTING](../CONTRIBUTING.md#milestone-workflow). The implementation
    sequence is one PR for residual and balance and one PR for CFL and
    controls. Request one independent implementation review on their combined
