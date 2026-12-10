@@ -2258,6 +2258,11 @@ def c2m_driver_live_match(expected, active):
 
 
 def check_c2m_claims(entries, catalog, declarations):
+    # The catalog subset includes legacy and machine claims selected by the registered driver.
+    registry = json.loads(git_blob("ee2d1dc865859adb709672896ffdad02204ffa8b", C2M_CLAIMS))
+    if {key: entry["declaration"] for key, entry in entries.items()} != {
+            key: entry["declaration"] for key, entry in registry.items()}:
+        raise ValueError("Incomplete or unexpected C2m manifest claim bindings")
     expected = {row["name"]: row for row in catalog["theorems"]}
     for key, entry in entries.items():
         name = entry["declaration"]
