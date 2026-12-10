@@ -84,7 +84,7 @@ theorem euler_real_dispatch (m : Method) (x g dt : ℚ) (words : Array ℝ)
     sharedEulerExact m x g dt words =
       packEuler (eulerStep .firstOrder m.eulerIntegrator (.uniform (x : ℝ)) (g : ℝ) Real.sqrt valid
         (dt : ℝ) (unpackEuler words)) := by
-  simp only [sharedEulerExact_eq, eulerExact]
+  simp only [sharedEulerExact, sharedEulerStep_eq]
   rw [firstOrderEuler_valid_irrelevant _ _ _ _ _ (fun _ => true) valid]
 
 theorem euler_native_dispatch (m : Method) (params : EulerParameters Float) (exactParams : EulerParameters ℚ)

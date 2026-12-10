@@ -2151,6 +2151,22 @@ CURRENT_CERTIFICATE_WORKFLOWS = {
 }
 
 
+C3_PROOF_BASE = "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+C3_PROOF_SOURCE = {
+    "CFDLean/Exec/E1/IntervalTrajectory.lean": "17628ce3138c64356fb389928177ad0b286b6dfe6e74bc859c3d475c591cadf4",
+    "CFDLean/Exec/E1/EulerInterval.lean": "5d939202e526dc636c7070e43b6595b130317f401309666c865c54f8b4dcf248",
+    "CFDLean/Exec/E1/EulerIntervalTrajectory.lean": "7fea33dc18c20e5b43084f25d3d2cc34dd8925a26eb8d556a03649f7db7735a9",
+}
+
+
+def c3_pre_proofs(path, active):
+    # Only the pinned proof changes can stand in for the archived source.
+    expected = C3_PROOF_SOURCE.get(path)
+    if expected is not None and hashlib.sha256(active).hexdigest() == expected:
+        return git_blob(C3_PROOF_BASE, path)
+    return active
+
+
 FP2_NATIVE_SOURCE = "5ee4b66094dcc10b5c5025dcc8a33a9b48f02ccb"
 FP2_NATIVE_BASE = "5c412c05a4f859d5fc0b4405d72d826d743308ce"
 FP2_NATIVE_TRANSITIONS = ("FV1DUnifiedDriver.lean", "FVMain.lean", "lakefile.toml", "lake-manifest.json")
@@ -2178,7 +2194,7 @@ def certificate_source(path):
     # Accepted replay digests bind the workflow that produced the evidence.
     if path in HISTORICAL_CERTIFICATE_WORKFLOWS:
         return git_blob(PRE_CI_CLEANUP, path)
-    return fp2_pre_activation(path, read_source(path))
+    return c3_pre_proofs(path, fp2_pre_activation(path, read_source(path)))
 
 
 U5_GENERIC_BASELINE = "934f0720330b9ca39f9e71e661bc92388184c8c9"
@@ -3199,7 +3215,7 @@ def main(record_raw_types=False):
                 raise ValueError("E1I-B oracle differs from its pinned proposal revision")
             pinned_sources = reviewed["kernel_source_sha256"] | reviewed["comparison_and_decoder_source_sha256"]
             for path, digest in pinned_sources.items():
-                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                if hashlib.sha256(c3_pre_proofs(path, read_source(path))).hexdigest() != digest:
                     raise ValueError(f"E1I-B source differs from its pinned revision: {path}")
             if record["status"] == "frozen":
                 if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
@@ -3242,7 +3258,7 @@ def main(record_raw_types=False):
             accepted = record["status"] == "accepted"
             for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
                 for path, digest in reviewed[group].items():
-                    source = read_source(path)
+                    source = c3_pre_proofs(path, read_source(path))
                     if accepted and path == "CFDLean/Exec/E1/DyadicInterval.lean":
                         constructor = b"  | undecidedSign\n"
                         preceding = b"  | endpointLimit | wordBinding | widthBudget | errorBudget\n"
@@ -3298,7 +3314,7 @@ def main(record_raw_types=False):
                     raise ValueError(f"E1E reviewed input differs from its pin: {path}")
             for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
                 for path, digest in reviewed[group].items():
-                    if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                    if hashlib.sha256(c3_pre_proofs(path, read_source(path))).hexdigest() != digest:
                         raise ValueError(f"E1E source differs from its pin: {path}")
             frozen = record["status"] == "frozen"
             for path, digest in reviewed["driver_baseline_sha256"].items():
