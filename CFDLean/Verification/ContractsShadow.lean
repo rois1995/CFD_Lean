@@ -43,6 +43,12 @@ private def checkFixture (archive : Json) (m : Method) (label : String) (externa
   expectReject (check saved (.external first (centers.push first)) .weightedL1 budget) (.native .shape) 5
   let broken := saved.modify 3 fun s => {s with output := s.output.modify 0 (fun x => Float.ofBits (x.toBits ^^^ 1))}
   expectReject (check broken mode .weightedL1 budget) (.native .wordBinding) 4
+  let wrongTime := saved.modify 3 fun s => {s with dt := 0}
+  expectReject (check wrongTime mode .weightedL1 budget) (.native .wordBinding) 4
+  expectReject (check saved mode .weightedL1 (-1)) (.native .invalidParameters) 0
+  expectReject (checkSavedShadow m (1/4) 15 .weightedL1 budget mode initial saved) (.native .resourceLimit) 0
+  let some firstSaved := saved[0]? | throw (IO.userError "missing first archived step")
+  expectReject (check (Array.replicate 4097 firstSaved) mode .weightedL1 budget) (.native .resourceLimit) 0
   let negZero := Float.ofBits 0x8000000000000000
   let disconnected := saved.modify 0 fun s => {s with input := s.input.set! 1 negZero}
   expectReject (check disconnected mode .weightedL1 budget) (.native .wordBinding) 1

@@ -25,6 +25,10 @@ private def rejection (reason : String) (index : Nat) : Json := Json.mkObj [
   ("status", "rejected"), ("reason", toJson reason), ("first_rejection", toJson index),
   ("prefixes", Json.arr #[])]
 
+private def limiterName : Limiter → String
+  | .none => "none" | .minmod => "minmod" | .mc => "mc" | .superbee => "superbee"
+  | .vanLeer => "vanleer" | .vanAlbada => "vanalbada"
+
 private def requested (req : GuaranteeRequest) : Family → Bool
   | .burgersDyadic => req.burgers.isSome | .musclDyadic => req.muscl.isSome
   | .eulerDyadic => req.euler.isSome | .burgersShadow => req.shadow.isSome
@@ -91,8 +95,10 @@ private def issueFamily {path : Path} (w : Witness path) (req : GuaranteeRequest
     let some opt := req.shadow | return Json.mkObj [("status", "not-requested")]
     match checkSavedShadow method width opt.precision opt.norm opt.budget opt.centers initial saved with
     | .error e =>
-      if e.step == saved.size + 1 then
-        return rejection "extra-external-center-frame" e.step
+      if let .external _ frames := opt.centers then
+        if saved.size < frames.size && e.step == saved.size + 1 && e.reason == .native .shape then
+          let row := rejection "extra-external-center-frame" e.step
+          return row.setObjVal! "checker_reason" (toJson (shadowReason e.reason))
       return rejection (shadowReason e.reason) e.step
     | .ok issued =>
       let toPoints := fun (a : Array Int) => toJson (a.map toString)
@@ -122,8 +128,11 @@ private def issueFamily {path : Path} (w : Witness path) (req : GuaranteeRequest
       let margins := if familyWitness.family == .eulerDyadic then
         [("density_margin", toJson (toString eulerMargin)), ("pressure_margin", toJson (toString eulerMargin)),
          ("dx_margin", toJson (toString eulerMargin))] else []
-      return accepted issued.serialized (limits ++ margins)
-    | none => return Json.mkObj [("status", "unavailable")]
+      let limiter := match familyWitness with
+        | .muscl _ l _ => [("selected_limiter", toJson (limiterName l))]
+        | _ => []
+      return accepted issued.serialized (limits ++ margins ++ limiter)
+    | none => return Json.mkObj [("status", "unavailable"), ("reason", "checker-unavailable")]
 
 private def outcomes (p : Path) (req : GuaranteeRequest) (cells count : Nat) (cfl cflMax : Float)
     (initial : Array Float) (saved : Array (FV1DDriver.SavedStep Float)) : List (String × Json) :=
@@ -177,12 +186,17 @@ def collectGuarantees {S : Type} (p : Path) (req : Option GuaranteeRequest) (cel
       | .forwardEuler => #[]
       | .ssprk2 => #[(Scalar.half : Float).toBits, (Scalar.half : Float).toBits]
       | .ssprk3 => SSPRK3.kernelCoefficientWords
+    let (reconstruction, limiter) := match p.reconstruction with
+      | .firstOrder => ("first-order", none)
+      | .muscl l => ("muscl", some (limiterName l))
+      | .wenoJS5 _ => ("weno-js5", none)
     let replay := Json.mkObj [("initial_words", toJson (first.map exactWord)), ("steps", toJson (saved.map traceWords)),
       ("width_word", toJson width), ("gamma_word", toJson gamma), ("cfl_word", toJson (exactWord cfl)),
       ("cfl_max_word", toJson (exactWord cflMax)), ("field_order", "cell-major conserved components"),
       ("word_encoding", "unsigned binary64 decimal strings"), ("count", toJson count),
       ("blend_coefficient_words", toJson (coefficients.map fun x => toString x.toNat)),
-      ("integrator", toJson (FV1DDriver.integratorName p.time)), ("boundary", "periodic")]
+      ("integrator", toJson (FV1DDriver.integratorName p.time)), ("boundary", "periodic"),
+      ("reconstruction", toJson reconstruction), ("selected_limiter", toJson limiter)]
     return Json.mkObj [("schema_version", toJson (1 : Nat)), ("exact_real", exact),
       ("qualified_methods", toJson (methods ++ [prior])),
       ("legacy", Json.mkObj legacy), ("results", Json.mkObj result), ("request", toJson (req.map (·.source))),

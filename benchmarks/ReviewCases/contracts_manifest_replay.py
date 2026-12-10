@@ -156,9 +156,9 @@ def check_common(exe, rev, work, method, external, fp2_bounds=None):
     return comparison
 
 
-def reject(j, family, why, idx):
+def reject(j, family, why, idx, **details):
     r = j["guarantees"]["results"][family]
-    require(r == {"status": "rejected", "prefixes": [], "reason": why, "first_rejection": idx},
+    require(r == {"status": "rejected", "prefixes": [], "reason": why, "first_rejection": idx, **details},
             f"wrong rejection for {family}: {r}")
 
 
@@ -187,7 +187,8 @@ def replay(exe, rev, old=None, old_rev=None, compare_fp2=False):
         external = SHADOW | {"producer": "external", "initial_center": [int(x*GRID) for x in INITIAL],
                              "centers": deepcopy(observations("fe", True)["centers"])}
         extra = external | {"centers": external["centers"] + [external["centers"][-1]]}
-        reject(invoke(exe, rev, work, case, {S: extra}), S, "extra-external-center-frame", 5)
+        reject(invoke(exe, rev, work, case, {S: extra}), S, "extra-external-center-frame", 5,
+               checker_reason="native/shape")
         reject(invoke(exe, rev, work, case, {B: INTERVAL | {"precision": 999999}}), B, "resource-limit", 0)
         external["centers"][0][0] = -GRID-1
         reject(invoke(exe, rev, work, case, {S: external}), S, "native/contraction-domain", 1)
@@ -206,6 +207,8 @@ def replay(exe, rev, old=None, old_rev=None, compare_fp2=False):
             j = invoke(exe, rev, work, limited, {M: INTERVAL, S: SHADOW})["guarantees"]
             require(j["results"][M]["status"] == "accepted" and j["results"][S]["status"] == "unavailable",
                     f"limiter eligibility {limiter}")
+            require(j["results"][M]["selected_limiter"] == j["replay"]["selected_limiter"] == limiter
+                    and j["replay"]["reconstruction"] == "muscl", f"limiter provenance {limiter}")
         gas = fixture(steps=1)
         gas["model"] = {"name": "euler", "gamma": 2}
         gas["initial_condition"] = {"sampling": {"kind": "center"}, "density": "1", "velocity": "0", "pressure": "1"}
