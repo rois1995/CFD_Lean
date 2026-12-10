@@ -21,6 +21,52 @@ def blend_majorant(amplitude, a, b):
     return multiplication_error + UNIT * sum_peak, max(amplitude, abs(a), abs(b), sum_peak)
 
 
+def stage_majorants(amplitude, width, time_cap):
+    a, b, c, d = (decoded(int(word, 16)) for word in COEFF_WORDS)
+    _, defect, peak = forward_majorant(amplitude, width, time_cap)
+    middle, middle_peak = blend_majorant(amplitude, a, b)
+    final, final_peak = blend_majorant(amplitude, c, d)
+    coefficient_error = amplitude * (abs(Q(1, 3) - c) + abs(Q(2, 3) - d))
+    return {
+        "stage_allowances": dict(e1=defect, e2=defect, r2=middle, e3=defect, r3=final),
+        "operation_peaks": dict(euler=peak, middle_blend=middle_peak, final_blend=final_peak),
+        "stage_growth": 3 * defect + middle + final,
+        "local_allowance": Q(2, 3) * ((2 * defect) / 4 + middle + defect) + final + coefficient_error,
+    }
+
+
+def check_apriori_prefixes(row, width, initial, schedule):
+    """Check all serialized majorants before comparing the three methods to the exact path."""
+    amplitude, cap, budget = (Q(row[key]) for key in ("B", "T", "budget"))
+    cells, limit = row["N"], row["K"]
+    initial_radius = max(map(abs, initial))
+    if (row["status"], row["integrator"], row["norm"], Q(row["B₀"]), Q(row["d"]), cells) != (
+            "accepted", "ssprk3", "weighted-l1", initial_radius, width, len(initial)):
+        raise ValueError("SSPRK3 scope or initial-state fields differ from the saved words")
+    majorants = stage_majorants(amplitude, width, cap)
+    for field in ("stage_allowances", "operation_peaks"):
+        if {name: Q(value) for name, value in row[field].items()} != majorants[field]:
+            raise ValueError(f"{field} differs from the independent SSPRK3 majorants")
+    for field in ("stage_growth", "local_allowance"):
+        if Q(row[field]) != majorants[field]:
+            raise ValueError(f"{field} differs from the independent SSPRK3 majorants")
+    premises = (
+        len(schedule) <= limit,
+        all(0 <= step <= cap for step in schedule),
+        all(peak <= MAX_FINITE for peak in majorants["operation_peaks"].values()),
+        4 * amplitude * cap <= width,
+        initial_radius + limit * majorants["stage_growth"] <= amplitude,
+    )
+    if not all(premises):
+        raise ValueError("saved SSPRK3 trace does not satisfy the a priori premises")
+    bounds = [k * cells * width * majorants["local_allowance"] for k in range(len(schedule) + 1)]
+    if row["prefixes"] != [
+        {"prefix": k, "weighted_l1_upper_bound": str(bound)} for k, bound in enumerate(bounds)
+    ] or any(bound > budget for bound in bounds):
+        raise ValueError("serialized SSPRK3 prefix bounds differ from the independent formula")
+    return bounds
+
+
 def qualifies(amplitude, width, time_cap, initial, horizon, growth, peak):
     return (peak <= MAX_FINITE and 4 * amplitude * time_cap <= width
             and initial + horizon * growth <= amplitude)
@@ -35,11 +81,17 @@ def l1(left, right):
 
 
 def check(executable, revision):
-    expected = observations("ssprk3", False)
     with tempfile.TemporaryDirectory() as work:
         result = invoke(executable, revision, Path(work), fixture("ssprk3"),
                         {B: INTERVAL, S: SHADOW, "a-priori": {}})["guarantees"]
-    require(result["results"]["a-priori"]["status"] == "unavailable", "FP3 native issuance must stay unavailable")
+    return check_observations(result)
+
+
+def check_observations(result, *, issued=False, external=False):
+    expected = observations("ssprk3", external)
+    prior = result["results"]["a-priori"]
+    if not issued:
+        require(prior["status"] == "unavailable", "FP3 native issuance must stay unavailable")
     dyadic, shadow = result["results"][B], result["results"][S]
     require(dyadic["status"] == shadow["status"] == "accepted", "qualified comparison methods rejected")
     require([[list(map(int, row)) for row in frame] for frame in shadow["stage_words"]] == expected["words"],
@@ -48,12 +100,10 @@ def check(executable, revision):
     a, b, c, e = (decoded(int(word, 16)) for word in COEFF_WORDS)
     require(a == Q(3, 4) and b == Q(1, 4) and c + e == 1 - Q(1, 2**54), "coefficient words")
     envelope, initial_max = Q(17, 16), Q(1)
-    _, defect, peak = forward_majorant(envelope, DX, DT)
-    middle, middle_peak = blend_majorant(envelope, a, b)
-    final, final_peak = blend_majorant(envelope, c, e)
-    growth = 3 * defect + middle + final
-    budget = Q(2, 3) * ((2 * defect) / 4 + middle + defect) + final + envelope / 2**54
-    max_peak = max(peak, middle_peak, final_peak)
+    majorants = stage_majorants(envelope, DX, DT)
+    defect, middle, final = (majorants["stage_allowances"][stage] for stage in ("e1", "r2", "r3"))
+    growth, budget = (majorants[key] for key in ("stage_growth", "local_allowance"))
+    max_peak = max(majorants["operation_peaks"].values())
     require(qualifies(envelope, DX, DT, initial_max, STEPS, growth, max_peak), "common SSPRK3 guard")
     require(not qualifies(envelope, DX, DX * Q(2, 5) / envelope, initial_max, STEPS, growth, max_peak),
             "CFL control")
@@ -72,8 +122,12 @@ def check(executable, revision):
     exact = list(map(Q, INITIAL))
     require(list(map(decoded, old_words)) == exact and decoded(replay["width_word"]) == DX, "initial data or width")
     require(len(replay["steps"]) == STEPS, "common SSPRK3 prefix count")
-    for result in (dyadic, shadow):
-        prefixes = result["prefixes"]
+    if issued:
+        apriori_bounds = check_apriori_prefixes(
+            prior, DX, list(map(decoded, old_words)), [decoded(saved["dt_word"]) for saved in replay["steps"]]
+        )
+    for method in (dyadic, shadow):
+        prefixes = method["prefixes"]
         require(len(prefixes) == STEPS + 1 and prefixes[0]["prefix"] == 0
                 and Q(prefixes[0]["weighted_l1_upper_bound"]) == 0, "SSPRK3 zero prefix")
     for k, (saved, words) in enumerate(zip(replay["steps"], expected["words"], strict=True), 1):
@@ -99,6 +153,8 @@ def check(executable, revision):
         require(error <= k * len(old) * DX * budget
                 and error <= Q(dyadic["prefixes"][k]["weighted_l1_upper_bound"])
                 and error <= Q(shadow["prefixes"][k]["weighted_l1_upper_bound"]), "SSPRK3 common weighted prefix")
+        if issued:
+            require(error <= apriori_bounds[k], f"FP3 a priori bound missed exact error at prefix {k}")
         old_words = saved["output_words"]
     return {"fp3_common_ssprk3_prefixes": STEPS + 1, "negative_controls": True}
 
