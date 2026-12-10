@@ -2151,11 +2151,11 @@ CURRENT_CERTIFICATE_WORKFLOWS = {
 }
 
 
-FP2_NATIVE_SOURCE = "df304e7d546d77040ee6deeacfac078449791738"
+FP2_NATIVE_SOURCE = "5ee4b66094dcc10b5c5025dcc8a33a9b48f02ccb"
 FP2_NATIVE_BASE = "5c412c05a4f859d5fc0b4405d72d826d743308ce"
 FP2_NATIVE_TRANSITIONS = ("FV1DUnifiedDriver.lean", "FVMain.lean", "lakefile.toml", "lake-manifest.json")
 FP2_NATIVE_INPUTS = FP2_NATIVE_TRANSITIONS + (
-    "CFDLean/Exec/FV/Contracts/APrioriCapture.lean", "CFDLean/Exec/FV/Contracts/APrioriNative.lean",
+    "CFDLean/Verification/ContractsAPrioriCapture.lean", "CFDLean/Exec/FV/Contracts/APrioriNative.lean",
     "CFDLean/Exec/FV/Contracts/APrioriRequest.lean", "CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean",
     "CFDLean/Exec/FV/Contracts/RunManifest.lean", "fp/check_manifest.py", "fp/lake-manifest.json",
     "native/fp2/Fp2Native.lean", "native/fp2/fpenv.c", "native/fp2/lakefile.lean",
