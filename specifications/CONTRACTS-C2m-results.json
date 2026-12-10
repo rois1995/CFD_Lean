@@ -1,0 +1,77 @@
+{
+  "scope": "specifications/CONTRACTS-C2m-proposal.md",
+  "status": "frozen; implementation pending",
+  "baseline": "596787c637f365bb1233e57e6b3dcba9e8b4e092",
+  "results": [
+    {
+      "id": "C2m-PATH",
+      "claim": "Witness-indexed selection for the four qualified binary64 method families and legacy coverage.",
+      "principles": [
+        1,
+        2,
+        11,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C2m-INT",
+      "claim": "Qualified dyadic bounds on accepted run prefixes and faithful rejection records.",
+      "principles": [
+        1,
+        2,
+        11,
+        14,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C2m-SHADOW",
+      "claim": "Checked weighted L1 shadow bounds and their evidence on the observed Burgers trajectory.",
+      "principles": [
+        1,
+        2,
+        11,
+        14,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C2m-RUN",
+      "claim": "Driver manifest ties reported bounds to run evidence and preserves old claims and output.",
+      "principles": [
+        1,
+        2,
+        11,
+        14,
+        15,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C2m-REF",
+      "claim": "Four method-to-driver and exact-step bridges, including finite-array/indexed equality of the Burgers trajectory at every decoded timestep.",
+      "principles": [
+        1,
+        2,
+        11,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C2m-NORM",
+      "claim": "Uniform scalar componentwise absolute errors imply the stated cell-width-weighted L1 bound at the same prefix.",
+      "principles": [
+        1,
+        2,
+        11
+      ],
+      "declarations": []
+    }
+  ],
+  "reviewed_proposal_revision": "b4171349bfba97562e703685ef70544fb619e197"
+}
