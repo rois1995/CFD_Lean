@@ -30,7 +30,11 @@
         7,
         8
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.advance_reconstructed_cell",
+        "CFDLean.Exec.FV.Contracts.advance_reconstructed_halves",
+        "CFDLean.Exec.FV.Contracts.advance_reconstructed_mem"
+      ]
     },
     {
       "id": "C1b-E",
@@ -42,7 +46,11 @@
         8,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.euler_minmod_step_profile",
+        "CFDLean.Exec.FV.Contracts.euler_minmod_admissible",
+        "CFDLean.Exec.FV.Contracts.euler_minmod_profile_admissible"
+      ]
     },
     {
       "id": "C1b-TVD",

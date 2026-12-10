@@ -16,6 +16,7 @@ import CFDLean.Verification.ContractsC1Burgers
 import CFDLean.Verification.ContractsC1Euler
 import CFDLean.Verification.ContractsC1SSP
 import CFDLean.Verification.ContractsC1bTraces
+import CFDLean.Verification.ContractsC1bUpdate
 import CFDLean.Verification.JST1Verify
 import Lean
 
