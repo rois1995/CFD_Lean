@@ -288,12 +288,11 @@ private theorem bindOk {α β : Type} {result : Except Failure α}
   | error e => contradiction
   | ok v => exact ⟨v, rfl, h⟩
 
-theorem eulerStage_admissible {dx gamma dt : Eval p} {g : ℝ} {u out : Array (EulerState (Eval p))}
-    {v : Array (EulerState ℝ)} (hg : gamma.Fits g) (h : ArrayRel EulerFits u v)
-    (done : eulerStage dx gamma dt u = .ok out) :
+private theorem auditEulerArray_admissible {gamma : Eval p} {g : ℝ} {u : Array (EulerState (Eval p))}
+    {v : Array (EulerState ℝ)} {audits : Array Unit} (hg : gamma.Fits g) (h : ArrayRel EulerFits u v)
+    (ha : u.mapM (auditEulerState gamma) = .ok audits) :
     ∀ i (hi : i < v.size), (eulerMargin : ℝ) ≤ v[i] 0 ∧
       (eulerMargin : ℝ) ≤ pressure 1 Scalar.two g v[i] := by
-  obtain ⟨audits, ha, _⟩ := bindOk done
   have audit := mapM_sound ha
   intro i hi
   have hu : i < u.size := h.size_eq ▸ hi
@@ -302,6 +301,14 @@ theorem eulerStage_admissible {dx gamma dt : Eval p} {g : ℝ} {u out : Array (E
   have trivialValue : audits[i] = () := Subsingleton.elim _ _
   rw [trivialValue] at checked
   exact auditEulerState_sound hg (h.cell i hu hi) checked
+
+theorem eulerStage_admissible {dx gamma dt : Eval p} {g : ℝ} {u out : Array (EulerState (Eval p))}
+    {v : Array (EulerState ℝ)} (hg : gamma.Fits g) (h : ArrayRel EulerFits u v)
+    (done : eulerStage dx gamma dt u = .ok out) :
+    ∀ i (hi : i < v.size), (eulerMargin : ℝ) ≤ v[i] 0 ∧
+      (eulerMargin : ℝ) ≤ pressure 1 Scalar.two g v[i] := by
+  obtain ⟨audits, ha, _⟩ := bindOk done
+  exact auditEulerArray_admissible hg h ha
 
 private theorem eulerStage_eq {dx gamma dt : Eval p} {u out : Array (EulerState (Eval p))}
     (h : eulerStage dx gamma dt u = .ok out) :
@@ -322,6 +329,26 @@ theorem auditedEulerStep_eq {method : Method} {dx gamma dt : Eval p}
     rw [← Except.ok.inj h, eulerStage_eq h3, eulerStage_eq h2, eulerStage_eq h1, storeEuler_eq, storeEuler_eq]
     rfl
 
+private theorem middleBlend_fits {xs ys : Array (EulerState (Eval p))}
+    {us vs : Array (EulerState ℝ)} (hx : ArrayRel EulerFits xs us) (hy : ArrayRel EulerFits ys vs) :
+    ArrayRel EulerFits (eulerBlend Scalar.threeQuarters xs Scalar.quarter ys)
+      (eulerBlend Scalar.threeQuarters us Scalar.quarter vs) := by
+  apply eulerBlend_fits _ _ hx hy
+  · change (constant p (3/4)).Fits (3/4 : ℝ)
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using constant_fits p (3/4)
+  · change (constant p (1/4)).Fits (1/4 : ℝ)
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using constant_fits p (1/4)
+
+private theorem finalBlend_fits {xs ys : Array (EulerState (Eval p))}
+    {us vs : Array (EulerState ℝ)} (hx : ArrayRel EulerFits xs us) (hy : ArrayRel EulerFits ys vs) :
+    ArrayRel EulerFits (eulerBlend Scalar.third xs Scalar.twoThirds ys)
+      (eulerBlend Scalar.third us Scalar.twoThirds vs) := by
+  apply eulerBlend_fits _ _ hx hy
+  · change (constant p (1/3)).Fits (1/3 : ℝ)
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using constant_fits p (1/3)
+  · change (constant p (2/3)).Fits (2/3 : ℝ)
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using constant_fits p (2/3)
+
 theorem auditedEulerStep_fits {method : Method} {dx gamma dt : Eval p} {x g t : ℝ}
     {u out : Array (EulerState (Eval p))} {v : Array (EulerState ℝ)}
     (hdx : dx.Fits x) (hg : gamma.Fits g) (hdt : dt.Fits t) (h : ArrayRel EulerFits u v)
@@ -332,20 +359,8 @@ theorem auditedEulerStep_fits {method : Method} {dx gamma dt : Eval p} {x g t : 
   cases method with
   | forwardEuler => exact eulerStage_fits hdx hg hdt h
   | ssprk3 =>
-    have quarter : (Scalar.quarter : Eval p).Fits (Scalar.quarter : ℝ) := by
-      change (constant p (1 / 4)).Fits (1 / 4 : ℝ)
-      simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using constant_fits p (1 / 4)
-    have threeQuarters : (Scalar.threeQuarters : Eval p).Fits (Scalar.threeQuarters : ℝ) := by
-      change (constant p (3 / 4)).Fits (3 / 4 : ℝ)
-      simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using constant_fits p (3 / 4)
-    have third : (Scalar.third : Eval p).Fits (Scalar.third : ℝ) := by
-      change (constant p (1 / 3)).Fits (1 / 3 : ℝ)
-      simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using constant_fits p (1 / 3)
-    have twoThirds : (Scalar.twoThirds : Eval p).Fits (Scalar.twoThirds : ℝ) := by
-      change (constant p (2 / 3)).Fits (2 / 3 : ℝ)
-      simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using constant_fits p (2 / 3)
-    exact eulerBlend_fits third twoThirds h (eulerStage_fits hdx hg hdt
-      (eulerBlend_fits threeQuarters quarter h (eulerStage_fits hdx hg hdt (eulerStage_fits hdx hg hdt h))))
+    exact finalBlend_fits h (eulerStage_fits hdx hg hdt
+      (middleBlend_fits h (eulerStage_fits hdx hg hdt (eulerStage_fits hdx hg hdt h))))
 
 open CFDLean.Exec.FV1D.Compatibility
 
@@ -440,16 +455,56 @@ theorem sharedEulerStage_admissible {dx gamma dt : Eval p} {g : ℝ}
     (hg : gamma.Fits g) (h : ArrayRel EulerFits u v) (done : sharedEulerStage dx gamma dt u = .ok out) :
     ∀ i (hi : i < v.size), (eulerMargin : ℝ) ≤ v[i] 0 ∧
       (eulerMargin : ℝ) ≤ pressure 1 Scalar.two g v[i] := by
-  rw [sharedEulerStage_eq] at done
-  exact eulerStage_admissible hg h done
+  obtain ⟨_, audited, _⟩ := bindOk done
+  exact auditEulerArray_admissible hg h audited
+
+private theorem sharedEulerStage_fits {dx gamma dt : Eval p} {x g t : ℝ}
+    {u out : Array (EulerState (Eval p))} {v : Array (EulerState ℝ)}
+    (hdx : dx.Fits x) (hg : gamma.Fits g) (hdt : dt.Fits t) (h : ArrayRel EulerFits u v)
+    (done : sharedEulerStage dx gamma dt u = .ok out) :
+    ArrayRel EulerFits out (sharedEulerFE x g Real.sqrt (fun _ => true) t v) := by
+  obtain ⟨_, _, eq⟩ := bindOk done
+  change Except.ok (storeEuler (sharedEulerFE dx gamma evalSqrt (fun _ => true) dt u)) = .ok out at eq
+  rw [← Except.ok.inj eq, storeEuler_eq, sharedEulerFE_eq, sharedEulerFE_eq]
+  exact eulerStage_fits hdx hg hdt h
 
 theorem sharedAuditedEulerStep_fits {method : Method} {dx gamma dt : Eval p} {x g t : ℝ}
     {u out : Array (EulerState (Eval p))} {v : Array (EulerState ℝ)}
     (hdx : dx.Fits x) (hg : gamma.Fits g) (hdt : dt.Fits t) (h : ArrayRel EulerFits u v)
     (done : sharedAuditedEulerStep method dx gamma dt u = .ok out) :
     ArrayRel EulerFits out (sharedEulerStep method x g Real.sqrt t v) := by
-  rw [sharedEulerStep_eq]
-  rw [sharedAuditedEulerStep_eq] at done
-  exact auditedEulerStep_fits hdx hg hdt h done
+  cases method with
+  | forwardEuler =>
+    have observe : sharedAuditedEulerStep .forwardEuler dx gamma dt u = sharedEulerStage dx gamma dt u := by
+      simp [sharedAuditedEulerStep, FV.runTableau, FV.runTableau.evaluate, FV.feTableau,
+        Fin.cases, Fin.induction, Fin.induction.go]
+      change id <$> sharedEulerStage dx gamma dt u = sharedEulerStage dx gamma dt u
+      simp
+    rw [observe] at done
+    exact sharedEulerStage_fits hdx hg hdt h done
+  | ssprk3 =>
+    unfold sharedAuditedEulerStep at done
+    rw [FV.ssprk3Tableau_autonomousM] at done
+    obtain ⟨u1, h1, tail⟩ := bindOk done
+    obtain ⟨u2, h2, tail⟩ := bindOk tail
+    obtain ⟨midpoint, hmid, tail⟩ := bindOk tail
+    change Except.ok (storeEuler (eulerBlend Scalar.threeQuarters u Scalar.quarter u2)) =
+      .ok midpoint at hmid
+    cases Except.ok.inj hmid
+    obtain ⟨u3, h3, last⟩ := bindOk tail
+    have hu1 := sharedEulerStage_fits hdx hg hdt h h1
+    have hu2 := sharedEulerStage_fits hdx hg hdt hu1 h2
+    have mid : ArrayRel EulerFits
+        (storeEuler (eulerBlend Scalar.threeQuarters u Scalar.quarter u2))
+        (eulerBlend Scalar.threeQuarters v Scalar.quarter
+          (sharedEulerFE x g Real.sqrt (fun _ => true) t
+            (sharedEulerFE x g Real.sqrt (fun _ => true) t v))) := by
+      rw [storeEuler_eq]
+      exact middleBlend_fits h hu2
+    have hu3 := sharedEulerStage_fits hdx hg hdt mid h3
+    change Except.ok (storeEuler (eulerBlend Scalar.third u Scalar.twoThirds u3)) = .ok out at last
+    rw [← Except.ok.inj last, storeEuler_eq]
+    change ArrayRel EulerFits _ (eulerBlend Scalar.third v Scalar.twoThirds _)
+    exact finalBlend_fits h hu3
 
 end CFDLean.Exec.E1.Interval
