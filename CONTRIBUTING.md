@@ -80,14 +80,17 @@ Before recording any independent freeze, the reviewer must complete these checkl
    scope, record the proposed claims, hypotheses and exclusions, then freeze the approved scope and review checkpoint.
    Follow the [standing authorization](reviews/Standing_Authorization.md) and the approval record for the milestone.
 2. Implement the agreed definitions and proofs. Bind the promised results to qualified theorem names and modules.
-   Have an AI statement reviewer check each new or changed promised statement before merge. Where the milestone uses
-   trusted challenges, check the trusted statement, bridge and comparator config together.
-3. Run the checks below and record their results. For independent review, provide the exact candidate commit, frozen
-   claims, proof map and replay instructions. Preserve the reviewer verdict with that revision.
+   Before merge, the implementer checks the affected statements against the frozen scope, runs the applicable CI
+   checks and records their results. Where the milestone uses trusted challenges, check the statement, bridge and
+   comparator config together. Follow any additional review gates in the milestone's approval record.
+3. At the frozen checkpoint, submit one independent implementation review for the coherent batch, normally three
+   or four PRs on the same topic. Include the exact integrated revision, frozen claims, proof map, CI results and
+   replay instructions. Preserve the reviewer verdict with that revision. Review a proposed change to frozen claims,
+   accepted references or the trust assumptions through the amendment workflow before integrating it.
 
 The catalog uses `accepted` for independently accepted results, `pending` for implementation candidates awaiting
-independent review, and `candidate` for contributions such as MC-N and JST1. A green build, a merge and an AI statement
-review are implementation evidence. Record independent acceptance when the reviewer verdict is available.
+independent review, and `candidate` for contributions such as MC-N and JST1. Record independent acceptance when
+the batch verdict is available.
 
 ## Artifacts and source of truth
 
