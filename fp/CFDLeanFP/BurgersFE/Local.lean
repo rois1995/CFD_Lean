@@ -298,7 +298,7 @@ open CFDLean.Exec.FV1D.Compatibility
 /-- The arithmetic-independent indexed binding applies to the instrumented scalar as well. -/
 private theorem indexed_fe {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
     FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin u.size => dx) 0 legacyBurgers
-      (FV.scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 dt (fun i => u[i]) =
+      (FV.scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 dt (fun i => u[i]'i.isLt) =
         eulerStepArray dx dt u := by
   rw [eulerStepArray_eqGeneric]
   unfold uniformBurgersFirstOrder
