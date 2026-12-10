@@ -272,7 +272,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "74f673fe18db7bc31392651c7cf0a39d793d0dcfd97d393ffa33ea6899d4c2cc"
+RAW_TYPES_SHA256 = "d18ca8672dabe96f05531d27330b4fd827152fcd5b81bf163a49957f24a52b6b"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -3349,7 +3349,7 @@ def main(record_raw_types=False):
         if ([{k: v for k, v in row.items() if k != "declarations"} for row in current["results"]] !=
                 [{k: v for k, v in row.items() if k != "declarations"} for row in frozen["results"]]):
             raise ValueError(f"{milestone} claims differ from the frozen result map")
-        c2_required = {"C2m-PATH", "C2m-INT", "C2m-NORM", "C2m-REF"}
+        c2_required = {"C2m-PATH", "C2m-INT", "C2m-NORM", "C2m-REF", "C2m-SHADOW"}
         if any(not row["declarations"] for row in current["results"]
                if milestone != "C2m" or row["id"] in c2_required):
             raise ValueError(f"Missing {milestone} result bindings")

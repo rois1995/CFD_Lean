@@ -530,6 +530,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.SSP</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/SSP.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.ShadowEvidence">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.ShadowEvidence</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.ShadowEvidence</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/ShadowEvidence.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.EulerCompatibility">
       <data key="node_label">CFDLean.Exec.FV.EulerCompatibility</data>
       <data key="node_layer">Exec</data>
@@ -1922,6 +1928,12 @@
       <data key="node_module">CFDLean.Verification.ContractsGeometryPeriodic</data>
       <data key="node_path">CFDLean/Verification/ContractsGeometryPeriodic.lean</data>
     </node>
+    <node id="CFDLean.Verification.ContractsShadow">
+      <data key="node_label">CFDLean.Verification.ContractsShadow</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsShadow</data>
+      <data key="node_path">CFDLean/Verification/ContractsShadow.lean</data>
+    </node>
     <node id="CFDLean.Verification.FV1DNonuniformArrayChallenge">
       <data key="node_label">CFDLean.Verification.FV1DNonuniformArrayChallenge</data>
       <data key="node_layer">Verification</data>
@@ -3264,6 +3276,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.SSP" target="CFDLean.Exec.FV.Contracts.Euler">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.ShadowEvidence" target="CFDLean.Exec.FV.Contracts.DyadicEvidence">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5708,6 +5725,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Verification.ContractsShadow" target="CFDLean.Exec.FV.Contracts.ShadowEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Verification.FV1DNonuniformArrayChallenge" target="CFDLean.Exec.FV1D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -7344,6 +7366,11 @@
       <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.ContractsGeometryPeriodic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsShadow">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>

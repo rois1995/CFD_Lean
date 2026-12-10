@@ -610,6 +610,13 @@
       "path": "CFDLean/Exec/FV/Contracts/SSP.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "label": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "module": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/ShadowEvidence.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.EulerCompatibility",
       "label": "CFDLean.Exec.FV.EulerCompatibility",
       "module": "CFDLean.Exec.FV.EulerCompatibility",
@@ -2232,6 +2239,13 @@
       "module": "CFDLean.Verification.ContractsGeometryPeriodic",
       "layer": "Verification",
       "path": "CFDLean/Verification/ContractsGeometryPeriodic.lean"
+    },
+    {
+      "id": "CFDLean.Verification.ContractsShadow",
+      "label": "CFDLean.Verification.ContractsShadow",
+      "module": "CFDLean.Verification.ContractsShadow",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsShadow.lean"
     },
     {
       "id": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
@@ -3981,6 +3995,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.SSP",
       "target": "CFDLean.Exec.FV.Contracts.Euler",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "target": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7402,6 +7423,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.ContractsShadow",
+      "target": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "target": "CFDLean.Exec.FV1D",
       "kind": "import",
@@ -9693,6 +9721,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsShadow",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"
