@@ -336,16 +336,24 @@ theorem step_bound {n : Nat} [NeZero n] {old : Array Float} {u : Fin n → ℚ}
   change M+(3*D+R₂+R₃) ≤ A at retained
   have c₀ : E1.value (Scalar.threeQuarters : Float) = some (3/4) :=
     coefficient_value (i := 0) (reference := Float.ofBits 0x3fe8000000000000) words
-      (by simp [kernelCoefficientWords]) (by decide +kernel) (by decide +kernel)
+      (by simp [kernelCoefficientWords]) (by decide +kernel) (by
+        change some ((6755399441055744 : ℚ) * (2 : ℚ) ^ (-53 : ℤ)) = some (3/4)
+        norm_num)
   have c₁ : E1.value (Scalar.quarter : Float) = some (1/4) :=
     coefficient_value (i := 1) (reference := Float.ofBits 0x3fd0000000000000) words
-      (by simp [kernelCoefficientWords]) (by decide +kernel) (by decide +kernel)
+      (by simp [kernelCoefficientWords]) (by decide +kernel) (by
+        change some ((4503599627370496 : ℚ) * (2 : ℚ) ^ (-54 : ℤ)) = some (1/4)
+        norm_num)
   have c₂ : E1.value (Scalar.third : Float) = some thirdQ :=
     coefficient_value (i := 2) (reference := Float.ofBits 0x3fd5555555555555) words
-      (by simp [kernelCoefficientWords]) (by decide +kernel) (by decide +kernel)
+      (by simp [kernelCoefficientWords]) (by decide +kernel) (by
+        change some ((6004799503160661 : ℚ) * (2 : ℚ) ^ (-54 : ℤ)) = some (thirdQ)
+        norm_num [thirdQ])
   have c₃ : E1.value (Scalar.twoThirds : Float) = some twoThirdsQ :=
     coefficient_value (i := 3) (reference := Float.ofBits 0x3fe5555555555555) words
-      (by simp [kernelCoefficientWords]) (by decide +kernel) (by decide +kernel)
+      (by simp [kernelCoefficientWords]) (by decide +kernel) (by
+        change some ((6004799503160661 : ℚ) * (2 : ℚ) ^ (-53 : ℤ)) = some (twoThirdsQ)
+        norm_num [twoThirdsQ])
   obtain ⟨y₁, dy₁, ay₁, ey₁⟩ := fe_stage decoded inputBound (by linarith) hM hA w time ht hT hd feSafe cap
   have ay₁' : ∀ i, |y₁ i| ≤ M+D := ay₁
   obtain ⟨y₂, dy₂, ay₂, ey₂⟩ := fe_stage dy₁ ay₁' (by linarith) (by linarith)
