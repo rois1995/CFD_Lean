@@ -280,6 +280,7 @@
     "CFDLean.Exec.FV.AdvectionRefinement",
     "CFDLean.Exec.FV.CellRates",
     "CFDLean.Exec.FV.Contracts.Burgers",
+    "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
     "CFDLean.Exec.FV.Contracts.Euler",
     "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
     "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate",
@@ -513,6 +514,7 @@
     "CFDLean.Verification.ContractsC1Burgers",
     "CFDLean.Verification.ContractsC1Euler",
     "CFDLean.Verification.ContractsC1SSP",
+    "CFDLean.Verification.ContractsC1bTVD",
     "CFDLean.Verification.ContractsC1bTraces",
     "CFDLean.Verification.ContractsC1bUpdate",
     "CFDLean.Verification.FV1DNonuniformArrayChallenge",
@@ -530,9 +532,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 10017,
+    "roots": 10032,
     "unsafe_reached": [],
-    "visited": 70346
+    "visited": 70361
   },
   "source_modules": {
     "CFDLean": {
@@ -830,6 +832,10 @@
     "CFDLean.Exec.FV.Contracts.Burgers": {
       "path": "CFDLean/Exec/FV/Contracts/Burgers.lean",
       "sha256": "c0b5d912df119b49a8d44ab4a883564708227c833a04af2e9f8ed14be810a439"
+    },
+    "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD": {
+      "path": "CFDLean/Exec/FV/Contracts/BurgersMinmodTVD.lean",
+      "sha256": "d803515d19accd96f01a2b6f8d75d0c4d2598e8df84011e4491fe4e537cdc31b"
     },
     "CFDLean.Exec.FV.Contracts.Euler": {
       "path": "CFDLean/Exec/FV/Contracts/Euler.lean",
@@ -1762,6 +1768,10 @@
     "CFDLean.Verification.ContractsC1SSP": {
       "path": "CFDLean/Verification/ContractsC1SSP.lean",
       "sha256": "879539b2f176ab57e4608b526339f6cd672fa4777211e2b19529cf21f2e2c34c"
+    },
+    "CFDLean.Verification.ContractsC1bTVD": {
+      "path": "CFDLean/Verification/ContractsC1bTVD.lean",
+      "sha256": "7b2b5710b4da17daed3e3327a76115cbdc0ab1e744cf1a15ddf901c32eb83d68"
     },
     "CFDLean.Verification.ContractsC1bTraces": {
       "path": "CFDLean/Verification/ContractsC1bTraces.lean",
@@ -56908,6 +56918,126 @@
       "type": "\u2200 (\u03b3 : \u211d), (CFDLean.Exec.FV.Contracts.eulerModel \u03b3).speed 1 = CFDLean.Euler1D.speed \u03b3",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.graded_minmod_stable": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.graded_muscl_stable",
+        "CFDLean.Periodic.Mesh1D.width",
+        "CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL",
+        "CFDLean.Periodic.Mesh1D.width_pos",
+        "CFDLean.Periodic.Mesh1D",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.totalVariationArray",
+        "CFDLean.Exec.FV1D.samples",
+        "CFDLean.Exec.Limiter.minmod",
+        "CFDLean.Exec.Scalar.minmod",
+        "CFDLean.Periodic.Mesh1D.grid",
+        "CFDLean.Exec.FV1D.samples_entries",
+        "CFDLean.Exec.EntriesBetween",
+        "CFDLean.Periodic.Grid.next",
+        "CFDLean.Periodic.Mesh1D.MeshRatio",
+        "CFDLean.Exec.meshOf",
+        "CFDLean.Scalar.FiniteVolume.slopeBounded_minmodFactor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "name": "CFDLean.Exec.FV.Contracts.graded_minmod_stable",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (dt lo hi : Real) (w : Array Real) (hw : Eq w.size n)\n  (hp : \u2200 (i : Nat) (hi : LT.lt i w.size), LT.lt (OfNat.ofNat 0) (getElem w i hi)),\n  LE.le (OfNat.ofNat 0) dt \u2192\n    (\u2200 (j : ZMod n),\n        LE.le (HMul.hMul (HMul.hMul (OfNat.ofNat 8) dt) (max (abs lo) (abs hi)))\n          ((CFDLean.Exec.meshOf w hw hp).width j)) \u2192\n      \u2200 (u : Array Real),\n        Eq u.size n \u2192\n          CFDLean.Exec.EntriesBetween lo hi u \u2192\n            have out := CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL CFDLean.Exec.Scalar.minmod dt w u;\n            And (CFDLean.Exec.EntriesBetween lo hi out)\n              (LE.le (CFDLean.Exec.totalVariationArray out) (CFDLean.Exec.totalVariationArray u))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] (dt lo hi : \u211d) (w : Array \u211d) (hw : w.size = n) (hp : \u2200 (i : \u2115) (hi : i < w.size), 0 < w[i]),\n  0 \u2264 dt \u2192\n    (\u2200 (j : ZMod n), 8 * dt * max |lo| |hi| \u2264 (CFDLean.Exec.meshOf w hw hp).width j) \u2192\n      \u2200 (u : Array \u211d),\n        u.size = n \u2192\n          CFDLean.Exec.EntriesBetween lo hi u \u2192\n            have out := CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL CFDLean.Exec.Scalar.minmod dt w u;\n            CFDLean.Exec.EntriesBetween lo hi out \u2227\n              CFDLean.Exec.totalVariationArray out \u2264 CFDLean.Exec.totalVariationArray u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.graded_muscl_profile": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL",
+        "CFDLean.Exec.nuLimiterEulerStepArray",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV1D.samples",
+        "CFDLean.Exec.Limiter.slopeFn",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Burgers.Nonuniform.musclStep",
+        "CFDLean.Exec.Limiter",
+        "CFDLean.Exec.meshOf",
+        "CFDLean.Exec.nuLimiterEulerStepArray_refines",
+        "CFDLean.Exec.limiterSlope",
+        "CFDLean.Exec.FV1D.Compatibility.nuLimiterEulerStepArray_eqGeneric"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "name": "CFDLean.Exec.FV.Contracts.graded_muscl_profile",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (dt : Real) (w : Array Real) (hw : Eq w.size n)\n  (hp : \u2200 (i : Nat) (hi : LT.lt i w.size), LT.lt (OfNat.ofNat 0) (getElem w i hi)) (U : ZMod n \u2192 Real),\n  Eq\n    (CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL (CFDLean.Exec.limiterSlope L) dt w\n      (CFDLean.Exec.FV1D.samples U))\n    (CFDLean.Exec.FV1D.samples (CFDLean.Burgers.Nonuniform.musclStep (CFDLean.Exec.meshOf w hw hp) dt L.slopeFn U))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (dt : \u211d) (w : Array \u211d) (hw : w.size = n)\n  (hp : \u2200 (i : \u2115) (hi : i < w.size), 0 < w[i]) (U : ZMod n \u2192 \u211d),\n  CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL (CFDLean.Exec.limiterSlope L) dt w (CFDLean.Exec.FV1D.samples U) =\n    CFDLean.Exec.FV1D.samples (CFDLean.Burgers.Nonuniform.musclStep (CFDLean.Exec.meshOf w hw hp) dt L.slopeFn U)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.graded_muscl_stable": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Periodic.Mesh1D.width",
+        "CFDLean.Scalar.FiniteVolume.totalVariation",
+        "CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL",
+        "CFDLean.Burgers.Nonuniform.musclStep_iterate_stable",
+        "CFDLean.Exec.FV.Contracts.graded_muscl_profile",
+        "CFDLean.Exec.totalVariationArray_samples",
+        "CFDLean.Scalar.FiniteVolume.boundedStates",
+        "CFDLean.Exec.FV.Contracts.graded_muscl_stable._simp_1_1",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.totalVariationArray",
+        "CFDLean.Exec.FV1D.samples",
+        "CFDLean.Exec.entriesBetween_samples_iff",
+        "CFDLean.Periodic.Mesh1D.grid",
+        "CFDLean.Scalar.FiniteVolume.SlopeBounded",
+        "CFDLean.Exec.Limiter.slopeFn",
+        "CFDLean.Exec.EntriesBetween",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Burgers.Nonuniform.musclStep",
+        "CFDLean.Periodic.Mesh1D.MeshRatio",
+        "CFDLean.Exec.Limiter",
+        "CFDLean.Exec.meshOf",
+        "CFDLean.Periodic.zmodGrid",
+        "CFDLean.Exec.limiterSlope"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "name": "CFDLean.Exec.FV.Contracts.graded_muscl_stable",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (\u03b8 dt lo hi : Real),\n  CFDLean.Scalar.FiniteVolume.SlopeBounded \u03b8 L.slopeFn \u2192\n    \u2200 (w : Array Real) (hw : Eq w.size n)\n      (hp : \u2200 (i : Nat) (hi : LT.lt i w.size), LT.lt (OfNat.ofNat 0) (getElem w i hi)),\n      (CFDLean.Exec.meshOf w hw hp).MeshRatio \u03b8 \u2192\n        LE.le (OfNat.ofNat 0) dt \u2192\n          (\u2200 (j : ZMod n),\n              LE.le (HMul.hMul (HMul.hMul (OfNat.ofNat 8) dt) (max (abs lo) (abs hi)))\n                ((CFDLean.Exec.meshOf w hw hp).width j)) \u2192\n            \u2200 (U : ZMod n \u2192 Real),\n              CFDLean.Exec.EntriesBetween lo hi (CFDLean.Exec.FV1D.samples U) \u2192\n                have out :=\n                  CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL (CFDLean.Exec.limiterSlope L) dt w\n                    (CFDLean.Exec.FV1D.samples U);\n                And (CFDLean.Exec.EntriesBetween lo hi out)\n                  (LE.le (CFDLean.Exec.totalVariationArray out)\n                    (CFDLean.Exec.totalVariationArray (CFDLean.Exec.FV1D.samples U)))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (\u03b8 dt lo hi : \u211d),\n  CFDLean.Scalar.FiniteVolume.SlopeBounded \u03b8 L.slopeFn \u2192\n    \u2200 (w : Array \u211d) (hw : w.size = n) (hp : \u2200 (i : \u2115) (hi : i < w.size), 0 < w[i]),\n      (CFDLean.Exec.meshOf w hw hp).MeshRatio \u03b8 \u2192\n        0 \u2264 dt \u2192\n          (\u2200 (j : ZMod n), 8 * dt * max |lo| |hi| \u2264 (CFDLean.Exec.meshOf w hw hp).width j) \u2192\n            \u2200 (U : ZMod n \u2192 \u211d),\n              CFDLean.Exec.EntriesBetween lo hi (CFDLean.Exec.FV1D.samples U) \u2192\n                have out :=\n                  CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL (CFDLean.Exec.limiterSlope L) dt w\n                    (CFDLean.Exec.FV1D.samples U);\n                CFDLean.Exec.EntriesBetween lo hi out \u2227\n                  CFDLean.Exec.totalVariationArray out \u2264 CFDLean.Exec.totalVariationArray (CFDLean.Exec.FV1D.samples U)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.graded_muscl_stable._simp_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Scalar.FiniteVolume.boundedStates",
+        "CFDLean.Exec.FV1D.samples",
+        "CFDLean.Exec.entriesBetween_samples_iff",
+        "CFDLean.Exec.EntriesBetween"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "name": "CFDLean.Exec.FV.Contracts.graded_muscl_stable._simp_1_1",
+      "raw_type": "\u2200 {n : Nat} [NeZero n] (m M : Real) (U : ZMod n \u2192 Real),\n  Eq (CFDLean.Exec.EntriesBetween m M (CFDLean.Exec.FV1D.samples U))\n    (Membership.mem (CFDLean.Scalar.FiniteVolume.boundedStates m M) U)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [NeZero n] (m M : \u211d) (U : ZMod n \u2192 \u211d),\n  CFDLean.Exec.EntriesBetween m M (CFDLean.Exec.FV1D.samples U) = (U \u2208 CFDLean.Scalar.FiniteVolume.boundedStates m M)",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.lift_mean": {
       "axioms": [
         "propext",
@@ -57645,6 +57775,129 @@
       "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {n : Nat} [inst_2 : NeZero n]\n  (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (coordinates : CFDLean.Exec.FV.Components Real S) (F : S \u2192 S) (speed : S \u2192 S \u2192 Real),\n      Eq (model.flux (OfNat.ofNat 1)) F \u2192\n        Eq (model.speed (OfNat.ofNat 1)) speed \u2192\n          \u2200 (dx dt : Real) (u : ZMod n \u2192 S) (c : Fin n),\n            (CFDLean.Exec.FV.Contracts.SelectedRoundTrip model coordinates (fun i => (List.cons i List.nil).toArray)\n                fun i => u i.val.cast) \u2192\n              Eq (CFDLean.Exec.FV.Contracts.uniformStep model coordinates dx dt (fun i => u i.val.cast) c)\n                (CFDLean.FV1D.step (CFDLean.Periodic.zmodGrid n) F speed dx dt u c.val.cast)",
       "root": true,
       "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {n : \u2115} [inst_2 : NeZero n]\n  (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (coordinates : CFDLean.Exec.FV.Components \u211d S) (F : S \u2192 S) (speed : S \u2192 S \u2192 \u211d),\n      model.flux 1 = F \u2192\n        model.speed 1 = speed \u2192\n          \u2200 (dx dt : \u211d) (u : ZMod n \u2192 S) (c : Fin n),\n            (CFDLean.Exec.FV.Contracts.SelectedRoundTrip model coordinates (fun i => #[i]) fun i => u \u2191\u2191i) \u2192\n              CFDLean.Exec.FV.Contracts.uniformStep model coordinates dx dt (fun i => u \u2191\u2191i) c =\n                CFDLean.FV1D.step (CFDLean.Periodic.zmodGrid n) F speed dx dt u \u2191\u2191c",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.uniform_minmod_stable": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL",
+        "CFDLean.Exec.FV.Contracts.uniform_muscl_stable",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.totalVariationArray",
+        "CFDLean.Exec.FV1D.samples",
+        "CFDLean.Exec.Limiter.minmod",
+        "CFDLean.Exec.Scalar.minmod",
+        "CFDLean.Exec.FV1D.samples_entries",
+        "CFDLean.Exec.EntriesBetween",
+        "CFDLean.Scalar.FiniteVolume.slopeBounded_minmodFactor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "name": "CFDLean.Exec.FV.Contracts.uniform_minmod_stable",
+      "raw_type": "\u2200 {n : Nat} [NeZero n] (dx dt lo hi : Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      LE.le (HMul.hMul (OfNat.ofNat 6) (HMul.hMul dt (max (abs lo) (abs hi)))) dx \u2192\n        \u2200 (u : Array Real),\n          Eq u.size n \u2192\n            CFDLean.Exec.EntriesBetween lo hi u \u2192\n              have out := CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL CFDLean.Exec.Scalar.minmod dx dt u;\n              And (CFDLean.Exec.EntriesBetween lo hi out)\n                (LE.le (CFDLean.Exec.totalVariationArray out) (CFDLean.Exec.totalVariationArray u))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [NeZero n] (dx dt lo hi : \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      6 * (dt * max |lo| |hi|) \u2264 dx \u2192\n        \u2200 (u : Array \u211d),\n          u.size = n \u2192\n            CFDLean.Exec.EntriesBetween lo hi u \u2192\n              have out := CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL CFDLean.Exec.Scalar.minmod dx dt u;\n              CFDLean.Exec.EntriesBetween lo hi out \u2227\n                CFDLean.Exec.totalVariationArray out \u2264 CFDLean.Exec.totalVariationArray u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.uniform_muscl_profile": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Burgers.Nonuniform.musclStep_uniform",
+        "CFDLean.Periodic.Mesh1D.mk",
+        "CFDLean.Exec.limiterEulerStepArray",
+        "CFDLean.Exec.nuLimiterEulerStepArray",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL",
+        "CFDLean.Periodic.Mesh1D",
+        "CFDLean.Exec.FV1D.samples_size",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV1D.samples",
+        "CFDLean.Periodic.Mesh1D.uniform",
+        "CFDLean.Burgers.Rusanov.musclEulerStep",
+        "CFDLean.Exec.widthAt",
+        "CFDLean.Exec.Limiter.slopeFn",
+        "CFDLean.Periodic.Grid",
+        "CFDLean.Exec.nuLimiterEulerStepArray_uniform",
+        "CFDLean.Exec.meshOf._proof_1",
+        "CFDLean.Exec.widthAt_of_lt",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Burgers.Nonuniform.musclStep",
+        "CFDLean.Exec.Limiter",
+        "CFDLean.Exec.meshOf",
+        "CFDLean.Exec.nuLimiterEulerStepArray_refines",
+        "CFDLean.Periodic.zmodGrid",
+        "CFDLean.Exec.limiterSlope",
+        "CFDLean.Exec.FV1D.Compatibility.limiterEulerStepArray_eqGeneric"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "name": "CFDLean.Exec.FV.Contracts.uniform_muscl_profile",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (dx dt : Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    \u2200 (U : ZMod n \u2192 Real),\n      Eq\n        (CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL (CFDLean.Exec.limiterSlope L) dx dt\n          (CFDLean.Exec.FV1D.samples U))\n        (CFDLean.Exec.FV1D.samples\n          (CFDLean.Burgers.Rusanov.musclEulerStep (CFDLean.Periodic.zmodGrid n) dx dt L.slopeFn U))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (dx dt : \u211d),\n  0 < dx \u2192\n    \u2200 (U : ZMod n \u2192 \u211d),\n      CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL (CFDLean.Exec.limiterSlope L) dx dt\n          (CFDLean.Exec.FV1D.samples U) =\n        CFDLean.Exec.FV1D.samples\n          (CFDLean.Burgers.Rusanov.musclEulerStep (CFDLean.Periodic.zmodGrid n) dx dt L.slopeFn U)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.uniform_muscl_stable": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Scalar.FiniteVolume.totalVariation",
+        "CFDLean.Exec.totalVariationArray_samples",
+        "CFDLean.Scalar.FiniteVolume.boundedStates",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.totalVariationArray",
+        "CFDLean.Exec.FV1D.samples",
+        "CFDLean.Burgers.Rusanov.musclEulerStep_mem_bounded",
+        "CFDLean.Exec.entriesBetween_samples_iff",
+        "CFDLean.Burgers.Rusanov.musclEulerStep",
+        "CFDLean.Scalar.FiniteVolume.SlopeBounded",
+        "CFDLean.Exec.Limiter.slopeFn",
+        "CFDLean.Exec.EntriesBetween",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Burgers.Rusanov.musclEulerStep_totalVariation_le_bounded",
+        "CFDLean.Exec.Limiter",
+        "CFDLean.Exec.FV.Contracts.uniform_muscl_stable._simp_1_1",
+        "CFDLean.Exec.FV.Contracts.uniform_muscl_profile",
+        "CFDLean.Periodic.zmodGrid",
+        "CFDLean.Exec.limiterSlope"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "name": "CFDLean.Exec.FV.Contracts.uniform_muscl_stable",
+      "raw_type": "\u2200 {n : Nat} [NeZero n] (L : CFDLean.Exec.Limiter) (\u03b8 dx dt lo hi : Real),\n  CFDLean.Scalar.FiniteVolume.SlopeBounded \u03b8 L.slopeFn \u2192\n    LE.le \u03b8 (OfNat.ofNat 2) \u2192\n      LT.lt (OfNat.ofNat 0) dx \u2192\n        LE.le (OfNat.ofNat 0) dt \u2192\n          LE.le\n              (HMul.hMul (HAdd.hAdd (OfNat.ofNat 4) (HMul.hMul (OfNat.ofNat 2) \u03b8))\n                (HMul.hMul dt (max (abs lo) (abs hi))))\n              dx \u2192\n            \u2200 (U : ZMod n \u2192 Real),\n              CFDLean.Exec.EntriesBetween lo hi (CFDLean.Exec.FV1D.samples U) \u2192\n                have out :=\n                  CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL (CFDLean.Exec.limiterSlope L) dx dt\n                    (CFDLean.Exec.FV1D.samples U);\n                And (CFDLean.Exec.EntriesBetween lo hi out)\n                  (LE.le (CFDLean.Exec.totalVariationArray out)\n                    (CFDLean.Exec.totalVariationArray (CFDLean.Exec.FV1D.samples U)))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [NeZero n] (L : CFDLean.Exec.Limiter) (\u03b8 dx dt lo hi : \u211d),\n  CFDLean.Scalar.FiniteVolume.SlopeBounded \u03b8 L.slopeFn \u2192\n    \u03b8 \u2264 2 \u2192\n      0 < dx \u2192\n        0 \u2264 dt \u2192\n          (4 + 2 * \u03b8) * (dt * max |lo| |hi|) \u2264 dx \u2192\n            \u2200 (U : ZMod n \u2192 \u211d),\n              CFDLean.Exec.EntriesBetween lo hi (CFDLean.Exec.FV1D.samples U) \u2192\n                have out :=\n                  CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL (CFDLean.Exec.limiterSlope L) dx dt\n                    (CFDLean.Exec.FV1D.samples U);\n                CFDLean.Exec.EntriesBetween lo hi out \u2227\n                  CFDLean.Exec.totalVariationArray out \u2264 CFDLean.Exec.totalVariationArray (CFDLean.Exec.FV1D.samples U)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.uniform_muscl_stable._simp_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Scalar.FiniteVolume.boundedStates",
+        "CFDLean.Exec.FV1D.samples",
+        "CFDLean.Exec.entriesBetween_samples_iff",
+        "CFDLean.Exec.EntriesBetween"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "name": "CFDLean.Exec.FV.Contracts.uniform_muscl_stable._simp_1_1",
+      "raw_type": "\u2200 {n : Nat} [NeZero n] (m M : Real) (U : ZMod n \u2192 Real),\n  Eq (CFDLean.Exec.EntriesBetween m M (CFDLean.Exec.FV1D.samples U))\n    (Membership.mem (CFDLean.Scalar.FiniteVolume.boundedStates m M) U)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [NeZero n] (m M : \u211d) (U : ZMod n \u2192 \u211d),\n  CFDLean.Exec.EntriesBetween m M (CFDLean.Exec.FV1D.samples U) = (U \u2208 CFDLean.Scalar.FiniteVolume.boundedStates m M)",
       "unsafe": false
     },
     "CFDLean.Exec.FV.ExteriorTrace": {
@@ -67125,6 +67378,72 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Internal.advanceProfile._boxed": {
       "axioms": [],
       "direct": [],
@@ -68012,6 +68331,72 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Internal.muscl1D._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.muscl1D._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.muscl1D._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.muscl1D._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.muscl1D._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_3._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.muscl1D._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_3._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.muscl1D._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_3._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.muscl1D._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_3._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.muscl1D._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_3._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.muscl1D._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_3._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.muscl1D._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_3._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.muscl1D._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_3._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Internal.muscl1D._at_._private.CFDLean.Exec.E1.SharedLimiter.0.CFDLean.Exec.E1.E1M.sharedLimiterStepIndexed._at_.CFDLean.Exec.E1.E1M.checkSharedLimiterStep.spec_0.spec_1": {
       "axioms": [],
       "direct": [],
@@ -68515,6 +68900,171 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SharedSSPRK3",
       "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder._at_.CFDLean.Exec.E1.SSPRK3.observeShared.spec_0.spec_1.spec_4._redArg._lam_9._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._lam_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._lam_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._lam_9._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8._redArg._lam_9._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -70043,6 +70593,259 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_0._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_0._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_2._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_2._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_4._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_4._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_7._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_7._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_8._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_8._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_9._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4._redArg._lam_9._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Internal.periodicStep._boxed": {
       "axioms": [],
       "direct": [],
@@ -70245,6 +71048,105 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SharedSSPRK3",
       "name": "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder._at_.CFDLean.Exec.E1.SSPRK3.observeShared.spec_0.spec_1.spec_3._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7._redArg._lam_2",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -75418,6 +76320,50 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_12": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_12",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_12._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_12._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_12._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_12._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_12._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_12._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.Periodic1D.cellIndex._at_.CFDLean.Exec.FV.Internal.periodicScatter._at_.CFDLean.Exec.FV.Internal.advanceIndexedProfile._at_.CFDLean.Exec.FV.Periodic1D.advanceIndexedArray._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFEIndexed._at_.CFDLean.Exec.E1.Interval.sharedEulerStage.spec_0.spec_1.spec_3.spec_6.spec_7": {
       "axioms": [],
       "direct": [],
@@ -77115,6 +78061,83 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SharedSSPRK3",
       "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder._at_.CFDLean.Exec.E1.SSPRK3.observeShared.spec_0.spec_1.spec_4.spec_9._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.Periodic1D.incidenceIndex._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_13._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -83615,6 +84638,50 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9.spec_16": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9.spec_16",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9.spec_16._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9.spec_16._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9.spec_16._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9.spec_16._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9.spec_16._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Internal.advanceProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_9.spec_16._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_4": {
       "axioms": [],
       "direct": [],
@@ -86656,6 +87723,50 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_14": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_14",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_14._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_14._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_14._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_14._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_14._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Internal.periodicOperator._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_8.spec_14._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV.fvOperator._redArg": {
       "axioms": [],
       "direct": [],
@@ -88481,6 +89592,50 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SharedSSPRK3",
       "name": "CFDLean.Exec.FV.rusanov._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder._at_.CFDLean.Exec.E1.SSPRK3.observeShared.spec_0.spec_1.spec_3.spec_5._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.rusanov._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.rusanov._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.rusanov._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_9._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.rusanov._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_9._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.rusanov._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_9._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.rusanov._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_9._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.rusanov._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_9._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV.rusanov._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_9._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -95493,6 +96648,39 @@
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 (\u03b1 \u2192 \u03b1 \u2192 \u03b1) \u2192 \u03b1 \u2192 Array \u03b1 \u2192 Array \u03b1 \u2192 Array \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded.spec_0._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded.spec_0._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded.spec_0._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded.spec_0._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL._redArg": {
       "axioms": [],
       "direct": [],
@@ -95615,6 +96803,61 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SharedSSPRK3",
       "name": "CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder._at_.CFDLean.Exec.E1.SSPRK3.observeShared.spec_0.spec_0._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -97657,6 +98900,138 @@
       "root": true,
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 (\u03b1 \u2192 \u03b1 \u2192 \u03b1) \u2192 \u03b1 \u2192 \u03b1 \u2192 Array \u03b1 \u2192 Array \u03b1",
       "unsafe": false
+    },
+    "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_4._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1._lam_4._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._redArg": {
       "axioms": [],
@@ -100360,6 +101735,94 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SharedSSPRK3",
       "name": "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder._at_.CFDLean.Exec.E1.SSPRK3.observeShared.spec_0.spec_0.spec_1._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -122085,6 +123548,17 @@
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.Scalar.burgersFlux._at_.CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3.spec_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.Scalar.burgersFlux._at_.CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_2.spec_3.spec_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.Scalar.burgersFlux._at_.CFDLean.Exec.FV1D.burgers._at_.CFDLean.Exec.FV1D.Compatibility.legacyBurgers._at_._private.CFDLean.Exec.E1.SharedInterval.0.CFDLean.Exec.E1.Interval.indexedFirstOrder._at_._private.CFDLean.Exec.E1.SharedInterval.0.CFDLean.Exec.E1.Interval.indexedSharedStep._at_.CFDLean.Exec.E1.Shadow.producerStep.spec_1.spec_2.spec_3.spec_5.spec_8": {
       "axioms": [],
       "direct": [],
@@ -122481,6 +123955,17 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_0.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_0.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_._private.CFDLean.Verification.ContractsC1bTraces.0.CFDLean.Verification.ContractsC1bTraces.traces.spec_2.spec_4": {
       "axioms": [],
       "direct": [],
@@ -122597,6 +124082,17 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.IntervalLimiter",
       "name": "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_._private.CFDLean.Exec.E1.IntervalLimiter.0.CFDLean.Exec.E1.Interval.stage.spec_0.spec_0.spec_1.spec_2.spec_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Scalar.minmod._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.Scalar.minmod._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -133609,6 +135105,28 @@
       "root": true,
       "type": "{\u03b1 : Type} \u2192 [Zero \u03b1] \u2192 Array \u03b1 \u2192 \u2115 \u2192 \u03b1",
       "unsafe": false
+    },
+    "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded.spec_0.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded.spec_0.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded.spec_0.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded.spec_0.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.widthAt._at_.CFDLean.Exec.FV1D.eulerComponent._at_.CFDLean.Exec.FV1D.eulerCell._at_._private.CFDLean.Verification.ContractsC1bTraces.0.CFDLean.Verification.ContractsC1bTraces.profile.spec_0.spec_0.spec_1": {
       "axioms": [],
@@ -255956,6 +257474,50 @@
       "type": null,
       "unsafe": null
     },
+    "CauSeq.const._at_.CauSeq.Completion.ofRat._at_.Rat.cast._at_.Rat.cast._at_.Inclusion.IntervalDyadicReal.Dyadic.toReal.spec_0.spec_1.spec_3.spec_4._at_.Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1.spec_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CauSeq.const._at_.CauSeq.Completion.ofRat._at_.Rat.cast._at_.Rat.cast._at_.Inclusion.IntervalDyadicReal.Dyadic.toReal.spec_0.spec_1.spec_3.spec_4._at_.Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1.spec_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CauSeq.const._at_.CauSeq.Completion.ofRat._at_.Rat.cast._at_.Rat.cast._at_.Inclusion.IntervalDyadicReal.Dyadic.toReal.spec_0.spec_1.spec_3.spec_4._at_.Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1.spec_3._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CauSeq.const._at_.CauSeq.Completion.ofRat._at_.Rat.cast._at_.Rat.cast._at_.Inclusion.IntervalDyadicReal.Dyadic.toReal.spec_0.spec_1.spec_3.spec_4._at_.Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1.spec_3._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CauSeq.const._at_.CauSeq.Completion.ofRat._at_.Rat.cast._at_.Rat.cast._at_.Inclusion.IntervalDyadicReal.Dyadic.toReal.spec_0.spec_1.spec_3.spec_4._at_.Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1.spec_3._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CauSeq.const._at_.CauSeq.Completion.ofRat._at_.Rat.cast._at_.Rat.cast._at_.Inclusion.IntervalDyadicReal.Dyadic.toReal.spec_0.spec_1.spec_3.spec_4._at_.Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1.spec_3._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CauSeq.const._at_.CauSeq.Completion.ofRat._at_.Rat.cast._at_.Rat.cast._at_.Inclusion.IntervalDyadicReal.Dyadic.toReal.spec_0.spec_1.spec_3.spec_4._at_.Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1.spec_3._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "CauSeq.const._at_.CauSeq.Completion.ofRat._at_.Rat.cast._at_.Rat.cast._at_.Inclusion.IntervalDyadicReal.Dyadic.toReal.spec_0.spec_1.spec_3.spec_4._at_.Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1.spec_3._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CauSeq.const._at_.CauSeq.Completion.ofRat._at_._private.Mathlib.Basic.Real.Basic.0.Real.zero.spec_2.spec_3._at_.Nat.cast._at_.Nat.cast._at_.Nat.cast._at_.CFDLean.Verification.FV1DNonuniformChallenge.widthData.spec_0.spec_0.spec_1.spec_4": {
       "axioms": [],
       "direct": [],
@@ -259561,6 +261123,17 @@
       "type": null,
       "unsafe": null
     },
+    "List.foldl._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "List.foldl._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "List.foldl._at_.CFDLean.Exec.FV.Periodic1D.advancePeriodic._at_._private.CFDLean.Verification.ContractsC1.0.CFDLean.Verification.ContractsC1.centeredStep.spec_1.spec_2": {
       "axioms": [],
       "direct": [],
@@ -261371,6 +262944,61 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.FV1DNonuniformChallenge",
       "name": "Nat.cast._at_.Nat.cast._at_.Nat.cast._at_.Nat.cast._at_.CFDLean.Verification.FV1DNonuniformChallenge.widthData.spec_0.spec_0.spec_1.spec_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "Nat.cast._at_.Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0.spec_1._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "Nat.cast._at_.Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "Nat.cast._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.spec_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -278234,6 +279862,39 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_10._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_10._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_10._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Internal.periodicStep._at_.CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform.spec_1.spec_4.spec_7.spec_10._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovWith._at_.CFDLean.Exec.FV.Internal.rusanovProfile._at_.CFDLean.Exec.FV.Periodic1D.advanceIndexedArray._at_._private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFEIndexed._at_.CFDLean.Exec.E1.Interval.sharedEulerStage.spec_0.spec_1.spec_2.spec_4": {
       "axioms": [],
       "direct": [],
@@ -289960,6 +291621,270 @@
       "type": "\u211d \u2192 Prop",
       "unsafe": false
     },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field",
+      "raw_type": null,
+      "root": true,
+      "type": "Array \u211a",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL",
+        "CFDLean.Exec.Scalar.minmod",
+        "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field",
+        "CFDLean.Exec.E1.ratScalar"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded",
+      "raw_type": null,
+      "root": true,
+      "type": "Array \u211a",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.graded._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL",
+        "CFDLean.Exec.Scalar.minmod",
+        "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.field",
+        "CFDLean.Exec.E1.ratScalar"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform",
+      "raw_type": null,
+      "root": true,
+      "type": "Array \u211a",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.uniform._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths",
+      "raw_type": null,
+      "root": true,
+      "type": "Array \u211d",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths._proof_1",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(1 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths._proof_1",
+        "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths.eq_1",
+      "raw_type": "Eq CFDLean.Verification.ContractsC1bTVD.widths\u271d\n  (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 2) (List.cons (OfNat.ofNat 1) List.nil))).toArray",
+      "root": true,
+      "type": "CFDLean.Verification.ContractsC1bTVD.widths\u271d = #[1, 2, 1]",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths_pos": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths._proof_1",
+        "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "name": "_private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.widths_pos",
+      "raw_type": "\u2200 (i : Nat) (hi : LT.lt i CFDLean.Verification.ContractsC1bTVD.widths\u271d.size),\n  LT.lt (OfNat.ofNat 0) (getElem CFDLean.Verification.ContractsC1bTVD.widths\u271d i hi)",
+      "root": true,
+      "type": "\u2200 (i : \u2115) (hi : i < CFDLean.Verification.ContractsC1bTVD.widths\u271d.size),\n  0 < CFDLean.Verification.ContractsC1bTVD.widths\u271d[i]",
+      "unsafe": false
+    },
     "_private.CFDLean.Verification.ContractsC1bTraces.0.CFDLean.Verification.ContractsC1bTraces.State": {
       "axioms": [],
       "direct": [],
@@ -294194,7 +296119,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 991,
+  "catalog_entries": 997,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -294798,5 +296723,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 991
+  "raw_types_checked": 997
 }

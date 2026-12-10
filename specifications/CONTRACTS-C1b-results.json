@@ -62,7 +62,14 @@
         8,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.uniform_muscl_profile",
+        "CFDLean.Exec.FV.Contracts.graded_muscl_profile",
+        "CFDLean.Exec.FV.Contracts.uniform_muscl_stable",
+        "CFDLean.Exec.FV.Contracts.graded_muscl_stable",
+        "CFDLean.Exec.FV.Contracts.uniform_minmod_stable",
+        "CFDLean.Exec.FV.Contracts.graded_minmod_stable"
+      ]
     }
   ],
   "freeze": "reviews/CONTRACTS/C1b-Contract-Freeze.md",

@@ -512,6 +512,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Burgers.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "label": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/BurgersMinmodTVD.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Euler",
       "label": "CFDLean.Exec.FV.Contracts.Euler",
       "module": "CFDLean.Exec.FV.Contracts.Euler",
@@ -2143,6 +2150,13 @@
       "path": "CFDLean/Verification/ContractsC1SSP.lean"
     },
     {
+      "id": "CFDLean.Verification.ContractsC1bTVD",
+      "label": "CFDLean.Verification.ContractsC1bTVD",
+      "module": "CFDLean.Verification.ContractsC1bTVD",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsC1bTVD.lean"
+    },
+    {
       "id": "CFDLean.Verification.ContractsC1bTraces",
       "label": "CFDLean.Verification.ContractsC1bTraces",
       "module": "CFDLean.Verification.ContractsC1bTraces",
@@ -3736,6 +3750,20 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Burgers",
       "target": "CFDLean.Exec.FV.SpatialCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "target": "CFDLean.Exec.FV.SpatialCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "target": "CFDLean.Exec.NonuniformTransfer",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7164,6 +7192,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.ContractsC1bTVD",
+      "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.ContractsC1bTVD",
+      "target": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.ContractsC1bTraces",
       "target": "CFDLean.Exec.E1.ExactStep",
       "kind": "import",
@@ -9427,6 +9469,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsC1SSP",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsC1bTVD",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"

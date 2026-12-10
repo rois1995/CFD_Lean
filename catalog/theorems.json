@@ -12914,6 +12914,84 @@
       ],
       "summary": "Every updated mean of the uniform FV1D Euler minmod profile has strictly positive density and pressure under the two half-cell CFLs.",
       "source": "specifications/CONTRACTS-C1b-results.json C1b-E"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.uniform_muscl_profile",
+      "id": "C1b-TVD",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared uniform Burgers MUSCL output samples the accepted periodic Rusanov step.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.graded_muscl_profile",
+      "id": "C1b-TVD",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The graded shared Burgers profile samples the accepted nonuniform step with its selected limiter.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.uniform_muscl_stable",
+      "id": "C1b-TVD",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A proved slope bound and uniform CFL imply array interval preservation and non-increasing total variation.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.graded_muscl_stable",
+      "id": "C1b-TVD",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A proved slope bound, graded mesh ratio and cell CFL imply array interval preservation and non-increasing total variation.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.uniform_minmod_stable",
+      "id": "C1b-TVD",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Uniform minmod at θ = 1 preserves the array bounds and total variation inequality under the factor-six CFL.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.graded_minmod_stable",
+      "id": "C1b-TVD",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "On positive graded widths the minmod slope at θ = 1 preserves array bounds and the total variation inequality under the factor-eight CFL.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TVD"
     }
   ]
 }
