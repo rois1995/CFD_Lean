@@ -69,6 +69,15 @@ noncomputable def realStep {n : ℕ} [NeZero n] (method : Method) (dx dt : ℚ) 
   | .forwardEuler => eulerStep (finGrid n) (dx : ℝ) (dt : ℝ)
   | .ssprk3 => ssprk3Step (finGrid n) (dx : ℝ) (dt : ℝ)
 
+/-- The interval adapter and shadow comparison follow the same real step. -/
+theorem sharedExact_eq {n : Nat} [NeZero n] (method : Method) (dx dt : ℚ)
+    (state : Fin n → ℝ) :
+    Interval.sharedBurgersExact method dx dt (Array.ofFn state) =
+      Array.ofFn (realStep method dx dt state) := by
+  cases method
+  · exact (represents_iff_eq_ofFn _ _).mp (uniformBurgersFirstOrder_refines _ _ (represents_ofFn _))
+  · exact (represents_iff_eq_ofFn _ _).mp (uniformBurgersSSPRK3_refines _ _ (represents_ofFn _))
+
 theorem cast_ratStep {n : ℕ} [NeZero n] (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) :
     real (view n (ratStep method dx dt u)) = realStep method dx dt (real u) := by
   cases method

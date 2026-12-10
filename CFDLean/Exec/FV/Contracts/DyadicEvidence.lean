@@ -8,10 +8,8 @@ open E1.Interval FV1D
 
 theorem firstOrder_reference {n : Nat} [NeZero n] (m : Method) (dx dt : ℚ)
     (u : Fin n → ℝ) :
-    sharedBurgersExact m dx dt (Array.ofFn u) = Array.ofFn (E1.Restart.realStep m dx dt u) := by
-  cases m
-  · exact (represents_iff_eq_ofFn _ _).mp (uniformBurgersFirstOrder_refines _ _ (represents_ofFn _))
-  · exact (represents_iff_eq_ofFn _ _).mp (uniformBurgersSSPRK3_refines _ _ (represents_ofFn _))
+    sharedBurgersExact m dx dt (Array.ofFn u) = Array.ofFn (E1.Restart.realStep m dx dt u) :=
+  E1.Restart.sharedExact_eq m dx dt u
 
 /-- The shadow and interval references follow the same decoded timestep schedule at every prefix. -/
 theorem firstOrder_prefix_reference {n : Nat} [NeZero n] (m : Method) (dx : ℚ)

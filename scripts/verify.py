@@ -2329,8 +2329,9 @@ C3_BURGERS_COMMON_REFERENCE_SOURCES = {
 
 
 C3_BURGERS_SHADOW_SOURCES = {
-    "CFDLean/Exec/E1/RestartArithmetic.lean": "99291badf1c4adc794a4f826cfce96a195df2110d04b931275763a22de91e431",
+    "CFDLean/Exec/E1/RestartArithmetic.lean": "80b01b943a4901bdfc6237f9488df61d42acd28249c9268df770020eb46d4074",
     "CFDLean/Exec/E1/RestartChecker.lean": "9b6e6ac68a5ae3187ca717a4549582337bdcfe90831b0eaf2f5b4e57ed552391",
+    "CFDLean/Exec/E1/ShadowBurgers.lean": "f6c5f2f40bf650d483829bd6200ec2dd4d2df857546817e1f3814c2c7d02111f",
 }
 
 
