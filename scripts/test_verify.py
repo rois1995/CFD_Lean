@@ -1,7 +1,7 @@
 import json
 import unittest
 from pathlib import Path
-from verify import check_c1_independence
+from verify import check_c1_independence, check_c2m_catalog
 from verify import ACCEPTED_BASELINE, M4_ACCEPTED_REVISION, M4A_ACCEPTED_REVISION, M3_ACCEPTED_REVISION, parse_axioms, check_promises, check_result_ids, check_inherited, check_m3_layout, check_m3_inherited, check_m4_layout, check_m4_inherited, check_m5_layout
 
 
@@ -15,6 +15,18 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
+    def test_c2m_catalog_requires_the_applied_accepted_theorem(self):
+        bindings = [(rid, "theorem" + str(i)) for i, rid in
+                    enumerate(["U3-E1I-B-B", "KU5-D", "U3-E1E-B", "KU5-S"])]
+        catalog = {"theorems": [{"id": rid, "name": name, "status": "accepted"} for rid, name in bindings]}
+        names = {name for _, name in bindings}
+        check_c2m_catalog(bindings, catalog, names)
+        with self.assertRaisesRegex(ValueError, "applied, accepted"):
+            check_c2m_catalog(bindings, catalog, names - {bindings[0][1]})
+        catalog["theorems"][-1]["status"] = "pending"
+        with self.assertRaisesRegex(ValueError, "applied, accepted"):
+            check_c2m_catalog(bindings, catalog, names)
+
     def test_c1_rejects_transitive_legacy_endpoint(self):
         rows = {"fresh": {"direct": ["helper"]}, "helper": {"direct": []}}
         check_c1_independence(["fresh"], rows)
@@ -527,6 +539,7 @@ class CatalogTests(unittest.TestCase):
                                 ("C1", "specifications/CONTRACTS-C1-results.json"),
                                 ("C1b", "specifications/CONTRACTS-C1b-results.json"),
                                 ("C1g", "specifications/CONTRACTS-C1g-results.json"),
+                                ("C2m", "specifications/CONTRACTS-C2m-results.json"),
                                 ("WENO", "specifications/FV1D-WENO-reconstruction-results.json"),
                                 ("MD", "specifications/MD-fixed-mesh-assembly-results.json"),
                                 ("SA", "specifications/MD-scalar-advection-results.json"),
@@ -578,7 +591,7 @@ class CatalogTests(unittest.TestCase):
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVA"], ['FVA-B', 'FVA-E'])
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVP"], ['FVP-P'])
         self.assertEqual(len(expected), 15 + verify.MC_PORT_COUNT + verify.MC_N_COUNT + len(fv1d_claims) + 3
-                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "MD-BURGERS-2D", "FV1D-U", "KU2", "U3-E1", "U3-E1P", "U3-E1S", "U3-E1M", "U3-E1I-B", "U3-E1I-M", "U3-E1E", "U3-E1W-B", "U5-E1I-B", "U5-E1I-M", "U5-E1W-B", "U5-shadow", "U5-generic-interval", "E1E-shared", "C1", "C1b", "C1g"} for milestone, _ in expected.values())
+                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "MD-BURGERS-2D", "FV1D-U", "KU2", "U3-E1", "U3-E1P", "U3-E1S", "U3-E1M", "U3-E1I-B", "U3-E1I-M", "U3-E1E", "U3-E1W-B", "U5-E1I-B", "U5-E1I-M", "U5-E1W-B", "U5-shadow", "U5-generic-interval", "E1E-shared", "C1", "C1b", "C1g", "C2m"} for milestone, _ in expected.values())
                          + sum(pins["count"] for pins in verify.BURGERS.values()) + verify.JST1_COUNT)
         self.assertEqual({rid for m, rid in expected.values() if m == "MD-BURGERS-2D"},
                          {f"MD-BURGERS-2D-{suffix}" for suffix in "CKRZES"})

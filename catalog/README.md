@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1009 promised theorems, grouped by layer.
+1014 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 380 | 0 | 358 | 0 | 22 |
-| **Total** | 1009 | 17 | 769 | 30 | 193 |
+| Execution | 385 | 0 | 363 | 0 | 22 |
+| **Total** | 1014 | 17 | 774 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 799 |
+| FVM | 804 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (380)
+## Execution (385)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1174,3 +1174,8 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch` | C1g-PER | FVM | pending | The periodic Burgers transfer equals the arithmetic profile selected by the driver for every scalar backend. |
 | `CFDLean.Exec.FV.Contracts.indexed_advection_boundary` | C1g-BC | FVM | pending | The returned boundary transfer selects the owner or its own indexed exterior value according to the outward integrated speed. |
 | `CFDLean.Exec.FV.Contracts.indexed_advection_constant` | C1g-BC | FVM | pending | Signed area closure at a cell preserves its constant mean on the full real indexed advection step with matching exterior states. |
+| `CFDLean.Exec.FV.Contracts.Certification.witness_mem` | C2m-PATH | FVM | pending | Enumeration includes every typed witness for the selected binary64 FV1D path. |
+| `CFDLean.Exec.FV.Contracts.Certification.available_iff` | C2m-PATH | FVM | pending | Each available method family is witnessed on that exact path, and every witnessed family is available. |
+| `CFDLean.Exec.FV.Contracts.Certification.available_nodup` | C2m-PATH | FVM | pending | A resolved path lists each matching C2m family at most once. |
+| `CFDLean.Exec.FV.Contracts.Certification.unavailableReason_none_iff` | C2m-PATH | FVM | pending | The unavailability reason is absent exactly when a typed witness for that family exists. |
+| `CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound` | C2m-PATH | FVM | pending | Every selected witness carries the full conditional soundness theorem specialized to its method and resolved numerical parameters. |

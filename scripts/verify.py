@@ -87,7 +87,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "pending"}
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "pending", "C2m": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -272,7 +272,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "83554f530baf5ac876dc71d0324f24269fc9d9880d0e7b77a80eeca2fe15f63a"
+RAW_TYPES_SHA256 = "44b5e9ebfb8ce998063a8c650f4b43f502474356374afe3fdfe27d7340cc2db2"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -768,6 +768,17 @@ def check_c1_independence(index, rows):
             continue
         reached.add(name)
         todo.extend(rows[name]["direct"])
+
+
+def check_c2m_catalog(bindings, catalog, direct):
+    expected_ids = ["U3-E1I-B-B", "KU5-D", "U3-E1E-B", "KU5-S"]
+    entries = {row["name"]: row for row in catalog["theorems"]}
+    if [rid for rid, _ in bindings] != expected_ids:
+        raise ValueError("C2m family IDs differ from the frozen table")
+    for rid, name in bindings:
+        row = entries.get(name)
+        if not row or row["id"] != rid or row["status"] != "accepted" or name not in direct:
+            raise ValueError(f"C2m {rid} does not name its applied, accepted soundness theorem")
 
 
 def check_catalog(record, expected, rows):
@@ -3325,7 +3336,8 @@ def main(record_raw_types=False):
     }
     for milestone, freeze in (("C1", "ba9f5dc445a0ce22939e76a71995a4e87e0f3b4c"),
                               ("C1b", "dfb5b956fc7682960c19d150facdf3f4a2109cc8"),
-                              ("C1g", "06879f72455e70bc4365faa98f5c44c1c5e9fd59")):
+                              ("C1g", "06879f72455e70bc4365faa98f5c44c1c5e9fd59"),
+                              ("C2m", "b4171349bfba97562e703685ef70544fb619e197")):
         stem = f"specifications/CONTRACTS-{milestone}"
         path = stem + "-results.json"
         current = json.loads(read_source(path))
@@ -3336,7 +3348,9 @@ def main(record_raw_types=False):
         if ([{k: v for k, v in row.items() if k != "declarations"} for row in current["results"]] !=
                 [{k: v for k, v in row.items() if k != "declarations"} for row in frozen["results"]]):
             raise ValueError(f"{milestone} claims differ from the frozen result map")
-        if any(not row["declarations"] for row in current["results"]):
+        c2_required = {"C2m-PATH"}
+        if any(not row["declarations"] for row in current["results"]
+               if milestone != "C2m" or row["id"] in c2_required):
             raise ValueError(f"Missing {milestone} result bindings")
         if milestone in implementation_acceptance:
             revision = implementation_acceptance[milestone]
@@ -3377,6 +3391,15 @@ def main(record_raw_types=False):
         raise ValueError("Catalog promise index differs from the active promised theorems")
     catalog = json.loads((ROOT / CATALOG).read_text(encoding="utf-8"))
     catalog_entries = check_catalog(catalog, catalog_expected, rows)
+    family_query = """import CFDLean.Exec.FV.Contracts.CertificateSelection
+open CFDLean.Exec.FV.Contracts.Certification
+#eval IO.println (Lean.toJson ([Family.burgersDyadic, .musclDyadic, .eulerDyadic, .burgersShadow].map
+  fun f => [f.binding.1, f.binding.2.toString])).compress
+"""
+    bindings = subprocess.check_output(["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],
+                                       input=family_query, text=True, env=env)
+    check_c2m_catalog(json.loads(bindings), catalog,
+                      rows["CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound"]["direct"])
     check_catalog_readme(catalog, (ROOT / CATALOG_README).read_text(encoding="utf-8"), load_catalog_renderer())
     types = promised_types(rows, catalog_expected)
     if record_raw_types:

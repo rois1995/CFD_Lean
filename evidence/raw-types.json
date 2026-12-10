@@ -1029,6 +1029,26 @@
       "type": "∀ {α : Type} [inst : Field α] [inst_1 : LinearOrder α] {γ : α} {u s : CFDLean.Exec.FV1D.EulerState α},\n  CFDLean.Exec.EulerTraces.admissible γ (CFDLean.Exec.EulerTraces.raw u s).1 ∧\n      CFDLean.Exec.EulerTraces.admissible γ (CFDLean.Exec.EulerTraces.raw u s).2 →\n    CFDLean.Exec.EulerTraces.select γ u s = CFDLean.Exec.EulerTraces.raw u s",
       "raw_type": "∀ {α : Type} [inst : Field α] [inst_1 : LinearOrder α] {γ : α} {u s : CFDLean.Exec.FV1D.EulerState α},\n  And (CFDLean.Exec.EulerTraces.admissible γ (CFDLean.Exec.EulerTraces.raw u s).1)\n      (CFDLean.Exec.EulerTraces.admissible γ (CFDLean.Exec.EulerTraces.raw u s).2) →\n    Eq (CFDLean.Exec.EulerTraces.select γ u s) (CFDLean.Exec.EulerTraces.raw u s)"
     },
+    "CFDLean.Exec.FV.Contracts.Certification.Witness.checker_sound": {
+      "type": "∀ {p : CFDLean.Exec.FV.Contracts.Certification.Path} (w : CFDLean.Exec.FV.Contracts.Certification.Witness p), w.Sound",
+      "raw_type": "∀ {p : CFDLean.Exec.FV.Contracts.Certification.Path} (w : CFDLean.Exec.FV.Contracts.Certification.Witness p), w.Sound"
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.available_iff": {
+      "type": "∀ {p : CFDLean.Exec.FV.Contracts.Certification.Path} {family : CFDLean.Exec.FV.Contracts.Certification.Family},\n  family ∈ CFDLean.Exec.FV.Contracts.Certification.available p ↔ ∃ w, w.family = family",
+      "raw_type": "∀ {p : CFDLean.Exec.FV.Contracts.Certification.Path} {family : CFDLean.Exec.FV.Contracts.Certification.Family},\n  Iff (Membership.mem (CFDLean.Exec.FV.Contracts.Certification.available p) family) (Exists fun w => Eq w.family family)"
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.available_nodup": {
+      "type": "∀ (p : CFDLean.Exec.FV.Contracts.Certification.Path), (CFDLean.Exec.FV.Contracts.Certification.available p).Nodup",
+      "raw_type": "∀ (p : CFDLean.Exec.FV.Contracts.Certification.Path), (CFDLean.Exec.FV.Contracts.Certification.available p).Nodup"
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.unavailableReason_none_iff": {
+      "type": "∀ (p : CFDLean.Exec.FV.Contracts.Certification.Path) (f : CFDLean.Exec.FV.Contracts.Certification.Family),\n  CFDLean.Exec.FV.Contracts.Certification.unavailableReason p f = none ↔ ∃ w, w.family = f",
+      "raw_type": "∀ (p : CFDLean.Exec.FV.Contracts.Certification.Path) (f : CFDLean.Exec.FV.Contracts.Certification.Family),\n  Iff (Eq (CFDLean.Exec.FV.Contracts.Certification.unavailableReason p f) none) (Exists fun w => Eq w.family f)"
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.witness_mem": {
+      "type": "∀ {p : CFDLean.Exec.FV.Contracts.Certification.Path} (w : CFDLean.Exec.FV.Contracts.Certification.Witness p),\n  w ∈ CFDLean.Exec.FV.Contracts.Certification.witnesses p",
+      "raw_type": "∀ {p : CFDLean.Exec.FV.Contracts.Certification.Path} (w : CFDLean.Exec.FV.Contracts.Certification.Witness p),\n  Membership.mem (CFDLean.Exec.FV.Contracts.Certification.witnesses p) w"
+    },
     "CFDLean.Exec.FV.Contracts.advance_firstOrder": {
       "type": "∀ {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module ℝ S] {n : ℕ} (width : Fin n → ℝ)\n  (model : CFDLean.Exec.FV.Model ℝ ℝ S) {coordinates : CFDLean.Exec.FV.Components ℝ S}\n  {stencil : Fin n → Array (Fin n)},\n  CFDLean.Exec.FV.Contracts.RealStateOps model →\n    ∀ (flux : CFDLean.Exec.FV.NumericalTransfer ℝ S) (time dt : ℝ) (u : Fin n → S),\n      CFDLean.Exec.FV.Contracts.SelectedRoundTrip model coordinates stencil u →\n        ∀ (c : Fin n),\n          (CFDLean.Exec.FV.Periodic1D.advancePeriodic width 1 model coordinates CFDLean.Exec.FV.firstOrder stencil flux\n                  time dt u).get\n              c =\n            u c -\n              (dt / width c) • (flux 1 (u c) (u (CFDLean.Exec.nextIdx c)) - flux 1 (u (CFDLean.Exec.prevIdx c)) (u c))",
       "raw_type": "∀ {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {n : Nat} (width : Fin n → Real)\n  (model : CFDLean.Exec.FV.Model Real Real S) {coordinates : CFDLean.Exec.FV.Components Real S}\n  {stencil : Fin n → Array (Fin n)},\n  CFDLean.Exec.FV.Contracts.RealStateOps model →\n    ∀ (flux : CFDLean.Exec.FV.NumericalTransfer Real S) (time dt : Real) (u : Fin n → S),\n      CFDLean.Exec.FV.Contracts.SelectedRoundTrip model coordinates stencil u →\n        ∀ (c : Fin n),\n          Eq\n            ((CFDLean.Exec.FV.Periodic1D.advancePeriodic width (OfNat.ofNat 1) model coordinates\n                  CFDLean.Exec.FV.firstOrder stencil flux time dt u).get\n              c)\n            (HSub.hSub (u c)\n              (HSMul.hSMul (HDiv.hDiv dt (width c))\n                (HSub.hSub (flux (OfNat.ofNat 1) (u c) (u (CFDLean.Exec.nextIdx c)))\n                  (flux (OfNat.ofNat 1) (u (CFDLean.Exec.prevIdx c)) (u c)))))"
