@@ -18,10 +18,18 @@
       "declarations": [],
       "target": "CFDLeanFP.BurgersFE.manifest_sound",
       "uses": [
-        "CFDLeanFP.BurgersFE.trajectory_prefix"
+        {
+          "module": "CFDLeanFP.BurgersFE.Trajectory",
+          "declaration": "CFDLeanFP.BurgersFE.trajectory_prefix"
+        }
       ],
       "forbidden_axioms": [
         "sorryAx"
+      ],
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
       ]
     }
   ],
