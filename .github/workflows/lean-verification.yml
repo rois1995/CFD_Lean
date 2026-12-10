@@ -108,7 +108,7 @@ jobs:
           baseline="$RUNNER_TEMP/cfdlean-u2-baseline"
           git worktree add --detach "$baseline" c376a0b3f3aefc415a21c23bd97d29cb7f965001
           cmp lean-toolchain "$baseline/lean-toolchain"
-          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          python3 scripts/compare_replay_manifest.py "$baseline/lake-manifest.json"
           mkdir -p "$baseline/.lake"
           ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
           (cd "$baseline" && ~/.elan/bin/lake build --wfail fv2d)

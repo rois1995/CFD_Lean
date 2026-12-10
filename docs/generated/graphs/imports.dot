@@ -72,6 +72,9 @@ digraph {
   "CFDLean.Exec.FV.AdvectionRefinement" [label="CFDLean.Exec.FV.AdvectionRefinement", layer="Exec", module="CFDLean.Exec.FV.AdvectionRefinement", path="CFDLean/Exec/FV/AdvectionRefinement.lean"];
   "CFDLean.Exec.FV.CellRates" [label="CFDLean.Exec.FV.CellRates", layer="Exec", module="CFDLean.Exec.FV.CellRates", path="CFDLean/Exec/FV/CellRates.lean"];
   "CFDLean.Exec.FV.Contracts.APriori" [label="CFDLean.Exec.FV.Contracts.APriori", layer="Exec", module="CFDLean.Exec.FV.Contracts.APriori", path="CFDLean/Exec/FV/Contracts/APriori.lean"];
+  "CFDLean.Exec.FV.Contracts.APrioriCapture" [label="CFDLean.Exec.FV.Contracts.APrioriCapture", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriCapture", path="CFDLean/Exec/FV/Contracts/APrioriCapture.lean"];
+  "CFDLean.Exec.FV.Contracts.APrioriNative" [label="CFDLean.Exec.FV.Contracts.APrioriNative", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriNative", path="CFDLean/Exec/FV/Contracts/APrioriNative.lean"];
+  "CFDLean.Exec.FV.Contracts.APrioriRequest" [label="CFDLean.Exec.FV.Contracts.APrioriRequest", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriRequest", path="CFDLean/Exec/FV/Contracts/APrioriRequest.lean"];
   "CFDLean.Exec.FV.Contracts.APrioriRun" [label="CFDLean.Exec.FV.Contracts.APrioriRun", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriRun", path="CFDLean/Exec/FV/Contracts/APrioriRun.lean"];
   "CFDLean.Exec.FV.Contracts.Burgers" [label="CFDLean.Exec.FV.Contracts.Burgers", layer="Exec", module="CFDLean.Exec.FV.Contracts.Burgers", path="CFDLean/Exec/FV/Contracts/Burgers.lean"];
   "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD" [label="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD", layer="Exec", module="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD", path="CFDLean/Exec/FV/Contracts/BurgersMinmodTVD.lean"];
@@ -553,6 +556,9 @@ digraph {
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CellRates" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.APrioriCapture" -> "CFDLean.Exec.FV.Contracts.APrioriRun" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.APrioriNative" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.APrioriRequest" -> "CFDLean.Exec.FV.Contracts.APrioriRun" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.APrioriRun" -> "CFDLean.Exec.E1.RestartChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.APrioriRun" -> "CFDLean.Exec.FV.Contracts.APriori" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.APrioriRun" -> "FV1DUnifiedDriver" [kind="import", source_layer="Exec", target_layer="Entry points"];
@@ -573,6 +579,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" -> "CFDLean.Exec.FV.Contracts.Euler" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" -> "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate" -> "CFDLean.Exec.FV.Contracts.ReconstructedUpdate" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.GuaranteeRequest" -> "CFDLean.Exec.FV.Contracts.APrioriRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" -> "CFDLean.Exec.FV.Contracts.ShadowEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" -> "CaseFile.Sha256" [kind="import", source_layer="Exec", target_layer="Entry points"];
   "CFDLean.Exec.FV.Contracts.IndexedBalance" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -585,6 +592,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.Periodic2DBalance" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.PeriodicBindings" -> "CFDLean.Exec.FV.Contracts.InvariantDomain" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.ReconstructedUpdate" -> "CFDLean.Exec.FV.Contracts.InvariantDomain" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.RunManifest" -> "CFDLean.Exec.FV.Contracts.APrioriNative" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.RunManifest" -> "CFDLean.Exec.FV.Contracts.ManifestClaims" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.RunManifest" -> "CFDLean.Exec.FV.Contracts.ManifestEvidence" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Rusanov" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1392,6 +1400,7 @@ digraph {
   "FVMain" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FVMain" -> "RunOutput" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "Integrity" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
+  "KernelAudit" -> "CFDLean.Exec.FV.Contracts.APrioriCapture" [kind="import", source_layer="Verification", target_layer="Exec"];
   "KernelAudit" -> "CFDLean.Verification.BurgersB0Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersB1Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersB2Verify" [kind="import", source_layer="Verification", target_layer="Verification"];

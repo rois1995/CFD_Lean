@@ -136,7 +136,7 @@ jobs:
           baseline="$RUNNER_TEMP/cfdlean-u5-e1im-baseline"
           git worktree add --detach "$baseline" "$revision"
           cmp lean-toolchain "$baseline/lean-toolchain"
-          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          python3 scripts/compare_replay_manifest.py "$baseline/lake-manifest.json"
           mkdir -p "$baseline/.lake"
           ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
           cp benchmarks/E1DirectIntervalLimiterReplay.lean "$baseline/benchmarks/"
@@ -194,7 +194,7 @@ jobs:
           mkdir "$report"
           git worktree add --detach "$baseline" "$revision"
           cmp lean-toolchain "$baseline/lean-toolchain"
-          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          python3 scripts/compare_replay_manifest.py "$baseline/lake-manifest.json"
           mkdir -p "$baseline/.lake"
           ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
           lake build --wfail e1SharedWBReplay
@@ -312,7 +312,7 @@ jobs:
           mkdir "$report"
           git worktree add --detach "$baseline" e9a9722259a5741fc3997c0d9712244f2e96b534
           cmp lean-toolchain "$baseline/lean-toolchain"
-          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          python3 scripts/compare_replay_manifest.py "$baseline/lake-manifest.json"
           cmp "$archive" "$baseline/evidence/E1/u4-helpers-e1e-native-replay.json"
           mkdir -p "$baseline/.lake"
           ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
