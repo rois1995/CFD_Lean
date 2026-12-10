@@ -2918,6 +2918,10 @@ def main(record_raw_types=False):
         subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_manifest_replay.py"),
                         str(ROOT / ".lake/build/bin/fv1d"), "--fp2"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py"),
+                        str(ROOT / ".lake/build/bin/fv1d"), revision], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
     result = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "KernelAudit.lean"],
                             env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (evidence / "kernel-inventory.log").write_text(result.stdout)
@@ -3608,6 +3612,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in
                  (U5_SHADOW_SOURCES | U5_GENERIC_SOURCES) - HISTORICAL_CERTIFICATE_WORKFLOWS
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
+    files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

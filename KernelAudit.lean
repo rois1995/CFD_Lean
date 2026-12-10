@@ -27,6 +27,7 @@ import CFDLean.Verification.ContractsRun
 import CFDLean.Verification.ContractsAPriori
 import CFDLean.Verification.ContractsAPrioriRun
 import CFDLean.Verification.ContractsFluxControl
+import CFDLean.Verification.ContractsMultiBlock
 import CFDLean.Verification.JST1Verify
 import Lean
 
