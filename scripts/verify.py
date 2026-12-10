@@ -87,7 +87,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "pending", "C2m": "pending"}
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "pending", "C2m": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -272,7 +272,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "73d9cddd6747467031dcdf5cf48299c935a7768716d33490967640329c76beea"
+RAW_TYPES_SHA256 = "44b5e9ebfb8ce998063a8c650f4b43f502474356374afe3fdfe27d7340cc2db2"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -3330,7 +3330,13 @@ def main(record_raw_types=False):
             fv_indices[milestone] = e1s_catalog_index(record, fv_indices["E1P"])
         else:
             fv_indices[milestone] = catalog_index(milestone, record)
+    implementation_acceptance = {
+        "C1": "509e0da2516987ef08e9e04ce23118b4e3648512",
+        "C1b": "c281eb1d38e82ee355e9a0c046e90bd094854f21",
+    }
     for milestone, freeze in (("C1", "ba9f5dc445a0ce22939e76a71995a4e87e0f3b4c"),
+                              ("C1b", "dfb5b956fc7682960c19d150facdf3f4a2109cc8"),
+                              ("C1g", "06879f72455e70bc4365faa98f5c44c1c5e9fd59"),
                               ("C2m", "b4171349bfba97562e703685ef70544fb619e197")):
         stem = f"specifications/CONTRACTS-{milestone}"
         path = stem + "-results.json"
@@ -3342,9 +3348,17 @@ def main(record_raw_types=False):
         if ([{k: v for k, v in row.items() if k != "declarations"} for row in current["results"]] !=
                 [{k: v for k, v in row.items() if k != "declarations"} for row in frozen["results"]]):
             raise ValueError(f"{milestone} claims differ from the frozen result map")
-        required = {row["id"] for row in frozen["results"]} if milestone == "C1" else {"C2m-PATH"}
-        if any(not row["declarations"] for row in current["results"] if row["id"] in required):
+        c2_required = {"C2m-PATH"}
+        if any(not row["declarations"] for row in current["results"]
+               if milestone != "C2m" or row["id"] in c2_required):
             raise ValueError(f"Missing {milestone} result bindings")
+        if milestone in implementation_acceptance:
+            revision = implementation_acceptance[milestone]
+            record = f"reviews/CONTRACTS/{milestone}-Acceptance.md"
+            if (current.get("status") != "accepted" or current.get("accepted_revision") != revision or
+                    current.get("acceptance_record") != record or revision not in read_source(record).decode() or
+                    current["results"] != json.loads(git_blob(revision, path))["results"]):
+                raise ValueError(f"{milestone} acceptance differs from the independently reviewed bindings")
         fv_indices[milestone] = catalog_index(milestone, current)
     check_c1_independence(fv_indices["C1"], rows)
     fv_indices["KU2"] = u2_catalog_index()
@@ -3468,6 +3482,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in (".github/workflows/fv-state-materialization.yml",
                                           "benchmarks/ReviewCases/euler2d_binary64_oracle.py"))
     files.append(ROOT / "reviews/KERNEL-UNIFY/E1E-Shared-Checker-Acceptance.md")
+    files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
                                           U5_E1WB_ACCEPTANCE, U5_SHADOW_BINDINGS, U5_SHADOW_REPLAY,
