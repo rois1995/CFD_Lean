@@ -44,11 +44,13 @@ nav:
   - Concepts:
       - Building blocks: concepts/overview.md
       - Trust chain: concepts/trust-chain.md
+      - Composable guarantees: concepts/composable-guarantees.md
       - Concept-to-code map: CONCEPTS.md
   - Contributor guides:
       - Physics model: guides/physics-model.md
       - Numerical flux: guides/numerical-flux.md
       - Reconstruction: guides/reconstruction.md
+      - Limiter: guides/limiter.md
       - Geometry: guides/geometry.md
       - Time integrator: guides/time-integrator.md
       - Executable kernel: guides/executable-kernel.md
