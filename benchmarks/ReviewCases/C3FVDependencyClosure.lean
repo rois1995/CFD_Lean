@@ -4,6 +4,7 @@ import CFDLean.Exec.FV.Contracts.IndexedBalance
 import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.E1.SharedStep
 import CFDLean.Exec.E1.SharedPropagation
+import CFDLean.Exec.E1.SharedSSPRK3
 
 open Lean Elab Command
 
@@ -82,3 +83,9 @@ run_cmd
   requireIndependent "Burgers propagation checker and prefix soundness" [
     `CFDLean.Exec.E1.checkPropagation, `CFDLean.Exec.E1.checkPropagation_sound,
     `CFDLean.Exec.E1.checkPropagation_shared_sound] [`CFDLean.Exec.eulerStepArray]
+
+run_cmd
+  requireIndependent "Burgers SSPRK3 observations, checker and prefix soundness" [
+    `CFDLean.Exec.E1.SSPRK3.observe, `CFDLean.Exec.E1.SSPRK3.checkTrace,
+    `CFDLean.Exec.E1.SSPRK3.step_words, `CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray]

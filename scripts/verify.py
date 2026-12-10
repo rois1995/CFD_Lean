@@ -2296,9 +2296,17 @@ C3_BURGERS_PROPAGATION_SOURCES = {
 }
 
 
+C3_BURGERS_SSPRK3_SOURCES = {
+    "CFDLean/Exec/E1/SSPRK3.lean": "e0d7c44d85e0bce4287603b0af848562e966da71881c9be2f054b5b4538bc39d",
+    "CFDLean/Exec/E1/SSPRK3Checker.lean": "9359e2f64ffc9af8dffe894e870d198c9de63201cef7874f7f87346d77c0acf4",
+    "CFDLean/Exec/E1/SharedSSPRK3.lean": "9e5acab858e3e48c4031a5edcf0352c7b84fbdff0d576905d64e82da5769fb26",
+}
+
+
 def c3_burgers_pre_crosswalk(path, active):
     if hashlib.sha256(active).hexdigest() in (
-            C3_BURGERS_SOURCES.get(path), C3_BURGERS_FE_SOURCES.get(path), C3_BURGERS_PROPAGATION_SOURCES.get(path)):
+            C3_BURGERS_SOURCES.get(path), C3_BURGERS_FE_SOURCES.get(path),
+            C3_BURGERS_PROPAGATION_SOURCES.get(path), C3_BURGERS_SSPRK3_SOURCES.get(path)):
         return git_blob(C3_BURGERS_BASE, path)
     return active
 
