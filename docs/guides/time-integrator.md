@@ -1,11 +1,12 @@
 # Add a time integrator
 
-1. Put generic stage composition in [Time](../../CFDLean/Time/SSP.lean). Consume the existing [Forward Euler step](../../CFDLean/Time/ForwardEuler.lean) or spatial operator. Keep model- and mesh-specific CFL reasoning at the scheme boundary.
+1. Express an explicit SSP method as a [Shu–Osher tableau](../../CFDLean/Exec/FV/Tableau.lean) and use the shared interpreter. Register executable choices in the driver and [case-file schema](case-files.md). Consume the existing [Forward Euler step](../../CFDLean/Time/ForwardEuler.lean) or spatial operator. Keep model- and mesh-specific CFL reasoning at the scheme boundary.
 2. Freeze a new integrator's stage formula, coefficients, timing and promised stability claims. State stage CFL, convexity or domain hypotheses explicitly. The [B2 scope](../../specifications/Burgers-B2.md) separates generic SSP arguments from Burgers instantiations.
-3. Prove exact-real stage identities and the claimed invariant, constant-state, conservation or admissibility transfer. A formal order claim needs its own assumptions and proof.
-4. Reuse the spatial array kernel at every stage. If the mode is executable, prove composition of the stage refinements and keep adaptive-step selection in the driver where appropriate. Add zero-step, constant-state and independent multi-stage replay controls with explicit time and tolerances.
+3. Prove exact-real stage identities and use the [shared SSP contract](../../CFDLean/Exec/FV/Contracts/SSP.lean) when the stage CFL and convexity premises hold. Show which invariant, constant-state, conservation or admissibility facts transfer. A formal order claim needs its own assumptions and proof.
+4. Reuse the spatial array kernel at every stage. If the mode is executable, prove composition of the stage refinements and keep adaptive-step selection in the driver where appropriate. Add zero-step, constant-state and independent multi-stage replay controls with explicit time and tolerances. Include a later-stage failure and verify the stop occurs at that stage.
 5. Bind the results, update the catalog and integrator capability, and run the [local validation commands](../getting-started.md).
 
+See [composable guarantees](../concepts/composable-guarantees.md) for the witnesses that the assembled path and machine manifest consume.
 
 ## Choose a timestep in `fv1d`
 
