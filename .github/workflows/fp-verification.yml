@@ -109,7 +109,7 @@ jobs:
         run: |
           start=$(date +%s)
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Trajectory
           end=$(date +%s)
           kind=cold; [ "$CACHE_HIT" = true ] && kind=warm
           echo "fp-build $kind build (FloatLib cache hit: ${CACHE_HIT:-false}): $((end - start)) s" | tee build-time.txt
@@ -139,7 +139,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local]
+        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local, FP2-trajectory]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -174,7 +174,7 @@ jobs:
         working-directory: fp
         run: |
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Trajectory
       - name: Install bubblewrap sandbox
         run: |
           sudo apt-get update -qq

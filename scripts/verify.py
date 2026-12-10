@@ -2779,7 +2779,7 @@ def check_u4_helpers(rows):
     return replay_paths
 
 
-def check_fp2_local_scope():
+def check_fp2_scope():
     scope = "specifications/CONTRACTS-FP2-proposal.md"
     freeze = "reviews/CONTRACTS/FP2-Contract-Freeze.md"
     contract = "specifications/CONTRACTS-FP2-results.json"
@@ -2796,12 +2796,15 @@ def check_fp2_local_scope():
     row = expected["results"][0]
     row["declarations"] = ["CFDLeanFP.BurgersFE." + n for n in ("local_words", "local_finite", "local_defect")]
     row["comparator"] = ["fp/comparator/FP2-local.json"]
+    trajectory = expected["results"][1]
+    trajectory["declarations"] = ["CFDLeanFP.BurgersFE.trajectory_prefix"]
+    trajectory["comparator"] = ["fp/comparator/FP2-trajectory.json"]
     if json.loads(read_source(contract)) != expected:
-        raise ValueError("FP2 result map differs from its reviewed scope and local bindings")
+        raise ValueError("FP2 result map differs from its reviewed scope and implementation bindings")
 
 
 def main(record_raw_types=False):
-    check_fp2_local_scope()
+    check_fp2_scope()
     os.chdir(ROOT)
     evidence = ROOT / "evidence"
     evidence.mkdir(exist_ok=True)
@@ -3557,7 +3560,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "reviews/FP1/Acceptance.md")
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP2-Contract-Freeze.md",
         "reviews/CONTRACTS/FP2-Local-Statement-Review.md",
-        "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json",
+        "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json", "fp/comparator/FP2-trajectory.json",
         ".github/workflows/fp-verification.yml"))
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)
     (evidence / "SHA256SUMS").write_text("".join(

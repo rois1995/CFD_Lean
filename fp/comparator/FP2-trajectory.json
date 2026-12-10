@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenges.FP2Trajectory",
+  "solution_module": "CFDLeanFP",
+  "theorem_names": [
+    "CFDLeanFP.BurgersFE.trajectory_prefix"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
