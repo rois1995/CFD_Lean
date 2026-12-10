@@ -26,7 +26,10 @@
     "cases/burgers-sine-e1s.json": "6384fbbb1e38de9f3fcb1966f08c320614c9b3f69bad43df3dbf4722bd56bbbe",
     "scripts/replay_e1_shared.py": "bc712d98b81a5d396d985bb0cdd8dbaec8353e86fe67155548c315f4396b245b",
     "scripts/replay_e1_shared_propagation.py": "34f1a625028fbfdfd63036cc6da527be81d5ade25f97e9b046c1ed145a3c92ca",
-    "scripts/replay_e1_shared_ssprk3.py": "49dfa725c948633705676322163729f879e75731a4bf75f72b8e621c2cfd2589"
+    "scripts/replay_e1_shared_ssprk3.py": "49dfa725c948633705676322163729f879e75731a4bf75f72b8e621c2cfd2589",
+    "CFDLean/Exec/FV/SSPRK3Slots.lean": "9ac8753efc172ed2f8f7b594c555018d7d68b9f58aabf81c3c19301ef877898f",
+    "CFDLean/Exec/E1/SharedSSPRK3.lean": "cf3b0af48a04cba53a559f4ea8d02a534c1be8897e9f85211683c6d74477cf05",
+    "CFDLean/Exec/E1/SharedPropagation.lean": "46efd77e7406a81d0004b5b7bdba7cec7d9bf5fbf2a91b64f9035c5693b97b90"
   },
   "existing_bindings": [
     {
@@ -63,6 +66,16 @@
       "declaration": "CFDLean.Exec.E1.SSPRK3.checkTrace_sound",
       "result": "E1S-4",
       "raw_type_sha256": "a26b0d420203501535f88f2a3d1874f2f2c3285eaad2b71faed232f8e36eddd5"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.checkPropagation_shared_sound",
+      "result": "U3-E1P-B",
+      "raw_type_sha256": "e8f5f3d69b59c87d8811ddbe425277d2accd11e9d1f59a743d77efab1d5d1955"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound",
+      "result": "U3-E1S-B",
+      "raw_type_sha256": "ead67d8c23b112b1dde779f14867ed75b98c90eea03849f473ae2b4a44076782"
     }
   ],
   "results": [
@@ -82,9 +95,11 @@
         "CFDLean.Exec.E1.sharedCheckStep_eq",
         "CFDLean.Exec.E1.Propagation.sharedPropagationStepOK_eq",
         "CFDLean.Exec.E1.sharedCheckPropagation_eq",
-        "CFDLean.Exec.E1.SSPRK3.sharedObserve_eq",
         "CFDLean.Exec.E1.SSPRK3.sharedSSPRK3StepOK_eq",
         "CFDLean.Exec.E1.SSPRK3.sharedCheckTrace_eq"
+      ],
+      "existing_crosswalk": [
+        "CFDLean.Exec.E1.SSPRK3.observeShared_eq"
       ]
     }
   ],

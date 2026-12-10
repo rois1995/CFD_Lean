@@ -24,7 +24,7 @@ where both names exist, prove the following equalities on the whole results.
 
 Factor the checker logic only where necessary to compare its two evaluators.
 Use the `sharedCheckStep_eq`, `sharedPropagationStepOK_eq`,
-`sharedCheckPropagation_eq`, `sharedObserve_eq`, `sharedSSPRK3StepOK_eq`
+`sharedCheckPropagation_eq`, the existing `observeShared_eq`, `sharedSSPRK3StepOK_eq`
 and `sharedCheckTrace_eq` theorem names listed in the result map. Pin the
 intermediate revision by full commit SHA before acceptance.
 
@@ -44,9 +44,12 @@ inventory before changing any existing binding.
 
 The first implementation tranche migrates the checker and observation paths.
 `FVMain` must consume the shared observations and preserve the certificate
-schema, keys, labels, reasons and values. The shared `E1.SSPRK3.observe` in
-[`SSPRK3Checker.lean`](../CFDLean/Exec/E1/SSPRK3Checker.lean) supplies the five
-stage outputs needed by E1S. At the intermediate revision, prove
+schema, keys, labels, reasons and values. The existing `E1.SSPRK3.observeShared` in
+[`SharedSSPRK3.lean`](../CFDLean/Exec/E1/SharedSSPRK3.lean) already reads all five
+outputs from the shared tableau. Reuse its whole-structure equality
+`observeShared_eq`. Rebind the existing `checkTrace_shared_sound`,
+`checkPropagation_shared_sound` and `real_shared_cell_bound` to active
+shared checker proofs. At the intermediate revision, prove
 `observe_output` by equality with the old observation and its old output
 theorem. The successor statement relates the output to the shared SSPRK3
 tableau with `uniformBurgersFirstOrder` and `axpby`. Retire the old
