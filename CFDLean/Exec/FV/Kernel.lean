@@ -1,5 +1,5 @@
 import CFDLean.Exec.FV.Mesh
-import CFDLean.Exec.Kernel
+import CFDLean.Exec.Arithmetic
 
 /-! Cell-centered finite-volume trace lift, transfers and ordered residual assembly. -/
 

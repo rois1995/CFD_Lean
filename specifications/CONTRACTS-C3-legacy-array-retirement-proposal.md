@@ -1,0 +1,24 @@
+# CONTRACTS C3 · Retire the periodic array step reference bodies
+
+This tranche covers the remaining original Burgers array functions `eulerStepArray`, `ssprk2StepArray` and `ssprk3StepArray`. The current files that mention them include the signed E0 challenges, their exact-real refinements, E1 historical replays, the older dyadic interval reference and the FP2 local word proof. Freeze the archive revision once the live replacement proofs and equality crosswalk are both present in an integrated revision.
+
+## Principles compliance
+
+Apply principles 2, 7 through 12, 14 and 18. Retain the scalar arithmetic and stencil conventions used by the shared runtime. Keep the original signed statements, comparator and native observations in an immutable checkout. Prove the new live statements from the shared finite-volume operator and the existing mathematical Burgers definitions. The archived results remain reproducible there with their original theorem names and raw types.
+
+## Shared arithmetic boundary
+
+Extract only the scalar class, audited Float instance, index arithmetic and generic array blend and iteration used by both implementations. Keep their declaration names and bodies byte-identical across the move. The common finite-volume kernel, time tableau and scalar reconstruction import that layer. The common Burgers FE and autonomous time implementation imports the finite-volume layer from a module that has no reference to the old array bodies. Preserve the accepted periodic arithmetic profile and test the Float words before and after the extraction.
+
+## Accepted statement dispositions
+
+- Preserve the original E0 contracts and human sign-off at their original statement and trusted challenge revisions. Record the archive revisions and original raw type digest per migrated declaration. Keep the existing signed references available from the active catalogue as historical evidence.
+- Publish the live shared Burgers FE, SSPRK2 and SSPRK3 real refinements and the bounds, conservation and all-prefix certificates that depend on them at equivalent scope. The crosswalk proves the exact statement relationship before archival without changing signed raw statements.
+- Rebind the FP2 and FP3 native word and defect theorems to the actual compiled shared FE and autonomous SSPRK3 bodies. Audit all arithmetic operations before attributing finiteness to any additional operation. Record any reference-only claims that stay historical.
+- Preserve E1 raw word, rejection and trajectory semantics. Compare the archived E1 FE, propagation, SSPRK3, dyadic and shadow controls against the live checker using the same trace words, limits and failure indices.
+
+## Qualification
+
+Use the accepted Lean toolchain and dependency manifests for the archived and live checkouts. Build each archived executable from its attested source. Record tested trees, binary digests, controls and full parsed outputs. Compare accepted bounds, failed stages and exact rejection reasons. Rerun the affected native cost cases with frozen gates and the applicable independent arithmetic comparators on the same live revision.
+
+Before deleting the old definitions, record every direct and transitive consumer and classify each as live, migrated, or historical. The live proof, runtime, native compiler-replacement and ordinary Lake build dependency graph must reach zero retired bodies. Compare normalized bodies so the deletion cannot be achieved by renaming a duplicate. The ordinary package publishes shared operations and the archive registry. Historical programs are built from the immutable checkout.
