@@ -559,9 +559,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 11235,
+    "roots": 11275,
     "unsafe_reached": [],
-    "visited": 75030
+    "visited": 75072
   },
   "source_modules": {
     "CFDLean": {
@@ -726,11 +726,11 @@
     },
     "CFDLean.Exec.E1.EulerInterval": {
       "path": "CFDLean/Exec/E1/EulerInterval.lean",
-      "sha256": "7527ddbacd1efd951f1161ccb32b6e0d7ebc4dff2825e92851b60831dcdf0dbf"
+      "sha256": "5d939202e526dc636c7070e43b6595b130317f401309666c865c54f8b4dcf248"
     },
     "CFDLean.Exec.E1.EulerIntervalTrajectory": {
       "path": "CFDLean/Exec/E1/EulerIntervalTrajectory.lean",
-      "sha256": "b04c75e48aba145a2e1a7443543bcb6d05d9e7e7499b5387a92163363daf41fd"
+      "sha256": "7fea33dc18c20e5b43084f25d3d2cc34dd8925a26eb8d556a03649f7db7735a9"
     },
     "CFDLean.Exec.E1.ExactStep": {
       "path": "CFDLean/Exec/E1/ExactStep.lean",
@@ -750,7 +750,7 @@
     },
     "CFDLean.Exec.E1.IntervalTrajectory": {
       "path": "CFDLean/Exec/E1/IntervalTrajectory.lean",
-      "sha256": "5cc0c1cfa2d5d5d69ea4595c42cc76d8c588463a3f39a9573538b625d36f996f"
+      "sha256": "17628ce3138c64356fb389928177ad0b286b6dfe6e74bc859c3d475c591cadf4"
     },
     "CFDLean.Exec.E1.Limiter": {
       "path": "CFDLean/Exec/E1/Limiter.lean",
@@ -894,7 +894,7 @@
     },
     "CFDLean.Exec.FV.Contracts.DyadicEvidence": {
       "path": "CFDLean/Exec/FV/Contracts/DyadicEvidence.lean",
-      "sha256": "e28b2387f776b7ad83124ce43cfb715c026deb98688e6ffea4b3f2e15fc9ef89"
+      "sha256": "4c39126e001f7437b9e86c8d5be68d3f6df842547dc88815f9bafc3c27bfee0f"
     },
     "CFDLean.Exec.FV.Contracts.Euler": {
       "path": "CFDLean/Exec/FV/Contracts/Euler.lean",
@@ -19201,6 +19201,46 @@
       "type": "(motive : CFDLean.Exec.E1.Interval.Result \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.E1.Interval.Result) \u2192\n    ((a : CFDLean.Exec.E1.Interval.Failure) \u2192 motive (Except.error a)) \u2192\n      ((i : CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (Except.ok i)) \u2192 motive x",
       "unsafe": false
     },
+    "CFDLean.Exec.E1.Interval.EulerFirstRejection": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.EulerParameters",
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.eulerPrecision",
+        "CFDLean.Exec.E1.Interval.TraceFirstRejection",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.eulerSetup",
+        "CFDLean.Exec.E1.Interval.sharedEulerAdapter",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.EulerFirstRejection.match_1",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Method"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.EulerFirstRejection",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.E1.Interval.Method \u2192\n  \u2115 \u2192\n    CFDLean.Exec.E1.Interval.Limits \u2192\n      CFDLean.Exec.E1.Interval.EulerParameters Float \u2192\n        Array Float \u2192 Array CFDLean.Exec.E1.Interval.Step \u2192 CFDLean.Exec.E1.Interval.Rejection \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.EulerFirstRejection.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.EulerParameters",
+        "CFDLean.Exec.E1.Interval.Rejection"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.EulerFirstRejection.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : Except CFDLean.Exec.E1.Interval.Rejection (CFDLean.Exec.E1.Interval.EulerParameters \u211a) \u2192 Sort u_1) \u2192\n  (x : Except CFDLean.Exec.E1.Interval.Rejection (CFDLean.Exec.E1.Interval.EulerParameters \u211a)) \u2192\n    ((e : CFDLean.Exec.E1.Interval.Rejection) \u2192 motive (Except.error e)) \u2192\n      ((exact : CFDLean.Exec.E1.Interval.EulerParameters \u211a) \u2192 motive (Except.ok exact)) \u2192 motive x",
+      "unsafe": false
+    },
     "CFDLean.Exec.E1.Interval.EulerFits": {
       "axioms": [
         "propext",
@@ -25572,6 +25612,419 @@
       "type": "CFDLean.Exec.E1.Interval.Summary \u2192 \u211a",
       "unsafe": false
     },
+    "CFDLean.Exec.E1.Interval.TraceFirstFailure": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.here",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.later",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.E1.Interval.Adapter \u2192\n  CFDLean.Exec.E1.Interval.Limits \u2192\n    \u2115 \u2192\n      Array Float \u2192\n        Array CFDLean.Exec.E1.Interval.Dyadic \u2192\n          List CFDLean.Exec.E1.Interval.Step \u2192 CFDLean.Exec.E1.Interval.Rejection \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstFailure.below": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.here",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.later",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "inductive",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstFailure.below",
+      "raw_type": null,
+      "root": true,
+      "type": "{a : CFDLean.Exec.E1.Interval.Adapter} \u2192\n  {limits : CFDLean.Exec.E1.Interval.Limits} \u2192\n    {motive :\n        (a_1 : \u2115) \u2192\n          (a_2 : Array Float) \u2192\n            (a_3 : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192\n              (a_4 : List CFDLean.Exec.E1.Interval.Step) \u2192\n                (a_5 : CFDLean.Exec.E1.Interval.Rejection) \u2192\n                  CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5 \u2192 Prop} \u2192\n      {a_1 : \u2115} \u2192\n        {a_2 : Array Float} \u2192\n          {a_3 : Array CFDLean.Exec.E1.Interval.Dyadic} \u2192\n            {a_4 : List CFDLean.Exec.E1.Interval.Step} \u2192\n              {a_5 : CFDLean.Exec.E1.Interval.Rejection} \u2192\n                CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5 \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.casesOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.here",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.later",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.here",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.later",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.rec",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {motive :\n    (a_1 : \u2115) \u2192\n      (a_2 : Array Float) \u2192\n        (a_3 : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192\n          (a_4 : List CFDLean.Exec.E1.Interval.Step) \u2192\n            (a_5 : CFDLean.Exec.E1.Interval.Rejection) \u2192\n              CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5 \u2192 Prop}\n  {motive_1 :\n    {a_1 : \u2115} \u2192\n      {a_2 : Array Float} \u2192\n        {a_3 : Array CFDLean.Exec.E1.Interval.Dyadic} \u2192\n          {a_4 : List CFDLean.Exec.E1.Interval.Step} \u2192\n            {a_5 : CFDLean.Exec.E1.Interval.Rejection} \u2192\n              (t : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5) \u2192\n                CFDLean.Exec.E1.Interval.TraceFirstFailure.below t \u2192 Prop}\n  {a_1 : \u2115} {a_2 : Array Float} {a_3 : Array CFDLean.Exec.E1.Interval.Dyadic} {a_4 : List CFDLean.Exec.E1.Interval.Step}\n  {a_5 : CFDLean.Exec.E1.Interval.Rejection}\n  {t : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5}\n  (t_1 : CFDLean.Exec.E1.Interval.TraceFirstFailure.below t),\n  (\u2200 {k : \u2115} {old : Array Float} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n      {tail : List CFDLean.Exec.E1.Interval.Step} {reason : CFDLean.Exec.E1.Interval.Failure}\n      (failed : CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.error reason), motive_1 \u22ef \u22ef) \u2192\n    (\u2200 {k : \u2115} {old : Array Float} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n        {tail : List CFDLean.Exec.E1.Interval.Step} {dt : \u211a} {words : Array \u211a}\n        {next : Array CFDLean.Exec.E1.Interval.Dyadic} {report : CFDLean.Exec.E1.Interval.Summary}\n        {r : CFDLean.Exec.E1.Interval.Rejection}\n        (passed : CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.ok ((dt, words, next), report))\n        (rest : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits (k + 1) step.output next tail r)\n        (ih : CFDLean.Exec.E1.Interval.TraceFirstFailure.below rest)\n        (rest_ih : motive (k + 1) step.output next tail r rest), motive_1 \u22ef \u22ef) \u2192\n      motive_1 t t_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.here": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.here",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.here",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.here",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {motive :\n    (a_1 : \u2115) \u2192\n      (a_2 : Array Float) \u2192\n        (a_3 : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192\n          (a_4 : List CFDLean.Exec.E1.Interval.Step) \u2192\n            (a_5 : CFDLean.Exec.E1.Interval.Rejection) \u2192\n              CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5 \u2192 Prop}\n  {k : \u2115} {old : Array Float} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n  {tail : List CFDLean.Exec.E1.Interval.Step} {reason : CFDLean.Exec.E1.Interval.Failure}\n  (failed : CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.error reason),\n  CFDLean.Exec.E1.Interval.TraceFirstFailure.below \u22ef",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.later": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.later",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.later",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.later",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {motive :\n    (a_1 : \u2115) \u2192\n      (a_2 : Array Float) \u2192\n        (a_3 : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192\n          (a_4 : List CFDLean.Exec.E1.Interval.Step) \u2192\n            (a_5 : CFDLean.Exec.E1.Interval.Rejection) \u2192\n              CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5 \u2192 Prop}\n  {k : \u2115} {old : Array Float} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n  {tail : List CFDLean.Exec.E1.Interval.Step} {dt : \u211a} {words : Array \u211a} {next : Array CFDLean.Exec.E1.Interval.Dyadic}\n  {report : CFDLean.Exec.E1.Interval.Summary} {r : CFDLean.Exec.E1.Interval.Rejection}\n  (passed : CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.ok ((dt, words, next), report))\n  (rest : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits (k + 1) step.output next tail r),\n  CFDLean.Exec.E1.Interval.TraceFirstFailure.below rest \u2192\n    motive (k + 1) step.output next tail r rest \u2192 CFDLean.Exec.E1.Interval.TraceFirstFailure.below \u22ef",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.rec": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.here",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.later",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.here",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.later",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {motive :\n    (a_1 : \u2115) \u2192\n      (a_2 : Array Float) \u2192\n        (a_3 : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192\n          (a_4 : List CFDLean.Exec.E1.Interval.Step) \u2192\n            (a_5 : CFDLean.Exec.E1.Interval.Rejection) \u2192\n              CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5 \u2192 Prop}\n  {motive_1 :\n    {a_1 : \u2115} \u2192\n      {a_2 : Array Float} \u2192\n        {a_3 : Array CFDLean.Exec.E1.Interval.Dyadic} \u2192\n          {a_4 : List CFDLean.Exec.E1.Interval.Step} \u2192\n            {a_5 : CFDLean.Exec.E1.Interval.Rejection} \u2192\n              (t : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5) \u2192\n                CFDLean.Exec.E1.Interval.TraceFirstFailure.below t \u2192 Prop},\n  (\u2200 {k : \u2115} {old : Array Float} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n      {tail : List CFDLean.Exec.E1.Interval.Step} {reason : CFDLean.Exec.E1.Interval.Failure}\n      (failed : CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.error reason), motive_1 \u22ef \u22ef) \u2192\n    (\u2200 {k : \u2115} {old : Array Float} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n        {tail : List CFDLean.Exec.E1.Interval.Step} {dt : \u211a} {words : Array \u211a}\n        {next : Array CFDLean.Exec.E1.Interval.Dyadic} {report : CFDLean.Exec.E1.Interval.Summary}\n        {r : CFDLean.Exec.E1.Interval.Rejection}\n        (passed : CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.ok ((dt, words, next), report))\n        (rest : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits (k + 1) step.output next tail r)\n        (ih : CFDLean.Exec.E1.Interval.TraceFirstFailure.below rest)\n        (rest_ih : motive (k + 1) step.output next tail r rest), motive_1 rest ih \u2192 motive_1 \u22ef \u22ef) \u2192\n      \u2200 {a_1 : \u2115} {a_2 : Array Float} {a_3 : Array CFDLean.Exec.E1.Interval.Dyadic}\n        {a_4 : List CFDLean.Exec.E1.Interval.Step} {a_5 : CFDLean.Exec.E1.Interval.Rejection}\n        {t : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5}\n        (t_1 : CFDLean.Exec.E1.Interval.TraceFirstFailure.below t), motive_1 t t_1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstFailure.brecOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.here",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.rec",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.below.later",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstFailure.brecOn",
+      "raw_type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {motive :\n    (a_1 : Nat) \u2192\n      (a_2 : Array Float) \u2192\n        (a_3 : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192\n          (a_4 : List CFDLean.Exec.E1.Interval.Step) \u2192\n            (a_5 : CFDLean.Exec.E1.Interval.Rejection) \u2192\n              CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5 \u2192 Prop}\n  {a_1 : Nat} {a_2 : Array Float} {a_3 : Array CFDLean.Exec.E1.Interval.Dyadic}\n  {a_4 : List CFDLean.Exec.E1.Interval.Step} {a_5 : CFDLean.Exec.E1.Interval.Rejection}\n  (t : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5),\n  (\u2200 (a_6 : Nat) (a_7 : Array Float) (a_8 : Array CFDLean.Exec.E1.Interval.Dyadic)\n      (a_9 : List CFDLean.Exec.E1.Interval.Step) (a_10 : CFDLean.Exec.E1.Interval.Rejection)\n      (t : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_6 a_7 a_8 a_9 a_10),\n      CFDLean.Exec.E1.Interval.TraceFirstFailure.below t \u2192 motive a_6 a_7 a_8 a_9 a_10 t) \u2192\n    motive a_1 a_2 a_3 a_4 a_5 t",
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {motive :\n    (a_1 : \u2115) \u2192\n      (a_2 : Array Float) \u2192\n        (a_3 : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192\n          (a_4 : List CFDLean.Exec.E1.Interval.Step) \u2192\n            (a_5 : CFDLean.Exec.E1.Interval.Rejection) \u2192\n              CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5 \u2192 Prop}\n  {a_1 : \u2115} {a_2 : Array Float} {a_3 : Array CFDLean.Exec.E1.Interval.Dyadic} {a_4 : List CFDLean.Exec.E1.Interval.Step}\n  {a_5 : CFDLean.Exec.E1.Interval.Rejection}\n  (t : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5),\n  (\u2200 (a_6 : \u2115) (a_7 : Array Float) (a_8 : Array CFDLean.Exec.E1.Interval.Dyadic)\n      (a_9 : List CFDLean.Exec.E1.Interval.Step) (a_10 : CFDLean.Exec.E1.Interval.Rejection)\n      (t : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_6 a_7 a_8 a_9 a_10),\n      CFDLean.Exec.E1.Interval.TraceFirstFailure.below t \u2192 motive a_6 a_7 a_8 a_9 a_10 t) \u2192\n    motive a_1 a_2 a_3 a_4 a_5 t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstFailure.casesOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.here",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.later",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.rec",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstFailure.casesOn",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {motive :\n    (a_1 : \u2115) \u2192\n      (a_2 : Array Float) \u2192\n        (a_3 : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192\n          (a_4 : List CFDLean.Exec.E1.Interval.Step) \u2192\n            (a_5 : CFDLean.Exec.E1.Interval.Rejection) \u2192\n              CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5 \u2192 Prop}\n  {a_1 : \u2115} {a_2 : Array Float} {a_3 : Array CFDLean.Exec.E1.Interval.Dyadic} {a_4 : List CFDLean.Exec.E1.Interval.Step}\n  {a_5 : CFDLean.Exec.E1.Interval.Rejection}\n  (t : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5),\n  (\u2200 {k : \u2115} {old : Array Float} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n      {tail : List CFDLean.Exec.E1.Interval.Step} {reason : CFDLean.Exec.E1.Interval.Failure}\n      (failed : CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.error reason),\n      motive k old box (step :: tail) { reason := reason, step := k } \u22ef) \u2192\n    (\u2200 {k : \u2115} {old : Array Float} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n        {tail : List CFDLean.Exec.E1.Interval.Step} {dt : \u211a} {words : Array \u211a}\n        {next : Array CFDLean.Exec.E1.Interval.Dyadic} {report : CFDLean.Exec.E1.Interval.Summary}\n        {r : CFDLean.Exec.E1.Interval.Rejection}\n        (passed : CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.ok ((dt, words, next), report))\n        (rest : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits (k + 1) step.output next tail r),\n        motive k old box (step :: tail) r \u22ef) \u2192\n      motive a_1 a_2 a_3 a_4 a_5 t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstFailure.here": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.here",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstFailure.here",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits} {k : \u2115} {old : Array Float}\n  {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n  {tail : List CFDLean.Exec.E1.Interval.Step} {reason : CFDLean.Exec.E1.Interval.Failure},\n  CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.error reason \u2192\n    CFDLean.Exec.E1.Interval.TraceFirstFailure a limits k old box (step :: tail) { reason := reason, step := k }",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstFailure.later": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.later",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "constructor",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstFailure.later",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits} {k : \u2115} {old : Array Float}\n  {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n  {tail : List CFDLean.Exec.E1.Interval.Step} {dt : \u211a} {words : Array \u211a} {next : Array CFDLean.Exec.E1.Interval.Dyadic}\n  {report : CFDLean.Exec.E1.Interval.Summary} {r : CFDLean.Exec.E1.Interval.Rejection},\n  CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.ok ((dt, words, next), report) \u2192\n    CFDLean.Exec.E1.Interval.TraceFirstFailure a limits (k + 1) step.output next tail r \u2192\n      CFDLean.Exec.E1.Interval.TraceFirstFailure a limits k old box (step :: tail) r",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstFailure.rec": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.here",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.later",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "recursor",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstFailure.rec",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {motive :\n    (a_1 : \u2115) \u2192\n      (a_2 : Array Float) \u2192\n        (a_3 : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192\n          (a_4 : List CFDLean.Exec.E1.Interval.Step) \u2192\n            (a_5 : CFDLean.Exec.E1.Interval.Rejection) \u2192\n              CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5 \u2192 Prop},\n  (\u2200 {k : \u2115} {old : Array Float} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n      {tail : List CFDLean.Exec.E1.Interval.Step} {reason : CFDLean.Exec.E1.Interval.Failure}\n      (failed : CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.error reason),\n      motive k old box (step :: tail) { reason := reason, step := k } \u22ef) \u2192\n    (\u2200 {k : \u2115} {old : Array Float} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n        {tail : List CFDLean.Exec.E1.Interval.Step} {dt : \u211a} {words : Array \u211a}\n        {next : Array CFDLean.Exec.E1.Interval.Dyadic} {report : CFDLean.Exec.E1.Interval.Summary}\n        {r : CFDLean.Exec.E1.Interval.Rejection}\n        (passed : CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.ok ((dt, words, next), report))\n        (rest : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits (k + 1) step.output next tail r),\n        motive (k + 1) step.output next tail r rest \u2192 motive k old box (step :: tail) r \u22ef) \u2192\n      \u2200 {a_1 : \u2115} {a_2 : Array Float} {a_3 : Array CFDLean.Exec.E1.Interval.Dyadic}\n        {a_4 : List CFDLean.Exec.E1.Interval.Step} {a_5 : CFDLean.Exec.E1.Interval.Rejection}\n        (t : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5), motive a_1 a_2 a_3 a_4 a_5 t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstFailure.recOn": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.here",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.later",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.rec",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstFailure.recOn",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {motive :\n    (a_1 : \u2115) \u2192\n      (a_2 : Array Float) \u2192\n        (a_3 : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192\n          (a_4 : List CFDLean.Exec.E1.Interval.Step) \u2192\n            (a_5 : CFDLean.Exec.E1.Interval.Rejection) \u2192\n              CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5 \u2192 Prop}\n  {a_1 : \u2115} {a_2 : Array Float} {a_3 : Array CFDLean.Exec.E1.Interval.Dyadic} {a_4 : List CFDLean.Exec.E1.Interval.Step}\n  {a_5 : CFDLean.Exec.E1.Interval.Rejection}\n  (t : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits a_1 a_2 a_3 a_4 a_5),\n  (\u2200 {k : \u2115} {old : Array Float} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n      {tail : List CFDLean.Exec.E1.Interval.Step} {reason : CFDLean.Exec.E1.Interval.Failure}\n      (failed : CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.error reason),\n      motive k old box (step :: tail) { reason := reason, step := k } \u22ef) \u2192\n    (\u2200 {k : \u2115} {old : Array Float} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {step : CFDLean.Exec.E1.Interval.Step}\n        {tail : List CFDLean.Exec.E1.Interval.Step} {dt : \u211a} {words : Array \u211a}\n        {next : Array CFDLean.Exec.E1.Interval.Dyadic} {report : CFDLean.Exec.E1.Interval.Summary}\n        {r : CFDLean.Exec.E1.Interval.Rejection}\n        (passed : CFDLean.Exec.E1.Interval.checkStep\u271d a limits old box step = Except.ok ((dt, words, next), report))\n        (rest : CFDLean.Exec.E1.Interval.TraceFirstFailure a limits (k + 1) step.output next tail r),\n        motive (k + 1) step.output next tail r rest \u2192 motive k old box (step :: tail) r \u22ef) \u2192\n      motive a_1 a_2 a_3 a_4 a_5 t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstRejection": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Limits.width",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.instDecidableBoundedBudget",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.boundedBudget",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "CFDLean.Exec.E1.Interval.Limits.error",
+        "CFDLean.Exec.E1.Interval.Failure.shape",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.Failure.resourceLimit",
+        "CFDLean.Exec.E1.Interval.check.match_1",
+        "CFDLean.Exec.E1.Interval.decode",
+        "CFDLean.Exec.E1.Interval.singleton",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstRejection",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.E1.Interval.Adapter \u2192\n  \u2115 \u2192\n    \u2115 \u2192\n      CFDLean.Exec.E1.Interval.Limits \u2192\n        Array Float \u2192 Array CFDLean.Exec.E1.Interval.Step \u2192 CFDLean.Exec.E1.Interval.Rejection \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.TraceFirstRejection.replaceSuffix": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.TraceFirstRejection",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Limits.width",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.instDecidableBoundedBudget",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.boundedBudget",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "CFDLean.Exec.E1.Interval.Limits.error",
+        "CFDLean.Exec.E1.Interval.Failure.shape",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.Failure.resourceLimit",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.replaceSuffix",
+        "CFDLean.Exec.E1.Interval.check.match_1",
+        "CFDLean.Exec.E1.Interval.decode",
+        "CFDLean.Exec.E1.Interval.singleton",
+        "CFDLean.Exec.E1.Interval.Rejection.step",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.TraceFirstRejection.replaceSuffix",
+      "raw_type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {p count : Nat} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {initial : Array Float} {steps : Array CFDLean.Exec.E1.Interval.Step} {r : CFDLean.Exec.E1.Interval.Rejection},\n  CFDLean.Exec.E1.Interval.TraceFirstRejection a p count limits initial steps r \u2192\n    LT.lt (OfNat.ofNat 0) r.step \u2192\n      \u2200 {replacement : Array CFDLean.Exec.E1.Interval.Step},\n        Eq replacement.size count \u2192\n          Eq (List.take r.step replacement.toList) (List.take r.step steps.toList) \u2192\n            CFDLean.Exec.E1.Interval.TraceFirstRejection a p count limits initial replacement r",
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {p count : \u2115} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {initial : Array Float} {steps : Array CFDLean.Exec.E1.Interval.Step} {r : CFDLean.Exec.E1.Interval.Rejection},\n  CFDLean.Exec.E1.Interval.TraceFirstRejection a p count limits initial steps r \u2192\n    0 < r.step \u2192\n      \u2200 {replacement : Array CFDLean.Exec.E1.Interval.Step},\n        replacement.size = count \u2192\n          List.take r.step replacement.toList = List.take r.step steps.toList \u2192\n            CFDLean.Exec.E1.Interval.TraceFirstRejection a p count limits initial replacement r",
+      "unsafe": false
+    },
     "CFDLean.Exec.E1.Interval.TraceSound": {
       "axioms": [
         "propext",
@@ -26654,14 +27107,13 @@
       ],
       "direct": [
         "CFDLean.Exec.E1.Interval.instScalarEval",
-        "CFDLean.Exec.Scalar.third",
         "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_fits",
         "CFDLean.Exec.E1.Interval.Eval.Fits",
-        "CFDLean.Exec.Scalar.twoThirds",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.constant_fits",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.finalBlend_fits",
         "CFDLean.Exec.E1.Interval.auditedEulerStep",
         "CFDLean.Exec.E1.Interval.evalSqrt",
         "CFDLean.Exec.FV1D.EulerState",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.middleBlend_fits",
         "CFDLean.Exec.Scalar.quarter",
         "CFDLean.Exec.FV1D.eulerForwardEuler",
         "CFDLean.Exec.E1.Interval.Method.casesOn",
@@ -26671,7 +27123,6 @@
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.E1.Interval.instOfNatEval",
         "CFDLean.Exec.E1.Interval.ArrayRel",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerBlend_fits",
         "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
         "CFDLean.Exec.Scalar.threeQuarters",
         "CFDLean.Exec.E1.Interval.auditedEulerStep_eq",
@@ -26683,8 +27134,7 @@
         "CFDLean.Exec.E1.Interval.Method",
         "CFDLean.Exec.FV1D.MeshOption.uniform",
         "CFDLean.Exec.E1.Interval.Method.ssprk3",
-        "CFDLean.Exec.FV1D.eulerStep",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.constant"
+        "CFDLean.Exec.FV1D.eulerStep"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.EulerInterval",
@@ -27997,39 +28447,28 @@
       "direct": [
         "CFDLean.Exec.E1.Interval.EulerParameters",
         "CFDLean.Exec.E1.Interval.Limits",
-        "CFDLean.Exec.E1.Interval.eulerPrecision",
         "CFDLean.Exec.E1.Interval.eulerAdapter",
-        "CFDLean.Exec.E1.Interval.check_sound",
-        "CFDLean.Exec.E1.Interval.Failure.wordBinding",
         "CFDLean.Exec.E1.Interval.EulerParameters.gamma",
         "CFDLean.Exec.E1.Interval.TraceSound",
-        "CFDLean.Exec.E1.Interval.Rejection.mk",
-        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.eulerSetup",
         "CFDLean.Exec.E1.Interval.Summary",
         "CFDLean.Exec.E1.Interval.Dyadic.lo",
-        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.decodeEulerParameters_sound",
         "CFDLean.Exec.E1.Interval.Step",
         "CFDLean.Exec.E1.Interval.EulerParameters.dx",
         "CFDLean.Exec.E1.Interval.ArrayRel",
         "CFDLean.Exec.E1.Interval.eulerAdapter_sound",
-        "CFDLean.Exec.E1.Interval.Failure.shape",
-        "CFDLean.Exec.E1.Interval.Failure",
         "CFDLean.Exec.E1.Interval.Summary.mk",
-        "CFDLean.Exec.E1.Interval.Failure.resourceLimit",
         "CFDLean.Exec.E1.Interval.EulerParameters.cflMax",
         "CFDLean.Exec.E1.Interval.EulerParameters.cfl",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkWithEulerSetup_sound",
         "CFDLean.Exec.E1.Interval.eulerExact",
-        "CFDLean.Exec.E1.Interval.check",
         "CFDLean.Exec.E1.Interval.Rejection",
         "CFDLean.Exec.E1.Interval.checkEuler",
         "CFDLean.Exec.E1.Interval.Method",
         "CFDLean.Exec.E1.Interval.Dyadic",
         "CFDLean.Exec.E1.value",
-        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.eulerCoefficientWordsMatch",
         "CFDLean.Exec.E1.Interval.Dyadic.hi",
         "CFDLean.Exec.E1.Interval.eulerMargin",
-        "CFDLean.Exec.E1.Interval.Enclosed",
-        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.decodeEulerParameters"
+        "CFDLean.Exec.E1.Interval.Enclosed"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
@@ -28306,6 +28745,75 @@
       "type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (count : \u2115) (limits : CFDLean.Exec.E1.Interval.Limits)\n  (params : CFDLean.Exec.E1.Interval.EulerParameters Float) (initial : Array Float)\n  (steps : Array CFDLean.Exec.E1.Interval.Step),\n  CFDLean.Exec.E1.Interval.checkSharedEuler method count limits params initial steps =\n    CFDLean.Exec.E1.Interval.checkEuler method count limits params initial steps",
       "unsafe": false
     },
+    "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.EulerParameters",
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.eulerPrecision",
+        "CFDLean.Exec.E1.Interval.Failure.wordBinding",
+        "CFDLean.Exec.E1.Interval.TraceFirstRejection",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.eulerSetup",
+        "CFDLean.Exec.E1.Interval.check_firstRejection_iff",
+        "CFDLean.Exec.E1.Interval.EulerFirstRejection",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.TraceFirstRejection.replaceSuffix",
+        "CFDLean.Exec.E1.Interval.sharedEulerAdapter",
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff._proof_1_3",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.checkSharedEuler",
+        "CFDLean.Exec.E1.Interval.Failure.shape",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Failure.resourceLimit",
+        "CFDLean.Exec.E1.Interval.EulerFirstRejection.match_1",
+        "CFDLean.Exec.E1.Interval.Rejection.step",
+        "CFDLean.Exec.E1.Interval.check",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff._simp_1_1",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.eulerCoefficientWordsMatch",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.decodeEulerParameters"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff",
+      "raw_type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (count : Nat) (limits : CFDLean.Exec.E1.Interval.Limits)\n  (params : CFDLean.Exec.E1.Interval.EulerParameters Float) (initial : Array Float)\n  (steps : Array CFDLean.Exec.E1.Interval.Step) (r : CFDLean.Exec.E1.Interval.Rejection),\n  And\n    (Iff (Eq (CFDLean.Exec.E1.Interval.checkSharedEuler method count limits params initial steps) (Except.error r))\n      (CFDLean.Exec.E1.Interval.EulerFirstRejection method count limits params initial steps r))\n    (CFDLean.Exec.E1.Interval.EulerFirstRejection method count limits params initial steps r \u2192\n      LT.lt (OfNat.ofNat 0) r.step \u2192\n        \u2200 (steps' : Array CFDLean.Exec.E1.Interval.Step),\n          Eq steps'.size count \u2192\n            Eq (List.take r.step steps'.toList) (List.take r.step steps.toList) \u2192\n              Eq (CFDLean.Exec.E1.Interval.checkSharedEuler method count limits params initial steps') (Except.error r))",
+      "root": true,
+      "type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (count : \u2115) (limits : CFDLean.Exec.E1.Interval.Limits)\n  (params : CFDLean.Exec.E1.Interval.EulerParameters Float) (initial : Array Float)\n  (steps : Array CFDLean.Exec.E1.Interval.Step) (r : CFDLean.Exec.E1.Interval.Rejection),\n  (CFDLean.Exec.E1.Interval.checkSharedEuler method count limits params initial steps = Except.error r \u2194\n      CFDLean.Exec.E1.Interval.EulerFirstRejection method count limits params initial steps r) \u2227\n    (CFDLean.Exec.E1.Interval.EulerFirstRejection method count limits params initial steps r \u2192\n      0 < r.step \u2192\n        \u2200 (steps' : Array CFDLean.Exec.E1.Interval.Step),\n          steps'.size = count \u2192\n            List.take r.step steps'.toList = List.take r.step steps.toList \u2192\n              CFDLean.Exec.E1.Interval.checkSharedEuler method count limits params initial steps' = Except.error r)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff._proof_1_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff._proof_1_3",
+      "raw_type": "LT.lt (OfNat.ofNat 0) (OfNat.ofNat 0) \u2192 False",
+      "root": true,
+      "type": "0 < 0 \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff._simp_1_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.checkSharedEuler_rejection_iff._simp_1_1",
+      "raw_type": "\u2200 {\u03b1 : Sort u_1} {a b : \u03b1}, Eq (Eq a b) (Eq b a)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Sort u_1} {a b : \u03b1}, (a = b) = (b = a)",
+      "unsafe": false
+    },
     "CFDLean.Exec.E1.Interval.checkSharedEuler_sound": {
       "axioms": [
         "propext",
@@ -28315,10 +28823,8 @@
       "direct": [
         "CFDLean.Exec.E1.Interval.EulerParameters",
         "CFDLean.Exec.E1.Interval.Limits",
-        "CFDLean.Exec.E1.Interval.eulerAdapter",
         "CFDLean.Exec.E1.Interval.EulerParameters.gamma",
         "CFDLean.Exec.E1.Interval.TraceSound",
-        "CFDLean.Exec.E1.Interval.sharedEulerAdapter_eq",
         "CFDLean.Exec.E1.Interval.Summary",
         "CFDLean.Exec.E1.Interval.sharedEulerAdapter",
         "CFDLean.Exec.E1.Interval.Dyadic.lo",
@@ -28326,23 +28832,19 @@
         "CFDLean.Exec.E1.Interval.checkSharedEuler",
         "CFDLean.Exec.E1.Interval.EulerParameters.dx",
         "CFDLean.Exec.E1.Interval.ArrayRel",
-        "CFDLean.Exec.E1.Interval.checkSharedEuler_eq",
         "CFDLean.Exec.E1.Interval.sharedEulerExact",
         "CFDLean.Exec.E1.Interval.Summary.mk",
-        "CFDLean.Exec.E1.Interval.checkEuler_sound",
         "CFDLean.Exec.E1.Interval.EulerParameters.cflMax",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.sharedEulerAdapter_sound",
         "CFDLean.Exec.E1.Interval.EulerParameters.cfl",
-        "CFDLean.Exec.E1.Interval.eulerExact",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkWithEulerSetup_sound",
         "CFDLean.Exec.E1.Interval.Rejection",
-        "CFDLean.Exec.E1.Interval.checkEuler",
         "CFDLean.Exec.E1.Interval.Method",
         "CFDLean.Exec.E1.Interval.Dyadic",
         "CFDLean.Exec.E1.value",
         "CFDLean.Exec.E1.Interval.Dyadic.hi",
-        "CFDLean.Exec.E1.Interval.sharedEulerExact_eq",
         "CFDLean.Exec.E1.Interval.eulerMargin",
-        "CFDLean.Exec.E1.Interval.Enclosed",
-        "CFDLean.Exec.E1.Interval.Adapter"
+        "CFDLean.Exec.E1.Interval.Enclosed"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
@@ -28443,6 +28945,61 @@
       "raw_type": "\u2200 {L : CFDLean.Exec.Limiter} {method : CFDLean.Exec.FV1D.TimeIntegrator} {count : Nat}\n  {limits : CFDLean.Exec.E1.Interval.Limits} {dx : Float} {initial : Array Float}\n  {steps : Array CFDLean.Exec.E1.Interval.Step} {reports : List CFDLean.Exec.E1.Interval.Summary},\n  Eq (CFDLean.Exec.E1.Interval.checkSharedMuscl L method count limits dx initial steps) (Except.ok reports) \u2192\n    Exists fun x =>\n      And (Eq (CFDLean.Exec.E1.value dx) (some x))\n        (And (LT.lt (OfNat.ofNat 0) x)\n          (Exists fun exactInitial =>\n            Exists fun box =>\n              Exists fun rest =>\n                And\n                  (CFDLean.Exec.E1.Interval.ArrayRel\n                    (fun w r => Exists fun q => And (Eq (CFDLean.Exec.E1.value w) (some q)) (Eq q.cast r)) initial\n                    exactInitial)\n                  (And (CFDLean.Exec.E1.Interval.Enclosed box exactInitial)\n                    (And (\u2200 (i : Nat) (hi : LT.lt i box.size), Eq (getElem box i hi).lo (getElem box i hi).hi)\n                      (And (Eq reports (List.cons { width := OfNat.ofNat 0, error := OfNat.ofNat 0 } rest))\n                        (CFDLean.Exec.E1.Interval.TraceSound (CFDLean.Exec.E1.Interval.sharedMusclAdapter L method dx x)\n                          (CFDLean.Exec.E1.Interval.sharedMusclExact L method x) limits initial exactInitial box\n                          steps.toList rest))))))",
       "root": true,
       "type": "\u2200 {L : CFDLean.Exec.Limiter} {method : CFDLean.Exec.FV1D.TimeIntegrator} {count : \u2115}\n  {limits : CFDLean.Exec.E1.Interval.Limits} {dx : Float} {initial : Array Float}\n  {steps : Array CFDLean.Exec.E1.Interval.Step} {reports : List CFDLean.Exec.E1.Interval.Summary},\n  CFDLean.Exec.E1.Interval.checkSharedMuscl L method count limits dx initial steps = Except.ok reports \u2192\n    \u2203 x,\n      CFDLean.Exec.E1.value dx = some x \u2227\n        0 < x \u2227\n          \u2203 exactInitial box rest,\n            CFDLean.Exec.E1.Interval.ArrayRel (fun w r => \u2203 q, CFDLean.Exec.E1.value w = some q \u2227 \u2191q = r) initial\n                exactInitial \u2227\n              CFDLean.Exec.E1.Interval.Enclosed box exactInitial \u2227\n                (\u2200 (i : \u2115) (hi : i < box.size), box[i].lo = box[i].hi) \u2227\n                  reports = { width := 0, error := 0 } :: rest \u2227\n                    CFDLean.Exec.E1.Interval.TraceSound (CFDLean.Exec.E1.Interval.sharedMusclAdapter L method dx x)\n                      (CFDLean.Exec.E1.Interval.sharedMusclExact L method x) limits initial exactInitial box\n                      steps.toList rest",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.check_firstRejection_iff": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.ensure",
+        "CFDLean.Exec.E1.Interval.Limits",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.loop_firstFailure_iff",
+        "CFDLean.Exec.E1.Interval.TraceFirstRejection",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Limits.width",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.instDecidableBoundedBudget",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.boundedBudget",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.loop",
+        "CFDLean.Exec.E1.Interval.Limits.error",
+        "CFDLean.Exec.E1.Interval.Failure.shape",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Summary.mk",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.Failure.resourceLimit",
+        "CFDLean.Exec.E1.Interval.check_firstRejection_iff._simp_1_3",
+        "CFDLean.Exec.E1.Interval.check.match_1",
+        "CFDLean.Exec.E1.Interval.decode",
+        "CFDLean.Exec.E1.Interval.singleton",
+        "CFDLean.Exec.E1.Interval.check",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.check_firstRejection_iff",
+      "raw_type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {p count : Nat} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {initial : Array Float} {steps : Array CFDLean.Exec.E1.Interval.Step} {r : CFDLean.Exec.E1.Interval.Rejection},\n  Iff (Eq (CFDLean.Exec.E1.Interval.check a p count limits initial steps) (Except.error r))\n    (CFDLean.Exec.E1.Interval.TraceFirstRejection a p count limits initial steps r)",
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {p count : \u2115} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {initial : Array Float} {steps : Array CFDLean.Exec.E1.Interval.Step} {r : CFDLean.Exec.E1.Interval.Rejection},\n  CFDLean.Exec.E1.Interval.check a p count limits initial steps = Except.error r \u2194\n    CFDLean.Exec.E1.Interval.TraceFirstRejection a p count limits initial steps r",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.check_firstRejection_iff._simp_1_3": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "CFDLean.Exec.E1.Interval.check_firstRejection_iff._simp_1_3",
+      "raw_type": "\u2200 {\u03b1 : Sort u_1} {a b : \u03b1}, Eq (Eq a b) (Eq b a)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Sort u_1} {a b : \u03b1}, (a = b) = (b = a)",
       "unsafe": false
     },
     "CFDLean.Exec.E1.Interval.check_sound": {
@@ -29821,44 +30378,26 @@
         "CFDLean.Exec.E1.Interval.EulerParameters",
         "CFDLean.Exec.E1.Interval.eulerPrecision",
         "CFDLean.Exec.E1.Interval.eulerAdapter",
-        "CFDLean.Exec.E1.Interval.Result",
-        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.collectEulerEnclosure_sound",
         "CFDLean.Exec.E1.Interval.EulerParameters.gamma",
-        "CFDLean.Exec.E1.Interval.ArrayRel.cell",
-        "CFDLean.Exec.E1.Interval.Eval.result",
         "CFDLean.Exec.E1.Interval.auditedEulerStep",
         "CFDLean.Exec.FV1D.EulerState",
         "CFDLean.Exec.E1.Interval.Adapter.enclose",
-        "CFDLean.Exec.E1.Interval.Dyadic.Contains",
-        "CFDLean.Exec.E1.Interval.packEuler",
         "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
         "CFDLean.Exec.E1.Interval.auditedEulerStep_fits",
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.E1.Interval.EulerParameters.dx",
-        "CFDLean.Exec.E1.Interval.collect_sound",
-        "CFDLean.Exec.E1.Interval.EvalArray",
-        "CFDLean.Exec.E1.Interval.Eval.mk",
-        "CFDLean.Exec.E1.Interval.unpackEuler",
         "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
         "CFDLean.Exec.E1.Interval.AdapterSound",
         "CFDLean.Exec.E1.Interval.Failure",
-        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.pack_fits",
-        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
         "CFDLean.Exec.instScalarSignReal",
         "CFDLean.Exec.E1.Interval.Eval",
-        "CFDLean.Exec.E1.Interval.singleton",
         "CFDLean.Exec.E1.Interval.eulerExact",
-        "CFDLean.Exec.E1.Interval.Encloses.match_1",
         "CFDLean.Exec.E1.Interval.Method",
-        "CFDLean.Exec.E1.Interval.ArrayRel.mk",
         "CFDLean.Exec.FV1D.MeshOption.uniform",
         "CFDLean.Exec.E1.Interval.Dyadic",
-        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.singleton_fits",
-        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.unpack_fits",
-        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.intervalEulerStep",
         "CFDLean.Exec.FV1D.eulerStep",
-        "CFDLean.Exec.E1.Interval.Enclosed",
-        "CFDLean.Exec.E1.Interval.collect"
+        "CFDLean.Exec.E1.Interval.Enclosed"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
@@ -30397,8 +30936,6 @@
         "CFDLean.Exec.E1.Interval.instScalarEval",
         "CFDLean.Exec.Scalar.two",
         "CFDLean.Exec.E1.Interval.Eval.Fits",
-        "CFDLean.Exec.E1.Interval.mapM_sound",
-        "CFDLean.Exec.E1.Interval.ArrayRel.cell",
         "CFDLean.Exec.E1.Interval.evalSqrt",
         "CFDLean.Exec.FV1D.EulerState",
         "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler",
@@ -30406,13 +30943,12 @@
         "CFDLean.Exec.E1.Interval.instScalarSignEval",
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.E1.Interval.instOfNatEval",
-        "CFDLean.Exec.E1.Interval.auditEulerState_sound",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.auditEulerArray_admissible",
         "CFDLean.Exec.E1.Interval.ArrayRel",
         "CFDLean.Exec.E1.Interval.auditEulerState",
         "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
         "CFDLean.Exec.E1.Interval.Failure",
         "CFDLean.Exec.E1.Interval.eulerStage",
-        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
         "CFDLean.Exec.E1.Interval.EulerFits",
         "CFDLean.Exec.E1.Interval.Eval",
         "CFDLean.Exec.FV1D.MeshOption.uniform",
@@ -33458,6 +33994,74 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator.match_1",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.sharedEulerStage",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.ssprk3Tableau",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler",
+        "CFDLean.Exec.E1.Interval.Method.forwardEuler",
+        "CFDLean.Exec.E1.Interval.instOfNatEval",
+        "CFDLean.Exec.FV.feTableau",
+        "CFDLean.Exec.FV.runTableau",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV1D.eulerBlend",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV.ShuOsherTableau",
+        "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.eq_1",
+      "raw_type": "\u2200 {p : Nat} (dx gamma dt : CFDLean.Exec.E1.Interval.Eval p)\n  (u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))),\n  Eq (CFDLean.Exec.E1.Interval.sharedAuditedEulerStep CFDLean.Exec.E1.Interval.Method.forwardEuler dx gamma dt u)\n    (CFDLean.Exec.FV.runTableau\n      (CFDLean.Exec.E1.Interval.Method.eulerIntegrator.match_1\n        (fun method => CFDLean.Exec.FV.ShuOsherTableau (CFDLean.Exec.E1.Interval.Eval p))\n        CFDLean.Exec.E1.Interval.Method.forwardEuler (fun _ => CFDLean.Exec.FV.feTableau) fun _ =>\n        CFDLean.Exec.FV.ssprk3Tableau Zero.zero)\n      (fun x x_1 x_2 => Unit.unit) (fun x x_1 x_2 => CFDLean.Exec.E1.Interval.sharedEulerStage dx gamma dt)\n      (fun x a v b w => pure (CFDLean.Exec.E1.Interval.storeEuler\u271d (CFDLean.Exec.FV1D.eulerBlend a v b w))) Unit.unit\n      Unit.unit u)",
+      "root": true,
+      "type": "\u2200 {p : \u2115} (dx gamma dt : CFDLean.Exec.E1.Interval.Eval p)\n  (u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))),\n  CFDLean.Exec.E1.Interval.sharedAuditedEulerStep CFDLean.Exec.E1.Interval.Method.forwardEuler dx gamma dt u =\n    CFDLean.Exec.FV.runTableau\n      (match CFDLean.Exec.E1.Interval.Method.forwardEuler with\n      | CFDLean.Exec.E1.Interval.Method.forwardEuler => CFDLean.Exec.FV.feTableau\n      | CFDLean.Exec.E1.Interval.Method.ssprk3 => CFDLean.Exec.FV.ssprk3Tableau Zero.zero)\n      (fun x x_1 x_2 => ()) (fun x x_1 x_2 => CFDLean.Exec.E1.Interval.sharedEulerStage dx gamma dt)\n      (fun x a v b w => pure (CFDLean.Exec.E1.Interval.storeEuler\u271d (CFDLean.Exec.FV1D.eulerBlend a v b w))) () () u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.eq_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator.match_1",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.sharedEulerStage",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.ssprk3Tableau",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler",
+        "CFDLean.Exec.E1.Interval.instOfNatEval",
+        "CFDLean.Exec.FV.feTableau",
+        "CFDLean.Exec.FV.runTableau",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV1D.eulerBlend",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Interval.Method.ssprk3",
+        "CFDLean.Exec.FV.ShuOsherTableau",
+        "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep.eq_2",
+      "raw_type": "\u2200 {p : Nat} (dx gamma dt : CFDLean.Exec.E1.Interval.Eval p)\n  (u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))),\n  Eq (CFDLean.Exec.E1.Interval.sharedAuditedEulerStep CFDLean.Exec.E1.Interval.Method.ssprk3 dx gamma dt u)\n    (CFDLean.Exec.FV.runTableau\n      (CFDLean.Exec.E1.Interval.Method.eulerIntegrator.match_1\n        (fun method => CFDLean.Exec.FV.ShuOsherTableau (CFDLean.Exec.E1.Interval.Eval p))\n        CFDLean.Exec.E1.Interval.Method.ssprk3 (fun _ => CFDLean.Exec.FV.feTableau) fun _ =>\n        CFDLean.Exec.FV.ssprk3Tableau Zero.zero)\n      (fun x x_1 x_2 => Unit.unit) (fun x x_1 x_2 => CFDLean.Exec.E1.Interval.sharedEulerStage dx gamma dt)\n      (fun x a v b w => pure (CFDLean.Exec.E1.Interval.storeEuler\u271d (CFDLean.Exec.FV1D.eulerBlend a v b w))) Unit.unit\n      Unit.unit u)",
+      "root": true,
+      "type": "\u2200 {p : \u2115} (dx gamma dt : CFDLean.Exec.E1.Interval.Eval p)\n  (u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))),\n  CFDLean.Exec.E1.Interval.sharedAuditedEulerStep CFDLean.Exec.E1.Interval.Method.ssprk3 dx gamma dt u =\n    CFDLean.Exec.FV.runTableau\n      (match CFDLean.Exec.E1.Interval.Method.ssprk3 with\n      | CFDLean.Exec.E1.Interval.Method.forwardEuler => CFDLean.Exec.FV.feTableau\n      | CFDLean.Exec.E1.Interval.Method.ssprk3 => CFDLean.Exec.FV.ssprk3Tableau Zero.zero)\n      (fun x x_1 x_2 => ()) (fun x x_1 x_2 => CFDLean.Exec.E1.Interval.sharedEulerStage dx gamma dt)\n      (fun x a v b w => pure (CFDLean.Exec.E1.Interval.storeEuler\u271d (CFDLean.Exec.FV1D.eulerBlend a v b w))) () () u",
+      "unsafe": false
+    },
     "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_eq": {
       "axioms": [
         "propext",
@@ -33523,25 +34127,62 @@
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator.match_1",
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.sharedEulerStage",
         "CFDLean.Exec.E1.Interval.sharedEulerStep",
+        "CFDLean.Exec.Scalar.third",
+        "CFDLean.Exec.FV.runTableau.evaluate._proof_2",
         "CFDLean.Exec.E1.Interval.Eval.Fits",
-        "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_eq",
-        "CFDLean.Exec.E1.Interval.auditedEulerStep",
+        "CFDLean.Exec.Scalar.twoThirds",
+        "CFDLean.Exec.FV.ssprk3Tableau._proof_6",
+        "CFDLean.Exec.FV.StageOp",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.finalBlend_fits",
+        "CFDLean.Exec.FV.ssprk2Tableau",
+        "CFDLean.Exec.FV1D.Compatibility.runLegacySchedule.match_1",
         "CFDLean.Exec.FV1D.EulerState",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.middleBlend_fits",
+        "CFDLean.Exec.FV.ssprk3Tableau",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler",
+        "CFDLean.Exec.Scalar.quarter",
+        "CFDLean.Exec.E1.Interval.Method.casesOn",
+        "CFDLean.Exec.FV.ShuOsherTableau.mk",
+        "CFDLean.Exec.FV.ssprk3Tableau_autonomousM",
+        "CFDLean.Exec.E1.Interval.Method.forwardEuler",
         "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
-        "CFDLean.Exec.E1.Interval.auditedEulerStep_fits",
         "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.instOfNatEval",
         "CFDLean.Exec.E1.Interval.ArrayRel",
-        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
-        "CFDLean.Exec.E1.Interval.sharedEulerStep_eq",
+        "CFDLean.Exec.FV.feTableau",
+        "CFDLean.Exec.FV.runTableau",
+        "CFDLean.Exec.Scalar.threeQuarters",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE",
         "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerStage_fits",
+        "CFDLean.Exec.FV.runTableau.evaluate._proof_1",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler_eq",
+        "CFDLean.Exec.FV.runTableau.evaluate.match_1",
+        "CFDLean.Exec.FV1D.eulerBlend",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.FV.feTableau._proof_2",
         "CFDLean.Exec.E1.Interval.EulerFits",
-        "CFDLean.Exec.instScalarSignReal",
         "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV.feTableau._proof_3",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.ShuOsherTableau.instruction",
+        "CFDLean.Exec.FV.StageOp.fe",
+        "CFDLean.Exec.FV1D.TimeIntegrator",
+        "CFDLean.Exec.FV.runTableau._proof_4",
         "CFDLean.Exec.E1.Interval.Method",
-        "CFDLean.Exec.FV1D.MeshOption.uniform",
-        "CFDLean.Exec.FV1D.eulerStep",
-        "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep"
+        "CFDLean.Exec.FV.runTableau.evaluate._proof_3",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.bindOk",
+        "CFDLean.Exec.E1.Interval.Method.ssprk3",
+        "CFDLean.Exec.FV.ShuOsherTableau",
+        "CFDLean.Exec.FV.ShuOsherTableau.output",
+        "CFDLean.Exec.FV.feTableau._proof_1",
+        "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep",
+        "CFDLean.Exec.FV.runTableau._proof_3",
+        "CFDLean.Exec.FV.runTableau.evaluate"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.EulerInterval",
@@ -34152,20 +34793,25 @@
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
         "CFDLean.Exec.E1.Interval.sharedEulerStage",
         "CFDLean.Exec.Scalar.two",
         "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.evalSqrt",
         "CFDLean.Exec.FV1D.EulerState",
-        "CFDLean.Exec.E1.Interval.sharedEulerStage_eq",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler",
         "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.E1.Interval.eulerStage_admissible",
+        "CFDLean.Exec.E1.Interval.instOfNatEval",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.auditEulerArray_admissible",
         "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.E1.Interval.auditEulerState",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE",
         "CFDLean.Exec.E1.Interval.Failure",
-        "CFDLean.Exec.E1.Interval.eulerStage",
         "CFDLean.Exec.E1.Interval.EulerFits",
         "CFDLean.Exec.E1.Interval.Eval",
         "CFDLean.Exec.FV1D.pressure",
-        "CFDLean.Exec.E1.Interval.eulerMargin"
+        "CFDLean.Exec.E1.Interval.eulerMargin",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.bindOk"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.EulerInterval",
@@ -72896,6 +73542,7 @@
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.E1.Interval.sharedEulerStep",
         "CFDLean.Exec.FV1D.EulerState",
         "CFDLean.Exec.E1.Interval.packEuler",
         "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
@@ -72903,11 +73550,11 @@
         "CFDLean.Exec.E1.Interval.firstOrderEuler_valid_irrelevant",
         "CFDLean.Exec.E1.Interval.unpackEuler",
         "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.E1.Interval.sharedEulerStep_eq",
         "CFDLean.Exec.E1.Interval.sharedEulerExact",
         "CFDLean.Exec.instScalarSignReal",
         "CFDLean.Exec.E1.Interval.Method",
         "CFDLean.Exec.FV1D.MeshOption.uniform",
-        "CFDLean.Exec.E1.Interval.sharedEulerExact_eq",
         "CFDLean.Exec.FV1D.eulerStep"
       ],
       "kind": "theorem",
@@ -295526,6 +296173,37 @@
       "type": "\u2200 {p : \u2115} {x y : CFDLean.Exec.E1.Interval.Eval p} {a b : \u211d}, x.Fits a \u2192 y.Fits b \u2192 (x + y).Fits (a + b)",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.auditEulerArray_admissible": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.mapM_sound",
+        "CFDLean.Exec.E1.Interval.ArrayRel.cell",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.auditEulerState_sound",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.E1.Interval.auditEulerState",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
+        "CFDLean.Exec.E1.Interval.EulerFits",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV1D.pressure",
+        "CFDLean.Exec.E1.Interval.eulerMargin"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.auditEulerArray_admissible",
+      "raw_type": "\u2200 {p : Nat} {gamma : CFDLean.Exec.E1.Interval.Eval p} {g : Real}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState Real)} {audits : Array Unit},\n  gamma.Fits g \u2192\n    CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n      Eq (Array.mapM (CFDLean.Exec.E1.Interval.auditEulerState gamma) u) (Except.ok audits) \u2192\n        \u2200 (i : Nat) (hi : LT.lt i v.size),\n          And (LE.le CFDLean.Exec.E1.Interval.eulerMargin.cast (getElem v i hi \u27e80, Fin.instOfNat\u27e9))\n            (LE.le CFDLean.Exec.E1.Interval.eulerMargin.cast\n              (CFDLean.Exec.FV1D.pressure (OfNat.ofNat 1) CFDLean.Exec.Scalar.two g (getElem v i hi)))",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {gamma : CFDLean.Exec.E1.Interval.Eval p} {g : \u211d}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)} {audits : Array Unit},\n  gamma.Fits g \u2192\n    CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n      Array.mapM (CFDLean.Exec.E1.Interval.auditEulerState gamma) u = Except.ok audits \u2192\n        \u2200 (i : \u2115) (hi : i < v.size),\n          \u2191CFDLean.Exec.E1.Interval.eulerMargin \u2264 v[i] 0 \u2227\n            \u2191CFDLean.Exec.E1.Interval.eulerMargin \u2264 CFDLean.Exec.FV1D.pressure 1 CFDLean.Exec.Scalar.two g v[i]",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.binary": {
       "axioms": [],
       "direct": [
@@ -296005,6 +296683,35 @@
       "type": "\u2200 {p : \u2115} {gamma : CFDLean.Exec.E1.Interval.Eval p} {g : \u211d}\n  {x y : CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)} {u v : CFDLean.Exec.FV1D.EulerState \u211d},\n  gamma.Fits g \u2192\n    CFDLean.Exec.E1.Interval.EulerFits x u \u2192\n      CFDLean.Exec.E1.Interval.EulerFits y v \u2192\n        CFDLean.Exec.E1.Interval.EulerFits\n          (CFDLean.Exec.FV1D.face (CFDLean.Exec.E1.Interval.intervalEulerModel\u271d gamma) CFDLean.Exec.Scalar.half x y)\n          (CFDLean.Exec.FV1D.face (CFDLean.Exec.E1.Interval.realEulerModel\u271d g) CFDLean.Exec.Scalar.half u v)",
       "unsafe": false
     },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.finalBlend_fits": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.Scalar.third",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.Scalar.twoThirds",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.constant_fits",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerBlend_fits",
+        "CFDLean.Exec.FV1D.eulerBlend",
+        "CFDLean.Exec.E1.Interval.EulerFits",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.constant"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.finalBlend_fits",
+      "raw_type": "\u2200 {p : Nat} {xs ys : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {us vs : Array (CFDLean.Exec.FV1D.EulerState Real)},\n  CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits xs us \u2192\n    CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits ys vs \u2192\n      CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits\n        (CFDLean.Exec.FV1D.eulerBlend CFDLean.Exec.Scalar.third xs CFDLean.Exec.Scalar.twoThirds ys)\n        (CFDLean.Exec.FV1D.eulerBlend CFDLean.Exec.Scalar.third us CFDLean.Exec.Scalar.twoThirds vs)",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {xs ys : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {us vs : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits xs us \u2192\n    CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits ys vs \u2192\n      CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits\n        (CFDLean.Exec.FV1D.eulerBlend CFDLean.Exec.Scalar.third xs CFDLean.Exec.Scalar.twoThirds ys)\n        (CFDLean.Exec.FV1D.eulerBlend CFDLean.Exec.Scalar.third us CFDLean.Exec.Scalar.twoThirds vs)",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.flux_fits": {
       "axioms": [
         "propext",
@@ -296117,6 +296824,35 @@
       "raw_type": "\u2200 {p : Nat} {x y : CFDLean.Exec.E1.Interval.Eval p} {a b : Real},\n  x.Fits a \u2192 y.Fits b \u2192 (CFDLean.Exec.Scalar.max x y).Fits (max a b)",
       "root": true,
       "type": "\u2200 {p : \u2115} {x y : CFDLean.Exec.E1.Interval.Eval p} {a b : \u211d},\n  x.Fits a \u2192 y.Fits b \u2192 (CFDLean.Exec.Scalar.max x y).Fits (max a b)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.middleBlend_fits": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.constant_fits",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.Scalar.quarter",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerBlend_fits",
+        "CFDLean.Exec.Scalar.threeQuarters",
+        "CFDLean.Exec.FV1D.eulerBlend",
+        "CFDLean.Exec.E1.Interval.EulerFits",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.constant"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.middleBlend_fits",
+      "raw_type": "\u2200 {p : Nat} {xs ys : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {us vs : Array (CFDLean.Exec.FV1D.EulerState Real)},\n  CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits xs us \u2192\n    CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits ys vs \u2192\n      CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits\n        (CFDLean.Exec.FV1D.eulerBlend CFDLean.Exec.Scalar.threeQuarters xs CFDLean.Exec.Scalar.quarter ys)\n        (CFDLean.Exec.FV1D.eulerBlend CFDLean.Exec.Scalar.threeQuarters us CFDLean.Exec.Scalar.quarter vs)",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {xs ys : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {us vs : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits xs us \u2192\n    CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits ys vs \u2192\n      CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits\n        (CFDLean.Exec.FV1D.eulerBlend CFDLean.Exec.Scalar.threeQuarters xs CFDLean.Exec.Scalar.quarter ys)\n        (CFDLean.Exec.FV1D.eulerBlend CFDLean.Exec.Scalar.threeQuarters us CFDLean.Exec.Scalar.quarter vs)",
       "unsafe": false
     },
     "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.mul_fits": {
@@ -296746,6 +297482,45 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerStage_fits": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.sharedEulerStage",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_fits",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.evalSqrt",
+        "CFDLean.Exec.FV1D.EulerState",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler",
+        "CFDLean.Exec.FV1D.eulerForwardEuler",
+        "CFDLean.Exec.E1.Interval.instScalarSignEval",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.instOfNatEval",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.E1.Interval.auditEulerState",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler_eq",
+        "CFDLean.Exec.E1.Interval.EulerFits",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE_eq",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.bindOk"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerStage_fits",
+      "raw_type": "\u2200 {p : Nat} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : Real}\n  {u out : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState Real)},\n  dx.Fits x \u2192\n    gamma.Fits g \u2192\n      dt.Fits t \u2192\n        CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n          Eq (CFDLean.Exec.E1.Interval.sharedEulerStage dx gamma dt u) (Except.ok out) \u2192\n            CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits out\n              (CFDLean.Exec.E1.Interval.sharedEulerFE x g Real.sqrt (fun x => true) t v)",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : \u211d}\n  {u out : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  dx.Fits x \u2192\n    gamma.Fits g \u2192\n      dt.Fits t \u2192\n        CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n          CFDLean.Exec.E1.Interval.sharedEulerStage dx gamma dt u = Except.ok out \u2192\n            CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits out\n              (CFDLean.Exec.E1.Interval.sharedEulerFE x g Real.sqrt (fun x => true) t v)",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerStepStored": {
       "axioms": [
         "propext",
@@ -297130,6 +297905,97 @@
       "raw_type": "\u2200 {p : Nat} {f : CFDLean.Exec.E1.Interval.Dyadic \u2192 CFDLean.Exec.E1.Interval.Result} {g : Real \u2192 Real},\n  (\u2200 (i : CFDLean.Exec.E1.Interval.Dyadic) (a : Real), i.Contains a \u2192 CFDLean.Exec.E1.Interval.Encloses (f i) (g a)) \u2192\n    \u2200 {x : CFDLean.Exec.E1.Interval.Eval p} {a : Real}, x.Fits a \u2192 (CFDLean.Exec.E1.Interval.unary\u271d f x).Fits (g a)",
       "root": true,
       "type": "\u2200 {p : \u2115} {f : CFDLean.Exec.E1.Interval.Dyadic \u2192 CFDLean.Exec.E1.Interval.Result} {g : \u211d \u2192 \u211d},\n  (\u2200 (i : CFDLean.Exec.E1.Interval.Dyadic) (a : \u211d), i.Contains a \u2192 CFDLean.Exec.E1.Interval.Encloses (f i) (g a)) \u2192\n    \u2200 {x : CFDLean.Exec.E1.Interval.Eval p} {a : \u211d}, x.Fits a \u2192 (CFDLean.Exec.E1.Interval.unary\u271d f x).Fits (g a)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkWithEulerSetup_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.EulerParameters",
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.eulerPrecision",
+        "CFDLean.Exec.E1.Interval.check_sound",
+        "CFDLean.Exec.E1.Interval.Failure.wordBinding",
+        "CFDLean.Exec.E1.Interval.EulerParameters.gamma",
+        "CFDLean.Exec.E1.Interval.TraceSound",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.eulerSetup",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.decodeEulerParameters_sound",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.EulerParameters.dx",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.E1.Interval.Failure.shape",
+        "CFDLean.Exec.E1.Interval.AdapterSound",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Summary.mk",
+        "CFDLean.Exec.E1.Interval.Failure.resourceLimit",
+        "CFDLean.Exec.E1.Interval.EulerParameters.cflMax",
+        "CFDLean.Exec.E1.Interval.EulerParameters.cfl",
+        "CFDLean.Exec.E1.Interval.check",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.value",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.eulerCoefficientWordsMatch",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.E1.Interval.eulerMargin",
+        "CFDLean.Exec.E1.Interval.Enclosed",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.decodeEulerParameters",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkWithEulerSetup_sound",
+      "raw_type": "\u2200 {method : CFDLean.Exec.E1.Interval.Method} {count : Nat} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {params : CFDLean.Exec.E1.Interval.EulerParameters Float} {initial : Array Float}\n  {steps : Array CFDLean.Exec.E1.Interval.Step} {reports : List CFDLean.Exec.E1.Interval.Summary}\n  (adapter : CFDLean.Exec.E1.Interval.EulerParameters Rat \u2192 CFDLean.Exec.E1.Interval.Adapter)\n  (reference : CFDLean.Exec.E1.Interval.EulerParameters Rat \u2192 Rat \u2192 Array Real \u2192 Array Real),\n  (\u2200 (exact : CFDLean.Exec.E1.Interval.EulerParameters Rat),\n      CFDLean.Exec.E1.Interval.AdapterSound (adapter exact) (reference exact)) \u2192\n    Eq\n        (bind (CFDLean.Exec.E1.Interval.eulerSetup\u271d method params initial.size) fun exact =>\n          CFDLean.Exec.E1.Interval.check (adapter exact) CFDLean.Exec.E1.Interval.eulerPrecision count limits initial\n            steps)\n        (Except.ok reports) \u2192\n      Exists fun exact =>\n        Exists fun initialState =>\n          Exists fun box =>\n            Exists fun rest =>\n              And (Eq (CFDLean.Exec.E1.value params.dx) (some exact.dx))\n                (And (Eq (CFDLean.Exec.E1.value params.gamma) (some exact.gamma))\n                  (And (Eq (CFDLean.Exec.E1.value params.cfl) (some exact.cfl))\n                    (And (Eq (CFDLean.Exec.E1.value params.cflMax) (some exact.cflMax))\n                      (And (LE.le CFDLean.Exec.E1.Interval.eulerMargin exact.dx)\n                        (And (LT.lt (OfNat.ofNat 1) exact.gamma)\n                          (And (LT.lt (OfNat.ofNat 0) exact.cfl)\n                            (And (LE.le exact.cfl exact.cflMax)\n                              (And\n                                (CFDLean.Exec.E1.Interval.ArrayRel\n                                  (fun w r => Exists fun q => And (Eq (CFDLean.Exec.E1.value w) (some q)) (Eq q.cast r))\n                                  initial initialState)\n                                (And (CFDLean.Exec.E1.Interval.Enclosed box initialState)\n                                  (And\n                                    (\u2200 (i : Nat) (hi : LT.lt i box.size),\n                                      Eq (getElem box i hi).lo (getElem box i hi).hi)\n                                    (And\n                                      (Eq reports (List.cons { width := OfNat.ofNat 0, error := OfNat.ofNat 0 } rest))\n                                      (CFDLean.Exec.E1.Interval.TraceSound (adapter exact) (reference exact) limits\n                                        initial initialState box steps.toList rest))))))))))))",
+      "root": true,
+      "type": "\u2200 {method : CFDLean.Exec.E1.Interval.Method} {count : \u2115} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {params : CFDLean.Exec.E1.Interval.EulerParameters Float} {initial : Array Float}\n  {steps : Array CFDLean.Exec.E1.Interval.Step} {reports : List CFDLean.Exec.E1.Interval.Summary}\n  (adapter : CFDLean.Exec.E1.Interval.EulerParameters \u211a \u2192 CFDLean.Exec.E1.Interval.Adapter)\n  (reference : CFDLean.Exec.E1.Interval.EulerParameters \u211a \u2192 \u211a \u2192 Array \u211d \u2192 Array \u211d),\n  (\u2200 (exact : CFDLean.Exec.E1.Interval.EulerParameters \u211a),\n      CFDLean.Exec.E1.Interval.AdapterSound (adapter exact) (reference exact)) \u2192\n    (do\n          let exact \u2190 CFDLean.Exec.E1.Interval.eulerSetup\u271d method params initial.size\n          CFDLean.Exec.E1.Interval.check (adapter exact) CFDLean.Exec.E1.Interval.eulerPrecision count limits initial\n              steps) =\n        Except.ok reports \u2192\n      \u2203 exact initialState box rest,\n        CFDLean.Exec.E1.value params.dx = some exact.dx \u2227\n          CFDLean.Exec.E1.value params.gamma = some exact.gamma \u2227\n            CFDLean.Exec.E1.value params.cfl = some exact.cfl \u2227\n              CFDLean.Exec.E1.value params.cflMax = some exact.cflMax \u2227\n                CFDLean.Exec.E1.Interval.eulerMargin \u2264 exact.dx \u2227\n                  1 < exact.gamma \u2227\n                    0 < exact.cfl \u2227\n                      exact.cfl \u2264 exact.cflMax \u2227\n                        CFDLean.Exec.E1.Interval.ArrayRel (fun w r => \u2203 q, CFDLean.Exec.E1.value w = some q \u2227 \u2191q = r)\n                            initial initialState \u2227\n                          CFDLean.Exec.E1.Interval.Enclosed box initialState \u2227\n                            (\u2200 (i : \u2115) (hi : i < box.size), box[i].lo = box[i].hi) \u2227\n                              reports = { width := 0, error := 0 } :: rest \u2227\n                                CFDLean.Exec.E1.Interval.TraceSound (adapter exact) (reference exact) limits initial\n                                  initialState box steps.toList rest",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.collectEulerEnclosure_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.eulerPrecision",
+        "CFDLean.Exec.E1.Interval.Result",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.E1.Interval.ArrayRel.cell",
+        "CFDLean.Exec.E1.Interval.Eval.result",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.E1.Interval.Dyadic.Contains",
+        "CFDLean.Exec.E1.Interval.packEuler",
+        "CFDLean.Exec.E1.Interval.collect_sound",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.E1.Interval.EvalArray",
+        "CFDLean.Exec.E1.Interval.Eval.mk",
+        "CFDLean.Exec.E1.Interval.unpackEuler",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.pack_fits",
+        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
+        "CFDLean.Exec.E1.Interval.EulerFits",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.singleton",
+        "CFDLean.Exec.E1.Interval.Encloses.match_1",
+        "CFDLean.Exec.E1.Interval.ArrayRel.mk",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.singleton_fits",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.unpack_fits",
+        "CFDLean.Exec.E1.Interval.Enclosed",
+        "CFDLean.Exec.E1.Interval.collect"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.collectEulerEnclosure_sound",
+      "raw_type": "\u2200 (dx gamma dt : Rat)\n  (audit :\n    CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision \u2192\n      CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision \u2192\n        CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision \u2192\n          Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision)) \u2192\n            Except CFDLean.Exec.E1.Interval.Failure\n              (Array\n                (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision))))\n  (reference : Array (CFDLean.Exec.FV1D.EulerState Real) \u2192 Array (CFDLean.Exec.FV1D.EulerState Real)),\n  (\u2200 {x g t : CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision}\n      {u out :\n        Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision))}\n      {v : Array (CFDLean.Exec.FV1D.EulerState Real)},\n      x.Fits dx.cast \u2192\n        g.Fits gamma.cast \u2192\n          t.Fits dt.cast \u2192\n            CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n              Eq (audit x g t u) (Except.ok out) \u2192\n                CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits out (reference v)) \u2192\n    \u2200 {box : Array CFDLean.Exec.E1.Interval.Dyadic} {state : Array Real} {next : Array CFDLean.Exec.E1.Interval.Dyadic},\n      CFDLean.Exec.E1.Interval.Enclosed box state \u2192\n        Eq\n            (bind (CFDLean.Exec.E1.Interval.singleton dx) fun x =>\n              bind (CFDLean.Exec.E1.Interval.singleton gamma) fun g =>\n                bind (CFDLean.Exec.E1.Interval.singleton dt) fun t =>\n                  bind\n                    (audit { result := Except.ok x } { result := Except.ok g } { result := Except.ok t }\n                      (CFDLean.Exec.E1.Interval.unpackEuler (Array.map (fun d => { result := Except.ok d }) box)))\n                    fun result => CFDLean.Exec.E1.Interval.collect (CFDLean.Exec.E1.Interval.packEuler result))\n            (Except.ok next) \u2192\n          CFDLean.Exec.E1.Interval.Enclosed next\n            (CFDLean.Exec.E1.Interval.packEuler (reference (CFDLean.Exec.E1.Interval.unpackEuler state)))",
+      "root": true,
+      "type": "\u2200 (dx gamma dt : \u211a)\n  (audit :\n    CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision \u2192\n      CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision \u2192\n        CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision \u2192\n          Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision)) \u2192\n            Except CFDLean.Exec.E1.Interval.Failure\n              (Array\n                (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision))))\n  (reference : Array (CFDLean.Exec.FV1D.EulerState \u211d) \u2192 Array (CFDLean.Exec.FV1D.EulerState \u211d)),\n  (\u2200 {x g t : CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision}\n      {u out :\n        Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval CFDLean.Exec.E1.Interval.eulerPrecision))}\n      {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n      x.Fits \u2191dx \u2192\n        g.Fits \u2191gamma \u2192\n          t.Fits \u2191dt \u2192\n            CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n              audit x g t u = Except.ok out \u2192\n                CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits out (reference v)) \u2192\n    \u2200 {box : Array CFDLean.Exec.E1.Interval.Dyadic} {state : Array \u211d} {next : Array CFDLean.Exec.E1.Interval.Dyadic},\n      CFDLean.Exec.E1.Interval.Enclosed box state \u2192\n        (do\n              let x \u2190 CFDLean.Exec.E1.Interval.singleton dx\n              let g \u2190 CFDLean.Exec.E1.Interval.singleton gamma\n              let t \u2190 CFDLean.Exec.E1.Interval.singleton dt\n              let result \u2190\n                audit { result := Except.ok x } { result := Except.ok g } { result := Except.ok t }\n                    (CFDLean.Exec.E1.Interval.unpackEuler (Array.map (fun d => { result := Except.ok d }) box))\n              CFDLean.Exec.E1.Interval.collect (CFDLean.Exec.E1.Interval.packEuler result)) =\n            Except.ok next \u2192\n          CFDLean.Exec.E1.Interval.Enclosed next\n            (CFDLean.Exec.E1.Interval.packEuler (reference (CFDLean.Exec.E1.Interval.unpackEuler state)))",
       "unsafe": false
     },
     "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.decodeEulerParameters": {
@@ -297746,6 +298612,41 @@
       "raw_type": "\u2200 {p : Nat} {xs : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {ys : Array (CFDLean.Exec.FV1D.EulerState Real)} (i : Nat),\n  Not (LT.lt (HMod.hMod i (OfNat.ofNat 3)) (OfNat.ofNat 3)) \u2192 False",
       "root": true,
       "type": "\u2200 {p : \u2115} {xs : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {ys : Array (CFDLean.Exec.FV1D.EulerState \u211d)} (i : \u2115), \u00aci % 3 < 3 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.sharedEulerAdapter_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.EulerParameters",
+        "CFDLean.Exec.E1.Interval.eulerPrecision",
+        "CFDLean.Exec.E1.Interval.sharedEulerStep",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.collectEulerEnclosure_sound",
+        "CFDLean.Exec.E1.Interval.EulerParameters.gamma",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.E1.Interval.Adapter.enclose",
+        "CFDLean.Exec.E1.Interval.sharedEulerAdapter",
+        "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.EulerParameters.dx",
+        "CFDLean.Exec.E1.Interval.AdapterSound",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.sharedEulerExact",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Enclosed",
+        "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.sharedEulerAdapter_sound",
+      "raw_type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (native : CFDLean.Exec.E1.Interval.EulerParameters Float)\n  (exact : CFDLean.Exec.E1.Interval.EulerParameters Rat),\n  CFDLean.Exec.E1.Interval.AdapterSound (CFDLean.Exec.E1.Interval.sharedEulerAdapter method native exact)\n    (CFDLean.Exec.E1.Interval.sharedEulerExact method exact.dx exact.gamma)",
+      "root": true,
+      "type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (native : CFDLean.Exec.E1.Interval.EulerParameters Float)\n  (exact : CFDLean.Exec.E1.Interval.EulerParameters \u211a),\n  CFDLean.Exec.E1.Interval.AdapterSound (CFDLean.Exec.E1.Interval.sharedEulerAdapter method native exact)\n    (CFDLean.Exec.E1.Interval.sharedEulerExact method exact.dx exact.gamma)",
       "unsafe": false
     },
     "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.sharedIntervalEulerStep": {
@@ -299762,6 +300663,117 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.replaceSuffix": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.here",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.later",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.replaceSuffix._proof_1_2",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.replaceSuffix._proof_1_1",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.rec",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.Rejection.step",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.step_ge",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.replaceSuffix",
+      "raw_type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits} {k : Nat} {old : Array Float}\n  {box : Array CFDLean.Exec.E1.Interval.Dyadic} {steps : List CFDLean.Exec.E1.Interval.Step}\n  {r : CFDLean.Exec.E1.Interval.Rejection},\n  CFDLean.Exec.E1.Interval.TraceFirstFailure a limits k old box steps r \u2192\n    \u2200 {replacement : List CFDLean.Exec.E1.Interval.Step},\n      Eq (List.take (HSub.hSub (HAdd.hAdd r.step (OfNat.ofNat 1)) k) replacement)\n          (List.take (HSub.hSub (HAdd.hAdd r.step (OfNat.ofNat 1)) k) steps) \u2192\n        CFDLean.Exec.E1.Interval.TraceFirstFailure a limits k old box replacement r",
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits} {k : \u2115} {old : Array Float}\n  {box : Array CFDLean.Exec.E1.Interval.Dyadic} {steps : List CFDLean.Exec.E1.Interval.Step}\n  {r : CFDLean.Exec.E1.Interval.Rejection},\n  CFDLean.Exec.E1.Interval.TraceFirstFailure a limits k old box steps r \u2192\n    \u2200 {replacement : List CFDLean.Exec.E1.Interval.Step},\n      List.take (r.step + 1 - k) replacement = List.take (r.step + 1 - k) steps \u2192\n        CFDLean.Exec.E1.Interval.TraceFirstFailure a limits k old box replacement r",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.replaceSuffix._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.replaceSuffix._proof_1_1",
+      "raw_type": "\u2200 {k : Nat}, Not (Eq (HSub.hSub (HAdd.hAdd k (OfNat.ofNat 1)) k) (OfNat.ofNat 1)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {k : \u2115}, \u00ack + 1 - k = 1 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.replaceSuffix._proof_1_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Rejection.step",
+        "CFDLean.Exec.E1.Interval.Rejection"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.replaceSuffix._proof_1_2",
+      "raw_type": "\u2200 {k : Nat} {r : CFDLean.Exec.E1.Interval.Rejection},\n  LE.le (HAdd.hAdd k (OfNat.ofNat 1)) r.step \u2192\n    Not\n        (Eq (HSub.hSub (HAdd.hAdd r.step (OfNat.ofNat 1)) k)\n          (HAdd.hAdd (HSub.hSub (HAdd.hAdd r.step (OfNat.ofNat 1)) (HAdd.hAdd k (OfNat.ofNat 1))) (OfNat.ofNat 1))) \u2192\n      False",
+      "root": true,
+      "type": "\u2200 {k : \u2115} {r : CFDLean.Exec.E1.Interval.Rejection}, k + 1 \u2264 r.step \u2192 \u00acr.step + 1 - k = r.step + 1 - (k + 1) + 1 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.step_ge": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.step_ge._proof_1_1",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.rec",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.Rejection.step",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.step_ge",
+      "raw_type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits} {k : Nat} {old : Array Float}\n  {box : Array CFDLean.Exec.E1.Interval.Dyadic} {steps : List CFDLean.Exec.E1.Interval.Step}\n  {r : CFDLean.Exec.E1.Interval.Rejection},\n  CFDLean.Exec.E1.Interval.TraceFirstFailure a limits k old box steps r \u2192 LE.le k r.step",
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits} {k : \u2115} {old : Array Float}\n  {box : Array CFDLean.Exec.E1.Interval.Dyadic} {steps : List CFDLean.Exec.E1.Interval.Step}\n  {r : CFDLean.Exec.E1.Interval.Rejection},\n  CFDLean.Exec.E1.Interval.TraceFirstFailure a limits k old box steps r \u2192 k \u2264 r.step",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.step_ge._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Rejection.step",
+        "CFDLean.Exec.E1.Interval.Rejection"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.TraceFirstFailure.step_ge._proof_1_1",
+      "raw_type": "\u2200 {k : Nat} {r : CFDLean.Exec.E1.Interval.Rejection},\n  LE.le (HAdd.hAdd k (OfNat.ofNat 1)) r.step \u2192 Not (LE.le k r.step) \u2192 False",
+      "root": true,
+      "type": "\u2200 {k : \u2115} {r : CFDLean.Exec.E1.Interval.Rejection}, k + 1 \u2264 r.step \u2192 \u00ack \u2264 r.step \u2192 False",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.boundedBudget": {
       "axioms": [
         "propext",
@@ -299775,6 +300787,62 @@
       "root": true,
       "type": "\u211a \u2192 Prop",
       "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.check.match_1.eq_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.check.match_1",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.check.match_1.eq_1",
+      "raw_type": "\u2200 (motive : Except CFDLean.Exec.E1.Interval.Failure (Array CFDLean.Exec.E1.Interval.Dyadic) \u2192 Sort u_1)\n  (e : CFDLean.Exec.E1.Interval.Failure) (h_1 : (e : CFDLean.Exec.E1.Interval.Failure) \u2192 motive (Except.error e))\n  (h_2 : (box : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (Except.ok box)),\n  Eq (CFDLean.Exec.E1.Interval.check.match_1 motive (Except.error e) h_1 h_2) (h_1 e)",
+      "root": true,
+      "type": "\u2200 (motive : Except CFDLean.Exec.E1.Interval.Failure (Array CFDLean.Exec.E1.Interval.Dyadic) \u2192 Sort u_1)\n  (e : CFDLean.Exec.E1.Interval.Failure) (h_1 : (e : CFDLean.Exec.E1.Interval.Failure) \u2192 motive (Except.error e))\n  (h_2 : (box : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (Except.ok box)),\n  (match Except.error e with\n    | Except.error e => h_1 e\n    | Except.ok box => h_2 box) =\n    h_1 e",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.check.match_1.eq_2": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.check.match_1",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.check.match_1.eq_2",
+      "raw_type": "\u2200 (motive : Except CFDLean.Exec.E1.Interval.Failure (Array CFDLean.Exec.E1.Interval.Dyadic) \u2192 Sort u_1)\n  (box : Array CFDLean.Exec.E1.Interval.Dyadic) (h_1 : (e : CFDLean.Exec.E1.Interval.Failure) \u2192 motive (Except.error e))\n  (h_2 : (box : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (Except.ok box)),\n  Eq (CFDLean.Exec.E1.Interval.check.match_1 motive (Except.ok box) h_1 h_2) (h_2 box)",
+      "root": true,
+      "type": "\u2200 (motive : Except CFDLean.Exec.E1.Interval.Failure (Array CFDLean.Exec.E1.Interval.Dyadic) \u2192 Sort u_1)\n  (box : Array CFDLean.Exec.E1.Interval.Dyadic) (h_1 : (e : CFDLean.Exec.E1.Interval.Failure) \u2192 motive (Except.error e))\n  (h_2 : (box : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (Except.ok box)),\n  (match Except.ok box with\n    | Except.error e => h_1 e\n    | Except.ok box => h_2 box) =\n    h_2 box",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.check.match_1.splitter": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.check.match_1",
+        "CFDLean.Exec.E1.Interval.Dyadic"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.check.match_1.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : Except CFDLean.Exec.E1.Interval.Failure (Array CFDLean.Exec.E1.Interval.Dyadic) \u2192 Sort u_1) \u2192\n  (x : Except CFDLean.Exec.E1.Interval.Failure (Array CFDLean.Exec.E1.Interval.Dyadic)) \u2192\n    ((e : CFDLean.Exec.E1.Interval.Failure) \u2192 motive (Except.error e)) \u2192\n      ((box : Array CFDLean.Exec.E1.Interval.Dyadic) \u2192 motive (Except.ok box)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.check.match_1.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.check.match_1.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep": {
       "axioms": [
@@ -300632,6 +301700,52 @@
       "raw_type": null,
       "root": true,
       "type": "(motive : List CFDLean.Exec.E1.Interval.Step \u2192 Sort u_1) \u2192\n  (x : List CFDLean.Exec.E1.Interval.Step) \u2192\n    (Unit \u2192 motive []) \u2192\n      ((step : CFDLean.Exec.E1.Interval.Step) \u2192 (steps : List CFDLean.Exec.E1.Interval.Step) \u2192 motive (step :: steps)) \u2192\n        motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.loop_firstFailure_iff": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.loop_firstFailure_iff._simp_1_3",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.casesOn",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.here",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure.later",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkStep",
+        "CFDLean.Exec.E1.Interval.Step",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.loop",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.TraceFirstFailure",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.loop.match_1",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.loop_firstFailure_iff",
+      "raw_type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits} {k : Nat} {old : Array Float}\n  {box : Array CFDLean.Exec.E1.Interval.Dyadic} {steps : List CFDLean.Exec.E1.Interval.Step}\n  {r : CFDLean.Exec.E1.Interval.Rejection},\n  Iff (Eq (CFDLean.Exec.E1.Interval.loop\u271d a limits k old box steps) (Except.error r))\n    (CFDLean.Exec.E1.Interval.TraceFirstFailure a limits k old box steps r)",
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {limits : CFDLean.Exec.E1.Interval.Limits} {k : \u2115} {old : Array Float}\n  {box : Array CFDLean.Exec.E1.Interval.Dyadic} {steps : List CFDLean.Exec.E1.Interval.Step}\n  {r : CFDLean.Exec.E1.Interval.Rejection},\n  CFDLean.Exec.E1.Interval.loop\u271d a limits k old box steps = Except.error r \u2194\n    CFDLean.Exec.E1.Interval.TraceFirstFailure a limits k old box steps r",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.loop_firstFailure_iff._simp_1_3": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.IntervalTrajectory",
+      "name": "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.loop_firstFailure_iff._simp_1_3",
+      "raw_type": "\u2200 {\u03b1 : Sort u_1} {a b : \u03b1}, Eq (Eq a b) (Eq b a)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Sort u_1} {a b : \u03b1}, (a = b) = (b = a)",
       "unsafe": false
     },
     "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.loop_sound": {
