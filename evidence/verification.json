@@ -281,6 +281,7 @@
     "CFDLean.Exec.FV.CellRates",
     "CFDLean.Exec.FV.Contracts.Burgers",
     "CFDLean.Exec.FV.Contracts.CertificateSelection",
+    "CFDLean.Exec.FV.Contracts.DyadicEvidence",
     "CFDLean.Exec.FV.Contracts.Euler",
     "CFDLean.Exec.FV.Contracts.InvariantDomain",
     "CFDLean.Exec.FV.Contracts.PeriodicBindings",
@@ -512,6 +513,7 @@
     "CFDLean.Verification.ContractsC1Euler",
     "CFDLean.Verification.ContractsC1SSP",
     "CFDLean.Verification.ContractsCertificateSelection",
+    "CFDLean.Verification.ContractsDyadic",
     "CFDLean.Verification.FV1DNonuniformArrayChallenge",
     "CFDLean.Verification.FV1DNonuniformArrayVerify",
     "CFDLean.Verification.FV1DNonuniformChallenge",
@@ -527,9 +529,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 10096,
+    "roots": 10151,
     "unsafe_reached": [],
-    "visited": 70832
+    "visited": 71035
   },
   "source_modules": {
     "CFDLean": {
@@ -831,6 +833,10 @@
     "CFDLean.Exec.FV.Contracts.CertificateSelection": {
       "path": "CFDLean/Exec/FV/Contracts/CertificateSelection.lean",
       "sha256": "4ef16637978ab4af661d4b9fcd02b3376cd38c09b239a6ad9461c03bf24a68cc"
+    },
+    "CFDLean.Exec.FV.Contracts.DyadicEvidence": {
+      "path": "CFDLean/Exec/FV/Contracts/DyadicEvidence.lean",
+      "sha256": "e28b2387f776b7ad83124ce43cfb715c026deb98688e6ffea4b3f2e15fc9ef89"
     },
     "CFDLean.Exec.FV.Contracts.Euler": {
       "path": "CFDLean/Exec/FV/Contracts/Euler.lean",
@@ -1755,6 +1761,10 @@
     "CFDLean.Verification.ContractsCertificateSelection": {
       "path": "CFDLean/Verification/ContractsCertificateSelection.lean",
       "sha256": "d68b3a79d057052422b07c8c93ae5636cd7b334bba8e4a89858f5045b3cc3afb"
+    },
+    "CFDLean.Verification.ContractsDyadic": {
+      "path": "CFDLean/Verification/ContractsDyadic.lean",
+      "sha256": "9eb61d837804a1233507b9d77a1aa46a617611376653eaa641312098ee842359"
     },
     "CFDLean.Verification.FV1DNonuniformArrayChallenge": {
       "path": "CFDLean/Verification/FV1DNonuniformArrayChallenge.lean",
@@ -32549,6 +32559,25 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.E1.Interval.packEuler.eq_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.E1.Interval.packEuler",
+        "CFDLean.Exec.E1.Interval.packEuler._proof_4",
+        "CFDLean.Exec.E1.Interval.packEuler._proof_3"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.E1.Interval.packEuler.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)),\n  Eq (CFDLean.Exec.E1.Interval.packEuler cells)\n    (Array.ofFn fun i => getElem cells (HDiv.hDiv i.val (OfNat.ofNat 3)) \u22ef \u27e8HMod.hMod i.val (OfNat.ofNat 3), \u22ef\u27e9)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)),\n  CFDLean.Exec.E1.Interval.packEuler cells = Array.ofFn fun i => cells[\u2191i / 3] \u27e8\u2191i % 3, \u22ef\u27e9",
+      "unsafe": false
+    },
     "CFDLean.Exec.E1.Interval.packEuler_unpackEuler": {
       "axioms": [
         "propext",
@@ -33404,6 +33433,34 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.sharedEulerAdapter.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.EulerParameters",
+        "CFDLean.Exec.E1.Interval.sharedEulerStep",
+        "CFDLean.Exec.E1.Interval.EulerParameters.gamma",
+        "CFDLean.Exec.E1.Interval.sharedEulerAdapter",
+        "CFDLean.Exec.E1.Interval.packEuler",
+        "CFDLean.Exec.E1.Interval.EulerParameters.dx",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.sharedIntervalEulerStep",
+        "CFDLean.Exec.E1.Interval.unpackEuler",
+        "CFDLean.Exec.E1.Interval.Adapter.mk",
+        "CFDLean.Exec.instScalarFloat",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.E1.Interval.sharedEulerAdapter.eq_1",
+      "raw_type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (native : CFDLean.Exec.E1.Interval.EulerParameters Float)\n  (exact : CFDLean.Exec.E1.Interval.EulerParameters Rat),\n  Eq (CFDLean.Exec.E1.Interval.sharedEulerAdapter method native exact)\n    {\n      native := fun dt state =>\n        CFDLean.Exec.E1.Interval.packEuler\n          (CFDLean.Exec.E1.Interval.sharedEulerStep method native.dx native.gamma Float.sqrt dt\n            (CFDLean.Exec.E1.Interval.unpackEuler state)),\n      enclose := CFDLean.Exec.E1.Interval.sharedIntervalEulerStep\u271d method exact.dx exact.gamma }",
+      "root": true,
+      "type": "\u2200 (method : CFDLean.Exec.E1.Interval.Method) (native : CFDLean.Exec.E1.Interval.EulerParameters Float)\n  (exact : CFDLean.Exec.E1.Interval.EulerParameters \u211a),\n  CFDLean.Exec.E1.Interval.sharedEulerAdapter method native exact =\n    {\n      native := fun dt state =>\n        CFDLean.Exec.E1.Interval.packEuler\n          (CFDLean.Exec.E1.Interval.sharedEulerStep method native.dx native.gamma Float.sqrt dt\n            (CFDLean.Exec.E1.Interval.unpackEuler state)),\n      enclose := CFDLean.Exec.E1.Interval.sharedIntervalEulerStep\u271d method exact.dx exact.gamma }",
+      "unsafe": false
     },
     "CFDLean.Exec.E1.Interval.sharedEulerAdapter_eq": {
       "axioms": [
@@ -55003,6 +55060,159 @@
       "type": "{\u03b1 S : Type} \u2192 (self : CFDLean.Exec.FV.Components \u03b1 S) \u2192 S \u2192 Fin self.count \u2192 \u03b1",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.Certification.Covers": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.TraceSound",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.E1.Interval.Summary.mk",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.E1.Interval.Enclosed",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.Covers",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.E1.Interval.Adapter \u2192\n  (\u211a \u2192 Array \u211d \u2192 Array \u211d) \u2192\n    CFDLean.Exec.E1.Interval.Limits \u2192\n      Array Float \u2192 Array CFDLean.Exec.E1.Interval.Step \u2192 List CFDLean.Exec.E1.Interval.Summary \u2192 Prop",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.TraceSound",
+        "CFDLean.Exec.E1.Interval.ArrayRel.cell",
+        "CFDLean.Exec.FV.Contracts.Certification.Covers",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Time.l1Distance",
+        "CFDLean.Exec.E1.Interval.Summary.mk",
+        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.E1.Interval.Enclosed",
+        "CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted._proof_1",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted",
+      "raw_type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {step : Rat \u2192 Array Real \u2192 Array Real}\n  {limits : CFDLean.Exec.E1.Interval.Limits} {old : Array Float} {obs : Array CFDLean.Exec.E1.Interval.Step}\n  {reports : List CFDLean.Exec.E1.Interval.Summary},\n  CFDLean.Exec.FV.Contracts.Certification.Covers a step limits old obs reports \u2192\n    \u2200 (dx : Real),\n      Exists fun start =>\n        Exists fun word =>\n          Exists fun size =>\n            And (\u2200 (i : Fin old.size), Eq (CFDLean.Exec.E1.value (getElem old i \u22ef)) (some (word i)))\n              (And (Eq (getElem? reports (OfNat.ofNat 0)) (some { width := OfNat.ofNat 0, error := OfNat.ofNat 0 }))\n                (Eq (HMul.hMul dx (CFDLean.Time.l1Distance (fun i => (word i).cast) fun i => getElem start i.val \u22ef))\n                  (OfNat.ofNat 0)))",
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {step : \u211a \u2192 Array \u211d \u2192 Array \u211d} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {old : Array Float} {obs : Array CFDLean.Exec.E1.Interval.Step} {reports : List CFDLean.Exec.E1.Interval.Summary},\n  CFDLean.Exec.FV.Contracts.Certification.Covers a step limits old obs reports \u2192\n    \u2200 (dx : \u211d),\n      \u2203 start word,\n        \u2203 (size : old.size = start.size),\n          (\u2200 (i : Fin old.size), CFDLean.Exec.E1.value old[i] = some (word i)) \u2227\n            reports[0]? = some { width := 0, error := 0 } \u2227\n              (dx * CFDLean.Time.l1Distance (fun i => \u2191(word i)) fun i => start[\u2191i]) = 0",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.Covers.initial_weighted._proof_1",
+      "raw_type": "\u2200 {old : Array Float} (start : Array Real),\n  Eq old.size start.size \u2192 \u2200 (i : Fin old.size), Not (LT.lt i.val old.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {old : Array Float} (start : Array \u211d), old.size = start.size \u2192 \u2200 (i : Fin old.size), \u00ac\u2191i < old.size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.Covers.report_at_prefix": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.TraceSound",
+        "CFDLean.Exec.FV.Contracts.Certification.report_at_prefix",
+        "CFDLean.Exec.E1.Interval.Limits.width",
+        "CFDLean.Exec.FV.Contracts.Certification.Covers",
+        "CFDLean.Exec.E1.Interval.Summary.width",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.E1.Interval.Limits.error",
+        "CFDLean.Exec.E1.Interval.Summary.error",
+        "CFDLean.Exec.E1.Interval.Summary.mk",
+        "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.E1.Interval.Enclosed",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.Covers.report_at_prefix",
+      "raw_type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {step : Rat \u2192 Array Real \u2192 Array Real}\n  {limits : CFDLean.Exec.E1.Interval.Limits} {old : Array Float} {obs : Array CFDLean.Exec.E1.Interval.Step}\n  {reports : List CFDLean.Exec.E1.Interval.Summary},\n  CFDLean.Exec.FV.Contracts.Certification.Covers a step limits old obs reports \u2192\n    \u2200 (prior : List CFDLean.Exec.E1.Interval.Step) (last : CFDLean.Exec.E1.Interval.Step)\n      (later : List CFDLean.Exec.E1.Interval.Step),\n      Eq obs.toList (HAppend.hAppend prior (List.cons last later)) \u2192\n        Exists fun start =>\n          Exists fun exactState =>\n            Exists fun words =>\n              Exists fun enclosure =>\n                Exists fun r =>\n                  And\n                    (CFDLean.Exec.E1.Interval.ArrayRel\n                      (fun w v => Exists fun q => And (Eq (CFDLean.Exec.E1.value w) (some q)) (Eq q.cast v)) old start)\n                    (And\n                      (Eq\n                        (CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory step start\n                          (HAppend.hAppend prior (List.cons last List.nil)))\n                        (some exactState))\n                      (And (Eq (getElem? reports (HAdd.hAdd prior.length (OfNat.ofNat 1))) (some r))\n                        (And\n                          (CFDLean.Exec.E1.Interval.ArrayRel (fun w q => Eq (CFDLean.Exec.E1.value w) (some q))\n                            last.output words)\n                          (And (CFDLean.Exec.E1.Interval.Enclosed enclosure exactState)\n                            (And (Eq words.size exactState.size)\n                              (And (LE.le r.width limits.width)\n                                (And (LE.le r.error limits.error)\n                                  (\u2200 (i : Nat) (hw : LT.lt i words.size) (hb : LT.lt i enclosure.size)\n                                    (he : LT.lt i exactState.size),\n                                    And\n                                      (LE.le (HSub.hSub (getElem enclosure i hb).hi (getElem enclosure i hb).lo)\n                                        r.width)\n                                      (LE.le (abs (HSub.hSub (getElem words i hw).cast (getElem exactState i he)))\n                                        r.error.cast)))))))))",
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {step : \u211a \u2192 Array \u211d \u2192 Array \u211d} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {old : Array Float} {obs : Array CFDLean.Exec.E1.Interval.Step} {reports : List CFDLean.Exec.E1.Interval.Summary},\n  CFDLean.Exec.FV.Contracts.Certification.Covers a step limits old obs reports \u2192\n    \u2200 (prior : List CFDLean.Exec.E1.Interval.Step) (last : CFDLean.Exec.E1.Interval.Step)\n      (later : List CFDLean.Exec.E1.Interval.Step),\n      obs.toList = prior ++ last :: later \u2192\n        \u2203 start exactState words enclosure r,\n          CFDLean.Exec.E1.Interval.ArrayRel (fun w v => \u2203 q, CFDLean.Exec.E1.value w = some q \u2227 \u2191q = v) old start \u2227\n            CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory step start (prior ++ [last]) = some exactState \u2227\n              reports[prior.length + 1]? = some r \u2227\n                CFDLean.Exec.E1.Interval.ArrayRel (fun w q => CFDLean.Exec.E1.value w = some q) last.output words \u2227\n                  CFDLean.Exec.E1.Interval.Enclosed enclosure exactState \u2227\n                    words.size = exactState.size \u2227\n                      r.width \u2264 limits.width \u2227\n                        r.error \u2264 limits.error \u2227\n                          \u2200 (i : \u2115) (hw : i < words.size) (hb : i < enclosure.size) (he : i < exactState.size),\n                            enclosure[i].hi - enclosure[i].lo \u2264 r.width \u2227 |\u2191words[i] - exactState[i]| \u2264 \u2191r.error",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.DyadicCoverage": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.EulerParameters",
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.EulerParameters.gamma",
+        "CFDLean.Exec.FV.Contracts.Certification.Covers",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.directMusclAdapter",
+        "CFDLean.Exec.E1.Interval.sharedEulerAdapter",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness",
+        "CFDLean.Exec.E1.Interval.sharedBurgersExact",
+        "CFDLean.Exec.FV.Contracts.Certification.Path",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.EulerParameters.dx",
+        "CFDLean.Exec.E1.Interval.sharedBurgersAdapter",
+        "CFDLean.Exec.FV.Contracts.Certification.checkDyadic.match_1",
+        "CFDLean.Exec.E1.Interval.EulerParameters.mk",
+        "CFDLean.Exec.E1.Interval.sharedEulerExact",
+        "CFDLean.Exec.E1.Interval.EulerParameters.cflMax",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.EulerParameters.cfl",
+        "CFDLean.Exec.Limiter",
+        "CFDLean.Exec.FV1D.TimeIntegrator",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Interval.sharedMusclExact",
+        "CFDLean.Exec.E1.Interval.eulerMargin"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.DyadicCoverage",
+      "raw_type": null,
+      "root": true,
+      "type": "{p : CFDLean.Exec.FV.Contracts.Certification.Path} \u2192\n  CFDLean.Exec.FV.Contracts.Certification.Witness p \u2192\n    \u2115 \u2192\n      CFDLean.Exec.E1.Interval.Limits \u2192\n        Float \u2192 Float \u2192 Array Float \u2192 Array CFDLean.Exec.E1.Interval.Step \u2192 List CFDLean.Exec.E1.Interval.Summary \u2192 Prop",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.Certification.Family": {
       "axioms": [],
       "direct": [
@@ -57370,6 +57580,776 @@
       "type": "\u2200 (p : CFDLean.Exec.FV.Contracts.Certification.Path), (CFDLean.Exec.FV.Contracts.Certification.available p).Nodup",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.Certification.checkDyadic": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness",
+        "CFDLean.Exec.FV.Contracts.Certification.Path",
+        "CFDLean.Exec.E1.Interval.checkSharedBurgers",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.checkSharedEuler",
+        "CFDLean.Exec.FV.Contracts.Certification.checkDyadic.match_1",
+        "CFDLean.Exec.E1.Interval.EulerParameters.mk",
+        "CFDLean.Exec.E1.Interval.checkDirectMuscl",
+        "CFDLean.Exec.Limiter",
+        "CFDLean.Exec.FV1D.TimeIntegrator",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Method"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.checkDyadic",
+      "raw_type": null,
+      "root": true,
+      "type": "{p : CFDLean.Exec.FV.Contracts.Certification.Path} \u2192\n  CFDLean.Exec.FV.Contracts.Certification.Witness p \u2192\n    \u2115 \u2192\n      \u2115 \u2192\n        CFDLean.Exec.E1.Interval.Limits \u2192\n          Float \u2192\n            Float \u2192\n              Array Float \u2192\n                Array CFDLean.Exec.E1.Interval.Step \u2192\n                  Option (Except CFDLean.Exec.E1.Interval.Rejection (List CFDLean.Exec.E1.Interval.Summary))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.checkDyadic._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.checkDyadic._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.checkDyadic._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.checkDyadic._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.checkDyadic._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.checkDyadic._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.checkDyadic.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Certification.Path.mk",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.shadow",
+        "CFDLean.Exec.FV.Contracts.Certification.Path",
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.burgers",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.casesOn",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.euler",
+        "CFDLean.Exec.FV1D.ReconstructionOption.muscl",
+        "CFDLean.Exec.Limiter",
+        "CFDLean.Exec.FV1D.TimeIntegrator",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.muscl"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.checkDyadic.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive :\n    (p : CFDLean.Exec.FV.Contracts.Certification.Path) \u2192 CFDLean.Exec.FV.Contracts.Certification.Witness p \u2192 Sort u_1) \u2192\n  (p : CFDLean.Exec.FV.Contracts.Certification.Path) \u2192\n    (w : CFDLean.Exec.FV.Contracts.Certification.Witness p) \u2192\n      ((dx : Float) \u2192\n          (m : CFDLean.Exec.E1.Interval.Method) \u2192\n            motive\n              { model := CaseFile.Model.burgers, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n                time := m.eulerIntegrator, mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }\n              (CFDLean.Exec.FV.Contracts.Certification.Witness.burgers dx m)) \u2192\n        ((dx : Float) \u2192\n            (l : CFDLean.Exec.Limiter) \u2192\n              (t : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n                motive\n                  { model := CaseFile.Model.burgers, reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.muscl l,\n                    time := t, mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }\n                  (CFDLean.Exec.FV.Contracts.Certification.Witness.muscl dx l t)) \u2192\n          ((gamma dx : Float) \u2192\n              (m : CFDLean.Exec.E1.Interval.Method) \u2192\n                motive\n                  { model := CaseFile.Model.euler gamma,\n                    reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder, time := m.eulerIntegrator,\n                    mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }\n                  (CFDLean.Exec.FV.Contracts.Certification.Witness.euler gamma dx m)) \u2192\n            ((dx : Float) \u2192\n                (method : CFDLean.Exec.E1.Interval.Method) \u2192\n                  motive\n                    { model := CaseFile.Model.burgers,\n                      reconstruction := CFDLean.Exec.FV1D.ReconstructionOption.firstOrder,\n                      time := method.eulerIntegrator, mesh := CFDLean.Exec.FV1D.MeshOption.uniform dx }\n                    (CFDLean.Exec.FV.Contracts.Certification.Witness.shadow dx method)) \u2192\n              motive p w",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.checkDyadic_sound": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.EulerParameters",
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.EulerParameters.gamma",
+        "CFDLean.Exec.E1.Interval.TraceSound",
+        "CFDLean.Exec.FV.Contracts.Certification.Path.mk",
+        "CFDLean.Exec.FV.Contracts.Certification.Covers",
+        "CFDLean.Exec.E1.Interval.checkSharedBurgers_sound",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.sharedEulerAdapter",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.FV.Contracts.Certification.checkDyadic",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.shadow",
+        "CFDLean.Exec.FV.Contracts.Certification.Path",
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
+        "CFDLean.Exec.E1.Interval.checkSharedBurgers",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.checkSharedEuler",
+        "CFDLean.Exec.E1.Interval.EulerParameters.dx",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.burgers",
+        "CFDLean.Exec.FV.Contracts.Certification.DyadicCoverage",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.casesOn",
+        "CFDLean.Exec.E1.Interval.EulerParameters.mk",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.E1.Interval.sharedEulerExact",
+        "CFDLean.Exec.E1.Interval.Summary.mk",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.euler",
+        "CFDLean.Exec.E1.Interval.checkDirectMuscl",
+        "CFDLean.Exec.E1.Interval.EulerParameters.cflMax",
+        "CFDLean.Exec.FV1D.ReconstructionOption.muscl",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.EulerParameters.cfl",
+        "CFDLean.Exec.E1.Interval.checkDirectMuscl_sound",
+        "CFDLean.Exec.Limiter",
+        "CFDLean.Exec.FV1D.TimeIntegrator",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Interval.checkSharedEuler_sound",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "_private.CFDLean.Exec.FV.Contracts.DyadicEvidence.0.CFDLean.Exec.FV.Contracts.Certification.euler_initial_shape",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.E1.Interval.eulerMargin",
+        "CFDLean.Exec.E1.Interval.Enclosed",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.muscl",
+        "_private.CFDLean.Exec.FV.Contracts.DyadicEvidence.0.CFDLean.Exec.FV.Contracts.Certification.euler_output_shape"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.checkDyadic_sound",
+      "raw_type": "\u2200 {p : CFDLean.Exec.FV.Contracts.Certification.Path} (w : CFDLean.Exec.FV.Contracts.Certification.Witness p)\n  (precision count : Nat) (limits : CFDLean.Exec.E1.Interval.Limits) (cfl cflMax : Float) (initial : Array Float)\n  (steps : Array CFDLean.Exec.E1.Interval.Step) (reports : List CFDLean.Exec.E1.Interval.Summary),\n  Eq (CFDLean.Exec.FV.Contracts.Certification.checkDyadic w precision count limits cfl cflMax initial steps)\n      (some (Except.ok reports)) \u2192\n    CFDLean.Exec.FV.Contracts.Certification.DyadicCoverage w precision limits cfl cflMax initial steps reports",
+      "root": true,
+      "type": "\u2200 {p : CFDLean.Exec.FV.Contracts.Certification.Path} (w : CFDLean.Exec.FV.Contracts.Certification.Witness p)\n  (precision count : \u2115) (limits : CFDLean.Exec.E1.Interval.Limits) (cfl cflMax : Float) (initial : Array Float)\n  (steps : Array CFDLean.Exec.E1.Interval.Step) (reports : List CFDLean.Exec.E1.Interval.Summary),\n  CFDLean.Exec.FV.Contracts.Certification.checkDyadic w precision count limits cfl cflMax initial steps =\n      some (Except.ok reports) \u2192\n    CFDLean.Exec.FV.Contracts.Certification.DyadicCoverage w precision limits cfl cflMax initial steps reports",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory._f"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory",
+      "raw_type": null,
+      "root": true,
+      "type": "(\u211a \u2192 Array \u211d \u2192 Array \u211d) \u2192 Array \u211d \u2192 List CFDLean.Exec.E1.Interval.Step \u2192 Option (Array \u211d)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory._f": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory.match_1",
+        "CFDLean.Exec.E1.Interval.Step.dt",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory._f",
+      "raw_type": null,
+      "root": true,
+      "type": "(\u211a \u2192 Array \u211d \u2192 Array \u211d) \u2192\n  (x : List CFDLean.Exec.E1.Interval.Step) \u2192\n    List.below (motive := fun x => Array \u211d \u2192 Option (Array \u211d)) x \u2192 Array \u211d \u2192 Option (Array \u211d)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory._sunfold": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory.match_1",
+        "CFDLean.Exec.E1.Interval.Step.dt",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory",
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory._sunfold",
+      "raw_type": null,
+      "root": true,
+      "type": "(\u211a \u2192 Array \u211d \u2192 Array \u211d) \u2192 Array \u211d \u2192 List CFDLean.Exec.E1.Interval.Step \u2192 Option (Array \u211d)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory.eq_1",
+      "raw_type": "\u2200 (step : Rat \u2192 Array Real \u2192 Array Real) (initial : Array Real),\n  Eq (CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory step initial List.nil) (some initial)",
+      "root": true,
+      "type": "\u2200 (step : \u211a \u2192 Array \u211d \u2192 Array \u211d) (initial : Array \u211d),\n  CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory step initial [] = some initial",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory.eq_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Step.dt",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory",
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory.eq_2",
+      "raw_type": "\u2200 (step : Rat \u2192 Array Real \u2192 Array Real) (initial : Array Real) (s : CFDLean.Exec.E1.Interval.Step)\n  (tail : List CFDLean.Exec.E1.Interval.Step),\n  Eq (CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory step initial (List.cons s tail))\n    ((CFDLean.Exec.E1.value s.dt).bind fun dt =>\n      CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory step (step dt initial) tail)",
+      "root": true,
+      "type": "\u2200 (step : \u211a \u2192 Array \u211d \u2192 Array \u211d) (initial : Array \u211d) (s : CFDLean.Exec.E1.Interval.Step)\n  (tail : List CFDLean.Exec.E1.Interval.Step),\n  CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory step initial (s :: tail) =\n    (CFDLean.Exec.E1.value s.dt).bind fun dt =>\n      CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory step (step dt initial) tail",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Step"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : List CFDLean.Exec.E1.Interval.Step \u2192 Sort u_1) \u2192\n  (x : List CFDLean.Exec.E1.Interval.Step) \u2192\n    (Unit \u2192 motive []) \u2192\n      ((s : CFDLean.Exec.E1.Interval.Step) \u2192 (tail : List CFDLean.Exec.E1.Interval.Step) \u2192 motive (s :: tail)) \u2192\n        motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Step.dt",
+        "CFDLean.Exec.E1.Interval.sharedBurgersExact",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_reference",
+        "CFDLean.Exec.E1.Restart.realStep",
+        "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.value"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (m : CFDLean.Exec.E1.Interval.Method) (dx : Rat) (u : Fin n \u2192 Real)\n  (observations : List CFDLean.Exec.E1.Interval.Step),\n  Eq\n    (CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory (CFDLean.Exec.E1.Interval.sharedBurgersExact m dx)\n      (Array.ofFn u) observations)\n    (Option.map (fun times => Array.ofFn (List.foldl (fun v dt => CFDLean.Exec.E1.Restart.realStep m dx dt v) u times))\n      (List.mapM (fun s => CFDLean.Exec.E1.value s.dt) observations))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] (m : CFDLean.Exec.E1.Interval.Method) (dx : \u211a) (u : Fin n \u2192 \u211d)\n  (observations : List CFDLean.Exec.E1.Interval.Step),\n  CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory (CFDLean.Exec.E1.Interval.sharedBurgersExact m dx)\n      (Array.ofFn u) observations =\n    Option.map (fun times => Array.ofFn (List.foldl (fun v dt => CFDLean.Exec.E1.Restart.realStep m dx dt v) u times))\n      (List.mapM (fun s => CFDLean.Exec.E1.value s.dt) observations)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.EulerParameters",
+        "CFDLean.Exec.E1.Interval.sharedEulerStep",
+        "CFDLean.Exec.E1.Interval.EulerParameters.gamma",
+        "CFDLean.Exec.instScalarSignFloat",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.E1.Interval.sharedEulerAdapter",
+        "CFDLean.Exec.E1.Interval.packEuler",
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
+        "CFDLean.Exec.E1.Interval.EulerParameters.dx",
+        "CFDLean.Exec.E1.Interval.Adapter.native",
+        "CFDLean.Exec.E1.Interval.firstOrderEuler_valid_irrelevant",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.sharedIntervalEulerStep",
+        "CFDLean.Exec.E1.Interval.unpackEuler",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.E1.Interval.Adapter.mk",
+        "CFDLean.Exec.E1.Interval.sharedEulerStep_eq",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.instScalarFloat",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.FV1D.eulerStep",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch",
+      "raw_type": "\u2200 (m : CFDLean.Exec.E1.Interval.Method) (params : CFDLean.Exec.E1.Interval.EulerParameters Float)\n  (exactParams : CFDLean.Exec.E1.Interval.EulerParameters Rat) (dt : Float) (words : Array Float)\n  (valid : CFDLean.Exec.FV1D.EulerState Float \u2192 Bool),\n  Eq ((CFDLean.Exec.E1.Interval.sharedEulerAdapter m params exactParams).native dt words)\n    (CFDLean.Exec.E1.Interval.packEuler\n      (FV1DDriver.observedStep m.eulerIntegrator (fun x x_1 => Unit.unit)\n        ((FV1DDriver.eulerPhysics CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n              (CFDLean.Exec.FV1D.MeshOption.uniform params.dx) (CFDLean.Exec.E1.Interval.unpackEuler words).size\n              params.gamma valid).fe\n          dt)\n        (FV1DDriver.eulerPhysics CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n            (CFDLean.Exec.FV1D.MeshOption.uniform params.dx) (CFDLean.Exec.E1.Interval.unpackEuler words).size\n            params.gamma valid).blend\n        (CFDLean.Exec.E1.Interval.unpackEuler words)))",
+      "root": true,
+      "type": "\u2200 (m : CFDLean.Exec.E1.Interval.Method) (params : CFDLean.Exec.E1.Interval.EulerParameters Float)\n  (exactParams : CFDLean.Exec.E1.Interval.EulerParameters \u211a) (dt : Float) (words : Array Float)\n  (valid : CFDLean.Exec.FV1D.EulerState Float \u2192 Bool),\n  (CFDLean.Exec.E1.Interval.sharedEulerAdapter m params exactParams).native dt words =\n    CFDLean.Exec.E1.Interval.packEuler\n      (FV1DDriver.observedStep m.eulerIntegrator (fun x x_1 => ())\n        ((FV1DDriver.eulerPhysics CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n              (CFDLean.Exec.FV1D.MeshOption.uniform params.dx) (CFDLean.Exec.E1.Interval.unpackEuler words).size\n              params.gamma valid).fe\n          dt)\n        (FV1DDriver.eulerPhysics CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n            (CFDLean.Exec.FV1D.MeshOption.uniform params.dx) (CFDLean.Exec.E1.Interval.unpackEuler words).size\n            params.gamma valid).blend\n        (CFDLean.Exec.E1.Interval.unpackEuler words))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_2",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1",
+        "CFDLean.Exec.E1.Interval.packEuler",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_2",
+        "CFDLean.Exec.E1.Interval.size_packEuler",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_5",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_3",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_4",
+        "CFDLean.Exec.E1.Interval.packEuler._proof_4",
+        "CFDLean.Exec.E1.Interval.packEuler._proof_3"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component",
+      "raw_type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size) (k : Fin (OfNat.ofNat 3)),\n  Eq (getElem (CFDLean.Exec.E1.Interval.packEuler cells) (HAdd.hAdd (HMul.hMul i.val (OfNat.ofNat 3)) k.val) \u22ef)\n    (getElem cells i \u22ef k)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size) (k : Fin 3),\n  (CFDLean.Exec.E1.Interval.packEuler cells)[\u2191i * 3 + \u2191k] = cells[i] k",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.EulerState"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1",
+      "raw_type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size) (k : Fin (OfNat.ofNat 3)),\n  Not (LT.lt (HAdd.hAdd (HMul.hMul i.val (OfNat.ofNat 3)) k.val) (HMul.hMul cells.size (OfNat.ofNat 3))) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size) (k : Fin 3),\n  \u00ac\u2191i * 3 + \u2191k < cells.size * 3 \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.EulerState"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_2",
+      "raw_type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size) (k : Fin (OfNat.ofNat 3)),\n  Not (Eq (HDiv.hDiv (HAdd.hAdd (HMul.hMul i.val (OfNat.ofNat 3)) k.val) (OfNat.ofNat 3)) i.val) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size) (k : Fin 3),\n  \u00ac(\u2191i * 3 + \u2191k) / 3 = \u2191i \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.EulerState"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_3",
+      "raw_type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size) (k : Fin (OfNat.ofNat 3)),\n  Eq (HDiv.hDiv (HAdd.hAdd (HMul.hMul i.val (OfNat.ofNat 3)) k.val) (OfNat.ofNat 3)) i.val \u2192\n    Not (Eq (HMod.hMod (HAdd.hAdd (HMul.hMul i.val (OfNat.ofNat 3)) k.val) (OfNat.ofNat 3)) k.val) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size) (k : Fin 3),\n  (\u2191i * 3 + \u2191k) / 3 = \u2191i \u2192 \u00ac(\u2191i * 3 + \u2191k) % 3 = \u2191k \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_4": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.EulerState"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_4",
+      "raw_type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size) (k : Fin (OfNat.ofNat 3)),\n  Eq (HDiv.hDiv (HAdd.hAdd (HMul.hMul i.val (OfNat.ofNat 3)) k.val) (OfNat.ofNat 3)) i.val \u2192\n    Not (LT.lt (HDiv.hDiv (HAdd.hAdd (HMul.hMul i.val (OfNat.ofNat 3)) k.val) (OfNat.ofNat 3)) cells.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size) (k : Fin 3),\n  (\u2191i * 3 + \u2191k) / 3 = \u2191i \u2192 \u00ac(\u2191i * 3 + \u2191k) / 3 < cells.size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_5": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_4"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_1_5",
+      "raw_type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size) (k : Fin (OfNat.ofNat 3)),\n  Eq (HDiv.hDiv (HAdd.hAdd (HMul.hMul i.val (OfNat.ofNat 3)) k.val) (OfNat.ofNat 3)) i.val \u2192\n    \u2200 (j : Fin cells.size), Not (LT.lt j.val cells.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size) (k : Fin 3),\n  (\u2191i * 3 + \u2191k) / 3 = \u2191i \u2192 \u2200 (j : Fin cells.size), \u00ac\u2191j < cells.size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.EulerState"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_packed_component._proof_2",
+      "raw_type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size), Not (LT.lt i.val cells.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} (cells : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin cells.size), \u00ac\u2191i < cells.size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.euler_real_dispatch": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.E1.Interval.packEuler",
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.firstOrderEuler_valid_irrelevant",
+        "CFDLean.Exec.E1.Interval.unpackEuler",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.E1.Interval.sharedEulerExact",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.E1.Interval.sharedEulerExact_eq",
+        "CFDLean.Exec.FV1D.eulerStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_real_dispatch",
+      "raw_type": "\u2200 (m : CFDLean.Exec.E1.Interval.Method) (x g dt : Rat) (words : Array Real)\n  (valid : CFDLean.Exec.FV1D.EulerState Real \u2192 Bool),\n  Eq (CFDLean.Exec.E1.Interval.sharedEulerExact m x g dt words)\n    (CFDLean.Exec.E1.Interval.packEuler\n      (CFDLean.Exec.FV1D.eulerStep CFDLean.Exec.FV1D.ReconstructionOption.firstOrder m.eulerIntegrator\n        (CFDLean.Exec.FV1D.MeshOption.uniform x.cast) g.cast Real.sqrt valid dt.cast\n        (CFDLean.Exec.E1.Interval.unpackEuler words)))",
+      "root": true,
+      "type": "\u2200 (m : CFDLean.Exec.E1.Interval.Method) (x g dt : \u211a) (words : Array \u211d) (valid : CFDLean.Exec.FV1D.EulerState \u211d \u2192 Bool),\n  CFDLean.Exec.E1.Interval.sharedEulerExact m x g dt words =\n    CFDLean.Exec.E1.Interval.packEuler\n      (CFDLean.Exec.FV1D.eulerStep CFDLean.Exec.FV1D.ReconstructionOption.firstOrder m.eulerIntegrator\n        (CFDLean.Exec.FV1D.MeshOption.uniform \u2191x) (\u2191g) Real.sqrt valid (\u2191dt)\n        (CFDLean.Exec.E1.Interval.unpackEuler words))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.euler_run_packing": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.EulerParameters",
+        "CFDLean.Exec.FV.Contracts.Certification.checkDyadic_sound",
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.EulerParameters.gamma",
+        "CFDLean.Exec.E1.Interval.TraceSound",
+        "CFDLean.Exec.FV.Contracts.Certification.Path.mk",
+        "CFDLean.Exec.FV.Contracts.Certification.Covers",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.sharedEulerAdapter",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.E1.Interval.packEuler",
+        "CFDLean.Exec.FV.Contracts.Certification.checkDyadic",
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
+        "CFDLean.Exec.E1.Interval.packEuler_unpackEuler",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.EulerParameters.dx",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.FV.Contracts.Certification.DyadicCoverage",
+        "CFDLean.Exec.E1.Interval.unpackEuler",
+        "CFDLean.Exec.E1.Interval.EulerParameters.mk",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.E1.Interval.sharedEulerExact",
+        "CFDLean.Exec.E1.Interval.Summary.mk",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.euler",
+        "CFDLean.Exec.E1.Interval.EulerParameters.cflMax",
+        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.EulerParameters.cfl",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.E1.Interval.eulerMargin",
+        "CFDLean.Exec.E1.Interval.Enclosed"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.euler_run_packing",
+      "raw_type": "\u2200 (m : CFDLean.Exec.E1.Interval.Method) (width gamma : Float) (precision count : Nat)\n  (limits : CFDLean.Exec.E1.Interval.Limits) (cfl cflMax : Float) (initial : Array Float)\n  (steps : Array CFDLean.Exec.E1.Interval.Step) (reports : List CFDLean.Exec.E1.Interval.Summary),\n  Eq\n      (CFDLean.Exec.FV.Contracts.Certification.checkDyadic\n        (CFDLean.Exec.FV.Contracts.Certification.Witness.euler gamma width m) precision count limits cfl cflMax initial\n        steps)\n      (some (Except.ok reports)) \u2192\n    And (Eq (CFDLean.Exec.E1.Interval.packEuler (CFDLean.Exec.E1.Interval.unpackEuler initial)) initial)\n      (And\n        (\u2200 (s : CFDLean.Exec.E1.Interval.Step),\n          Membership.mem steps.toList s \u2192\n            Eq (CFDLean.Exec.E1.Interval.packEuler (CFDLean.Exec.E1.Interval.unpackEuler s.output)) s.output)\n        (Exists fun start =>\n          And\n            (CFDLean.Exec.E1.Interval.ArrayRel\n              (fun w r => Exists fun q => And (Eq (CFDLean.Exec.E1.value w) (some q)) (Eq q.cast r)) initial start)\n            (Eq (CFDLean.Exec.E1.Interval.packEuler (CFDLean.Exec.E1.Interval.unpackEuler start)) start)))",
+      "root": true,
+      "type": "\u2200 (m : CFDLean.Exec.E1.Interval.Method) (width gamma : Float) (precision count : \u2115)\n  (limits : CFDLean.Exec.E1.Interval.Limits) (cfl cflMax : Float) (initial : Array Float)\n  (steps : Array CFDLean.Exec.E1.Interval.Step) (reports : List CFDLean.Exec.E1.Interval.Summary),\n  CFDLean.Exec.FV.Contracts.Certification.checkDyadic\n        (CFDLean.Exec.FV.Contracts.Certification.Witness.euler gamma width m) precision count limits cfl cflMax initial\n        steps =\n      some (Except.ok reports) \u2192\n    CFDLean.Exec.E1.Interval.packEuler (CFDLean.Exec.E1.Interval.unpackEuler initial) = initial \u2227\n      (\u2200 s \u2208 steps.toList,\n          CFDLean.Exec.E1.Interval.packEuler (CFDLean.Exec.E1.Interval.unpackEuler s.output) = s.output) \u2227\n        \u2203 start,\n          CFDLean.Exec.E1.Interval.ArrayRel (fun w r => \u2203 q, CFDLean.Exec.E1.value w = some q \u2227 \u2191q = r) initial start \u2227\n            CFDLean.Exec.E1.Interval.packEuler (CFDLean.Exec.E1.Interval.unpackEuler start) = start",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.instScalarSignFloat",
+        "CFDLean.Exec.FV1D.burgersStep",
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
+        "CFDLean.Exec.E1.Interval.Adapter.native",
+        "CFDLean.Exec.E1.Interval.sharedBurgersAdapter",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.instScalarFloat",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch",
+      "raw_type": "\u2200 (m : CFDLean.Exec.E1.Interval.Method) (p : Nat) (dx : Float) (x : Rat) (dt : Float) (u : Array Float),\n  Eq ((CFDLean.Exec.E1.Interval.sharedBurgersAdapter m p dx x).native dt u)\n    (FV1DDriver.observedStep m.eulerIntegrator (fun x x_1 => Unit.unit)\n      ((FV1DDriver.burgersPhysics CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n            (CFDLean.Exec.FV1D.MeshOption.uniform dx) u.size).fe\n        dt)\n      (FV1DDriver.burgersPhysics CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n          (CFDLean.Exec.FV1D.MeshOption.uniform dx) u.size).blend\n      u)",
+      "root": true,
+      "type": "\u2200 (m : CFDLean.Exec.E1.Interval.Method) (p : \u2115) (dx : Float) (x : \u211a) (dt : Float) (u : Array Float),\n  (CFDLean.Exec.E1.Interval.sharedBurgersAdapter m p dx x).native dt u =\n    FV1DDriver.observedStep m.eulerIntegrator (fun x x_1 => ())\n      ((FV1DDriver.burgersPhysics CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n            (CFDLean.Exec.FV1D.MeshOption.uniform dx) u.size).fe\n        dt)\n      (FV1DDriver.burgersPhysics CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n          (CFDLean.Exec.FV1D.MeshOption.uniform dx) u.size).blend\n      u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_reference": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.sharedBurgersExact",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_reference",
+        "CFDLean.Exec.E1.Restart.realStep",
+        "CFDLean.Exec.E1.Interval.Method"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_reference",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (m : CFDLean.Exec.E1.Interval.Method) (dx : Rat) (u : Fin n \u2192 Real) (times : List Rat),\n  Eq (List.foldl (fun a dt => CFDLean.Exec.E1.Interval.sharedBurgersExact m dx dt a) (Array.ofFn u) times)\n    (Array.ofFn (List.foldl (fun v dt => CFDLean.Exec.E1.Restart.realStep m dx dt v) u times))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] (m : CFDLean.Exec.E1.Interval.Method) (dx : \u211a) (u : Fin n \u2192 \u211d) (times : List \u211a),\n  List.foldl (fun a dt => CFDLean.Exec.E1.Interval.sharedBurgersExact m dx dt a) (Array.ofFn u) times =\n    Array.ofFn (List.foldl (fun v dt => CFDLean.Exec.E1.Restart.realStep m dx dt v) u times)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_size": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.sharedBurgersExact",
+        "CFDLean.Exec.E1.Restart.realStep",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_reference"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_prefix_size",
+      "raw_type": "\u2200 {n : Nat} [NeZero n] (m : CFDLean.Exec.E1.Interval.Method) (dx : Rat) (u : Fin n \u2192 Real) (times : List Rat),\n  Eq (List.foldl (fun a dt => CFDLean.Exec.E1.Interval.sharedBurgersExact m dx dt a) (Array.ofFn u) times).size n",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [NeZero n] (m : CFDLean.Exec.E1.Interval.Method) (dx : \u211a) (u : Fin n \u2192 \u211d) (times : List \u211a),\n  (List.foldl (fun a dt => CFDLean.Exec.E1.Interval.sharedBurgersExact m dx dt a) (Array.ofFn u) times).size = n",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.firstOrder_real_dispatch": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.burgersStep",
+        "CFDLean.Exec.E1.Interval.sharedBurgersExact",
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_real_dispatch",
+      "raw_type": "\u2200 (m : CFDLean.Exec.E1.Interval.Method) (x dt : Rat) (u : Array Real),\n  Eq (CFDLean.Exec.E1.Interval.sharedBurgersExact m x dt u)\n    (CFDLean.Exec.FV1D.burgersStep CFDLean.Exec.FV1D.ReconstructionOption.firstOrder m.eulerIntegrator\n      (CFDLean.Exec.FV1D.MeshOption.uniform x.cast) dt.cast u)",
+      "root": true,
+      "type": "\u2200 (m : CFDLean.Exec.E1.Interval.Method) (x dt : \u211a) (u : Array \u211d),\n  CFDLean.Exec.E1.Interval.sharedBurgersExact m x dt u =\n    CFDLean.Exec.FV1D.burgersStep CFDLean.Exec.FV1D.ReconstructionOption.firstOrder m.eulerIntegrator\n      (CFDLean.Exec.FV1D.MeshOption.uniform \u2191x) (\u2191dt) u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.firstOrder_reference": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.eulerStepArray_refines",
+        "CFDLean.Exec.ssprk3StepArray_refines",
+        "CFDLean.Exec.E1.Interval.sharedBurgersExact",
+        "CFDLean.Exec.E1.Interval.Method.casesOn",
+        "CFDLean.Exec.E1.Interval.Method.forwardEuler",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Represents",
+        "CFDLean.Exec.represents_iff_eq_ofFn",
+        "CFDLean.Exec.E1.Interval.sharedBurgersExact.eq_1",
+        "CFDLean.Exec.E1.Restart.realStep",
+        "CFDLean.Exec.E1.Interval.Method.sharedStep",
+        "CFDLean.Exec.represents_ofFn",
+        "CFDLean.Exec.E1.Interval.Method.sharedStep_eq",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Interval.Method.step",
+        "CFDLean.Exec.E1.Interval.Method.ssprk3"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_reference",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (m : CFDLean.Exec.E1.Interval.Method) (dx dt : Rat) (u : Fin n \u2192 Real),\n  Eq (CFDLean.Exec.E1.Interval.sharedBurgersExact m dx dt (Array.ofFn u))\n    (Array.ofFn (CFDLean.Exec.E1.Restart.realStep m dx dt u))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] (m : CFDLean.Exec.E1.Interval.Method) (dx dt : \u211a) (u : Fin n \u2192 \u211d),\n  CFDLean.Exec.E1.Interval.sharedBurgersExact m dx dt (Array.ofFn u) =\n    Array.ofFn (CFDLean.Exec.E1.Restart.realStep m dx dt u)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV1D.burgersStep",
+        "CFDLean.Exec.E1.Interval.Method.casesOn",
+        "CFDLean.Exec.E1.Interval.Method.forwardEuler",
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
+        "CFDLean.Exec.ScalarSign",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.E1.Interval.Method.sharedStep",
+        "CFDLean.Exec.E1.Interval.Method.sharedStep_eq",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.E1.Interval.Method.step",
+        "CFDLean.Exec.E1.Interval.Method.ssprk3"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] [inst_2 : (n : Nat) \u2192 OfNat \u03b1 n]\n  (m : CFDLean.Exec.E1.Interval.Method) (dx dt : \u03b1) (u : Array \u03b1),\n  Eq (m.sharedStep dx dt u)\n    (CFDLean.Exec.FV1D.burgersStep CFDLean.Exec.FV1D.ReconstructionOption.firstOrder m.eulerIntegrator\n      (CFDLean.Exec.FV1D.MeshOption.uniform dx) dt u)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] [inst_2 : (n : \u2115) \u2192 OfNat \u03b1 n]\n  (m : CFDLean.Exec.E1.Interval.Method) (dx dt : \u03b1) (u : Array \u03b1),\n  m.sharedStep dx dt u =\n    CFDLean.Exec.FV1D.burgersStep CFDLean.Exec.FV1D.ReconstructionOption.firstOrder m.eulerIntegrator\n      (CFDLean.Exec.FV1D.MeshOption.uniform dx) dt u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix._proof_2",
+        "CFDLean.Exec.FV.Contracts.Certification.checkDyadic_sound",
+        "CFDLean.Exec.E1.Interval.Limits",
+        "_private.CFDLean.Exec.FV.Contracts.DyadicEvidence.0.CFDLean.Exec.FV.Contracts.Certification.firstOrder_nonempty",
+        "CFDLean.Exec.FV.Contracts.Certification.Path.mk",
+        "CFDLean.Exec.E1.Interval.Step.dt",
+        "CFDLean.Exec.E1.Interval.Limits.width",
+        "CFDLean.Exec.FV.Contracts.Certification.Covers",
+        "CFDLean.Exec.E1.Interval.Summary.width",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.Dyadic.Contains",
+        "CFDLean.Exec.E1.Interval.sharedBurgersExact",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference",
+        "CFDLean.Exec.FV.Contracts.Certification.checkDyadic",
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
+        "CFDLean.Exec.E1.Interval.checkSharedBurgers",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.burgers",
+        "CFDLean.Exec.E1.Interval.sharedBurgersAdapter",
+        "CFDLean.Exec.FV.Contracts.Certification.DyadicCoverage",
+        "CFDLean.Exec.E1.Interval.Limits.error",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.FV.Contracts.Certification.Covers.report_at_prefix",
+        "CFDLean.Time.l1Distance",
+        "CFDLean.Exec.E1.Interval.Summary.error",
+        "CFDLean.Exec.E1.Restart.realStep",
+        "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory",
+        "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix._proof_1",
+        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
+        "CFDLean.Exec.FV.Contracts.Certification.weightedL1_of_componentwise",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.E1.Interval.Enclosed"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix",
+      "raw_type": "\u2200 (m : CFDLean.Exec.E1.Interval.Method) (width : Float) (precision count : Nat)\n  (limits : CFDLean.Exec.E1.Interval.Limits) (cfl cflMax : Float) (initial : Array Float)\n  (observations : Array CFDLean.Exec.E1.Interval.Step) (reports : List CFDLean.Exec.E1.Interval.Summary)\n  (prior : List CFDLean.Exec.E1.Interval.Step) (last : CFDLean.Exec.E1.Interval.Step)\n  (later : List CFDLean.Exec.E1.Interval.Step),\n  Eq observations.toList (HAppend.hAppend prior (List.cons last later)) \u2192\n    Eq\n        (CFDLean.Exec.FV.Contracts.Certification.checkDyadic\n          (CFDLean.Exec.FV.Contracts.Certification.Witness.burgers width m) precision count limits cfl cflMax initial\n          observations)\n        (some (Except.ok reports)) \u2192\n      Exists fun x =>\n        Exists fun start =>\n          Exists fun exactState =>\n            Exists fun words =>\n              Exists fun report =>\n                Exists fun sizes =>\n                  Exists fun nonempty =>\n                    And (Eq (CFDLean.Exec.E1.value width) (some x))\n                      (And (LT.lt (OfNat.ofNat 0) x)\n                        (And\n                          (CFDLean.Exec.E1.Interval.ArrayRel\n                            (fun w r => Exists fun q => And (Eq (CFDLean.Exec.E1.value w) (some q)) (Eq q.cast r))\n                            initial start)\n                          (And\n                            (Eq\n                              (CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory\n                                (CFDLean.Exec.E1.Interval.sharedBurgersExact m x) start\n                                (HAppend.hAppend prior (List.cons last List.nil)))\n                              (some exactState))\n                            (And\n                              (Eq\n                                (Option.map\n                                  (fun ts =>\n                                    Array.ofFn\n                                      (List.foldl (fun u dt => CFDLean.Exec.E1.Restart.realStep m x dt u)\n                                        (fun i => getElem start i.val \u22ef) ts))\n                                  (List.mapM (fun s => CFDLean.Exec.E1.value s.dt)\n                                    (HAppend.hAppend prior (List.cons last List.nil))))\n                                (some exactState))\n                              (And (Eq (getElem? reports (HAdd.hAdd prior.length (OfNat.ofNat 1))) (some report))\n                                (And\n                                  (CFDLean.Exec.E1.Interval.ArrayRel (fun w q => Eq (CFDLean.Exec.E1.value w) (some q))\n                                    last.output words)\n                                  (And (LE.le report.error limits.error)\n                                    (LE.le\n                                      (HMul.hMul x.cast\n                                        (CFDLean.Time.l1Distance (fun i => (getElem words i \u22ef).cast) fun i =>\n                                          getElem exactState i.val \u22ef))\n                                      (HMul.hMul (HMul.hMul x.cast words.size.cast) report.error.cast)))))))))",
+      "root": true,
+      "type": "\u2200 (m : CFDLean.Exec.E1.Interval.Method) (width : Float) (precision count : \u2115) (limits : CFDLean.Exec.E1.Interval.Limits)\n  (cfl cflMax : Float) (initial : Array Float) (observations : Array CFDLean.Exec.E1.Interval.Step)\n  (reports : List CFDLean.Exec.E1.Interval.Summary) (prior : List CFDLean.Exec.E1.Interval.Step)\n  (last : CFDLean.Exec.E1.Interval.Step) (later : List CFDLean.Exec.E1.Interval.Step),\n  observations.toList = prior ++ last :: later \u2192\n    CFDLean.Exec.FV.Contracts.Certification.checkDyadic\n          (CFDLean.Exec.FV.Contracts.Certification.Witness.burgers width m) precision count limits cfl cflMax initial\n          observations =\n        some (Except.ok reports) \u2192\n      \u2203 x start exactState words report,\n        \u2203 (sizes : words.size = exactState.size) (nonempty : NeZero start.size),\n          CFDLean.Exec.E1.value width = some x \u2227\n            0 < x \u2227\n              CFDLean.Exec.E1.Interval.ArrayRel (fun w r => \u2203 q, CFDLean.Exec.E1.value w = some q \u2227 \u2191q = r) initial\n                  start \u2227\n                CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory\n                      (CFDLean.Exec.E1.Interval.sharedBurgersExact m x) start (prior ++ [last]) =\n                    some exactState \u2227\n                  Option.map\n                        (fun ts =>\n                          Array.ofFn\n                            (List.foldl (fun u dt => CFDLean.Exec.E1.Restart.realStep m x dt u) (fun i => start[\u2191i])\n                              ts))\n                        (List.mapM (fun s => CFDLean.Exec.E1.value s.dt) (prior ++ [last])) =\n                      some exactState \u2227\n                    reports[prior.length + 1]? = some report \u2227\n                      CFDLean.Exec.E1.Interval.ArrayRel (fun w q => CFDLean.Exec.E1.value w = some q) last.output\n                          words \u2227\n                        report.error \u2264 limits.error \u2227\n                          (\u2191x * CFDLean.Time.l1Distance (fun i => \u2191words[i]) fun i => exactState[\u2191i]) \u2264\n                            \u2191x * \u2191words.size * \u2191report.error",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix._proof_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix._proof_1",
+      "raw_type": "\u2200 (start exactState : Array Real) (words : Array Rat) (i : Fin start.size), Not (LT.lt i.val start.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 (start exactState : Array \u211d) (words : Array \u211a) (i : Fin start.size), \u00ac\u2191i < start.size \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix._proof_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix._proof_2",
+      "raw_type": "\u2200 (exactState : Array Real) (words : Array Rat),\n  Eq words.size exactState.size \u2192 \u2200 (i : Fin words.size), Not (LT.lt i.val words.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 (exactState : Array \u211d) (words : Array \u211a),\n  words.size = exactState.size \u2192 \u2200 (i : Fin words.size), \u00ac\u2191i < words.size \u2192 False",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.Certification.instDecidableEqFamily": {
       "axioms": [],
       "direct": [
@@ -57645,6 +58625,102 @@
       "raw_type": null,
       "root": true,
       "type": "(motive : CaseFile.Model \u2192 Sort u_1) \u2192\n  (x : CaseFile.Model) \u2192\n    (Unit \u2192 motive CaseFile.Model.burgers) \u2192\n      ((gamma : Float) \u2192 motive (CaseFile.Model.euler gamma)) \u2192\n        ((velocity : Float) \u2192 motive (CaseFile.Model.advection velocity)) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.muscl_native_dispatch": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.instScalarSignFloat",
+        "CFDLean.Exec.E1.Interval.directMusclAdapter",
+        "CFDLean.Exec.FV1D.burgersStep",
+        "CFDLean.Exec.E1.Interval.Adapter.native",
+        "CFDLean.Exec.FV1D.ReconstructionOption.muscl",
+        "CFDLean.Exec.instScalarFloat",
+        "CFDLean.Exec.Limiter",
+        "CFDLean.Exec.FV1D.TimeIntegrator",
+        "CFDLean.Exec.E1.Interval.sharedMusclStep_eq",
+        "CFDLean.Exec.FV1D.MeshOption.uniform"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.muscl_native_dispatch",
+      "raw_type": "\u2200 (l : CFDLean.Exec.Limiter) (t : CFDLean.Exec.FV1D.TimeIntegrator) (dx : Float) (x : Rat) (dt : Float)\n  (u : Array Float),\n  Eq ((CFDLean.Exec.E1.Interval.directMusclAdapter l t dx x).native dt u)\n    (FV1DDriver.observedStep t (fun x x_1 => Unit.unit)\n      ((FV1DDriver.burgersPhysics (CFDLean.Exec.FV1D.ReconstructionOption.muscl l)\n            (CFDLean.Exec.FV1D.MeshOption.uniform dx) u.size).fe\n        dt)\n      (FV1DDriver.burgersPhysics (CFDLean.Exec.FV1D.ReconstructionOption.muscl l)\n          (CFDLean.Exec.FV1D.MeshOption.uniform dx) u.size).blend\n      u)",
+      "root": true,
+      "type": "\u2200 (l : CFDLean.Exec.Limiter) (t : CFDLean.Exec.FV1D.TimeIntegrator) (dx : Float) (x : \u211a) (dt : Float) (u : Array Float),\n  (CFDLean.Exec.E1.Interval.directMusclAdapter l t dx x).native dt u =\n    FV1DDriver.observedStep t (fun x x_1 => ())\n      ((FV1DDriver.burgersPhysics (CFDLean.Exec.FV1D.ReconstructionOption.muscl l)\n            (CFDLean.Exec.FV1D.MeshOption.uniform dx) u.size).fe\n        dt)\n      (FV1DDriver.burgersPhysics (CFDLean.Exec.FV1D.ReconstructionOption.muscl l)\n          (CFDLean.Exec.FV1D.MeshOption.uniform dx) u.size).blend\n      u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.muscl_real_dispatch": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.burgersStep",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV1D.ReconstructionOption.muscl",
+        "CFDLean.Exec.instScalarSignReal",
+        "CFDLean.Exec.Limiter",
+        "CFDLean.Exec.FV1D.TimeIntegrator",
+        "CFDLean.Exec.E1.Interval.sharedMusclStep_eq",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "CFDLean.Exec.E1.Interval.sharedMusclExact"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.muscl_real_dispatch",
+      "raw_type": "\u2200 (l : CFDLean.Exec.Limiter) (t : CFDLean.Exec.FV1D.TimeIntegrator) (x dt : Rat) (u : Array Real),\n  Eq (CFDLean.Exec.E1.Interval.sharedMusclExact l t x dt u)\n    (CFDLean.Exec.FV1D.burgersStep (CFDLean.Exec.FV1D.ReconstructionOption.muscl l) t\n      (CFDLean.Exec.FV1D.MeshOption.uniform x.cast) dt.cast u)",
+      "root": true,
+      "type": "\u2200 (l : CFDLean.Exec.Limiter) (t : CFDLean.Exec.FV1D.TimeIntegrator) (x dt : \u211a) (u : Array \u211d),\n  CFDLean.Exec.E1.Interval.sharedMusclExact l t x dt u =\n    CFDLean.Exec.FV1D.burgersStep (CFDLean.Exec.FV1D.ReconstructionOption.muscl l) t\n      (CFDLean.Exec.FV1D.MeshOption.uniform \u2191x) (\u2191dt) u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.report_at_prefix": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.TraceSound",
+        "CFDLean.Exec.E1.Interval.Step.dt",
+        "CFDLean.Exec.E1.Interval.Limits.width",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.summarize",
+        "CFDLean.Exec.E1.Interval.Summary.width",
+        "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory.eq_2",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.Adapter.enclose",
+        "CFDLean.Exec.E1.Interval.Dyadic.Contains",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.E1.Interval.TraceSound.casesOn",
+        "CFDLean.Exec.E1.Interval.TraceSound.cons",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.Adapter.native",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.E1.Interval.Limits.error",
+        "CFDLean.Exec.E1.Interval.cellBound",
+        "CFDLean.Exec.E1.Interval.Summary.error",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory",
+        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.TraceSound.nil",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.E1.Interval.Enclosed",
+        "CFDLean.Exec.E1.Interval.Adapter"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.report_at_prefix",
+      "raw_type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {step : Rat \u2192 Array Real \u2192 Array Real}\n  {limits : CFDLean.Exec.E1.Interval.Limits} {old : Array Float} {initial : Array Real}\n  {box : Array CFDLean.Exec.E1.Interval.Dyadic} {reports : List CFDLean.Exec.E1.Interval.Summary}\n  (prior : List CFDLean.Exec.E1.Interval.Step) (last : CFDLean.Exec.E1.Interval.Step)\n  (later : List CFDLean.Exec.E1.Interval.Step),\n  CFDLean.Exec.E1.Interval.TraceSound a step limits old initial box (HAppend.hAppend prior (List.cons last later))\n      reports \u2192\n    Exists fun exactState =>\n      Exists fun words =>\n        Exists fun enclosure =>\n          Exists fun report =>\n            And\n              (Eq\n                (CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory step initial\n                  (HAppend.hAppend prior (List.cons last List.nil)))\n                (some exactState))\n              (And (Eq (getElem? reports prior.length) (some report))\n                (And\n                  (CFDLean.Exec.E1.Interval.ArrayRel (fun w q => Eq (CFDLean.Exec.E1.value w) (some q)) last.output\n                    words)\n                  (And (CFDLean.Exec.E1.Interval.Enclosed enclosure exactState)\n                    (And (Eq words.size exactState.size)\n                      (And (LE.le report.width limits.width)\n                        (And (LE.le report.error limits.error)\n                          (\u2200 (i : Nat) (hw : LT.lt i words.size) (hb : LT.lt i enclosure.size)\n                            (he : LT.lt i exactState.size),\n                            And (LE.le (HSub.hSub (getElem enclosure i hb).hi (getElem enclosure i hb).lo) report.width)\n                              (LE.le (abs (HSub.hSub (getElem words i hw).cast (getElem exactState i he)))\n                                report.error.cast))))))))",
+      "root": true,
+      "type": "\u2200 {a : CFDLean.Exec.E1.Interval.Adapter} {step : \u211a \u2192 Array \u211d \u2192 Array \u211d} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {old : Array Float} {initial : Array \u211d} {box : Array CFDLean.Exec.E1.Interval.Dyadic}\n  {reports : List CFDLean.Exec.E1.Interval.Summary} (prior : List CFDLean.Exec.E1.Interval.Step)\n  (last : CFDLean.Exec.E1.Interval.Step) (later : List CFDLean.Exec.E1.Interval.Step),\n  CFDLean.Exec.E1.Interval.TraceSound a step limits old initial box (prior ++ last :: later) reports \u2192\n    \u2203 exactState words enclosure report,\n      CFDLean.Exec.FV.Contracts.Certification.decodedTrajectory step initial (prior ++ [last]) = some exactState \u2227\n        reports[prior.length]? = some report \u2227\n          CFDLean.Exec.E1.Interval.ArrayRel (fun w q => CFDLean.Exec.E1.value w = some q) last.output words \u2227\n            CFDLean.Exec.E1.Interval.Enclosed enclosure exactState \u2227\n              words.size = exactState.size \u2227\n                report.width \u2264 limits.width \u2227\n                  report.error \u2264 limits.error \u2227\n                    \u2200 (i : \u2115) (hw : i < words.size) (hb : i < enclosure.size) (he : i < exactState.size),\n                      enclosure[i].hi - enclosure[i].lo \u2264 report.width \u2227 |\u2191words[i] - exactState[i]| \u2264 \u2191report.error",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Certification.unavailableReason": {
@@ -58207,6 +59283,23 @@
       "raw_type": "\u2200 {p : CFDLean.Exec.FV.Contracts.Certification.Path} {family : CFDLean.Exec.FV.Contracts.Certification.Family},\n  Eq (Exists fun w => Eq w.family family) (Membership.mem (CFDLean.Exec.FV.Contracts.Certification.available p) family)",
       "root": true,
       "type": "\u2200 {p : CFDLean.Exec.FV.Contracts.Certification.Path} {family : CFDLean.Exec.FV.Contracts.Certification.Family},\n  (\u2203 w, w.family = family) = (family \u2208 CFDLean.Exec.FV.Contracts.Certification.available p)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.weightedL1_of_componentwise": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.l1Distance"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.weightedL1_of_componentwise",
+      "raw_type": "\u2200 {n : Nat} (dx e : Real) (a b : Fin n \u2192 Real),\n  LE.le (OfNat.ofNat 0) dx \u2192\n    (\u2200 (i : Fin n), LE.le (abs (HSub.hSub (a i) (b i))) e) \u2192\n      LE.le (HMul.hMul dx (CFDLean.Time.l1Distance a b)) (HMul.hMul (HMul.hMul dx n.cast) e)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (dx e : \u211d) (a b : Fin n \u2192 \u211d),\n  0 \u2264 dx \u2192 (\u2200 (i : Fin n), |a i - b i| \u2264 e) \u2192 dx * CFDLean.Time.l1Distance a b \u2264 dx * \u2191n * e",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Certification.witness_mem": {
@@ -278760,6 +279853,147 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.FV.Contracts.DyadicEvidence.0.CFDLean.Exec.FV.Contracts.Certification.continuation_ok": {
+      "axioms": [],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "_private.CFDLean.Exec.FV.Contracts.DyadicEvidence.0.CFDLean.Exec.FV.Contracts.Certification.continuation_ok",
+      "raw_type": "\u2200 {\u03b5 \u03b1 \u03b2 : Type} {a : Except \u03b5 \u03b1} {f : \u03b1 \u2192 Except \u03b5 \u03b2} {v : \u03b2},\n  Eq (bind a f) (Except.ok v) \u2192 Exists fun x => Eq (f x) (Except.ok v)",
+      "root": true,
+      "type": "\u2200 {\u03b5 \u03b1 \u03b2 : Type} {a : Except \u03b5 \u03b1} {f : \u03b1 \u2192 Except \u03b5 \u03b2} {v : \u03b2}, a >>= f = Except.ok v \u2192 \u2203 x, f x = Except.ok v",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.DyadicEvidence.0.CFDLean.Exec.FV.Contracts.Certification.euler_initial_shape": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.EulerParameters",
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.eulerPrecision",
+        "CFDLean.Exec.E1.Interval.Failure.wordBinding",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.sharedEulerAdapter",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.checkSharedEuler",
+        "CFDLean.Exec.E1.Interval.Failure.shape",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Failure.resourceLimit",
+        "CFDLean.Exec.E1.Interval.check",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Method",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.eulerCoefficientWordsMatch",
+        "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.decodeEulerParameters"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "_private.CFDLean.Exec.FV.Contracts.DyadicEvidence.0.CFDLean.Exec.FV.Contracts.Certification.euler_initial_shape",
+      "raw_type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {count : Nat} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {params : CFDLean.Exec.E1.Interval.EulerParameters Float} {initial : Array Float}\n  {steps : Array CFDLean.Exec.E1.Interval.Step} {reports : List CFDLean.Exec.E1.Interval.Summary},\n  Eq (CFDLean.Exec.E1.Interval.checkSharedEuler m count limits params initial steps) (Except.ok reports) \u2192\n    Eq (HMod.hMod initial.size (OfNat.ofNat 3)) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {count : \u2115} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {params : CFDLean.Exec.E1.Interval.EulerParameters Float} {initial : Array Float}\n  {steps : Array CFDLean.Exec.E1.Interval.Step} {reports : List CFDLean.Exec.E1.Interval.Summary},\n  CFDLean.Exec.E1.Interval.checkSharedEuler m count limits params initial steps = Except.ok reports \u2192\n    initial.size % 3 = 0",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.DyadicEvidence.0.CFDLean.Exec.FV.Contracts.Certification.euler_output_shape": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.EulerParameters",
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.sharedEulerStep",
+        "CFDLean.Exec.E1.Interval.EulerParameters.gamma",
+        "CFDLean.Exec.E1.Interval.TraceSound",
+        "CFDLean.Exec.E1.Interval.Step.dt",
+        "CFDLean.Exec.E1.Interval.Limits.width",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.summarize",
+        "CFDLean.Exec.E1.Interval.Summary.width",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.E1.Interval.Adapter.enclose",
+        "CFDLean.Exec.E1.Interval.sharedEulerAdapter",
+        "CFDLean.Exec.E1.Interval.Dyadic.lo",
+        "CFDLean.Exec.E1.Interval.packEuler",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.EulerParameters.dx",
+        "CFDLean.Exec.E1.Interval.Adapter.native",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.E1.Interval.size_packEuler",
+        "CFDLean.Exec.E1.Interval.Limits.error",
+        "CFDLean.Exec.E1.Interval.unpackEuler",
+        "CFDLean.Exec.E1.Interval.cellBound",
+        "CFDLean.Exec.E1.Interval.Summary.error",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.sharedEulerExact",
+        "CFDLean.Exec.instScalarFloat",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.TraceSound.rec",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.value",
+        "CFDLean.Exec.E1.Interval.Dyadic.hi",
+        "CFDLean.Exec.E1.Interval.Enclosed"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "_private.CFDLean.Exec.FV.Contracts.DyadicEvidence.0.CFDLean.Exec.FV.Contracts.Certification.euler_output_shape",
+      "raw_type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {params : CFDLean.Exec.E1.Interval.EulerParameters Float}\n  {q : CFDLean.Exec.E1.Interval.EulerParameters Rat} {limits : CFDLean.Exec.E1.Interval.Limits} {old : Array Float}\n  {initial : Array Real} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {ss : List CFDLean.Exec.E1.Interval.Step}\n  {reports : List CFDLean.Exec.E1.Interval.Summary},\n  CFDLean.Exec.E1.Interval.TraceSound (CFDLean.Exec.E1.Interval.sharedEulerAdapter m params q)\n      (CFDLean.Exec.E1.Interval.sharedEulerExact m q.dx q.gamma) limits old initial box ss reports \u2192\n    \u2200 (s : CFDLean.Exec.E1.Interval.Step),\n      Membership.mem ss s \u2192 Eq (HMod.hMod s.output.size (OfNat.ofNat 3)) (OfNat.ofNat 0)",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {params : CFDLean.Exec.E1.Interval.EulerParameters Float}\n  {q : CFDLean.Exec.E1.Interval.EulerParameters \u211a} {limits : CFDLean.Exec.E1.Interval.Limits} {old : Array Float}\n  {initial : Array \u211d} {box : Array CFDLean.Exec.E1.Interval.Dyadic} {ss : List CFDLean.Exec.E1.Interval.Step}\n  {reports : List CFDLean.Exec.E1.Interval.Summary},\n  CFDLean.Exec.E1.Interval.TraceSound (CFDLean.Exec.E1.Interval.sharedEulerAdapter m params q)\n      (CFDLean.Exec.E1.Interval.sharedEulerExact m q.dx q.gamma) limits old initial box ss reports \u2192\n    \u2200 s \u2208 ss, s.output.size % 3 = 0",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.Contracts.DyadicEvidence.0.CFDLean.Exec.FV.Contracts.Certification.firstOrder_nonempty": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.ensure",
+        "CFDLean.Exec.E1.Interval.Limits",
+        "CFDLean.Exec.E1.Interval.checkDirectBurgers.match_1",
+        "_private.CFDLean.Exec.FV.Contracts.DyadicEvidence.0.CFDLean.Exec.FV.Contracts.Certification.continuation_ok",
+        "CFDLean.Exec.E1.Interval.Failure.wordBinding",
+        "CFDLean.Exec.E1.Interval.Rejection.mk",
+        "CFDLean.Exec.E1.Interval.Limits.width",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.instDecidableBoundedBudget",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.boundedBudget",
+        "CFDLean.Exec.E1.Interval.checkSharedBurgers",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.SSPRK3.coefficientWords",
+        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "_private.CFDLean.Exec.E1.IntervalTrajectory.0.CFDLean.Exec.E1.Interval.loop",
+        "CFDLean.Exec.E1.Interval.Limits.error",
+        "CFDLean.Exec.E1.Interval.Failure.shape",
+        "CFDLean.Exec.E1.SSPRK3.kernelCoefficientWords",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.Summary.mk",
+        "CFDLean.Exec.E1.Interval.Failure.resourceLimit",
+        "CFDLean.Exec.E1.Interval.directBurgersAdapter",
+        "CFDLean.Exec.E1.Interval.check.match_1",
+        "CFDLean.Exec.E1.Interval.decode",
+        "CFDLean.Exec.E1.Interval.singleton",
+        "CFDLean.Exec.E1.Interval.instDecidableEqMethod",
+        "CFDLean.Exec.E1.Interval.check",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "CFDLean.Exec.E1.Interval.Method",
+        "CFDLean.Exec.E1.Interval.Dyadic",
+        "CFDLean.Exec.E1.Interval.Method.ssprk3"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "name": "_private.CFDLean.Exec.FV.Contracts.DyadicEvidence.0.CFDLean.Exec.FV.Contracts.Certification.firstOrder_nonempty",
+      "raw_type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {p count : Nat} {limits : CFDLean.Exec.E1.Interval.Limits} {dx : Float}\n  {initial : Array Float} {obs : Array CFDLean.Exec.E1.Interval.Step} {reports : List CFDLean.Exec.E1.Interval.Summary},\n  Eq (CFDLean.Exec.E1.Interval.checkSharedBurgers m p count limits dx initial obs) (Except.ok reports) \u2192\n    LT.lt (OfNat.ofNat 0) initial.size",
+      "root": true,
+      "type": "\u2200 {m : CFDLean.Exec.E1.Interval.Method} {p count : \u2115} {limits : CFDLean.Exec.E1.Interval.Limits} {dx : Float}\n  {initial : Array Float} {obs : Array CFDLean.Exec.E1.Interval.Step} {reports : List CFDLean.Exec.E1.Interval.Summary},\n  CFDLean.Exec.E1.Interval.checkSharedBurgers m p count limits dx initial obs = Except.ok reports \u2192 0 < initial.size",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.FV.Contracts.Euler.0.CFDLean.Exec.FV.Contracts.unitFlux": {
       "axioms": [
         "propext",
@@ -292117,6 +293351,1594 @@
       "type": "(motive : CFDLean.Exec.FV1D.MeshOption Float \u2192 Sort u_1) \u2192\n  (mesh : CFDLean.Exec.FV1D.MeshOption Float) \u2192\n    ((dx : Float) \u2192 motive (CFDLean.Exec.FV1D.MeshOption.uniform dx)) \u2192\n      ((x : CFDLean.Exec.FV1D.MeshOption Float) \u2192 motive x) \u2192 motive mesh",
       "unsafe": false
     },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instReprFailure",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject.match_1",
+        "CFDLean.Exec.E1.Interval.Rejection.reason",
+        "CFDLean.Exec.E1.Interval.instDecidableEqFailure",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "CFDLean.Exec.E1.Interval.instReprRejection",
+        "CFDLean.Exec.E1.Interval.Rejection.step",
+        "CFDLean.Exec.E1.Interval.Rejection"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject",
+      "raw_type": null,
+      "root": true,
+      "type": "Option (Except CFDLean.Exec.E1.Interval.Rejection (List CFDLean.Exec.E1.Interval.Summary)) \u2192\n  CFDLean.Exec.E1.Interval.Failure \u2192 \u2115 \u2192 IO Unit",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._sparseCasesOn_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._sparseCasesOn_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type u} \u2192\n  {motive : Option \u03b1 \u2192 Sort u_1} \u2192\n    (t : Option \u03b1) \u2192 ((val : \u03b1) \u2192 motive (some val)) \u2192 (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._sparseCasesOn_2": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._sparseCasesOn_2",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b5 : Type u} \u2192\n  {\u03b1 : Type v} \u2192\n    {motive : Except \u03b5 \u03b1 \u2192 Sort u_1} \u2192\n      (t : Except \u03b5 \u03b1) \u2192 ((a : \u03b5) \u2192 motive (Except.error a)) \u2192 (Nat.hasNotBit 1 t.ctorIdx \u2192 motive t) \u2192 motive t",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject.match_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._sparseCasesOn_1",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._sparseCasesOn_2"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : Option (Except CFDLean.Exec.E1.Interval.Rejection (List CFDLean.Exec.E1.Interval.Summary)) \u2192 Sort u_1) \u2192\n  (res : Option (Except CFDLean.Exec.E1.Interval.Rejection (List CFDLean.Exec.E1.Interval.Summary))) \u2192\n    ((e : CFDLean.Exec.E1.Interval.Rejection) \u2192 motive (some (Except.error e))) \u2192\n      ((x : Option (Except CFDLean.Exec.E1.Interval.Rejection (List CFDLean.Exec.E1.Interval.Summary))) \u2192 motive x) \u2192\n        motive res",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords",
+      "raw_type": null,
+      "root": true,
+      "type": "Array UInt64",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords._closed_0._boxed_const_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords._closed_0._boxed_const_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords._closed_0._boxed_const_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords._closed_0._boxed_const_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords._closed_0._boxed_const_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords._closed_0._boxed_const_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords._closed_0._boxed_const_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords._closed_0._boxed_const_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject.match_1",
+        "CFDLean.Exec.E1.Interval.Failure.wordBinding",
+        "CFDLean.Exec.E1.Interval.Rejection.reason",
+        "CFDLean.Exec.E1.Interval.Step.mk",
+        "CFDLean.Exec.E1.Interval.instDecidableEqFailure",
+        "CFDLean.Exec.FV.Contracts.Certification.Path.mk",
+        "CFDLean.Exec.E1.Interval.Step.dt",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.instScalarSignFloat",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV1D.burgersStep",
+        "CFDLean.Exec.E1.Interval.Limits.mk",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls.match_1",
+        "CFDLean.Exec.E1.Interval.Method.forwardEuler",
+        "CFDLean.Exec.E1.Interval.packEuler",
+        "CFDLean.Exec.FV.Contracts.Certification.checkDyadic",
+        "CFDLean.Exec.E1.Interval.Method.eulerIntegrator",
+        "CFDLean.Exec.E1.Interval.Step",
+        "CFDLean.Exec.E1.Interval.Failure.invalidParameters",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.burgers",
+        "CFDLean.Exec.Limiter.minmod",
+        "CFDLean.Exec.E1.Interval.Failure.shape",
+        "CFDLean.Exec.E1.Interval.unpackEuler",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.E1.Interval.Failure.errorBudget",
+        "CFDLean.Exec.E1.Interval.Summary.error",
+        "CFDLean.Exec.E1.Interval.Failure",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.euler",
+        "CFDLean.Exec.E1.Interval.Failure.resourceLimit",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
+        "CFDLean.Exec.FV1D.ReconstructionOption.muscl",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.initialWords",
+        "CFDLean.Exec.instScalarFloat",
+        "CFDLean.Exec.E1.Interval.Step.output",
+        "CFDLean.Exec.E1.Interval.Rejection.step",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl.match_1",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl",
+        "CFDLean.Exec.E1.Interval.Method.ssprk3",
+        "CFDLean.Exec.FV1D.eulerStep",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness.muscl"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls",
+      "raw_type": null,
+      "root": true,
+      "type": "IO Unit",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_11": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_11",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_12": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_12",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_13": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_13",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_14": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_14",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_15": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_15",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_16": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_16",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_17": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_17",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_18": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_18",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_19": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_19",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_20": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_20",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_21": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_21",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_22": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_22",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_23": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_23",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_24": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_24",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_25": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_25",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_26": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_26",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_27": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_27",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_28": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_28",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_29": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_29",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_29._boxed_const_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_29._boxed_const_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_30": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_30",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_31": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_31",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_32": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_32",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_33": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_33",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_34": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_34",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_35": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_35",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_35._boxed_const_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_35._boxed_const_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_35._boxed_const_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_35._boxed_const_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_35._boxed_const_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_35._boxed_const_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_35._boxed_const_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_35._boxed_const_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_36": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_36",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_37": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_37",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_38": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_38",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_39": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_39",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_40": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_40",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_41": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_41",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_42": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_42",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_43": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_43",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_44": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_44",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_45": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_45",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_46": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_46",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_47": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_47",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_48": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_48",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_49": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_49",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_50": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_50",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_51": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_51",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_52": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_52",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_53": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_53",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_0._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls._lam_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls.match_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Summary",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._sparseCasesOn_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : Option CFDLean.Exec.E1.Interval.Summary \u2192 Sort u_1) \u2192\n  (x : Option CFDLean.Exec.E1.Interval.Summary) \u2192\n    ((final : CFDLean.Exec.E1.Interval.Summary) \u2192 motive (some final)) \u2192\n      ((x : Option CFDLean.Exec.E1.Interval.Summary) \u2192 motive x) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Failure.wordBinding",
+        "CFDLean.Exec.E1.Interval.Step.mk",
+        "CFDLean.Exec.E1.Interval.Summary",
+        "CFDLean.Exec.FV.Contracts.Certification.Witness",
+        "CFDLean.Exec.E1.Interval.Limits.mk",
+        "CFDLean.Exec.FV.Contracts.Certification.checkDyadic",
+        "CFDLean.Exec.FV.Contracts.Certification.Path",
+        "CFDLean.Exec.E1.Interval.Step",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl.match_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl",
+      "raw_type": null,
+      "root": true,
+      "type": "{p : CFDLean.Exec.FV.Contracts.Certification.Path} \u2192\n  CFDLean.Exec.FV.Contracts.Certification.Witness p \u2192 Array Float \u2192 Array Float \u2192 \u2115 \u2192 IO Unit",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._redArg._lam_0._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._sparseCasesOn_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._sparseCasesOn_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b5 : Type u} \u2192\n  {\u03b1 : Type v} \u2192\n    {motive : Except \u03b5 \u03b1 \u2192 Sort u_1} \u2192\n      (t : Except \u03b5 \u03b1) \u2192 ((a : \u03b1) \u2192 motive (Except.ok a)) \u2192 (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl.match_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.Summary",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl._sparseCasesOn_1",
+        "CFDLean.Exec.E1.Interval.Rejection",
+        "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.expectReject._sparseCasesOn_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.oneStepControl.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : Option (Except CFDLean.Exec.E1.Interval.Rejection (List CFDLean.Exec.E1.Interval.Summary)) \u2192 Sort u_1) \u2192\n  (x : Option (Except CFDLean.Exec.E1.Interval.Rejection (List CFDLean.Exec.E1.Interval.Summary))) \u2192\n    ((reports : List CFDLean.Exec.E1.Interval.Summary) \u2192 motive (some (Except.ok reports))) \u2192\n      ((x : Option (Except CFDLean.Exec.E1.Interval.Rejection (List CFDLean.Exec.E1.Interval.Summary))) \u2192 motive x) \u2192\n        motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords",
+      "raw_type": null,
+      "root": true,
+      "type": "Array (Array UInt64)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_0._boxed_const_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_0._boxed_const_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_0._boxed_const_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_0._boxed_const_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_0._boxed_const_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_0._boxed_const_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_1._boxed_const_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_1._boxed_const_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_1._boxed_const_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_1._boxed_const_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_1._boxed_const_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_1._boxed_const_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_1._boxed_const_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_1._boxed_const_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_2._boxed_const_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_2._boxed_const_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_2._boxed_const_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_2._boxed_const_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_2._boxed_const_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_2._boxed_const_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_2._boxed_const_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_2._boxed_const_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_3._boxed_const_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_3._boxed_const_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_3._boxed_const_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_3._boxed_const_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_3._boxed_const_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_3._boxed_const_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_3._boxed_const_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_3._boxed_const_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.prefixWords._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_0": {
       "axioms": [],
       "direct": [],
@@ -293234,6 +296056,50 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.UnifiedMUSCL",
       "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Exec.UnifiedMUSCL.0.CFDLean.Exec.FV1D.eulerColumn.spec_0._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls.spec_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsDyadic",
+      "name": "_private.Init.Data.Array.Basic.0.Array.mapMUnsafe.map._at_._private.CFDLean.Verification.ContractsDyadic.0.CFDLean.Exec.FV.Contracts.Certification.nativeControls.spec_1._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -294520,7 +297386,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 986,
+  "catalog_entries": 1005,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -295124,5 +297990,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 986
+  "raw_types_checked": 1005
 }
