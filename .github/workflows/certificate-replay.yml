@@ -288,7 +288,10 @@ jobs:
             CFDLean/Exec/E1/EulerInterval.lean CFDLean/Exec/E1/EulerIntervalTrajectory.lean \
             CFDLean/Exec/E1/IntervalTrajectory.lean CFDLean/Exec/FV CFDLean/Exec/FV1D.lean \
             CFDLean/Exec/FV1DUnifiedSSP.lean FVMain.lean \
-            benchmarks/U4EulerCost.lean scripts/replay_e1e_cost.py; then
+            benchmarks/U4EulerCost.lean benchmarks/E1SharedEulerIntervalReplay.lean \
+            benchmarks/ReviewCases/C3EulerClosure.lean benchmarks/ReviewCases/c3_euler_archive_controls.json \
+            specifications/CONTRACTS-C3-E1E-archival-results.json scripts/replay_c3_archived_euler.py \
+            scripts/replay_e1e_cost.py; then
             exit 0
           fi
           echo "run=true" >> "$GITHUB_OUTPUT"
@@ -301,22 +304,50 @@ jobs:
       - name: Qualify the shared Euler checker against pinned production
         if: steps.scope.outputs.run == 'true'
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
         run: |
           set -euxo pipefail
           export LEAN_NUM_THREADS=2
           ulimit -v 16777216
           baseline="$RUNNER_TEMP/e1e-production"
+          historical="$RUNNER_TEMP/e1e-functional-archive"
           report="$RUNNER_TEMP/e1e-paired-cost"
+          map="$GITHUB_WORKSPACE/specifications/CONTRACTS-C3-E1E-archival-results.json"
+          audit="$GITHUB_WORKSPACE/benchmarks/ReviewCases/C3EulerClosure.lean"
           archive="$GITHUB_WORKSPACE/evidence/E1/u4-helpers-e1e-native-replay.json"
           executable=".lake/build/bin/u4EulerCost"
           mkdir "$report"
-          git worktree add --detach "$baseline" e9a9722259a5741fc3997c0d9712244f2e96b534
-          cmp lean-toolchain "$baseline/lean-toolchain"
-          cmp lake-manifest.json "$baseline/lake-manifest.json"
+          cost_revision=$(jq -er '.archives.cost.revision' "$map")
+          functional_revision=$(jq -er '.archives.functional.revision' "$map")
+          fp2_revision=$(jq -er '.live_toolchain.post_fp2_manifest_source' "$map")
+          for revision in "$cost_revision" "$functional_revision" "$fp2_revision"; do
+            git merge-base --is-ancestor "$revision" "$BASE_SHA"
+          done
+          git worktree add --detach "$baseline" "$cost_revision"
+          git worktree add --detach "$historical" "$functional_revision"
+          check_sha256() {
+            printf '%s  %s\n' "$1" "$2" | sha256sum --check
+          }
+          for kind in cost functional; do
+            tree="$baseline"
+            if [[ "$kind" == functional ]]; then tree="$historical"; fi
+            test "$(git -C "$tree" rev-parse 'HEAD^{tree}')" = "$(jq -er --arg kind "$kind" '.archives[$kind].tree' "$map")"
+            cmp lean-toolchain "$tree/lean-toolchain"
+            check_sha256 "$(jq -er --arg kind "$kind" '.archives[$kind].lake_manifest_sha256' "$map")" "$tree/lake-manifest.json"
+            mkdir -p "$tree/.lake"
+            ln -s "$GITHUB_WORKSPACE/.lake/packages" "$tree/.lake/packages"
+          done
+          check_sha256 "$(jq -er '.live_toolchain.post_fp2_lake_manifest_sha256' "$map")" lake-manifest.json
+          fp2_path=$(jq -er '.live_toolchain.local_fp2_source_path' "$map")
+          test "$(git rev-parse "HEAD:$fp2_path")" = "$(jq -er '.live_toolchain.local_fp2_source_tree' "$map")"
           cmp "$archive" "$baseline/evidence/E1/u4-helpers-e1e-native-replay.json"
-          mkdir -p "$baseline/.lake"
-          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
-          cp benchmarks/U4EulerCost.lean "$baseline/benchmarks/"
+          cmp "$archive" "$historical/evidence/E1/u4-helpers-e1e-native-replay.json"
+          check_sha256 "$(jq -er '.executable_closure.audit_sha256' "$map")" "$audit"
+          check_sha256 "$(jq -er '.cost_replay.expected_live_harness_sha256' "$map")" benchmarks/U4EulerCost.lean
+          check_sha256 "$(jq -er '.cost_replay.comparator_sha256' "$map")" scripts/replay_e1e_cost.py
+          cp "$historical/benchmarks/U4EulerCost.lean" "$baseline/benchmarks/"
+          check_sha256 "$(jq -er '.cost_replay.historical_harness_sha256' "$map")" "$baseline/benchmarks/U4EulerCost.lean"
           for tree in "$GITHUB_WORKSPACE" "$baseline"; do
             (
               cd "$tree"
@@ -327,16 +358,42 @@ jobs:
           srcDir = "benchmarks"
           root = "U4EulerCost"
           TOML
-              lake build --wfail u4EulerCost
+              if [[ "$tree" == "$baseline" ]]; then
+                git add lakefile.toml benchmarks/U4EulerCost.lean
+                test "$(git write-tree)" = "$(jq -er '.cost_replay.baseline_with_harness_and_target_tree' "$map")"
+              fi
+              log="$RUNNER_TEMP/$(basename "$tree")-euler-build.log"
+              lake -v build --wfail u4EulerCost > "$log" 2>&1 || { tail -100 "$log"; exit 1; }
+              awk '/U4EulerCost|u4EulerCost/ {print}' "$log" >> "$report/compiler-invocations.txt"
             )
           done
+          (
+            cd "$historical"
+            lake build --wfail e1EulerIntervalReplay e1SharedEulerIntervalReplay
+            .lake/build/bin/e1EulerIntervalReplay > "$report/original-controls.txt"
+            lake env lean "$audit" | sed -n '/^C3_EXPR /p' > "$RUNNER_TEMP/e1e-archive-expressions"
+          )
+          lake build --wfail e1SharedEulerIntervalReplay
+          lake env lean "$audit" | sed -n '/^C3_EXPR /p' > "$RUNNER_TEMP/e1e-live-expressions"
+          check_sha256 "$(jq -er '.executable_closure.historical_sha256' "$map")" "$RUNNER_TEMP/e1e-archive-expressions"
+          check_sha256 "$(jq -er '.executable_closure.expected_live_sha256' "$map")" "$RUNNER_TEMP/e1e-live-expressions"
+          cmp "$RUNNER_TEMP/e1e-archive-expressions" "$RUNNER_TEMP/e1e-live-expressions"
+          test "$(wc -l < "$RUNNER_TEMP/e1e-live-expressions")" = "$(jq -er '.executable_closure.constants' "$map")"
+          sha256sum "$RUNNER_TEMP/e1e-archive-expressions" "$RUNNER_TEMP/e1e-live-expressions" > "$report/executable-closure.txt"
+          python3 scripts/replay_c3_archived_euler.py "$historical" > "$report/archived-verdicts.json"
           {
             printf 'candidate=%s\n' "$(git rev-parse HEAD)"
-            printf 'baseline=%s\n' "$(git -C "$baseline" rev-parse HEAD)"
+            printf 'candidate_tree=%s\n' "$(git rev-parse 'HEAD^{tree}')"
+            printf 'baseline=%s\n' "$cost_revision"
+            printf 'baseline_build_tree=%s\n' "$(git -C "$baseline" write-tree)"
+            printf 'functional_archive=%s\n' "$functional_revision"
             lean --version
+            leanc --version
+            sha256sum "$(lean --print-prefix)/bin/lean" "$(lean --print-prefix)/bin/clang"
             uname -sm
             lscpu | awk -F: '/^Model name/ {print $2}'
             printf 'runner=%s version=%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+            ldd "$GITHUB_WORKSPACE/$executable" "$baseline/$executable"
             sha256sum benchmarks/U4EulerCost.lean scripts/replay_e1e_cost.py "$archive" \
               lean-toolchain lake-manifest.json "$executable" "$baseline/$executable"
           } > "$report/environment.txt"

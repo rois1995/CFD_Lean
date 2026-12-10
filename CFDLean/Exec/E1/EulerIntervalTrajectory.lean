@@ -89,24 +89,6 @@ structure EulerParameters (α : Type) where
   cfl : α
   cflMax : α
 
-private def intervalEulerStep (method : Method) (dx gamma dt : ℚ) (box : Array Dyadic) :
-    Except Failure (Array Dyadic) := do
-  let x ← singleton dx
-  let g ← singleton gamma
-  let t ← singleton dt
-  let result ← auditedEulerStep method (Eval.mk (p := eulerPrecision) (.ok x)) ⟨.ok g⟩ ⟨.ok t⟩
-    (unpackEuler (box.map (fun d => Eval.mk (.ok d))))
-  collect (packEuler result)
-
-noncomputable def eulerExact (method : Method) (dx gamma dt : ℚ) (state : Array ℝ) : Array ℝ :=
-  packEuler (eulerStep .firstOrder method.eulerIntegrator (.uniform (dx : ℝ))
-    (gamma : ℝ) Real.sqrt (fun _ => true) (dt : ℝ) (unpackEuler state))
-
-def eulerAdapter (method : Method) (native : EulerParameters Float) (exact : EulerParameters ℚ) : Adapter where
-  native dt state := packEuler (eulerStep .firstOrder method.eulerIntegrator (.uniform native.dx)
-    native.gamma Float.sqrt (fun _ => true) dt (unpackEuler state))
-  enclose := intervalEulerStep method exact.dx exact.gamma
-
 private theorem singleton_fits {p : Nat} {q : ℚ} {d : Dyadic} (h : singleton q = .ok d) :
     (Eval.mk (p := p) (.ok d)).Fits (q : ℝ) := h ▸ singleton_encloses q
 
@@ -148,14 +130,6 @@ private theorem collectEulerEnclosure_sound (dx gamma dt : ℚ)
             (singleton_fits hdx) (singleton_fits hg) (singleton_fits hdt) (unpack_fits hs) hstep))
           simp [input] at hstep
           simpa [hstep] using success
-
-theorem eulerAdapter_sound (method : Method) (native : EulerParameters Float) (exact : EulerParameters ℚ) :
-    AdapterSound (eulerAdapter method native exact) (eulerExact method exact.dx exact.gamma) := by
-  intro dt box state next contained success
-  exact collectEulerEnclosure_sound exact.dx exact.gamma dt (auditedEulerStep method)
-    (fun u => eulerStep .firstOrder method.eulerIntegrator (.uniform (exact.dx : ℝ))
-      (exact.gamma : ℝ) Real.sqrt (fun _ => true) (dt : ℝ) u)
-    auditedEulerStep_fits contained success
 
 private def decodeEulerParameters (params : EulerParameters Float) : Except Failure (EulerParameters ℚ) := do
   let dx ← decode params.dx
@@ -213,11 +187,6 @@ private def eulerSetup (method : Method) (params : EulerParameters Float) (size 
   if !eulerCoefficientWordsMatch method then throw ⟨.wordBinding, 0⟩
   (decodeEulerParameters params).mapError fun e => ⟨e, 0⟩
 
-def checkEuler (method : Method) (count : Nat) (limits : Limits) (params : EulerParameters Float)
-    (initial : Array Float) (steps : Array Step) : Except Rejection (List Summary) := do
-  let exact ← eulerSetup method params initial.size
-  check (eulerAdapter method params exact) eulerPrecision count limits initial steps
-
 private theorem checkWithEulerSetup_sound {method : Method} {count : Nat} {limits : Limits}
     {params : EulerParameters Float} {initial : Array Float} {steps : Array Step} {reports : List Summary}
     (adapter : EulerParameters ℚ → Adapter)
@@ -239,7 +208,7 @@ private theorem checkWithEulerSetup_sound {method : Method} {count : Nat} {limit
   | error e => simp [he, bind, Except.bind] at h
   | ok exact =>
     have accepted : check (adapter exact) eulerPrecision count limits initial steps =
-        .ok reports := by simpa [checkEuler, he, bind, Except.bind] using h
+        .ok reports := by simpa [he, bind, Except.bind] using h
     obtain ⟨initialState, box, rest, hi, hb, hs, hr, ht⟩ :=
       check_sound (sound exact) accepted
     have decoded : decodeEulerParameters params = .ok exact := by
@@ -252,21 +221,6 @@ private theorem checkWithEulerSetup_sound {method : Method} {count : Nat} {limit
       exact he
     obtain ⟨hdx, hg, hcfl, hmax, hd, hg', hc, hm⟩ := decodeEulerParameters_sound decoded
     exact ⟨exact, initialState, box, rest, hdx, hg, hcfl, hmax, hd, hg', hc, hm, hi, hb, hs, hr, ht⟩
-
-theorem checkEuler_sound {method : Method} {count : Nat} {limits : Limits} {params : EulerParameters Float}
-    {initial : Array Float} {steps : Array Step} {reports : List Summary}
-    (h : checkEuler method count limits params initial steps = .ok reports) :
-    ∃ (exact : EulerParameters ℚ) (initialState : Array ℝ) (box : Array Dyadic) (rest : List Summary),
-      E1.value params.dx = some exact.dx ∧ E1.value params.gamma = some exact.gamma ∧
-      E1.value params.cfl = some exact.cfl ∧ E1.value params.cflMax = some exact.cflMax ∧
-      eulerMargin ≤ exact.dx ∧ 1 < exact.gamma ∧ 0 < exact.cfl ∧ exact.cfl ≤ exact.cflMax ∧
-      ArrayRel (fun w r => ∃ q : ℚ, E1.value w = some q ∧ (q : ℝ) = r) initial initialState ∧
-      Enclosed box initialState ∧ (∀ i (hi : i < box.size), box[i].lo = box[i].hi) ∧
-      reports = ⟨0, 0⟩ :: rest ∧
-      TraceSound (eulerAdapter method params exact) (eulerExact method exact.dx exact.gamma)
-        limits initial initialState box steps.toList rest := by
-  exact checkWithEulerSetup_sound (eulerAdapter method params)
-    (fun exact => eulerExact method exact.dx exact.gamma) (eulerAdapter_sound method params) h
 
 def eulerScopeReason (isEuler : Bool) (r : ReconstructionOption Float)
     (mesh : MeshOption Float) (method : TimeIntegrator) : Option String :=
@@ -361,23 +315,6 @@ theorem checkSharedEuler_rejection_iff (method : Method) (count : Nat)
       change check (sharedEulerAdapter method params exact) eulerPrecision count limits initial
         replacement = .error r
       exact check_firstRejection_iff.mpr (h.replaceSuffix positive size same)
-
-theorem sharedEulerAdapter_eq (method : Method) (native : EulerParameters Float) (exact : EulerParameters ℚ) :
-    sharedEulerAdapter method native exact = eulerAdapter method native exact := by
-  have enclose : sharedIntervalEulerStep method exact.dx exact.gamma = intervalEulerStep method exact.dx exact.gamma := by
-    funext dt box
-    simp only [sharedIntervalEulerStep, intervalEulerStep, sharedAuditedEulerStep_eq]
-  unfold sharedEulerAdapter eulerAdapter
-  simp only [sharedEulerStep_eq, enclose]
-
-theorem sharedEulerExact_eq (method : Method) (dx gamma dt : ℚ) (state : Array ℝ) :
-    sharedEulerExact method dx gamma dt state = eulerExact method dx gamma dt state := by
-  simp only [sharedEulerExact, sharedEulerStep_eq, eulerExact]
-
-theorem checkSharedEuler_eq (method : Method) (count : Nat) (limits : Limits) (params : EulerParameters Float)
-    (initial : Array Float) (steps : Array Step) :
-    checkSharedEuler method count limits params initial steps = checkEuler method count limits params initial steps := by
-  simp only [checkSharedEuler, checkEuler, sharedEulerAdapter_eq]
 
 private theorem sharedEulerAdapter_sound (method : Method) (native : EulerParameters Float)
     (exact : EulerParameters ℚ) :

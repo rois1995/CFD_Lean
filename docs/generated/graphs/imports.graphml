@@ -2246,12 +2246,6 @@
       <data key="node_module">benchmarks.E1DirectIntervalReplay</data>
       <data key="node_path">benchmarks/E1DirectIntervalReplay.lean</data>
     </node>
-    <node id="benchmarks.E1EulerIntervalReplay">
-      <data key="node_label">benchmarks.E1EulerIntervalReplay</data>
-      <data key="node_layer">Benchmarks</data>
-      <data key="node_module">benchmarks.E1EulerIntervalReplay</data>
-      <data key="node_path">benchmarks/E1EulerIntervalReplay.lean</data>
-    </node>
     <node id="benchmarks.E1GenericIntervalQualification">
       <data key="node_label">benchmarks.E1GenericIntervalQualification</data>
       <data key="node_layer">Benchmarks</data>
@@ -7567,16 +7561,6 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1DirectIntervalReplay" target="CFDLean.Exec.E1.SharedInterval">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="benchmarks.E1EulerIntervalReplay" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="benchmarks.E1EulerIntervalReplay" target="CFDLean.Exec.E1.Limiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

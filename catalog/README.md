@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1040 promised theorems, grouped by layer.
+1033 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 411 | 0 | 389 | 0 | 22 |
-| **Total** | 1040 | 17 | 800 | 30 | 193 |
+| Execution | 404 | 0 | 382 | 0 | 22 |
+| **Total** | 1033 | 17 | 793 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 830 |
+| FVM | 823 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -122,7 +122,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1M | accepted | 1 |
 | U3-E1I-B | accepted | 1 |
 | U3-E1I-M | accepted | 3 |
-| U3-E1E | accepted | 4 |
+| U3-E1E | accepted | 3 |
 | U3-E1W-B | accepted | 4 |
 | C1 | accepted | 19 |
 
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (411)
+## Execution (404)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -976,15 +976,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.sqrtInterval_encloses` | E1E-1 | FVM | accepted | The dyadic square-root operation encloses the real square root. |
 | `CFDLean.Exec.E1.Interval.evalSqrt_fits` | E1E-1 | FVM | accepted | The absorbing interval square-root callback refines real square root. |
 | `CFDLean.Exec.E1.Interval.auditEulerState_sound` | E1E-1 | FVM | accepted | A successful state audit proves the density and pressure floors for every enclosed state. |
-| `CFDLean.Exec.E1.Interval.eulerStage_admissible` | E1E-1 | FVM | accepted | Every exact state used in a successfully audited Forward Euler stage satisfies the floors. |
 | `CFDLean.Exec.E1.Interval.eulerSpeed_fits` | E1E-1 | FVM | accepted | The interval face dissipation speed encloses the real Euler Rusanov speed. |
 | `CFDLean.Exec.E1.Interval.firstOrderEuler_valid_irrelevant` | E1E-2 | FVM | accepted | The first-order uniform dispatch is independent of the validity callback. |
-| `CFDLean.Exec.E1.Interval.auditedEulerStep_eq` | E1E-2 | FVM | accepted | A successful audited FE or SSPRK3 evaluation invokes the original Euler dispatch. |
-| `CFDLean.Exec.E1.Interval.auditedEulerStep_fits` | E1E-2 | FVM | accepted | Successful audited dispatch encloses the exact-real Euler step. |
 | `CFDLean.Exec.E1.Interval.unpackEuler_packEuler` | E1E-2 | FVM | accepted | Packing and unpacking preserves every conserved cell component. |
 | `CFDLean.Exec.E1.Interval.packEuler_unpackEuler` | E1E-2 | FVM | accepted | A complete cell-major array of components round-trips exactly. |
-| `CFDLean.Exec.E1.Interval.eulerAdapter_sound` | E1E-2 | FVM | accepted | The Euler adapter encloses the exact step on its flattened component array. |
-| `CFDLean.Exec.E1.Interval.checkEuler_sound` | E1E-2 | FVM | accepted | An accepted trajectory binds all step words and bounds every component discrepancy. |
 | `CFDLean.Exec.E1.Interval.eulerScopeReason_none_iff` | E1E-3 | FVM | accepted | The resolved scope predicate selects uniform first-order Euler FE and SSPRK3. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_balance` | MD-BURGERS-2D-C | FVM | accepted | Closed residual balance and conservation of the volume-weighted amount. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.step_balance` | MD-BURGERS-2D-C | FVM | accepted | Closed residual balance and conservation of the volume-weighted amount. |
@@ -1100,7 +1095,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.sharedAuditedStep_eq` | U3-E1I-M-A | FVM | accepted | Shared tableau execution preserves the complete audited limiter result. |
 | `CFDLean.Exec.E1.Interval.sharedAuditedStep_fits` | U3-E1I-M-F | FVM | accepted | The shared audited limiter schedule encloses the same exact-real step. |
 | `CFDLean.Exec.E1.Interval.checkSharedMuscl_sound` | U3-E1I-M-B | FVM | accepted | Accepted shared MUSCL traces bind native words and bound the exact-real discrepancy at every prefix. |
-| `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_eq` | U3-E1E-A | FVM | accepted | Shared tableau execution preserves the complete audited Euler result. |
 | `CFDLean.Exec.E1.Interval.sharedEulerStage_admissible` | U3-E1E-D | FVM | accepted | A successful shared Euler stage certifies the original density and pressure floors. |
 | `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits` | U3-E1E-F | FVM | accepted | The shared audited Euler schedule encloses the same exact-real step. |
 | `CFDLean.Exec.E1.Interval.checkSharedEuler_sound` | U3-E1E-B | FVM | accepted | Accepted shared Euler traces bind native words and bound the exact-real component discrepancies at every prefix. |
@@ -1126,7 +1120,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.Qualification.checkedEuler_related` | KU5-L | FVM | accepted | Successful checked Forward Euler relates the collected interval field to the real step. |
 | `CFDLean.Exec.E1.Interval.Qualification.slots_related` | KU5-L | FVM | accepted | The shared FE and SSPRK3 evaluator relates each successful labelled slot. |
 | `CFDLean.Exec.E1.Interval.sharedEulerStep_compiled` | E1E-SHARED-COST | FVM | accepted | The compiled shared Euler schedule stores each stage without changing its result. |
-| `CFDLean.Exec.E1.Interval.checkSharedEuler_eq` | E1E-SHARED-REBIND | FVM | accepted | The shared Euler checker returns exactly the accepted checker outcome. |
 | `CFDLean.Exec.FV.Contracts.rusanov_zero` | C1-FACE | FVM | accepted | At zero face speed the executed transfer equals the central physical flux. |
 | `CFDLean.Exec.FV.Contracts.rusanov_face` | C1-FACE | FVM | accepted | The same executed Rusanov transfer supplies the left and right bar-state corrections. |
 | `CFDLean.Exec.FV.Contracts.rusanov_reverse` | C1-FACE | FVM | accepted | Reversing the orientation and exchanging traces negates the transfer under odd physical flux and symmetric speed. |

@@ -2612,13 +2612,6 @@
       "path": "benchmarks/E1DirectIntervalReplay.lean"
     },
     {
-      "id": "benchmarks.E1EulerIntervalReplay",
-      "label": "benchmarks.E1EulerIntervalReplay",
-      "module": "benchmarks.E1EulerIntervalReplay",
-      "layer": "Benchmarks",
-      "path": "benchmarks/E1EulerIntervalReplay.lean"
-    },
-    {
       "id": "benchmarks.E1GenericIntervalQualification",
       "label": "benchmarks.E1GenericIntervalQualification",
       "module": "benchmarks.E1GenericIntervalQualification",
@@ -9987,20 +9980,6 @@
     {
       "source": "benchmarks.E1DirectIntervalReplay",
       "target": "CFDLean.Exec.E1.SharedInterval",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "benchmarks.E1EulerIntervalReplay",
-      "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "benchmarks.E1EulerIntervalReplay",
-      "target": "CFDLean.Exec.E1.Limiter",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

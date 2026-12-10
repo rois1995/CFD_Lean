@@ -16,27 +16,6 @@ private def checked {ε α : Type} [Repr ε] (result : Except ε α) : IO α :=
   | .ok value => pure value
   | .error e => throw (IO.userError s!"unexpected rejection: {repr e}")
 
-private def timed {α : Type} (f : Unit → α) : IO (α × Nat) := do
-  let started ← IO.monoNanosNow
-  let result := f ()
-  return (result, (← IO.monoNanosNow) - started)
-
-private def compareTimed (method : Method) (count : Nat) (limits : Limits)
-    (params : EulerParameters Float) (initial : Array Float) (steps : Array Step) :
-    IO (Except Rejection (List Summary) × Nat × Nat) := do
-  let (legacy, legacyNs) ← timed fun _ => checkEuler method count limits params initial steps
-  let (shared, sharedNs) ← timed fun _ => checkSharedEuler method count limits params initial steps
-  match shared, legacy with
-  | .ok a, .ok b => require (decide (a = b)) "Euler summary mismatch"
-  | .error a, .error b => require (a.reason == b.reason && a.step == b.step) "Euler rejection mismatch"
-  | _, _ => throw (IO.userError "Euler verdict mismatch")
-  return (shared, legacyNs, sharedNs)
-
-private def compareCheckers (method : Method) (count : Nat) (limits : Limits)
-    (params : EulerParameters Float) (initial : Array Float) (steps : Array Step) :
-    IO (Except Rejection (List Summary)) := do
-  return (← compareTimed method count limits params initial steps).1
-
 private def reasonName (e : Failure) : String := ((reprStr e).splitOn ".").getLast!
 
 private def resultJson (result : Except Rejection (List Summary)) : Json :=
@@ -95,10 +74,7 @@ private def observe (method : Method) (params : EulerParameters Float) (initial 
   let mut old := initial
   let mut observed := #[]
   for dt in timesteps do
-    let legacy := packEuler (eulerStep .firstOrder method.eulerIntegrator (.uniform params.dx)
-      params.gamma Float.sqrt (fun _ => true) dt (unpackEuler old))
     let next := packEuler (sharedEulerStep method params.dx params.gamma Float.sqrt dt (unpackEuler old))
-    require (next.map Float.toBits == legacy.map Float.toBits) "Euler native word mismatch"
     observed := observed.push ⟨dt, next⟩
     old := next
   return observed
@@ -114,7 +90,7 @@ private def exactReplay (label : String) (method : Method) (initial : Array Floa
     (expected : Array ℚ) : IO Unit := do
   let params := uniform 0.25
   let observed ← observe method params initial timesteps
-  let result ← compareCheckers method observed.size eulerLimits params initial observed
+  let result := checkSharedEuler method observed.size eulerLimits params initial observed
   let summaries ← checked result
   require (summaries.length == observed.size + 1) "missing reported prefix"
   let adapter := sharedEulerAdapter method params ⟨1/4, 2, 1/100, 9/10⟩
@@ -171,7 +147,7 @@ private def rejectionControls : IO Unit := do
   let margin : Float := 1/16777216
   let atMargin := #[margin, 0, margin]
   let marginTrace ← observe .forwardEuler base atMargin #[dt]
-  let _ ← checked (← compareCheckers .forwardEuler 1 eulerLimits base atMargin marginTrace)
+  let _ ← checked (checkSharedEuler .forwardEuler 1 eulerLimits base atMargin marginTrace)
   let mixed ← checked (round 80 0 2)
   let one ← checked (singleton 1)
   let zero ← checked (singleton 0)
@@ -183,23 +159,16 @@ private def rejectionControls : IO Unit := do
   let half ← checked (singleton (1/2))
   let half' : Eval 80 := ⟨.ok half⟩
   let adverse := #[triple half' ⟨.ok zero⟩ half', triple two' ⟨.ok zero⟩ two']
-  let stage ← checked (auditedEulerStep .forwardEuler one' two' two' adverse)
-  let sharedStage ← checked (sharedAuditedEulerStep .forwardEuler one' two' two' adverse)
-  let a ← (packEuler stage).mapM (fun v => checked v.result)
-  let b ← (packEuler sharedStage).mapM (fun v => checked v.result)
-  require (a.map (fun d => (d.lo, d.hi)) == b.map (fun d => (d.lo, d.hi)))
-    "adverse stage values differ"
+  let stage ← checked (sharedAuditedEulerStep .forwardEuler one' two' two' adverse)
   let .error .invalidParameters := sharedAuditedEulerStep .ssprk3 one' two' two' adverse
     | throw (IO.userError "shared stage accepted an inadmissible input")
   let some q := stage[1]? | throw (IO.userError "missing adverse stage")
   let d ← checked (q 0).result
   require (d.hi < 0) "expected strictly negative intermediate density"
-  let .error .invalidParameters := auditedEulerStep .ssprk3 one' two' two' adverse
-    | throw (IO.userError "inadmissible SSP stage accepted")
   let vacuum := packEuler (Array.replicate 8 (triple (margin/2) 0 (margin/2)))
   for method in [Method.forwardEuler, .ssprk3] do
     let trace ← observe method base vacuum #[dt]
-    rejected (← compareCheckers method 1 eulerLimits base vacuum trace)
+    rejected (checkSharedEuler method 1 eulerLimits base vacuum trace)
       .invalidParameters 1
   let (params, waveDt, initial) := waveSetup 16 0.01
   let observed ← observe .ssprk3 params initial #[waveDt, waveDt]
@@ -207,24 +176,9 @@ private def rejectionControls : IO Unit := do
   let original := successor.output[2]!
   for (w, reason) in [(-original, Failure.wordBinding), (Float.ofBits 0x7ff0000000000000, .nonfinite)] do
     let damaged := observed.set! 1 { successor with output := successor.output.set! 2 w }
-    rejected (← compareCheckers .ssprk3 2 eulerLimits params initial damaged) reason 2
-  rejected (← compareCheckers .ssprk3 0 eulerLimits params initial #[]) .resourceLimit 0
-  rejected (← compareCheckers .ssprk3 2 eulerLimits { params with gamma := 1 } initial observed) .invalidParameters 0
-
-private def measureEuler : IO Unit := do
-  for (method, name, productionPrefix) in [(Method.forwardEuler, "fe", 19), (.ssprk3, "ssprk3", 11)] do
-    for (n, k, cfl) in ([(16, 8, 0.01), (64, 16, 0.01), (16, 24, 0.5)] : List (Nat × Nat × Float)) do
-      let (params, dt, initial) := waveSetup n cfl
-      let observed ← observe method params initial (Array.replicate k dt)
-      let (result, legacyNs, sharedNs) ← compareTimed method k eulerLimits params initial observed
-      if cfl == 0.5 then
-        let .error e := result | throw (IO.userError "expected qualification rejection")
-        require (e.reason == .widthBudget && e.step == productionPrefix) "incorrect qualification rejection"
-      else
-        let reports ← checked result
-        require (reports.length == k + 1) "missing qualification summary"
-      emitTrace s!"wave-{name}-{n}-{k}" (traceWords method params eulerLimits initial observed)
-        result (some (legacyNs, sharedNs))
+    rejected (checkSharedEuler .ssprk3 2 eulerLimits params initial damaged) reason 2
+  rejected (checkSharedEuler .ssprk3 0 eulerLimits params initial #[]) .resourceLimit 0
+  rejected (checkSharedEuler .ssprk3 2 eulerLimits { params with gamma := 1 } initial observed) .invalidParameters 0
 
 private def decodeWord (word : Nat) : IO Float := do
   require (word < 2^64) "recorded word exceeds binary64 width"
@@ -244,7 +198,7 @@ private def replayDriver (path : String) : IO Unit := do
   let limits := ⟨← decodeBudget input.widthBudget, ← decodeBudget input.errorBudget⟩
   let steps ← input.steps.mapM fun step => do
     return (⟨← decodeWord step.dt, ← step.output.mapM decodeWord⟩ : Step)
-  let result ← compareCheckers method input.count limits params initial steps
+  let result := checkSharedEuler method input.count limits params initial steps
   IO.println (resultJson result).compress
 
 private def controls : IO Unit := do
@@ -263,6 +217,5 @@ private def controls : IO Unit := do
 def main (args : List String) : IO Unit := do
   match args with
   | [] => controls
-  | ["--measure"] => controls; measureEuler
   | [path] => replayDriver path
-  | _ => throw (IO.userError "usage: e1SharedEulerIntervalReplay [--measure | driver-trace.json]")
+  | _ => throw (IO.userError "usage: e1SharedEulerIntervalReplay [driver-trace.json]")
