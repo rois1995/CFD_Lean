@@ -7,6 +7,12 @@ periodic first-order Burgers. The functional archive is the
 on `develop`. The [result map](CONTRACTS-C3-Burgers-checkers-results.json)
 pins the relevant source, toolchain, accepted statement types and replay inputs.
 
+## Principles compliance
+
+Apply [principles 2, 9, 11, 12 and 18](../roadmap/PRINCIPLES.md). Reuse the
+shared FV evaluator, tableau and checker arithmetic. Keep the historical
+artifacts reproducible and preserve the arithmetic order of the native path.
+
 ## Shared evaluator and crosswalk
 
 Use `FV1D.Compatibility.uniformBurgersFirstOrder` for the native and rational
@@ -55,7 +61,7 @@ theorem. The successor statement relates the output to the shared SSPRK3
 tableau with `uniformBurgersFirstOrder` and `axpby`. Retire the old
 `ssprk3StepArray` body and the old output theorem after all consumers migrate,
 keeping the original theorem and executable at the functional archive. FP3 native issuance requires its
-own run binding under the separate [FP3 contract](CONTRACTS-FP3-proposal.md).
+own run binding under the separate [FP3 contract](https://github.com/rois1995/CFD_Lean/blob/32c08ef/specifications/CONTRACTS-FP3-proposal.md).
 
 Retire the `eulerStepArray` body, its obsolete dispatch and the old-only proof
 and benchmark callers only after all of their other consumers are migrated.
