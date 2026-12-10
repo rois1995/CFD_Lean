@@ -3072,6 +3072,10 @@ def main(record_raw_types=False):
         subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_manifest_replay.py"),
                         str(ROOT / ".lake/build/bin/fv1d"), "--fp2"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py"),
+                        str(ROOT / ".lake/build/bin/fv1d"), revision], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
     result = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "KernelAudit.lean"],
                             env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (evidence / "kernel-inventory.log").write_text(result.stdout)
@@ -3084,6 +3088,12 @@ def main(record_raw_types=False):
             if row["kind"] != "theorem" or not row["root"] or row["unsafe"]:
                 raise ValueError(f"C3 shared checker comparison is absent from the trusted inventory: {name}")
     c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
+    c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"
+    c4_acceptance = "reviews/CONTRACTS/C4-Acceptance.md"
+    c4_reviewed = json.loads(git_blob(c4_accepted, "specifications/CONTRACTS-C4-results.json"))
+    c4_reviewed.update(status="accepted", accepted_revision=c4_accepted, acceptance_record=c4_acceptance)
+    if c4_results != c4_reviewed or c4_accepted.encode() not in read_source(c4_acceptance):
+        raise ValueError("C4 acceptance differs from the independently reviewed bindings")
     c4_names = [name for claim in c4_results["results"] for name in claim["declarations"]]
     if len(c4_names) != len(set(c4_names)) or set(c4_names) != c4_results["raw_type_sha256"].keys():
         raise ValueError("C4 claim bindings and theorem type pins differ")
@@ -3780,7 +3790,8 @@ open CFDLean.Exec.FV.Contracts.Certification
                                           "benchmarks/ReviewCases/fp2_fe_oracle.py"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
     files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C4Fixture.lean",
-                 "benchmarks/ReviewCases/c4_periodic_transport_oracle.py", "reviews/CONTRACTS/C4-Contract-Freeze.md"))
+                 "benchmarks/ReviewCases/c4_periodic_transport_oracle.py", "reviews/CONTRACTS/C4-Contract-Freeze.md",
+                 c4_acceptance))
     files.append(ROOT / "reviews/CONTRACTS/FP2-RUN-Contract-Freeze.md")
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,
@@ -3789,6 +3800,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in
                  (U5_SHADOW_SOURCES | U5_GENERIC_SOURCES) - HISTORICAL_CERTIFICATE_WORKFLOWS
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
+    files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
