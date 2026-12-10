@@ -37,6 +37,35 @@ private def coverage : IO Unit := do
           let _ ← IO.ofExcept (exactClaims path)
           unless collectionCapacity path none 4 none == 0 do throw (IO.userError "unrequested trace allocation")
 
+private def savedWordControl : IO Unit := do
+  let request ← IO.ofExcept (parseGuarantees
+    "{\"schema_version\":1,\"methods\":{\"burgers-dyadic\":{\"precision\":64,\"width_budget\":\"1/100000\",\"error_budget\":\"1/100000\"}}}".toUTF8)
+  let path : Path := ⟨.burgers, .firstOrder, .forwardEuler, .uniform (1/4)⟩
+  let initial : Array Float := #[-1, 0, 1, 0.5]
+  let dt : Float := 1/32
+  let step := E1.Interval.Method.sharedStep .forwardEuler (1/4) dt
+  let middle := step initial
+  let final := step middle
+  for corrupt in [false, true] do
+    let collector ← collectGuarantees path (some request) 4 (some 2) (1/8) 1 initial (fun x => [x]) none
+    collector.observe ⟨1, dt, dt, 1/8, false, initial, middle⟩
+    let input := if corrupt then middle.modify 0 (fun x => Float.ofBits (x.toBits ^^^ 1)) else middle
+    collector.observe ⟨2, 2*dt, dt, 1/8, true, input, final⟩
+    let claims ← collector.finish 2 []
+    let results ← IO.ofExcept (claims.getObjVal? "results")
+    let row ← IO.ofExcept (results.getObjVal? "burgers-dyadic")
+    let status ← IO.ofExcept (row.getObjValAs? String "status")
+    let prefixes ← IO.ofExcept (row.getObjValAs? (Array Json) "prefixes")
+    if corrupt then
+      let reason ← IO.ofExcept (row.getObjValAs? String "reason")
+      let index ← IO.ofExcept (row.getObjValAs? Nat "first_rejection")
+      unless status == "rejected" && reason == "word-binding" && index == 2 && prefixes.isEmpty do
+        throw (IO.userError "the manifest did not reject a changed saved word at prefix two")
+    else
+      unless status == "accepted" && prefixes.size == 3 do
+        throw (IO.userError "the unmodified two-step trajectory was not certified")
+
 #eval coverage
+#eval savedWordControl
 
 end CFDLean.Verification.ContractsRun
