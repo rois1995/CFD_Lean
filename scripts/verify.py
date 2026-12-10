@@ -3039,8 +3039,18 @@ def main(record_raw_types=False):
         # The trusted-statement bridges are not in the `CFDLean` umbrella; KernelAudit.lean imports them.
         bridges = [burgers_bridge(m) for m in BURGERS] + [JST1_SOLUTION]
         subprocess.run(["lake", "build"] + bridges, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
-        subprocess.run(["lake", "build", "fv1d", "CFDLean.Exec.FV.Contracts.APriori"], cwd=ROOT, env=env,
+        subprocess.run(["lake", "build", "fv1d", "CFDLean.Exec.FV.Contracts.APriori",
+                        "CFDLean.Exec.FV.Contracts.C4CFL"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
+        c4_fixture = subprocess.check_output(
+            ["lake", "env", "lean", "-DwarningAsError=true", "--run", "benchmarks/ReviewCases/C4Fixture.lean"],
+            cwd=ROOT, env=env, stderr=log)
+        c4_expected = subprocess.check_output(
+            [sys.executable, "benchmarks/ReviewCases/c4_periodic_transport_oracle.py"],
+            cwd=ROOT, env=env, stderr=log)
+        if json.loads(c4_fixture) != json.loads(c4_expected):
+            raise ValueError("C4 kernel fixtures differ from the independent rational oracle")
+        log.write(c4_fixture.decode())
         subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_manifest_replay.py"),
                         str(ROOT / ".lake/build/bin/fv1d"), "--fp2"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
@@ -3049,6 +3059,15 @@ def main(record_raw_types=False):
     (evidence / "kernel-inventory.log").write_text(result.stdout)
     result.check_returncode()
     rows = parse_axioms(result.stdout)
+    c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
+    c4_names = [name for claim in c4_results["results"] for name in claim["declarations"]]
+    if len(c4_names) != len(set(c4_names)) or set(c4_names) != c4_results["raw_type_sha256"].keys():
+        raise ValueError("C4 claim bindings and theorem type pins differ")
+    for name in c4_names:
+        row = rows[name]
+        if (row["kind"] != "theorem" or not row["root"] or row["unsafe"]
+                or hashlib.sha256(row["raw_type"].encode()).hexdigest() != c4_results["raw_type_sha256"][name]):
+            raise ValueError(f"C4 theorem differs from its reviewed type: {name}")
     modules = [json.loads(line.split("CFDLEAN_MODULES ", 1)[1])
                for line in result.stdout.splitlines() if "CFDLEAN_MODULES " in line]
     closures = [json.loads(line.split("CFDLEAN_CLOSURE ", 1)[1])
@@ -3736,6 +3755,8 @@ open CFDLean.Exec.FV.Contracts.Certification
                                           "benchmarks/ReviewCases/FP2FEFixture.lean",
                                           "benchmarks/ReviewCases/fp2_fe_oracle.py"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
+    files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C4Fixture.lean",
+                 "benchmarks/ReviewCases/c4_periodic_transport_oracle.py", "reviews/CONTRACTS/C4-Contract-Freeze.md"))
     files.append(ROOT / "reviews/CONTRACTS/FP2-RUN-Contract-Freeze.md")
     files.extend(ROOT / path for path in (U5_E1IB_REPLAY, u5_e1ib_replay.CONTROL, U5_E1IB_ACCEPTANCE,
                                           U5_E1IM_REPLAY, u5_e1im_replay.CONTROL, U5_E1IM_ACCEPTANCE, U5_E1WB_REPLAY,

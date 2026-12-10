@@ -13,7 +13,7 @@ The shared finite-volume kernel already assembles the spatial operator and the S
 
 - **C1/C1b** derive conservation, invariant domains, SSP and scalar TVD on concrete paths.
 - **C2** derives the guarantee manifest and composes a priori, dyadic-interval and shadow certification where witnesses exist.
-- **C3** retires a legacy body when its individual proof and replay obligations have a qualified successor.
+- **C3** completes the retirement of legacy implementations in the shared finite-volume migration inventory.
 - **C4/C5** extend the framework to a combined residual and, optionally, discrete entropy.
 
 ## 1. Goal
@@ -110,9 +110,27 @@ For a restart in a qualified domain, `RestartRadius.advance_sound` combines the 
 
 **C2 acceptance.** On one common Burgers FE fixture, qualify each method against the same discrete reference, norm and horizon. Check the a priori premises and each a posteriori bound independently. Bounds may differ. On a changed-limiter case, report precisely the guarantees justified by surviving witnesses. Preserve existing checker rejection semantics, native assumptions, serialization compatibility and applicable performance gates. Stage the new manifest alongside existing output until the crosswalk covers every existing path.
 
+### 5.3 Extension acceptance across block types
+
+Use the following substitutions through the shared assembly and its normal entry points. Cover each row with a concrete Lean fixture and a paired control. Reuse an existing fixture when it exercises the same extension boundary. Evaluate a compatible composed path against an independently specified result. Show which exact-real guarantees are inherited, state their hypotheses, and check which machine methods the manifest reports where it applies.
+
+| Block | Substitution and control |
+|---|---|
+| Limiter | Keep MUSCL and change minmod to van Leer. Use the actual limiter-dependent premises and check what happens to methods qualified for the previous path. |
+| Reconstruction | Replace first-order traces with MUSCL while keeping the model and flux. Exercise trace selection, preservation of balance and a control outside the reconstructed-step domain. |
+| Equation and physical model | Reuse the assembly and time scheme across advection, Burgers and Euler. Derive model-specific properties from the new capabilities and check an incompatible model/flux pairing. |
+| Numerical flux | Swap compatible scalar transfers on advection, such as upwind and Rusanov with a larger admissible speed. Check orientation and balance and exercise a missing stability witness. |
+| Mesh and boundary | Reuse the operator across supported uniform, graded, periodic or tagged mesh views where the model and reconstruction fit. Check weighted balance and the exterior-transfer obligation on a tagged boundary. |
+| Time discretization | Hold the spatial operator fixed across FE and SSPRK2/3. Derive the fully discrete results from FE and the tableau, and exercise a later-stage CFL failure. |
+| Residual terms | Add diffusion and a source in C4. Check the combined residual and balance and a timestep that fails the joint restriction. |
+
+Include a case with multiple substitutions and trace each inherited claim to its block witnesses and reusable composition theorem. Prove only the obligations introduced by each change, including the compatibility of the selected blocks. Record any path-specific bridge still needed to bind actual arithmetic or observations. For an unsupported method or an unmet premise, check the exact status or rejection the user receives. A native claim requires a theorem or checker for that backend and path. The matrix exercises each extension boundary without requiring the Cartesian product of all blocks.
+
 ## 6. Legacy retirement (C3)
 
-Start with the U4 inventory. For each candidate, identify dependent statements, challenges, exact and native replay, arithmetic order and consumers. Establish equivalence at the accepted hypotheses, or record the precise scientific or numerical change in a scoped amendment. Qualify a deterministic successor and keep the previous reference reproducibly replayable at its pinned revision. A certified tolerance and a byte-for-byte replay answer different acceptance questions. Changing a comparison rule, retiring an arithmetic profile or weakening a native guarantee needs an explicit disposition before removing its reference. A still-required body remains in the inventory with its reason. [U4 inventory](https://github.com/rois1995/CFD_Lean/blob/647c268/specifications/KERNEL-UNIFY-U4-proposal.md)
+Start with the U4 inventory. For each candidate, identify dependent statements, challenges, exact and native replay, arithmetic order and consumers. Establish equivalence at the accepted hypotheses, or record the precise scientific or numerical change in a scoped amendment. Qualify a deterministic successor and keep the previous reference reproducibly replayable at its pinned revision. A certified tolerance and a byte-for-byte replay answer different acceptance questions. Changing a comparison rule, retiring an arithmetic profile or weakening a native guarantee needs an explicit disposition before removing its reference. Track a still-required body with its remaining migration obligations. [U4 inventory](https://github.com/rois1995/CFD_Lean/blob/647c268/specifications/KERNEL-UNIFY-U4-proposal.md)
+
+C3 closes when every legacy numerical implementation in the shared finite-volume migration inventory has been retired from the active library. Migrate each driver, checker and proof consumer to its shared successor. Remove deprecated entry points, duplicate bodies and superseded arithmetic profiles after their consumers and accepted obligations have been migrated. Keep historical artifacts and reproducible reference replay at their pinned revisions. Verify that builds, public interfaces and current run paths have no dependency on the retired implementations. Keep active independent verification statements and comparators under their own contracts. The separate node-centred Euler/Roe line follows its own migration scope.
 
 ## 7. Composable residual (C4) and entropy (C5)
 
@@ -140,6 +158,12 @@ The implementer owns proposals and result maps, Lean proofs, bindings, regressio
 | **C2 · a priori** | (1) One-step binary64 FE defect and finiteness. (2) Domain retention and FE trajectory bound. (3) Bind the FE theorem to the manifest and compare the three methods on the common fixture. A following batch extends to SSPRK3 stage bounds, trajectory propagation and manifest coverage. | A usable quantitative bound under explicit premises, an out-of-domain control and an independent arithmetic control. Each separately qualified scope can be accepted as it closes. |
 | **C3 · per-path retirement** | Group candidates by shared dependencies. Freeze any required reference amendment before a production change or deletion. | Dependency and pin inventory, proof/equality witnesses, successor and historical replay, exact dispositions. |
 | **C4 and optional C5** | Open a batch when the concrete equation, residual or entropy statement is chosen. | The balances, timestep conditions and discrete inequalities of §7 for the selected scheme. |
+
+### Closure criteria
+
+Close CONTRACTS when the cross-block acceptance matrix in §5.3 is exercised, the required C4 results are accepted, and the shared finite-volume legacy inventory meets the C3 retirement criteria. C5 remains optional.
+
+Update the published [building-block documentation](../docs/index.md) as the contracts land. Keep contributor guides for adding an equation or physical model, a flux, a limiter, a reconstruction, a mesh or boundary rule, and a time integrator. Each guide should identify the Lean interface, local obligations, composition theorem, normal execution entry point, evidence and a rejection example. Update the residual guide when C4 lands. The [composable guarantees guide](../docs/concepts/composable-guarantees.md) must trace a concrete claim from block witnesses through the exact-real step, method eligibility and issued run evidence, including a change that invalidates a premise or makes a method unavailable. Check the links and build the documentation against the closing revision.
 
 ## 9. Decision for the first batch
 
