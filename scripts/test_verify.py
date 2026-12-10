@@ -18,7 +18,16 @@ class AuditChecks(unittest.TestCase):
     def test_c2m_driver_patch_rejects_archive_and_active_mutations(self):
         old = verify.git_blob(verify.E1E_REBIND_BASELINE, "FVMain.lean")
         live = verify.read_source("FVMain.lean")
+        from unittest.mock import patch
+        blob = verify.git_blob
+        archive = blob(verify.C2M_DRIVER_ARCHIVE, "FVMain.lean")
+        def changed_archive(revision, path):
+            if (revision, path) == (verify.C2M_DRIVER_ARCHIVE, "FVMain.lean"):
+                return archive.replace(b"private def integral", b"def integral", 1)
+            return blob(revision, path)
         self.assertTrue(verify.c2m_driver_live_match(old, live))
+        with patch.object(verify, "git_blob", changed_archive):
+            self.assertFalse(verify.c2m_driver_live_match(old, live))
         self.assertFalse(verify.c2m_driver_live_match(old.replace(b"import RunOutput", b"import Other", 1), live))
         self.assertFalse(verify.c2m_driver_live_match(old, live.replace(b"private def integral", b"def integral", 1)))
 
