@@ -1,0 +1,74 @@
+# C3 · Migrate the first-order Burgers checkers to shared FV
+
+The second C3 retirement group covers the rational single-step checker, the
+fixed-step propagation checker and the SSPRK3 trace checker for uniform
+periodic first-order Burgers. The functional archive is the
+[reviewed C3 inventory baseline](https://github.com/rois1995/CFD_Lean/tree/443ac2714e60dd429c91709a23d1754fec04d539)
+on `develop`. The [result map](CONTRACTS-C3-Burgers-checkers-results.json)
+pins the relevant source, toolchain, accepted statement types and replay inputs.
+
+## Shared evaluator and crosswalk
+
+Use `FV1D.Compatibility.uniformBurgersFirstOrder` for the native and rational
+Forward Euler steps. The existing `eulerStepArray_eqGeneric` proves equality
+with `eulerStepArray` for every array, width and timestep in the shared scalar
+model. Use its instances for `Float`, `ℚ` and `ℝ`. At the intermediate revision
+where both names exist, prove the following equalities on the whole results.
+
+| Operation | Exact comparison |
+| --- | --- |
+| `E1.checkStep` | Boolean equality for every input and budget, including failed decoding and invalid budgets. Keep the independent rational comparison and the original size, width, time and budget guards. |
+| `E1.Propagation.stepOK` and `E1.checkPropagation` | Equality of the word-binding Boolean and the whole optional list of exact prefix bounds. Preserve the rejected trace shapes and the zero prefix. |
+| `E1.SSPRK3.observe` | Equality of the complete structure, including the three FE outputs, two blends, timestep and budgets. Preserve the existing coefficient words and operation order. |
+| `E1.SSPRK3.stepOK` and `E1.SSPRK3.checkTrace` | Equality of the Boolean and the whole optional list of exact prefix bounds, including failure of any stage, shape, word or budget guard. |
+
+Factor the checker logic only where necessary to compare its two evaluators.
+Both intermediate paths use the same decoder, comparison, guards and prefix
+arithmetic. The live path retains only the shared evaluator. The existing
+entry points keep their names, inputs and result meanings during the migration.
+
+## Active proofs and retirement
+
+Prove the live cast and per-cell results directly for the shared step. Preserve
+the original norm, CFL, finiteness, initial data, domain and prefix hypotheses
+in the propagation and SSPRK3 soundness results. The historical statements
+whose types name the old numerical body require an explicit catalog disposition
+before that body can leave the active package. The result map lists the first
+affected theorem pins. Extend it to every affected consumer using the Lean
+inventory before changing any existing binding.
+
+The first implementation tranche migrates the checker and observation paths.
+`FVMain` must consume the shared observations and preserve the certificate
+schema, keys, labels, reasons and values. The shared SSPRK3 FE observation
+already supplies the data needed by `E1S`. FP3 native issuance requires its
+own run binding under the separate [FP3 contract](CONTRACTS-FP3-proposal.md).
+
+Retire the `eulerStepArray` body, its obsolete dispatch and the old-only proof
+and benchmark callers only after all of their other consumers are migrated.
+The legacy FV1D and indexed Euler reference paths have their own C3 inventory
+entries. The published reference artifacts and their original commands stay
+reproducible at the archive commit. The live verifier must keep historical
+type comparisons scoped to the exact archived declarations. Live theorem
+lookup and guarantee dispatch use the active inventory.
+
+## Replay and acceptance
+
+1. Reproduce the accepted one-step, fixed-step and SSPRK3 native replay from
+   their pinned checkout and toolchain. Compare returned values and rejected
+   controls against the live checker, including malformed trace shape, width or
+   timestep decoding, budget equality and over-budget rejection, and injected
+   word changes at a positive prefix.
+2. Run the existing `fv1d` E1/E1S end-to-end case files with both compiled
+   checkouts. Compare all recorded stage words, the coefficient words, exact
+   rational prefixes and rejection dispositions. Build and verify on the same
+   architecture and record executable digests, dependencies, compiler and
+   runtime. Treat the observed native equality separately from the Lean
+   arithmetic equality.
+3. Audit the live driver, checker and theorem closures. Before removing the old
+   numerical body, cover every remaining consumer and compare the reached live
+   expressions with the archive to detect a renamed or inlined copy. Run the
+   applicable existing compatibility, replay and performance gates.
+4. Review the shared executable crosswalk and the exact theorem bindings
+   before accepting the migration. Keep the full retirement gate open until
+   the old body, its deprecated production dispatch and its active proof
+   dependencies are gone.
