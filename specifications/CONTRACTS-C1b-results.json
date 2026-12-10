@@ -1,0 +1,57 @@
+{
+  "scope": "specifications/CONTRACTS-C1b-proposal.md",
+  "status": "frozen; implementation pending",
+  "baseline": "4b20f8b311896a75becb7ca8e96fe9d2ce4f1b3e",
+  "results": [
+    {
+      "id": "C1b-TRACE",
+      "claim": "Guarded uniform Euler minmod traces retain the mean and strict admissibility.",
+      "principles": [
+        3,
+        5,
+        7,
+        8,
+        11
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C1b-UPDATE",
+      "claim": "Two half-cell updates give exactly the assembled reconstructed mean update.",
+      "principles": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C1b-E",
+      "claim": "Euler minmod preserves strict admissibility under the two half-cell CFL bounds on selected traces.",
+      "principles": [
+        3,
+        5,
+        7,
+        8,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "C1b-TVD",
+      "claim": "Burgers MUSCL interval and TVD bounds transfer to the selected uniform and qualified graded update.",
+      "principles": [
+        3,
+        4,
+        7,
+        8,
+        16
+      ],
+      "declarations": []
+    }
+  ],
+  "freeze": "reviews/CONTRACTS/C1b-Contract-Freeze.md",
+  "reviewed_proposal_revision": "dfb5b956fc7682960c19d150facdf3f4a2109cc8"
+}
