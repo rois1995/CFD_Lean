@@ -23,19 +23,59 @@ private def checkStepWith
       compareStep budget (nativeStep dx dt old) (exactStep x t qs)
   | _, _, _ => false
 
-/-- Check the observed kernel result against a budget supplied independently of that result. -/
-def checkStep (dx dt : Float) (old : Array Float) (budget : ℚ) : Bool :=
-  checkStepWith eulerStepArray eulerStepArray dx dt old budget
+open FV1D.Compatibility
 
-open FV1D.Compatibility in
-/-- Check a shared Forward Euler step against the independently evaluated rational result. -/
-def sharedCheckStep (dx dt : Float) (old : Array Float) (budget : ℚ) : Bool :=
+/-- Check the shared Forward Euler result against a budget supplied independently of it. -/
+def checkStep (dx dt : Float) (old : Array Float) (budget : ℚ) : Bool :=
   checkStepWith uniformBurgersFirstOrder uniformBurgersFirstOrder dx dt old budget
 
-open FV1D.Compatibility in
+/-- The shared checker name from the migration crosswalk. -/
+def sharedCheckStep (dx dt : Float) (old : Array Float) (budget : ℚ) : Bool :=
+  checkStep dx dt old budget
+
 theorem sharedCheckStep_eq (dx dt : Float) (old : Array Float) (budget : ℚ) :
-    sharedCheckStep dx dt old budget = checkStep dx dt old budget := by
-  simp only [sharedCheckStep, checkStep, checkStepWith, eulerStepArray_eqGeneric]
+    sharedCheckStep dx dt old budget = checkStep dx dt old budget := rfl
+
+private theorem checkStepWith_sound
+    (nativeStep : Float → Float → Array Float → Array Float)
+    (exactStep : ℚ → ℚ → Array ℚ → Array ℚ) {dx dt : Float} {old : Array Float} {budget : ℚ}
+    (accepted : checkStepWith nativeStep exactStep dx dt old budget = true) :
+    ∃ x t qs, value dx = some x ∧ value dt = some t ∧ old.mapM value = some qs ∧
+      (0 < old.size ∧ 0 < x ∧ 0 ≤ t ∧ 0 ≤ budget) ∧
+      (nativeStep dx dt old).size = (exactStep x t qs).size ∧
+      ∀ i : Fin (exactStep x t qs).size, ∃ q : ℚ,
+        ((nativeStep dx dt old)[i.val]?.bind value) = some q ∧
+        |(q : ℝ) - (((exactStep x t qs)[i] : ℚ) : ℝ)| ≤ (budget : ℝ) := by
+  cases hx : value dx with
+  | none => simp [checkStepWith, hx] at accepted
+  | some x =>
+    cases ht : value dt with
+    | none => simp [checkStepWith, hx, ht] at accepted
+    | some t =>
+      cases hu : old.mapM value with
+      | none => simp [checkStepWith, hx, ht, hu] at accepted
+      | some qs =>
+        simp only [checkStepWith, hx, ht, hu, compareStep, Bool.and_eq_true, decide_eq_true_eq] at accepted
+        refine ⟨x, t, qs, rfl, rfl, rfl, accepted.1, accepted.2.1, ?_⟩
+        intro i
+        have h := accepted.2.2 i
+        cases hq : (nativeStep dx dt old)[i.val]?.bind value with
+        | none => simp [within, hq] at h
+        | some q =>
+          simp [within, hq] at h
+          exact ⟨q, rfl, by exact_mod_cast h⟩
+
+
+/-- Acceptance gives a finite observed value at every reference cell, within the requested real budget. -/
+theorem sharedCheckStep_sound {dx dt : Float} {old : Array Float} {budget : ℚ}
+    (accepted : sharedCheckStep dx dt old budget = true) :
+    ∃ x t qs, value dx = some x ∧ value dt = some t ∧ old.mapM value = some qs ∧
+      (0 < old.size ∧ 0 < x ∧ 0 ≤ t ∧ 0 ≤ budget) ∧
+      (uniformBurgersFirstOrder dx dt old).size = (uniformBurgersFirstOrder x t qs).size ∧
+      ∀ i : Fin (uniformBurgersFirstOrder x t qs).size, ∃ q : ℚ,
+        ((uniformBurgersFirstOrder dx dt old)[i.val]?.bind value) = some q ∧
+        |(q : ℝ) - (((uniformBurgersFirstOrder x t qs)[i] : ℚ) : ℝ)| ≤ (budget : ℝ) :=
+  checkStepWith_sound uniformBurgersFirstOrder uniformBurgersFirstOrder accepted
 
 /-- Acceptance gives a finite observed value at every reference cell, within the requested real budget. -/
 theorem checkStep_sound {dx dt : Float} {old : Array Float} {budget : ℚ}
@@ -46,24 +86,16 @@ theorem checkStep_sound {dx dt : Float} {old : Array Float} {budget : ℚ}
       ∀ i : Fin (eulerStepArray x t qs).size, ∃ q : ℚ,
         ((eulerStepArray dx dt old)[i.val]?.bind value) = some q ∧
         |(q : ℝ) - (((eulerStepArray x t qs)[i] : ℚ) : ℝ)| ≤ (budget : ℝ) := by
-  cases hx : value dx with
-  | none => simp [checkStep, checkStepWith, hx] at accepted
-  | some x =>
-    cases ht : value dt with
-    | none => simp [checkStep, checkStepWith, hx, ht] at accepted
-    | some t =>
-      cases hu : old.mapM value with
-      | none => simp [checkStep, checkStepWith, hx, ht, hu] at accepted
-      | some qs =>
-        simp only [checkStep, checkStepWith, hx, ht, hu, compareStep, Bool.and_eq_true, decide_eq_true_eq] at accepted
-        refine ⟨x, t, qs, rfl, rfl, rfl, accepted.1, accepted.2.1, ?_⟩
-        intro i
-        have h := accepted.2.2 i
-        cases hq : (eulerStepArray dx dt old)[i.val]?.bind value with
-        | none => simp [within, hq] at h
-        | some q =>
-          simp [within, hq] at h
-          exact ⟨q, rfl, by exact_mod_cast h⟩
+  obtain ⟨x, t, qs, hx, ht, hu, guards, size, cells⟩ := sharedCheckStep_sound accepted
+  have exactStep := eulerStepArray_eqGeneric x t qs
+  rw [← eulerStepArray_eqGeneric dx dt old] at size cells
+  let withinReference (ref : Array ℚ) : Prop :=
+    ∀ i : Fin ref.size, ∃ q : ℚ,
+      ((eulerStepArray dx dt old)[i.val]?.bind value) = some q ∧
+      |(q : ℝ) - (ref[i.val]'i.isLt : ℝ)| ≤ (budget : ℝ)
+  have checked : withinReference (uniformBurgersFirstOrder x t qs) := cells
+  exact ⟨x, t, qs, hx, ht, hu, guards, size.trans (congrArg Array.size exactStep).symm,
+    (congrArg withinReference exactStep).mpr checked⟩
 
 /-- Express the certificate directly against E0's real kernel at the decoded input values. -/
 theorem real_cell_bound {dx dt : Float} {old : Array Float} {budget x t : ℚ} {qs : Array ℚ}

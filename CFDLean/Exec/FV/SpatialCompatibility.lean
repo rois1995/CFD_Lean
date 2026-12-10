@@ -131,6 +131,14 @@ def uniformBurgersFirstOrder (dx dt : α) (u : Array α) : Array α :=
   Array.ofFn (Internal.periodicStep .uniformBurgers (fun _ : Fin u.size => dx) 0 legacyBurgers
     (scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 dt (fun i => u[i]))
 
+theorem uniformBurgersFirstOrder_apply (dx dt : α) (u : Array α) (i : Fin u.size) :
+    (uniformBurgersFirstOrder dx dt u)[i.val]'(by simp [uniformBurgersFirstOrder]) =
+      u[i] + dt * (-(Scalar.rusanov u[i] u[nextIdx i] -
+        Scalar.rusanov u[prevIdx i] u[i]) / dx) := by
+  simp only [uniformBurgersFirstOrder, Array.getElem_ofFn]
+  rw [uniformStep, nextOfPrevious]
+  rfl
+
 def uniformBurgersMUSCL (limit : α → α → α) (dx dt : α) (u : Array α) : Array α :=
   Array.ofFn (Internal.periodicStep .uniformBurgers (fun _ : Fin u.size => dx) 0 legacyBurgers
     (scalarComponents α) (Internal.muscl1D .uniformBurgers limit)
