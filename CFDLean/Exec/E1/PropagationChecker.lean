@@ -14,17 +14,15 @@ def stepOKWith (step : Float → Float → Array Float → Array Float)
     (dx dt : Float) (old next : Array Float) (b : ℚ) : Bool :=
   decide (next.map Float.toBits = (step dx dt old).map Float.toBits) && budgetOK dx dt old b
 
+open FV1D.Compatibility in
 def stepOK (dx dt : Float) (old next : Array Float) (b : ℚ) : Bool :=
-  stepOKWith eulerStepArray checkStep dx dt old next b
+  stepOKWith uniformBurgersFirstOrder checkStep dx dt old next b
 
-open FV1D.Compatibility in
 def sharedStepOK (dx dt : Float) (old next : Array Float) (b : ℚ) : Bool :=
-  stepOKWith uniformBurgersFirstOrder sharedCheckStep dx dt old next b
+  stepOK dx dt old next b
 
-open FV1D.Compatibility in
 theorem sharedPropagationStepOK_eq (dx dt : Float) (old next : Array Float) (b : ℚ) :
-    sharedStepOK dx dt old next b = stepOK dx dt old next b := by
-  simp only [sharedStepOK, stepOK, stepOKWith, sharedCheckStep_eq, eulerStepArray_eqGeneric]
+    sharedStepOK dx dt old next b = stepOK dx dt old next b := rfl
 
 def prefixBounds (dx : ℚ) (n : ℕ) (budgets : Array ℚ) : List ℚ :=
   budgets.toList.scanl (fun s b => s + (n : ℚ) * dx * b) 0
@@ -55,12 +53,9 @@ def checkPropagation (dx dt A : Float) (states : Array (Array Float))
 
 def sharedCheckPropagation (dx dt A : Float) (states : Array (Array Float))
     (budgets : Array ℚ) : Option (List ℚ) :=
-  checkPropagationWith sharedStepOK dx dt A states budgets
+  checkPropagation dx dt A states budgets
 
 theorem sharedCheckPropagation_eq (dx dt A : Float) (states : Array (Array Float)) (budgets : Array ℚ) :
-    sharedCheckPropagation dx dt A states budgets = checkPropagation dx dt A states budgets := by
-  have same : sharedStepOK = stepOK := funext fun dx => funext fun dt =>
-    funext fun old => funext fun next => funext fun budget => sharedPropagationStepOK_eq dx dt old next budget
-  simp only [sharedCheckPropagation, checkPropagation, same]
+    sharedCheckPropagation dx dt A states budgets = checkPropagation dx dt A states budgets := rfl
 
 end CFDLean.Exec.E1

@@ -1,4 +1,5 @@
 import CFDLean.Exec.E1.PropagationChecker
+import CFDLean.Exec.E1.SharedStep
 import CFDLean.Exec.Refinement
 import CFDLean.Schemes.Burgers.RusanovContraction
 
@@ -135,6 +136,7 @@ theorem prefixBounds_get {dx : ℚ} {n : ℕ} {budgets : Array ℚ}
         getElem!_pos budgets k hk', hc]
       ring
 
+open FV1D.Compatibility in
 /-- Successful checking binds every decoded prefix to the returned arithmetic enclosure. -/
 theorem checkPropagation_sound {dx dt A : Float} {states : Array (Array Float)}
     {budgets : Array ℚ} {bounds : List ℚ}
@@ -197,14 +199,14 @@ theorem checkPropagation_sound {dx dt A : Float} {states : Array (Array Float)}
             have hs := h.2 ⟨k, hk⟩
             simp only [stepOK, stepOKWith, Bool.and_eq_true, decide_eq_true_eq, Fin.getElem_fin] at hs
             have hwords := (Array.map_inj_right (fun _ _ hw => toBits_injective hw)).mp hs.1
-            have href := eulerStepArray_refines (x : ℝ) (t : ℝ) (rep k hk.le)
-            have hi : i.val < (eulerStepArray (x : ℝ) (t : ℝ) ((Q k).map fun q : ℚ => (q : ℝ))).size := by
+            have href := uniformBurgersFirstOrder_refines (x : ℝ) (t : ℝ) (rep k hk.le)
+            have hi : i.val < (uniformBurgersFirstOrder (x : ℝ) (t : ℝ) ((Q k).map fun q : ℚ => (q : ℝ))).size := by
               rw [href.1]
               exact i.isLt
-            have hget : (eulerStepArray (x : ℝ) (t : ℝ) ((Q k).map fun q : ℚ => (q : ℝ)))[i.val]? =
+            have hget : (uniformBurgersFirstOrder (x : ℝ) (t : ℝ) ((Q k).map fun q : ℚ => (q : ℝ)))[i.val]? =
                 some (eulerStep (finGrid n) (x : ℝ) (t : ℝ) (U k) i) :=
               getElem?_eq_some_iff.mpr ⟨hi, href.getElem_eq i.val hi i rfl⟩
-            obtain ⟨q, hq, herr⟩ := real_cell_bound hs.2 hx ht (facts k hk.le).1 _ _ hget
+            obtain ⟨q, hq, herr⟩ := real_shared_cell_bound hs.2 hx ht (facts k hk.le).1 _ _ hget
             rw [← hwords, decoded_entry (facts (k+1) hk).1] at hq
             have hindex : i.val < (Q (k+1)).size := by
               rw [(facts (k+1) hk).2.1]

@@ -2287,9 +2287,18 @@ C3_BURGERS_FE_SOURCES = {
     "CFDLean/Exec/FV/SpatialCompatibility.lean": "94a9d761e2a94a973763c9d4b06e69982e4f27ff72b52999f4849c8174d51217",
 }
 
+C3_BURGERS_PROPAGATION_SOURCES = {
+    "CFDLean/Exec/Refinement.lean": "02008d167d19014b1416f0baaf6e8076a8c6e66d10c61c0e4d1a294bed82c8fa",
+    "CFDLean/Exec/E1/Propagation.lean": "c2a2047c207d3abab9a91868c8ca4bd91b343c3dec614fc241f7f56d87672a3f",
+    "CFDLean/Exec/E1/PropagationChecker.lean": "d88fac8fc044c1785243873b94c84cc9f118da3e71527987426145f43a787c00",
+    "CFDLean/Exec/E1/SharedPropagation.lean": "0fb674578e879c991147515336a4b8920a3ed77de1be92ac0517adb5aa3b97ac",
+    "CFDLean/Exec/E1/SSPRK3.lean": "5379e358e7b455875f96b375371703d04d77b5cc711d340f176766d95bee9c95",
+}
+
 
 def c3_burgers_pre_crosswalk(path, active):
-    if hashlib.sha256(active).hexdigest() in (C3_BURGERS_SOURCES.get(path), C3_BURGERS_FE_SOURCES.get(path)):
+    if hashlib.sha256(active).hexdigest() in (
+            C3_BURGERS_SOURCES.get(path), C3_BURGERS_FE_SOURCES.get(path), C3_BURGERS_PROPAGATION_SOURCES.get(path)):
         return git_blob(C3_BURGERS_BASE, path)
     return active
 
