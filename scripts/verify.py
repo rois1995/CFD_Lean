@@ -3355,7 +3355,7 @@ def main(record_raw_types=False):
             if read_source(oracle) != git_blob(revision, oracle):
                 raise ValueError("E1M oracle differs from its pinned proposal revision")
             for path, digest in (reviewed["kernel_source_sha256"] | reviewed["e1_source_sha256"]).items():
-                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                if hashlib.sha256(certificate_source(path)).hexdigest() != digest:
                     raise ValueError(f"E1M source differs from its pinned revision: {path}")
             if record["status"] == "frozen":
                 if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
@@ -3387,7 +3387,7 @@ def main(record_raw_types=False):
                 raise ValueError("E1I-B oracle differs from its pinned proposal revision")
             pinned_sources = reviewed["kernel_source_sha256"] | reviewed["comparison_and_decoder_source_sha256"]
             for path, digest in pinned_sources.items():
-                if hashlib.sha256(c3_pre_proofs(path, read_source(path))).hexdigest() != digest:
+                if hashlib.sha256(certificate_source(path)).hexdigest() != digest:
                     raise ValueError(f"E1I-B source differs from its pinned revision: {path}")
             if record["status"] == "frozen":
                 if record != (reviewed | {"status": "frozen", "freeze_record": freeze}):
@@ -3430,7 +3430,7 @@ def main(record_raw_types=False):
             accepted = record["status"] == "accepted"
             for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
                 for path, digest in reviewed[group].items():
-                    source = c3_pre_proofs(path, read_source(path))
+                    source = certificate_source(path)
                     if accepted and path == "CFDLean/Exec/E1/DyadicInterval.lean":
                         constructor = b"  | undecidedSign\n"
                         preceding = b"  | endpointLimit | wordBinding | widthBudget | errorBudget\n"
@@ -3486,7 +3486,7 @@ def main(record_raw_types=False):
                     raise ValueError(f"E1E reviewed input differs from its pin: {path}")
             for group in ("kernel_source_sha256", "interval_baseline_sha256", "oracle_dependency_sha256"):
                 for path, digest in reviewed[group].items():
-                    if hashlib.sha256(c3_pre_proofs(path, read_source(path))).hexdigest() != digest:
+                    if hashlib.sha256(certificate_source(path)).hexdigest() != digest:
                         raise ValueError(f"E1E source differs from its pin: {path}")
             frozen = record["status"] == "frozen"
             for path, digest in reviewed["driver_baseline_sha256"].items():
