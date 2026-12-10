@@ -162,3 +162,5 @@ axiom outside `propext`, `Classical.choice` and `Quot.sound` (`check_audit.py`).
 -- FP2-RUN, pure checker with an explicit driver capture premise
 #check @CFDLeanFP.BurgersFE.manifest_sound
 #print axioms CFDLeanFP.BurgersFE.manifest_sound
+
+#print axioms CFDLeanFP.BurgersFE.blend_cell_finite
