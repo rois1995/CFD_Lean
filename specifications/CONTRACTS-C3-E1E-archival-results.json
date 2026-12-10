@@ -24,6 +24,36 @@
   ],
   "live_bindings": [
     {
+      "declaration": "CFDLean.Exec.E1.Interval.checkedSqrt_encloses",
+      "result": "E1E-1",
+      "raw_type_sha256": "b6c5d6d3e1daac303c48b8d552e7abfa1e78883e9c0642afb7d90a9159fe1672",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.sqrtInterval_encloses",
+      "result": "E1E-1",
+      "raw_type_sha256": "c6bff9ed32e2ecffd80b418735b0169d992159fee03afd272712bd8501f2e947",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.evalSqrt_fits",
+      "result": "E1E-1",
+      "raw_type_sha256": "d07726c60bc9e1ef7a13eeff588de3c77faefc81c3ca37eb9ee60e469811aa5f",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.auditEulerState_sound",
+      "result": "E1E-1",
+      "raw_type_sha256": "c5231867aae5b8b5f0728e4dfacd653de5925edb1890f8c9b48d172bd07ec7b8",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
+      "declaration": "CFDLean.Exec.E1.Interval.eulerSpeed_fits",
+      "result": "E1E-1",
+      "raw_type_sha256": "64857275c9af344ea36bf1cdff55894b642c5f22f40102cee0d2fe24fc2983e1",
+      "type_source": "34ee30775baa0a41d73f01f24f5ed03010ded06d"
+    },
+    {
       "declaration": "CFDLean.Exec.E1.Interval.unpackEuler_packEuler",
       "result": "E1E-2",
       "raw_type_sha256": "5eeee9febf63dab526e06a962c8548de831969bce2a3211ad85a9d2a9388581f",
@@ -143,10 +173,10 @@
   },
   "executable_closure": {
     "audit": "benchmarks/ReviewCases/C3EulerClosure.lean",
-    "audit_sha256": "58270ed0a86e7aa9c3190ec60aaefb60819c02bf65153c33a765deab6b68108d",
-    "constants": 1715,
-    "historical_sha256": "da01cabcf854be72a519e069e418918351891ab7da2fdb404b13cf8e44de291a",
-    "expected_live_sha256": "da01cabcf854be72a519e069e418918351891ab7da2fdb404b13cf8e44de291a"
+    "audit_sha256": "dc74a642bc8648c79c9622bfa5c76a137850a5ecbde9f48f154e7b74299c0fee",
+    "constants": 1908,
+    "historical_sha256": "8b9a31528af718f1185333f6d7f108af95592ed836658e56f2da6e02e35c36b3",
+    "expected_live_sha256": "8b9a31528af718f1185333f6d7f108af95592ed836658e56f2da6e02e35c36b3"
   },
   "archives": {
     "functional": {
@@ -170,5 +200,18 @@
     "maximum_ratio": "6/5",
     "samples_per_side_per_row": 2,
     "rows": 6
+  },
+  "corpus_sources": {
+    "benchmarks/E1EulerIntervalReplay.lean": "34ee30775baa0a41d73f01f24f5ed03010ded06d",
+    "benchmarks/E1SharedEulerIntervalReplay.lean": "34ee30775baa0a41d73f01f24f5ed03010ded06d",
+    "scripts/replay_e1_shared_euler_interval.py": "34ee30775baa0a41d73f01f24f5ed03010ded06d",
+    "evidence/E1/u4-helpers-e1e-native-replay.json": "34ee30775baa0a41d73f01f24f5ed03010ded06d",
+    "benchmarks/ReviewCases/c3_euler_archive_controls.json": "this archival specification"
+  },
+  "live_toolchain": {
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "frozen_shared_fv_lake_manifest_sha256": "15607fa372b965d83bd80517c694e8dddf7ea9841212572e828ca8814c9f0f06",
+    "post_fp2_lake_manifest_sha256": "08dde1bf0521d4b49e686c20f1310f113b231ff26b985c60a0b52c9a4f645a3a",
+    "post_fp2_manifest_source": "4ae62996aefde7b05dbe8cff9bb989d99d3c9f13"
   }
 }
