@@ -1964,6 +1964,12 @@
       <data key="node_module">CFDLean.Verification.ContractsDyadic</data>
       <data key="node_path">CFDLean/Verification/ContractsDyadic.lean</data>
     </node>
+    <node id="CFDLean.Verification.ContractsFluxControl">
+      <data key="node_label">CFDLean.Verification.ContractsFluxControl</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsFluxControl</data>
+      <data key="node_path">CFDLean/Verification/ContractsFluxControl.lean</data>
+    </node>
     <node id="CFDLean.Verification.ContractsGeometry">
       <data key="node_label">CFDLean.Verification.ContractsGeometry</data>
       <data key="node_layer">Verification</data>
@@ -5811,6 +5817,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Verification.ContractsDyadic" target="CFDLean.Exec.FV.Contracts.DyadicEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsFluxControl" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsFluxControl" target="CFDLean.Exec.FV.Instances.Advection">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>

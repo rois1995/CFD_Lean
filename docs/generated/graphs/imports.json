@@ -2283,6 +2283,13 @@
       "path": "CFDLean/Verification/ContractsDyadic.lean"
     },
     {
+      "id": "CFDLean.Verification.ContractsFluxControl",
+      "label": "CFDLean.Verification.ContractsFluxControl",
+      "module": "CFDLean.Verification.ContractsFluxControl",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsFluxControl.lean"
+    },
+    {
       "id": "CFDLean.Verification.ContractsGeometry",
       "label": "CFDLean.Verification.ContractsGeometry",
       "module": "CFDLean.Verification.ContractsGeometry",
@@ -7530,6 +7537,20 @@
     {
       "source": "CFDLean.Verification.ContractsDyadic",
       "target": "CFDLean.Exec.FV.Contracts.DyadicEvidence",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.ContractsFluxControl",
+      "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.ContractsFluxControl",
+      "target": "CFDLean.Exec.FV.Instances.Advection",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
