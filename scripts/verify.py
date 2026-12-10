@@ -1075,6 +1075,7 @@ C3_INDEXED_TRANSFER_SOURCES = {
     "CFDLean/Exec/Euler2DRefinement.lean": "ead64c30ab79d9bdafe288ce2f4d9886ba84613047a576cb3850354264af821d",
     "CFDLean/Exec/FV/Fixed2DCompatibility.lean": "9eb5946f70745de8f8167630b64f557f0428ac930065d788730dc179b9698627",
 }
+C3_INDEXED_TRANSFER_ARCHIVE = "6c152fb928e5e8174b06a8237b97d0cf05723d55"
 
 
 def fv_materialize_live_match(path, expected, active):
@@ -1082,6 +1083,9 @@ def fv_materialize_live_match(path, expected, active):
         return False
     digest = hashlib.sha256(active).hexdigest()
     if path == "CFDLean/Exec/FV/Fixed2DCompatibility.lean":
+        archived = git_blob(C3_INDEXED_TRANSFER_ARCHIVE, path)
+        if hashlib.sha256(archived).hexdigest() != FV_MATERIALIZE_PINS[path]:
+            return False
         return (digest == C3_INDEXED_TRANSFER_SOURCES[path]
                 and all(hashlib.sha256(read_source(name)).hexdigest() == pin
                         for name, pin in C3_INDEXED_TRANSFER_SOURCES.items()))
@@ -3068,7 +3072,7 @@ def main(record_raw_types=False):
         # The trusted-statement bridges are not in the `CFDLean` umbrella; KernelAudit.lean imports them.
         bridges = [burgers_bridge(m) for m in BURGERS] + [JST1_SOLUTION]
         subprocess.run(["lake", "build"] + bridges, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
-        subprocess.run(["lake", "build", "fv1d", "CFDLean.Exec.FV.Contracts.APriori",
+        subprocess.run(["lake", "build", "fv1d", "+FV2Main:olean", "CFDLean.Exec.FV.Contracts.APriori",
                         "CFDLean.Exec.FV.Contracts.C4CFL"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
         c4_fixture = subprocess.check_output(
