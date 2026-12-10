@@ -124,7 +124,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1I-M | accepted | 3 |
 | U3-E1E | accepted | 4 |
 | U3-E1W-B | accepted | 4 |
-| C1 | pending | 19 |
+| C1 | accepted | 19 |
 
 ## Foundations (12)
 
@@ -1127,38 +1127,38 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.Qualification.slots_related` | KU5-L | FVM | accepted | The shared FE and SSPRK3 evaluator relates each successful labelled slot. |
 | `CFDLean.Exec.E1.Interval.sharedEulerStep_compiled` | E1E-SHARED-COST | FVM | accepted | The compiled shared Euler schedule stores each stage without changing its result. |
 | `CFDLean.Exec.E1.Interval.checkSharedEuler_eq` | E1E-SHARED-REBIND | FVM | accepted | The shared Euler checker returns exactly the accepted checker outcome. |
-| `CFDLean.Exec.FV.Contracts.rusanov_zero` | C1-FACE | FVM | pending | At zero face speed the executed transfer equals the central physical flux. |
-| `CFDLean.Exec.FV.Contracts.rusanov_face` | C1-FACE | FVM | pending | The same executed Rusanov transfer supplies the left and right bar-state corrections. |
-| `CFDLean.Exec.FV.Contracts.rusanov_reverse` | C1-FACE | FVM | pending | Reversing the orientation and exchanging traces negates the transfer under odd physical flux and symmetric speed. |
-| `CFDLean.Exec.FV.Contracts.advance_firstOrder` | C1-FE | FVM | pending | The selected first-order traces give the two-neighbour update of the assembled periodic step. |
-| `CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition` | C1-FE | FVM | pending | A convex decomposition with nonnegative unit-sum weights places the actual updated cell in the domain. |
-| `CFDLean.Exec.FV.Contracts.advance_rusanov_mem` | C1-FE | FVM | pending | The two incident bar states and the local face-sum CFL preserve a convex domain for the periodic Rusanov update. |
-| `CFDLean.Exec.FV.Contracts.burgers_bounds` | C1-B | FVM | pending | The selected periodic Burgers step preserves the old interval under the non-strict per-interface CFL. |
-| `CFDLean.Exec.FV.Contracts.burgers_step_bounds` | C1-B | FVM | pending | The shared update recovers the original ZMod Burgers bounds with the accepted quantified type. |
-| `CFDLean.Exec.FV.Contracts.burgers_profile_eq` | C1-B | FVM | pending | The real uniform driver profile and the unit-area canonical update agree on every sampled periodic field. |
-| `CFDLean.Exec.FV.Contracts.burgers_balance` | C1-BAL | FVM | pending | The selected Burgers update preserves the volume-weighted state and its linear observations. |
-| `CFDLean.Exec.FV.Contracts.euler_split_update` | C1-E | FVM | pending | The actual real Euler step splits into the center, incoming positive and outgoing negative flux states. |
-| `CFDLean.Exec.FV.Contracts.euler_admissible` | C1-E | FVM | pending | Strict Euler admissibility survives the selected first-order FV update under the adjacent-rate CFL with factor two. |
-| `CFDLean.Exec.FV.Contracts.euler_step_admissible` | C1-E | FVM | pending | The shared update recovers the accepted FVP-P statement on conservative states and the periodic ZMod grid. |
-| `CFDLean.Exec.FV.Contracts.euler_profile_eq` | C1-E | FVM | pending | The canonical exact-real update agrees with the existing first-order Euler profile on admissible sampled states. |
-| `CFDLean.Exec.FV.Contracts.euler_balance` | C1-BAL | FVM | pending | The selected Euler update preserves the volume-weighted state and every linear component observation. |
-| `CFDLean.Exec.FV.Contracts.ssprk2_mem` | C1-SSP | FVM | pending | The autonomous SSPRK2 tableau preserves a convex domain when the FE condition holds at both actual inputs. |
-| `CFDLean.Exec.FV.Contracts.ssprk3_mem` | C1-SSP | FVM | pending | The autonomous SSPRK3 tableau preserves a convex domain when the FE condition also holds at the blended third input. |
-| `CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible` | C1-SSP | FVM | pending | The selected real Euler periodic SSPRK2 update preserves strict admissibility with both local CFL checks. |
-| `CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible` | C1-SSP | FVM | pending | The selected real Euler periodic SSPRK3 update preserves strict admissibility with three recomputed local CFL checks. |
-| `CFDLean.Exec.FV.Contracts.euler_minmod_selected` | C1b-TRACE | FVM | pending | The guarded canonical Euler minmod trace equals the selected FVT side on a uniform line. |
-| `CFDLean.Exec.FV.Contracts.euler_minmod_profile_pair` | C1b-TRACE | FVM | pending | The uniform FV1D Euler minmod profile returns the FVT selected pair. |
-| `CFDLean.Exec.FV.Contracts.euler_minmod_trace_domain` | C1b-TRACE | FVM | pending | Both canonical Euler minmod traces of an admissible mean are admissible and average to that mean. |
-| `CFDLean.Exec.FV.Contracts.euler_minmod_profile_domain` | C1b-TRACE | FVM | pending | Both uniform FV1D Euler minmod traces of an admissible mean are admissible and average to that mean. |
-| `CFDLean.Exec.FV.Contracts.advance_reconstructed_cell` | C1b-UPDATE | FVM | pending | The executed periodic scatter uses the four selected traces on the two external faces. |
-| `CFDLean.Exec.FV.Contracts.advance_reconstructed_halves` | C1b-UPDATE | FVM | pending | Two half-width updates with one common internal transfer give exactly the assembled mean update. |
-| `CFDLean.Exec.FV.Contracts.advance_reconstructed_mem` | C1b-UPDATE | FVM | pending | A convex domain contains the reconstructed mean update when it contains both subcell updates. |
-| `CFDLean.Exec.FV.Contracts.euler_minmod_step_profile` | C1b-E | FVM | pending | The canonical real Euler minmod update agrees in every cell with the uniform FV1D driver profile. |
-| `CFDLean.Exec.FV.Contracts.euler_minmod_admissible` | C1b-E | FVM | pending | The two CFL bounds on selected traces imply strict updated Euler admissibility via C1 on the doubled line. |
-| `CFDLean.Exec.FV.Contracts.euler_minmod_profile_admissible` | C1b-E | FVM | pending | Every updated mean of the uniform FV1D Euler minmod profile has strictly positive density and pressure under the two half-cell CFLs. |
-| `CFDLean.Exec.FV.Contracts.uniform_muscl_profile` | C1b-TVD | FVM | pending | The shared uniform Burgers MUSCL output samples the accepted periodic Rusanov step. |
-| `CFDLean.Exec.FV.Contracts.graded_muscl_profile` | C1b-TVD | FVM | pending | The graded shared Burgers profile samples the accepted nonuniform step with its selected limiter. |
-| `CFDLean.Exec.FV.Contracts.uniform_muscl_stable` | C1b-TVD | FVM | pending | A proved slope bound and uniform CFL imply array interval preservation and non-increasing total variation. |
-| `CFDLean.Exec.FV.Contracts.graded_muscl_stable` | C1b-TVD | FVM | pending | A proved slope bound, graded mesh ratio and cell CFL imply array interval preservation and non-increasing total variation. |
-| `CFDLean.Exec.FV.Contracts.uniform_minmod_stable` | C1b-TVD | FVM | pending | Uniform minmod at θ = 1 preserves the array bounds and total variation inequality under the factor-six CFL. |
-| `CFDLean.Exec.FV.Contracts.graded_minmod_stable` | C1b-TVD | FVM | pending | On positive graded widths the minmod slope at θ = 1 preserves array bounds and the total variation inequality under the factor-eight CFL. |
+| `CFDLean.Exec.FV.Contracts.rusanov_zero` | C1-FACE | FVM | accepted | At zero face speed the executed transfer equals the central physical flux. |
+| `CFDLean.Exec.FV.Contracts.rusanov_face` | C1-FACE | FVM | accepted | The same executed Rusanov transfer supplies the left and right bar-state corrections. |
+| `CFDLean.Exec.FV.Contracts.rusanov_reverse` | C1-FACE | FVM | accepted | Reversing the orientation and exchanging traces negates the transfer under odd physical flux and symmetric speed. |
+| `CFDLean.Exec.FV.Contracts.advance_firstOrder` | C1-FE | FVM | accepted | The selected first-order traces give the two-neighbour update of the assembled periodic step. |
+| `CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition` | C1-FE | FVM | accepted | A convex decomposition with nonnegative unit-sum weights places the actual updated cell in the domain. |
+| `CFDLean.Exec.FV.Contracts.advance_rusanov_mem` | C1-FE | FVM | accepted | The two incident bar states and the local face-sum CFL preserve a convex domain for the periodic Rusanov update. |
+| `CFDLean.Exec.FV.Contracts.burgers_bounds` | C1-B | FVM | accepted | The selected periodic Burgers step preserves the old interval under the non-strict per-interface CFL. |
+| `CFDLean.Exec.FV.Contracts.burgers_step_bounds` | C1-B | FVM | accepted | The shared update recovers the original ZMod Burgers bounds with the accepted quantified type. |
+| `CFDLean.Exec.FV.Contracts.burgers_profile_eq` | C1-B | FVM | accepted | The real uniform driver profile and the unit-area canonical update agree on every sampled periodic field. |
+| `CFDLean.Exec.FV.Contracts.burgers_balance` | C1-BAL | FVM | accepted | The selected Burgers update preserves the volume-weighted state and its linear observations. |
+| `CFDLean.Exec.FV.Contracts.euler_split_update` | C1-E | FVM | accepted | The actual real Euler step splits into the center, incoming positive and outgoing negative flux states. |
+| `CFDLean.Exec.FV.Contracts.euler_admissible` | C1-E | FVM | accepted | Strict Euler admissibility survives the selected first-order FV update under the adjacent-rate CFL with factor two. |
+| `CFDLean.Exec.FV.Contracts.euler_step_admissible` | C1-E | FVM | accepted | The shared update recovers the accepted FVP-P statement on conservative states and the periodic ZMod grid. |
+| `CFDLean.Exec.FV.Contracts.euler_profile_eq` | C1-E | FVM | accepted | The canonical exact-real update agrees with the existing first-order Euler profile on admissible sampled states. |
+| `CFDLean.Exec.FV.Contracts.euler_balance` | C1-BAL | FVM | accepted | The selected Euler update preserves the volume-weighted state and every linear component observation. |
+| `CFDLean.Exec.FV.Contracts.ssprk2_mem` | C1-SSP | FVM | accepted | The autonomous SSPRK2 tableau preserves a convex domain when the FE condition holds at both actual inputs. |
+| `CFDLean.Exec.FV.Contracts.ssprk3_mem` | C1-SSP | FVM | accepted | The autonomous SSPRK3 tableau preserves a convex domain when the FE condition also holds at the blended third input. |
+| `CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible` | C1-SSP | FVM | accepted | The selected real Euler periodic SSPRK2 update preserves strict admissibility with both local CFL checks. |
+| `CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible` | C1-SSP | FVM | accepted | The selected real Euler periodic SSPRK3 update preserves strict admissibility with three recomputed local CFL checks. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_selected` | C1b-TRACE | FVM | accepted | The guarded canonical Euler minmod trace equals the selected FVT side on a uniform line. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_profile_pair` | C1b-TRACE | FVM | accepted | The uniform FV1D Euler minmod profile returns the FVT selected pair. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_trace_domain` | C1b-TRACE | FVM | accepted | Both canonical Euler minmod traces of an admissible mean are admissible and average to that mean. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_profile_domain` | C1b-TRACE | FVM | accepted | Both uniform FV1D Euler minmod traces of an admissible mean are admissible and average to that mean. |
+| `CFDLean.Exec.FV.Contracts.advance_reconstructed_cell` | C1b-UPDATE | FVM | accepted | The executed periodic scatter uses the four selected traces on the two external faces. |
+| `CFDLean.Exec.FV.Contracts.advance_reconstructed_halves` | C1b-UPDATE | FVM | accepted | Two half-width updates with one common internal transfer give exactly the assembled mean update. |
+| `CFDLean.Exec.FV.Contracts.advance_reconstructed_mem` | C1b-UPDATE | FVM | accepted | A convex domain contains the reconstructed mean update when it contains both subcell updates. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_step_profile` | C1b-E | FVM | accepted | The canonical real Euler minmod update agrees in every cell with the uniform FV1D driver profile. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_admissible` | C1b-E | FVM | accepted | The two CFL bounds on selected traces imply strict updated Euler admissibility via C1 on the doubled line. |
+| `CFDLean.Exec.FV.Contracts.euler_minmod_profile_admissible` | C1b-E | FVM | accepted | Every updated mean of the uniform FV1D Euler minmod profile has strictly positive density and pressure under the two half-cell CFLs. |
+| `CFDLean.Exec.FV.Contracts.uniform_muscl_profile` | C1b-TVD | FVM | accepted | The shared uniform Burgers MUSCL output samples the accepted periodic Rusanov step. |
+| `CFDLean.Exec.FV.Contracts.graded_muscl_profile` | C1b-TVD | FVM | accepted | The graded shared Burgers profile samples the accepted nonuniform step with its selected limiter. |
+| `CFDLean.Exec.FV.Contracts.uniform_muscl_stable` | C1b-TVD | FVM | accepted | A proved slope bound and uniform CFL imply array interval preservation and non-increasing total variation. |
+| `CFDLean.Exec.FV.Contracts.graded_muscl_stable` | C1b-TVD | FVM | accepted | A proved slope bound, graded mesh ratio and cell CFL imply array interval preservation and non-increasing total variation. |
+| `CFDLean.Exec.FV.Contracts.uniform_minmod_stable` | C1b-TVD | FVM | accepted | Uniform minmod at θ = 1 preserves the array bounds and total variation inequality under the factor-six CFL. |
+| `CFDLean.Exec.FV.Contracts.graded_minmod_stable` | C1b-TVD | FVM | accepted | On positive graded widths the minmod slope at θ = 1 preserves array bounds and the total variation inequality under the factor-eight CFL. |
