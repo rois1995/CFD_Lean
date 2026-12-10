@@ -196,6 +196,13 @@ jobs:
         # also after a fixture failure: the fixtures read the committed evidence, which is stale in a PR with new results
         if: ${{ !cancelled() && steps.docs.outputs.only != 'true' && (success() || steps.fixtures.outcome == 'failure') }}
         run: PATH="$HOME/.elan/bin:$PATH" python3 scripts/verify.py
+      - name: Upload compiled contract replay output
+        if: ${{ !inputs.release && steps.docs.outputs.only != 'true' && steps.verify.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: compiled-contract-replay-log
+          path: evidence/build.log
+          if-no-files-found: error
       - name: Committed evidence equals regenerated evidence
         id: evidence
         if: steps.docs.outputs.only != 'true'
