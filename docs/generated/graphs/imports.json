@@ -505,6 +505,20 @@
       "path": "CFDLean/Exec/FV/CellRates.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "label": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/InvariantDomain.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "label": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Rusanov.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.EulerCompatibility",
       "label": "CFDLean.Exec.FV.EulerCompatibility",
       "module": "CFDLean.Exec.FV.EulerCompatibility",
@@ -2050,6 +2064,13 @@
       "module": "CFDLean.Verification.BurgersE0cVerify",
       "layer": "Verification",
       "path": "CFDLean/Verification/BurgersE0cVerify.lean"
+    },
+    {
+      "id": "CFDLean.Verification.ContractsC1",
+      "label": "CFDLean.Verification.ContractsC1",
+      "module": "CFDLean.Verification.ContractsC1",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsC1.lean"
     },
     {
       "id": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
@@ -3609,6 +3630,34 @@
     },
     {
       "source": "CFDLean.Exec.FV.CellRates",
+      "target": "CFDLean.Exec.FV.Kernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "target": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "target": "CFDLean.Exec.FV.PeriodicConservation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "target": "CFDLean.Exec.NonuniformRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Rusanov",
       "target": "CFDLean.Exec.FV.Kernel",
       "kind": "import",
       "source_layer": "Exec",
@@ -6912,6 +6961,13 @@
       "target_layer": "Verification"
     },
     {
+      "source": "CFDLean.Verification.ContractsC1",
+      "target": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "target": "CFDLean.Exec.FV1D",
       "kind": "import",
@@ -9126,6 +9182,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.BurgersE0cVerify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsC1",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"

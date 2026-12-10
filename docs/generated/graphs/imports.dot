@@ -71,6 +71,8 @@ digraph {
   "CFDLean.Exec.EulerTraces" [label="CFDLean.Exec.EulerTraces", layer="Exec", module="CFDLean.Exec.EulerTraces", path="CFDLean/Exec/EulerTraces.lean"];
   "CFDLean.Exec.FV.AdvectionRefinement" [label="CFDLean.Exec.FV.AdvectionRefinement", layer="Exec", module="CFDLean.Exec.FV.AdvectionRefinement", path="CFDLean/Exec/FV/AdvectionRefinement.lean"];
   "CFDLean.Exec.FV.CellRates" [label="CFDLean.Exec.FV.CellRates", layer="Exec", module="CFDLean.Exec.FV.CellRates", path="CFDLean/Exec/FV/CellRates.lean"];
+  "CFDLean.Exec.FV.Contracts.InvariantDomain" [label="CFDLean.Exec.FV.Contracts.InvariantDomain", layer="Exec", module="CFDLean.Exec.FV.Contracts.InvariantDomain", path="CFDLean/Exec/FV/Contracts/InvariantDomain.lean"];
+  "CFDLean.Exec.FV.Contracts.Rusanov" [label="CFDLean.Exec.FV.Contracts.Rusanov", layer="Exec", module="CFDLean.Exec.FV.Contracts.Rusanov", path="CFDLean/Exec/FV/Contracts/Rusanov.lean"];
   "CFDLean.Exec.FV.EulerCompatibility" [label="CFDLean.Exec.FV.EulerCompatibility", layer="Exec", module="CFDLean.Exec.FV.EulerCompatibility", path="CFDLean/Exec/FV/EulerCompatibility.lean"];
   "CFDLean.Exec.FV.Fixed2DCompatibility" [label="CFDLean.Exec.FV.Fixed2DCompatibility", layer="Exec", module="CFDLean.Exec.FV.Fixed2DCompatibility", path="CFDLean/Exec/FV/Fixed2DCompatibility.lean"];
   "CFDLean.Exec.FV.Indexed2D" [label="CFDLean.Exec.FV.Indexed2D", layer="Exec", module="CFDLean.Exec.FV.Indexed2D", path="CFDLean/Exec/FV/Indexed2D.lean"];
@@ -292,6 +294,7 @@ digraph {
   "CFDLean.Verification.BurgersE0bVerify" [label="CFDLean.Verification.BurgersE0bVerify", layer="Verification", module="CFDLean.Verification.BurgersE0bVerify", path="CFDLean/Verification/BurgersE0bVerify.lean"];
   "CFDLean.Verification.BurgersE0cChallenge" [label="CFDLean.Verification.BurgersE0cChallenge", layer="Verification", module="CFDLean.Verification.BurgersE0cChallenge", path="CFDLean/Verification/BurgersE0cChallenge.lean"];
   "CFDLean.Verification.BurgersE0cVerify" [label="CFDLean.Verification.BurgersE0cVerify", layer="Verification", module="CFDLean.Verification.BurgersE0cVerify", path="CFDLean/Verification/BurgersE0cVerify.lean"];
+  "CFDLean.Verification.ContractsC1" [label="CFDLean.Verification.ContractsC1", layer="Verification", module="CFDLean.Verification.ContractsC1", path="CFDLean/Verification/ContractsC1.lean"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" [label="CFDLean.Verification.FV1DNonuniformArrayChallenge", layer="Verification", module="CFDLean.Verification.FV1DNonuniformArrayChallenge", path="CFDLean/Verification/FV1DNonuniformArrayChallenge.lean"];
   "CFDLean.Verification.FV1DNonuniformArrayVerify" [label="CFDLean.Verification.FV1DNonuniformArrayVerify", layer="Verification", module="CFDLean.Verification.FV1DNonuniformArrayVerify", path="CFDLean/Verification/FV1DNonuniformArrayVerify.lean"];
   "CFDLean.Verification.FV1DNonuniformChallenge" [label="CFDLean.Verification.FV1DNonuniformChallenge", layer="Verification", module="CFDLean.Verification.FV1DNonuniformChallenge", path="CFDLean/Verification/FV1DNonuniformChallenge.lean"];
@@ -515,6 +518,10 @@ digraph {
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CellRates" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.Contracts.Rusanov" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Rusanov" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.Instances.Euler" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.EulerCompatibility" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -986,6 +993,7 @@ digraph {
   "CFDLean.Verification.BurgersE0cChallenge" -> "CFDLean.Exec.RealScalarSign" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0cVerify" -> "CFDLean.Exec.LimiterRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0cVerify" -> "CFDLean.Verification.BurgersE0cChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "CFDLean.Verification.ContractsC1" -> "CFDLean.Exec.FV.Contracts.InvariantDomain" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Verification", target_layer="Exec"];
@@ -1303,6 +1311,7 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.BurgersE0Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersE0bVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersE0cVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.ContractsC1" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DNonuniformArrayVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DNonuniformVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.FV1DUnifiedVerify" [kind="import", source_layer="Verification", target_layer="Verification"];

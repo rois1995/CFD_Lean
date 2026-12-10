@@ -12,7 +12,11 @@
         7,
         17
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.rusanov_zero",
+        "CFDLean.Exec.FV.Contracts.rusanov_face",
+        "CFDLean.Exec.FV.Contracts.rusanov_reverse"
+      ]
     },
     {
       "id": "C1-FE",
@@ -23,7 +27,11 @@
         7,
         8
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.advance_firstOrder",
+        "CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition",
+        "CFDLean.Exec.FV.Contracts.advance_rusanov_mem"
+      ]
     },
     {
       "id": "C1-B",

@@ -516,6 +516,7 @@ class CatalogTests(unittest.TestCase):
                                 ("M4", "specifications/M4-results.json"), ("M5", "specifications/M5-results.json"),
                                 ("MC-N", verify.MC_N_RESULTS), ("E1", "specifications/E1-results.json"),
                                 ("FVT", "specifications/FV1D-euler-traces-results.json"),
+                                ("C1", "specifications/CONTRACTS-C1-results.json"),
                                 ("WENO", "specifications/FV1D-WENO-reconstruction-results.json"),
                                 ("MD", "specifications/MD-fixed-mesh-assembly-results.json"),
                                 ("SA", "specifications/MD-scalar-advection-results.json"),
@@ -567,7 +568,7 @@ class CatalogTests(unittest.TestCase):
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVA"], ['FVA-B', 'FVA-E'])
         self.assertCountEqual([rid for m, rid in expected.values() if m == "FVP"], ['FVP-P'])
         self.assertEqual(len(expected), 15 + verify.MC_PORT_COUNT + verify.MC_N_COUNT + len(fv1d_claims) + 3
-                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "MD-BURGERS-2D", "FV1D-U", "KU2", "U3-E1", "U3-E1P", "U3-E1S", "U3-E1M", "U3-E1I-B", "U3-E1I-M", "U3-E1E", "U3-E1W-B", "U5-E1I-B", "U5-E1I-M", "U5-E1W-B", "U5-shadow", "U5-generic-interval", "E1E-shared"} for milestone, _ in expected.values())
+                         + sum(milestone in {"E1", "FVT", "WENO", "MD", "SA", "FG", "FGA", "E2", "LR", "E1P", "E1S", "E1M", "E1I-B", "E1I-M", "E1E", "E1W-B", "MD-MESH", "LR-A1", "MD-MUSCL", "MD-MUSCL-X", "MD-BURGERS-2D", "FV1D-U", "KU2", "U3-E1", "U3-E1P", "U3-E1S", "U3-E1M", "U3-E1I-B", "U3-E1I-M", "U3-E1E", "U3-E1W-B", "U5-E1I-B", "U5-E1I-M", "U5-E1W-B", "U5-shadow", "U5-generic-interval", "E1E-shared", "C1"} for milestone, _ in expected.values())
                          + sum(pins["count"] for pins in verify.BURGERS.values()) + verify.JST1_COUNT)
         self.assertEqual({rid for m, rid in expected.values() if m == "MD-BURGERS-2D"},
                          {f"MD-BURGERS-2D-{suffix}" for suffix in "CKRZES"})

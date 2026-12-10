@@ -12537,6 +12537,84 @@
       ],
       "summary": "The shared Euler checker returns exactly the accepted checker outcome.",
       "source": "specifications/E1E-shared-checker-production-results.json E1E-SHARED-REBIND"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.rusanov_zero",
+      "id": "C1-FACE",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "At zero face speed the executed transfer equals the central physical flux.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-FACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.rusanov_face",
+      "id": "C1-FACE",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The same executed Rusanov transfer supplies the left and right bar-state corrections.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-FACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.rusanov_reverse",
+      "id": "C1-FACE",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Rusanov",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Reversing the orientation and exchanging traces negates the transfer under odd physical flux and symmetric speed.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-FACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.advance_firstOrder",
+      "id": "C1-FE",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected first-order traces give the two-neighbour update of the assembled periodic step.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-FE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.advance_mem_of_decomposition",
+      "id": "C1-FE",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "A convex decomposition with nonnegative unit-sum weights places the actual updated cell in the domain.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-FE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.advance_rusanov_mem",
+      "id": "C1-FE",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The two incident bar states and the local face-sum CFL preserve a convex domain for the periodic Rusanov update.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-FE"
     }
   ]
 }
