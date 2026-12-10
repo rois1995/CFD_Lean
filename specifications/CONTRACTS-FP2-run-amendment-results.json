@@ -30,7 +30,8 @@
         "propext",
         "Classical.choice",
         "Quot.sound"
-      ]
+      ],
+      "solution_module": "CFDLeanFP.BurgersFE.Manifest"
     }
   ],
   "accepted_fp2_revision": "5d167ae7c2cd32d9f84bbe84ece39317b23e821b"
