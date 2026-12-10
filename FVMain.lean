@@ -576,7 +576,7 @@ def main (args : List String) : IO UInt32 := do
   let request ← match requestFile with
     | none => pure none
     | some file => do
-      let bytes ← try IO.FS.readBinFile file catch e => return ← bad s!"cannot read {file}: {e}"
+      let bytes ← try FP2RequestStream.read file catch e => return ← bad s!"cannot read {file}: {e}"
       match FV.Contracts.Certification.parseGuarantees bytes with
       | .error msg => return ← bad msg
       | .ok value => pure (some value)

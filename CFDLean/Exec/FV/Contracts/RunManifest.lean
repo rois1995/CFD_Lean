@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Contracts.ManifestClaims
+import CFDLean.Exec.FV.Contracts.APrioriNative
 import CFDLean.Exec.FV.Contracts.ManifestEvidence
 
 namespace CFDLean.Exec.FV.Contracts.Certification
@@ -167,19 +168,23 @@ def collectGuarantees {S : Type} (p : Path) (req : Option GuaranteeRequest) (cel
   let exact ← IO.ofExcept (exactClaims p)
   let db ← IO.ofExcept claimCatalog
   let methods ← IO.ofExcept (families.mapM (familyInfo db p))
-  let cap := collectionCapacity p req cells planned
   let pack := fun (a : Array S) => a.flatMap (fun x => (row x).toArray)
+  let aPriori ← (req.bind (·.aPriori)).mapM fun selection => collectPrior p selection cells planned (fun _ => pack initial)
+  let cap := max (collectionCapacity p req cells planned) (aPriori.map (·.capacity) |>.getD 0)
   let first := if cap == 0 then #[] else pack initial
   let trace ← IO.mkRef (#[] : Array (FV1DDriver.SavedStep Float))
   let observe (s : FV1DDriver.SavedStep S) := do
+    if let some checker := aPriori then checker.sample
     if s.number ≤ cap then
       trace.modify (·.push ⟨s.number, s.time, s.dt, s.cfl, s.final, pack s.input, pack s.output⟩)
   let finish (count : Nat) (legacy : List (String × Json)) := do
     let saved ← trace.get
     let result := req.elim [] fun r => outcomes p r cells count cfl cflMax first saved
-    let prior := Json.mkObj [("family", "a-priori"), ("available", false),
+    let priorProbe := Json.mkObj [("family", "a-priori"), ("available", false),
       ("reason", "quantitative-trajectory-bound-unavailable"), ("status", "unavailable")]
-    let result := if req.any (·.aPriori) then result ++ [("a-priori", prior)] else result
+    let issued ← aPriori.mapM fun c => c.finish count saved
+    let result := result ++ issued.toList.map (fun entry => ("a-priori", entry.2))
+    let prior := issued.map Prod.fst |>.getD priorProbe
     let width := match p.mesh with | .uniform x => some (exactWord x) | .explicit _ => none
     let gamma := match p.model with | .euler g => some (exactWord g) | _ => none
     let coefficients : Array UInt64 := match p.time with
