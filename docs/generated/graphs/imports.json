@@ -554,6 +554,13 @@
       "path": "CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
+      "label": "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
+      "module": "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.IndexedBalance",
       "label": "CFDLean.Exec.FV.Contracts.IndexedBalance",
       "module": "CFDLean.Exec.FV.Contracts.IndexedBalance",
@@ -575,6 +582,20 @@
       "path": "CFDLean/Exec/FV/Contracts/InvariantDomain.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.ManifestClaims",
+      "label": "CFDLean.Exec.FV.Contracts.ManifestClaims",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/ManifestClaims.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
+      "label": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/ManifestEvidence.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
       "label": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
       "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
@@ -594,6 +615,13 @@
       "module": "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/Contracts/ReconstructedUpdate.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.RunManifest",
+      "label": "CFDLean.Exec.FV.Contracts.RunManifest",
+      "module": "CFDLean.Exec.FV.Contracts.RunManifest",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/RunManifest.lean"
     },
     {
       "id": "CFDLean.Exec.FV.Contracts.Rusanov",
@@ -2239,6 +2267,13 @@
       "module": "CFDLean.Verification.ContractsGeometryPeriodic",
       "layer": "Verification",
       "path": "CFDLean/Verification/ContractsGeometryPeriodic.lean"
+    },
+    {
+      "id": "CFDLean.Verification.ContractsRun",
+      "label": "CFDLean.Verification.ContractsRun",
+      "module": "CFDLean.Verification.ContractsRun",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsRun.lean"
     },
     {
       "id": "CFDLean.Verification.ContractsShadow",
@@ -3930,6 +3965,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
+      "target": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
+      "target": "CaseFile.Sha256",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Entry points"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.IndexedBalance",
       "target": "CFDLean.Exec.FV.Indexed2DRefinement",
       "kind": "import",
@@ -3965,6 +4014,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.ManifestClaims",
+      "target": "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
+      "target": "CFDLean.Exec.FV.Contracts.GuaranteeRequest",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
       "target": "CFDLean.Exec.FV.Indexed2DRefinement",
       "kind": "import",
@@ -3981,6 +4044,20 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
       "target": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.RunManifest",
+      "target": "CFDLean.Exec.FV.Contracts.ManifestClaims",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.RunManifest",
+      "target": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7423,6 +7500,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.ContractsRun",
+      "target": "CFDLean.Exec.FV.Contracts.RunManifest",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.ContractsShadow",
       "target": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
       "kind": "import",
@@ -9559,6 +9643,13 @@
     },
     {
       "source": "FVMain",
+      "target": "CFDLean.Exec.FV.Contracts.RunManifest",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "FVMain",
       "target": "CaseFile",
       "kind": "import",
       "source_layer": "Entry points",
@@ -9721,6 +9812,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsGeometryPeriodic",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsRun",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"

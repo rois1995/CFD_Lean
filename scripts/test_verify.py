@@ -15,6 +15,28 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
+    def test_c2m_driver_patch_rejects_archive_and_active_mutations(self):
+        old = verify.git_blob(verify.E1E_REBIND_BASELINE, "FVMain.lean")
+        live = verify.read_source("FVMain.lean")
+        from unittest.mock import patch
+        blob = verify.git_blob
+        archive = blob(verify.C2M_DRIVER_ARCHIVE, "FVMain.lean")
+        def changed_archive(revision, path):
+            if (revision, path) == (verify.C2M_DRIVER_ARCHIVE, "FVMain.lean"):
+                return archive.replace(b"private def integral", b"def integral", 1)
+            return blob(revision, path)
+        self.assertTrue(verify.c2m_driver_live_match(old, live))
+        with patch.object(verify, "git_blob", changed_archive):
+            self.assertFalse(verify.c2m_driver_live_match(old, live))
+        different_patch = verify.read_source(verify.C2M_DRIVER_PATCH) + b"\n"
+        import hashlib
+        read = verify.read_source
+        with patch.object(verify, "read_source", lambda path: different_patch if path == verify.C2M_DRIVER_PATCH else read(path)), \
+                patch.object(verify, "C2M_PATCH_SHA256", hashlib.sha256(different_patch).hexdigest()):
+            self.assertFalse(verify.c2m_driver_live_match(old, live))
+        self.assertFalse(verify.c2m_driver_live_match(old.replace(b"import RunOutput", b"import Other", 1), live))
+        self.assertFalse(verify.c2m_driver_live_match(old, live.replace(b"private def integral", b"def integral", 1)))
+
     def test_c2m_catalog_requires_the_applied_accepted_theorem(self):
         bindings = [(rid, "theorem" + str(i)) for i, rid in
                     enumerate(["U3-E1I-B-B", "KU5-D", "U3-E1E-B", "KU5-S"])]

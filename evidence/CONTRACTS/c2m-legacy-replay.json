@@ -1,0 +1,87 @@
+{
+  "cases": {
+    "advection-upwind": {
+      "files": {
+        "diagnostics.csv": "d407b4040828a62809c2d58b5c72e7f970631b512f67393a5dc5333cefe6bb6f",
+        "mesh.csv": "ed87f7fb8ab1d91f5c8fd474cf48f408550e2c42aa7e326245fda062ad6f3e6b",
+        "snapshots/solution_000000.csv": "166e2f868c930214de2cfa1f9a411b825d2304be01dae0781846c22aa7774a9a",
+        "snapshots/solution_000001.csv": "d747e7ac04d162bf690e4325ce587b9406d99bf3ae7eb3f4fd1dad626199cd9d"
+      },
+      "run_json_sha256": "1a5bebda1d0dfc19f3cfdd9e40e8ce136ea174ada286f33e5745a8f5a39282a2"
+    },
+    "burgers-fe": {
+      "files": {
+        "diagnostics.csv": "7dc5671d2a2c801e2cfd44129409129712f5603043fdfa72b58e5e20365d12ac",
+        "mesh.csv": "ed87f7fb8ab1d91f5c8fd474cf48f408550e2c42aa7e326245fda062ad6f3e6b",
+        "snapshots/solution_000000.csv": "166e2f868c930214de2cfa1f9a411b825d2304be01dae0781846c22aa7774a9a",
+        "snapshots/solution_000004.csv": "7d7e49553fc3c69295294b88ee18cdd59064778bd253b80b37a5d960d7f3ccdd"
+      },
+      "run_json_sha256": "7045d9f34954d100934d9ff0b54c041a9b839a736ed5a00fcceaa99471dbf079"
+    },
+    "burgers-muscl-e1im": {
+      "files": {
+        "diagnostics.csv": "2fddb0760d612de1ec7bb714a1064ad1e2b516ddc766b1e5f9ee350271df0c9c",
+        "mesh.csv": "ed87f7fb8ab1d91f5c8fd474cf48f408550e2c42aa7e326245fda062ad6f3e6b",
+        "snapshots/solution_000000.csv": "056c5669921eeb2b114d06eefbf0d12c0534fb878c06a05dac50bc66e1a0e2b3",
+        "snapshots/solution_000001.csv": "65114acdbdbf42e93e280d15e7e564705ae1ed89d2d25c0b0ce43b754ee65ef0"
+      },
+      "run_json_sha256": "b0f4e4b7ec33323de4962b97bc2b82ddd91d3e921c2d8be3135d24a357368f84"
+    },
+    "burgers-ssprk2": {
+      "files": {
+        "diagnostics.csv": "40c52c5e1b390eb66bb89e5af9ac4bbfd9fc3fd102548f2dd07fe79d75cb92b1",
+        "mesh.csv": "ed87f7fb8ab1d91f5c8fd474cf48f408550e2c42aa7e326245fda062ad6f3e6b",
+        "snapshots/solution_000000.csv": "166e2f868c930214de2cfa1f9a411b825d2304be01dae0781846c22aa7774a9a",
+        "snapshots/solution_000004.csv": "0ec97214cf82f852211d2c30f3dfab693d4e46a2d8db4ed966e8c9840393ef04"
+      },
+      "run_json_sha256": "c54909f417dd52346f54e0020f12c3b6b6f492cae2bedd7fe199cb2f7914dcbd"
+    },
+    "burgers-ssprk3-e1s": {
+      "files": {
+        "diagnostics.csv": "a896e3bdde5a9fd8d47db85c9c96f967ef7de9024aa807f0e70f0d6cc3a3df5c",
+        "mesh.csv": "ed87f7fb8ab1d91f5c8fd474cf48f408550e2c42aa7e326245fda062ad6f3e6b",
+        "snapshots/solution_000000.csv": "166e2f868c930214de2cfa1f9a411b825d2304be01dae0781846c22aa7774a9a",
+        "snapshots/solution_000004.csv": "1f0c6e0dc899313e23d7e61e9183874c9e536dc538bb646dec0f532c7ca9512e"
+      },
+      "run_json_sha256": "443f2c1c13d6426ef8e76f2dea9a82b239f0a91f4c3cb93415147c8bcbda6759"
+    },
+    "burgers-weno": {
+      "files": {
+        "diagnostics.csv": "326cf73360fb988afb19a3ad668ccc773a2f51c23a5d0a0c80e51411ab097b05",
+        "mesh.csv": "a49dfac209586c868eeeb9011d0602507536e718f710292b90007caaa42d5a39",
+        "snapshots/solution_000000.csv": "e658bb64480a36a14b96619501ae1a3afffe0fe94eb969bf949c525a22a4313f",
+        "snapshots/solution_000002.csv": "dcd151d2b68e616c0390594a5992cf7b0e6d10462726c42bc99d1e4f8aa721cd"
+      },
+      "run_json_sha256": "b9a5be5a3b08f8dcf1160b455f3a7da0f22e33e392cd7a51cd3aae6ba84579b1"
+    },
+    "euler-first-order-e1e": {
+      "files": {
+        "diagnostics.csv": "2d7eb24c9a6b028931997b08d53d9b5a20fc2e14b2bcb5095c615815c0780eac",
+        "mesh.csv": "ed87f7fb8ab1d91f5c8fd474cf48f408550e2c42aa7e326245fda062ad6f3e6b",
+        "snapshots/solution_000000.csv": "c40503f72a004e4295eeca99cc8fd235ae23480cd564c5294d56f64b46d6e8f9",
+        "snapshots/solution_000001.csv": "6236b070a744d84671363c70e690b4369b8c8f6cc944c36c3937913cb7a9429e"
+      },
+      "run_json_sha256": "fb63e8fbaa27bd9107021fbd61fcd117dbdd225e5d6a2627e7850920391691c2"
+    },
+    "euler-muscl": {
+      "files": {
+        "diagnostics.csv": "2d7eb24c9a6b028931997b08d53d9b5a20fc2e14b2bcb5095c615815c0780eac",
+        "mesh.csv": "ed87f7fb8ab1d91f5c8fd474cf48f408550e2c42aa7e326245fda062ad6f3e6b",
+        "snapshots/solution_000000.csv": "c40503f72a004e4295eeca99cc8fd235ae23480cd564c5294d56f64b46d6e8f9",
+        "snapshots/solution_000001.csv": "6236b070a744d84671363c70e690b4369b8c8f6cc944c36c3937913cb7a9429e"
+      },
+      "run_json_sha256": "a41782738478a92d0d187f59f3f615b25dac97081a805af25d3027b9e032a435"
+    },
+    "explicit-equal-widths": {
+      "files": {
+        "diagnostics.csv": "1f5b58b808bab23447493e0237289321464aba54da562fa57a5ce34fe71d03fd",
+        "mesh.csv": "16f70ea7972a3448459ab331a0908dcdc694a54f4cb07948c949be7ba5835213",
+        "snapshots/solution_000000.csv": "66521fb9514abb3cfc17c58add693edf1ffd9d1f16539ea1e0a0edd6752f8d28",
+        "snapshots/solution_000002.csv": "a07652b50a50452612ad9ab80cad3f6378fb6f819fd2fbc7d614086c71c25e2c"
+      },
+      "run_json_sha256": "5e7cdecb37a182bda08cb885e5731ca728649e5f8edfef16998b77b2851945a1"
+    }
+  },
+  "executable_sha256": "b4c523eb21c503fe088c0cb277fc591a0d4ffd5530bc222b73519aaeb193c1ef",
+  "revision": "350ab0f44a039b7de6123a6701181982718319c6"
+}

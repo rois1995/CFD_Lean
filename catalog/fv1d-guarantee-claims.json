@@ -1,0 +1,275 @@
+{
+  "burgersNonuniformSsprk2_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.burgersNonuniformSsprk2_refines",
+    "id": "U-B1",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (w : Array ℝ) (hw : w.size = n) (hp : ∀ (i : ℕ) (hi : i < w.size), 0 < w[i]) (dt : ℝ),\n  0 ≤ dt →\n    ∀ (u : ZMod n → ℝ) (old : Array ℝ),\n      old = CFDLean.Exec.FV1D.samples u →\n        CFDLean.Exec.burgersNonuniformSsprk2 dt w old =\n          CFDLean.Exec.FV1D.samples\n            (CFDLean.Time.SSP.ssprk2 (CFDLean.Burgers.Nonuniform.firstOrderStep (CFDLean.Exec.meshOf w hw hp) dt) u)",
+    "summary": "Graded first-order Burgers SSPRK2 represents its exact-real composition."
+  },
+  "burgersNonuniformSsprk3_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.burgersNonuniformSsprk3_refines",
+    "id": "U-B1",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (w : Array ℝ) (hw : w.size = n) (hp : ∀ (i : ℕ) (hi : i < w.size), 0 < w[i]) (dt : ℝ),\n  0 ≤ dt →\n    ∀ (u : ZMod n → ℝ) (old : Array ℝ),\n      old = CFDLean.Exec.FV1D.samples u →\n        CFDLean.Exec.burgersNonuniformSsprk3 dt w old =\n          CFDLean.Exec.FV1D.samples\n            (CFDLean.Time.SSP.ssprk3 (CFDLean.Burgers.Nonuniform.firstOrderStep (CFDLean.Exec.meshOf w hw hp) dt) u)",
+    "summary": "Graded first-order Burgers SSPRK3 represents its exact-real composition."
+  },
+  "burgersStep_dispatch": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV1D.burgersStep_dispatch",
+    "id": "U-I",
+    "statement": "∀ {α : Type} [inst : CFDLean.Exec.Scalar α] [inst_1 : CFDLean.Exec.ScalarSign α] [inst_2 : (n : ℕ) → OfNat α n]\n  (reconstruction : CFDLean.Exec.FV1D.ReconstructionOption α) (integrator : CFDLean.Exec.FV1D.TimeIntegrator)\n  (mesh : CFDLean.Exec.FV1D.MeshOption α) (dt : α) (u : Array α),\n  CFDLean.Exec.FV1D.burgersStep reconstruction integrator mesh dt u =\n    match reconstruction with\n    | CFDLean.Exec.FV1D.ReconstructionOption.firstOrder =>\n      match mesh, integrator with\n      | CFDLean.Exec.FV1D.MeshOption.uniform dx, CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler =>\n        CFDLean.Exec.eulerStepArray dx dt u\n      | CFDLean.Exec.FV1D.MeshOption.uniform dx, CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 =>\n        CFDLean.Exec.ssprk2StepArray dx dt u\n      | CFDLean.Exec.FV1D.MeshOption.uniform dx, CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 =>\n        CFDLean.Exec.ssprk3StepArray dx dt u\n      | CFDLean.Exec.FV1D.MeshOption.explicit w, CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler =>\n        CFDLean.Exec.FV1D.nonuniformStepArray CFDLean.Exec.FV1D.burgers CFDLean.Exec.Scalar.half dt w u\n      | CFDLean.Exec.FV1D.MeshOption.explicit w, CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 =>\n        CFDLean.Exec.burgersNonuniformSsprk2 dt w u\n      | CFDLean.Exec.FV1D.MeshOption.explicit w, CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 =>\n        CFDLean.Exec.burgersNonuniformSsprk3 dt w u\n    | CFDLean.Exec.FV1D.ReconstructionOption.muscl L =>\n      match mesh, integrator with\n      | CFDLean.Exec.FV1D.MeshOption.uniform dx, CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler =>\n        CFDLean.Exec.limiterEulerStepArray L dx dt u\n      | CFDLean.Exec.FV1D.MeshOption.uniform dx, CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 =>\n        CFDLean.Exec.limiterSsprk2StepArray L dx dt u\n      | CFDLean.Exec.FV1D.MeshOption.uniform dx, CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 =>\n        CFDLean.Exec.limiterSsprk3StepArray L dx dt u\n      | CFDLean.Exec.FV1D.MeshOption.explicit w, CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler =>\n        CFDLean.Exec.nuLimiterEulerStepArray L dt w u\n      | CFDLean.Exec.FV1D.MeshOption.explicit w, CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 =>\n        CFDLean.Exec.nuLimiterSsprk2StepArray L dt w u\n      | CFDLean.Exec.FV1D.MeshOption.explicit w, CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 =>\n        CFDLean.Exec.nuLimiterSsprk3StepArray L dt w u\n    | CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5 ε =>\n      have w := mesh.toWidths u.size;\n      match integrator with\n      | CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler => CFDLean.Exec.burgersWenoStep ε dt w u\n      | CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 => CFDLean.Exec.burgersWenoSsprk2 ε dt w u\n      | CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 => CFDLean.Exec.burgersWenoSsprk3 ε dt w u",
+    "summary": "The shared selectors dispatch Burgers to the frozen array kernels."
+  },
+  "burgersWenoSsprk2_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.burgersWenoSsprk2_refines",
+    "id": "U-B1",
+    "statement": "∀ {n : ℕ},\n  0 < n →\n    ∀ (w : Array ℝ) (hw : w.size = n) (hp : ∀ (i : Fin w.size), 0 < w[i]) (ε : { x // 0 < x }) (dt : ℝ),\n      0 ≤ dt →\n        ∀ {u : Array ℝ} {v : Fin n → ℝ},\n          CFDLean.Exec.Represents u v →\n            have mesh :=\n              { grid := CFDLean.Exec.arrayGrid n, width := fun j => CFDLean.Exec.widthAt w ↑j, width_pos := ⋯ };\n            CFDLean.Exec.Represents (CFDLean.Exec.burgersWenoSsprk2 (↑ε) dt w u)\n              (CFDLean.Time.SSP.ssprk2\n                ((CFDLean.FV1D.Reconstruction.gradedWeno mesh ε).step\n                  (CFDLean.Exec.FV1D.face CFDLean.Exec.FV1D.burgers CFDLean.Exec.Scalar.half) dt)\n                v)",
+    "summary": "Graded WENO Burgers SSPRK2 represents its exact-real composition."
+  },
+  "burgersWenoSsprk3_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.burgersWenoSsprk3_refines",
+    "id": "B-3",
+    "statement": "∀ {n : ℕ} (widths : Array ℝ) (hw : widths.size = n) (hp : ∀ (i : Fin widths.size), 0 < widths[i]) (ε : { x // 0 < x })\n  (dt : ℝ) {u : Array ℝ} {v : Fin n → ℝ},\n  CFDLean.Exec.Represents u v →\n    have mesh := { grid := CFDLean.Exec.arrayGrid n, width := fun j => CFDLean.Exec.widthAt widths ↑j, width_pos := ⋯ };\n    CFDLean.Exec.Represents (CFDLean.Exec.burgersWenoSsprk3 (↑ε) dt widths u)\n      (CFDLean.Time.SSP.ssprk3\n        ((CFDLean.FV1D.Reconstruction.gradedWeno mesh ε).step\n          (CFDLean.Exec.FV1D.face CFDLean.Exec.FV1D.burgers CFDLean.Exec.Scalar.half) dt)\n        v)",
+    "summary": "The three native stages over the reals agree with SSPRK3 on the same periodic mesh."
+  },
+  "burgersWenoStep_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.burgersWenoStep_refines",
+    "id": "B-F",
+    "statement": "∀ (ε : { x // 0 < x }) (dt : ℝ) (w u : Array ℝ) (hw : w.size = u.size) (hp : ∀ (i : Fin w.size), 0 < w[i])\n  (i : Fin u.size),\n  have m := { grid := CFDLean.Exec.arrayGrid u.size, width := fun j => CFDLean.Exec.widthAt w ↑j, width_pos := ⋯ };\n  (CFDLean.Exec.burgersWenoStep (↑ε) dt w u)[↑i]?.getD 0 =\n    (CFDLean.FV1D.Reconstruction.gradedWeno m ε).step\n      (CFDLean.Exec.FV1D.face CFDLean.Exec.FV1D.burgers CFDLean.Exec.Scalar.half) dt (fun j => u[j]) i",
+    "summary": "A Burgers WENO forward stage agrees with the exact-real graded finite-volume step."
+  },
+  "burgers_balance": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV.Contracts.burgers_balance",
+    "id": "C1-BAL",
+    "statement": "∀ {n : ℕ} (dx dt : ℝ),\n  0 < dx →\n    ∀ (u : Fin n → ℝ) (observe : ℝ →ₗ[ℝ] ℝ),\n      ∑ c, dx • CFDLean.Exec.FV.Contracts.burgersStep dx dt u c = ∑ c, dx • u c ∧\n        ∑ c, dx * observe (CFDLean.Exec.FV.Contracts.burgersStep dx dt u c) = ∑ c, dx * observe (u c)",
+    "summary": "The selected Burgers update preserves the volume-weighted state and its linear observations."
+  },
+  "burgers_nonuniform_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.burgers_nonuniform_refines",
+    "id": "FVNA-F",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (dt : ℝ) (widths : Array ℝ) (hw : widths.size = n)\n  (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (u : ZMod n → ℝ) (old : Array ℝ),\n  old = CFDLean.Exec.FV1D.samples u →\n    CFDLean.Exec.FV1D.nonuniformStepArray CFDLean.Exec.FV1D.burgers (1 / 2) dt widths old =\n      CFDLean.Exec.FV1D.samples (CFDLean.Burgers.Nonuniform.firstOrderStep (CFDLean.Exec.meshOf widths hw hpos) dt u)",
+    "summary": "Over the reals the first-order non-uniform array kernel with the Burgers model stores the FVN first-order Burgers step on the mesh of the width array, in every cell."
+  },
+  "burgers_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV1D.burgers_refines",
+    "id": "FVA-B",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (dx dt : ℝ),\n  0 < dx →\n    0 ≤ dt →\n      ∀ (u : ZMod n → ℝ) (old : Array ℝ),\n        old = CFDLean.Exec.FV1D.samples u →\n          CFDLean.Exec.FV1D.stepArray CFDLean.Exec.FV1D.burgers (1 / 2) dx dt old =\n              CFDLean.Exec.FV1D.samples (CFDLean.Burgers.Schemes.RusanovForwardEuler.step dx dt u) ∧\n            CFDLean.Exec.FV1D.stepArray CFDLean.Exec.FV1D.burgers (1 / 2) dx dt old =\n              CFDLean.Exec.eulerStepArray dx dt old",
+    "summary": "The shared real Burgers array step equals the assembled B0 and existing E0 updates."
+  },
+  "burgers_step_bounds": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV.Contracts.burgers_step_bounds",
+    "id": "C1-B",
+    "statement": "∀ {N : ℕ} [inst : NeZero N] (dx dt : ℝ),\n  0 < dx →\n    0 ≤ dt →\n      ∀ (u : ZMod N → ℝ) (m M : ℝ),\n        (∀ (i : ZMod N),\n            2 *\n                (dt *\n                  CFDLean.Burgers.Rusanov.waveSpeed (u i)\n                    (u (CFDLean.Burgers.Schemes.RusanovForwardEuler.grid.next i))) ≤\n              dx) →\n          (∀ (j : ZMod N), m ≤ u j) →\n            (∀ (j : ZMod N), u j ≤ M) →\n              ∀ (i : ZMod N),\n                m ≤ CFDLean.Burgers.Schemes.RusanovForwardEuler.step dx dt u i ∧\n                  CFDLean.Burgers.Schemes.RusanovForwardEuler.step dx dt u i ≤ M",
+    "summary": "The shared update recovers the original ZMod Burgers bounds with the accepted quantified type."
+  },
+  "checkDirectMuscl_sound": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.E1.Interval.checkDirectMuscl_sound",
+    "id": "KU5-D",
+    "statement": "∀ {L : CFDLean.Exec.Limiter} {method : CFDLean.Exec.FV1D.TimeIntegrator} {count : ℕ}\n  {limits : CFDLean.Exec.E1.Interval.Limits} {dx : Float} {initial : Array Float}\n  {steps : Array CFDLean.Exec.E1.Interval.Step} {reports : List CFDLean.Exec.E1.Interval.Summary},\n  CFDLean.Exec.E1.Interval.checkDirectMuscl L method count limits dx initial steps = Except.ok reports →\n    ∃ x,\n      CFDLean.Exec.E1.value dx = some x ∧\n        0 < x ∧\n          ∃ exactInitial box rest,\n            CFDLean.Exec.E1.Interval.ArrayRel (fun w r => ∃ q, CFDLean.Exec.E1.value w = some q ∧ ↑q = r) initial\n                exactInitial ∧\n              CFDLean.Exec.E1.Interval.Enclosed box exactInitial ∧\n                (∀ (i : ℕ) (hi : i < box.size), box[i].lo = box[i].hi) ∧\n                  reports = { width := 0, error := 0 } :: rest ∧\n                    CFDLean.Exec.E1.Interval.TraceSound (CFDLean.Exec.E1.Interval.directMusclAdapter L method dx x)\n                      (CFDLean.Exec.E1.Interval.sharedMusclExact L method x) limits initial exactInitial box\n                      steps.toList rest",
+    "summary": "The direct MUSCL checker certifies the initial enclosure and every observed prefix bound."
+  },
+  "checkSharedBurgers_sound": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.E1.Interval.checkSharedBurgers_sound",
+    "id": "U3-E1I-B-B",
+    "statement": "∀ {method : CFDLean.Exec.E1.Interval.Method} {p count : ℕ} {limits : CFDLean.Exec.E1.Interval.Limits} {dx : Float}\n  {initial : Array Float} {steps : Array CFDLean.Exec.E1.Interval.Step}\n  {reports : List CFDLean.Exec.E1.Interval.Summary},\n  CFDLean.Exec.E1.Interval.checkSharedBurgers method p count limits dx initial steps = Except.ok reports →\n    ∃ x,\n      CFDLean.Exec.E1.value dx = some x ∧\n        0 < x ∧\n          ∃ exactInitial box rest,\n            CFDLean.Exec.E1.Interval.ArrayRel (fun w r => ∃ q, CFDLean.Exec.E1.value w = some q ∧ ↑q = r) initial\n                exactInitial ∧\n              CFDLean.Exec.E1.Interval.Enclosed box exactInitial ∧\n                (∀ (i : ℕ) (hi : i < box.size), box[i].lo = box[i].hi) ∧\n                  reports = { width := 0, error := 0 } :: rest ∧\n                    CFDLean.Exec.E1.Interval.TraceSound (CFDLean.Exec.E1.Interval.sharedBurgersAdapter method p dx x)\n                      (CFDLean.Exec.E1.Interval.sharedBurgersExact method x) limits initial exactInitial box\n                      steps.toList rest",
+    "summary": "The shared Burgers interval checker binds native words and certifies the exact-real enclosure and every prefix bound."
+  },
+  "checkSharedEuler_sound": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.E1.Interval.checkSharedEuler_sound",
+    "id": "U3-E1E-B",
+    "statement": "∀ {method : CFDLean.Exec.E1.Interval.Method} {count : ℕ} {limits : CFDLean.Exec.E1.Interval.Limits}\n  {params : CFDLean.Exec.E1.Interval.EulerParameters Float} {initial : Array Float}\n  {steps : Array CFDLean.Exec.E1.Interval.Step} {reports : List CFDLean.Exec.E1.Interval.Summary},\n  CFDLean.Exec.E1.Interval.checkSharedEuler method count limits params initial steps = Except.ok reports →\n    ∃ exact initialState box rest,\n      CFDLean.Exec.E1.value params.dx = some exact.dx ∧\n        CFDLean.Exec.E1.value params.gamma = some exact.gamma ∧\n          CFDLean.Exec.E1.value params.cfl = some exact.cfl ∧\n            CFDLean.Exec.E1.value params.cflMax = some exact.cflMax ∧\n              CFDLean.Exec.E1.Interval.eulerMargin ≤ exact.dx ∧\n                1 < exact.gamma ∧\n                  0 < exact.cfl ∧\n                    exact.cfl ≤ exact.cflMax ∧\n                      CFDLean.Exec.E1.Interval.ArrayRel (fun w r => ∃ q, CFDLean.Exec.E1.value w = some q ∧ ↑q = r)\n                          initial initialState ∧\n                        CFDLean.Exec.E1.Interval.Enclosed box initialState ∧\n                          (∀ (i : ℕ) (hi : i < box.size), box[i].lo = box[i].hi) ∧\n                            reports = { width := 0, error := 0 } :: rest ∧\n                              CFDLean.Exec.E1.Interval.TraceSound\n                                (CFDLean.Exec.E1.Interval.sharedEulerAdapter method params exact)\n                                (CFDLean.Exec.E1.Interval.sharedEulerExact method exact.dx exact.gamma) limits initial\n                                initialState box steps.toList rest",
+    "summary": "Accepted shared Euler traces bind native words and bound the exact-real component discrepancies at every prefix."
+  },
+  "check_sound": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.E1.Shadow.check_sound",
+    "id": "KU5-S",
+    "statement": "∀ {method : CFDLean.Exec.E1.Interval.Method} {p : ℕ} {claim : CFDLean.Exec.E1.Shadow.NormClaim} {dxWord : Float}\n  {budget : ℚ} {coeffs : Array UInt64} {initial : Array Float} {initialPoints : Array ℤ}\n  {steps : Array CFDLean.Exec.E1.Shadow.Step}\n  {run : CFDLean.Exec.E1.Shadow.Checked method p dxWord budget initial initialPoints steps.toList},\n  CFDLean.Exec.E1.Shadow.check method p claim dxWord budget coeffs initial initialPoints steps = Except.ok run →\n    CFDLean.Exec.E1.value dxWord = some run.dx ∧\n      Array.mapM CFDLean.Exec.E1.value initial = some run.first.rats ∧\n        CFDLean.Exec.E1.Shadow.weightedDist✝ run.dx (CFDLean.Exec.E1.Restart.real run.first.vec)\n              (CFDLean.Exec.E1.Restart.real run.center) ≤\n            ↑run.initialReport.radius ∧\n          CFDLean.Exec.E1.Shadow.weightedDist✝ run.dx (CFDLean.Exec.E1.Restart.real run.first.vec)\n                (CFDLean.Exec.E1.Restart.real run.first.vec) ≤\n              ↑run.initialReport.total ∧\n            run.initialReport.total ≤ budget ∧\n              CFDLean.Exec.E1.Shadow.PrefixSound method p dxWord run.dx budget\n                (CFDLean.Exec.E1.Restart.real run.first.vec) initial run.center run.initialReport.radius steps.toList\n                run.reports",
+    "summary": "The accepted checker bounds the exact discrete prefix from the supplied centers and validated native words."
+  },
+  "edge_uniform": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.FV1D.Reconstruction.edge_uniform",
+    "id": "G-P",
+    "statement": "∀ (ε : { e // 0 < e }) {h : ℝ},\n  0 < h →\n    ∀ (u : CFDLean.GradedWeno.Stencil ℝ),\n      CFDLean.GradedWeno.edge ↑ε { farLeft := h, left := h, center := h, right := h, farRight := h } u =\n        CFDLean.FV1D.Reconstruction.Weno.edge ε u.farLeft u.left u.center u.right u.farRight",
+    "summary": "Equal widths recover the uniform WENO reconstruction."
+  },
+  "eulerMusclStep_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV1D.eulerMusclStep_refines",
+    "id": "U-L2",
+    "statement": "∀ (L : CFDLean.Exec.Limiter) (γ dt : ℝ),\n  1 < γ →\n    0 ≤ dt →\n      ∀ (w : Array ℝ) (u : Array (CFDLean.Exec.FV1D.EulerState ℝ)),\n        0 < u.size →\n          ∀ (hw : w.size = u.size) (hp : ∀ (i : Fin w.size), 0 < w[i]),\n            (∀ (i : Fin u.size), CFDLean.Conservative.Admissible γ (CFDLean.Euler1D.decode u[i])) →\n              CFDLean.Exec.FV1D.eulerMusclStep L γ Real.sqrt (CFDLean.Exec.FV1D.positiveState γ) dt w u =\n                Array.ofFn\n                  ((CFDLean.Exec.FV1D.realEulerMusclReconstruction L (CFDLean.Exec.FV1D.unifiedArrayMesh w hw hp)\n                        γ).step\n                    (CFDLean.FV1D.face (CFDLean.Euler1D.flux γ) (CFDLean.Euler1D.speed γ)) dt fun i => u[i])",
+    "summary": "The Euler MUSCL step represents the oriented mathematical update."
+  },
+  "eulerReconstructedStep_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV1D.eulerReconstructedStep_refines",
+    "id": "E-F",
+    "statement": "∀ (method : CFDLean.Exec.FV1D.EulerReconstruction) (γ : ℝ) (ε : { x // 0 < x }) (dt : ℝ) (w : Array ℝ)\n  (u : Array (CFDLean.Exec.FV1D.EulerState ℝ)) (hw : w.size = u.size) (hp : ∀ (i : Fin w.size), 0 < w[i])\n  (i : Fin u.size),\n  have m := { grid := CFDLean.Exec.arrayGrid u.size, width := fun j => CFDLean.Exec.widthAt w ↑j, width_pos := ⋯ };\n  have model := CFDLean.Exec.FV1D.euler 1 2 γ abs Real.sqrt max;\n  (CFDLean.Exec.reconstructedStep model (1 / 2) dt w u\n            (CFDLean.Exec.FV1D.eulerCell method (↑ε) (CFDLean.Exec.FV1D.positiveState γ) w u))[↑i]?.getD\n      0 =\n    (CFDLean.Exec.FV1D.realEulerReconstruction method m ε γ).step\n      (CFDLean.FV1D.face (CFDLean.Euler1D.flux γ) (CFDLean.Euler1D.speed γ)) dt (fun j => u[j]) i",
+    "summary": "The reconstructed native step over the reals agrees with the oriented M1 Euler flux update."
+  },
+  "eulerSsprk2Step_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV1D.eulerSsprk2Step_refines",
+    "id": "U-S1",
+    "statement": "∀ {n : ℕ} (r : CFDLean.Exec.FV1D.ReconstructionOption ℝ) (mesh : CFDLean.Exec.FV1D.MeshOption ℝ) (γ dt : ℝ),\n  1 < γ →\n    0 ≤ dt →\n      ∀ (hε : r.Regularized),\n        0 < n →\n          ∀ (hm : mesh.WellFormed n) (U : Fin n → CFDLean.Exec.FV1D.EulerState ℝ),\n            CFDLean.Exec.FV1D.EulerFieldAdmissible γ (Array.ofFn U) →\n              CFDLean.Exec.FV1D.EulerFieldAdmissible γ\n                  (CFDLean.Exec.FV1D.eulerForwardEuler r mesh γ Real.sqrt (CFDLean.Exec.FV1D.positiveState γ) dt\n                    (Array.ofFn U)) →\n                CFDLean.Exec.FV1D.eulerSsprk2Step r mesh γ Real.sqrt (CFDLean.Exec.FV1D.positiveState γ) dt\n                    (Array.ofFn U) =\n                  Array.ofFn\n                    (CFDLean.Time.SSP.ssprk2\n                      (CFDLean.Exec.FV1D.realEulerForwardEuler r hε\n                        (CFDLean.Exec.FV1D.unifiedArrayMesh (mesh.toWidths n) ⋯ ⋯) γ dt)\n                      U)",
+    "summary": "Euler SSPRK2 stores the selected exact-real FE composition."
+  },
+  "eulerSsprk3Step_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV1D.eulerSsprk3Step_refines",
+    "id": "U-S1",
+    "statement": "∀ {n : ℕ} (r : CFDLean.Exec.FV1D.ReconstructionOption ℝ) (mesh : CFDLean.Exec.FV1D.MeshOption ℝ) (γ dt : ℝ),\n  1 < γ →\n    0 ≤ dt →\n      ∀ (hε : r.Regularized),\n        0 < n →\n          ∀ (hm : mesh.WellFormed n) (U : Fin n → CFDLean.Exec.FV1D.EulerState ℝ),\n            CFDLean.Exec.FV1D.EulerFieldAdmissible γ (Array.ofFn U) →\n              CFDLean.Exec.FV1D.EulerFieldAdmissible γ\n                  (CFDLean.Exec.FV1D.eulerForwardEuler r mesh γ Real.sqrt (CFDLean.Exec.FV1D.positiveState γ) dt\n                    (Array.ofFn U)) →\n                (have u := Array.ofFn U;\n                  have E :=\n                    CFDLean.Exec.FV1D.eulerForwardEuler r mesh γ Real.sqrt (CFDLean.Exec.FV1D.positiveState γ) dt;\n                  CFDLean.Exec.FV1D.EulerFieldAdmissible γ\n                    (CFDLean.Exec.FV1D.eulerBlend CFDLean.Exec.Scalar.threeQuarters u CFDLean.Exec.Scalar.quarter\n                      (E (E u)))) →\n                  CFDLean.Exec.FV1D.eulerSsprk3Step r mesh γ Real.sqrt (CFDLean.Exec.FV1D.positiveState γ) dt\n                      (Array.ofFn U) =\n                    Array.ofFn\n                      (CFDLean.Time.SSP.ssprk3\n                        (CFDLean.Exec.FV1D.realEulerForwardEuler r hε\n                          (CFDLean.Exec.FV1D.unifiedArrayMesh (mesh.toWidths n) ⋯ ⋯) γ dt)\n                        U)",
+    "summary": "Euler SSPRK3 stores the selected exact-real FE composition."
+  },
+  "eulerStepArray_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.eulerStepArray_refines",
+    "id": "E0-S",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ},\n  CFDLean.Exec.Represents a u →\n    CFDLean.Exec.Represents (CFDLean.Exec.eulerStepArray dx dt a)\n      (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt u)",
+    "summary": "If an array represents u, the kernel Euler step of the array represents the Rusanov Forward Euler step of u on the periodic grid Fin n."
+  },
+  "eulerStep_dispatch": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV1D.eulerStep_dispatch",
+    "id": "U-I",
+    "statement": "∀ {α : Type} [inst : CFDLean.Exec.Scalar α] [inst_1 : CFDLean.Exec.ScalarSign α] [inst_2 : (n : ℕ) → OfNat α n]\n  (reconstruction : CFDLean.Exec.FV1D.ReconstructionOption α) (integrator : CFDLean.Exec.FV1D.TimeIntegrator)\n  (mesh : CFDLean.Exec.FV1D.MeshOption α) (γ : α) (sqrt : α → α) (valid : CFDLean.Exec.FV1D.EulerState α → Bool)\n  (dt : α) (u : Array (CFDLean.Exec.FV1D.EulerState α)),\n  CFDLean.Exec.FV1D.eulerStep reconstruction integrator mesh γ sqrt valid dt u =\n    match integrator with\n    | CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 => CFDLean.Exec.FV1D.eulerSsprk2Step reconstruction mesh γ sqrt valid dt u\n    | CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 => CFDLean.Exec.FV1D.eulerSsprk3Step reconstruction mesh γ sqrt valid dt u\n    | CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler =>\n      have model :=\n        CFDLean.Exec.FV1D.euler 1 CFDLean.Exec.Scalar.two γ CFDLean.Exec.Scalar.abs sqrt CFDLean.Exec.Scalar.max;\n      have w := mesh.toWidths u.size;\n      match reconstruction with\n      | CFDLean.Exec.FV1D.ReconstructionOption.firstOrder =>\n        match mesh with\n        | CFDLean.Exec.FV1D.MeshOption.uniform dx => CFDLean.Exec.FV1D.stepArray model CFDLean.Exec.Scalar.half dx dt u\n        | CFDLean.Exec.FV1D.MeshOption.explicit widths =>\n          CFDLean.Exec.FV1D.nonuniformStepArray model CFDLean.Exec.Scalar.half dt widths u\n      | CFDLean.Exec.FV1D.ReconstructionOption.muscl CFDLean.Exec.Limiter.minmod =>\n        CFDLean.Exec.reconstructedStep model CFDLean.Exec.Scalar.half dt w u\n          (CFDLean.Exec.FV1D.eulerCell CFDLean.Exec.FV1D.EulerReconstruction.minmod 0 valid w u)\n      | CFDLean.Exec.FV1D.ReconstructionOption.muscl L => CFDLean.Exec.FV1D.eulerMusclStep L γ sqrt valid dt w u\n      | CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5 ε =>\n        CFDLean.Exec.reconstructedStep model CFDLean.Exec.Scalar.half dt w u\n          (CFDLean.Exec.FV1D.eulerCell CFDLean.Exec.FV1D.EulerReconstruction.weno ε valid w u)",
+    "summary": "The shared selectors dispatch Euler to the frozen array kernels."
+  },
+  "euler_balance": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV.Contracts.euler_balance",
+    "id": "C1-BAL",
+    "statement": "∀ {n : ℕ} (γ dx dt : ℝ),\n  0 < dx →\n    ∀ (u : Fin n → CFDLean.Vector 3) (observe : CFDLean.Vector 3 →ₗ[ℝ] ℝ),\n      ∑ c, dx • CFDLean.Exec.FV.Contracts.eulerStep γ dx dt u c = ∑ c, dx • u c ∧\n        ∑ c, dx * observe (CFDLean.Exec.FV.Contracts.eulerStep γ dx dt u c) = ∑ c, dx * observe (u c)",
+    "summary": "The selected Euler update preserves the volume-weighted state and every linear component observation."
+  },
+  "euler_minmod_profile_admissible": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV.Contracts.euler_minmod_profile_admissible",
+    "id": "C1b-E",
+    "statement": "∀ (γ dx dt : ℝ),\n  1 < γ →\n    0 < dx →\n      0 ≤ dt →\n        ∀ (u : Array (CFDLean.Vector 3)),\n          (∀ (i : Fin u.size), CFDLean.Conservative.Admissible γ (CFDLean.Euler1D.decode u[i])) →\n            (CFDLean.Exec.FV.Contracts.eulerMinmodCFL γ dx dt fun i => u[i]) →\n              ∀\n                q ∈\n                  CFDLean.Exec.FV1D.eulerForwardEuler\n                    (CFDLean.Exec.FV1D.ReconstructionOption.muscl CFDLean.Exec.Limiter.minmod)\n                    (CFDLean.Exec.FV1D.MeshOption.uniform dx) γ Real.sqrt\n                    (CFDLean.Exec.FV.Contracts.eulerModel γ).testAdmissible dt u,\n                CFDLean.Conservative.Admissible γ (CFDLean.Euler1D.decode q)",
+    "summary": "Every updated mean of the uniform FV1D Euler minmod profile has strictly positive density and pressure under the two half-cell CFLs."
+  },
+  "euler_minmod_profile_domain": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV.Contracts.euler_minmod_profile_domain",
+    "id": "C1b-TRACE",
+    "statement": "∀ (γ dx : ℝ),\n  0 < dx →\n    ∀ (u : Array (CFDLean.Vector 3)) (c : Fin u.size),\n      CFDLean.Conservative.Admissible γ (CFDLean.Euler1D.decode u[c]) →\n        have pair :=\n          CFDLean.Exec.FV1D.eulerCell CFDLean.Exec.FV1D.EulerReconstruction.minmod 0\n            (CFDLean.Exec.FV.Contracts.eulerModel γ).testAdmissible (Array.replicate u.size dx) u c;\n        CFDLean.Conservative.Admissible γ (CFDLean.Euler1D.decode pair.1) ∧\n          CFDLean.Conservative.Admissible γ (CFDLean.Euler1D.decode pair.2) ∧\n            ∀ (k : Fin 3), (pair.1 k + pair.2 k) / 2 = u[c] k",
+    "summary": "Both uniform FV1D Euler minmod traces of an admissible mean are admissible and average to that mean."
+  },
+  "euler_nonuniform_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.euler_nonuniform_refines",
+    "id": "FVNA-F",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (γ dt : ℝ),\n  1 < γ →\n    ∀ (widths : Array ℝ) (hw : widths.size = n) (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i])\n      (U : ZMod n → CFDLean.Conservative 1),\n      (∀ (j : ZMod n), CFDLean.Conservative.Admissible γ (U j)) →\n        ∀ (old : Array (CFDLean.Exec.FV1D.EulerState ℝ)),\n          (old = CFDLean.Exec.FV1D.samples fun j => CFDLean.Euler1D.encode (U j)) →\n            CFDLean.Exec.FV1D.nonuniformStepArray (CFDLean.Exec.FV1D.euler 1 2 γ abs Real.sqrt max) (1 / 2) dt widths\n                old =\n              CFDLean.Exec.FV1D.samples fun j =>\n                CFDLean.Euler1D.encode (CFDLean.Euler1D.nonuniformStep γ (CFDLean.Exec.meshOf widths hw hpos) dt U j)",
+    "summary": "For γ > 1 and an array storing an admissible Euler field, the first-order non-uniform array kernel stores the FVN Euler step on the mesh of the width array, in all three components of every cell."
+  },
+  "euler_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV1D.euler_refines",
+    "id": "FVA-E",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (γ dx dt : ℝ),\n  1 < γ →\n    0 < dx →\n      0 ≤ dt →\n        ∀ (u : ZMod n → CFDLean.Conservative 1),\n          (∀ (j : ZMod n), CFDLean.Conservative.Admissible γ (u j)) →\n            ∀ (old : Array (CFDLean.Exec.FV1D.EulerState ℝ)),\n              (old = CFDLean.Exec.FV1D.samples fun j => CFDLean.Euler1D.encode (u j)) →\n                CFDLean.Exec.FV1D.stepArray (CFDLean.Exec.FV1D.euler 1 2 γ abs Real.sqrt max) (1 / 2) dx dt old =\n                  CFDLean.Exec.FV1D.samples fun j => CFDLean.Euler1D.encode (CFDLean.Euler1D.step γ dx dt u j)",
+    "summary": "All three coordinates of the real Euler array step represent the assembled FV1D update."
+  },
+  "euler_ssprk2_admissible": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible",
+    "id": "C1-SSP",
+    "statement": "∀ {n : ℕ} (γ dx dt : ℝ),\n  1 < γ →\n    0 < dx →\n      0 ≤ dt →\n        ∀ (u : Fin n → CFDLean.Vector 3),\n          (∀ (i : Fin n), CFDLean.Conservative.Admissible γ (CFDLean.Euler1D.decode (u i))) →\n            CFDLean.Exec.FV.Contracts.eulerCFL γ dx dt u →\n              CFDLean.Exec.FV.Contracts.eulerCFL γ dx dt (CFDLean.Exec.FV.Contracts.eulerStep γ dx dt u) →\n                ∀ (c : Fin n),\n                  CFDLean.Conservative.Admissible γ\n                    (CFDLean.Euler1D.decode\n                      (CFDLean.Exec.FV.Contracts.eulerRun (CFDLean.Exec.FV.ssprk2Tableau 1) γ dx dt u c))",
+    "summary": "The selected real Euler periodic SSPRK2 update preserves strict admissibility with both local CFL checks."
+  },
+  "euler_ssprk3_admissible": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible",
+    "id": "C1-SSP",
+    "statement": "∀ {n : ℕ} (γ dx dt : ℝ),\n  1 < γ →\n    0 < dx →\n      0 ≤ dt →\n        ∀ (u : Fin n → CFDLean.Vector 3),\n          (∀ (i : Fin n), CFDLean.Conservative.Admissible γ (CFDLean.Euler1D.decode (u i))) →\n            CFDLean.Exec.FV.Contracts.eulerCFL γ dx dt u →\n              CFDLean.Exec.FV.Contracts.eulerCFL γ dx dt (CFDLean.Exec.FV.Contracts.eulerStep γ dx dt u) →\n                CFDLean.Exec.FV.Contracts.eulerCFL γ dx dt\n                    (CFDLean.Exec.FV.blend (CFDLean.Exec.FV.Contracts.eulerModel γ) (3 / 4) u (1 / 4)\n                      (CFDLean.Exec.FV.Contracts.eulerStep γ dx dt (CFDLean.Exec.FV.Contracts.eulerStep γ dx dt u))) →\n                  ∀ (c : Fin n),\n                    CFDLean.Conservative.Admissible γ\n                      (CFDLean.Euler1D.decode\n                        (CFDLean.Exec.FV.Contracts.eulerRun (CFDLean.Exec.FV.ssprk3Tableau 1) γ dx dt u c))",
+    "summary": "The selected real Euler periodic SSPRK3 update preserves strict admissibility with three recomputed local CFL checks."
+  },
+  "euler_step_admissible": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV.Contracts.euler_step_admissible",
+    "id": "C1-E",
+    "statement": "∀ {N : ℕ} [inst : NeZero N] (γ dx dt : ℝ),\n  1 < γ →\n    0 < dx →\n      0 ≤ dt →\n        ∀ (U : ZMod N → CFDLean.Conservative 1),\n          (∀ (j : ZMod N), CFDLean.Conservative.Admissible γ (U j)) →\n            (∀ (j : ZMod N),\n                dt *\n                    (CFDLean.Euler1D.rightSpeed γ U ((CFDLean.Periodic.zmodGrid N).prev j) +\n                      CFDLean.Euler1D.rightSpeed γ U j) ≤\n                  2 * dx) →\n              ∀ (i : ZMod N), CFDLean.Conservative.Admissible γ (CFDLean.Euler1D.step γ dx dt U i)",
+    "summary": "The shared update recovers the accepted FVP-P statement on conservative states and the periodic ZMod grid."
+  },
+  "graded_minmod_stable": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV.Contracts.graded_minmod_stable",
+    "id": "C1b-TVD",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (dt lo hi : ℝ) (w : Array ℝ) (hw : w.size = n) (hp : ∀ (i : ℕ) (hi : i < w.size), 0 < w[i]),\n  0 ≤ dt →\n    (∀ (j : ZMod n), 8 * dt * max |lo| |hi| ≤ (CFDLean.Exec.meshOf w hw hp).width j) →\n      ∀ (u : Array ℝ),\n        u.size = n →\n          CFDLean.Exec.EntriesBetween lo hi u →\n            have out := CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL CFDLean.Exec.Scalar.minmod dt w u;\n            CFDLean.Exec.EntriesBetween lo hi out ∧\n              CFDLean.Exec.totalVariationArray out ≤ CFDLean.Exec.totalVariationArray u",
+    "summary": "On positive graded widths the minmod slope at θ = 1 preserves array bounds and the total variation inequality under the factor-eight CFL."
+  },
+  "limiterEulerStepArray_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.limiterEulerStepArray_refines",
+    "id": "E0c-S",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ},\n  CFDLean.Exec.Represents a u →\n    CFDLean.Exec.Represents (CFDLean.Exec.limiterEulerStepArray L dx dt a)\n      (CFDLean.Burgers.Rusanov.musclEulerStep (CFDLean.Exec.finGrid n) dx dt L.slopeFn u)",
+    "summary": "For every limiter, also none: the kernel MUSCL Euler step of an array that represents u represents the MUSCL-Rusanov Forward Euler step of u with that slope function."
+  },
+  "limiterSsprk2StepArray_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.limiterSsprk2StepArray_refines",
+    "id": "E0c-S",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ},\n  CFDLean.Exec.Represents a u →\n    CFDLean.Exec.Represents (CFDLean.Exec.limiterSsprk2StepArray L dx dt a)\n      (CFDLean.Burgers.Rusanov.musclSsprk2Step (CFDLean.Exec.finGrid n) dx dt L.slopeFn u)",
+    "summary": "For every limiter the kernel MUSCL SSPRK2 step represents the MUSCL-Rusanov SSPRK2 step."
+  },
+  "limiterSsprk3StepArray_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.limiterSsprk3StepArray_refines",
+    "id": "E0c-S",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ},\n  CFDLean.Exec.Represents a u →\n    CFDLean.Exec.Represents (CFDLean.Exec.limiterSsprk3StepArray L dx dt a)\n      (CFDLean.Burgers.Rusanov.musclSsprk3Step (CFDLean.Exec.finGrid n) dx dt L.slopeFn u)",
+    "summary": "For every limiter the kernel MUSCL SSPRK3 step represents the MUSCL-Rusanov SSPRK3 step."
+  },
+  "nuLimiterEulerStepArray_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.nuLimiterEulerStepArray_refines",
+    "id": "FVNA-M",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (widths : Array ℝ) (hw : widths.size = n)\n  (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (u : ZMod n → ℝ) (dt : ℝ) (old : Array ℝ),\n  old = CFDLean.Exec.FV1D.samples u →\n    CFDLean.Exec.nuLimiterEulerStepArray L dt widths old =\n      CFDLean.Exec.FV1D.samples\n        (CFDLean.Burgers.Nonuniform.musclStep (CFDLean.Exec.meshOf widths hw hpos) dt L.slopeFn u)",
+    "summary": "For every limiter, including none, the non-uniform MUSCL Forward Euler array kernel over the reals stores the FVN Burgers MUSCL step with the limiter's slope function."
+  },
+  "nuLimiterSsprk2StepArray_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.nuLimiterSsprk2StepArray_refines",
+    "id": "FVNA-M",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (widths : Array ℝ) (hw : widths.size = n)\n  (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (u : ZMod n → ℝ) (dt : ℝ) (old : Array ℝ),\n  old = CFDLean.Exec.FV1D.samples u →\n    CFDLean.Exec.nuLimiterSsprk2StepArray L dt widths old =\n      CFDLean.Exec.FV1D.samples\n        (CFDLean.Burgers.Nonuniform.musclSsprk2Step (CFDLean.Exec.meshOf widths hw hpos) dt L.slopeFn u)",
+    "summary": "For every limiter the non-uniform MUSCL SSPRK2 array kernel over the reals stores the FVN Burgers MUSCL SSPRK2 step."
+  },
+  "nuLimiterSsprk3StepArray_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.nuLimiterSsprk3StepArray_refines",
+    "id": "FVNA-M",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (widths : Array ℝ) (hw : widths.size = n)\n  (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (u : ZMod n → ℝ) (dt : ℝ) (old : Array ℝ),\n  old = CFDLean.Exec.FV1D.samples u →\n    CFDLean.Exec.nuLimiterSsprk3StepArray L dt widths old =\n      CFDLean.Exec.FV1D.samples\n        (CFDLean.Burgers.Nonuniform.musclSsprk3Step (CFDLean.Exec.meshOf widths hw hpos) dt L.slopeFn u)",
+    "summary": "For every limiter the non-uniform MUSCL SSPRK3 array kernel over the reals stores the FVN Burgers MUSCL SSPRK3 step."
+  },
+  "ssprk2StepArray_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.ssprk2StepArray_refines",
+    "id": "E0-S",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ},\n  CFDLean.Exec.Represents a u →\n    CFDLean.Exec.Represents (CFDLean.Exec.ssprk2StepArray dx dt a)\n      (CFDLean.Burgers.Rusanov.ssprk2Step (CFDLean.Exec.finGrid n) dx dt u)",
+    "summary": "The kernel SSPRK2 step represents the Rusanov SSPRK2 step."
+  },
+  "ssprk3StepArray_refines": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.ssprk3StepArray_refines",
+    "id": "E0-S",
+    "statement": "∀ {n : ℕ} [inst : NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ},\n  CFDLean.Exec.Represents a u →\n    CFDLean.Exec.Represents (CFDLean.Exec.ssprk3StepArray dx dt a)\n      (CFDLean.Burgers.Rusanov.ssprk3Step (CFDLean.Exec.finGrid n) dx dt u)",
+    "summary": "The kernel SSPRK3 step represents the Rusanov SSPRK3 step."
+  },
+  "uniform_minmod_stable": {
+    "catalog_status": "accepted",
+    "declaration": "CFDLean.Exec.FV.Contracts.uniform_minmod_stable",
+    "id": "C1b-TVD",
+    "statement": "∀ {n : ℕ} [NeZero n] (dx dt lo hi : ℝ),\n  0 < dx →\n    0 ≤ dt →\n      6 * (dt * max |lo| |hi|) ≤ dx →\n        ∀ (u : Array ℝ),\n          u.size = n →\n            CFDLean.Exec.EntriesBetween lo hi u →\n              have out := CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL CFDLean.Exec.Scalar.minmod dx dt u;\n              CFDLean.Exec.EntriesBetween lo hi out ∧\n                CFDLean.Exec.totalVariationArray out ≤ CFDLean.Exec.totalVariationArray u",
+    "summary": "Uniform minmod at θ = 1 preserves the array bounds and total variation inequality under the factor-six CFL."
+  }
+}

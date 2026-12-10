@@ -13512,6 +13512,45 @@
       ],
       "summary": "Each positive report bounds weighted L1 error on the observed output at its callback number and decoded timetable.",
       "source": "specifications/CONTRACTS-C2m-results.json C2m-SHADOW"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_sound",
+      "id": "C2m-RUN",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every serialized interval row comes from the successful selected checker with its corresponding dyadic coverage.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-RUN"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.serialized_sound",
+      "id": "C2m-RUN",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every serialized shadow row uses the actual prefix of a successful weighted L1 checker run.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-RUN"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_weighted_prefix",
+      "id": "C2m-RUN",
+      "milestone": "C2m",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestEvidence",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "At every positive Burgers prefix the exact rational weighted L1 field bounds the decoded trajectory error on the original cell count.",
+      "source": "specifications/CONTRACTS-C2m-results.json C2m-RUN"
     }
   ]
 }
