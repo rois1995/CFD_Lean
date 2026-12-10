@@ -206,11 +206,15 @@ theorem CheckedShadowRun.initial_weighted {m width p norm budget initial saved}
     initial.mapM E1.value = some run.checked.first.rats ∧ initial.size = run.checked.n ∧
       E1.value width = some run.checked.dx ∧
       (run.checked.dx : ℝ) * CFDLean.Time.l1Distance
+        (Restart.real run.checked.first.vec) (Restart.real run.checked.center) ≤
+        run.checked.initialReport.radius ∧
+      run.checked.initialReport.total = run.checked.initialReport.radius + run.checked.initialReport.nativeDistance ∧
+      (run.checked.dx : ℝ) * CFDLean.Time.l1Distance
         (Restart.real run.checked.first.vec) (Restart.real (Restart.view run.checked.n run.checked.first.rats)) ≤
         run.checked.initialReport.total ∧
       run.checked.initialReport.total ≤ budget := by
-  obtain ⟨dx, decoded, _, initialBound, limit, _⟩ := Shadow.check_sound run.accepted
-  exact ⟨decoded, run.checked.first.sameSize, dx, initialBound, limit⟩
+  obtain ⟨dx, decoded, centerBound, initialBound, limit, _⟩ := Shadow.check_sound run.accepted
+  exact ⟨decoded, run.checked.first.sameSize, dx, centerBound, run.checked.initialTotal, initialBound, limit⟩
 
 /-- The positive-prefix error uses the callback's output words and the exact trajectory
 at the decoded saved timesteps. The index is the callback's step number. -/
