@@ -547,6 +547,13 @@
       "path": "CFDLean/Exec/FV/Contracts/IndexedBalance.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "label": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/IndexedBoundary.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "label": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
@@ -3847,6 +3854,13 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "target": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
       "target": "CFDLean.Exec.FV.Indexed2DRefinement",
       "kind": "import",
       "source_layer": "Exec",
@@ -7278,6 +7292,13 @@
     {
       "source": "CFDLean.Verification.ContractsGeometry",
       "target": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.ContractsGeometry",
+      "target": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"

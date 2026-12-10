@@ -285,6 +285,7 @@
     "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
     "CFDLean.Exec.FV.Contracts.EulerMinmodUpdate",
     "CFDLean.Exec.FV.Contracts.IndexedBalance",
+    "CFDLean.Exec.FV.Contracts.IndexedBoundary",
     "CFDLean.Exec.FV.Contracts.InvariantDomain",
     "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
     "CFDLean.Exec.FV.Contracts.PeriodicBindings",
@@ -536,9 +537,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 10068,
+    "roots": 10081,
     "unsafe_reached": [],
-    "visited": 70397
+    "visited": 70410
   },
   "source_modules": {
     "CFDLean": {
@@ -856,6 +857,10 @@
     "CFDLean.Exec.FV.Contracts.IndexedBalance": {
       "path": "CFDLean/Exec/FV/Contracts/IndexedBalance.lean",
       "sha256": "9854976ffec41ab3839cbc7557084a95ece3a7cc4d6b52ccaf14818b430cecf9"
+    },
+    "CFDLean.Exec.FV.Contracts.IndexedBoundary": {
+      "path": "CFDLean/Exec/FV/Contracts/IndexedBoundary.lean",
+      "sha256": "cfbe326b5ff4ec6c69129bc25712c1d9882e9fb6d9192bca2b2869449a336e30"
     },
     "CFDLean.Exec.FV.Contracts.InvariantDomain": {
       "path": "CFDLean/Exec/FV/Contracts/InvariantDomain.lean",
@@ -1795,7 +1800,7 @@
     },
     "CFDLean.Verification.ContractsGeometry": {
       "path": "CFDLean/Verification/ContractsGeometry.lean",
-      "sha256": "a0137ea1ea92abd8fa186a33a8821318a990eae8bcffc540ce840a988f5022ac"
+      "sha256": "e1d5e03158c86ce3fe6ce12159bdb666bf6eb8f62df2814fd473f2aba726f06b"
     },
     "CFDLean.Verification.ContractsGeometryPeriodic": {
       "path": "CFDLean/Verification/ContractsGeometryPeriodic.lean",
@@ -57184,6 +57189,149 @@
       "type": "\u2200 {n : \u2115} [NeZero n] (m M : \u211d) (U : ZMod n \u2192 \u211d),\n  CFDLean.Exec.EntriesBetween m M (CFDLean.Exec.FV1D.samples U) = (U \u2208 CFDLean.Scalar.FiniteVolume.boundedStates m M)",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.indexed_advection_boundary": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.step",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.indexed_advection_boundary._proof_2",
+        "CFDLean.Exec.Mesh2D.transfers._proof_6",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.indexed_advection_boundary._proof_1",
+        "CFDLean.Exec.Mesh2D.transfers._proof_8",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.FV.Periodic2D.advectionModel",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.transfers._proof_5",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Fixed2D.step_eqGeneric",
+        "CFDLean.Exec.Mesh2D.Mesh.boundary",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.Exec.Mesh2D.transfers",
+        "CFDLean.Exec.FV.Components.unpack",
+        "CFDLean.Exec.FV.upwind",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.Mesh2D.transfers._proof_7",
+        "CFDLean.Exec.FV.Model.sub",
+        "CFDLean.Exec.FV.Fixed2D.firstOrderStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "name": "CFDLean.Exec.FV.Contracts.indexed_advection_boundary",
+      "raw_type": "\u2200 {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Real n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology Real n ni nb) (velocity : CFDLean.Exec.Mesh2D.Area Real) (dt : Real)\n  (u : CFDLean.Exec.Mesh2D.Values Real n) (ext : CFDLean.Exec.Mesh2D.Values Real nb) (b : Fin nb),\n  have out :=\n    CFDLean.Exec.FV.Fixed2D.firstOrderStep records topology (CFDLean.Exec.FV.Periodic2D.advectionModel velocity)\n      (CFDLean.Exec.FV.scalarComponents Real)\n      (CFDLean.Exec.FV.upwind (CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair velocity)) (OfNat.ofNat 1) dt u ext;\n  have speed := CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair velocity (getElem records.boundary b \u22ef).2;\n  Eq (getElem out.2.2 b \u22ef)\n    (HMul.hMul speed\n      (ite (LE.le (OfNat.ofNat 0) speed) (getElem u (getElem records.boundary b \u22ef).1 \u22ef) (getElem ext b \u22ef)))",
+      "root": true,
+      "type": "\u2200 {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u211d n ni nb) (topology : CFDLean.Exec.FV.Indexed2D.Topology \u211d n ni nb)\n  (velocity : CFDLean.Exec.Mesh2D.Area \u211d) (dt : \u211d) (u : CFDLean.Exec.Mesh2D.Values \u211d n)\n  (ext : CFDLean.Exec.Mesh2D.Values \u211d nb) (b : Fin nb),\n  have out :=\n    CFDLean.Exec.FV.Fixed2D.firstOrderStep records topology (CFDLean.Exec.FV.Periodic2D.advectionModel velocity)\n      (CFDLean.Exec.FV.scalarComponents \u211d) (CFDLean.Exec.FV.upwind (CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair velocity))\n      1 dt u ext;\n  have speed := CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair velocity records.boundary[b].2;\n  out.2.2[b] = speed * if 0 \u2264 speed then u[records.boundary[b].1] else ext[b]",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.indexed_advection_boundary._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "name": "CFDLean.Exec.FV.Contracts.indexed_advection_boundary._proof_1",
+      "raw_type": "\u2200 {nb : Nat} (b : Fin nb), Not (LT.lt b.val nb) \u2192 False",
+      "root": true,
+      "type": "\u2200 {nb : \u2115} (b : Fin nb), \u00ac\u2191b < nb \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.indexed_advection_boundary._proof_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Contracts.indexed_advection_boundary._proof_1",
+        "CFDLean.Exec.Mesh2D.Mesh.boundary",
+        "CFDLean.Exec.Mesh2D.Values"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "name": "CFDLean.Exec.FV.Contracts.indexed_advection_boundary._proof_2",
+      "raw_type": "\u2200 {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Real n ni nb) (b : Fin nb),\n  Not (LT.lt (getElem records.boundary b \u22ef).1.val n) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u211d n ni nb) (b : Fin nb), \u00ac\u2191records.boundary[b].1 < n \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.indexed_advection_constant": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.step",
+        "CFDLean.ScalarAdvection.boundaryFlux",
+        "CFDLean.FixedMesh.Geometry.interfaces",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.FixedMesh.Geometry.boundaryArea",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "CFDLean.FixedMesh.residual",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.step_refines",
+        "CFDLean.Exec.Mesh2D.geometry._proof_1",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.ScalarAdvection.constant_step",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.FixedMesh.Geometry",
+        "CFDLean.Exec.Mesh2D.upwind",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.indexed_advection_boundary._proof_1",
+        "CFDLean.Exec.Mesh2D.interior_refines",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.Mesh2D.boundary_refines",
+        "CFDLean.Exec.FV.Periodic2D.advectionModel",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.FixedMesh.step",
+        "CFDLean.FixedMesh.Geometry.interiorArea",
+        "CFDLean.Exec.Mesh2D.areaVector",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Fixed2D.step_eqGeneric",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.ScalarAdvection.interiorFlux",
+        "CFDLean.Vector",
+        "CFDLean.Exec.Mesh2D.transfers",
+        "CFDLean.Exec.FV.Components.unpack",
+        "CFDLean.Exec.FV.upwind",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.Mesh2D.geometry",
+        "CFDLean.FixedMesh.Geometry.volume",
+        "CFDLean.Exec.FV.Model.sub",
+        "CFDLean.Exec.FV.Fixed2D.firstOrderStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "name": "CFDLean.Exec.FV.Contracts.indexed_advection_constant",
+      "raw_type": "\u2200 {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Real n ni nb)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology Real n ni nb) (velocity : CFDLean.Exec.Mesh2D.Area Real) (dt k : Real)\n  (i : Fin n),\n  (have g := CFDLean.Exec.Mesh2D.geometry records;\n    Eq (CFDLean.FixedMesh.residual g.interfaces g.interiorArea g.boundaryArea i) (OfNat.ofNat 0)) \u2192\n    Eq\n      (getElem\n        (CFDLean.Exec.FV.Fixed2D.firstOrderStep records topology (CFDLean.Exec.FV.Periodic2D.advectionModel velocity)\n            (CFDLean.Exec.FV.scalarComponents Real)\n            (CFDLean.Exec.FV.upwind (CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair velocity)) (OfNat.ofNat 1) dt\n            (Vector.replicate n k) (Vector.replicate nb k)).1\n        i \u22ef)\n      k",
+      "root": true,
+      "type": "\u2200 {n ni nb : \u2115} (records : CFDLean.Exec.Mesh2D.Mesh \u211d n ni nb) (topology : CFDLean.Exec.FV.Indexed2D.Topology \u211d n ni nb)\n  (velocity : CFDLean.Exec.Mesh2D.Area \u211d) (dt k : \u211d) (i : Fin n),\n  (have g := CFDLean.Exec.Mesh2D.geometry records;\n    CFDLean.FixedMesh.residual g.interfaces g.interiorArea g.boundaryArea i = 0) \u2192\n    (CFDLean.Exec.FV.Fixed2D.firstOrderStep records topology (CFDLean.Exec.FV.Periodic2D.advectionModel velocity)\n            (CFDLean.Exec.FV.scalarComponents \u211d)\n            (CFDLean.Exec.FV.upwind (CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair velocity)) 1 dt (Vector.replicate n k)\n            (Vector.replicate nb k)).1[i] =\n      k",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.indexed_euler_component_balance": {
       "axioms": [
         "propext",
@@ -58426,166 +58574,166 @@
       "type": "{\u03b1 S : Type} \u2192\n  {n ni nb : \u2115} \u2192\n    [Div \u03b1] \u2192\n      CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb \u2192\n        CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb \u2192\n          CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) S \u2192\n            \u03b1 \u2192\n              \u03b1 \u2192\n                CFDLean.Exec.Mesh2D.Values S n \u2192\n                  CFDLean.Exec.Mesh2D.Values S ni \u2192 CFDLean.Exec.Mesh2D.Values S nb \u2192 CFDLean.Exec.Mesh2D.Values S n",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._boxed": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._boxed",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._boxed": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._boxed",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._closed_0": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._closed_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._closed_0",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._closed_1": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._closed_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._closed_1",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._closed_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._closed_2": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._closed_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._closed_2",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._closed_2",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._closed_3": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._closed_3": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._closed_3",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._closed_3",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_0": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_0",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_0._boxed": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_0._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_0._boxed",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_1": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_1",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_4": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_4": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_4",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_4",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_4._boxed": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_4._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_4._boxed",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_4._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_5": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_5": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_5",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_5",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_5._boxed": {
+    "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_5._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4._redArg._lam_5._boxed",
+      "name": "CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3._redArg._lam_5._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -59621,232 +59769,232 @@
       "type": "{\u03b1 S : Type} \u2192\n  {n ni nb : \u2115} \u2192\n    [Div \u03b1] \u2192\n      CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb \u2192\n        CFDLean.Exec.FV.Indexed2D.Topology \u03b1 n ni nb \u2192\n          CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) S \u2192\n            CFDLean.Exec.FV.Components \u03b1 S \u2192\n              CFDLean.Exec.FV.NumericalTransfer (CFDLean.Exec.Mesh2D.Area \u03b1) S \u2192\n                \u03b1 \u2192\n                  \u03b1 \u2192\n                    CFDLean.Exec.Mesh2D.Values S n \u2192\n                      CFDLean.Exec.Mesh2D.Values S nb \u2192\n                        CFDLean.Exec.Mesh2D.Values S n \u00d7\n                          CFDLean.Exec.Mesh2D.Values S ni \u00d7 CFDLean.Exec.Mesh2D.Values S nb",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._closed_0": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._closed_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._closed_0",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._closed_1": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._closed_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._closed_1",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._closed_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_0": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_0",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_0._boxed": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_0._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_0._boxed",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_1": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_1",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_2": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_2",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_2",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_3": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_3": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_3",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_3",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_4": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_4": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_4",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_4",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_4._boxed": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_4._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_4._boxed",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_4._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_5": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_5": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_5",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_5",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_5._boxed": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_5._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_5._boxed",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_5._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_6": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_6": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_6",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_6",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_6._boxed": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_6._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_6._boxed",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_6._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_7": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_7": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_7",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_7",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_7._boxed": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_7._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_7._boxed",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_7._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_8": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_8": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_8",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_8",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_8._boxed": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_8._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_8._boxed",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_8._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_9": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_9": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_9",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_9",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_9._boxed": {
+    "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_9._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4._redArg._lam_9._boxed",
+      "name": "CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._redArg._lam_9._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -80765,122 +80913,122 @@
       "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) \u03b1",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3": {
+    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._closed_0": {
+    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._closed_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._closed_0",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._closed_1": {
+    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._closed_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._closed_1",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._closed_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._closed_2": {
+    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._closed_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._closed_2",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._closed_2",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._closed_3": {
+    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._closed_3": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._closed_3",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._closed_3",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._lam_0": {
+    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._lam_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._lam_0",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._lam_0._boxed": {
+    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._lam_0._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._lam_0._boxed",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._lam_1": {
+    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._lam_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._lam_1",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._lam_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._lam_1._boxed": {
+    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._lam_1._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._lam_1._boxed",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._lam_1._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._lam_2": {
+    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._lam_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._lam_2",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._lam_2",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._lam_2._boxed": {
+    "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._lam_2._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3._lam_2._boxed",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionModel._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._lam_2._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -85828,45 +85976,45 @@
       "type": "{\u03b1 S : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    [Div \u03b1] \u2192\n      CFDLean.Exec.FV.Model \u03b1 m.Area S \u2192\n        CFDLean.Exec.FV.SemiDiscrete \u03b1 (CFDLean.Exec.FV.CellField m S) \u2192\n          \u03b1 \u2192 \u03b1 \u2192 CFDLean.Exec.FV.CellField m S \u2192 CFDLean.Exec.FV.CellField m S",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_6": {
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_5": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_6",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_5",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_6._boxed": {
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_5._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_6._boxed",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_5._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_6._redArg": {
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_5._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_6._redArg",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_5._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_6._redArg._boxed": {
+    "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_5._redArg._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_6._redArg._boxed",
+      "name": "CFDLean.Exec.FV.advanceFV._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_5._redArg._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -88748,45 +88896,45 @@
       "type": "{\u03b1 S T : Type} \u2192\n  {m : CFDLean.Exec.FV.Mesh \u03b1} \u2192\n    [Div \u03b1] \u2192\n      CFDLean.Exec.FV.Model \u03b1 m.Area S \u2192\n        \u03b1 \u2192\n          (T \u2192 CFDLean.Exec.FV.CellField m S \u2192 CFDLean.Exec.FV.CellField m S) \u2192\n            CFDLean.Exec.FV.SemiDiscrete T (CFDLean.Exec.FV.CellField m S)",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_5": {
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_4": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_5",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_4",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_5._redArg": {
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_4._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_5._redArg",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_4._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_5._redArg._lam_0": {
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_4._redArg._lam_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_5._redArg._lam_0",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_4._redArg._lam_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_5._redArg._lam_0._boxed": {
+    "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_4._redArg._lam_0._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_4.spec_4.spec_5._redArg._lam_0._boxed",
+      "name": "CFDLean.Exec.FV.fvOperator._at_.CFDLean.Exec.FV.Fixed2D.advanceFromTransfers._at_.CFDLean.Exec.FV.Fixed2D.firstOrderStep._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_3.spec_3.spec_4._redArg._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -95927,23 +96075,23 @@
       "type": "{\u03b1 Area : Type} \u2192\n  [Zero \u03b1] \u2192 [inst : LE \u03b1] \u2192 [DecidableLE \u03b1] \u2192 [Mul \u03b1] \u2192 (Area \u2192 \u03b1) \u2192 CFDLean.Exec.FV.NumericalTransfer Area \u03b1",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.upwind._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2": {
+    "CFDLean.Exec.FV.upwind._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.upwind._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2",
+      "name": "CFDLean.Exec.FV.upwind._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.upwind._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._redArg": {
+    "CFDLean.Exec.FV.upwind._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_1._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.FV.upwind._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_2._redArg",
+      "name": "CFDLean.Exec.FV.upwind._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_1._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -113080,232 +113228,232 @@
       "type": "{\u03b1 : Type} \u2192 [OfNat \u03b1 0] \u2192 [OfNat \u03b1 1] \u2192 [OfNat \u03b1 2] \u2192 [OfNat \u03b1 5] \u2192 [Neg \u03b1] \u2192 CFDLean.Exec.Mesh2D.Fixtures.Fixture \u03b1",
       "unsafe": false
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_0": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_0",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_1": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_1",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_10": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_10": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_10",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_10",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_11": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_11": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_11",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_11",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_12": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_12": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_12",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_12",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_13": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_13": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_13",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_13",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_14": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_14": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_14",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_14",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_15": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_15": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_15",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_15",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_16": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_16": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_16",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_16",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_17": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_17": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_17",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_17",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_18": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_18": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_18",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_18",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_19": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_19": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_19",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_19",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_2": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_2",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_2",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_3": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_3": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_3",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_3",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_4": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_4": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_4",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_4",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_5": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_5": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_5",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_5",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_6": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_6": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_6",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_6",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_7": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_7": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_7",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_7",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_8": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_8": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_8",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_8",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_9": {
+    "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_9": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._closed_9",
+      "name": "CFDLean.Exec.Mesh2D.Fixtures.triangles._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records.spec_0._closed_9",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -119914,23 +120062,23 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_1": {
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_1",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_1._boxed": {
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_1._boxed",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep.spec_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -124343,6 +124491,50 @@
       "root": true,
       "type": "{\u03b1 S : Type} \u2192\n  {n ni nb : \u2115} \u2192\n    CFDLean.Exec.Mesh2D.Mesh \u03b1 n ni nb \u2192\n      [Zero S] \u2192\n        [Add S] \u2192\n          [Sub S] \u2192 CFDLean.Exec.Mesh2D.Values S ni \u2192 CFDLean.Exec.Mesh2D.Values S nb \u2192 CFDLean.Exec.Mesh2D.Values S n",
       "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.Mesh2D.scatter._boxed": {
       "axioms": [],
@@ -260541,6 +260733,94 @@
       "type": "\u2200 {n : \u2115} {motive : Fin (n + 1) \u2192 Sort u_1} (zero : motive 0) (succ : (i : Fin n) \u2192 motive i.succ) (i : Fin (n + 1)),\n  Fin.cases zero succ i = Fin.induction zero (fun i x => succ i) i",
       "unsafe": false
     },
+    "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_0._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_0._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_1._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_1._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_1._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_1._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "Fin.foldl.loop._at_._private.CFDLean.Verification.ContractsGeometryPeriodic.0.CFDLean.Verification.ContractsGeometryPeriodic.amount.spec_0": {
       "axioms": [],
       "direct": [],
@@ -296223,6 +296503,137 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._proof_4",
+        "CFDLean.Exec.Mesh2D.Interior.area",
+        "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._proof_3",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Mesh.boundary",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.scatter",
+        "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.Mesh2D.Values (\u2115 \u00d7 \u211a \u00d7 \u211a) 4 \u2192 Option (CFDLean.Exec.Mesh2D.Values (\u211a \u00d7 \u211a) 2)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._proof_1",
+      "raw_type": "\u2200 (f : Fin (OfNat.ofNat 1)), Not (LT.lt f.val (OfNat.ofNat 1)) \u2192 False",
+      "root": true,
+      "type": "\u2200 (f : Fin 1), \u00ac\u2191f < 1 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._proof_2",
+      "raw_type": "\u2200 (b : Fin (OfNat.ofNat 4)), Not (LT.lt b.val (OfNat.ofNat 4)) \u2192 False",
+      "root": true,
+      "type": "\u2200 (b : Fin 4), \u00ac\u2191b < 4 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._proof_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._proof_3",
+      "raw_type": "\u2200 (f : Fin (OfNat.ofNat 1)), LT.lt f.val (OfNat.ofNat 1)",
+      "root": true,
+      "type": "\u2200 (f : Fin 1), \u2191f < 1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._proof_4": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._proof_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect._proof_4",
+      "raw_type": "\u2200 (b : Fin (OfNat.ofNat 4)), LT.lt b.val (OfNat.ofNat 4)",
+      "root": true,
+      "type": "\u2200 (b : Fin 4), \u2191b < 4",
+      "unsafe": false
+    },
     "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.normals": {
       "axioms": [
         "propext",
@@ -296242,6 +296653,167 @@
       "type": "CFDLean.Exec.Mesh2D.Values (\u2115 \u00d7 \u211a \u00d7 \u211a) 4",
       "unsafe": false
     },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Fixtures.Fixture.volumes",
+        "CFDLean.Exec.Mesh2D.Values",
+        "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records._proof_1",
+        "CFDLean.Exec.Mesh2D.decode?",
+        "CFDLean.Exec.Mesh2D.Fixtures.Fixture",
+        "CFDLean.Exec.Mesh2D.Fixtures.triangles",
+        "CFDLean.Exec.Mesh2D.Fixtures.Fixture.faces"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records",
+      "raw_type": null,
+      "root": true,
+      "type": "CFDLean.Exec.Mesh2D.Values (\u2115 \u00d7 \u211a \u00d7 \u211a) 4 \u2192 Option (CFDLean.Exec.Mesh2D.Mesh \u211a 2 1 4)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.Mesh2D.Fixtures.Fixture.volumes",
+        "CFDLean.Exec.Mesh2D.Fixtures.triangles.eq_1",
+        "CFDLean.Exec.Mesh2D.Fixtures.Fixture.mk",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Fixtures.Fixture",
+        "CFDLean.Exec.Mesh2D.Fixtures.triangles",
+        "CFDLean.Exec.Mesh2D.Fixtures.Fixture.faces"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records._proof_1",
+      "raw_type": "\u2200 (boundary : CFDLean.Exec.Mesh2D.Values (Prod Nat (Prod Rat Rat)) (OfNat.ofNat 4)),\n  Eq\n    (CFDLean.Exec.Mesh2D.Mesh Rat CFDLean.Exec.Mesh2D.Fixtures.triangles.volumes.size\n      CFDLean.Exec.Mesh2D.Fixtures.triangles.faces.size boundary.toArray.size)\n    (CFDLean.Exec.Mesh2D.Mesh Rat (OfNat.ofNat 2) (OfNat.ofNat 1) (OfNat.ofNat 4))",
+      "root": true,
+      "type": "\u2200 (boundary : CFDLean.Exec.Mesh2D.Values (\u2115 \u00d7 \u211a \u00d7 \u211a) 4),\n  CFDLean.Exec.Mesh2D.Mesh \u211a CFDLean.Exec.Mesh2D.Fixtures.triangles.volumes.size\n      CFDLean.Exec.Mesh2D.Fixtures.triangles.faces.size boundary.toArray.size =\n    CFDLean.Exec.Mesh2D.Mesh \u211a 2 1 4",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed._proof_2",
+        "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.normals"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed",
+      "raw_type": null,
+      "root": true,
+      "type": "Vector (\u2115 \u00d7 \u211a \u00d7 \u211a) 4",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed._proof_1",
+      "raw_type": "Not (LT.lt (OfNat.ofNat 1) (OfNat.ofNat 4)) \u2192 False",
+      "root": true,
+      "type": "\u00ac1 < 4 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsGeometry",
+      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.reversed._proof_2",
+      "raw_type": "LT.lt (OfNat.ofNat 1) (OfNat.ofNat 4)",
+      "root": true,
+      "type": "1 < 4",
+      "unsafe": false
+    },
     "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep": {
       "axioms": [
         "propext",
@@ -296251,21 +296823,16 @@
       "direct": [
         "CFDLean.Exec.Mesh2D.Mesh",
         "CFDLean.Exec.Mesh2D.Area",
-        "CFDLean.Exec.Mesh2D.Fixtures.Fixture.volumes",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
         "CFDLean.Exec.FV.NumericalTransfer",
         "CFDLean.Exec.FV.Periodic2D.advectionModel",
-        "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep._proof_1",
         "CFDLean.Exec.Mesh2D.Values",
         "CFDLean.Exec.FV.scalarComponents",
         "CFDLean.Exec.FV.upwind",
         "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangles",
-        "CFDLean.Exec.Mesh2D.decode?",
-        "CFDLean.Exec.Mesh2D.Fixtures.Fixture",
-        "CFDLean.Exec.Mesh2D.Fixtures.triangles",
+        "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.records",
         "CFDLean.Exec.E1.ratScalar",
-        "CFDLean.Exec.FV.Fixed2D.firstOrderStep",
-        "CFDLean.Exec.Mesh2D.Fixtures.Fixture.faces"
+        "CFDLean.Exec.FV.Fixed2D.firstOrderStep"
       ],
       "kind": "definition",
       "module": "CFDLean.Verification.ContractsGeometry",
@@ -296308,17 +296875,6 @@
       "type": null,
       "unsafe": null
     },
-    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep._closed_3": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep._closed_3",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep._lam_0": {
       "axioms": [],
       "direct": [],
@@ -296351,52 +296907,6 @@
       "root": false,
       "type": null,
       "unsafe": null
-    },
-    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep._lam_1._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep._lam_1._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep._lam_2": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep._lam_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep._proof_1": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.Mesh2D.Mesh",
-        "CFDLean.Exec.Mesh2D.Area",
-        "CFDLean.Exec.Mesh2D.Fixtures.Fixture.volumes",
-        "CFDLean.Exec.Mesh2D.Fixtures.triangles.eq_1",
-        "CFDLean.Exec.Mesh2D.Fixtures.Fixture.mk",
-        "CFDLean.Exec.Mesh2D.Values",
-        "CFDLean.Exec.Mesh2D.Fixtures.Fixture",
-        "CFDLean.Exec.Mesh2D.Fixtures.triangles",
-        "CFDLean.Exec.Mesh2D.Fixtures.Fixture.faces"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.ContractsGeometry",
-      "name": "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangleStep._proof_1",
-      "raw_type": "\u2200 (boundary : CFDLean.Exec.Mesh2D.Values (Prod Nat (Prod Rat Rat)) (OfNat.ofNat 4)),\n  Eq\n    (CFDLean.Exec.Mesh2D.Mesh Rat CFDLean.Exec.Mesh2D.Fixtures.triangles.volumes.size\n      CFDLean.Exec.Mesh2D.Fixtures.triangles.faces.size boundary.toArray.size)\n    (CFDLean.Exec.Mesh2D.Mesh Rat (OfNat.ofNat 2) (OfNat.ofNat 1) (OfNat.ofNat 4))",
-      "root": true,
-      "type": "\u2200 (boundary : CFDLean.Exec.Mesh2D.Values (\u2115 \u00d7 \u211a \u00d7 \u211a) 4),\n  CFDLean.Exec.Mesh2D.Mesh \u211a CFDLean.Exec.Mesh2D.Fixtures.triangles.volumes.size\n      CFDLean.Exec.Mesh2D.Fixtures.triangles.faces.size boundary.toArray.size =\n    CFDLean.Exec.Mesh2D.Mesh \u211a 2 1 4",
-      "unsafe": false
     },
     "_private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.triangles": {
       "axioms": [
@@ -299522,7 +300032,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 1007,
+  "catalog_entries": 1009,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -300126,5 +300636,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 1007
+  "raw_types_checked": 1009
 }

@@ -272,7 +272,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "433ddbc3aa3c1c4618c525bcbe7b11bf75b79a615bef8f1b62b6c723bf7fdbcd"
+RAW_TYPES_SHA256 = "83554f530baf5ac876dc71d0324f24269fc9d9880d0e7b77a80eeca2fe15f63a"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -3332,8 +3332,7 @@ def main(record_raw_types=False):
         if ([{k: v for k, v in row.items() if k != "declarations"} for row in current["results"]] !=
                 [{k: v for k, v in row.items() if k != "declarations"} for row in frozen["results"]]):
             raise ValueError(f"{milestone} claims differ from the frozen result map")
-        required = {row["id"] for row in frozen["results"]} if milestone != "C1g" else {"C1g-BAL", "C1g-PER"}
-        if any(not row["declarations"] for row in current["results"] if row["id"] in required):
+        if any(not row["declarations"] for row in current["results"]):
             raise ValueError(f"Missing {milestone} result bindings")
         fv_indices[milestone] = catalog_index(milestone, current)
     check_c1_independence(fv_indices["C1"], rows)

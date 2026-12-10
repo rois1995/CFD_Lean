@@ -13122,6 +13122,32 @@
       ],
       "summary": "The periodic Burgers transfer equals the arithmetic profile selected by the driver for every scalar backend.",
       "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_advection_boundary",
+      "id": "C1g-BC",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The returned boundary transfer selects the owner or its own indexed exterior value according to the outward integrated speed.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BC"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.indexed_advection_constant",
+      "id": "C1g-BC",
+      "milestone": "C1g",
+      "module": "CFDLean.Exec.FV.Contracts.IndexedBoundary",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Signed area closure at a cell preserves its constant mean on the full real indexed advection step with matching exterior states.",
+      "source": "specifications/CONTRACTS-C1g-results.json C1g-BC"
     }
   ]
 }
