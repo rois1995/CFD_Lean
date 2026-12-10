@@ -3454,13 +3454,6 @@
       "target_layer": "Exec"
     },
     {
-      "source": "CFDLean.Exec.E1.EulerInterval",
-      "target": "CFDLean.Exec.NonuniformRefinement",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
       "source": "CFDLean.Exec.E1.EulerIntervalTrajectory",
       "target": "CFDLean.Exec.E1.EulerInterval",
       "kind": "import",

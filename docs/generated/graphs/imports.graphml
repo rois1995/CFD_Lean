@@ -2911,11 +2911,6 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.E1.EulerInterval" target="CFDLean.Exec.NonuniformRefinement">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="CFDLean.Exec.E1.EulerIntervalTrajectory" target="CFDLean.Exec.E1.EulerInterval">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
