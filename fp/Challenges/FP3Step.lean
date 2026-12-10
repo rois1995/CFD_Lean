@@ -1,4 +1,4 @@
-import Challenges.FP3Blend
+import CFDLean.Exec.FV.Contracts.APriori
 import CFDLean.Exec.E1.SSPRK3
 import CFDLean.Exec.E1.RestartArithmetic
 
@@ -11,6 +11,10 @@ namespace CFDLeanFP.BurgersFE
 
 open CFDLean CFDLean.Exec FV.Contracts.APriori
 open E1 E1.Interval E1.SSPRK3 Burgers.Rusanov
+
+def blendBound (amplitude a b : ℚ) : Bound :=
+  ((Bound.input |a|).product (Bound.input amplitude)).sum
+    ((Bound.input |b|).product (Bound.input amplitude))
 
 /-- An array is the binary64 representation of a fixed number of rational cells. -/
 structure DecodedCells {n : Nat} (words : Array Float) (q : Fin n → ℚ) : Prop where
