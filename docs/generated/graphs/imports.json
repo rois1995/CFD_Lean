@@ -10433,6 +10433,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "benchmarks.ReviewCases.C3IndexedTransfer",
+      "target": "FV2Main",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
+    },
+    {
       "source": "benchmarks.ReviewCases.C4Fixture",
       "target": "CFDLean.Exec.FV.Contracts.C4CFL",
       "kind": "import",
