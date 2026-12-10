@@ -12784,6 +12784,58 @@
       ],
       "summary": "The selected real Euler periodic SSPRK3 update preserves strict admissibility with three recomputed local CFL checks.",
       "source": "specifications/CONTRACTS-C1-results.json C1-SSP"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_selected",
+      "id": "C1b-TRACE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The guarded canonical Euler minmod trace equals the selected FVT side on a uniform line.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TRACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_profile_pair",
+      "id": "C1b-TRACE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The uniform FV1D Euler minmod profile returns the FVT selected pair.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TRACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_trace_domain",
+      "id": "C1b-TRACE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both canonical Euler minmod traces of an admissible mean are admissible and average to that mean.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TRACE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_minmod_profile_domain",
+      "id": "C1b-TRACE",
+      "milestone": "C1b",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Both uniform FV1D Euler minmod traces of an admissible mean are admissible and average to that mean.",
+      "source": "specifications/CONTRACTS-C1b-results.json C1b-TRACE"
     }
   ]
 }

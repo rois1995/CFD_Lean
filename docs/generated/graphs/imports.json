@@ -519,6 +519,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Euler.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "label": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "module": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/EulerMinmodTraces.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "label": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "module": "CFDLean.Exec.FV.Contracts.InvariantDomain",
@@ -2120,6 +2127,13 @@
       "module": "CFDLean.Verification.ContractsC1SSP",
       "layer": "Verification",
       "path": "CFDLean/Verification/ContractsC1SSP.lean"
+    },
+    {
+      "id": "CFDLean.Verification.ContractsC1bTraces",
+      "label": "CFDLean.Verification.ContractsC1bTraces",
+      "module": "CFDLean.Verification.ContractsC1bTraces",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsC1bTraces.lean"
     },
     {
       "id": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
@@ -3725,6 +3739,20 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "target": "CFDLean.Exec.EulerTraces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "target": "CFDLean.Exec.FV.Contracts.Euler",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.InvariantDomain",
@@ -7094,6 +7122,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.ContractsC1bTraces",
+      "target": "CFDLean.Exec.E1.ExactStep",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.ContractsC1bTraces",
+      "target": "CFDLean.Exec.FV.Contracts.EulerMinmodTraces",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "target": "CFDLean.Exec.FV1D",
       "kind": "import",
@@ -9336,6 +9378,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsC1SSP",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsC1bTraces",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"
