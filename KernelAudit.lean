@@ -18,6 +18,7 @@ import CFDLean.Verification.ContractsC1SSP
 import CFDLean.Verification.ContractsC1bTraces
 import CFDLean.Verification.ContractsC1bUpdate
 import CFDLean.Verification.ContractsC1bTVD
+import CFDLean.Verification.ContractsGeometry
 import CFDLean.Verification.JST1Verify
 import Lean
 

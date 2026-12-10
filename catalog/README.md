@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-997 promised theorems, grouped by layer.
+1001 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 368 | 0 | 346 | 0 | 22 |
-| **Total** | 997 | 17 | 757 | 30 | 193 |
+| Execution | 372 | 0 | 350 | 0 | 22 |
+| **Total** | 1001 | 17 | 761 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 787 |
+| FVM | 791 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (368)
+## Execution (372)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1162,3 +1162,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.graded_muscl_stable` | C1b-TVD | FVM | pending | A proved slope bound, graded mesh ratio and cell CFL imply array interval preservation and non-increasing total variation. |
 | `CFDLean.Exec.FV.Contracts.uniform_minmod_stable` | C1b-TVD | FVM | pending | Uniform minmod at θ = 1 preserves the array bounds and total variation inequality under the factor-six CFL. |
 | `CFDLean.Exec.FV.Contracts.graded_minmod_stable` | C1b-TVD | FVM | pending | On positive graded widths the minmod slope at θ = 1 preserves array bounds and the total variation inequality under the factor-eight CFL. |
+| `CFDLean.Exec.FV.Contracts.indexed_step_balance` | C1g-BAL | FVM | pending | The volume-weighted state change equals the loss returned on the boundary of the executed indexed step. |
+| `CFDLean.Exec.FV.Contracts.indexed_stored_balance` | C1g-BAL | FVM | pending | Materializing a round-tripping state representation preserves the full indexed boundary balance. |
+| `CFDLean.Exec.FV.Contracts.indexed_observable_balance` | C1g-BAL | FVM | pending | Every real linear state observable inherits the boundary balance of the executed indexed step. |
+| `CFDLean.Exec.FV.Contracts.indexed_euler_component_balance` | C1g-BAL | FVM | pending | Each of the four stored Euler components balances its own realized boundary transfers. |
