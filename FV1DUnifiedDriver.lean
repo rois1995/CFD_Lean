@@ -297,7 +297,6 @@ theorem burgersPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : Mes
       periodicReconstruction]
   case wenoJS5.uniform =>
     simp only [burgersWenoProfile, Internal.periodicStep, MeshOption.toWidths]
-    rfl
   all_goals try rw [uniformWidth]
   all_goals
     simp only [uniformBurgersFirstOrder, uniformBurgersMUSCL, gradedBurgersMUSCL,
