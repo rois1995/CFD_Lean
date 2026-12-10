@@ -3,6 +3,7 @@ import CFDLean.Exec.E1.IntervalLimiter
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Nat.Sqrt
 import CFDLean.Exec.FV.IndexedPeriodicFE
+import CFDLean.Exec.NonuniformRefinement
 
 /-! Audited interval evaluation of the first-order uniform Euler kernel. -/
 
@@ -185,10 +186,10 @@ private theorem flux_fits {gamma : Eval p} {g : ℝ} {x : EulerState (Eval p)}
   · exact add_fits (mul_fits (hx 1) hv) hp
   · exact mul_fits (add_fits (hx 2) hp) hv
 
-private theorem face_fits {gamma : Eval p} {g : ℝ} {x y : EulerState (Eval p)}
+private theorem sharedFlux_fits {gamma : Eval p} {g : ℝ} {x y : EulerState (Eval p)}
     {u v : EulerState ℝ} (hg : gamma.Fits g) (hx : EulerFits x u) (hy : EulerFits y v) :
-    EulerFits (face (intervalEulerModel gamma) Scalar.half x y)
-      (face (realEulerModel g) Scalar.half u v) :=
+    EulerFits (FV.rusanov (FV1D.Compatibility.eulerProfileModel gamma evalSqrt (fun _ => true)) Scalar.half 1 x y)
+      (FV.rusanov (FV1D.Compatibility.eulerProfileModel g Real.sqrt (fun _ => true)) Scalar.half 1 u v) :=
   fun c => sub_fits (mul_fits half_fits (add_fits (flux_fits hg hx c) (flux_fits hg hy c)))
     (mul_fits (mul_fits (eulerSpeed_fits hg hx hy) half_fits) (sub_fits (hy c) (hx c)))
 
@@ -199,40 +200,6 @@ theorem firstOrderEuler_valid_irrelevant {α : Type} [Scalar α] [ScalarSign α]
     eulerStep .firstOrder method (.uniform dx) gamma sqrt f dt u =
       eulerStep .firstOrder method (.uniform dx) gamma sqrt g dt u := by
   cases method <;> rfl
-
-private theorem eulerStage_fits {dx gamma dt : Eval p} {x g t : ℝ}
-    {u : Array (EulerState (Eval p))} {v : Array (EulerState ℝ)}
-    (hdx : dx.Fits x) (hg : gamma.Fits g) (hdt : dt.Fits t) (h : ArrayRel EulerFits u v) :
-    ArrayRel EulerFits
-      (eulerForwardEuler .firstOrder (.uniform dx) gamma evalSqrt (fun _ => true) dt u)
-      (eulerForwardEuler .firstOrder (.uniform x) g Real.sqrt (fun _ => true) t v) := by
-  change ArrayRel EulerFits (stepArray (intervalEulerModel gamma) Scalar.half dx dt u)
-    (stepArray (realEulerModel g) Scalar.half x t v)
-  refine ⟨by simpa only [size_stepArray] using h.size_eq, ?_⟩
-  intro i hi hj c
-  have ui : i < u.size := by simpa only [size_stepArray] using hi
-  have vj : i < v.size := by simpa only [size_stepArray] using hj
-  let a : Fin u.size := ⟨i, ui⟩
-  let b : Fin v.size := ⟨i, vj⟩
-  have hp : (i + u.size - 1) % u.size < v.size := by rw [← h.size_eq]; exact pred_mod_lt a
-  have hn : (i + 1) % u.size < v.size := by rw [← h.size_eq]; exact succ_mod_lt a
-  have center := h.cell i ui vj
-  have left := h.cell _ (pred_mod_lt a) hp
-  have right := h.cell _ (succ_mod_lt a) hn
-  unfold stepArray at hi hj ⊢
-  simp only [Array.getElem_ofFn]
-  have prevEq : (i + u.size - 1) % u.size = (i + v.size - 1) % v.size := by rw [h.size_eq]
-  have succEq : (i + 1) % u.size = (i + 1) % v.size := by rw [h.size_eq]
-  have leftEq : v[(i + u.size - 1) % u.size] = v[(i + v.size - 1) % v.size]'(pred_mod_lt b) := by
-    have e : (⟨_, hp⟩ : Fin v.size) = ⟨_, pred_mod_lt b⟩ := Fin.ext prevEq
-    exact congrArg (fun j : Fin v.size => v[j]) e
-  have rightEq : v[(i + 1) % u.size] = v[(i + 1) % v.size]'(succ_mod_lt b) := by
-    have e : (⟨_, hn⟩ : Fin v.size) = ⟨_, succ_mod_lt b⟩ := Fin.ext succEq
-    exact congrArg (fun j : Fin v.size => v[j]) e
-  rw [leftEq] at left
-  rw [rightEq] at right
-  exact sub_fits (center c) (mul_fits (div_fits hdt hdx)
-    (sub_fits (face_fits hg center right c) (face_fits hg left center c)))
 
 private theorem eulerBlend_fits {a b : Eval p} {s t : ℝ} {xs ys : Array (EulerState (Eval p))}
     {us vs : Array (EulerState ℝ)} (ha : a.Fits s) (hb : b.Fits t)
@@ -252,7 +219,7 @@ def Method.eulerIntegrator : Method → TimeIntegrator
 
 -- Cache the component values before the next stage reads them several times.
 private def storeEuler {α : Type} (u : Array (EulerState α)) : Array (EulerState α) :=
-  let values := u.map fun q => (#v[q 0, q 1, q 2] : Vector α 3)
+  let values := u.map fun q => (#v[q 0, q 1, q 2] : _root_.Vector α 3)
   values.map fun q k => q[k]
 
 private theorem storeEuler_eq {α : Type} (u : Array (EulerState α)) : storeEuler u = u := by
@@ -311,6 +278,66 @@ def sharedEulerFE {α : Type} [Scalar α] [∀ n, OfNat α n]
     (dx gamma : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)
     (u : Array (EulerState α)) : Array (EulerState α) :=
   eulerFirstOrderProfile (fun _ : Fin u.size => dx) gamma sqrt valid dt (fun i => u[i])
+
+open FV in
+private theorem sharedEulerFE_cell_direct {α : Type} [Scalar α] [∀ n, OfNat α n]
+    (dx gamma : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)
+    (u : Array (EulerState α)) (i : Fin u.size) :
+    let model := eulerProfileModel gamma sqrt valid
+    let transfer := FV.rusanov model Scalar.half
+    (sharedEulerFE dx gamma sqrt valid dt u)[i.val]'(by simp [sharedEulerFE, eulerFirstOrderProfile]) =
+      model.sub u[i] (model.scale (dt / dx)
+        (model.sub (transfer 1 u[i] u[nextIdx i]) (transfer 1 u[prevIdx i] u[i]))) := by
+  dsimp only
+  let width : Fin u.size → α := fun _ => dx
+  let model := eulerProfileModel gamma sqrt valid
+  have trace (j : Fin u.size) (side : Bool) :
+      lift (m := Periodic1D.mesh width 1) model (conservedComponents α 3) FV.firstOrder
+        (fun k => #[k]) (Periodic1D.cellIndex width 1) (Periodic1D.incidenceIndex width 1)
+        (fun k => u[k]) (j, side) = u[j] := by
+    refine (Periodic1D.lift_pair width (1 : α) model (conservedComponents α 3)
+      FV.firstOrder (fun k => #[k]) (fun k => u[k]) j side rfl).trans ?_
+    simp [FV.firstOrder, conservedComponents]
+  simp only [sharedEulerFE, eulerFirstOrderProfile, Array.getElem_ofFn, Internal.periodicStep,
+    Internal.periodicOperator, Internal.advanceProfile, advanceFV, fvOperator, Internal.fvResidualProfile,
+    Internal.assemble, Periodic1D.gather_apply, transfers, facePair]
+  change model.sub u[i] (model.scale (dt / dx) (model.sub
+    ((Internal.rusanovProfile .fv1d model (conservedComponents α 3) Scalar.half) 1 _ _)
+    ((Internal.rusanovProfile .fv1d model (conservedComponents α 3) Scalar.half) 1 _ _))) = _
+  rw [trace, trace, trace, trace, nextIdx_prevIdx]
+  rfl
+
+private theorem sharedEulerFE_fits {dx gamma dt : Eval p} {x g t : ℝ}
+    {u : Array (EulerState (Eval p))} {v : Array (EulerState ℝ)}
+    (hdx : dx.Fits x) (hg : gamma.Fits g) (hdt : dt.Fits t) (h : ArrayRel EulerFits u v) :
+    ArrayRel EulerFits
+      (sharedEulerFE dx gamma evalSqrt (fun _ => true) dt u)
+      (sharedEulerFE x g Real.sqrt (fun _ => true) t v) := by
+  refine ⟨by simpa [sharedEulerFE, eulerFirstOrderProfile] using h.size_eq, ?_⟩
+  intro i hi hj c
+  have ui : i < u.size := by simpa [sharedEulerFE, eulerFirstOrderProfile] using hi
+  have vj : i < v.size := by simpa [sharedEulerFE, eulerFirstOrderProfile] using hj
+  let a : Fin u.size := ⟨i, ui⟩
+  let b : Fin v.size := ⟨i, vj⟩
+  have hp : (i + u.size - 1) % u.size < v.size := by rw [← h.size_eq]; exact pred_mod_lt a
+  have hn : (i + 1) % u.size < v.size := by rw [← h.size_eq]; exact succ_mod_lt a
+  have center := h.cell i ui vj
+  have left := h.cell _ (pred_mod_lt a) hp
+  have right := h.cell _ (succ_mod_lt a) hn
+  rw [sharedEulerFE_cell_direct dx gamma evalSqrt _ dt u a,
+    sharedEulerFE_cell_direct x g Real.sqrt _ t v b]
+  have prevEq : (i + u.size - 1) % u.size = (i + v.size - 1) % v.size := by rw [h.size_eq]
+  have succEq : (i + 1) % u.size = (i + 1) % v.size := by rw [h.size_eq]
+  have leftEq : v[(i + u.size - 1) % u.size] = v[(i + v.size - 1) % v.size]'(pred_mod_lt b) := by
+    have e : (⟨_, hp⟩ : Fin v.size) = ⟨_, pred_mod_lt b⟩ := Fin.ext prevEq
+    exact congrArg (fun j : Fin v.size => v[j]) e
+  have rightEq : v[(i + 1) % u.size] = v[(i + 1) % v.size]'(succ_mod_lt b) := by
+    have e : (⟨_, hn⟩ : Fin v.size) = ⟨_, succ_mod_lt b⟩ := Fin.ext succEq
+    exact congrArg (fun j : Fin v.size => v[j]) e
+  rw [leftEq] at left
+  rw [rightEq] at right
+  exact sub_fits (center c) (mul_fits (div_fits hdt hdx)
+    (sub_fits (sharedFlux_fits hg center right c) (sharedFlux_fits hg left center c)))
 
 private def sharedEulerFEIndexed {α : Type} [Scalar α] [∀ n, OfNat α n]
     (dx gamma : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)
@@ -388,8 +415,8 @@ private theorem sharedEulerStage_fits {dx gamma dt : Eval p} {x g t : ℝ}
     ArrayRel EulerFits out (sharedEulerFE x g Real.sqrt (fun _ => true) t v) := by
   obtain ⟨_, _, eq⟩ := bindOk done
   change Except.ok (storeEuler (sharedEulerFE dx gamma evalSqrt (fun _ => true) dt u)) = .ok out at eq
-  rw [← Except.ok.inj eq, storeEuler_eq, sharedEulerFE_eq, sharedEulerFE_eq]
-  exact eulerStage_fits hdx hg hdt h
+  rw [← Except.ok.inj eq, storeEuler_eq]
+  exact sharedEulerFE_fits hdx hg hdt h
 
 theorem sharedAuditedEulerStep_fits {method : Method} {dx gamma dt : Eval p} {x g t : ℝ}
     {u out : Array (EulerState (Eval p))} {v : Array (EulerState ℝ)}
