@@ -2151,11 +2151,34 @@ CURRENT_CERTIFICATE_WORKFLOWS = {
 }
 
 
+FP2_NATIVE_SOURCE = "5ee4b66094dcc10b5c5025dcc8a33a9b48f02ccb"
+FP2_NATIVE_BASE = "5c412c05a4f859d5fc0b4405d72d826d743308ce"
+FP2_NATIVE_TRANSITIONS = ("FV1DUnifiedDriver.lean", "FVMain.lean", "lakefile.toml", "lake-manifest.json")
+FP2_NATIVE_INPUTS = FP2_NATIVE_TRANSITIONS + (
+    "CFDLean/Verification/ContractsAPrioriCapture.lean", "CFDLean/Exec/FV/Contracts/APrioriNative.lean",
+    "CFDLean/Exec/FV/Contracts/APrioriRequest.lean", "CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean",
+    "CFDLean/Exec/FV/Contracts/RunManifest.lean", "fp/check_manifest.py", "fp/lake-manifest.json",
+    "native/fp2/Fp2Native.lean", "native/fp2/fpenv.c", "native/fp2/lakefile.lean",
+    "native/fp2/lake-manifest.json", "benchmarks/ReviewCases/fp2_run_native_replay.py",
+    "benchmarks/ReviewCases/contracts_manifest_replay.py", ".github/workflows/lean-verification.yml",
+    "reviews/CONTRACTS/FP2-RUN-Native-Provenance.md", "scripts/compare_replay_manifest.py",
+    ".github/actions/certificate-replay/action.yml", ".github/workflows/certificate-replay.yml",
+    ".github/workflows/fv-state-materialization.yml",
+)
+
+
+def fp2_pre_activation(path, active):
+    # Compare historical claims against the byte-pinned predecessor of this activation.
+    if path in FP2_NATIVE_TRANSITIONS and active == git_blob(FP2_NATIVE_SOURCE, path):
+        return git_blob(FP2_NATIVE_BASE, path)
+    return active
+
+
 def certificate_source(path):
     # Accepted replay digests bind the workflow that produced the evidence.
     if path in HISTORICAL_CERTIFICATE_WORKFLOWS:
         return git_blob(PRE_CI_CLEANUP, path)
-    return read_source(path)
+    return fp2_pre_activation(path, read_source(path))
 
 
 U5_GENERIC_BASELINE = "934f0720330b9ca39f9e71e661bc92388184c8c9"
@@ -2247,6 +2270,7 @@ C2M_CLAIMS = "catalog/fv1d-guarantee-claims.json"
 
 
 def c2m_driver_live_match(expected, active):
+    active = fp2_pre_activation("FVMain.lean", active)
     archive = git_blob(C2M_DRIVER_ARCHIVE, "FVMain.lean")
     if not e1e_driver_live_match(expected, archive):
         return False
@@ -2624,7 +2648,7 @@ def u5_e1im_catalog_index():
     if (report["candidate"] != revision or report["tested_tree"] != tree(revision)
             or report["baseline_revision"] != baseline or report["baseline_tree"] != tree(baseline)
             or report["platform"] != "Linux x86_64" or not report["runner_image"]
-            or report["lake_manifest_sha256"] != hashlib.sha256(read_source("lake-manifest.json")).hexdigest()
+            or report["lake_manifest_sha256"] != hashlib.sha256(certificate_source("lake-manifest.json")).hexdigest()
             or report["fixture_sha256"] != bindings["active_sha256"][u5_e1im_replay.CONTROL]
             or report["build_command"] != u5_e1im_replay.BUILD
             or set(report["executable_sha256"]) != {
@@ -2710,7 +2734,7 @@ def u5_e1ib_catalog_index():
     if (report["candidate"] != revision or report["tested_tree"] != tree(revision)
             or report["baseline_revision"] != baseline or report["baseline_tree"] != tree(baseline)
             or report["exit_status"] != 0 or report["platform"] != "Linux x86_64" or not report["runner_image"]
-            or report["lake_manifest_sha256"] != hashlib.sha256(read_source("lake-manifest.json")).hexdigest()
+            or report["lake_manifest_sha256"] != hashlib.sha256(certificate_source("lake-manifest.json")).hexdigest()
             or report["fixture_sha256"] != bindings["active_sha256"][u5_e1ib_replay.CONTROL]
             or report["build_commands"] != {"candidate": u5_e1ib_replay.BUILD,
                                             "baseline": u5_e1ib_replay.BASELINE_BUILD}
@@ -2821,6 +2845,9 @@ def check_fp2_run_scope():
     for path in (scope, patch):
         if read_source(path) != git_blob(frozen, path):
             raise ValueError(f"FP2-RUN scope or callback patch changed: {path}")
+    for path in FP2_NATIVE_INPUTS:
+        if read_source(path) != git_blob(FP2_NATIVE_SOURCE, path):
+            raise ValueError(f"FP2-RUN native input differs from its pinned source: {path}")
     expected = json.loads(git_blob(recorded, contract))
     expected["status"] = "checker pending implementation acceptance; activation pending"
     expected["results"][0]["declarations"] = ["CFDLeanFP.BurgersFE.manifest_sound"]
@@ -2842,7 +2869,7 @@ def check_fp2_run_scope():
         "FV1DDriverStages.lean":
             "f176cb7193e1009009d716a73261148054979958ca4e16c525fac80188c284ae",
         "FV1DUnifiedDriver.lean":
-            "27f6ea9ef6b07970154bc543c2df6996f4b1f50985ef6d8acbc1f6ebe5c17f1f",
+            "e459759ffc1d9e0b03e9c14b04a2f7d571b3408575101a8a13dd9063ed46f19a",
         "fp/CFDLeanFP/BurgersFE/Trajectory.lean":
             "d946a4ef65b00d40b984f901ca05d0a7d33b9662295b4be0e932926f37dc35bb",
         "fp/Challenges/FP2Run.lean":
@@ -3259,7 +3286,8 @@ def main(record_raw_types=False):
                 baseline = git_blob(reviewed["driver_revision"], path)
                 mutable = not frozen and path in {"FVMain.lean", "RunOutput.lean"}
                 active = baseline if frozen else active_u1_driver.get(path, baseline)
-                if hashlib.sha256(baseline).hexdigest() != digest or (not mutable and read_source(path) != active):
+                current = read_source(path) if frozen else fp2_pre_activation(path, read_source(path))
+                if hashlib.sha256(baseline).hexdigest() != digest or (not mutable and current != active):
                     raise ValueError(f"E1E driver differs from its verified source: {path}")
             lean_source = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip()) / "src/lean"
             for path, digest in reviewed["toolchain_source_sha256"].items():
@@ -3319,7 +3347,8 @@ def main(record_raw_types=False):
                     read_source(path)
             for path, digest in {**frozen["dependency_sha256"], scope: frozen["scope_sha256"],
                                  frozen["proposal_oracle"]: frozen["proposal_oracle_sha256"]}.items():
-                if hashlib.sha256(read_source(path)).hexdigest() != digest:
+                source = fp2_pre_activation(path, read_source(path))
+                if hashlib.sha256(source).hexdigest() != digest:
                     raise ValueError(f"E1W-B source differs from its pin: {path}")
             if read_source(frozen["freeze_record"]) != git_blob(revision, frozen["freeze_record"]):
                 raise ValueError("E1W-B freeze record changed")
@@ -3373,7 +3402,7 @@ def main(record_raw_types=False):
                     if baseline != git_blob("1cc3a42f38a24d7f77d655106a185441ac805ace", path):
                         raise ValueError("MD-BURGERS-2D historical driver differs from the shared E1E baseline")
                     baseline = active_u1_driver[path]
-                if read_source(path) != baseline:
+                if fp2_pre_activation(path, read_source(path)) != baseline:
                     raise ValueError(f"MD-BURGERS-2D inherited source differs from its pin: {path}")
             for result in results:
                 for name in result["declarations"]:
@@ -3541,6 +3570,11 @@ open CFDLean.Exec.FV.Contracts.Certification
                        env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
     manifest = json.loads((ROOT / "lake-manifest.json").read_text())
     for package in manifest["packages"]:
+        if package["type"] == "path":
+            if (package["name"], package["dir"]) != ("fp2_native", "native/fp2"):
+                raise ValueError(f"Unexpected local dependency: {package['name']}")
+            # check_fp2_run_scope already verified the tracked local package source.
+            continue
         path = ROOT / ".lake/packages" / package["name"]
         revision = subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
         dirty = subprocess.check_output(
@@ -3614,6 +3648,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                      if path.is_file() and "__pycache__" not in path.parts)
     # FP-1 package sources and pins (the staged copy and builds under fp/.lake are not sources).
     files.extend(ROOT / "fp" / name for name in ["lakefile.toml", "lean-toolchain", "lake-manifest.json"])
+    files.extend(ROOT / path for path in FP2_NATIVE_INPUTS)
     files.append(ROOT / "reviews/FP1/Acceptance.md")
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP2-Contract-Freeze.md",
         "reviews/CONTRACTS/FP2-Acceptance.md", "reviews/CONTRACTS/FP2-Local-Statement-Review.md", "reviews/CONTRACTS/FP2-Trajectory-Statement-Review.md",
