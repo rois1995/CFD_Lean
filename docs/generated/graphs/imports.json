@@ -540,6 +540,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Rusanov.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.SSP",
+      "label": "CFDLean.Exec.FV.Contracts.SSP",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/SSP.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.EulerCompatibility",
       "label": "CFDLean.Exec.FV.EulerCompatibility",
       "module": "CFDLean.Exec.FV.EulerCompatibility",
@@ -2106,6 +2113,13 @@
       "module": "CFDLean.Verification.ContractsC1Euler",
       "layer": "Verification",
       "path": "CFDLean/Verification/ContractsC1Euler.lean"
+    },
+    {
+      "id": "CFDLean.Verification.ContractsC1SSP",
+      "label": "CFDLean.Verification.ContractsC1SSP",
+      "module": "CFDLean.Verification.ContractsC1SSP",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsC1SSP.lean"
     },
     {
       "id": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
@@ -3743,6 +3757,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Rusanov",
       "target": "CFDLean.Exec.FV.Kernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.SSP",
+      "target": "CFDLean.Exec.FV.Contracts.Euler",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7066,6 +7087,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.ContractsC1SSP",
+      "target": "CFDLean.Exec.FV.Contracts.SSP",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
       "target": "CFDLean.Exec.FV1D",
       "kind": "import",
@@ -9301,6 +9329,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsC1Euler",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsC1SSP",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"

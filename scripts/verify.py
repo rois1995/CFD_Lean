@@ -272,7 +272,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "7752b845588b32f411e030a5c1b14aef922de33ad6b251bc23b974c38c063d2c"
+RAW_TYPES_SHA256 = "328ae4c678d9199a7542cda09cba3261406169fc326f712b49f48e62f1dae9be"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -752,6 +752,22 @@ def e1s_catalog_index(record, e1p_index):
     if index.pop(E1S_PER_CELL, None) != ("E1S", "E1S-3") or e1p_index.get(E1S_PER_CELL) != ("E1P", "E1P-3"):
         raise ValueError("Missing or misplaced shared E1S per-cell result")
     return index
+
+
+def check_c1_independence(index, rows):
+    """Check transitive project dependencies of the new proofs against the two old endpoints."""
+    endpoints = {"CFDLean.Burgers.Schemes.RusanovForwardEuler.step_bounds",
+                 "CFDLean.Burgers.Rusanov.step_bounds", "CFDLean.Euler1D.step_admissible"}
+    reached = set()
+    todo = list(index)
+    while todo:
+        name = todo.pop()
+        if name in endpoints:
+            raise ValueError(f"C1 proof uses the legacy endpoint {name}")
+        if name in reached:
+            continue
+        reached.add(name)
+        todo.extend(rows[name]["direct"])
 
 
 def check_catalog(record, expected, rows):
@@ -3312,7 +3328,10 @@ def main(record_raw_types=False):
     if ([{k: v for k, v in row.items() if k != "declarations"} for row in c1["results"]] !=
             [{k: v for k, v in row.items() if k != "declarations"} for row in frozen_c1["results"]]):
         raise ValueError("C1 claims differ from the frozen result map")
+    if any(not row["declarations"] for row in c1["results"]):
+        raise ValueError("Missing C1 result bindings")
     fv_indices["C1"] = catalog_index("C1", c1)
+    check_c1_independence(fv_indices["C1"], rows)
     fv_indices["KU2"] = u2_catalog_index()
     fv_indices["U3-E1"] = u3_e1_catalog_index()
     fv_indices["U3-E1P"] = u3_e1p_catalog_index()

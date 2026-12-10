@@ -284,6 +284,7 @@
     "CFDLean.Exec.FV.Contracts.InvariantDomain",
     "CFDLean.Exec.FV.Contracts.PeriodicBindings",
     "CFDLean.Exec.FV.Contracts.Rusanov",
+    "CFDLean.Exec.FV.Contracts.SSP",
     "CFDLean.Exec.FV.EulerCompatibility",
     "CFDLean.Exec.FV.Fixed2DCompatibility",
     "CFDLean.Exec.FV.Indexed2D",
@@ -508,6 +509,7 @@
     "CFDLean.Verification.ContractsC1",
     "CFDLean.Verification.ContractsC1Burgers",
     "CFDLean.Verification.ContractsC1Euler",
+    "CFDLean.Verification.ContractsC1SSP",
     "CFDLean.Verification.FV1DNonuniformArrayChallenge",
     "CFDLean.Verification.FV1DNonuniformArrayVerify",
     "CFDLean.Verification.FV1DNonuniformChallenge",
@@ -523,9 +525,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 9922,
+    "roots": 9934,
     "unsafe_reached": [],
-    "visited": 70251
+    "visited": 70263
   },
   "source_modules": {
     "CFDLean": {
@@ -839,6 +841,10 @@
     "CFDLean.Exec.FV.Contracts.Rusanov": {
       "path": "CFDLean/Exec/FV/Contracts/Rusanov.lean",
       "sha256": "b74d0d55f5e8eda814d218dbeafeef45c3dd74dd33d09fdfa42a2891e14586ba"
+    },
+    "CFDLean.Exec.FV.Contracts.SSP": {
+      "path": "CFDLean/Exec/FV/Contracts/SSP.lean",
+      "sha256": "b45e24b3af9264239f45fae45313b4ac66bbe1a7e0a02c66cea2b0ec886b54cb"
     },
     "CFDLean.Exec.FV.EulerCompatibility": {
       "path": "CFDLean/Exec/FV/EulerCompatibility.lean",
@@ -1735,6 +1741,10 @@
     "CFDLean.Verification.ContractsC1Euler": {
       "path": "CFDLean/Verification/ContractsC1Euler.lean",
       "sha256": "0889ef8880ba66a5d43b1137d54533e2e7d96adc82b621c43360380b64824de0"
+    },
+    "CFDLean.Verification.ContractsC1SSP": {
+      "path": "CFDLean/Verification/ContractsC1SSP.lean",
+      "sha256": "879539b2f176ab57e4608b526339f6cd672fa4777211e2b19529cf21f2e2c34c"
     },
     "CFDLean.Verification.FV1DNonuniformArrayChallenge": {
       "path": "CFDLean/Verification/FV1DNonuniformArrayChallenge.lean",
@@ -55722,6 +55732,72 @@
       "type": "\u2200 (\u03b3 : \u211d), CFDLean.Exec.FV.Contracts.RealStateOps (CFDLean.Exec.FV.Contracts.eulerModel \u03b3)",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.eulerRun": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Contracts.eulerModel",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Contracts.eulerRun._proof_1",
+        "CFDLean.Vector",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.conservedComponents",
+        "CFDLean.Exec.FV.Periodic1D.periodicRun",
+        "CFDLean.Exec.FV.ShuOsherTableau"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "name": "CFDLean.Exec.FV.Contracts.eulerRun",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192 CFDLean.Exec.FV.ShuOsherTableau \u211d \u2192 \u211d \u2192 \u211d \u2192 \u211d \u2192 (Fin n \u2192 CFDLean.Vector 3) \u2192 Fin n \u2192 CFDLean.Vector 3",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.eulerRun._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "name": "CFDLean.Exec.FV.Contracts.eulerRun._proof_1",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(1 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.eulerRun.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Contracts.eulerRun",
+        "CFDLean.Exec.FV.Contracts.eulerModel",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Contracts.eulerRun._proof_1",
+        "CFDLean.Vector",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.conservedComponents",
+        "CFDLean.Exec.FV.Periodic1D.periodicRun",
+        "CFDLean.Exec.FV.ShuOsherTableau"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "name": "CFDLean.Exec.FV.Contracts.eulerRun.eq_1",
+      "raw_type": "\u2200 {n : Nat} (scheme : CFDLean.Exec.FV.ShuOsherTableau Real) (\u03b3 dx dt : Real)\n  (u : Fin n \u2192 CFDLean.Vector (OfNat.ofNat 3)),\n  Eq (CFDLean.Exec.FV.Contracts.eulerRun scheme \u03b3 dx dt u)\n    (CFDLean.Exec.FV.Periodic1D.periodicRun (fun x => dx) (OfNat.ofNat 1) (CFDLean.Exec.FV.Contracts.eulerModel \u03b3)\n        (CFDLean.Exec.FV.conservedComponents Real (OfNat.ofNat 3)) CFDLean.Exec.FV.firstOrder\n        (fun i => (List.cons i List.nil).toArray)\n        (CFDLean.Exec.FV.rusanov (CFDLean.Exec.FV.Contracts.eulerModel \u03b3) (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)))\n        scheme (OfNat.ofNat 0) dt u).get",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (scheme : CFDLean.Exec.FV.ShuOsherTableau \u211d) (\u03b3 dx dt : \u211d) (u : Fin n \u2192 CFDLean.Vector 3),\n  CFDLean.Exec.FV.Contracts.eulerRun scheme \u03b3 dx dt u =\n    (CFDLean.Exec.FV.Periodic1D.periodicRun (fun x => dx) 1 (CFDLean.Exec.FV.Contracts.eulerModel \u03b3)\n        (CFDLean.Exec.FV.conservedComponents \u211d 3) CFDLean.Exec.FV.firstOrder (fun i => #[i])\n        (CFDLean.Exec.FV.rusanov (CFDLean.Exec.FV.Contracts.eulerModel \u03b3) (1 / 2)) scheme 0 dt u).get",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.eulerStep": {
       "axioms": [
         "propext",
@@ -56021,6 +56097,90 @@
       "type": "\u2200 {R : Type u_1} [inst : AddMonoidWithOne R] [CharZero R] (n : \u2115), (\u2191n + 1 = 0) = False",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.eulerOps",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Contracts.eulerCFL",
+        "CFDLean.Exec.FV.Contracts.eulerRun",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
+        "CFDLean.Conservative.Admissible",
+        "CFDLean.Exec.FV.Contracts.eulerModel",
+        "CFDLean.Exec.FV.ssprk2Tableau",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.eulerStep",
+        "CFDLean.Exec.FV.runTableau",
+        "CFDLean.Exec.FV.Contracts.euler_admissible",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Contracts.eulerRun._proof_1",
+        "CFDLean.Exec.FV.Contracts.eulerDomain_convex",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Vector",
+        "CFDLean.Euler1D.decode",
+        "CFDLean.Exec.FV.Periodic1D.periodicRun_get",
+        "CFDLean.Exec.FV.Contracts.ssprk2_mem",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Contracts.eulerRun.eq_1",
+        "CFDLean.Exec.FV.conservedComponents",
+        "CFDLean.Exec.FV.Periodic1D.periodicRun",
+        "CFDLean.Exec.FV.blend"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "name": "CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible",
+      "raw_type": "\u2200 {n : Nat} (\u03b3 dx dt : Real),\n  LT.lt (OfNat.ofNat 1) \u03b3 \u2192\n    LT.lt (OfNat.ofNat 0) dx \u2192\n      LE.le (OfNat.ofNat 0) dt \u2192\n        \u2200 (u : Fin n \u2192 CFDLean.Vector (OfNat.ofNat 3)),\n          (\u2200 (i : Fin n), CFDLean.Conservative.Admissible \u03b3 (CFDLean.Euler1D.decode (u i))) \u2192\n            CFDLean.Exec.FV.Contracts.eulerCFL \u03b3 dx dt u \u2192\n              CFDLean.Exec.FV.Contracts.eulerCFL \u03b3 dx dt (CFDLean.Exec.FV.Contracts.eulerStep \u03b3 dx dt u) \u2192\n                \u2200 (c : Fin n),\n                  CFDLean.Conservative.Admissible \u03b3\n                    (CFDLean.Euler1D.decode\n                      (CFDLean.Exec.FV.Contracts.eulerRun (CFDLean.Exec.FV.ssprk2Tableau (OfNat.ofNat 1)) \u03b3 dx dt u c))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (\u03b3 dx dt : \u211d),\n  1 < \u03b3 \u2192\n    0 < dx \u2192\n      0 \u2264 dt \u2192\n        \u2200 (u : Fin n \u2192 CFDLean.Vector 3),\n          (\u2200 (i : Fin n), CFDLean.Conservative.Admissible \u03b3 (CFDLean.Euler1D.decode (u i))) \u2192\n            CFDLean.Exec.FV.Contracts.eulerCFL \u03b3 dx dt u \u2192\n              CFDLean.Exec.FV.Contracts.eulerCFL \u03b3 dx dt (CFDLean.Exec.FV.Contracts.eulerStep \u03b3 dx dt u) \u2192\n                \u2200 (c : Fin n),\n                  CFDLean.Conservative.Admissible \u03b3\n                    (CFDLean.Euler1D.decode\n                      (CFDLean.Exec.FV.Contracts.eulerRun (CFDLean.Exec.FV.ssprk2Tableau 1) \u03b3 dx dt u c))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Contracts.eulerOps",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.FV.Contracts.eulerCFL",
+        "CFDLean.Exec.FV.Contracts.eulerRun",
+        "CFDLean.Exec.FV.Periodic1D.advancePeriodic",
+        "CFDLean.Conservative.Admissible",
+        "CFDLean.Exec.FV.Contracts.eulerModel",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.ssprk3Tableau",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.eulerStep",
+        "CFDLean.Exec.FV.runTableau",
+        "CFDLean.Exec.FV.Contracts.euler_admissible",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Contracts.eulerRun._proof_1",
+        "CFDLean.Exec.FV.Contracts.ssprk3_mem",
+        "CFDLean.Exec.FV.Contracts.eulerDomain_convex",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Vector",
+        "CFDLean.Euler1D.decode",
+        "CFDLean.Exec.FV.Periodic1D.periodicRun_get",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Contracts.eulerRun.eq_1",
+        "CFDLean.Exec.FV.conservedComponents",
+        "CFDLean.Exec.FV.Periodic1D.periodicRun",
+        "CFDLean.Exec.FV.blend"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "name": "CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible",
+      "raw_type": "\u2200 {n : Nat} (\u03b3 dx dt : Real),\n  LT.lt (OfNat.ofNat 1) \u03b3 \u2192\n    LT.lt (OfNat.ofNat 0) dx \u2192\n      LE.le (OfNat.ofNat 0) dt \u2192\n        \u2200 (u : Fin n \u2192 CFDLean.Vector (OfNat.ofNat 3)),\n          (\u2200 (i : Fin n), CFDLean.Conservative.Admissible \u03b3 (CFDLean.Euler1D.decode (u i))) \u2192\n            CFDLean.Exec.FV.Contracts.eulerCFL \u03b3 dx dt u \u2192\n              CFDLean.Exec.FV.Contracts.eulerCFL \u03b3 dx dt (CFDLean.Exec.FV.Contracts.eulerStep \u03b3 dx dt u) \u2192\n                CFDLean.Exec.FV.Contracts.eulerCFL \u03b3 dx dt\n                    (CFDLean.Exec.FV.blend (CFDLean.Exec.FV.Contracts.eulerModel \u03b3)\n                      (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 4)) u (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4))\n                      (CFDLean.Exec.FV.Contracts.eulerStep \u03b3 dx dt (CFDLean.Exec.FV.Contracts.eulerStep \u03b3 dx dt u))) \u2192\n                  \u2200 (c : Fin n),\n                    CFDLean.Conservative.Admissible \u03b3\n                      (CFDLean.Euler1D.decode\n                        (CFDLean.Exec.FV.Contracts.eulerRun (CFDLean.Exec.FV.ssprk3Tableau (OfNat.ofNat 1)) \u03b3 dx dt u\n                          c))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (\u03b3 dx dt : \u211d),\n  1 < \u03b3 \u2192\n    0 < dx \u2192\n      0 \u2264 dt \u2192\n        \u2200 (u : Fin n \u2192 CFDLean.Vector 3),\n          (\u2200 (i : Fin n), CFDLean.Conservative.Admissible \u03b3 (CFDLean.Euler1D.decode (u i))) \u2192\n            CFDLean.Exec.FV.Contracts.eulerCFL \u03b3 dx dt u \u2192\n              CFDLean.Exec.FV.Contracts.eulerCFL \u03b3 dx dt (CFDLean.Exec.FV.Contracts.eulerStep \u03b3 dx dt u) \u2192\n                CFDLean.Exec.FV.Contracts.eulerCFL \u03b3 dx dt\n                    (CFDLean.Exec.FV.blend (CFDLean.Exec.FV.Contracts.eulerModel \u03b3) (3 / 4) u (1 / 4)\n                      (CFDLean.Exec.FV.Contracts.eulerStep \u03b3 dx dt (CFDLean.Exec.FV.Contracts.eulerStep \u03b3 dx dt u))) \u2192\n                  \u2200 (c : Fin n),\n                    CFDLean.Conservative.Admissible \u03b3\n                      (CFDLean.Euler1D.decode\n                        (CFDLean.Exec.FV.Contracts.eulerRun (CFDLean.Exec.FV.ssprk3Tableau 1) \u03b3 dx dt u c))",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.euler_step_admissible": {
       "axioms": [
         "propext",
@@ -56267,6 +56427,65 @@
       "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (area : Real) (left right : S),\n      Eq (model.speed area left right) (OfNat.ofNat 0) \u2192\n        Eq (CFDLean.Exec.FV.rusanov model (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) area left right)\n          (HSMul.hSMul (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2))\n            (HAdd.hAdd (model.flux area left) (model.flux area right)))",
       "root": true,
       "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 (area : \u211d) (left right : S),\n      model.speed area left right = 0 \u2192\n        CFDLean.Exec.FV.rusanov model (1 / 2) area left right = (1 / 2) \u2022 (model.flux area left + model.flux area right)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.ssprk2_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "_private.CFDLean.Exec.FV.Contracts.SSP.0.CFDLean.Exec.FV.Contracts.blend_mem",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.FV.ssprk2Tableau",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.runTableau",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.FV.ssprk2Tableau_autonomous",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.blend"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "name": "CFDLean.Exec.FV.Contracts.ssprk2_mem",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {n : Nat}\n  (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 {K : Set S},\n      Convex Real K \u2192\n        \u2200 (E : (Fin n \u2192 S) \u2192 Fin n \u2192 S) (safe : (Fin n \u2192 S) \u2192 Prop),\n          (\u2200 (v : Fin n \u2192 S),\n              (\u2200 (i : Fin n), Membership.mem K (v i)) \u2192 safe v \u2192 \u2200 (i : Fin n), Membership.mem K (E v i)) \u2192\n            \u2200 (u : Fin n \u2192 S),\n              (\u2200 (i : Fin n), Membership.mem K (u i)) \u2192\n                safe u \u2192\n                  safe (E u) \u2192\n                    \u2200 (c : Fin n),\n                      Membership.mem K\n                        (CFDLean.Exec.FV.runTableau (CFDLean.Exec.FV.ssprk2Tableau (OfNat.ofNat 1))\n                          (fun x x_1 x_2 => Unit.unit) (fun x x_1 x_2 => E) (fun x => CFDLean.Exec.FV.blend model)\n                          Unit.unit Unit.unit u c)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {n : \u2115} (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 {K : Set S},\n      Convex \u211d K \u2192\n        \u2200 (E : (Fin n \u2192 S) \u2192 Fin n \u2192 S) (safe : (Fin n \u2192 S) \u2192 Prop),\n          (\u2200 (v : Fin n \u2192 S), (\u2200 (i : Fin n), v i \u2208 K) \u2192 safe v \u2192 \u2200 (i : Fin n), E v i \u2208 K) \u2192\n            \u2200 (u : Fin n \u2192 S),\n              (\u2200 (i : Fin n), u i \u2208 K) \u2192\n                safe u \u2192\n                  safe (E u) \u2192\n                    \u2200 (c : Fin n),\n                      CFDLean.Exec.FV.runTableau (CFDLean.Exec.FV.ssprk2Tableau 1) (fun x x_1 x_2 => ())\n                          (fun x x_1 x_2 => E) (fun x => CFDLean.Exec.FV.blend model) () () u c \u2208\n                        K",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.ssprk3_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar.third",
+        "CFDLean.Exec.FV.Model",
+        "_private.CFDLean.Exec.FV.Contracts.SSP.0.CFDLean.Exec.FV.Contracts.blend_mem",
+        "CFDLean.Exec.Scalar.twoThirds",
+        "CFDLean.Exec.instScalarReal._proof_2",
+        "CFDLean.Exec.FV.ssprk3Tableau",
+        "CFDLean.Exec.Scalar.quarter",
+        "CFDLean.Exec.FV.ssprk3Tableau_autonomous",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.runTableau",
+        "CFDLean.Exec.Scalar.threeQuarters",
+        "CFDLean.Exec.FV.ShuOsherTableau.count",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.blend",
+        "CFDLean.Exec.instScalarReal._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "name": "CFDLean.Exec.FV.Contracts.ssprk3_mem",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {n : Nat}\n  (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 {K : Set S},\n      Convex Real K \u2192\n        \u2200 (E : (Fin n \u2192 S) \u2192 Fin n \u2192 S) (safe : (Fin n \u2192 S) \u2192 Prop),\n          (\u2200 (v : Fin n \u2192 S),\n              (\u2200 (i : Fin n), Membership.mem K (v i)) \u2192 safe v \u2192 \u2200 (i : Fin n), Membership.mem K (E v i)) \u2192\n            \u2200 (u : Fin n \u2192 S),\n              (\u2200 (i : Fin n), Membership.mem K (u i)) \u2192\n                safe u \u2192\n                  safe (E u) \u2192\n                    safe\n                        (CFDLean.Exec.FV.blend model (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 4)) u\n                          (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 4)) (E (E u))) \u2192\n                      \u2200 (c : Fin n),\n                        Membership.mem K\n                          (CFDLean.Exec.FV.runTableau (CFDLean.Exec.FV.ssprk3Tableau (OfNat.ofNat 1))\n                            (fun x x_1 x_2 => Unit.unit) (fun x x_1 x_2 => E) (fun x => CFDLean.Exec.FV.blend model)\n                            Unit.unit Unit.unit u c)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {n : \u2115} (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 {K : Set S},\n      Convex \u211d K \u2192\n        \u2200 (E : (Fin n \u2192 S) \u2192 Fin n \u2192 S) (safe : (Fin n \u2192 S) \u2192 Prop),\n          (\u2200 (v : Fin n \u2192 S), (\u2200 (i : Fin n), v i \u2208 K) \u2192 safe v \u2192 \u2200 (i : Fin n), E v i \u2208 K) \u2192\n            \u2200 (u : Fin n \u2192 S),\n              (\u2200 (i : Fin n), u i \u2208 K) \u2192\n                safe u \u2192\n                  safe (E u) \u2192\n                    safe (CFDLean.Exec.FV.blend model (3 / 4) u (1 / 4) (E (E u))) \u2192\n                      \u2200 (c : Fin n),\n                        CFDLean.Exec.FV.runTableau (CFDLean.Exec.FV.ssprk3Tableau 1) (fun x x_1 x_2 => ())\n                            (fun x x_1 x_2 => E) (fun x => CFDLean.Exec.FV.blend model) () () u c \u2208\n                          K",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.uniformStep": {
@@ -273810,6 +274029,31 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.FV.Contracts.SSP.0.CFDLean.Exec.FV.Contracts.blend_mem": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.Contracts.RealStateOps",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.add",
+        "CFDLean.Exec.FV.Contracts.RealStateOps.scale",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.blend"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "name": "_private.CFDLean.Exec.FV.Contracts.SSP.0.CFDLean.Exec.FV.Contracts.blend_mem",
+      "raw_type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module Real S] {n : Nat}\n  (model : CFDLean.Exec.FV.Model Real Real S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 {K : Set S},\n      Convex Real K \u2192\n        \u2200 {a b : Real},\n          LE.le (OfNat.ofNat 0) a \u2192\n            LE.le (OfNat.ofNat 0) b \u2192\n              Eq (HAdd.hAdd a b) (OfNat.ofNat 1) \u2192\n                \u2200 {u v : Fin n \u2192 S},\n                  (\u2200 (i : Fin n), Membership.mem K (u i)) \u2192\n                    (\u2200 (i : Fin n), Membership.mem K (v i)) \u2192\n                      \u2200 (i : Fin n), Membership.mem K (CFDLean.Exec.FV.blend model a u b v i)",
+      "root": true,
+      "type": "\u2200 {S : Type} [inst : AddCommGroup S] [inst_1 : _root_.Module \u211d S] {n : \u2115} (model : CFDLean.Exec.FV.Model \u211d \u211d S),\n  CFDLean.Exec.FV.Contracts.RealStateOps model \u2192\n    \u2200 {K : Set S},\n      Convex \u211d K \u2192\n        \u2200 {a b : \u211d},\n          0 \u2264 a \u2192\n            0 \u2264 b \u2192\n              a + b = 1 \u2192\n                \u2200 {u v : Fin n \u2192 S},\n                  (\u2200 (i : Fin n), u i \u2208 K) \u2192\n                    (\u2200 (i : Fin n), v i \u2208 K) \u2192 \u2200 (i : Fin n), CFDLean.Exec.FV.blend model a u b v i \u2208 K",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.FV.EulerCompatibility.0.CFDLean.Exec.FV1D.Compatibility.eulerMUSCLReconstruction": {
       "axioms": [
         "propext"
@@ -286496,6 +286740,66 @@
       "type": "\u2200 (r : \u211d), 0 < r \u2192 CFDLean.Euler1D.endpointSpeed 2 (CFDLean.Verification.ContractsC1Euler.rest\u271d r) = 1",
       "unsafe": false
     },
+    "_private.CFDLean.Verification.ContractsC1SSP.0.CFDLean.Verification.ContractsC1SSP.E": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.ContractsC1SSP.0.CFDLean.Verification.ContractsC1SSP.E._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsC1SSP",
+      "name": "_private.CFDLean.Verification.ContractsC1SSP.0.CFDLean.Verification.ContractsC1SSP.E",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 \u211d",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsC1SSP.0.CFDLean.Verification.ContractsC1SSP.E._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.ContractsC1SSP",
+      "name": "_private.CFDLean.Verification.ContractsC1SSP.0.CFDLean.Verification.ContractsC1SSP.E._proof_1",
+      "raw_type": "(HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1)).AtLeastTwo",
+      "root": true,
+      "type": "(1 + 1).AtLeastTwo",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsC1SSP.0.CFDLean.Verification.ContractsC1SSP.mix": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsC1SSP",
+      "name": "_private.CFDLean.Verification.ContractsC1SSP.0.CFDLean.Verification.ContractsC1SSP.mix",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 \u211d \u2192 \u211d \u2192 \u211d \u2192 \u211d",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsC1SSP.0.CFDLean.Verification.ContractsC1SSP.safe": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsC1SSP",
+      "name": "_private.CFDLean.Verification.ContractsC1SSP.0.CFDLean.Verification.ContractsC1SSP.safe",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 Prop",
+      "unsafe": false
+    },
     "_private.Init.Data.Array.Basic.0.Array.anyMUnsafe.any._at_.CFDLean.Exec.FV.Internal.cellTracesWithComponents.spec_0": {
       "axioms": [],
       "direct": [],
@@ -288899,7 +289203,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 977,
+  "catalog_entries": 981,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -289503,5 +289807,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 977
+  "raw_types_checked": 981
 }

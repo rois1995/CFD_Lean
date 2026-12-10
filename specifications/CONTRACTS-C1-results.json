@@ -88,7 +88,12 @@
         10,
         11
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.ssprk2_mem",
+        "CFDLean.Exec.FV.Contracts.ssprk3_mem",
+        "CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible",
+        "CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible"
+      ]
     }
   ],
   "freeze": "reviews/CONTRACTS/C1-Contract-Freeze.md",

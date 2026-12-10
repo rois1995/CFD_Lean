@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-977 promised theorems, grouped by layer.
+981 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 348 | 0 | 326 | 0 | 22 |
-| **Total** | 977 | 17 | 737 | 30 | 193 |
+| Execution | 352 | 0 | 330 | 0 | 22 |
+| **Total** | 981 | 17 | 741 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 767 |
+| FVM | 771 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -124,7 +124,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1I-M | accepted | 3 |
 | U3-E1E | accepted | 4 |
 | U3-E1W-B | accepted | 4 |
-| C1 | pending | 15 |
+| C1 | pending | 19 |
 
 ## Foundations (12)
 
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (348)
+## Execution (352)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1142,3 +1142,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.euler_step_admissible` | C1-E | FVM | pending | The shared update recovers the accepted FVP-P statement on conservative states and the periodic ZMod grid. |
 | `CFDLean.Exec.FV.Contracts.euler_profile_eq` | C1-E | FVM | pending | The canonical exact-real update agrees with the existing first-order Euler profile on admissible sampled states. |
 | `CFDLean.Exec.FV.Contracts.euler_balance` | C1-BAL | FVM | pending | The selected Euler update preserves the volume-weighted state and every linear component observation. |
+| `CFDLean.Exec.FV.Contracts.ssprk2_mem` | C1-SSP | FVM | pending | The autonomous SSPRK2 tableau preserves a convex domain when the FE condition holds at both actual inputs. |
+| `CFDLean.Exec.FV.Contracts.ssprk3_mem` | C1-SSP | FVM | pending | The autonomous SSPRK3 tableau preserves a convex domain when the FE condition also holds at the blended third input. |
+| `CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible` | C1-SSP | FVM | pending | The selected real Euler periodic SSPRK2 update preserves strict admissibility with both local CFL checks. |
+| `CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible` | C1-SSP | FVM | pending | The selected real Euler periodic SSPRK3 update preserves strict admissibility with three recomputed local CFL checks. |

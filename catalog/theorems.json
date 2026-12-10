@@ -12732,6 +12732,58 @@
       ],
       "summary": "The selected Euler update preserves the volume-weighted state and every linear component observation.",
       "source": "specifications/CONTRACTS-C1-results.json C1-BAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.ssprk2_mem",
+      "id": "C1-SSP",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The autonomous SSPRK2 tableau preserves a convex domain when the FE condition holds at both actual inputs.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-SSP"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.ssprk3_mem",
+      "id": "C1-SSP",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The autonomous SSPRK3 tableau preserves a convex domain when the FE condition also holds at the blended third input.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-SSP"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_ssprk2_admissible",
+      "id": "C1-SSP",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected real Euler periodic SSPRK2 update preserves strict admissibility with both local CFL checks.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-SSP"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.euler_ssprk3_admissible",
+      "id": "C1-SSP",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.SSP",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected real Euler periodic SSPRK3 update preserves strict admissibility with three recomputed local CFL checks.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-SSP"
     }
   ]
 }
