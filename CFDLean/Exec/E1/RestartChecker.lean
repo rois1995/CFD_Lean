@@ -346,12 +346,11 @@ def sharedNativeStages (method : Method) (dx dt : Float) (old : Array Float) : A
 
 theorem sharedNativeStages_eq (method : Method) (dx dt : Float) (old : Array Float) :
     sharedNativeStages method dx dt old = nativeStages method dx dt old := by
-  have fe : Method.sharedStep .forwardEuler dx dt = eulerStepArray dx dt := by
-    funext a
-    exact Method.sharedStep_eq .forwardEuler dx dt a
-  unfold sharedNativeStages
-  rw [fe]
-  cases method <;> rfl
+  cases method
+  · have fe := Method.sharedStep_eq .forwardEuler dx dt old
+    exact congrArg (fun next => #[next]) fe
+  · rfl
+
 
 
 private def sharedKernels : Kernels :=

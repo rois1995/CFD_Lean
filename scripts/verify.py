@@ -2310,6 +2310,7 @@ C3_BURGERS_PROPAGATION_SOURCES = {
 
 
 C3_BURGERS_SSPRK3_SOURCES = {
+    "CFDLean/Exec/E1/RestartChecker.lean": "243e23bc9610fabe5ade5c395f3a4509a589f023430bb1c890f93e7b30d5bfd2",
     "CFDLean/Exec/E1/SSPRK3.lean": "e0d7c44d85e0bce4287603b0af848562e966da71881c9be2f054b5b4538bc39d",
     "CFDLean/Exec/E1/SSPRK3Checker.lean": "9359e2f64ffc9af8dffe894e870d198c9de63201cef7874f7f87346d77c0acf4",
     "CFDLean/Exec/E1/SharedSSPRK3.lean": "9e5acab858e3e48c4031a5edcf0352c7b84fbdff0d576905d64e82da5769fb26",
@@ -2695,7 +2696,7 @@ def u5_e1wb_ledger():
 def u5_e1wb_live_match(path, expected):
     if path not in U5_E1WB_LIVE_SUCCESSORS:
         return u5_shadow_live_match(path, expected)
-    active = read_source(path)
+    active = c3_burgers_pre_crosswalk(path, read_source(path))
     bindings = u5_e1wb_ledger()
     return (expected == git_blob(bindings["baseline_revision"], path)
             and active == git_blob(bindings["source_revision"], path)
@@ -2707,7 +2708,7 @@ def check_u5_e1wb_source_scope():
     imports = re.findall(rb"^import ([^\n]+)$", read_source(U5_E1WB_RADIUS), re.MULTILINE)
     if imports != [b"Mathlib.Data.Rat.Cast.Order", b"Mathlib.Basic.Real.Basic"]:
         raise ValueError("U5 E1W-B generic recurrence imports differ from their approved model-independent scope")
-    checker = read_source(U3_E1WB_CHECKER)
+    checker = c3_burgers_pre_crosswalk(U3_E1WB_CHECKER, read_source(U3_E1WB_CHECKER))
     before = git_blob(baseline, U3_E1WB_CHECKER).split(b"\ndef checkShared ", 1)[0]
     before = before.replace(b"import CFDLean.Exec.FV.SSPRK3Slots\n",
                             b"import CFDLean.Exec.FV.SSPRK3Slots\nimport CFDLean.Exec.RestartRadius\n", 1)
@@ -3083,7 +3084,8 @@ def check_fp2_run_scope():
         "fp/comparator/FP2-run.json":
             "6a31841b16549c71d4f9b862e5bc06891b8c816248f5184190ce7e826ccac8e1",
     }.items():
-        if hashlib.sha256(c3_euler_driver_pre_proof(path, read_source(path))).hexdigest() != digest:
+        live = c3_burgers_pre_crosswalk(path, c3_euler_driver_pre_proof(path, read_source(path)))
+        if hashlib.sha256(live).hexdigest() != digest:
             raise ValueError(f"FP2-RUN checker definition or challenge changed: {path}")
 
 
