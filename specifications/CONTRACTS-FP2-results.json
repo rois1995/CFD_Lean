@@ -5,7 +5,11 @@
     {
       "id": "FP2-LOCAL",
       "claim": "A computable local binary64 defect and finiteness for the actual uniform first-order Burgers FE update.",
-      "declarations": [],
+      "declarations": [
+        "CFDLeanFP.BurgersFE.local_words",
+        "CFDLeanFP.BurgersFE.local_finite",
+        "CFDLeanFP.BurgersFE.local_defect"
+      ],
       "scope_status": "frozen",
       "principles": [
         1,
@@ -13,6 +17,9 @@
         11,
         15,
         18
+      ],
+      "comparator": [
+        "fp/comparator/FP2-local.json"
       ]
     },
     {

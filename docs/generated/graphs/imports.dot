@@ -71,6 +71,7 @@ digraph {
   "CFDLean.Exec.EulerTraces" [label="CFDLean.Exec.EulerTraces", layer="Exec", module="CFDLean.Exec.EulerTraces", path="CFDLean/Exec/EulerTraces.lean"];
   "CFDLean.Exec.FV.AdvectionRefinement" [label="CFDLean.Exec.FV.AdvectionRefinement", layer="Exec", module="CFDLean.Exec.FV.AdvectionRefinement", path="CFDLean/Exec/FV/AdvectionRefinement.lean"];
   "CFDLean.Exec.FV.CellRates" [label="CFDLean.Exec.FV.CellRates", layer="Exec", module="CFDLean.Exec.FV.CellRates", path="CFDLean/Exec/FV/CellRates.lean"];
+  "CFDLean.Exec.FV.Contracts.APriori" [label="CFDLean.Exec.FV.Contracts.APriori", layer="Exec", module="CFDLean.Exec.FV.Contracts.APriori", path="CFDLean/Exec/FV/Contracts/APriori.lean"];
   "CFDLean.Exec.FV.Contracts.Burgers" [label="CFDLean.Exec.FV.Contracts.Burgers", layer="Exec", module="CFDLean.Exec.FV.Contracts.Burgers", path="CFDLean/Exec/FV/Contracts/Burgers.lean"];
   "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD" [label="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD", layer="Exec", module="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD", path="CFDLean/Exec/FV/Contracts/BurgersMinmodTVD.lean"];
   "CFDLean.Exec.FV.Contracts.CertificateSelection" [label="CFDLean.Exec.FV.Contracts.CertificateSelection", layer="Exec", module="CFDLean.Exec.FV.Contracts.CertificateSelection", path="CFDLean/Exec/FV/Contracts/CertificateSelection.lean"];
@@ -312,6 +313,7 @@ digraph {
   "CFDLean.Verification.BurgersE0bVerify" [label="CFDLean.Verification.BurgersE0bVerify", layer="Verification", module="CFDLean.Verification.BurgersE0bVerify", path="CFDLean/Verification/BurgersE0bVerify.lean"];
   "CFDLean.Verification.BurgersE0cChallenge" [label="CFDLean.Verification.BurgersE0cChallenge", layer="Verification", module="CFDLean.Verification.BurgersE0cChallenge", path="CFDLean/Verification/BurgersE0cChallenge.lean"];
   "CFDLean.Verification.BurgersE0cVerify" [label="CFDLean.Verification.BurgersE0cVerify", layer="Verification", module="CFDLean.Verification.BurgersE0cVerify", path="CFDLean/Verification/BurgersE0cVerify.lean"];
+  "CFDLean.Verification.ContractsAPriori" [label="CFDLean.Verification.ContractsAPriori", layer="Verification", module="CFDLean.Verification.ContractsAPriori", path="CFDLean/Verification/ContractsAPriori.lean"];
   "CFDLean.Verification.ContractsC1" [label="CFDLean.Verification.ContractsC1", layer="Verification", module="CFDLean.Verification.ContractsC1", path="CFDLean/Verification/ContractsC1.lean"];
   "CFDLean.Verification.ContractsC1Burgers" [label="CFDLean.Verification.ContractsC1Burgers", layer="Verification", module="CFDLean.Verification.ContractsC1Burgers", path="CFDLean/Verification/ContractsC1Burgers.lean"];
   "CFDLean.Verification.ContractsC1Euler" [label="CFDLean.Verification.ContractsC1Euler", layer="Verification", module="CFDLean.Verification.ContractsC1Euler", path="CFDLean/Verification/ContractsC1Euler.lean"];
@@ -1053,6 +1055,8 @@ digraph {
   "CFDLean.Verification.BurgersE0cChallenge" -> "CFDLean.Exec.RealScalarSign" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0cVerify" -> "CFDLean.Exec.LimiterRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0cVerify" -> "CFDLean.Verification.BurgersE0cChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "CFDLean.Verification.ContractsAPriori" -> "CFDLean.Exec.FV.Contracts.APriori" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsAPriori" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1" -> "CFDLean.Exec.FV.Contracts.InvariantDomain" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1Burgers" -> "CFDLean.Exec.FV.Contracts.Burgers" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1Euler" -> "CFDLean.Exec.FV.Contracts.Euler" [kind="import", source_layer="Verification", target_layer="Exec"];
@@ -1390,6 +1394,7 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.BurgersE0Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersE0bVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersE0cVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.ContractsAPriori" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsC1" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsC1Burgers" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsC1Euler" [kind="import", source_layer="Verification", target_layer="Verification"];

@@ -2,6 +2,7 @@
 """FP-1 manifest pins: every git package of fp/lake-manifest.json is checked out at its pinned revision in
 fp/.lake/packages, FloatLib is pinned by its full SHA, and a package in both manifests has the same revision
 (one Mathlib pin for the project). The root manifest is not changed by FP-1."""
+import hashlib
 import json
 import pathlib
 import re
@@ -16,7 +17,25 @@ def git_packages(path):
     return {p["name"]: p for p in json.loads(path.read_text())["packages"] if p["type"] == "git"}
 
 
+def check_staged_sources():
+    staged = ROOT / "fp/.lake/cfdlean-src"
+    paths = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", "-z", "HEAD"], cwd=ROOT
+    ).decode().split("\0")
+    print("Staged source commit", subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip())
+    for name in paths:
+        if not (name.endswith(".lean") or pathlib.Path(name).name in
+                {"lean-toolchain", "lakefile.toml", "lake-manifest.json"}):
+            continue
+        data = (staged / name).read_bytes()
+        if data != (ROOT / name).read_bytes():
+            sys.exit(f"Staged and working source differ: {name}")
+        print(hashlib.sha256(data).hexdigest(), name)
+
+
 def main():
+    check_staged_sources()
     fp = git_packages(ROOT / "fp" / "lake-manifest.json")
     root = git_packages(ROOT / "lake-manifest.json")
     errors = []

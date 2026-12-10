@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check `lake env lean Audit.lean` output: every audited declaration uses only the three standard axioms, and every
-declaration bound in specifications/FP1-results.json (and every control) is audited and named in its comparator
+FP-1 or FP2 satellite binding (and every control) is audited and named in its comparator
 configurations, which name nothing else."""
 import json
 import pathlib
@@ -38,6 +38,16 @@ def check_bindings(audited):
     record = json.loads((root / "specifications" / "FP1-results.json").read_text())
     groups = [(r["id"], r["declarations"], r["comparator"]) for r in record["results"]]
     groups.append(("controls", record["controls"]["theorems"], [record["controls"]["comparator"]]))
+    fp2 = json.loads((root / "specifications/CONTRACTS-FP2-results.json").read_text())
+    rows = {r["id"]: r for r in fp2["results"]}
+    if list(rows) != ["FP2-LOCAL", "FP2-TRAJ", "FP2-RUN"] or len(rows) != len(fp2["results"]):
+        sys.exit("Unexpected FP2 result set")
+    expected = {"CFDLeanFP.BurgersFE." + n for n in ("local_words", "local_finite", "local_defect")}
+    if set(rows["FP2-LOCAL"]["declarations"]) != expected:
+        sys.exit("Missing or unexpected local FE binding")
+    for row in rows.values():
+        if row["declarations"]:
+            groups.append((row["id"], row["declarations"], row["comparator"]))
     named = set()
     for config in sorted((root / "fp" / "comparator").glob("*.json")):
         named |= set(json.loads(config.read_text())["theorem_names"])

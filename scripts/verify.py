@@ -2779,7 +2779,24 @@ def check_u4_helpers(rows):
     return replay_paths
 
 
+def check_fp2_local_scope():
+    scope = "specifications/CONTRACTS-FP2-proposal.md"
+    freeze = "reviews/CONTRACTS/FP2-Contract-Freeze.md"
+    contract = "specifications/CONTRACTS-FP2-results.json"
+    frozen = "7fd8da4072de6d2662acc170595078ade8a45557"
+    recorded = "bf1409838c2ac200bdbcb6cb08eb5d719576b709"
+    if read_source(scope) != git_blob(frozen, scope) or read_source(freeze) != git_blob(recorded, freeze):
+        raise ValueError("FP2 frozen scope or independent verdict changed")
+    expected = json.loads(git_blob(recorded, contract))
+    row = expected["results"][0]
+    row["declarations"] = ["CFDLeanFP.BurgersFE." + n for n in ("local_words", "local_finite", "local_defect")]
+    row["comparator"] = ["fp/comparator/FP2-local.json"]
+    if json.loads(read_source(contract)) != expected:
+        raise ValueError("FP2 result map differs from its reviewed scope and local bindings")
+
+
 def main(record_raw_types=False):
+    check_fp2_local_scope()
     os.chdir(ROOT)
     evidence = ROOT / "evidence"
     evidence.mkdir(exist_ok=True)
@@ -3533,6 +3550,9 @@ open CFDLean.Exec.FV.Contracts.Certification
     # FP-1 package sources and pins (the staged copy and builds under fp/.lake are not sources).
     files.extend(ROOT / "fp" / name for name in ["lakefile.toml", "lean-toolchain", "lake-manifest.json"])
     files.append(ROOT / "reviews/FP1/Acceptance.md")
+    files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP2-Contract-Freeze.md",
+        "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json",
+        ".github/workflows/fp-verification.yml"))
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)
     (evidence / "SHA256SUMS").write_text("".join(
         f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(ROOT)}\n"

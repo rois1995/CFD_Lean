@@ -24,6 +24,7 @@ import CFDLean.Verification.ContractsCertificateSelection
 import CFDLean.Verification.ContractsDyadic
 import CFDLean.Verification.ContractsShadow
 import CFDLean.Verification.ContractsRun
+import CFDLean.Verification.ContractsAPriori
 import CFDLean.Verification.JST1Verify
 import Lean
 
