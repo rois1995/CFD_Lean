@@ -12615,6 +12615,58 @@
       ],
       "summary": "The two incident bar states and the local face-sum CFL preserve a convex domain for the periodic Rusanov update.",
       "source": "specifications/CONTRACTS-C1-results.json C1-FE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.burgers_bounds",
+      "id": "C1-B",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected periodic Burgers step preserves the old interval under the non-strict per-interface CFL.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-B"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.burgers_step_bounds",
+      "id": "C1-B",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared update recovers the original ZMod Burgers bounds with the accepted quantified type.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-B"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.burgers_profile_eq",
+      "id": "C1-B",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real uniform driver profile and the unit-area canonical update agree on every sampled periodic field.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-B"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.burgers_balance",
+      "id": "C1-BAL",
+      "milestone": "C1",
+      "module": "CFDLean.Exec.FV.Contracts.Burgers",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The selected Burgers update preserves the volume-weighted state and its linear observations.",
+      "source": "specifications/CONTRACTS-C1-results.json C1-BAL"
     }
   ]
 }

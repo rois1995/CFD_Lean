@@ -42,7 +42,11 @@
         8,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.burgers_bounds",
+        "CFDLean.Exec.FV.Contracts.burgers_step_bounds",
+        "CFDLean.Exec.FV.Contracts.burgers_profile_eq"
+      ]
     },
     {
       "id": "C1-E",
@@ -64,7 +68,9 @@
         7,
         8
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.burgers_balance"
+      ]
     },
     {
       "id": "C1-SSP",
