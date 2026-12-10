@@ -440,6 +440,12 @@
       <data key="node_module">CFDLean.Exec.FV.CellRates</data>
       <data key="node_path">CFDLean/Exec/FV/CellRates.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.APriori">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.APriori</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.APriori</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/APriori.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Burgers">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Burgers</data>
       <data key="node_layer">Exec</data>
@@ -1885,6 +1891,12 @@
       <data key="node_layer">Verification</data>
       <data key="node_module">CFDLean.Verification.BurgersE0cVerify</data>
       <data key="node_path">CFDLean/Verification/BurgersE0cVerify.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsAPriori">
+      <data key="node_label">CFDLean.Verification.ContractsAPriori</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsAPriori</data>
+      <data key="node_path">CFDLean/Verification/ContractsAPriori.lean</data>
     </node>
     <node id="CFDLean.Verification.ContractsC1">
       <data key="node_label">CFDLean.Verification.ContractsC1</data>
@@ -5700,6 +5712,16 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
+    <edge source="CFDLean.Verification.ContractsAPriori" target="CFDLean.Exec.FV.Contracts.APriori">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsAPriori" target="CFDLean.Exec.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Verification.ContractsC1" target="CFDLean.Exec.FV.Contracts.InvariantDomain">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -7381,6 +7403,11 @@
       <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.BurgersE0cVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsAPriori">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>

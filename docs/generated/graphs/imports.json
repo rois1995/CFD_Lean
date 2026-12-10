@@ -505,6 +505,13 @@
       "path": "CFDLean/Exec/FV/CellRates.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.APriori",
+      "label": "CFDLean.Exec.FV.Contracts.APriori",
+      "module": "CFDLean.Exec.FV.Contracts.APriori",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/APriori.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Burgers",
       "label": "CFDLean.Exec.FV.Contracts.Burgers",
       "module": "CFDLean.Exec.FV.Contracts.Burgers",
@@ -2190,6 +2197,13 @@
       "module": "CFDLean.Verification.BurgersE0cVerify",
       "layer": "Verification",
       "path": "CFDLean/Verification/BurgersE0cVerify.lean"
+    },
+    {
+      "id": "CFDLean.Verification.ContractsAPriori",
+      "label": "CFDLean.Verification.ContractsAPriori",
+      "module": "CFDLean.Verification.ContractsAPriori",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsAPriori.lean"
     },
     {
       "id": "CFDLean.Verification.ContractsC1",
@@ -7381,6 +7395,20 @@
       "target_layer": "Verification"
     },
     {
+      "source": "CFDLean.Verification.ContractsAPriori",
+      "target": "CFDLean.Exec.FV.Contracts.APriori",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.ContractsAPriori",
+      "target": "CFDLean.Exec.Kernel",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.ContractsC1",
       "target": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "kind": "import",
@@ -9735,6 +9763,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.BurgersE0cVerify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsAPriori",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"

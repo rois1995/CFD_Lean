@@ -18,9 +18,10 @@ on:
       - 'lean-toolchain'
       - 'lakefile.toml'
       - 'lake-manifest.json'
-      - 'CFDLean/Exec/E1/Binary64.lean'
-      - 'CFDLean/Exec/Kernel.lean'
+      - 'CFDLean/**'
+      - '*.lean'
       - 'specifications/FP1-*'
+      - 'specifications/CONTRACTS-FP2-*'
       - '.github/workflows/fp-verification.yml'
   push:
     branches: [develop]
@@ -64,7 +65,7 @@ jobs:
         run: |
           if [ "$RELEASE" = true ] || [ "$EVENT" != pull_request ]; then echo "comparator=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           changed=$(git diff --name-only "origin/$BASE...HEAD")
-          if grep -qE '^(fp/lean-toolchain|fp/lakefile\.toml|fp/lake-manifest\.json|fp/Challenges/|fp/comparator/|fp/CFDLeanFP/Binary64/|CFDLean/Exec/E1/Binary64\.lean|CFDLean/Exec/Kernel\.lean)' <<< "$changed"; then
+          if grep -qE '^(fp/(lean-toolchain|lakefile\.toml|lake-manifest\.json|Challenges/|comparator/|CFDLeanFP/)|CFDLean/|[^/]+\.lean$|lean-toolchain$|lakefile\.toml$|lake-manifest\.json$|specifications/(FP1-|CONTRACTS-FP2-)|\.github/workflows/fp-verification\.yml$)' <<< "$changed"; then
             echo "comparator=true" >> "$GITHUB_OUTPUT"
           else
             echo "comparator=false" >> "$GITHUB_OUTPUT"
@@ -92,7 +93,7 @@ jobs:
           use-mathlib-cache: true
           lake-package-directory: fp
       - name: Check the manifest pins (FloatLib by full SHA, one shared Mathlib pin)
-        run: python3 fp/check_manifest.py
+        run: python3 fp/check_manifest.py > fp/source-pins.log
       # FloatLib has no downloaded build cache: it is built from source here, so Lean's kernel checks every FloatLib
       # proof FP-1 uses. The cache only keeps that build between runs of the same pins.
       - name: Restore the FloatLib build cache
@@ -101,14 +102,14 @@ jobs:
         with:
           path: fp/.lake/packages/floatlib/.lake/build
           key: fp-floatlib-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('fp/lean-toolchain', 'fp/lake-manifest.json') }}
-      - name: Build FloatLib, CFDLeanFP (FP-1a-d and controls C1-C8) and the comparator challenge
+      - name: Build FloatLib, CFDLeanFP and the comparator challenges
         working-directory: fp
         env:
           CACHE_HIT: ${{ steps.floatlib-cache.outputs.cache-hit }}
         run: |
           start=$(date +%s)
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2
           end=$(date +%s)
           kind=cold; [ "$CACHE_HIT" = true ] && kind=warm
           echo "fp-build $kind build (FloatLib cache hit: ${CACHE_HIT:-false}): $((end - start)) s" | tee build-time.txt
@@ -125,6 +126,7 @@ jobs:
           path: |
             fp/build-time.txt
             fp/audit.log
+            fp/source-pins.log
           if-no-files-found: warn
 
   fp-comparator:
@@ -137,7 +139,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls]
+        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -172,7 +174,7 @@ jobs:
         working-directory: fp
         run: |
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2
       - name: Install bubblewrap sandbox
         run: |
           sudo apt-get update -qq
