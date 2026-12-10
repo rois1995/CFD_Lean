@@ -45,3 +45,8 @@ run_cmd
     `CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_fits,
     `CFDLean.Exec.E1.Interval.checkSharedEuler_sound] [
     `CFDLean.Exec.FV1D.face, `CFDLean.Exec.FV1D.stepArray]
+
+run_cmd
+  requireIndependent "Periodic Burgers transfer and driver" [
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux, `FV2Driver.burgersPhysics] [
+    `CFDLean.Exec.FV1D.burgers]

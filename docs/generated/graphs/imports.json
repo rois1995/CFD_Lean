@@ -4399,13 +4399,6 @@
       "target_layer": "Exec"
     },
     {
-      "source": "CFDLean.Exec.FV.Instances.Burgers",
-      "target": "CFDLean.Exec.FV1D",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
       "source": "CFDLean.Exec.FV.Instances.Euler",
       "target": "CFDLean.Exec.FV.Kernel",
       "kind": "import",
