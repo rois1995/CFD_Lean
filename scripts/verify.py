@@ -2787,10 +2787,11 @@ def check_fp2_local_scope():
     recorded = "bf1409838c2ac200bdbcb6cb08eb5d719576b709"
     if read_source(scope) != git_blob(frozen, scope) or read_source(freeze) != git_blob(recorded, freeze):
         raise ValueError("FP2 frozen scope or independent verdict changed")
-    # These are the definitions the statement reviewer inspected; the flag challenge is independent.
-    for path in ("CFDLean/Exec/FV/Contracts/APriori.lean", "fp/CFDLeanFP/BurgersFE/Trace.lean"):
-        if read_source(path) != git_blob("5c2f614eef940a499bf41110eb0a349a541abe35", path):
-            raise ValueError(f"FP2 local arithmetic or finite flag changed: {path}")
+    statement_candidate = "d5b3cba2469ad2129c1cb4d67f0cd2baf15bb1f8"
+    for path in ("CFDLean/Exec/FV/Contracts/APriori.lean", "fp/CFDLeanFP/BurgersFE/Trace.lean",
+                 "fp/Challenges/FP2.lean", "fp/comparator/FP2-local.json"):
+        if read_source(path) != git_blob(statement_candidate, path):
+            raise ValueError(f"FP2 local statement, arithmetic or finite flag changed: {path}")
     expected = json.loads(git_blob(recorded, contract))
     row = expected["results"][0]
     row["declarations"] = ["CFDLeanFP.BurgersFE." + n for n in ("local_words", "local_finite", "local_defect")]
@@ -3555,6 +3556,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / "fp" / name for name in ["lakefile.toml", "lean-toolchain", "lake-manifest.json"])
     files.append(ROOT / "reviews/FP1/Acceptance.md")
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP2-Contract-Freeze.md",
+        "reviews/CONTRACTS/FP2-Local-Statement-Review.md",
         "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json",
         ".github/workflows/fp-verification.yml"))
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)

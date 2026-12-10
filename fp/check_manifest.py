@@ -19,18 +19,28 @@ def git_packages(path):
 
 def check_staged_sources():
     staged = ROOT / "fp/.lake/cfdlean-src"
-    paths = subprocess.check_output(
-        ["git", "ls-tree", "-r", "--name-only", "-z", "HEAD"], cwd=ROOT
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    tracked = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", "-z", revision], cwd=ROOT
     ).decode().split("\0")
-    print("Staged source commit", subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip())
-    for name in paths:
-        if not (name.endswith(".lean") or pathlib.Path(name).name in
-                {"lean-toolchain", "lakefile.toml", "lake-manifest.json"}):
-            continue
+
+    def build_source(name):
+        return name.endswith(".lean") or pathlib.Path(name).name in {
+            "lean-toolchain", "lakefile.toml", "lake-manifest.json"
+        }
+
+    expected = {name for name in tracked if build_source(name)}
+    observed = {path.relative_to(staged).as_posix() for path in staged.rglob("*")
+                if path.is_file() and build_source(path.name)}
+    if observed != expected:
+        sys.exit(f"Staged build source set differs from {revision}. "
+                 f"Missing: {sorted(expected - observed)}. Extra: {sorted(observed - expected)}.")
+    print("Staged source commit", revision)
+    for name in sorted(expected):
         data = (staged / name).read_bytes()
-        if data != (ROOT / name).read_bytes():
-            sys.exit(f"Staged and working source differ: {name}")
+        committed = subprocess.check_output(["git", "show", f"{revision}:{name}"], cwd=ROOT)
+        if data != committed:
+            sys.exit(f"Staged source differs from {revision}: {name}")
         print(hashlib.sha256(data).hexdigest(), name)
 
 

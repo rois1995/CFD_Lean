@@ -18,17 +18,10 @@ on:
       - 'lean-toolchain'
       - 'lakefile.toml'
       - 'lake-manifest.json'
-      - 'CFDLean/Exec/E1/Binary64.lean'
-      - 'CFDLean/Exec/Kernel.lean'
+      - 'CFDLean/**'
+      - '*.lean'
       - 'specifications/FP1-*'
       - 'specifications/CONTRACTS-FP2-*'
-      - 'CFDLean/Exec/FV/Contracts/APriori.lean'
-      - 'CFDLean/Exec/FV/Contracts/DyadicEvidence.lean'
-      - 'CFDLean/Exec/FV/IndexedPeriodicFE.lean'
-      - 'CFDLean/Exec/FV/SpatialCompatibility.lean'
-      - 'CFDLean/Exec/E1/ExactStep.lean'
-      - 'CFDLean/Exec/E1/SharedInterval.lean'
-      - 'FV1DUnifiedDriver.lean'
       - '.github/workflows/fp-verification.yml'
   push:
     branches: [develop]
@@ -72,7 +65,7 @@ jobs:
         run: |
           if [ "$RELEASE" = true ] || [ "$EVENT" != pull_request ]; then echo "comparator=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           changed=$(git diff --name-only "origin/$BASE...HEAD")
-          if grep -qE '^(fp/lean-toolchain|fp/lakefile\.toml|fp/lake-manifest\.json|fp/Challenges/|fp/comparator/|fp/CFDLeanFP/|CFDLean/Exec/(FV/(Contracts/(APriori|DyadicEvidence)|IndexedPeriodicFE|SpatialCompatibility)|E1/(Binary64|ExactStep|SharedInterval))\.lean|CFDLean/Exec/Kernel\.lean|FV1DUnifiedDriver\.lean|specifications/CONTRACTS-FP2-)' <<< "$changed"; then
+          if grep -qE '^(fp/(lean-toolchain|lakefile\.toml|lake-manifest\.json|Challenges/|comparator/|CFDLeanFP/)|CFDLean/|[^/]+\.lean$|lean-toolchain$|lakefile\.toml$|lake-manifest\.json$|specifications/(FP1-|CONTRACTS-FP2-)|\.github/workflows/fp-verification\.yml$)' <<< "$changed"; then
             echo "comparator=true" >> "$GITHUB_OUTPUT"
           else
             echo "comparator=false" >> "$GITHUB_OUTPUT"
