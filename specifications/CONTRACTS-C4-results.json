@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-C4-proposal.md",
-  "status": "implementation pending independent acceptance",
+  "status": "accepted",
   "baseline": "7570d34f2f74d96f8a99807d0dff8e6f238e00f3",
   "results": [
     {
@@ -70,5 +70,7 @@
     "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.convex_form": "b80279023e562a5aa5c1c02ad2f782d3463e07cc510651468751050fd66c1046",
     "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.joint_weights": "ba96da166766a3675253b9da9e882f185c70ddac7e0a942a8dbeeef6f881223d",
     "CFDLean.Exec.FV.Periodic1D.AdvectionDiffusion.interval": "58fdbd4bd237030845b5a115ae85cb64a49d28db71d0dbecad36886e0caa7309"
-  }
+  },
+  "accepted_revision": "d95e2438439a36e429963082e0a8f6c5ce958188",
+  "acceptance_record": "reviews/CONTRACTS/C4-Acceptance.md"
 }

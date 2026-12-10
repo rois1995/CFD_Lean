@@ -1,6 +1,6 @@
 # Add diffusion or a source
 
-Start from the [scalar advection–diffusion contract](../../specifications/CONTRACTS-C4-proposal.md) for the C4 scope and planned acceptance examples. The [shared kernel](../../CFDLean/Exec/FV/Kernel.lean) separates the integrated residual in `SemiDiscrete` from inverse mass and advances with `advanceFE`.
+Start from the [scalar advection–diffusion contract](../../specifications/CONTRACTS-C4-proposal.md) for the C4 hypotheses and acceptance examples. The [shared kernel](../../CFDLean/Exec/FV/Kernel.lean) separates the integrated residual in `SemiDiscrete` from inverse mass and advances with `advanceFE`.
 
 ## Add a diffusive term
 
@@ -13,3 +13,24 @@ Define the integrated cell contribution with its sign, units, spatial data and s
 ## Compose the step and qualify execution
 
 Prove the timestep condition and any invariant for the actual combined residual, or prove the individual substeps and their composition for a split method. A control that passes a single-term restriction but fails the joint restriction can distinguish the two. Bind execution through the shared operator and run a paired exact-reference case. For a machine claim, qualify the operation order, coefficient representation and observed stages for the chosen backend. See [composable guarantees](../concepts/composable-guarantees.md).
+
+## Worked case with periodic advection, diffusion and a source
+
+The [advection–diffusion instance](../../CFDLean/Exec/FV/Instances/AdvectionDiffusion.lean)
+combines the upwind and diffusive transfers in one residual. The
+[residual and balance proof](../../CFDLean/Exec/FV/Contracts/C4Residual.lean)
+binds the shared step and the volume-weighted source law. The
+[joint CFL proof](../../CFDLean/Exec/FV/Contracts/C4CFL.lean) bounds the
+update when the sum of the advection and diffusion CFL numbers is at most one.
+
+With cell width \(1/2\), velocity \(1/2\), diffusivity \(1/8\) and timestep
+\(1/2\), the pulse \((1,0,0)\) evolves to \((0,3/4,1/4)\). Adding source
+\((1/2,-1/4,0)\) gives \((1/4,5/8,1/4)\) and raises the weighted amount by
+\(1/16\). At timestep \(3/4\), the individual CFL numbers are both \(3/4\).
+Their sum is \(3/2\), and the pulse evolves to \((-1/2,9/8,3/8)\). The
+joint condition therefore governs the invariant interval for the combined step.
+
+Integration CI evaluates the [Lean fixture](../../benchmarks/ReviewCases/C4Fixture.lean)
+through the rational shared operator and compares the output with the
+[independent fraction oracle](../../benchmarks/ReviewCases/c4_periodic_transport_oracle.py).
+The result bindings record the guarantees of the exact-real periodic Forward Euler step.
