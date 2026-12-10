@@ -1496,6 +1496,7 @@ digraph {
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.SharedPropagation" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.SharedSSPRK3" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.SharedStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.DyadicEvidence" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.IndexedBalance" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "FV2Main" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.C4Fixture" -> "CFDLean.Exec.FV.Contracts.C4CFL" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

@@ -311,12 +311,12 @@ theorem burgersPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : Mes
     rfl
 
 open FV FV1D.Compatibility in
-theorem eulerPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
+theorem eulerPhysics_fe_eq_profile (r : ReconstructionOption Float) (mesh : MeshOption Float)
     (gamma : Float) (valid : EulerState Float → Bool) (dt : Float) (u : Array (EulerState Float)) :
     (eulerPhysics r mesh u.size gamma valid).fe dt u =
-      eulerForwardEuler r mesh gamma Float.sqrt valid dt u := by
+      eulerProfileForward r mesh gamma Float.sqrt valid dt u := by
   unfold eulerPhysics
-  rw [periodicPhysics_fe_eq _ _ _ _ _ _ _ _ _ _ (fun _ => rfl), eulerForwardEuler_eqGeneric]
+  rw [periodicPhysics_fe_eq _ _ _ _ _ _ _ _ _ _ (fun _ => rfl)]
   have readState (j : Fin u.size) : u[j.val]?.getD (eulerProfileModel gamma Float.sqrt valid).zero = u[j] := by
     rw [Array.getElem?_eq_getElem j.isLt]
     rfl
@@ -329,6 +329,13 @@ theorem eulerPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : MeshO
     all_goals rfl
   | muscl limiter => cases limiter <;> rfl
   | wenoJS5 epsilon => rfl
+
+theorem eulerPhysics_fe_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
+    (gamma : Float) (valid : EulerState Float → Bool) (dt : Float) (u : Array (EulerState Float)) :
+    (eulerPhysics r mesh u.size gamma valid).fe dt u =
+      eulerForwardEuler r mesh gamma Float.sqrt valid dt u :=
+  (eulerPhysics_fe_eq_profile r mesh gamma valid dt u).trans
+    (FV1D.Compatibility.eulerForwardEuler_eqGeneric r mesh gamma Float.sqrt valid dt u).symm
 
 open FV in
 theorem burgersPhysics_blend_eq_legacy (r : ReconstructionOption Float) (mesh : MeshOption Float)
@@ -381,6 +388,29 @@ theorem burgersPhysics_step_eq_legacy (r : ReconstructionOption Float) (s : Time
   · intro a b v w
     simp [burgersPhysics, periodicPhysics, storeCells]
   · rfl
+
+open FV1D.Compatibility in
+/-- Uniform first-order Euler uses the shared spatial profile at each observed stage. -/
+theorem eulerPhysics_firstOrder_observed (s : TimeIntegrator) (dx gamma : Float)
+    (valid : EulerState Float → Bool) (dt : Float) (u : Array (EulerState Float)) :
+    observedStep (M := Id) s (fun _ _ => ()) ((eulerPhysics .firstOrder (.uniform dx) u.size gamma valid).fe dt)
+      (eulerPhysics .firstOrder (.uniform dx) u.size gamma valid).blend u =
+      runLegacySchedule s (eulerProfileForward .firstOrder (.uniform dx) gamma Float.sqrt valid dt)
+        eulerBlend u := by
+  let p := eulerPhysics .firstOrder (.uniform dx) u.size gamma valid
+  let fe := eulerProfileForward .firstOrder (.uniform dx) gamma Float.sqrt valid dt
+  have observed : observedStep (M := Id) s (fun _ _ => ()) (p.fe dt) p.blend u =
+      observedStep (M := Id) s (fun _ _ => ()) fe eulerBlend u := by
+    apply observedStep_eq_on_size (n := u.size)
+    · intro v hv
+      simpa only [p, fe, hv] using eulerPhysics_fe_eq_profile .firstOrder (.uniform dx) gamma valid dt v
+    · intro v
+      exact periodicPhysics_fe_size _ _ _ _ _ _ _ _ _ v
+    · exact eulerPhysics_blend_eq_legacy .firstOrder (.uniform dx) u.size gamma valid
+    · intro a b v w
+      simp [p, eulerPhysics, periodicPhysics, storeCells]
+    · rfl
+  exact observed.trans (by cases s <;> rfl)
 
 theorem eulerPhysics_step_eq_legacy (r : ReconstructionOption Float) (s : TimeIntegrator)
     (mesh : MeshOption Float) (gamma : Float) (valid : EulerState Float → Bool)

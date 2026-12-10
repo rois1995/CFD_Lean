@@ -94,9 +94,13 @@ theorem euler_native_dispatch (m : Method) (params : EulerParameters Float) (exa
         ((FV1DDriver.eulerPhysics .firstOrder (.uniform params.dx) (unpackEuler words).size params.gamma valid).fe dt)
         (FV1DDriver.eulerPhysics .firstOrder (.uniform params.dx) (unpackEuler words).size params.gamma valid).blend
         (unpackEuler words)) := by
-  rw [FV1DDriver.eulerPhysics_step_eq_legacy]
-  simp only [sharedEulerAdapter, sharedEulerStep_eq]
-  rw [firstOrderEuler_valid_irrelevant _ _ _ _ _ (fun _ => true) valid]
+  rw [FV1DDriver.eulerPhysics_firstOrder_observed]
+  change packEuler (sharedEulerStep m params.dx params.gamma Float.sqrt dt (unpackEuler words)) =
+    packEuler (FV1D.Compatibility.runLegacySchedule m.eulerIntegrator
+      (sharedEulerFE params.dx params.gamma Float.sqrt valid dt) eulerBlend (unpackEuler words))
+  rw [show sharedEulerFE params.dx params.gamma Float.sqrt valid dt =
+      sharedEulerFE params.dx params.gamma Float.sqrt (fun _ => true) dt from funext (sharedEulerFE_valid _ _ _ _ _)]
+  rfl
 
 /-- Execute the chosen interval checker on the recorded words. The fixed-grid shadow
 family has its own checker and yields no dyadic verdict. -/

@@ -306,6 +306,21 @@ private theorem sharedEulerFE_cell_direct {α : Type} [Scalar α] [∀ n, OfNat 
   rw [trace, trace, trace, trace, nextOfPrevious]
   rfl
 
+/-- First-order Euler selection does not consult the mean-validity callback. -/
+theorem sharedEulerFE_valid {α : Type} [Scalar α] [∀ n, OfNat α n]
+    (dx gamma : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)
+    (u : Array (EulerState α)) :
+    sharedEulerFE dx gamma sqrt valid dt u = sharedEulerFE dx gamma sqrt (fun _ => true) dt u := by
+  apply Array.ext
+  · simp [sharedEulerFE, eulerFirstOrderProfile]
+  · intro j hj hk
+    have hu : j < u.size := by simpa [sharedEulerFE, eulerFirstOrderProfile] using hj
+    change (sharedEulerFE dx gamma sqrt valid dt u)[(⟨j, hu⟩ : Fin u.size).val] =
+      (sharedEulerFE dx gamma sqrt (fun _ => true) dt u)[(⟨j, hu⟩ : Fin u.size).val]
+    rw [sharedEulerFE_cell_direct dx gamma sqrt valid dt u ⟨j, hu⟩,
+      sharedEulerFE_cell_direct dx gamma sqrt (fun _ => true) dt u ⟨j, hu⟩]
+    rfl
+
 private theorem sharedEulerFE_fits {dx gamma dt : Eval p} {x g t : ℝ}
     {u : Array (EulerState (Eval p))} {v : Array (EulerState ℝ)}
     (hdx : dx.Fits x) (hg : gamma.Fits g) (hdt : dt.Fits t) (h : ArrayRel EulerFits u v) :

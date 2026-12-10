@@ -5,6 +5,7 @@ import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.E1.SharedStep
 import CFDLean.Exec.E1.SharedPropagation
 import CFDLean.Exec.E1.SharedSSPRK3
+import CFDLean.Exec.FV.Contracts.DyadicEvidence
 
 open Lean Elab Command
 
@@ -89,3 +90,8 @@ run_cmd
     `CFDLean.Exec.E1.SSPRK3.observe, `CFDLean.Exec.E1.SSPRK3.checkTrace,
     `CFDLean.Exec.E1.SSPRK3.step_words, `CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound] [
     `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray]
+
+run_cmd
+  requireIndependent "Euler dyadic certificate binding to the observed native driver" [
+    `CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch] [
+    `CFDLean.Exec.FV1D.face, `CFDLean.Exec.FV1D.stepArray]

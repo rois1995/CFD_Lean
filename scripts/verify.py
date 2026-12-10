@@ -2219,10 +2219,14 @@ C3_EULER_STAGE_SOURCE = {
 }
 
 
+C3_EULER_DISPATCH_SOURCE = "bed52963f7f01610afb4d0b72248edad9190451b572d05ba87cb9e9574a0199d"
+
+
 def c3_pre_proofs(path, active):
     # Only the pinned proof changes can stand in for the archived source.
     digest = hashlib.sha256(active).hexdigest()
-    if digest in (C3_PROOF_SOURCE.get(path), C3_ARCHIVE_SUCCESSORS.get(path), C3_EULER_STAGE_SOURCE.get(path)):
+    if digest in (C3_PROOF_SOURCE.get(path), C3_ARCHIVE_SUCCESSORS.get(path), C3_EULER_STAGE_SOURCE.get(path)) or (
+            path == "CFDLean/Exec/E1/EulerInterval.lean" and digest == C3_EULER_DISPATCH_SOURCE):
         return git_blob(C3_PROOF_BASE, path)
     return active
 
@@ -2243,8 +2247,17 @@ FP2_NATIVE_INPUTS = FP2_NATIVE_TRANSITIONS + (
 )
 
 
+C3_EULER_DRIVER_PROOF = "1bc648079a7ff9fdb1912e7f4685e7c237be71958f3a70030d85cd32cba11c8d"
+
+def c3_euler_driver_pre_proof(path, active):
+    if path == "FV1DUnifiedDriver.lean" and hashlib.sha256(active).hexdigest() == C3_EULER_DRIVER_PROOF:
+        return git_blob(FP2_NATIVE_SOURCE, path)
+    return active
+
+
 def fp2_pre_activation(path, active):
     # Compare historical claims against the byte-pinned predecessor of this activation.
+    active = c3_euler_driver_pre_proof(path, active)
     if path in FP2_NATIVE_TRANSITIONS and active == git_blob(FP2_NATIVE_SOURCE, path):
         return git_blob(FP2_NATIVE_BASE, path)
     return active
@@ -3032,7 +3045,8 @@ def check_fp2_run_scope():
         if read_source(path) != git_blob(frozen, path):
             raise ValueError(f"FP2-RUN scope or callback patch changed: {path}")
     for path in FP2_NATIVE_INPUTS:
-        if c3_pre_archive(path, c3_burgers_pre_crosswalk(path, read_source(path))) != git_blob(FP2_NATIVE_SOURCE, path):
+        live = c3_burgers_pre_crosswalk(path, c3_euler_driver_pre_proof(path, read_source(path)))
+        if c3_pre_archive(path, live) != git_blob(FP2_NATIVE_SOURCE, path):
             raise ValueError(f"FP2-RUN native input differs from its pinned source: {path}")
     expected = json.loads(git_blob(recorded, contract))
     expected["status"] = "checker pending implementation acceptance; activation pending"
@@ -3063,7 +3077,7 @@ def check_fp2_run_scope():
         "fp/comparator/FP2-run.json":
             "6a31841b16549c71d4f9b862e5bc06891b8c816248f5184190ce7e826ccac8e1",
     }.items():
-        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+        if hashlib.sha256(c3_euler_driver_pre_proof(path, read_source(path))).hexdigest() != digest:
             raise ValueError(f"FP2-RUN checker definition or challenge changed: {path}")
 
 
