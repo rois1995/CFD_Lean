@@ -399,7 +399,7 @@ jobs:
               lean-toolchain lake-manifest.json "$executable" "$baseline/$executable"
           } > "$report/environment.txt"
           lake env lean -DautoImplicit=false -DwarningAsError=true --run benchmarks/U4EulerCost.lean \
-            --profile "$archive" wave-fe-16-8 wave-ssprk3-16-8 | tee "$report/evaluator.jsonl"
+            --whole-shared "$archive" wave-fe-16-8 wave-ssprk3-16-8 | tee "$report/evaluator.jsonl"
           python3 scripts/replay_e1e_cost.py "$baseline/$executable" "$GITHUB_WORKSPACE/$executable" \
             "$archive" | tee "$report/native.json"
       - name: Upload the paired E1E measurements
