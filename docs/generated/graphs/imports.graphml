@@ -2432,11 +2432,11 @@
       <data key="node_module">benchmarks.ReviewCases.C3EulerClosure</data>
       <data key="node_path">benchmarks/ReviewCases/C3EulerClosure.lean</data>
     </node>
-    <node id="benchmarks.ReviewCases.C3IndexedTransfer">
-      <data key="node_label">benchmarks.ReviewCases.C3IndexedTransfer</data>
+    <node id="benchmarks.ReviewCases.C3FVDependencyClosure">
+      <data key="node_label">benchmarks.ReviewCases.C3FVDependencyClosure</data>
       <data key="node_layer">Benchmarks</data>
-      <data key="node_module">benchmarks.ReviewCases.C3IndexedTransfer</data>
-      <data key="node_path">benchmarks/ReviewCases/C3IndexedTransfer.lean</data>
+      <data key="node_module">benchmarks.ReviewCases.C3FVDependencyClosure</data>
+      <data key="node_path">benchmarks/ReviewCases/C3FVDependencyClosure.lean</data>
     </node>
     <node id="benchmarks.ReviewCases.C4Fixture">
       <data key="node_label">benchmarks.ReviewCases.C4Fixture</data>
@@ -7891,12 +7891,17 @@
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="benchmarks.ReviewCases.C3IndexedTransfer" target="CFDLean.Exec.FV.Contracts.IndexedBalance">
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="benchmarks.ReviewCases.C3IndexedTransfer" target="FV2Main">
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Contracts.IndexedBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="FV2Main">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Entry points</data>

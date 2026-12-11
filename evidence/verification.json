@@ -561,9 +561,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 11291,
+    "roots": 11298,
     "unsafe_reached": [],
-    "visited": 75089
+    "visited": 75096
   },
   "source_modules": {
     "CFDLean": {
@@ -728,7 +728,7 @@
     },
     "CFDLean.Exec.E1.EulerInterval": {
       "path": "CFDLean/Exec/E1/EulerInterval.lean",
-      "sha256": "dd7f87d39708e9e682166f4530905e22f3ab6d98cfd6fc16b000091c15c57bd6"
+      "sha256": "9a60261e499ba5e3a4ae8ed0ac5548de5010c216e6c2f2a8b9b90dd3940c444f"
     },
     "CFDLean.Exec.E1.EulerIntervalTrajectory": {
       "path": "CFDLean/Exec/E1/EulerIntervalTrajectory.lean",
@@ -1048,7 +1048,7 @@
     },
     "CFDLean.Exec.FV.SpatialCompatibility": {
       "path": "CFDLean/Exec/FV/SpatialCompatibility.lean",
-      "sha256": "a57058cd9af50e77dbf8a800cdf65f6e15b7f7b615aa500216d11b81490982f6"
+      "sha256": "3f607159f03e8169de925a9f1172577921bb5cb53e1e41a1e353f273fa038af7"
     },
     "CFDLean.Exec.FV.Tableau": {
       "path": "CFDLean/Exec/FV/Tableau.lean",
@@ -33934,6 +33934,27 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.E1.Interval.sharedEulerFE.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE._proof_2",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE",
+        "CFDLean.Exec.FV1D.Compatibility.eulerFirstOrderProfile"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.E1.Interval.sharedEulerFE.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (n : Nat) \u2192 OfNat \u03b1 n] (dx gamma : \u03b1) (sqrt : \u03b1 \u2192 \u03b1)\n  (valid : CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) (dt : \u03b1) (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)),\n  Eq (CFDLean.Exec.E1.Interval.sharedEulerFE dx gamma sqrt valid dt u)\n    (CFDLean.Exec.FV1D.Compatibility.eulerFirstOrderProfile (fun x => dx) gamma sqrt valid dt fun i => getElem u i \u22ef)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (n : \u2115) \u2192 OfNat \u03b1 n] (dx gamma : \u03b1) (sqrt : \u03b1 \u2192 \u03b1)\n  (valid : CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) (dt : \u03b1) (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)),\n  CFDLean.Exec.E1.Interval.sharedEulerFE dx gamma sqrt valid dt u =\n    CFDLean.Exec.FV1D.Compatibility.eulerFirstOrderProfile (fun x => dx) gamma sqrt valid dt fun i => u[i]",
+      "unsafe": false
     },
     "CFDLean.Exec.E1.Interval.sharedEulerFE_compiled": {
       "axioms": [
@@ -119920,7 +119941,6 @@
         "CFDLean.Exec.FV.Internal.periodicOperator.match_1",
         "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.gatherTracePairs",
         "CFDLean.Exec.FV.Model.scale",
-        "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.nextOfPrevious",
         "CFDLean.Exec.FV.Components",
         "CFDLean.Exec.FV1D.Model.sub",
         "CFDLean.Exec.prevIdx",
@@ -119934,6 +119954,7 @@
         "CFDLean.Exec.FV1D.Model",
         "CFDLean.Exec.FV.Periodic1D.mesh",
         "CFDLean.Exec.FV.Periodic1D.cellIndex",
+        "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious",
         "CFDLean.Exec.FV.Model.sub",
         "CFDLean.Exec.FV.Internal.advanceProfile"
       ],
@@ -121100,6 +121121,33 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.FV1D.Compatibility.eulerFirstOrderProfile.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
+        "CFDLean.Exec.FV.Internal.periodicStep",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.FV1D.Compatibility.eulerProfileModel",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.conservedComponents",
+        "CFDLean.Exec.FV1D.Compatibility.eulerFirstOrderProfile"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "CFDLean.Exec.FV1D.Compatibility.eulerFirstOrderProfile.eq_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (n : Nat) \u2192 OfNat \u03b1 n] {n : Nat} (width : Fin n \u2192 \u03b1) (gamma : \u03b1)\n  (sqrt : \u03b1 \u2192 \u03b1) (valid : CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) (dt : \u03b1) (u : Fin n \u2192 CFDLean.Exec.FV1D.EulerState \u03b1),\n  Eq (CFDLean.Exec.FV1D.Compatibility.eulerFirstOrderProfile width gamma sqrt valid dt u)\n    (Array.ofFn\n      (CFDLean.Exec.FV.Internal.periodicStep CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d width (OfNat.ofNat 1)\n        (CFDLean.Exec.FV1D.Compatibility.eulerProfileModel gamma sqrt valid)\n        (CFDLean.Exec.FV.conservedComponents \u03b1 (OfNat.ofNat 3)) CFDLean.Exec.FV.firstOrder\n        (fun i => (List.cons i List.nil).toArray) CFDLean.Exec.Scalar.half (OfNat.ofNat 0) dt u))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (n : \u2115) \u2192 OfNat \u03b1 n] {n : \u2115} (width : Fin n \u2192 \u03b1) (gamma : \u03b1)\n  (sqrt : \u03b1 \u2192 \u03b1) (valid : CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) (dt : \u03b1) (u : Fin n \u2192 CFDLean.Exec.FV1D.EulerState \u03b1),\n  CFDLean.Exec.FV1D.Compatibility.eulerFirstOrderProfile width gamma sqrt valid dt u =\n    Array.ofFn\n      (CFDLean.Exec.FV.Internal.periodicStep CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d width 1\n        (CFDLean.Exec.FV1D.Compatibility.eulerProfileModel gamma sqrt valid) (CFDLean.Exec.FV.conservedComponents \u03b1 3)\n        CFDLean.Exec.FV.firstOrder (fun i => #[i]) CFDLean.Exec.Scalar.half 0 dt u)",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV1D.Compatibility.eulerForwardEuler_eqGeneric": {
       "axioms": [
         "propext",
@@ -122167,12 +122215,12 @@
         "CFDLean.Exec.eulerStepArray._proof_4",
         "CFDLean.Exec.FV1D.Compatibility.advanceGather._proof_2",
         "CFDLean.Exec.FV.firstOrder",
-        "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.nextOfPrevious",
         "CFDLean.Exec.prevIdx",
         "CFDLean.Exec.Scalar.toZero",
         "CFDLean.Exec.FV.scalarComponents",
         "CFDLean.Exec.FV.Periodic1D.mesh",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
+        "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers",
+        "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.SpatialCompatibility",
@@ -122733,7 +122781,6 @@
         "CFDLean.Exec.Scalar.toDiv",
         "CFDLean.Exec.Scalar.toSub",
         "CFDLean.Exec.FV1D.Compatibility.advanceGather._proof_2",
-        "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.nextOfPrevious",
         "CFDLean.Exec.prevIdx",
         "CFDLean.Exec.limFacePlus",
         "CFDLean.Exec.Scalar.toZero",
@@ -122741,7 +122788,8 @@
         "CFDLean.Exec.Limiter",
         "CFDLean.Exec.FV.Internal.muscl1D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers",
-        "CFDLean.Exec.limiterSlope"
+        "CFDLean.Exec.limiterSlope",
+        "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.SpatialCompatibility",
@@ -122824,13 +122872,13 @@
         "CFDLean.Exec.musclEulerStepArray",
         "CFDLean.Exec.Scalar.toSub",
         "CFDLean.Exec.FV1D.Compatibility.advanceGather._proof_2",
-        "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.nextOfPrevious",
         "CFDLean.Exec.prevIdx",
         "CFDLean.Exec.Scalar.toZero",
         "CFDLean.Exec.facePlus",
         "CFDLean.Exec.FV.scalarComponents",
         "CFDLean.Exec.FV.Internal.muscl1D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
+        "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers",
+        "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.SpatialCompatibility",
@@ -122882,6 +122930,38 @@
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (dx dt : \u03b1) (u : Array \u03b1),\n  Eq (CFDLean.Exec.musclSsprk3StepArray dx dt u)\n    (CFDLean.Exec.FV1D.Compatibility.runAutonomous (CFDLean.Exec.FV.ssprk3Tableau Zero.zero)\n      (CFDLean.Exec.musclEulerStepArray dx dt) CFDLean.Exec.axpby u)",
       "root": true,
       "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (dx dt : \u03b1) (u : Array \u03b1),\n  CFDLean.Exec.musclSsprk3StepArray dx dt u =\n    CFDLean.Exec.FV1D.Compatibility.runAutonomous (CFDLean.Exec.FV.ssprk3Tableau Zero.zero)\n      (CFDLean.Exec.musclEulerStepArray dx dt) CFDLean.Exec.axpby u",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious._proof_1_1",
+        "CFDLean.Exec.prevIdx"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.SpatialCompatibility",
+      "name": "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious",
+      "raw_type": "\u2200 {n : Nat} (i : Fin n), Eq (CFDLean.Exec.nextIdx (CFDLean.Exec.prevIdx i)) i",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (i : Fin n), CFDLean.Exec.nextIdx (CFDLean.Exec.prevIdx i) = i",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.SpatialCompatibility",
+      "name": "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious._proof_1_1",
+      "raw_type": "\u2200 {n : Nat} (i : Fin n),\n  LT.lt i.val n \u2192\n    Not (Eq (HAdd.hAdd (HSub.hSub (HAdd.hAdd i.val n) (OfNat.ofNat 1)) (OfNat.ofNat 1)) (HAdd.hAdd i.val n)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (i : Fin n), \u2191i < n \u2192 \u00ac\u2191i + n - 1 + 1 = \u2191i + n \u2192 False",
       "unsafe": false
     },
     "CFDLean.Exec.FV1D.Compatibility.nonuniformStepArray_eqGeneric": {
@@ -122945,7 +123025,6 @@
         "CFDLean.Exec.Scalar.toSub",
         "CFDLean.Exec.FV1D.Compatibility.advanceGather._proof_2",
         "CFDLean.Exec.nuRightState",
-        "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.nextOfPrevious",
         "CFDLean.Exec.prevIdx",
         "CFDLean.Exec.Scalar.toZero",
         "CFDLean.Exec.FV.scalarComponents",
@@ -122953,6 +123032,7 @@
         "CFDLean.Exec.FV.Internal.muscl1D",
         "CFDLean.Exec.nuFwdDiff._proof_2",
         "CFDLean.Exec.limiterSlope",
+        "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious",
         "CFDLean.Exec.nuFaceFlux"
       ],
       "kind": "theorem",
@@ -296607,162 +296687,6 @@
       "type": "\u2200 {a b c : \u2115}, (a < min b c) = (a < b \u2227 a < c)",
       "unsafe": false
     },
-    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_fits": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.E1.Interval.instScalarEval",
-        "CFDLean.Exec.FV1D.Model.scale",
-        "CFDLean.Exec.Scalar.toMul",
-        "CFDLean.Exec.FV1D.size_stepArray",
-        "CFDLean.Exec.E1.Interval.Eval.Fits",
-        "CFDLean.Exec.Scalar.half",
-        "CFDLean.Exec.E1.Interval.ArrayRel.cell",
-        "CFDLean.Exec.E1.Interval.evalSqrt",
-        "CFDLean.Exec.FV1D.EulerState",
-        "CFDLean.Exec.FV1D.stepArray._proof_4",
-        "CFDLean.Exec.FV1D.face",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_fits._proof_1_2",
-        "CFDLean.Exec.FV1D.eulerForwardEuler",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sub_fits",
-        "CFDLean.Exec.E1.Interval.instScalarSignEval",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.E1.Interval.instOfNatEval",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_fits._proof_1_1",
-        "CFDLean.Exec.E1.Interval.ArrayRel",
-        "CFDLean.Exec.pred_mod_lt",
-        "CFDLean.Exec.Scalar.toDiv",
-        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
-        "CFDLean.Exec.FV1D.stepArray._proof_2",
-        "CFDLean.Exec.succ_mod_lt",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.face_fits",
-        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
-        "CFDLean.Exec.E1.Interval.EulerFits",
-        "CFDLean.Exec.instScalarSignReal",
-        "CFDLean.Exec.E1.Interval.Eval",
-        "CFDLean.Exec.FV1D.Model.sub",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.intervalEulerModel",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.mul_fits",
-        "CFDLean.Exec.E1.Interval.ArrayRel.mk",
-        "CFDLean.Exec.FV1D.MeshOption.uniform",
-        "CFDLean.Exec.FV1D.stepArray._proof_3",
-        "CFDLean.Exec.FV1D.stepArray",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.div_fits",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.realEulerModel"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_fits",
-      "raw_type": "\u2200 {p : Nat} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : Real}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState Real)},\n  dx.Fits x \u2192\n    gamma.Fits g \u2192\n      dt.Fits t \u2192\n        CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n          CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits\n            (CFDLean.Exec.FV1D.eulerForwardEuler CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n              (CFDLean.Exec.FV1D.MeshOption.uniform dx) gamma CFDLean.Exec.E1.Interval.evalSqrt (fun x => true) dt u)\n            (CFDLean.Exec.FV1D.eulerForwardEuler CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n              (CFDLean.Exec.FV1D.MeshOption.uniform x) g Real.sqrt (fun x => true) t v)",
-      "root": true,
-      "type": "\u2200 {p : \u2115} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : \u211d}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  dx.Fits x \u2192\n    gamma.Fits g \u2192\n      dt.Fits t \u2192\n        CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n          CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits\n            (CFDLean.Exec.FV1D.eulerForwardEuler CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n              (CFDLean.Exec.FV1D.MeshOption.uniform dx) gamma CFDLean.Exec.E1.Interval.evalSqrt (fun x => true) dt u)\n            (CFDLean.Exec.FV1D.eulerForwardEuler CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n              (CFDLean.Exec.FV1D.MeshOption.uniform x) g Real.sqrt (fun x => true) t v)",
-      "unsafe": false
-    },
-    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_fits._proof_1_1": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.E1.Interval.instScalarEval",
-        "CFDLean.Exec.FV1D.Model.scale",
-        "CFDLean.Exec.Scalar.toMul",
-        "CFDLean.Exec.Scalar.half",
-        "CFDLean.Exec.FV1D.EulerState",
-        "CFDLean.Exec.FV1D.stepArray._proof_4",
-        "CFDLean.Exec.FV1D.face",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.pred_mod_lt",
-        "CFDLean.Exec.Scalar.toDiv",
-        "CFDLean.Exec.FV1D.stepArray._proof_2",
-        "CFDLean.Exec.E1.Interval.Eval",
-        "CFDLean.Exec.FV1D.Model.sub",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.intervalEulerModel",
-        "CFDLean.Exec.FV1D.stepArray._proof_3",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.realEulerModel"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_fits._proof_1_1",
-      "raw_type": "\u2200 {p : Nat} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : Real}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState Real)} (i : Nat),\n  LT.lt i v.size \u2192\n    LT.lt (HMod.hMod (HSub.hSub (HAdd.hAdd i u.size) (OfNat.ofNat 1)) u.size) v.size \u2192\n      \u2200 (j : Fin v.size), Not (LT.lt j.val v.size) \u2192 False",
-      "root": true,
-      "type": "\u2200 {p : \u2115} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : \u211d}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  \u2200 i < v.size, (i + u.size - 1) % u.size < v.size \u2192 \u2200 (j : Fin v.size), \u00ac\u2191j < v.size \u2192 False",
-      "unsafe": false
-    },
-    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_fits._proof_1_2": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.E1.Interval.instScalarEval",
-        "CFDLean.Exec.FV1D.Model.scale",
-        "CFDLean.Exec.Scalar.toMul",
-        "CFDLean.Exec.Scalar.half",
-        "CFDLean.Exec.FV1D.EulerState",
-        "CFDLean.Exec.FV1D.stepArray._proof_4",
-        "CFDLean.Exec.FV1D.face",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.Scalar.toDiv",
-        "CFDLean.Exec.FV1D.stepArray._proof_2",
-        "CFDLean.Exec.succ_mod_lt",
-        "CFDLean.Exec.E1.Interval.Eval",
-        "CFDLean.Exec.FV1D.Model.sub",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.intervalEulerModel",
-        "CFDLean.Exec.FV1D.stepArray._proof_3",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.realEulerModel"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_fits._proof_1_2",
-      "raw_type": "\u2200 {p : Nat} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : Real}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState Real)} (i : Nat),\n  LT.lt i v.size \u2192\n    LT.lt (HMod.hMod (HAdd.hAdd i (OfNat.ofNat 1)) u.size) v.size \u2192 \u2200 (j : Fin v.size), Not (LT.lt j.val v.size) \u2192 False",
-      "root": true,
-      "type": "\u2200 {p : \u2115} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : \u211d}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  \u2200 i < v.size, (i + 1) % u.size < v.size \u2192 \u2200 (j : Fin v.size), \u00ac\u2191j < v.size \u2192 False",
-      "unsafe": false
-    },
-    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.face_fits": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.E1.Interval.instScalarEval",
-        "CFDLean.Exec.FV1D.Model.scale",
-        "CFDLean.Exec.Scalar.toMul",
-        "CFDLean.Exec.E1.Interval.Eval.Fits",
-        "CFDLean.Exec.FV1D.Model.flux",
-        "CFDLean.Exec.Scalar.half",
-        "CFDLean.Exec.FV1D.EulerState",
-        "CFDLean.Exec.FV1D.face",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sub_fits",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.FV1D.Model.add",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.add_fits",
-        "CFDLean.Exec.FV1D.Model.speed",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.half_fits",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.flux_fits",
-        "CFDLean.Exec.E1.Interval.EulerFits",
-        "CFDLean.Exec.E1.Interval.Eval",
-        "CFDLean.Exec.FV1D.Model.sub",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.intervalEulerModel",
-        "CFDLean.Exec.E1.Interval.eulerSpeed_fits",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.mul_fits",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.realEulerModel"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.face_fits",
-      "raw_type": "\u2200 {p : Nat} {gamma : CFDLean.Exec.E1.Interval.Eval p} {g : Real}\n  {x y : CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)} {u v : CFDLean.Exec.FV1D.EulerState Real},\n  gamma.Fits g \u2192\n    CFDLean.Exec.E1.Interval.EulerFits x u \u2192\n      CFDLean.Exec.E1.Interval.EulerFits y v \u2192\n        CFDLean.Exec.E1.Interval.EulerFits\n          (CFDLean.Exec.FV1D.face (CFDLean.Exec.E1.Interval.intervalEulerModel\u271d gamma) CFDLean.Exec.Scalar.half x y)\n          (CFDLean.Exec.FV1D.face (CFDLean.Exec.E1.Interval.realEulerModel\u271d g) CFDLean.Exec.Scalar.half u v)",
-      "root": true,
-      "type": "\u2200 {p : \u2115} {gamma : CFDLean.Exec.E1.Interval.Eval p} {g : \u211d}\n  {x y : CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)} {u v : CFDLean.Exec.FV1D.EulerState \u211d},\n  gamma.Fits g \u2192\n    CFDLean.Exec.E1.Interval.EulerFits x u \u2192\n      CFDLean.Exec.E1.Interval.EulerFits y v \u2192\n        CFDLean.Exec.E1.Interval.EulerFits\n          (CFDLean.Exec.FV1D.face (CFDLean.Exec.E1.Interval.intervalEulerModel\u271d gamma) CFDLean.Exec.Scalar.half x y)\n          (CFDLean.Exec.FV1D.face (CFDLean.Exec.E1.Interval.realEulerModel\u271d g) CFDLean.Exec.Scalar.half u v)",
-      "unsafe": false
-    },
     "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.finalBlend_fits": {
       "axioms": [
         "propext",
@@ -297584,6 +297508,227 @@
       "type": null,
       "unsafe": null
     },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
+        "CFDLean.Exec.FV.Periodic1D.incidenceIndex",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.Internal.periodicStep",
+        "CFDLean.Exec.FV.Model.variableMap",
+        "CFDLean.Exec.FV.SemiDiscrete.residual",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.FV1D.Compatibility.eulerProfileModel",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE._proof_2",
+        "CFDLean.Exec.FV1D.EulerState",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct._proof_3",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.FV.Model.testAdmissible",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.transfers",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct._proof_1_1",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.FV.Internal.rusanovProfile",
+        "CFDLean.Exec.FV.lift",
+        "CFDLean.Exec.FV.Periodic1D.gather_apply",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.FV.Mesh.Area",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.Exec.FV.Internal.periodicOperator.match_1",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Exec.FV.Internal.periodicOperator",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct._proof_4",
+        "CFDLean.Exec.FV.Components.unpack",
+        "CFDLean.Exec.FV.Mesh.measure",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE._proof_1",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.conservedComponents",
+        "CFDLean.Exec.FV.Periodic1D.cellIndex",
+        "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious",
+        "CFDLean.Exec.FV.Periodic1D.lift_pair",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (n : Nat) \u2192 OfNat \u03b1 n] (dx gamma : \u03b1) (sqrt : \u03b1 \u2192 \u03b1)\n  (valid : CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) (dt : \u03b1) (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1))\n  (i : Fin u.size),\n  have model := CFDLean.Exec.FV1D.Compatibility.eulerProfileModel gamma sqrt valid;\n  have transfer := CFDLean.Exec.FV.rusanov model CFDLean.Exec.Scalar.half;\n  Eq (getElem (CFDLean.Exec.E1.Interval.sharedEulerFE dx gamma sqrt valid dt u) i.val \u22ef)\n    (model.sub (getElem u i \u22ef)\n      (model.scale (HDiv.hDiv dt dx)\n        (model.sub (transfer (OfNat.ofNat 1) (getElem u i \u22ef) (getElem u (CFDLean.Exec.nextIdx i) \u22ef))\n          (transfer (OfNat.ofNat 1) (getElem u (CFDLean.Exec.prevIdx i) \u22ef) (getElem u i \u22ef)))))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (n : \u2115) \u2192 OfNat \u03b1 n] (dx gamma : \u03b1) (sqrt : \u03b1 \u2192 \u03b1)\n  (valid : CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) (dt : \u03b1) (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1))\n  (i : Fin u.size),\n  have model := CFDLean.Exec.FV1D.Compatibility.eulerProfileModel gamma sqrt valid;\n  have transfer := CFDLean.Exec.FV.rusanov model CFDLean.Exec.Scalar.half;\n  (CFDLean.Exec.E1.Interval.sharedEulerFE dx gamma sqrt valid dt u)[\u2191i] =\n    model.sub u[i]\n      (model.scale (dt / dx)\n        (model.sub (transfer 1 u[i] u[CFDLean.Exec.nextIdx i]) (transfer 1 u[CFDLean.Exec.prevIdx i] u[i])))",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.Periodic1D.mesh"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct._proof_1_1",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (n : Nat) \u2192 OfNat \u03b1 n] (dx : \u03b1)\n  (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1))\n  (k : (CFDLean.Exec.FV.Periodic1D.mesh (fun x => dx) (OfNat.ofNat 1)).Cell), Not (LT.lt k.val u.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (n : \u2115) \u2192 OfNat \u03b1 n] (dx : \u03b1)\n  (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (k : (CFDLean.Exec.FV.Periodic1D.mesh (fun x => dx) 1).Cell),\n  \u00ac\u2191k < u.size \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct._proof_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.FV1D.EulerState"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct._proof_3",
+      "raw_type": "\u2200 {\u03b1 : Type} (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin u.size),\n  Not (LT.lt (CFDLean.Exec.nextIdx i).val u.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin u.size), \u00ac\u2191(CFDLean.Exec.nextIdx i) < u.size \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct._proof_4": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.prevIdx"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct._proof_4",
+      "raw_type": "\u2200 {\u03b1 : Type} (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin u.size),\n  Not (LT.lt (CFDLean.Exec.prevIdx i).val u.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)) (i : Fin u.size), \u00ac\u2191(CFDLean.Exec.prevIdx i) < u.size \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_fits": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
+        "CFDLean.Exec.FV.Internal.periodicStep",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.E1.Interval.ArrayRel.cell",
+        "CFDLean.Exec.FV1D.Compatibility.eulerProfileModel",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_fits._proof_1_1",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE._proof_2",
+        "CFDLean.Exec.E1.Interval.evalSqrt",
+        "CFDLean.Exec.FV1D.EulerState",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sub_fits",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct._proof_3",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.instOfNatEval",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_fits._proof_1_2",
+        "CFDLean.Exec.E1.Interval.ArrayRel",
+        "CFDLean.Exec.pred_mod_lt",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE",
+        "CFDLean.Exec.succ_mod_lt",
+        "CFDLean.Exec.FV.firstOrder",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedFlux_fits",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.E1.Interval.ArrayRel.size_eq",
+        "CFDLean.Exec.E1.Interval.EulerFits",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.prevIdx",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_cell_direct._proof_4",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.mul_fits",
+        "CFDLean.Exec.E1.Interval.ArrayRel.mk",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE._proof_1",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.conservedComponents",
+        "CFDLean.Exec.FV.Model.sub",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.div_fits"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_fits",
+      "raw_type": "\u2200 {p : Nat} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : Real}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState Real)},\n  dx.Fits x \u2192\n    gamma.Fits g \u2192\n      dt.Fits t \u2192\n        CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n          CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits\n            (CFDLean.Exec.E1.Interval.sharedEulerFE dx gamma CFDLean.Exec.E1.Interval.evalSqrt (fun x => true) dt u)\n            (CFDLean.Exec.E1.Interval.sharedEulerFE x g Real.sqrt (fun x => true) t v)",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : \u211d}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  dx.Fits x \u2192\n    gamma.Fits g \u2192\n      dt.Fits t \u2192\n        CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits u v \u2192\n          CFDLean.Exec.E1.Interval.ArrayRel CFDLean.Exec.E1.Interval.EulerFits\n            (CFDLean.Exec.E1.Interval.sharedEulerFE dx gamma CFDLean.Exec.E1.Interval.evalSqrt (fun x => true) dt u)\n            (CFDLean.Exec.E1.Interval.sharedEulerFE x g Real.sqrt (fun x => true) t v)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_fits._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.evalSqrt",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.instOfNatEval",
+        "CFDLean.Exec.pred_mod_lt",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE",
+        "CFDLean.Exec.E1.Interval.Eval"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_fits._proof_1_1",
+      "raw_type": "\u2200 {p : Nat} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : Real}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState Real)} (i : Nat),\n  LT.lt i v.size \u2192\n    LT.lt (HMod.hMod (HSub.hSub (HAdd.hAdd i u.size) (OfNat.ofNat 1)) u.size) v.size \u2192\n      \u2200 (j : Fin v.size), Not (LT.lt j.val v.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : \u211d}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  \u2200 i < v.size, (i + u.size - 1) % u.size < v.size \u2192 \u2200 (j : Fin v.size), \u00ac\u2191j < v.size \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_fits._proof_1_2": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.E1.Interval.evalSqrt",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.instOfNatEval",
+        "CFDLean.Exec.E1.Interval.sharedEulerFE",
+        "CFDLean.Exec.succ_mod_lt",
+        "CFDLean.Exec.E1.Interval.Eval"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_fits._proof_1_2",
+      "raw_type": "\u2200 {p : Nat} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : Real}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState Real)} (i : Nat),\n  LT.lt i v.size \u2192\n    LT.lt (HMod.hMod (HAdd.hAdd i (OfNat.ofNat 1)) u.size) v.size \u2192 \u2200 (j : Fin v.size), Not (LT.lt j.val v.size) \u2192 False",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {dx gamma dt : CFDLean.Exec.E1.Interval.Eval p} {x g t : \u211d}\n  {u : Array (CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p))}\n  {v : Array (CFDLean.Exec.FV1D.EulerState \u211d)},\n  \u2200 i < v.size, (i + 1) % u.size < v.size \u2192 \u2200 (j : Fin v.size), \u00ac\u2191j < v.size \u2192 False",
+      "unsafe": false
+    },
     "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerStage_fits": {
       "axioms": [
         "propext",
@@ -297593,27 +297738,21 @@
       "direct": [
         "CFDLean.Exec.E1.Interval.instScalarEval",
         "CFDLean.Exec.E1.Interval.sharedEulerStage",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.eulerStage_fits",
         "CFDLean.Exec.E1.Interval.Eval.Fits",
         "CFDLean.Exec.E1.Interval.evalSqrt",
         "CFDLean.Exec.FV1D.EulerState",
         "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler",
-        "CFDLean.Exec.FV1D.eulerForwardEuler",
-        "CFDLean.Exec.E1.Interval.instScalarSignEval",
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.E1.Interval.instOfNatEval",
         "CFDLean.Exec.E1.Interval.ArrayRel",
         "CFDLean.Exec.E1.Interval.auditEulerState",
-        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
         "CFDLean.Exec.E1.Interval.sharedEulerFE",
         "CFDLean.Exec.E1.Interval.Failure",
         "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler_eq",
         "CFDLean.Exec.E1.Interval.EulerFits",
-        "CFDLean.Exec.instScalarSignReal",
         "CFDLean.Exec.E1.Interval.Eval",
-        "CFDLean.Exec.FV1D.MeshOption.uniform",
-        "CFDLean.Exec.E1.Interval.sharedEulerFE_eq",
-        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.bindOk"
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.bindOk",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedEulerFE_fits"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.EulerInterval",
@@ -297811,6 +297950,45 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedFlux_fits": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.E1.Interval.instScalarEval",
+        "CFDLean.Exec.FV.Model.flux",
+        "CFDLean.Exec.FV.rusanov",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.E1.Interval.Eval.Fits",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Exec.FV1D.Compatibility.eulerProfileModel",
+        "CFDLean.Exec.E1.Interval.evalSqrt",
+        "CFDLean.Exec.FV1D.EulerState",
+        "CFDLean.Exec.FV.Model.add",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sub_fits",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.E1.Interval.instOfNatEval",
+        "CFDLean.Exec.FV.Model.speed",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.add_fits",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.half_fits",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.flux_fits",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.E1.Interval.EulerFits",
+        "CFDLean.Exec.E1.Interval.Eval",
+        "CFDLean.Exec.E1.Interval.eulerSpeed_fits",
+        "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.mul_fits",
+        "CFDLean.Exec.FV.Model.sub"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.sharedFlux_fits",
+      "raw_type": "\u2200 {p : Nat} {gamma : CFDLean.Exec.E1.Interval.Eval p} {g : Real}\n  {x y : CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)} {u v : CFDLean.Exec.FV1D.EulerState Real},\n  gamma.Fits g \u2192\n    CFDLean.Exec.E1.Interval.EulerFits x u \u2192\n      CFDLean.Exec.E1.Interval.EulerFits y v \u2192\n        CFDLean.Exec.E1.Interval.EulerFits\n          (CFDLean.Exec.FV.rusanov\n            (CFDLean.Exec.FV1D.Compatibility.eulerProfileModel gamma CFDLean.Exec.E1.Interval.evalSqrt fun x => true)\n            CFDLean.Exec.Scalar.half (OfNat.ofNat 1) x y)\n          (CFDLean.Exec.FV.rusanov (CFDLean.Exec.FV1D.Compatibility.eulerProfileModel g Real.sqrt fun x => true)\n            CFDLean.Exec.Scalar.half (OfNat.ofNat 1) u v)",
+      "root": true,
+      "type": "\u2200 {p : \u2115} {gamma : CFDLean.Exec.E1.Interval.Eval p} {g : \u211d}\n  {x y : CFDLean.Exec.FV1D.EulerState (CFDLean.Exec.E1.Interval.Eval p)} {u v : CFDLean.Exec.FV1D.EulerState \u211d},\n  gamma.Fits g \u2192\n    CFDLean.Exec.E1.Interval.EulerFits x u \u2192\n      CFDLean.Exec.E1.Interval.EulerFits y v \u2192\n        CFDLean.Exec.E1.Interval.EulerFits\n          (CFDLean.Exec.FV.rusanov\n            (CFDLean.Exec.FV1D.Compatibility.eulerProfileModel gamma CFDLean.Exec.E1.Interval.evalSqrt fun x => true)\n            CFDLean.Exec.Scalar.half 1 x y)\n          (CFDLean.Exec.FV.rusanov (CFDLean.Exec.FV1D.Compatibility.eulerProfileModel g Real.sqrt fun x => true)\n            CFDLean.Exec.Scalar.half 1 u v)",
+      "unsafe": false
     },
     "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.E1.Interval.storeEuler": {
       "axioms": [
@@ -298041,6 +298219,57 @@
       "root": true,
       "type": "\u2200 {p : \u2115} {f : CFDLean.Exec.E1.Interval.Dyadic \u2192 CFDLean.Exec.E1.Interval.Result} {g : \u211d \u2192 \u211d},\n  (\u2200 (i : CFDLean.Exec.E1.Interval.Dyadic) (a : \u211d), i.Contains a \u2192 CFDLean.Exec.E1.Interval.Encloses (f i) (g a)) \u2192\n    \u2200 {x : CFDLean.Exec.E1.Interval.Eval p} {a : \u211d}, x.Fits a \u2192 (CFDLean.Exec.E1.Interval.unary\u271d f x).Fits (g a)",
       "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.FV.Internal.periodicOperator.match_1",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Periodic1D.mesh"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {n : \u2115} \u2192\n    [inst : Add \u03b1] \u2192\n      [inst_1 : Zero \u03b1] \u2192\n        (width : Fin n \u2192 \u03b1) \u2192\n          (one : \u03b1) \u2192\n            let m := CFDLean.Exec.FV.Periodic1D.mesh width one;\n            (motive : m.BoundaryTag \u2192 Sort u_1) \u2192 (tag : m.BoundaryTag) \u2192 motive tag",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.EulerInterval",
+      "name": "_private.CFDLean.Exec.E1.EulerInterval.0.CFDLean.Exec.FV.Internal.periodicOperator.match_1.splitter._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "_private.CFDLean.Exec.E1.EulerIntervalTrajectory.0.CFDLean.Exec.E1.Interval.checkWithEulerSetup_sound": {
       "axioms": [
@@ -323013,9 +323242,9 @@
       "direct": [
         "CFDLean.Exec.nextIdx",
         "CFDLean.Exec.FV.Periodic1D.gather_apply",
-        "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.nextOfPrevious",
         "CFDLean.Exec.prevIdx",
-        "CFDLean.Exec.FV.Periodic1D.gather"
+        "CFDLean.Exec.FV.Periodic1D.gather",
+        "CFDLean.Exec.FV1D.Compatibility.nextOfPrevious"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.SpatialCompatibility",
@@ -323217,38 +323446,6 @@
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : Nat} (width : Fin n \u2192 \u03b1) (one : \u03b1)\n  (reconstruct : CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Periodic1D.mesh width one)) (u : Fin n \u2192 \u03b1)\n  (stencil : Fin n \u2192 Array (Fin n)) (i : Prod (Fin n) Bool),\n  Eq\n    (CFDLean.Exec.FV.lift CFDLean.Exec.FV1D.Compatibility.legacyBurgers (CFDLean.Exec.FV.scalarComponents \u03b1) reconstruct\n      stencil (CFDLean.Exec.FV.Periodic1D.cellIndex width one) (CFDLean.Exec.FV.Periodic1D.incidenceIndex width one) u\n      i)\n    (reconstruct u i.1 i)",
       "root": true,
       "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {n : \u2115} (width : Fin n \u2192 \u03b1) (one : \u03b1)\n  (reconstruct : CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Periodic1D.mesh width one)) (u : Fin n \u2192 \u03b1)\n  (stencil : Fin n \u2192 Array (Fin n)) (i : Fin n \u00d7 Bool),\n  CFDLean.Exec.FV.lift CFDLean.Exec.FV1D.Compatibility.legacyBurgers (CFDLean.Exec.FV.scalarComponents \u03b1) reconstruct\n      stencil (CFDLean.Exec.FV.Periodic1D.cellIndex width one) (CFDLean.Exec.FV.Periodic1D.incidenceIndex width one) u\n      i =\n    reconstruct u i.1 i",
-      "unsafe": false
-    },
-    "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.nextOfPrevious": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.nextIdx",
-        "CFDLean.Exec.prevIdx",
-        "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.nextOfPrevious._proof_1_1"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.SpatialCompatibility",
-      "name": "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.nextOfPrevious",
-      "raw_type": "\u2200 {n : Nat} (i : Fin n), Eq (CFDLean.Exec.nextIdx (CFDLean.Exec.prevIdx i)) i",
-      "root": true,
-      "type": "\u2200 {n : \u2115} (i : Fin n), CFDLean.Exec.nextIdx (CFDLean.Exec.prevIdx i) = i",
-      "unsafe": false
-    },
-    "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.nextOfPrevious._proof_1_1": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.SpatialCompatibility",
-      "name": "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.nextOfPrevious._proof_1_1",
-      "raw_type": "\u2200 {n : Nat} (i : Fin n),\n  LT.lt i.val n \u2192\n    Not (Eq (HAdd.hAdd (HSub.hSub (HAdd.hAdd i.val n) (OfNat.ofNat 1)) (OfNat.ofNat 1)) (HAdd.hAdd i.val n)) \u2192 False",
-      "root": true,
-      "type": "\u2200 {n : \u2115} (i : Fin n), \u2191i < n \u2192 \u00ac\u2191i + n - 1 + 1 = \u2191i + n \u2192 False",
       "unsafe": false
     },
     "_private.CFDLean.Exec.FV.SpatialCompatibility.0.CFDLean.Exec.FV1D.Compatibility.uniformStep": {

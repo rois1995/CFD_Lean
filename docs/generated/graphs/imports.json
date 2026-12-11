@@ -2829,11 +2829,11 @@
       "path": "benchmarks/ReviewCases/C3EulerClosure.lean"
     },
     {
-      "id": "benchmarks.ReviewCases.C3IndexedTransfer",
-      "label": "benchmarks.ReviewCases.C3IndexedTransfer",
-      "module": "benchmarks.ReviewCases.C3IndexedTransfer",
+      "id": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "label": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "module": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "layer": "Benchmarks",
-      "path": "benchmarks/ReviewCases/C3IndexedTransfer.lean"
+      "path": "benchmarks/ReviewCases/C3FVDependencyClosure.lean"
     },
     {
       "id": "benchmarks.ReviewCases.C4Fixture",
@@ -10426,14 +10426,21 @@
       "target_layer": "Exec"
     },
     {
-      "source": "benchmarks.ReviewCases.C3IndexedTransfer",
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "target": "CFDLean.Exec.FV.Contracts.IndexedBalance",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
     },
     {
-      "source": "benchmarks.ReviewCases.C3IndexedTransfer",
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "target": "FV2Main",
       "kind": "import",
       "source_layer": "Benchmarks",

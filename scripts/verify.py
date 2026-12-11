@@ -2191,12 +2191,16 @@ C3_ARCHIVE_SUCCESSORS = {
     "CFDLean/Exec/E1/EulerIntervalTrajectory.lean": "4afb3f5f35c473abc2ecb2c4d86e817edd0df9a1c88b7954b91e930ea4ddb0bd",
     "benchmarks/E1SharedEulerIntervalReplay.lean": "9319e2a7ca48a51ec029dba6562d83277c3af218a62603fa68adbd26d1c81e5e",
 }
+C3_EULER_STAGE_SOURCE = {
+    "CFDLean/Exec/E1/EulerInterval.lean": "9a60261e499ba5e3a4ae8ed0ac5548de5010c216e6c2f2a8b9b90dd3940c444f",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean": "3f607159f03e8169de925a9f1172577921bb5cb53e1e41a1e353f273fa038af7",
+}
 
 
 def c3_pre_proofs(path, active):
     # Only the pinned proof changes can stand in for the archived source.
     digest = hashlib.sha256(active).hexdigest()
-    if digest in (C3_PROOF_SOURCE.get(path), C3_ARCHIVE_SUCCESSORS.get(path)):
+    if digest in (C3_PROOF_SOURCE.get(path), C3_ARCHIVE_SUCCESSORS.get(path), C3_EULER_STAGE_SOURCE.get(path)):
         return git_blob(C3_PROOF_BASE, path)
     return active
 
@@ -3089,7 +3093,7 @@ def main(record_raw_types=False):
             raise ValueError("C4 kernel fixtures differ from the independent rational oracle")
         log.write(c4_fixture.decode())
         subprocess.run(["lake", "env", "lean", "-DwarningAsError=true",
-                        "benchmarks/ReviewCases/C3IndexedTransfer.lean"],
+                        "benchmarks/ReviewCases/C3FVDependencyClosure.lean"],
                        cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_manifest_replay.py"),
                         str(ROOT / ".lake/build/bin/fv1d"), "--fp2"], cwd=ROOT, env=env,
@@ -3823,7 +3827,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                  (U5_SHADOW_SOURCES | U5_GENERIC_SOURCES) - HISTORICAL_CERTIFICATE_WORKFLOWS
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
-    files.append(ROOT / "benchmarks/ReviewCases/C3IndexedTransfer.lean")
+    files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
