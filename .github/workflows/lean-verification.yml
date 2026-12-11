@@ -87,7 +87,8 @@ jobs:
         run: |
           ~/.elan/bin/lake build --wfail fv1d fv2d fv1dStageReplay CFDLean.Exec.FixedMeshFixtures
           ./.lake/build/bin/fv1dStageReplay
-          ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DDriverStageReplay.lean
+          CFDLEAN_FV2D_STAGE_REPORT="$RUNNER_TEMP/c3-periodic-stages.json" \
+            ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DDriverStageReplay.lean
           ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DIndexedCaseReplay.lean
           ./.lake/build/bin/fv1d --case cases/burgers-sine-e1s.json --cells 8
           ./.lake/build/bin/fv1d --case cases/euler-density-wave-vanleer.json
@@ -100,6 +101,13 @@ jobs:
           python3 scripts/test_fv2d_burgers.py -v
           python3 scripts/test_run_output.py -v
           python3 -m unittest discover -s tools -v
+      - name: Upload the exact periodic stage observations
+        if: steps.docs.outputs.only != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c3-periodic-stages
+          path: ${{ runner.temp }}/c3-periodic-stages.json
+          if-no-files-found: error
       - name: Replay native U2 baseline bytes
         if: steps.docs.outputs.only != 'true'
         id: u2-native-replay
