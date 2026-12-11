@@ -3735,6 +3735,13 @@
     },
     {
       "source": "CFDLean.Exec.E1.SSPRK3Checker",
+      "target": "CFDLean.Exec.FV.IndexedPeriodicFE",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SSPRK3Checker",
       "target": "CFDLean.Exec.FV.SSPRK3Slots",
       "kind": "import",
       "source_layer": "Exec",
@@ -10512,6 +10519,13 @@
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "target": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

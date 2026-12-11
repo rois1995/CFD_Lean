@@ -3111,6 +3111,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.E1.SSPRK3Checker" target="CFDLean.Exec.FV.IndexedPeriodicFE">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.E1.SSPRK3Checker" target="CFDLean.Exec.FV.SSPRK3Slots">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -7952,6 +7957,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Contracts.IndexedBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Contracts.ShadowEvidence">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
