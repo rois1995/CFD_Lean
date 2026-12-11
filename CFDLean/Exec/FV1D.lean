@@ -46,7 +46,13 @@ theorem stepArray_eq_components [Mul α] [Div α] (M : Model α S)
   unfold stepArray
   apply congrArg (Array.ofFn (n := old.size))
   funext i
-  rw [FV.Periodic1D.gather_apply, FV.Periodic1D.next_previous] <;> rfl
+  rw [FV.Periodic1D.gather_apply]
+  have previousRight : old[nextIdx (prevIdx i)] = old[i] :=
+    congrArg (fun j : Fin old.size => old[j]) (FV.Periodic1D.next_previous i)
+  change M.sub old[i] (M.scale (dt / dx)
+    (M.sub (face M half old[i] old[nextIdx i])
+      (face M half old[prevIdx i] old[nextIdx (prevIdx i)]))) = _
+  rw [previousRight] <;> rfl
 
 @[simp] theorem size_stepArray [Mul α] [Div α] (M : Model α S) (half dx dt : α) (old : Array S) :
     (stepArray M half dx dt old).size = old.size := Array.size_ofFn
