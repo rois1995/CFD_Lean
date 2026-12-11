@@ -188,6 +188,14 @@ run_cmd
     `FV1DDriver.burgersPhysics_fe_eq_legacy,
     `CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch]
 
+open CFDLean.Exec FV1D.Compatibility in
+/-- Each observed native method executes the schedule named by the uniform Burgers manifest proof. -/
+example (method : FV1D.TimeIntegrator) (dx dt : Float) (u : Array Float) :
+    let physics := FV1DDriver.burgersPhysics .firstOrder (.uniform dx) u.size
+    FV1DDriver.observedStep (M := Id) method (fun _ _ => ()) (physics.fe dt) physics.blend u =
+      uniformBurgersSchedule method dx dt u :=
+  FV1DDriver.burgersPhysics_firstOrder_observed method dx dt u
+
 run_cmd
   requireIndependent "Uniform Burgers FE and autonomous SSP successors" [
     `CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule,

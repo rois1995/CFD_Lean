@@ -245,7 +245,7 @@
     "summary": "For every limiter the non-uniform MUSCL SSPRK3 array kernel over the reals stores the FVN Burgers MUSCL SSPRK3 step."
   },
   "uniformBurgersSchedule_refines": {
-    "catalog_status": "accepted",
+    "catalog_status": "candidate",
     "declaration": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines",
     "id": "C3-UNIFORM",
     "statement": "∀ (method : CFDLean.Exec.FV1D.TimeIntegrator) (dx dt : ℝ),\n  CFDLean.Exec.RefinedBy (CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule method dx dt) fun x x_1 =>\n    CFDLean.Exec.FV.Contracts.uniformBurgersReference method dx dt",

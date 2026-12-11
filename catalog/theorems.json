@@ -13466,7 +13466,7 @@
       "id": "C3-UNIFORM",
       "milestone": "C3",
       "module": "CFDLean.Verification.ContractsBurgersUniform",
-      "status": "accepted",
+      "status": "candidate",
       "layer": "Execution",
       "methods": [
         "FVM"

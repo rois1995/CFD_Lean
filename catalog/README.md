@@ -1198,4 +1198,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_sound` | C2m-RUN | FVM | accepted | Every serialized interval row comes from the successful selected checker with its corresponding dyadic coverage. |
 | `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.serialized_sound` | C2m-RUN | FVM | accepted | Every serialized shadow row uses the actual prefix of a successful weighted L1 checker run. |
 | `CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_weighted_prefix` | C2m-RUN | FVM | accepted | At every positive Burgers prefix the exact rational weighted L1 field bounds the decoded trajectory error on the original cell count. |
-| `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines` | C3-UNIFORM | FVM | accepted | Every supported time schedule for uniform first-order Burgers refines its exact-real periodic Rusanov evolution. |
+| `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines` | C3-UNIFORM | FVM | candidate | Every supported time schedule for uniform first-order Burgers refines its exact-real periodic Rusanov evolution. |
