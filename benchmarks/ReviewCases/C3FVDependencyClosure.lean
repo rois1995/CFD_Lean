@@ -47,7 +47,7 @@ example (m : E1.Interval.Method) (dx dt : Float) (u : Array Float) :
       | .forwardEuler => #[eulerStepArray dx dt u]
       | .ssprk3 => (FV.ssprk3Slots (0 : Float) (eulerStepArray dx dt) axpby u).toArray := by
   have step_eq : E1.Interval.Method.sharedStep .forwardEuler dx dt = eulerStepArray dx dt :=
-    funext (E1.Interval.Method.sharedStep_eq .forwardEuler dx dt)
+    funext (fun u => (FV1D.Compatibility.eulerStepArray_eqGeneric dx dt u).symm)
   cases m <;> simp only [E1.Restart.nativeStages, step_eq]
 
 open CFDLean.Exec FV1D.Compatibility in
@@ -239,12 +239,27 @@ run_cmd
     `CFDLean.Exec.FV.Periodic2D.burgersTransfer] [
     `CFDLean.Exec.FV.Internal.rusanovScalar2DProfile]
 
+run_cmd do
+  let env ← getEnv
+  for name in [`CFDLean.Exec.E1.Interval.Method.step,
+      `CFDLean.Exec.E1.Interval.euler_encloses,
+      `CFDLean.Exec.E1.Interval.ssprk3_encloses,
+      `CFDLean.Exec.E1.Interval.checkBurgers,
+      `CFDLean.Exec.E1.Interval.checkBurgers_sound,
+      `CFDLean.Exec.E1.Interval.directBurgersAdapter_eq,
+      `CFDLean.Exec.E1.Interval.checkDirectBurgers_eq,
+      `CFDLean.Exec.E1.Interval.burgersAdapter,
+      `CFDLean.Exec.E1.Interval.burgersExact] do
+    if env.contains name then
+      throwError "Retired Burgers interval declaration remains active: {name}"
+
 run_cmd
   requireIndependent "Dyadic Burgers checkers and shared enclosure proofs" [
     `CFDLean.Exec.E1.Interval.Method.sharedStep,
     `CFDLean.Exec.E1.Interval.directBurgersAdapter,
     `CFDLean.Exec.E1.Interval.checkDirectBurgers,
     `CFDLean.Exec.E1.Interval.checkDirectBurgers_sound,
+    `CFDLean.Exec.E1.Interval.checkSharedBurgers_sound,
     `CFDLean.Exec.E1.Interval.uniformBurgersFirstOrder_related,
     `CFDLean.Exec.E1.Interval.uniformBurgersSSPRK3_related] [
     `CFDLean.Exec.E1.Interval.Method.step,

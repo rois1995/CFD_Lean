@@ -37,14 +37,6 @@ private def indexedSharedStep {σ : Type} [Scalar σ] (method : Method) (dx dt :
   unfold Method.sharedStep uniformBurgersSchedule indexedSharedStep
   rw [funext (indexedFirstOrder_eq dx dt)]
 
-theorem Method.sharedStep_eq {σ : Type} [Scalar σ] (method : Method) (dx dt : σ)
-    (old : Array σ) : method.sharedStep dx dt old = method.step dx dt old := by
-  have fe : eulerStepArray dx dt = uniformBurgersFirstOrder dx dt :=
-    funext (eulerStepArray_eqGeneric dx dt)
-  cases method <;>
-    simp only [Method.sharedStep, uniformBurgersSchedule, Method.step, runLegacySchedule, runAutonomous_fe,
-      ← fe, ssprk3StepArray_eqTableau]
-
 def directBurgersAdapter (method : Method) (p : Nat) (dx : Float) (x : ℚ) : Adapter where
   native := method.sharedStep dx
   enclose := fun dt box => do
@@ -58,7 +50,7 @@ noncomputable def sharedBurgersExact (method : Method) (x dt : ℚ) (state : Arr
 
 def checkDirectBurgers (method : Method) (p count : Nat) (limits : Limits) (dx : Float)
     (initial : Array Float) (steps : Array Step) : Except Rejection (List Summary) := do
-  -- Mirror the pinned checkWidth in IntervalTrajectory.lean.
+  -- Preserve the historical checker’s parameter rejection order.
   let checked : Except Rejection ℚ := match decode dx with
     | .error e => .error ⟨e, 0⟩
     | .ok x =>
@@ -69,41 +61,12 @@ def checkDirectBurgers (method : Method) (p count : Nat) (limits : Limits) (dx :
   let x ← checked
   check (directBurgersAdapter method p dx x) p count limits initial steps
 
-theorem directBurgersAdapter_eq (method : Method) (p : Nat) (dx : Float) (x : ℚ) :
-    directBurgersAdapter method p dx x = burgersAdapter method p dx x := by
-  have native : method.sharedStep dx = method.step dx := by
-    funext dt u
-    exact method.sharedStep_eq dx dt u
-  unfold directBurgersAdapter
-  simp only [native, Method.sharedStep_eq]
-  rfl
-
-theorem checkDirectBurgers_eq (method : Method) (p count : Nat) (limits : Limits) (dx : Float)
-    (initial : Array Float) (steps : Array Step) :
-    checkDirectBurgers method p count limits dx initial steps = checkBurgers method p count limits dx initial steps := by
-  unfold checkDirectBurgers checkBurgers
-  simp only [directBurgersAdapter_eq]
-  rfl
-
 def sharedBurgersAdapter (method : Method) (p : Nat) (dx : Float) (x : ℚ) : Adapter :=
   directBurgersAdapter method p dx x
 
 def checkSharedBurgers (method : Method) (p count : Nat) (limits : Limits) (dx : Float)
     (initial : Array Float) (steps : Array Step) : Except Rejection (List Summary) :=
   checkDirectBurgers method p count limits dx initial steps
-
-theorem sharedBurgersAdapter_eq (method : Method) (p : Nat) (dx : Float) (x : ℚ) :
-    sharedBurgersAdapter method p dx x = burgersAdapter method p dx x :=
-  directBurgersAdapter_eq method p dx x
-
-theorem checkSharedBurgers_eq (method : Method) (p count : Nat) (limits : Limits) (dx : Float)
-    (initial : Array Float) (steps : Array Step) :
-    checkSharedBurgers method p count limits dx initial steps = checkBurgers method p count limits dx initial steps :=
-  checkDirectBurgers_eq method p count limits dx initial steps
-
-theorem sharedBurgersExact_eq (method : Method) (x dt : ℚ) (state : Array ℝ) :
-    sharedBurgersExact method x dt state = burgersExact method x dt state :=
-  method.sharedStep_eq (x : ℝ) (dt : ℝ) state
 
 theorem directBurgersAdapter_sound (method : Method) (p : Nat) (dx : Float) (x : ℚ) :
     AdapterSound (directBurgersAdapter method p dx x) (sharedBurgersExact method x) := by

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1012 promised theorems, grouped by layer.
+1007 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 383 | 0 | 361 | 0 | 22 |
-| **Total** | 1012 | 17 | 772 | 30 | 193 |
+| Execution | 378 | 0 | 356 | 0 | 22 |
+| **Total** | 1007 | 17 | 767 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 802 |
+| FVM | 797 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (383)
+## Execution (378)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -953,10 +953,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.positive_sound` | E1I-B-1 | method-free | accepted | The determined strict sign agrees with every represented real argument. |
 | `CFDLean.Exec.E1.Interval.scalar_min_encloses` | E1I-B-1 | method-free | accepted | The composed minimum encloses the real scalar minimum. |
 | `CFDLean.Exec.E1.Interval.maxmodSame_encloses` | E1I-B-1 | method-free | accepted | The existing comparison-free maxmodSame expression preserves inclusion. |
-| `CFDLean.Exec.E1.Interval.euler_encloses` | E1I-B-2 | FVM | accepted | A successful interval forward Euler evaluation encloses the pinned real array step. |
-| `CFDLean.Exec.E1.Interval.ssprk3_encloses` | E1I-B-2 | FVM | accepted | A successful interval SSPRK3 evaluation encloses the pinned real array step. |
 | `CFDLean.Exec.E1.Interval.check_sound` | E1I-B-3 | method-free | accepted | The generic checker binds the observed words and encloses the exact trajectory at every prefix. |
-| `CFDLean.Exec.E1.Interval.checkBurgers_sound` | E1I-B-3 | FVM | accepted | The executable Burgers trace checker satisfies the generic prefix enclosure and word binding. |
 | `CFDLean.Exec.E1.Interval.auditSign_agrees` | E1I-M-1 | FVM | accepted | A successful product sign audit agrees with the exact real sign. |
 | `CFDLean.Exec.E1.Interval.audit_guard_agrees` | E1I-M-1 | FVM | accepted | Each owner-cell guard agrees on all real differences in its interval inputs. |
 | `CFDLean.Exec.E1.Interval.limiterSlope_fits` | E1I-M-1 | FVM | accepted | All six slope limiters enclose their exact real result after guard validation. |
@@ -1059,8 +1056,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.Interval.uniformBurgersSSPRK3_related` | KU5-L | FVM | accepted | The labelled tableau relation yields interval inclusion for the SSPRK3 Burgers step. |
 | `CFDLean.Exec.E1.Interval.directBurgersAdapter_sound` | KU5-D | FVM | accepted | A successful direct interval stage composition encloses the shared exact Burgers transition. |
 | `CFDLean.Exec.E1.Interval.checkDirectBurgers_sound` | KU5-D | FVM | accepted | The direct Burgers checker certifies the initial enclosure and every observed prefix bound. |
-| `CFDLean.Exec.E1.Interval.directBurgersAdapter_eq` | KU5-P | FVM | accepted | The direct and legacy adapter results agree, including the full interval failure result. |
-| `CFDLean.Exec.E1.Interval.checkDirectBurgers_eq` | KU5-P | FVM | accepted | The direct checker returns the same ordered summaries or first rejection as the legacy checker. |
 | `CFDLean.Exec.FV.evaluateTableau_except_related` | KU5-L | FVM | accepted | A successful audited tableau relates all labelled slots to the pure reference. |
 | `CFDLean.Exec.E1.Interval.periodicBurgersReconstruction_related` | KU5-L | FVM | accepted | Related reconstructed periodic traces yield related uniform Burgers updates. |
 | `CFDLean.Exec.E1.Interval.auditedMusclFE_related` | KU5-L | FVM | accepted | A successful limiter audit and related inputs yield related shared MUSCL Euler states. |

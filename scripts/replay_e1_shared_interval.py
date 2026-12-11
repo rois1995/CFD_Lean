@@ -15,6 +15,10 @@ SHARED = ".lake/build/bin/e1SharedIntervalReplay"
 ORACLE = "benchmarks/ReviewCases/e1i_burgers_oracle.py"
 BUILD = ["lake", "build", "--wfail", "e1IntervalReplay", "e1SharedIntervalReplay"]
 COMMANDS = {"legacy": [LEGACY, "--measure"], "shared": [SHARED, "--measure"], "oracle": ["python3", ORACLE]}
+ARCHIVE_REVISION = "64f0644ba243ec9686742d74b3de5110d697d9de"
+ARCHIVE_TREE = "f851f9fe2e273416a7479d3b8392de661c73c086"
+LIVE_BUILD = ["lake", "build", "--wfail", "e1SharedIntervalReplay"]
+ARCHIVE_BUILD = ["lake", "build", "--wfail", "e1IntervalReplay"]
 FRACTIONS = ("width", "interval_cell", "interval_L1", "comparison_L1", "comparison_cell")
 COST_FRACTIONS = ("first_width", "max_width", "max_bound")
 METHODS = {"forwardEuler": "FE", "ssprk3": "SSPRK3"}
@@ -97,24 +101,50 @@ def compare_observations(legacy, shared, oracle):
         raise ValueError("compiled cost-trace observations differ")
 
 
-def main(candidate):
-    legacy = compiled_observation(output(COMMANDS["legacy"]))
+def archive_source(archive):
+    archive = Path(archive).resolve()
+    revision = output(["git", "-C", archive, "rev-parse", "HEAD"])
+    tree = output(["git", "-C", archive, "rev-parse", "HEAD^{tree}"])
+    modified = output(["git", "-C", archive, "status", "--porcelain", "--untracked-files=no"])
+    if (revision, tree) != (ARCHIVE_REVISION, ARCHIVE_TREE) or modified:
+        raise ValueError("The historical interval replay must use the clean pinned checkout")
+    for path in ("lean-toolchain", "lake-manifest.json"):
+        if digest(archive / path) != digest(path):
+            raise ValueError(f"Different dependency inputs for historical interval replay: {path}")
+    return archive / LEGACY
+
+
+def main(candidate, archive):
+    legacy_exe = archive_source(archive)
+    legacy = compiled_observation(output([legacy_exe, "--measure"]))
     shared = compiled_observation(output(COMMANDS["shared"]))
     oracle = oracle_observation(output(COMMANDS["oracle"]))
     compare_observations(legacy, shared, oracle)
+    qualification = Path("evidence/E1/u3-shared-interval-burgers-native-replay.json")
+    if qualification.read_bytes() != (Path(archive) / qualification).read_bytes():
+        raise ValueError("The accepted interval replay differs from the pinned archive")
+    frozen = json.loads(qualification.read_bytes())
+    for name, result in (("legacy", legacy), ("shared", shared)):
+        expected = frozen[name]
+        stable = result | {"cost": without(result["cost"], "checker_ns")}
+        if stable != expected | {"cost": without(expected["cost"], "checker_ns")}:
+            raise ValueError(f"{name} interval controls differ from the accepted replay")
     manifest = json.loads(Path("lake-manifest.json").read_text())
     print(json.dumps({
         "candidate": candidate,
         "tested_tree": output(["git", "rev-parse", "HEAD^{tree}"]),
+        "archive_revision": ARCHIVE_REVISION,
+        "archive_tree": ARCHIVE_TREE,
         "lean": output(["lean", "--version"]),
         "platform": f"{platform.system()} {platform.machine()}",
         "mathlib_revision": next(p["rev"] for p in manifest["packages"] if p["name"] == "mathlib"),
         "lake_manifest_sha256": digest("lake-manifest.json"),
-        "build_command": BUILD, "commands": COMMANDS,
-        "executable_sha256": {"legacy": digest(LEGACY), "shared": digest(SHARED)},
+        "build_commands": {"candidate": LIVE_BUILD, "archive": ARCHIVE_BUILD},
+        "commands": COMMANDS | {"legacy": [str(legacy_exe), "--measure"]},
+        "executable_sha256": {"legacy": digest(legacy_exe), "shared": digest(SHARED)},
         "exit_status": 0, "oracle": oracle, "legacy": legacy, "shared": shared,
     }, indent=2))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])

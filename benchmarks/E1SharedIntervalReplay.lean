@@ -10,17 +10,6 @@ open scoped CFDLean.Exec.E1
 private def require (condition : Bool) (message : String) : IO Unit :=
   unless condition do throw (IO.userError message)
 
-private def compareCheckers (method : Method) (p count : Nat) (limits : Limits) (dx : Float)
-    (initial : Array Float) (steps : Array Step) : IO (Except Rejection (List Summary)) := do
-  let shared := checkSharedBurgers method p count limits dx initial steps
-  let legacy := checkBurgers method p count limits dx initial steps
-  let agrees := match shared, legacy with
-    | .ok a, .ok b => a == b
-    | .error a, .error b => a.reason == b.reason && a.step == b.step
-    | _, _ => false
-  require agrees "shared and legacy interval checkers disagree"
-  return shared
-
 private def accepted (claim : Except Rejection (List Summary)) : IO (List Summary) :=
   match claim with
   | .ok summary => pure summary
@@ -39,8 +28,6 @@ private def observe (method : Method) (dx : Float) (initial : Array Float)
   let mut observed := #[]
   for dt in timesteps do
     let next := method.sharedStep dx dt old
-    require (next.map Float.toBits == (method.step dx dt old).map Float.toBits)
-      "shared and legacy successor words disagree"
     observed := observed.push ⟨dt, next⟩
     old := next
   return observed
@@ -72,7 +59,7 @@ private def short (method : Method) : IO Unit := do
   let observed ← observe method dx initial ts
   let expected := if method == Method.forwardEuler then feWords else sspWords
   require (observed.map (fun s => s.output.map Float.toBits) == expected) "short replay words differ"
-  let summaries ← accepted (← compareCheckers method 80 ts.size limits dx initial observed)
+  let summaries ← accepted (checkSharedBurgers method 80 ts.size limits dx initial observed)
   let budget : ℚ := 1/2^52
   let independent := match method with
     | .forwardEuler =>
@@ -92,7 +79,7 @@ private def short (method : Method) : IO Unit := do
   for k in [:observed.size] do
     let some s := observed[k]? | throw (IO.userError "missing observed step")
     let some dt := value s.dt | throw (IO.userError "unexpected nonfinite timestep")
-    exactState := method.step (3 : ℚ) dt exactState
+    exactState := method.sharedStep (3 : ℚ) dt exactState
     let .ok next := adapter.enclose dt box | throw (IO.userError "exact overlap control rejected")
     let words ← stateValues s.output
     require (exactState.size == next.size && words.size == next.size) "short overlap shape"
@@ -121,11 +108,11 @@ private def controls : IO Unit := do
   let near : Array Float := #[Float.ofBits 0x3ae0000000000000, 0]
   require (value near[0]! == some (1/2^81)) "near-sonic input word differs"
   let nearTrace ← observe .forwardEuler 1 near #[0.125]
-  let _ ← accepted (← compareCheckers .forwardEuler 80 1 limits 1 near nearTrace)
+  let _ ← accepted (checkSharedBurgers .forwardEuler 80 1 limits 1 near nearTrace)
   let plateau : Array Float := #[0.3, 0.3, 0.3, 0.3, 0.3, 0.7]
   for method in #[Method.forwardEuler, .ssprk3] do
     let observed ← observe method 3 plateau (Array.replicate 3 0.25)
-    let reports ← accepted (← compareCheckers method 80 3 limits 3 plateau observed)
+    let reports ← accepted (checkSharedBurgers method 80 3 limits 3 plateau observed)
     let maximum := reports.foldl (fun w s => max w s.width) 0
     require (maximum == (if method == Method.forwardEuler then 6 else 22) / 2^80) "plateau width differs"
     let box ← exactBoxes (← stateValues plateau)
@@ -139,27 +126,27 @@ private def controls : IO Unit := do
   let zero := #[Float.ofBits 0x8000000000000000]
   let observed ← observe .forwardEuler 1 zero #[0]
   require (observed[0]!.output[0]!.toBits == 0x8000000000000000) "singleton tie word differs"
-  let _ ← accepted (← compareCheckers .forwardEuler 80 1 ⟨0, 0⟩ 1 zero observed)
-  rejected (← compareCheckers .forwardEuler 80 1 ⟨0, 0⟩ 1 zero #[⟨0, #[0]⟩]) .wordBinding 1
+  let _ ← accepted (checkSharedBurgers .forwardEuler 80 1 ⟨0, 0⟩ 1 zero observed)
+  rejected (checkSharedBurgers .forwardEuler 80 1 ⟨0, 0⟩ 1 zero #[⟨0, #[0]⟩]) .wordBinding 1
   let initial : Array Float := #[0.5, 0.75, 0.625]
   let observed ← observe .forwardEuler 3 initial (Array.replicate 3 0.125)
-  let _ ← accepted (← compareCheckers .forwardEuler 64 3 ⟨1, 1⟩ 3 initial observed)
-  rejected (← compareCheckers .forwardEuler 64 3 ⟨1/2^64, 1⟩ 3 initial observed) .widthBudget 2
-  rejected (← compareCheckers .forwardEuler 64 3 ⟨1, 0⟩ 3 initial observed) .errorBudget 1
+  let _ ← accepted (checkSharedBurgers .forwardEuler 64 3 ⟨1, 1⟩ 3 initial observed)
+  rejected (checkSharedBurgers .forwardEuler 64 3 ⟨1/2^64, 1⟩ 3 initial observed) .widthBudget 2
+  rejected (checkSharedBurgers .forwardEuler 64 3 ⟨1, 0⟩ 3 initial observed) .errorBudget 1
   let invalid := Float.ofBits 0x7ff0000000000000
   let one := observed[0]!
-  rejected (← compareCheckers .forwardEuler 64 1 ⟨1, 1⟩ invalid initial #[one]) .nonfinite 0
-  rejected (← compareCheckers .forwardEuler 64 1 ⟨1, 1⟩ 3 initial
+  rejected (checkSharedBurgers .forwardEuler 64 1 ⟨1, 1⟩ invalid initial #[one]) .nonfinite 0
+  rejected (checkSharedBurgers .forwardEuler 64 1 ⟨1, 1⟩ 3 initial
     #[{one with output := one.output.set! 0 invalid}]) .nonfinite 1
-  rejected (← compareCheckers .forwardEuler 64 1 ⟨1, 1⟩ 3 initial
+  rejected (checkSharedBurgers .forwardEuler 64 1 ⟨1, 1⟩ 3 initial
     #[{one with output := one.output.set! 0 (-one.output[0]!)}]) .wordBinding 1
-  rejected (← compareCheckers .forwardEuler 64 1 ⟨1, 1⟩ 3 initial #[{one with dt := -0.125}]) .invalidParameters 1
-  rejected (← compareCheckers .forwardEuler 64 1 ⟨1, 1⟩ 0 initial #[one]) .invalidParameters 0
-  rejected (← compareCheckers .forwardEuler 15 1 ⟨1, 1⟩ 3 initial #[one]) .resourceLimit 0
-  rejected (← compareCheckers .forwardEuler 64 257 ⟨1, 1⟩ 3 initial (Array.replicate 257 one)) .resourceLimit 0
-  rejected (← compareCheckers .forwardEuler 64 1 ⟨1, -1⟩ 3 initial #[one]) .invalidParameters 0
-  rejected (← compareCheckers .forwardEuler 64 1 ⟨1, (2 : ℚ)^2048⟩ 3 initial #[one]) .invalidParameters 0
-  rejected (← compareCheckers .forwardEuler 64 1 ⟨1, 1⟩ 3 initial #[{one with output := #[]}]) .shape 1
+  rejected (checkSharedBurgers .forwardEuler 64 1 ⟨1, 1⟩ 3 initial #[{one with dt := -0.125}]) .invalidParameters 1
+  rejected (checkSharedBurgers .forwardEuler 64 1 ⟨1, 1⟩ 0 initial #[one]) .invalidParameters 0
+  rejected (checkSharedBurgers .forwardEuler 15 1 ⟨1, 1⟩ 3 initial #[one]) .resourceLimit 0
+  rejected (checkSharedBurgers .forwardEuler 64 257 ⟨1, 1⟩ 3 initial (Array.replicate 257 one)) .resourceLimit 0
+  rejected (checkSharedBurgers .forwardEuler 64 1 ⟨1, -1⟩ 3 initial #[one]) .invalidParameters 0
+  rejected (checkSharedBurgers .forwardEuler 64 1 ⟨1, (2 : ℚ)^2048⟩ 3 initial #[one]) .invalidParameters 0
+  rejected (checkSharedBurgers .forwardEuler 64 1 ⟨1, 1⟩ 3 initial #[{one with output := #[]}]) .shape 1
   let z : Eval 80 := 0
   let badDiv := z/z
   let large : Eval 80 := ⟨let x := (2 : ℚ)^1025; round 80 x x⟩

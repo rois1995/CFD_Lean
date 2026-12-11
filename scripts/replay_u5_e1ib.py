@@ -56,15 +56,17 @@ def comparison(report):
     return ratios
 
 
-def main(candidate, baseline):
+def main(candidate, baseline, archive):
     baseline = Path(baseline)
     files = {
-        "legacy": shared.LEGACY, "direct": shared.SHARED, "direct_endpoints": DIRECT,
+        "legacy": shared.archive_source(archive), "direct": shared.SHARED, "direct_endpoints": DIRECT,
         "baseline": str(baseline / shared.SHARED), "baseline_endpoints": str(baseline / DIRECT),
     }
     report = {
         "candidate": candidate,
         "tested_tree": shared.output(["git", "rev-parse", "HEAD^{tree}"]),
+        "archive_revision": shared.ARCHIVE_REVISION,
+        "archive_tree": shared.ARCHIVE_TREE,
         "baseline_revision": shared.output(["git", "-C", str(baseline), "rev-parse", "HEAD"]),
         "baseline_tree": shared.output(["git", "-C", str(baseline), "rev-parse", "HEAD^{tree}"]),
         "lean": shared.output(["lean", "--version"]),
@@ -72,7 +74,8 @@ def main(candidate, baseline):
         "runner_image": os.environ.get("ImageVersion", ""),
         "lake_manifest_sha256": shared.digest("lake-manifest.json"),
         "fixture_sha256": shared.digest(CONTROL),
-        "build_commands": {"candidate": BUILD, "baseline": BASELINE_BUILD},
+        "build_commands": {"candidate": [*shared.LIVE_BUILD, TARGET],
+                           "baseline": BASELINE_BUILD, "archive": shared.ARCHIVE_BUILD},
         "executable_sha256": {name: shared.digest(path) for name, path in files.items()},
         "exit_status": 0,
     }
