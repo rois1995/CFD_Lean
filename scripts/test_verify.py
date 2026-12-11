@@ -640,6 +640,7 @@ class CatalogTests(unittest.TestCase):
                          {f"MD-BURGERS-2D-{suffix}" for suffix in "CKRZES"})
         rows = json.loads((root / "evidence/verification.json").read_text())["declarations"]
         verify.check_c3_archive_bindings({"combined": expected}, rows)
+        expected.update(verify.c3_uniform_refinement_index(rows))
         self.assertEqual(verify.check_catalog(catalog, expected, rows), len(expected))
         verify.check_catalog_readme(catalog, (root / verify.CATALOG_README).read_text(encoding="utf-8"),
                                     verify.load_catalog_renderer())

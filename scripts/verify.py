@@ -88,7 +88,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted"}
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -273,7 +273,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "bca0a07f8493230c98a4f8fa11ed9d160072a96613fa8521c62dc8b4a876f140"
+RAW_TYPES_SHA256 = "666ce413739456098c364156250ca3e641c7ee6bcdc5b0dfbd77541559f8d3c1"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -2664,6 +2664,20 @@ def c3_projected_burgers_archive():
     return record, historical
 
 
+def c3_uniform_refinement_index(rows):
+    name = "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines"
+    row = rows.get(name)
+    if (row is None or row["kind"] != "theorem" or not row["root"] or row["unsafe"]
+            or set(row["axioms"]) - ALLOWED or row["raw_type"] is None
+            or hashlib.sha256(row["raw_type"].encode()).hexdigest() !=
+            "f94880af2ab68676fb34ff3d9a0cc12688bdf36984a0785e51413ab203b402c9"):
+        raise ValueError("The live uniform Burgers schedule does not match the reviewed E0-S type")
+    source = read_source("specifications/CONTRACTS-C3-uniform-first-order-results.json")
+    if hashlib.sha256(source).hexdigest() != "9c27fdad2a6d42302e23c1bf8d1147778a1037440e185c07c76a0d150ddd08bf":
+        raise ValueError("The live uniform Burgers schedule differs from the frozen result binding")
+    return catalog_index("C3", json.loads(source))
+
+
 def c3_historical_types():
     types = json.loads(read_source(RAW_TYPES))["theorems"]
     historical = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
@@ -4106,6 +4120,7 @@ def main(record_raw_types=False):
     fv_indices["U5-generic-interval"] = u5_generic_catalog_index()
     fv_indices["E1E-shared"] = e1e_shared_catalog_index()
     check_c3_archive_bindings(fv_indices, rows)
+    fv_indices["C3-uniform"] = c3_uniform_refinement_index(rows)
     check_u3_e1m_rational_sign(rows)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
     for milestone, index in [(m, catalog_index(m, r)) for m, r in

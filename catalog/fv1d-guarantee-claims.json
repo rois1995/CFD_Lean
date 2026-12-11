@@ -132,13 +132,6 @@
     "statement": "∀ {n : ℕ} (r : CFDLean.Exec.FV1D.ReconstructionOption ℝ) (mesh : CFDLean.Exec.FV1D.MeshOption ℝ) (γ dt : ℝ),\n  1 < γ →\n    0 ≤ dt →\n      ∀ (hε : r.Regularized),\n        0 < n →\n          ∀ (hm : mesh.WellFormed n) (U : Fin n → CFDLean.Exec.FV1D.EulerState ℝ),\n            CFDLean.Exec.FV1D.EulerFieldAdmissible γ (Array.ofFn U) →\n              CFDLean.Exec.FV1D.EulerFieldAdmissible γ\n                  (CFDLean.Exec.FV1D.eulerForwardEuler r mesh γ Real.sqrt (CFDLean.Exec.FV1D.positiveState γ) dt\n                    (Array.ofFn U)) →\n                (have u := Array.ofFn U;\n                  have E :=\n                    CFDLean.Exec.FV1D.eulerForwardEuler r mesh γ Real.sqrt (CFDLean.Exec.FV1D.positiveState γ) dt;\n                  CFDLean.Exec.FV1D.EulerFieldAdmissible γ\n                    (CFDLean.Exec.FV1D.eulerBlend CFDLean.Exec.Scalar.threeQuarters u CFDLean.Exec.Scalar.quarter\n                      (E (E u)))) →\n                  CFDLean.Exec.FV1D.eulerSsprk3Step r mesh γ Real.sqrt (CFDLean.Exec.FV1D.positiveState γ) dt\n                      (Array.ofFn U) =\n                    Array.ofFn\n                      (CFDLean.Time.SSP.ssprk3\n                        (CFDLean.Exec.FV1D.realEulerForwardEuler r hε\n                          (CFDLean.Exec.FV1D.unifiedArrayMesh (mesh.toWidths n) ⋯ ⋯) γ dt)\n                        U)",
     "summary": "Euler SSPRK3 stores the selected exact-real FE composition."
   },
-  "eulerStepArray_refines": {
-    "catalog_status": "accepted",
-    "declaration": "CFDLean.Exec.eulerStepArray_refines",
-    "id": "E0-S",
-    "statement": "∀ {n : ℕ} [inst : NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ},\n  CFDLean.Exec.Represents a u →\n    CFDLean.Exec.Represents (CFDLean.Exec.eulerStepArray dx dt a)\n      (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt u)",
-    "summary": "If an array represents u, the kernel Euler step of the array represents the Rusanov Forward Euler step of u on the periodic grid Fin n."
-  },
   "eulerStep_dispatch": {
     "catalog_status": "accepted",
     "declaration": "CFDLean.Exec.FV1D.eulerStep_dispatch",
@@ -251,19 +244,12 @@
     "statement": "∀ {n : ℕ} [inst : NeZero n] (L : CFDLean.Exec.Limiter) (widths : Array ℝ) (hw : widths.size = n)\n  (hpos : ∀ (i : ℕ) (hi : i < widths.size), 0 < widths[i]) (u : ZMod n → ℝ) (dt : ℝ) (old : Array ℝ),\n  old = CFDLean.Exec.FV1D.samples u →\n    CFDLean.Exec.nuLimiterSsprk3StepArray L dt widths old =\n      CFDLean.Exec.FV1D.samples\n        (CFDLean.Burgers.Nonuniform.musclSsprk3Step (CFDLean.Exec.meshOf widths hw hpos) dt L.slopeFn u)",
     "summary": "For every limiter the non-uniform MUSCL SSPRK3 array kernel over the reals stores the FVN Burgers MUSCL SSPRK3 step."
   },
-  "ssprk2StepArray_refines": {
+  "uniformBurgersSchedule_refines": {
     "catalog_status": "accepted",
-    "declaration": "CFDLean.Exec.ssprk2StepArray_refines",
-    "id": "E0-S",
-    "statement": "∀ {n : ℕ} [inst : NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ},\n  CFDLean.Exec.Represents a u →\n    CFDLean.Exec.Represents (CFDLean.Exec.ssprk2StepArray dx dt a)\n      (CFDLean.Burgers.Rusanov.ssprk2Step (CFDLean.Exec.finGrid n) dx dt u)",
-    "summary": "The kernel SSPRK2 step represents the Rusanov SSPRK2 step."
-  },
-  "ssprk3StepArray_refines": {
-    "catalog_status": "accepted",
-    "declaration": "CFDLean.Exec.ssprk3StepArray_refines",
-    "id": "E0-S",
-    "statement": "∀ {n : ℕ} [inst : NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ},\n  CFDLean.Exec.Represents a u →\n    CFDLean.Exec.Represents (CFDLean.Exec.ssprk3StepArray dx dt a)\n      (CFDLean.Burgers.Rusanov.ssprk3Step (CFDLean.Exec.finGrid n) dx dt u)",
-    "summary": "The kernel SSPRK3 step represents the Rusanov SSPRK3 step."
+    "declaration": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines",
+    "id": "C3-UNIFORM",
+    "statement": "∀ (method : CFDLean.Exec.FV1D.TimeIntegrator) (dx dt : ℝ),\n  CFDLean.Exec.RefinedBy (CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule method dx dt) fun x x_1 =>\n    CFDLean.Exec.FV.Contracts.uniformBurgersReference method dx dt",
+    "summary": "Every supported time schedule for uniform first-order Burgers refines its exact-real periodic Rusanov evolution."
   },
   "uniform_minmod_stable": {
     "catalog_status": "accepted",

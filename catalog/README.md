@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1033 promised theorems, grouped by layer.
+1034 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 404 | 0 | 382 | 0 | 22 |
-| **Total** | 1033 | 17 | 793 | 30 | 193 |
+| Execution | 405 | 0 | 383 | 0 | 22 |
+| **Total** | 1034 | 17 | 794 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 823 |
+| FVM | 824 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (404)
+## Execution (405)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1198,3 +1198,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_sound` | C2m-RUN | FVM | accepted | Every serialized interval row comes from the successful selected checker with its corresponding dyadic coverage. |
 | `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.serialized_sound` | C2m-RUN | FVM | accepted | Every serialized shadow row uses the actual prefix of a successful weighted L1 checker run. |
 | `CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_weighted_prefix` | C2m-RUN | FVM | accepted | At every positive Burgers prefix the exact rational weighted L1 field bounds the decoded trajectory error on the original cell count. |
+| `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines` | C3-UNIFORM | FVM | accepted | Every supported time schedule for uniform first-order Burgers refines its exact-real periodic Rusanov evolution. |

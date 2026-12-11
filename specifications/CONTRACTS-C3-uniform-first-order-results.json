@@ -1,0 +1,11 @@
+{
+  "scope": "specifications/CONTRACTS-C3-legacy-array-retirement-proposal.md",
+  "results": [
+    {
+      "id": "C3-UNIFORM",
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines"
+      ]
+    }
+  ]
+}

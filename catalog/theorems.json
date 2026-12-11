@@ -13460,6 +13460,19 @@
       ],
       "summary": "At every positive Burgers prefix the exact rational weighted L1 field bounds the decoded trajectory error on the original cell count.",
       "source": "specifications/CONTRACTS-C2m-results.json C2m-RUN"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines",
+      "id": "C3-UNIFORM",
+      "milestone": "C3",
+      "module": "CFDLean.Verification.ContractsBurgersUniform",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every supported time schedule for uniform first-order Burgers refines its exact-real periodic Rusanov evolution.",
+      "source": "specifications/CONTRACTS-C3-uniform-first-order-results.json C3-UNIFORM"
     }
   ]
 }
