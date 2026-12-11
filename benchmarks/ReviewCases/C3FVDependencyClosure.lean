@@ -2,6 +2,7 @@ import Lean
 import FV2Main
 import CFDLean.Exec.FV.Contracts.IndexedBalance
 import CFDLean.Exec.E1.EulerIntervalTrajectory
+import CFDLean.Exec.E1.SharedStep
 
 open Lean Elab Command
 
@@ -50,3 +51,8 @@ run_cmd
   requireIndependent "Periodic Burgers transfer and driver" [
     `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux, `FV2Driver.burgersPhysics] [
     `CFDLean.Exec.FV1D.burgers]
+
+run_cmd
+  requireIndependent "Burgers FE checker and real cell bound" [
+    `CFDLean.Exec.E1.checkStep, `CFDLean.Exec.E1.sharedCheckStep_sound,
+    `CFDLean.Exec.E1.real_shared_cell_bound] [`CFDLean.Exec.eulerStepArray]

@@ -3462,6 +3462,13 @@
     },
     {
       "source": "CFDLean.Exec.E1.ExactStep",
+      "target": "CFDLean.Exec.FV.SpatialCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.ExactStep",
       "target": "CFDLean.Exec.RealScalar",
       "kind": "import",
       "source_layer": "Exec",
@@ -10428,6 +10435,13 @@
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "target": "CFDLean.Exec.E1.EulerIntervalTrajectory",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "CFDLean.Exec.E1.SharedStep",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
