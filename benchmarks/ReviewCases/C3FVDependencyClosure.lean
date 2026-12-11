@@ -72,6 +72,16 @@ example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
       axpby Scalar.third u Scalar.twoThirds (fe (axpby Scalar.threeQuarters u Scalar.quarter (fe (fe u)))) :=
   ⟨rfl, rfl⟩
 
+open CFDLean.Exec FV1D.Compatibility in
+/-- The public uniform dispatch preserves all three previous dimension-one step formulas. -/
+example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
+    uniformBurgersSchedule .forwardEuler dx dt u = eulerStepArray dx dt u ∧
+      uniformBurgersSchedule .ssprk2 dx dt u = ssprk2StepArray dx dt u ∧
+      uniformBurgersSchedule .ssprk3 dx dt u = ssprk3StepArray dx dt u := by
+  have sameFE := funext (eulerStepArray_eqGeneric dx dt)
+  simp only [uniformBurgersSchedule, runLegacySchedule_ssprk2, runLegacySchedule_ssprk3, ← sameFE]
+  exact ⟨rfl, rfl, rfl⟩
+
 run_cmd do
   let env ← getEnv
   for profile in [`CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D,
@@ -81,6 +91,21 @@ run_cmd do
       `CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch] do
     if env.contains profile then
       throwError "Retired arithmetic profile or binding remains in the active package: {profile}"
+
+run_cmd do
+  let env ← getEnv
+  for entryPoint in [`CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler,
+      `CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend,
+      `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler,
+      `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith,
+      `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2,
+      `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3,
+      `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2,
+      `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3,
+      `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With,
+      `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With] do
+    if env.contains entryPoint then
+      throwError "Retired periodic stage entry point remains in the active package: {entryPoint}"
 
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do
@@ -229,12 +254,17 @@ run_cmd
 run_cmd
   requireIndependent "Shared periodic 2D FE refinements and SSP successors" [
     `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines,
+    `CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric,
     `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines,
+    `CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.blendVectors_get,
     `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,
     `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines] [
     `CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler,
     `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler,
-    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith]
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend]
 
 run_cmd
   requireIndependent "Shared periodic 2D SSP refinement" [

@@ -275,18 +275,6 @@ theorem advectionAdvance_eqGeneric (mode : Mode) (one : α) (velocity : Area α)
   case musclNone => rfl
   case musclBJ => rfl
 
-theorem advectionForwardEuler_eqGeneric (mode : Mode) (one : α) (velocity : Area α)
-    (dt : α) (u : Values α (N * N)) :
-    step grid topology seam (advectionModel velocity) (reconstruct grid topology seam mode one)
-      (upwind (Mesh2D.PeriodicMUSCL.dotPair velocity)) one dt u =
-      Mesh2D.PeriodicMUSCL.forwardEuler mode one grid seam velocity dt u := by
-  rw [advectionAdvance_eqGeneric]
-  cases mode
-  · simp only [Mesh2D.PeriodicMUSCL.forwardEuler, Mesh2D.step, Mesh2D.PeriodicMUSCL.residual,
-      Mesh2D.PeriodicMUSCL.transfers, Vector.eq_empty]
-  · rfl
-  · rfl
-
 omit [LE α] [DecidableLE α] in
 theorem burgersAdvance_eqGeneric (mode : Mode) (one dt : α) (u : Values α (N * N)) :
     step grid topology seam burgersModel (reconstruct grid topology seam mode one)
@@ -295,13 +283,6 @@ theorem burgersAdvance_eqGeneric (mode : Mode) (one dt : α) (u : Values α (N *
   rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
     transfers_eqGeneric grid topology seam _ rfl rfl]
   rfl
-
-omit [LE α] [DecidableLE α] in
-theorem burgersForwardEuler_eqGeneric (mode : Mode) (one dt : α) (u : Values α (N * N)) :
-    step grid topology seam burgersModel (reconstruct grid topology seam mode one)
-      burgersTransfer one dt u =
-      Mesh2D.PeriodicBurgers.forwardEuler mode one grid seam dt u :=
-  burgersAdvance_eqGeneric grid topology seam mode one dt u
 
 omit [LT α] [DecidableLT α] [LE α] [DecidableLE α] in
 theorem burgersTransfersWith_eqGeneric (factors u : Values α (N * N)) :
@@ -323,23 +304,24 @@ theorem burgersTransfersWith_eqGeneric (factors u : Values α (N * N)) :
   rfl
 
 omit [LT α] [DecidableLT α] [LE α] [DecidableLE α] in
-theorem burgersForwardEulerWith_eqGeneric (one dt : α) (factors u : Values α (N * N)) :
-    step grid topology seam burgersModel (supplied grid topology seam factors.get)
-      burgersTransfer one dt u =
-      Mesh2D.PeriodicBurgers.forwardEulerWith grid seam factors dt u := by
-  rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
-    burgersTransfersWith_eqGeneric grid topology seam]
+theorem burgersAdvanceWith_eqGeneric (one dt : α) (factors u : Values α (N * N)) :
+    step grid topology seam burgersModel (supplied grid topology seam factors.get) burgersTransfer one dt u =
+      Mesh2D.advance grid (· * ·) dt u
+        (Mesh2D.PeriodicBurgers.scatterInterior grid (Mesh2D.PeriodicBurgers.transfersWith grid seam factors u)) := by
+  rw [advance_eqGeneric grid topology seam _ rfl rfl rfl, burgersTransfersWith_eqGeneric grid topology seam]
   rfl
 
+/-- Materialize the shared linear combination at the indexed cells. -/
+def blendVectors (model : Model α (Area α) α) (a : α) (u : Values α (N * N))
+    (b : α) (v : Values α (N * N)) : Values α (N * N) :=
+  Vector.ofFn (FV.blend (m := Indexed2D.mesh grid topology) model a u.get b v.get)
+
 omit [LT α] [DecidableLT α] [LE α] [DecidableLE α] in
-theorem blend_eqGeneric (model : Model α (Area α) α)
-    (hAdd : model.add = (· + ·)) (hScale : model.scale = (· * ·))
-    (a : α) (u : Values α (N * N)) (b : α) (v : Values α (N * N)) :
-    Vector.ofFn (FV.blend (m := Indexed2D.mesh grid topology) model a u.get b v.get) =
-      Mesh2D.PeriodicMUSCL.blend a u b v := by
-  apply Vector.ext
-  intro i hi
-  simp only [Mesh2D.PeriodicMUSCL.blend, Vector.getElem_ofFn, FV.blend, hAdd, hScale]
+theorem blendVectors_get (model : Model α (Area α) α)
+    (hAdd : model.add = (· + ·)) (hScale : model.scale = (· * ·)) (a : α) (u : Values α (N * N))
+    (b : α) (v : Values α (N * N)) (i : Fin (N * N)) :
+    (blendVectors grid topology model a u b v)[i] = a * u[i] + b * v[i] := by
+  simp only [blendVectors, Fin.getElem_fin, Vector.getElem_ofFn, FV.blend, hAdd, hScale]
   rfl
 
 def run (model : Model α (Area α) α)
@@ -347,60 +329,6 @@ def run (model : Model α (Area α) α)
     (transfer : NumericalTransfer (Area α) α) (method : FV1D.TimeIntegrator)
     (one dt : α) (u : Values α (N * N)) : Values α (N * N) :=
   FV1D.Compatibility.runLegacySchedule method (step grid topology seam model reconstruction transfer one dt)
-    (fun a l b r => Vector.ofFn (FV.blend (m := Indexed2D.mesh grid topology) model a l.get b r.get)) u
-
-theorem advectionSSPRK2_eqGeneric (mode : Mode) (one : α) (velocity : Area α)
-    (dt : α) (u : Values α (N * N)) :
-    run grid topology seam (advectionModel velocity) (reconstruct grid topology seam mode one)
-      (upwind (Mesh2D.PeriodicMUSCL.dotPair velocity)) .ssprk2 one dt u =
-      Mesh2D.PeriodicMUSCL.ssprk2 mode one grid seam velocity dt u := by
-  simp only [run, FV1D.Compatibility.runLegacySchedule, FV1D.Compatibility.runAutonomous,
-    ssprk2Tableau_autonomous, advectionForwardEuler_eqGeneric, blend_eqGeneric grid topology (advectionModel velocity) rfl rfl]
-  rfl
-
-theorem advectionSSPRK3_eqGeneric (mode : Mode) (one : α) (velocity : Area α)
-    (dt : α) (u : Values α (N * N)) :
-    run grid topology seam (advectionModel velocity) (reconstruct grid topology seam mode one)
-      (upwind (Mesh2D.PeriodicMUSCL.dotPair velocity)) .ssprk3 one dt u =
-      Mesh2D.PeriodicMUSCL.ssprk3 mode one grid seam velocity dt u := by
-  simp only [run, FV1D.Compatibility.runLegacySchedule, FV1D.Compatibility.runAutonomous,
-    ssprk3Tableau_autonomous, advectionForwardEuler_eqGeneric, blend_eqGeneric grid topology (advectionModel velocity) rfl rfl]
-  rfl
-
-omit [LE α] [DecidableLE α] in
-theorem burgersSSPRK2_eqGeneric (mode : Mode) (one dt : α) (u : Values α (N * N)) :
-    run grid topology seam burgersModel (reconstruct grid topology seam mode one)
-      burgersTransfer .ssprk2 one dt u =
-      Mesh2D.PeriodicBurgers.ssprk2 mode one grid seam dt u := by
-  simp only [run, FV1D.Compatibility.runLegacySchedule, FV1D.Compatibility.runAutonomous,
-    ssprk2Tableau_autonomous, burgersForwardEuler_eqGeneric, blend_eqGeneric grid topology burgersModel rfl rfl]
-  rfl
-
-omit [LE α] [DecidableLE α] in
-theorem burgersSSPRK3_eqGeneric (mode : Mode) (one dt : α) (u : Values α (N * N)) :
-    run grid topology seam burgersModel (reconstruct grid topology seam mode one)
-      burgersTransfer .ssprk3 one dt u =
-      Mesh2D.PeriodicBurgers.ssprk3 mode one grid seam dt u := by
-  simp only [run, FV1D.Compatibility.runLegacySchedule, FV1D.Compatibility.runAutonomous,
-    ssprk3Tableau_autonomous, burgersForwardEuler_eqGeneric, blend_eqGeneric grid topology burgersModel rfl rfl]
-  rfl
-
-omit [LT α] [DecidableLT α] [LE α] [DecidableLE α] in
-theorem burgersSSPRK2With_eqGeneric (one dt : α) (factors u : Values α (N * N)) :
-    run grid topology seam burgersModel (supplied grid topology seam factors.get)
-      burgersTransfer .ssprk2 one dt u =
-      Mesh2D.PeriodicBurgers.ssprk2With (Mesh2D.PeriodicBurgers.forwardEulerWith grid seam factors dt) u := by
-  simp only [run, FV1D.Compatibility.runLegacySchedule, FV1D.Compatibility.runAutonomous,
-    ssprk2Tableau_autonomous, burgersForwardEulerWith_eqGeneric, blend_eqGeneric grid topology burgersModel rfl rfl]
-  rfl
-
-omit [LT α] [DecidableLT α] [LE α] [DecidableLE α] in
-theorem burgersSSPRK3With_eqGeneric (one dt : α) (factors u : Values α (N * N)) :
-    run grid topology seam burgersModel (supplied grid topology seam factors.get)
-      burgersTransfer .ssprk3 one dt u =
-      Mesh2D.PeriodicBurgers.ssprk3With (Mesh2D.PeriodicBurgers.forwardEulerWith grid seam factors dt) u := by
-  simp only [run, FV1D.Compatibility.runLegacySchedule, FV1D.Compatibility.runAutonomous,
-    ssprk3Tableau_autonomous, burgersForwardEulerWith_eqGeneric, blend_eqGeneric grid topology burgersModel rfl rfl]
-  rfl
+    (blendVectors grid topology model) u
 
 end CFDLean.Exec.FV.Periodic2D

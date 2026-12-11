@@ -1,4 +1,4 @@
-import CFDLean.Exec.PeriodicMUSCL
+import CFDLean.Exec.FV.Periodic2DCompatibility
 
 /-! Exact rational replay of the independent oracle through the indexed kernel. -/
 namespace ReviewCases.PeriodicMUSCL
@@ -23,15 +23,24 @@ private def seam := Mesh2D.Periodic.generateSeam sizeTwo (fun n => (n : Rat)) (1
 private def initial : Values Rat 4 := #v[1, 3, 2, 7]
 private def constant : Values Rat 4 := #v[9, 9, 9, 9]
 private def velocity : Area Rat := (1, -1)
+private def topology := FV.Periodic2D.generatedTopology 2 (fun n => (n : Rat)) (1/2)
+
+private def mix : Rat → Values Rat 4 → Rat → Values Rat 4 → Values Rat 4 :=
+  FV.Periodic2D.blendVectors mesh topology (FV.Periodic2D.advectionModel velocity)
+
+private def run (mode : Mode) (method : FV1D.TimeIntegrator) (u : Values Rat 4) : Values Rat 4 :=
+  let reconstruction := FV.Reconstruction2D.reconstruct mesh topology seam mode 1
+  FV.Periodic2D.run mesh topology seam (FV.Periodic2D.advectionModel velocity) reconstruction
+    (FV.upwind (dotPair velocity)) method 1 (1/8) u
 
 private def step (mode : Mode) (u : Values Rat 4) :=
-  forwardEuler mode 1 mesh seam velocity (1/8) u
+  run mode .forwardEuler u
 
 private def second (mode : Mode) (u : Values Rat 4) :=
-  ssprk2 mode 1 mesh seam velocity (1/8) u
+  run mode .ssprk2 u
 
 private def third (mode : Mode) (u : Values Rat 4) :=
-  ssprk3 mode 1 mesh seam velocity (1/8) u
+  run mode .ssprk3 u
 
 private def amount (u : Values Rat 4) : Rat :=
   Fin.foldl 4 (fun sum i => sum + mesh.volume[i] * u[i]) 0
@@ -39,7 +48,7 @@ private def amount (u : Values Rat 4) : Rat :=
 private def checkMode (mode : Mode) (fe rk2 rk3 : Array Rat) : IO Unit := do
   let u1 := step mode initial
   let u2 := step mode u1
-  let w := blend (3/4) initial (1/4) u2
+  let w := mix (3/4) initial (1/4) u2
   let s2 := second mode initial
   let s3 := third mode initial
   unless u1.toArray == fe && s2.toArray == rk2 && s3.toArray == rk3 do
@@ -48,7 +57,7 @@ private def checkMode (mode : Mode) (fe rk2 rk3 : Array Rat) : IO Unit := do
     throw (IO.userError "periodic MUSCL stage changed the rational amount")
   let c1 := step mode constant
   let c2 := step mode c1
-  let cw := blend (3/4) constant (1/4) c2
+  let cw := mix (3/4) constant (1/4) c2
   unless [c1, c2, cw, step mode cw, second mode constant, third mode constant].all
       (fun u => u.toArray == constant.toArray) do
     throw (IO.userError "periodic MUSCL stage changed the constant state")
@@ -71,7 +80,7 @@ private def checkMode (mode : Mode) (fe rk2 rk3 : Array Rat) : IO Unit := do
 private def checkLimitedStages : IO Unit := do
   let u1 := step .musclBJ initial
   let u2 := step .musclBJ u1
-  let w := blend (3/4) initial (1/4) u2
+  let w := mix (3/4) initial (1/4) u2
   let readFactors := fun u => (factors 1 seam u (rawGradients seam u)).toArray
   unless u2.toArray == #[1013/320, 16231/5120, 437/160, 20137/5120] &&
       w.toArray == #[1973/1280, 62311/20480, 1397/640, 127657/20480] do

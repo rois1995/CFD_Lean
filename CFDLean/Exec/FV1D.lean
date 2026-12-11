@@ -31,28 +31,40 @@ theorem face_eq_components [Mul α] (M : Model α S) (half : α) (L R : S) :
       M.sub (M.scale half (M.add (M.flux L) (M.flux R)))
         (M.scale (M.speed L R * half) (M.sub R L)) := rfl
 
-/-- Use the shared periodic residual with the historical one-dimensional model arithmetic. -/
+/-- Use one indexed face per cell with the historical one-dimensional model arithmetic. -/
+def firstOrderArray [Mul α] [Div α] (M : Model α S) (half dt : α) (old : Array S)
+    (width : Fin old.size → α) : Array S :=
+  FV.Periodic1D.advanceArray M.sub M.scale dt width
+    (fun i => face M half old[i] old[nextIdx i]) (fun i => old[i])
+
+theorem firstOrderArray_eq_components [Mul α] [Div α] (M : Model α S)
+    (half dt : α) (old : Array S) (width : Fin old.size → α) :
+    firstOrderArray M half dt old width = Array.ofFn (fun i : Fin old.size =>
+      let left := old[(i.val + old.size - 1) % old.size]'(pred_mod_lt i)
+      let right := old[(i.val + 1) % old.size]'(succ_mod_lt i)
+      M.sub old[i] (M.scale (dt / width i) (M.sub (face M half old[i] right) (face M half left old[i])))) := by
+  unfold firstOrderArray
+  rw [FV.Periodic1D.advanceArray_eq]
+  apply congrArg (Array.ofFn (n := old.size))
+  funext i
+  rw [FV.Periodic1D.gather_apply]
+  have previousRight : old[nextIdx (prevIdx i)] = old[i] :=
+    congrArg (fun j : Fin old.size => old[j]) (FV.Periodic1D.next_previous i)
+  change M.sub old[i] (M.scale (dt / width i)
+    (M.sub (face M half old[i] old[nextIdx i])
+      (face M half old[prevIdx i] old[nextIdx (prevIdx i)]))) = _
+  rw [previousRight] <;> rfl
+
 def stepArray [Mul α] [Div α] (M : Model α S) (half dx dt : α) (old : Array S) : Array S :=
-  let transfer (i : Fin old.size) := face M half old[i] old[nextIdx i]
-  let residual := FV.Periodic1D.gather M.sub transfer
-  Array.ofFn fun i : Fin old.size => M.sub old[i] (M.scale (dt / dx) (residual i))
+  firstOrderArray M half dt old (fun _ => dx)
 
 theorem stepArray_eq_components [Mul α] [Div α] (M : Model α S)
     (half dx dt : α) (old : Array S) :
     stepArray M half dx dt old = Array.ofFn (fun i : Fin old.size =>
       let left := old[(i.val + old.size - 1) % old.size]'(pred_mod_lt i)
       let right := old[(i.val + 1) % old.size]'(succ_mod_lt i)
-      M.sub old[i] (M.scale (dt / dx) (M.sub (face M half old[i] right) (face M half left old[i])))) := by
-  unfold stepArray
-  apply congrArg (Array.ofFn (n := old.size))
-  funext i
-  rw [FV.Periodic1D.gather_apply]
-  have previousRight : old[nextIdx (prevIdx i)] = old[i] :=
-    congrArg (fun j : Fin old.size => old[j]) (FV.Periodic1D.next_previous i)
-  change M.sub old[i] (M.scale (dt / dx)
-    (M.sub (face M half old[i] old[nextIdx i])
-      (face M half old[prevIdx i] old[nextIdx (prevIdx i)]))) = _
-  rw [previousRight] <;> rfl
+      M.sub old[i] (M.scale (dt / dx) (M.sub (face M half old[i] right) (face M half left old[i])))) :=
+  firstOrderArray_eq_components M half dt old (fun _ => dx)
 
 @[simp] theorem size_stepArray [Mul α] [Div α] (M : Model α S) (half dx dt : α) (old : Array S) :
     (stepArray M half dx dt old).size = old.size := Array.size_ofFn

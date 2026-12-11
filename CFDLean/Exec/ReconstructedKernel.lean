@@ -15,10 +15,33 @@ of the successor. Widths and old states are indexed by the same periodic cell. -
 def reconstructedStep {α S : Type} [Mul α] [Div α] [Zero α] (M : FV1D.Model α S)
     (half dt : α) (widths : Array α) (old : Array S) (cell : Fin old.size → S × S) : Array S :=
   let endpoints := Vector.ofFn cell
-  let flux := Vector.ofFn fun i : Fin old.size =>
-    FV1D.face M half endpoints[i].2 endpoints[nextIdx i].1
-  Array.ofFn fun i : Fin old.size =>
-    M.sub old[i] (M.scale (dt / widthAt widths i.val) (M.sub flux[i] flux[prevIdx i]))
+  FV.Periodic1D.advanceArray M.sub M.scale dt (fun i => widthAt widths i.val)
+    (fun i => FV1D.face M half (endpoints.get i).2 (endpoints.get (nextIdx i)).1)
+    (fun i => old[i])
+
+theorem reconstructedStep_eq_components {α S : Type} [Mul α] [Div α] [Zero α]
+    (M : FV1D.Model α S) (half dt : α) (widths : Array α) (old : Array S)
+    (cell : Fin old.size → S × S) :
+    reconstructedStep M half dt widths old cell =
+      (let endpoints := Vector.ofFn cell
+       let flux := Vector.ofFn fun i : Fin old.size =>
+         FV1D.face M half endpoints[i].2 endpoints[nextIdx i].1
+       Array.ofFn fun i : Fin old.size =>
+         M.sub old[i] (M.scale (dt / widthAt widths i.val) (M.sub flux[i] flux[prevIdx i]))) := by
+  unfold reconstructedStep
+  rw [FV.Periodic1D.advanceArray_eq]
+  apply congrArg (Array.ofFn (n := old.size))
+  funext i
+  let endpoints := Vector.ofFn cell
+  let transfer (j : Fin old.size) :=
+    FV1D.face M half (endpoints.get j).2 (endpoints.get (nextIdx j)).1
+  have observed (j : Fin old.size) : (Vector.ofFn transfer).get j = transfer j := by
+    change (Vector.ofFn transfer)[j.val] = transfer j
+    rw [Vector.getElem_ofFn]
+  change M.sub old[i] (M.scale (dt / widthAt widths i.val) (FV.Periodic1D.gather M.sub transfer i)) =
+    M.sub old[i] (M.scale (dt / widthAt widths i.val)
+      (M.sub ((Vector.ofFn transfer).get i) ((Vector.ofFn transfer).get (prevIdx i))))
+  simp only [FV.Periodic1D.gather_apply, observed]
 
 def burgersWenoStep {α : Type} [Scalar α] [∀ n, OfNat α n] (ε dt : α) (w u : Array α) : Array α :=
   reconstructedStep FV1D.burgers Scalar.half dt w u

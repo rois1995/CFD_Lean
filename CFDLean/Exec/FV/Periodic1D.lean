@@ -232,4 +232,23 @@ theorem next_previous (i : Fin n) : nextIdx (prevIdx i) = i := by
   simp only [nextIdx, prevIdx]
   rw [Nat.mod_add_mod, Nat.sub_add_cancel within, Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
 
+/-- Advance stored periodic cells using ordered transfers and the supplied width at each cell. -/
+def advanceArray {S : Type} [Div α] (sub : S → S → S) (scale : α → S → S)
+    (dt : α) (width : Fin n → α) (transfer : Fin n → S) (state : Fin n → S) : Array S :=
+  let transfers := Vector.ofFn transfer
+  let residual := gather sub transfers.get
+  Array.ofFn fun i => sub (state i) (scale (dt / width i) (residual i))
+
+omit [Add α] [Zero α] in
+theorem advanceArray_eq {S : Type} [Div α] (sub : S → S → S) (scale : α → S → S)
+    (dt : α) (width : Fin n → α) (transfer : Fin n → S) (state : Fin n → S) :
+    advanceArray sub scale dt width transfer state =
+      Array.ofFn (fun i => sub (state i) (scale (dt / width i) (gather sub transfer i))) := by
+  have transfers : (Vector.ofFn transfer).get = transfer := by
+    funext i
+    change (Vector.ofFn transfer)[i.val] = transfer i
+    rw [Vector.getElem_ofFn]
+  change (Array.ofFn fun i => sub (state i) (scale (dt / width i) (gather sub (Vector.ofFn transfer).get i))) = _
+  rw [transfers]
+
 end CFDLean.Exec.FV.Periodic1D

@@ -1,5 +1,6 @@
 import CFDLean.Exec.LimiterKernel
 import CFDLean.Exec.FV1D
+import CFDLean.Exec.FV.TimeCompatibility
 
 /-! FVNA, the non-uniform kernels: executable array implementations of the periodic finite-volume steps on a
 non-uniform 1D mesh, one width per cell (`widths : Array α`). Generic over the arithmetic `α` of
@@ -41,10 +42,16 @@ variable {α S : Type}
 with `dx` replaced by the width of cell `i`. Same size as `old`. -/
 def nonuniformStepArray [Mul α] [Div α] [Zero α] (M : Model α S) (half dt : α) (widths : Array α)
     (old : Array S) : Array S :=
-  Array.ofFn fun i : Fin old.size =>
-    let L := old[(i.val + old.size - 1) % old.size]'(pred_mod_lt i)
-    let R := old[(i.val + 1) % old.size]'(succ_mod_lt i)
-    M.sub old[i] (M.scale (dt / widthAt widths i.val) (M.sub (face M half old[i] R) (face M half L old[i])))
+  firstOrderArray M half dt old (fun i => widthAt widths i.val)
+
+theorem nonuniformStepArray_eq_components [Mul α] [Div α] [Zero α]
+    (M : Model α S) (half dt : α) (widths : Array α) (old : Array S) :
+    nonuniformStepArray M half dt widths old = Array.ofFn (fun i : Fin old.size =>
+      let left := old[(i.val + old.size - 1) % old.size]'(pred_mod_lt i)
+      let right := old[(i.val + 1) % old.size]'(succ_mod_lt i)
+      M.sub old[i] (M.scale (dt / widthAt widths i.val)
+        (M.sub (face M half old[i] right) (face M half left old[i])))) :=
+  firstOrderArray_eq_components M half dt old (fun i => widthAt widths i.val)
 
 @[simp] theorem size_nonuniformStepArray [Mul α] [Div α] [Zero α] (M : Model α S) (half dt : α)
     (widths : Array α) (old : Array S) :
@@ -97,23 +104,22 @@ def nuLimiterEulerStepArray (L : Limiter) (dt : α) (widths u : Array α) : Arra
 
 /-- SSPRK2 in Shu-Osher form over the non-uniform limiter Euler step: `½ u + ½ E(E u)`. -/
 def nuLimiterSsprk2StepArray (L : Limiter) (dt : α) (widths u : Array α) : Array α :=
-  axpby half u half (nuLimiterEulerStepArray L dt widths (nuLimiterEulerStepArray L dt widths u))
+  FV1D.Compatibility.runLegacySchedule .ssprk2 (nuLimiterEulerStepArray L dt widths) axpby u
 
-/-- SSPRK3 in Shu-Osher form over the non-uniform limiter Euler step: `⅓ u + ⅔ E(¾ u + ¼ E(E u))`. -/
+/-- Apply the SSPRK3 tableau to the non-uniform limiter Euler step. -/
 def nuLimiterSsprk3StepArray (L : Limiter) (dt : α) (widths u : Array α) : Array α :=
-  axpby third u twoThirds (nuLimiterEulerStepArray L dt widths
-    (axpby threeQuarters u quarter (nuLimiterEulerStepArray L dt widths (nuLimiterEulerStepArray L dt widths u))))
+  FV1D.Compatibility.runLegacySchedule .ssprk3 (nuLimiterEulerStepArray L dt widths) axpby u
 
 @[simp] theorem size_nuLimiterEulerStepArray (L : Limiter) (dt : α) (widths u : Array α) :
     (nuLimiterEulerStepArray L dt widths u).size = u.size := Array.size_ofFn
 
 @[simp] theorem size_nuLimiterSsprk2StepArray (L : Limiter) (dt : α) (widths u : Array α) :
     (nuLimiterSsprk2StepArray L dt widths u).size = u.size := by
-  simp [nuLimiterSsprk2StepArray, axpby]
+  simp [nuLimiterSsprk2StepArray, FV1D.Compatibility.runLegacySchedule_ssprk2, axpby]
 
 @[simp] theorem size_nuLimiterSsprk3StepArray (L : Limiter) (dt : α) (widths u : Array α) :
     (nuLimiterSsprk3StepArray L dt widths u).size = u.size := by
-  simp [nuLimiterSsprk3StepArray, axpby]
+  simp [nuLimiterSsprk3StepArray, FV1D.Compatibility.runLegacySchedule_ssprk3, axpby]
 
 end Limited
 

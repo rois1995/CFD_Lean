@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1034 promised theorems, grouped by layer.
+1014 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 405 | 0 | 383 | 0 | 22 |
-| **Total** | 1034 | 17 | 794 | 30 | 193 |
+| Execution | 385 | 0 | 363 | 0 | 22 |
+| **Total** | 1014 | 17 | 774 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 824 |
+| FVM | 804 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -115,7 +115,7 @@ that this file equals the generated text. Do not edit by hand.
 | FGA | accepted | 4 |
 | E2 | accepted | 6 |
 | FV1D-U | accepted | 27 |
-| KU2 | accepted | 48 |
+| KU2 | accepted | 38 |
 | U3-E1 | accepted | 1 |
 | U3-E1P | accepted | 1 |
 | U3-E1S | accepted | 1 |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (405)
+## Execution (385)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -912,11 +912,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine` | MD-MUSCL-X-E | FVM | accepted | The ordered indexed trace pair equals the mode's real reference. |
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers_refine` | MD-MUSCL-X-E | FVM | accepted | One upwind transfer per indexed face equals the mathematical flux. |
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine` | MD-MUSCL-X-E | FVM | accepted | Indexed scatter agrees with the exact conservative residual. |
-| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler_refine` | MD-MUSCL-X-E | FVM | accepted | Each indexed Forward Euler update agrees with its real reference. |
-| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_refine` | MD-MUSCL-X-S | FVM | accepted | Reading the indexed SSPRK2 result gives the existing real SSPRK2 map. |
-| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_refine` | MD-MUSCL-X-S | FVM | accepted | Reading the indexed SSPRK3 result gives the existing real SSPRK3 map. |
-| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_invariants` | MD-MUSCL-X-S | FVM | accepted | The exact-real indexed SSPRK2 map preserves constants and scalar amount. |
-| `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_invariants` | MD-MUSCL-X-S | FVM | accepted | The exact-real indexed SSPRK3 map preserves constants and scalar amount. |
 | `CFDLean.Exec.FV1D.eulerMusclCell_refines` | U-L1 | FVM | accepted | Selected Euler MUSCL traces agree with the exact-real pair. |
 | `CFDLean.Exec.FV1D.eulerMusclStep_refines` | U-L2 | FVM | accepted | The Euler MUSCL step represents the oriented mathematical update. |
 | `CFDLean.Exec.FV1D.eulerMusclCell_minmod` | U-L3 | FVM | accepted | Aligned widths give the accepted minmod endpoints. |
@@ -996,15 +991,10 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.sspWith_zero` | MD-BURGERS-2D-Z | FVM | accepted | Explicit zero reconstruction factors recover first order. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine` | MD-BURGERS-2D-E | FVM | accepted | Pointwise indexed and exact-real correspondence. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine` | MD-BURGERS-2D-S | FVM | accepted | Exact-real Shu–Osher refinement of the indexed SSP maps. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine` | MD-BURGERS-2D-S | FVM | accepted | Exact-real Shu–Osher refinement of the indexed SSP maps. |
 | `CFDLean.Exec.E1.Restart.guard_contraction` | E1W-B-1 | FVM | accepted | A rational local guard proves contraction for the exact periodic Burgers Euler map. |
 | `CFDLean.Exec.E1.Restart.local_ssprk3_contraction` | E1W-B-2 | FVM | accepted | Three checked stage rectangles give L¹ contraction for the Shu–Osher step. |
 | `CFDLean.Exec.E1.Restart.exact_local_defect` | E1W-B-2 | FVM | accepted | The rational restart defect equals the corresponding exact-real L¹ discrepancy. |
@@ -1030,17 +1020,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Periodic2D.transfers_eqGeneric` | KU2-E | FVM | accepted | The shared lifted transfer array agrees with the array assembled from the legacy traces. |
 | `CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric` | KU2-E | FVM | accepted | Supplied factors give the legacy pair through the shared positioned lift. |
 | `CFDLean.Exec.FV.Periodic2D.advance_eqGeneric` | KU2-E | FVM | accepted | The periodic indexed update preserves the legacy scatter and advance. |
-| `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_eqGeneric` | KU2-E | FVM | accepted | The shared periodic advection FE step equals the legacy step. |
-| `CFDLean.Exec.FV.Periodic2D.advectionSSPRK2_eqGeneric` | KU2-E | FVM | accepted | The shared SSPRK2 tableau agrees with the legacy periodic advection schedule. |
-| `CFDLean.Exec.FV.Periodic2D.advectionSSPRK3_eqGeneric` | KU2-E | FVM | accepted | The shared SSPRK3 tableau agrees with the legacy periodic advection schedule. |
-| `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_eqGeneric` | KU2-E | FVM | accepted | The shared periodic Burgers FE step equals the legacy step. |
-| `CFDLean.Exec.FV.Periodic2D.burgersSSPRK2_eqGeneric` | KU2-E | FVM | accepted | The shared SSPRK2 tableau agrees with the legacy periodic Burgers schedule. |
-| `CFDLean.Exec.FV.Periodic2D.burgersSSPRK3_eqGeneric` | KU2-E | FVM | accepted | The shared SSPRK3 tableau agrees with the legacy periodic Burgers schedule. |
 | `CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric` | KU2-E | FVM | accepted | The shared Burgers transfer array agrees with the supplied-factor legacy array. |
-| `CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_eqGeneric` | KU2-E | FVM | accepted | The shared Burgers FE update agrees with the supplied-factor legacy step. |
-| `CFDLean.Exec.FV.Periodic2D.burgersSSPRK2With_eqGeneric` | KU2-E | FVM | accepted | A fixed supplied Burgers factor field gives the legacy SSPRK2 update. |
-| `CFDLean.Exec.FV.Periodic2D.burgersSSPRK3With_eqGeneric` | KU2-E | FVM | accepted | A fixed supplied Burgers factor field gives the legacy SSPRK3 update. |
-| `CFDLean.Exec.FV.Periodic2D.blend_eqGeneric` | KU2-E | FVM | accepted | The model blend agrees with the legacy periodic vector blend. |
 | `CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_legacy` | KU2-E | FVM | accepted | Valid face and cell data give the legacy Burgers speed and first maximizing slot. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric` | KU2-E | FVM | accepted | The shared fold gives the legacy cellwise normalized Burgers rates. |
 | `CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric` | KU2-E | FVM | accepted | The legacy speed uses the shared first-on-tie maximum followed by the same scaling. |

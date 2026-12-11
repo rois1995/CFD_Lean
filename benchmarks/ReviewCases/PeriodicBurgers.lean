@@ -1,4 +1,4 @@
-import CFDLean.Exec.PeriodicBurgers
+import CFDLean.Exec.FV.Periodic2DCompatibility
 
 /-! Replay the frozen rational oracle against the production array kernel. -/
 namespace ReviewCases.PeriodicBurgers
@@ -19,6 +19,7 @@ local instance : Scalar Rat where
 
 private theorem sizeTwo : 2 ≤ 2 := le_rfl
 private def grid (shear : Rat) := Mesh2D.Periodic.generate sizeTwo (fun n => (n : Rat)) shear
+private def topology (shear : Rat) := FV.Periodic2D.generatedTopology 2 (fun n => (n : Rat)) shear
 private def mesh := (grid (1/2)).mesh
 private def seamAt (shear : Rat) := Mesh2D.Periodic.generateSeam sizeTwo (fun n => (n : Rat)) shear
 private def seam := seamAt (1/2)
@@ -36,35 +37,59 @@ private def checkSeams : IO Unit := do
         flux mesh.interior[7].area 4 (-2) == 17/2 do
       throw (IO.userError s!"periodic Burgers seam disagrees with the rational oracle at shear {shear}")
 
+private def solverStep (mode : Mesh2D.PeriodicMUSCL.Mode) (method : FV1D.TimeIntegrator)
+    (u : Values Rat 4) : Values Rat 4 :=
+  let topology := topology (1/2)
+  let reconstruction := FV.Reconstruction2D.reconstruct mesh topology seam mode 1
+  FV.Periodic2D.run mesh topology seam FV.Periodic2D.burgersModel reconstruction FV.Periodic2D.burgersTransfer method 1 dt u
+
+private def modeStep (grid : Mesh2D.PeriodicMUSCL.Grid Rat 2) (topology : FV.Indexed2D.Topology Rat 4 8 0)
+    (seam : Mesh2D.Periodic.SeamData Rat 2) (mode : Mesh2D.PeriodicMUSCL.Mode) : Values Rat 4 → Values Rat 4 :=
+  FV.Periodic2D.step grid topology seam FV.Periodic2D.burgersModel
+    (FV.Reconstruction2D.reconstruct grid topology seam mode 1) FV.Periodic2D.burgersTransfer 1 dt
+
+private def suppliedStep (grid : Mesh2D.PeriodicMUSCL.Grid Rat 2) (topology : FV.Indexed2D.Topology Rat 4 8 0)
+    (seam : Mesh2D.Periodic.SeamData Rat 2) (factors : Values Rat 4) : Values Rat 4 → Values Rat 4 :=
+  FV.Periodic2D.step grid topology seam FV.Periodic2D.burgersModel
+    (FV.Reconstruction2D.supplied grid topology seam factors.get) FV.Periodic2D.burgersTransfer 1 dt
+
+private def mix : Rat → Values Rat 4 → Rat → Values Rat 4 → Values Rat 4 :=
+  FV.Periodic2D.blendVectors mesh (topology (1/2)) FV.Periodic2D.burgersModel
+
+private def schedule (method : FV1D.TimeIntegrator) (step : Values Rat 4 → Values Rat 4)
+    (u : Values Rat 4) : Values Rat 4 :=
+  FV1D.Compatibility.runLegacySchedule method step mix u
+
 private def stages (step : Values Rat 4 → Values Rat 4) (u : Values Rat 4) :
     List (Values Rat 4) :=
   let u1 := step u
   let u2 := step u1
-  let w := Mesh2D.PeriodicMUSCL.blend (3/4) u (1/4) u2
-  [u1, u2, w, step w, ssprk2With step u, ssprk3With step u]
+  let w := mix (3/4) u (1/4) u2
+  [u1, u2, w, step w, schedule .ssprk2 step u, schedule .ssprk3 step u]
 
 private def checkMode (mode : Mesh2D.PeriodicMUSCL.Mode) (fe : Array Rat) (rk2 rk3 : Rat) :
     IO Unit := do
-  let u1 := forwardEuler mode 1 mesh seam dt initial
-  let s2 := ssprk2 mode 1 mesh seam dt initial
-  let s3 := ssprk3 mode 1 mesh seam dt initial
+  let u1 := solverStep mode .forwardEuler initial
+  let s2 := solverStep mode .ssprk2 initial
+  let s3 := solverStep mode .ssprk3 initial
   unless u1.toArray == fe && s2[1] == rk2 && s3[1] == rk3 do
     throw (IO.userError "periodic Burgers step disagrees with the rational oracle")
 
 private def checkGrid (shear : Rat) : IO Unit := do
   let mesh := (grid shear).mesh
   let seam := seamAt shear
+  let topology := topology shear
   let amount (u : Values Rat 4) := Fin.foldl 4 (fun sum i => sum + mesh.volume[i] * u[i]) 0
   for mode in [Mesh2D.PeriodicMUSCL.Mode.first, .musclNone, .musclBJ] do
-    let step := forwardEuler mode 1 mesh seam dt
+    let step := modeStep mesh topology seam mode
     unless (stages step initial).all (fun u => amount u == 1/4) do
       throw (IO.userError s!"periodic Burgers stage changed the rational amount at shear {shear}")
     unless (stages step constant).all (· == constant) do
       throw (IO.userError s!"periodic Burgers stage changed a constant field at shear {shear}")
   let zero := Vector.replicate 4 (0 : Rat)
   unless transfersWith mesh seam zero initial == transfers .first 1 mesh seam initial &&
-      stages (forwardEulerWith mesh seam zero dt) initial ==
-        stages (forwardEuler .first 1 mesh seam dt) initial do
+      stages (suppliedStep mesh topology seam zero) initial ==
+        stages (modeStep mesh topology seam .first) initial do
     throw (IO.userError s!"zero Burgers factors did not give first order at shear {shear}")
 
 private def checkFreshFactors : IO Unit := do
@@ -72,9 +97,9 @@ private def checkFreshFactors : IO Unit := do
     (Mesh2D.PeriodicMUSCL.rawGradients seam initial)
   unless factors == #v[0, 1, 2/5, 0] do
     throw (IO.userError "initial Burgers factors disagree with the rational oracle")
-  let stale := forwardEulerWith mesh seam factors dt
-  unless ssprk2With stale initial != ssprk2 .musclBJ 1 mesh seam dt initial &&
-      ssprk3With stale initial != ssprk3 .musclBJ 1 mesh seam dt initial do
+  let stale := suppliedStep mesh (topology (1/2)) seam factors
+  unless schedule .ssprk2 stale initial != solverStep .musclBJ .ssprk2 initial &&
+      schedule .ssprk3 stale initial != solverStep .musclBJ .ssprk3 initial do
     throw (IO.userError "periodic Burgers SSP replay failed to detect stale initial factors")
 
 private def cell (i : Fin 4) : Fin 4 := (#v[2, 0, 3, 1] : Values (Fin 4) 4)[i]
@@ -99,6 +124,12 @@ private def checkRelabel (shear : Rat) : IO Unit := do
       (cell a, cell b)
     displacements := Vector.ofFn fun i => seam.displacements[cellInv i]
     offsets := Vector.ofFn fun j => seam.offsets[faceInv j] }
+  let topology := topology shear
+  let movedTopology := { topology with
+    cellNodes := fun i => topology.cellNodes (cellInv i)
+    faceEdges := fun
+      | .inl i => topology.faceEdges (.inl (faceInv i))
+      | .inr i => Fin.elim0 i }
   for mode in [Mesh2D.PeriodicMUSCL.Mode.first, .musclNone, .musclBJ] do
     let factors (u : Values Rat 4) := match mode with
       | .first => Vector.replicate 4 0
@@ -106,12 +137,12 @@ private def checkRelabel (shear : Rat) : IO Unit := do
       | .musclBJ => Mesh2D.PeriodicMUSCL.factors 1 seam u (Mesh2D.PeriodicMUSCL.rawGradients seam u)
     let movedStep (u : Values Rat 4) :=
       let original := Vector.ofFn fun i => u[cell i]
-      forwardEulerWith movedMesh movedSeam (move (factors original)) dt u
+      suppliedStep movedMesh movedTopology movedSeam (move (factors original)) u
     let f := transfers mode 1 mesh seam initial
     unless transfersWith movedMesh movedSeam (move (factors initial)) (move initial) ==
         Vector.ofFn (fun j => f[faceInv j]) &&
         stages movedStep (move initial) ==
-          (stages (forwardEuler mode 1 mesh seam dt) initial).map move do
+          (stages (modeStep mesh topology seam mode) initial).map move do
       throw (IO.userError s!"periodic Burgers replay changed under relabeling at shear {shear}")
 
 private def checkRates {n : Nat} (h : 2 ≤ n) (shear : Rat) (mode : Mesh2D.PeriodicMUSCL.Mode)
