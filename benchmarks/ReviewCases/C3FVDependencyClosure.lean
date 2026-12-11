@@ -9,6 +9,7 @@ import CFDLean.Exec.E1.SharedSSPRK3
 import CFDLean.Exec.E1.RestartSoundness
 import CFDLean.Exec.E1.ShadowBurgers
 import CFDLean.Exec.FV.Contracts.DyadicEvidence
+import CFDLean.Verification.ContractsBurgersUniform
 import CFDLean.Exec.FV.Contracts.ShadowEvidence
 
 open Lean Elab Command
@@ -152,3 +153,13 @@ run_cmd
     `CFDLean.Exec.FV1D.burgersStep, `FV1DDriver.burgersPhysics_step_eq_legacy,
     `FV1DDriver.burgersPhysics_fe_eq_legacy,
     `CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch]
+
+run_cmd
+  requireIndependent "Uniform Burgers FE and autonomous SSP successors" [
+    `CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule,
+    `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines,
+    `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_size,
+    `CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable,
+    `CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_sum] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk2StepArray, `CFDLean.Exec.ssprk3StepArray,
+    `CFDLean.Exec.FV1D.burgers, `CFDLean.Exec.FV1D.burgersStep, `CFDLean.Exec.FV1D.face]

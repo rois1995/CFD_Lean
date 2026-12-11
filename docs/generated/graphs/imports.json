@@ -750,6 +750,13 @@
       "path": "CFDLean/Exec/FV/Instances/Burgers.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
+      "label": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
+      "module": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Instances.Euler",
       "label": "CFDLean.Exec.FV.Instances.Euler",
       "module": "CFDLean.Exec.FV.Instances.Euler",
@@ -867,6 +874,13 @@
       "module": "CFDLean.Exec.FV.TimeCompatibility",
       "layer": "Exec",
       "path": "CFDLean/Exec/FV/TimeCompatibility.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.TimeLegacyProofs",
+      "label": "CFDLean.Exec.FV.TimeLegacyProofs",
+      "module": "CFDLean.Exec.FV.TimeLegacyProofs",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/TimeLegacyProofs.lean"
     },
     {
       "id": "CFDLean.Exec.FV1D",
@@ -2267,6 +2281,13 @@
       "module": "CFDLean.Verification.ContractsAPrioriRun",
       "layer": "Verification",
       "path": "CFDLean/Verification/ContractsAPrioriRun.lean"
+    },
+    {
+      "id": "CFDLean.Verification.ContractsBurgersUniform",
+      "label": "CFDLean.Verification.ContractsBurgersUniform",
+      "module": "CFDLean.Verification.ContractsBurgersUniform",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/ContractsBurgersUniform.lean"
     },
     {
       "id": "CFDLean.Verification.ContractsC1",
@@ -4427,6 +4448,27 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
+      "target": "CFDLean.Exec.FV.Instances.Burgers",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
+      "target": "CFDLean.Exec.FV.Periodic1D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
+      "target": "CFDLean.Exec.FV.TimeCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Instances.Euler",
       "target": "CFDLean.Exec.FV.Kernel",
       "kind": "import",
@@ -4603,7 +4645,7 @@
     },
     {
       "source": "CFDLean.Exec.FV.SpatialCompatibility",
-      "target": "CFDLean.Exec.FV.Instances.Burgers",
+      "target": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4617,7 +4659,7 @@
     },
     {
       "source": "CFDLean.Exec.FV.SpatialCompatibility",
-      "target": "CFDLean.Exec.FV.TimeCompatibility",
+      "target": "CFDLean.Exec.FV.TimeLegacyProofs",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4644,7 +4686,14 @@
       "target_layer": "Exec"
     },
     {
-      "source": "CFDLean.Exec.FV.TimeCompatibility",
+      "source": "CFDLean.Exec.FV.TimeLegacyProofs",
+      "target": "CFDLean.Exec.FV.TimeCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.TimeLegacyProofs",
       "target": "CFDLean.Exec.FV1DUnifiedSSP",
       "kind": "import",
       "source_layer": "Exec",
@@ -4691,6 +4740,13 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Exec.FV1DUnifiedSSP",
+      "target": "CFDLean.Exec.FV.TimeCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV1DUnifiedSSP",
@@ -7675,6 +7731,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.ContractsBurgersUniform",
+      "target": "CFDLean.Exec.Refinement",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Verification.ContractsC1",
       "target": "CFDLean.Exec.FV.Contracts.InvariantDomain",
       "kind": "import",
@@ -10105,6 +10168,13 @@
     },
     {
       "source": "KernelAudit",
+      "target": "CFDLean.Verification.ContractsBurgersUniform",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
       "target": "CFDLean.Verification.ContractsC1",
       "kind": "import",
       "source_layer": "Verification",
@@ -10543,6 +10613,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "CFDLean.Verification.ContractsBurgersUniform",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Verification"
     },
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",

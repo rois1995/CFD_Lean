@@ -1,5 +1,5 @@
 import CFDLean.Exec.FV.Reconstruction1D
-import CFDLean.Exec.FV.TimeCompatibility
+import CFDLean.Exec.FV.TimeLegacyProofs
 import CFDLean.Exec.FV.Instances.BurgersPeriodic
 import Init.Omega
 

@@ -1,5 +1,5 @@
 import CFDLean.Exec.FV.Periodic1D
-import CFDLean.Exec.FV.Autonomous
+import CFDLean.Exec.FV.TimeCompatibility
 import CFDLean.Exec.FV.Instances.Burgers
 
 /-! Shared uniform periodic Burgers finite-volume step and autonomous time update. -/
