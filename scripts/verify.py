@@ -1230,12 +1230,8 @@ def fv_materialize_live_match(path, expected, active):
 
 
 def c3_periodic_transfer_matches():
-    matches = all(hashlib.sha256(read_source(name)).hexdigest() == pin
-                  for name, pin in C3_PERIODIC_FE_SOURCES.items())
-    paths = C3_PERIODIC_TRANSFER_SOURCES
-    if matches:
-        paths = {name: pin for name, pin in paths.items() if name not in C3_PERIODIC_FE_SOURCES}
-    return all(hashlib.sha256(read_source(name)).hexdigest() == pin for name, pin in paths.items())
+    pins = C3_PERIODIC_TRANSFER_SOURCES | C3_PERIODIC_FE_SOURCES
+    return all(hashlib.sha256(read_source(path)).hexdigest() == digest for path, digest in pins.items())
 
 
 def check_u2_driver_pins():
