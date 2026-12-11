@@ -4,7 +4,7 @@ The second C3 retirement group covers the rational single-step checker, the
 fixed-step propagation checker and the SSPRK3 trace checker for uniform
 periodic first-order Burgers. The functional archive is the
 [reviewed C3 inventory baseline](https://github.com/rois1995/CFD_Lean/tree/443ac2714e60dd429c91709a23d1754fec04d539)
-on `develop`. The [result map](CONTRACTS-C3-Burgers-checkers-results.json)
+on `develop`. The [result map](CONTRACTS-C3-Burgers-checkers-archive-bindings.json)
 pins the relevant source, toolchain, accepted statement types and replay inputs.
 
 ## Principles compliance
@@ -112,3 +112,9 @@ lookup and guarantee dispatch use the active inventory.
    before accepting the migration. Keep the full retirement gate open until
    the old body, its deprecated production dispatch and its active proof
    dependencies are gone.
+
+The archived standalone SSPRK3 control checks 30 stage words, both positive
+prefix bounds and nine rejected inputs inside the original executable. The
+paired replay requires its exact success verdict and records the digest of
+that control source. The separate shared SSPRK3 replay compares complete
+structured outputs across revisions and against the independent oracle.
