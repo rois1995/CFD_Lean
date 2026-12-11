@@ -2252,6 +2252,24 @@ C3_EULER_DRIVER_PROOF = "1bc648079a7ff9fdb1912e7f4685e7c237be71958f3a70030d85cd3
 C3_BURGERS_UNIT_MODEL_DRIVER_PROOF = "ead117bc17de5fceb1a37111cf56929365fddb0c5138798f24041928ddaf5d36"
 
 
+FP3_RUN_PREDECESSOR = "5a4832c4140b93c75575354c7a81fe85ad64be6b"
+FP3_RUN_CANDIDATE_SOURCES = {
+    "FV1DUnifiedDriver.lean":
+        "ed3ae283311f22f0355d2fd9283c0b2563eafc6b41e91a471687cafddc93a690",
+    "CFDLean/Exec/FV/Contracts/APrioriRun.lean":
+        "8811d1911a748dbd07a7d01708268c4b7f9e58b6963fe343608509f71df1afe5",
+    "CFDLean/Exec/FV/Contracts/APrioriNative.lean":
+        "df374ed510e4f51faf84d85d83fdd4b1cc9b20345f8eb0cf1bdcc0705bc08c9e",
+}
+
+
+def fp3_run_pre_candidate(path, active):
+    # The FP2 certificate is checked against its exact archived definitions for candidate source changes.
+    if hashlib.sha256(active).hexdigest() == FP3_RUN_CANDIDATE_SOURCES.get(path):
+        return git_blob(FP3_RUN_PREDECESSOR, path)
+    return active
+
+
 def c3_euler_driver_pre_proof(path, active):
     if path == "FV1DUnifiedDriver.lean" and hashlib.sha256(active).hexdigest() in (
             C3_EULER_DRIVER_PROOF, C3_BURGERS_UNIT_MODEL_DRIVER_PROOF):
@@ -2261,7 +2279,7 @@ def c3_euler_driver_pre_proof(path, active):
 
 def fp2_pre_activation(path, active):
     # Compare historical claims against the byte-pinned predecessor of this activation.
-    active = c3_euler_driver_pre_proof(path, active)
+    active = c3_euler_driver_pre_proof(path, fp3_run_pre_candidate(path, active))
     if path in FP2_NATIVE_TRANSITIONS and active == git_blob(FP2_NATIVE_SOURCE, path):
         return git_blob(FP2_NATIVE_BASE, path)
     return active
@@ -3072,7 +3090,7 @@ def check_fp2_run_scope():
         if read_source(path) != git_blob(frozen, path):
             raise ValueError(f"FP2-RUN scope or callback patch changed: {path}")
     for path in FP2_NATIVE_INPUTS:
-        live = c3_burgers_pre_crosswalk(path, c3_euler_driver_pre_proof(path, read_source(path)))
+        live = c3_burgers_pre_crosswalk(path, c3_euler_driver_pre_proof(path, fp3_run_pre_candidate(path, read_source(path))))
         if c3_pre_archive(path, live) != git_blob(FP2_NATIVE_SOURCE, path):
             raise ValueError(f"FP2-RUN native input differs from its pinned source: {path}")
     expected = json.loads(git_blob(recorded, contract))
@@ -3104,7 +3122,7 @@ def check_fp2_run_scope():
         "fp/comparator/FP2-run.json":
             "6a31841b16549c71d4f9b862e5bc06891b8c816248f5184190ce7e826ccac8e1",
     }.items():
-        source = c3_burgers_pre_crosswalk(path, c3_euler_driver_pre_proof(path, read_source(path)))
+        source = c3_burgers_pre_crosswalk(path, c3_euler_driver_pre_proof(path, fp3_run_pre_candidate(path, read_source(path))))
         if path == "fp/CFDLeanFP/BurgersFE/Trajectory.lean":
             # The FP3 extension shares FP2's private arithmetic lemmas.
             imports = b"import CFDLean.Exec.E1.Propagation\nimport CFDLean.Exec.E1.SSPRK3\n"

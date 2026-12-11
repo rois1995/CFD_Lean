@@ -193,6 +193,7 @@ private theorem DecodedCells.ofFn {n : Nat} {words : Fin n → Float} {q : Fin n
     (h : ∀ i, E1.value (words i) = some (q i)) : DecodedCells (Array.ofFn words) q :=
   ⟨by simp, fun i => by simpa [i.isLt] using h i⟩
 
+open FV1D.Compatibility in
 private theorem fe_stage {n : Nat} [NeZero n] {old : Array Float} {q : Fin n → ℚ}
     {width dt : Float} {d t A T M : ℚ} (decoded : DecodedCells old q)
     (bounds : ∀ i, |q i| ≤ M) (hMA : M ≤ A) (hM : 0 ≤ M) (hA : 0 ≤ A)
@@ -200,12 +201,12 @@ private theorem fe_stage {n : Nat} [NeZero n] {old : Array Float} {q : Fin n →
     (ht : 0 ≤ t) (hT : t ≤ T) (hd : 0 < d) (safe : (forwardEuler A d T).peak ≤ maxFinite)
     (cap : 4*A*T ≤ d) :
     let D := (forwardEuler A d T).error
-    ∃ r : Fin n → ℚ, DecodedCells (eulerStepArray width dt old) r ∧
+    ∃ r : Fin n → ℚ, DecodedCells (uniformBurgersFirstOrder width dt old) r ∧
       (∀ i, |r i| ≤ M+D) ∧
       ∀ i, |(r i : ℝ) - eulerStep (finGrid n) (d : ℝ) (t : ℝ) (Restart.real q) i| ≤ (D : ℝ) := by
-  let next := eulerStepArray width dt old
+  let next := uniformBurgersFirstOrder width dt old
   let oldCells (i : Fin n) : Float := old[i.val]'(by simpa only [decoded.size] using i.isLt)
-  have sizeNext : next.size = n := by simp [next, eulerStepArray, decoded.size]
+  have sizeNext : next.size = n := by simp [next, uniformBurgersFirstOrder, decoded.size]
   let nextCells (i : Fin n) : Float := next[i.val]'(by simpa only [sizeNext] using i.isLt)
   have oldEq : Array.ofFn oldCells = old := by
     apply Array.ext
@@ -226,8 +227,7 @@ private theorem fe_stage {n : Nat} [NeZero n] {old : Array Float} {q : Fin n →
                     (physics.fe dt) physics.blend ws : Array Float) := by
     dsimp
     rw [nextEq, oldEq]
-    exact (Method.sharedStep_eq .forwardEuler width dt old).symm.trans
-      (firstOrder_native_dispatch .forwardEuler 0 width 0 dt old)
+    exact firstOrder_native_dispatch .forwardEuler 0 width 0 dt old
   obtain ⟨r, hr, error⟩ := local_index decodeOld (fun i => (bounds i).trans hMA)
     w time (by simpa [abs_of_nonneg ht] using hT) hd safe observed
   have ideal := Restart.halfCFL_mem .forwardEuler hd ht hM

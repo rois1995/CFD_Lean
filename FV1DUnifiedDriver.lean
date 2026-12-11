@@ -621,15 +621,53 @@ def evolveStep {S : Type} (physics : Physics S) (options : NumericalOptions) (pl
     save prepared.val.1
     return .ok prepared.val
 
-private theorem advance_fe_output {S : Type} (physics : Physics S) (options : NumericalOptions)
+private theorem next_of_observed {σ ε X : Type}
+    {observe : StateT σ (Except ε) Unit} {action : StateT σ (Except ε) X}
+    {s final : σ} {output : X}
+    (accepted : ((do observe; action).run s) = .ok (output, final)) :
+    ∃ state, action.run state = .ok (output, final) := by
+  change (do
+    let (_, state) ← observe.run s
+    action.run state) = .ok (output, final) at accepted
+  cases h : observe.run s with
+  | error reason => simp [h, bind, Except.bind] at accepted
+  | ok pair =>
+    rcases pair with ⟨report, state⟩
+    cases report
+    exact ⟨state, by simpa [h, bind, Except.bind] using accepted⟩
+
+private theorem output_of_pure {σ ε X : Type} {s final : σ} {output expected : X}
+    (accepted : (pure expected : StateT σ (Except ε) X).run s = .ok (output, final)) :
+    output = expected := by
+  change Except.ok (expected, s) = Except.ok (output, final) at accepted
+  exact (congrArg Prod.fst (Except.ok.inj accepted)).symm
+
+/-- An accepted observer run has the same output as the pure tableau. -/
+theorem observedStep_success_output {σ ε α X : Type} [Scalar α]
+    (method : TimeIntegrator) (observe : Nat → X → StateT σ (Except ε) Unit)
+    (fe : X → X) (blend : α → X → α → X → X) (u : X) (state final : σ)
+    (output : X) (accepted : (observedStep method observe fe blend u).run state = .ok (output, final)) :
+    output = observedStep (M := Id) method (fun _ _ => ()) fe blend u := by
+  rw [observedStep_eq_legacy] at accepted ⊢
+  cases method
+  · obtain ⟨_, rest⟩ := next_of_observed accepted
+    exact output_of_pure rest
+  · obtain ⟨_, rest⟩ := next_of_observed accepted
+    obtain ⟨_, rest⟩ := next_of_observed rest
+    exact output_of_pure rest
+  · obtain ⟨_, rest⟩ := next_of_observed accepted
+    obtain ⟨_, rest⟩ := next_of_observed rest
+    obtain ⟨_, rest⟩ := next_of_observed rest
+    exact output_of_pure rest
+
+private theorem advance_success_output {S : Type} (physics : Physics S) (options : NumericalOptions)
     (h dt : Float) (i : Nat) (u output : Array S) (summary : StageCfl)
-    (method : options.integrator = .forwardEuler)
     (accepted : advance physics options h dt i u = .ok (output, summary)) :
-    output = observedStep (M := Id) .forwardEuler (fun _ _ => ()) (physics.fe dt) physics.blend u := by
-  let run := (observedStep .forwardEuler (observeStage physics options h dt i)
+    ∃ observedState,
+      (observedStep options.integrator (observeStage physics options h dt i)
+        (physics.fe dt) physics.blend u).run {} = .ok (output, observedState) := by
+  let run := (observedStep options.integrator (observeStage physics options h dt i)
     (physics.fe dt) physics.blend u).run {}
-  unfold advance at accepted
-  rw [method] at accepted
   change (do
     let (next, st) ← run
     checkState physics i "final" next
@@ -640,22 +678,28 @@ private theorem advance_fe_output {S : Type} (physics : Physics S) (options : Nu
     rcases pair with ⟨next, nextSummary⟩
     cases checked : checkState physics i "final" next <;>
       simp [result, checked, bind, Except.bind, pure, Except.pure] at accepted
-    have eqStep : output = next := accepted.1.symm
-    subst output
-    change next = physics.fe dt u
-    unfold run at result
-    rw [observedStep_eq_legacy] at result
-    change (do
-      let (_, state) ← (observeStage physics options h dt i 1 u).run {}
-      pure (physics.fe dt u, state)) = .ok (next, nextSummary) at result
-    cases observed : (observeStage physics options h dt i 1 u).run {} with
-    | error msg => simp [observed, bind, Except.bind] at result
-    | ok pair =>
-      rcases pair with ⟨ignored, state⟩
-      cases ignored
-      simp [observed, bind, Except.bind] at result
-      change Except.ok (physics.fe dt u, state) = Except.ok (next, nextSummary) at result
-      exact (congrArg Prod.fst (Except.ok.inj result)).symm
+    exact ⟨nextSummary, by simpa only [accepted.1] using result⟩
+
+/-- A successful step saves exactly the pure result and calls the observer once. -/
+theorem evolveStep_pure_callback {S : Type} (physics : Physics S) (options : NumericalOptions)
+    (plan : Plan) (h t : Float) (i : Nat) (u : Array S) (save : SavedStep S → IO Unit) :
+    (∃ msg, evolveStep physics options plan h t i u save = pure (.error msg)) ∨
+      ∃ (saved : SavedStep S) (summary : StageCfl), saved.number = i ∧ saved.input = u ∧
+        saved.output = observedStep (M := Id) options.integrator (fun _ _ => ())
+          (physics.fe saved.dt) physics.blend u ∧
+        evolveStep physics options plan h t i u save = (do
+          save saved
+          pure (.ok (saved, summary))) := by
+  unfold evolveStep
+  cases prepared : prepareSavedStep physics options plan h t i u with
+  | error msg => exact .inl ⟨msg, rfl⟩
+  | ok out =>
+    obtain ⟨state, accepted⟩ := advance_success_output physics options h out.val.1.dt i u
+      out.val.1.output out.val.2 out.property.2.2
+    have bound := @observedStep_success_output StageCfl String Float (Array S) _ options.integrator
+      (observeStage physics options h out.val.1.dt i) (physics.fe out.val.1.dt) physics.blend
+      u {} state out.val.1.output accepted
+    exact .inr ⟨out.val.1, out.val.2, out.property.1, out.property.2.1, bound, rfl⟩
 
 /-- An accepted prepared FE row contains the pure FE output and is the value passed to the callback. -/
 theorem evolveStep_fe_callback {S : Type} (physics : Physics S) (options : NumericalOptions)
@@ -667,12 +711,7 @@ theorem evolveStep_fe_callback {S : Type} (physics : Physics S) (options : Numer
         evolveStep physics options plan h t i u save = (do
           save saved
           pure (.ok (saved, summary))) := by
-  unfold evolveStep
-  cases prepared : prepareSavedStep physics options plan h t i u with
-  | error msg => exact .inl ⟨msg, rfl⟩
-  | ok out =>
-    exact .inr ⟨out.val.1, out.val.2, out.property.1, out.property.2.1,
-      advance_fe_output _ _ _ _ _ _ _ _ method out.property.2.2, rfl⟩
+  simpa only [method] using evolveStep_pure_callback physics options plan h t i u save
 
 def evolve {S : Type} (physics : Physics S) (options : NumericalOptions) (plan : Plan)
     (h : Float) (initial : Array S) (save : SavedStep S → IO Unit) :
