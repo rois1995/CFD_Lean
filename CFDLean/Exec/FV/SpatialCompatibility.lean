@@ -9,13 +9,6 @@ namespace CFDLean.Exec.FV1D.Compatibility
 
 variable {α S : Type}
 
-theorem nextOfPrevious {n : Nat} (i : Fin n) : nextIdx (prevIdx i) = i := by
-  apply Fin.ext
-  have inRange := i.isLt
-  simp only [nextIdx, prevIdx]
-  rw [Nat.mod_add_mod, show i.val + n - 1 + 1 = i.val + n by omega,
-    Nat.add_mod_right, Nat.mod_eq_of_lt inRange]
-
 private def gatheredStep (sub : S → S → S) (flux : S → S → S) (u : Array S)
     (traces : Fin u.size → S × S) (update : Fin u.size → S → S) : Array S :=
   let pairs := Vector.ofFn traces
@@ -95,64 +88,20 @@ theorem advanceGather_eq_profile (model : FV1D.Model α S) (zero : S) (valid : S
   rw [hTrace, hTrace, hTrace, hTrace, nextOfPrevious]
   rfl
 
-private theorem legacyRusanov (profile : Internal.ArithmeticProfile) (h : profile.divideCentral = true)
-    (one half left right : α) :
-    Internal.rusanovProfile profile legacyBurgers (scalarComponents α) half one left right =
-    Scalar.rusanov left right := by
-  unfold Internal.rusanovProfile
-  simp only [h, ite_true]
-  rfl
-
-private theorem liftedScalar {n : Nat} (width : Fin n → α) (one : α)
-    (reconstruct : ScalarReconstruction (Periodic1D.mesh width one)) (u : Fin n → α)
-    (stencil : Fin n → Array (Fin n)) (i : Fin n × Bool) :
-    lift (m := Periodic1D.mesh width one) legacyBurgers (scalarComponents α) reconstruct stencil
-      (Periodic1D.cellIndex width one) (Periodic1D.incidenceIndex width one) u i =
-    reconstruct u i.1 i :=
-  lift_scalar _ _ _ _ _ _ _ rfl rfl
-
-private theorem uniformStep {n : Nat} (dx one half time dt : α) (u : Fin n → α)
-    (reconstruct : ScalarReconstruction (Periodic1D.mesh (fun _ : Fin n => dx) one))
-    (stencil : Fin n → Array (Fin n)) (i : Fin n) :
-    Internal.periodicStep .uniformBurgers (fun _ => dx) one legacyBurgers (scalarComponents α)
-      reconstruct stencil half time dt u i =
-    u i + dt * (-(Scalar.rusanov (reconstruct u i (i, true)) (reconstruct u (nextIdx i) (nextIdx i, false)) -
-      Scalar.rusanov (reconstruct u (prevIdx i) (prevIdx i, true))
-        (reconstruct u (nextIdx (prevIdx i)) (nextIdx (prevIdx i), false))) / dx) := by
-  simp only [Internal.periodicStep, Internal.periodicOperator, Internal.advanceProfile, fvOperator,
-    Internal.fvResidualProfile, Internal.assemble, Periodic1D.gather_apply, transfers, facePair]
-  rw [liftedScalar, liftedScalar, liftedScalar, liftedScalar]
-  rw [legacyRusanov _ rfl, legacyRusanov _ rfl]
-  rfl
-
-
-theorem uniformBurgersFirstOrder_apply (dx dt : α) (u : Array α) (i : Fin u.size) :
-    (uniformBurgersFirstOrder dx dt u)[i.val]'(by simp [uniformBurgersFirstOrder]) =
-      u[i] + dt * (-(Scalar.rusanov u[i] u[nextIdx i] -
-        Scalar.rusanov u[prevIdx i] u[i]) / dx) := by
-  simp only [uniformBurgersFirstOrder, Array.getElem_ofFn]
-  rw [uniformStep, nextOfPrevious]
-  rfl
-
 def uniformBurgersMUSCL (limit : α → α → α) (dx dt : α) (u : Array α) : Array α :=
   Array.ofFn (Internal.periodicStep .uniformBurgers (fun _ : Fin u.size => dx) 0 legacyBurgers
     (scalarComponents α) (Internal.muscl1D .uniformBurgers limit)
     (fun i => #[prevIdx i, i, nextIdx i]) Scalar.half 0 dt (fun i => u[i]))
 
 theorem eulerStepArray_eqGeneric (dx dt : α) (u : Array α) :
-    eulerStepArray dx dt u = uniformBurgersFirstOrder dx dt u := by
-  unfold eulerStepArray uniformBurgersFirstOrder
-  congr 1
-  funext i
-  rw [uniformStep, nextOfPrevious]
-  rfl
+    eulerStepArray dx dt u = uniformBurgersFirstOrder dx dt u := rfl
 
 theorem musclEulerStepArray_eqGeneric (dx dt : α) (u : Array α) :
     musclEulerStepArray dx dt u = uniformBurgersMUSCL Scalar.minmod dx dt u := by
   unfold musclEulerStepArray uniformBurgersMUSCL
   congr 1
   funext i
-  rw [uniformStep, nextOfPrevious]
+  rw [uniformBurgersCell_eq, nextOfPrevious]
   rfl
 
 theorem limiterEulerStepArray_eqGeneric [ScalarSign α] (limiter : Limiter) (dx dt : α) (u : Array α) :
@@ -160,7 +109,7 @@ theorem limiterEulerStepArray_eqGeneric [ScalarSign α] (limiter : Limiter) (dx 
   unfold limiterEulerStepArray uniformBurgersMUSCL
   congr 1
   funext i
-  rw [uniformStep, nextOfPrevious]
+  rw [uniformBurgersCell_eq, nextOfPrevious]
   rfl
 
 private theorem gradedStep {n : Nat} (width : Fin n → α) (one half time dt : α) (u : Fin n → α)
@@ -173,8 +122,8 @@ private theorem gradedStep {n : Nat} (width : Fin n → α) (one half time dt : 
         (reconstruct u (nextIdx (prevIdx i)) (nextIdx (prevIdx i), false))) := by
   simp only [Internal.periodicStep, Internal.periodicOperator, Internal.advanceProfile, advanceFV, fvOperator,
     Internal.fvResidualProfile, Internal.assemble, Periodic1D.gather_apply, transfers, facePair]
-  rw [liftedScalar, liftedScalar, liftedScalar, liftedScalar]
-  rw [legacyRusanov _ rfl, legacyRusanov _ rfl]
+  rw [liftUnitBurgersScalar, liftUnitBurgersScalar, liftUnitBurgersScalar, liftUnitBurgersScalar]
+  rw [unitBurgersTransfer_eq _ rfl, unitBurgersTransfer_eq _ rfl]
   rfl
 
 def gradedBurgersMUSCL (limit : α → α → α) (dt : α) (w u : Array α) : Array α :=
@@ -247,14 +196,13 @@ theorem burgersStep_eqGeneric [ScalarSign α] [∀ n, OfNat α n] (r : Reconstru
   case firstOrder.explicit.forwardEuler =>
     exact @burgersNonuniformEuler_eqGeneric α _ Zero.ofOfNat0 1 _ _ _
   all_goals
-    congr 1
-    try rfl
-    funext v
-    first
-    | exact eulerStepArray_eqGeneric _ _ _
-    | exact @burgersNonuniformEuler_eqGeneric α _ Scalar.toZero 1 _ _ _
-    | exact limiterEulerStepArray_eqGeneric _ _ _ _
-    | exact nuLimiterEulerStepArray_eqGeneric _ _ _ _
-    | exact burgersWenoStep_eqGeneric _ _ _ _
+    congr 1 <;> first
+      | rfl
+      | funext v
+        first
+        | exact @burgersNonuniformEuler_eqGeneric α _ Scalar.toZero 1 _ _ _
+        | exact limiterEulerStepArray_eqGeneric _ _ _ _
+        | exact nuLimiterEulerStepArray_eqGeneric _ _ _ _
+        | exact burgersWenoStep_eqGeneric _ _ _ _
 
 end CFDLean.Exec.FV1D.Compatibility

@@ -23,14 +23,6 @@ private theorem cast_face (x y : ℚ) :
     (((x : ℝ)*x/2 + (y : ℝ)*y/2)/2 - max |(x : ℝ)| |(y : ℝ)| / 2 * (y-x))
   simp [Rat.cast_max]
 
-/-- The entire periodic array, including the wrap at index zero, commutes with the rational cast. -/
-theorem cast_step (dx dt : ℚ) (u : Array ℚ) :
-    (eulerStepArray dx dt u).map (fun q : ℚ => (q : ℝ)) =
-    eulerStepArray (dx : ℝ) (dt : ℝ) (u.map fun q : ℚ => (q : ℝ)) := by
-  apply Array.ext (by simp [eulerStepArray])
-  intro i hi hj
-  simp [eulerStepArray, cast_face]
-
 open FV1D.Compatibility in
 theorem cast_shared_step (dx dt : ℚ) (u : Array ℚ) :
     (uniformBurgersFirstOrder dx dt u).map (fun q : ℚ => (q : ℝ)) =
@@ -42,5 +34,11 @@ theorem cast_shared_step (dx dt : ℚ) (u : Array ℚ) :
   rw [Array.getElem_map, uniformBurgersFirstOrder_apply dx dt u ⟨i, iu⟩,
     uniformBurgersFirstOrder_apply _ _ _ ⟨i, im⟩]
   simp [nextIdx, prevIdx, cast_face]
+
+/-- Compatibility statement for the same rational cast. -/
+theorem cast_step (dx dt : ℚ) (u : Array ℚ) :
+    (eulerStepArray dx dt u).map (fun q : ℚ => (q : ℝ)) =
+    eulerStepArray (dx : ℝ) (dt : ℝ) (u.map fun q : ℚ => (q : ℝ)) :=
+  cast_shared_step dx dt u
 
 end CFDLean.Exec.E1

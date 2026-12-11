@@ -4,7 +4,7 @@ The second C3 retirement group covers the rational single-step checker, the
 fixed-step propagation checker and the SSPRK3 trace checker for uniform
 periodic first-order Burgers. The functional archive is the
 [reviewed C3 inventory baseline](https://github.com/rois1995/CFD_Lean/tree/443ac2714e60dd429c91709a23d1754fec04d539)
-on `develop`. The [result map](CONTRACTS-C3-Burgers-checkers-results.json)
+on `develop`. The [result map](CONTRACTS-C3-Burgers-checkers-archive-bindings.json)
 pins the relevant source, toolchain, accepted statement types and replay inputs.
 
 ## Principles compliance
@@ -34,6 +34,19 @@ Use the `sharedCheckStep_eq`, `sharedPropagationStepOK_eq`,
 and `sharedCheckTrace_eq` theorem names listed in the result map. Pin the
 intermediate revision by full commit SHA before acceptance.
 
+The comparison bindings use [the merge of the crosswalk #272](https://github.com/rois1995/CFD_Lean/tree/464754f682c4c2929496ec954adfa60fb3df1b7b),
+where both evaluators are still present. The result map pins the raw Lean types
+from that revision and treats Forward Euler plus propagation separately from
+SSPRK3. The active soundness and refinement declarations have their own
+entries. The later identity proofs over the shared implementation do not serve
+as evidence of the original comparison.
+
+The Forward Euler and propagation native replay artifacts of
+[#279](https://github.com/rois1995/CFD_Lean/actions/runs/48674252982)
+come from a checkout whose tree equals the integrated tree. They support
+that integration. The paired archive replay and the SSPRK3 runtime gates
+remain separate acceptance requirements.
+
 Both intermediate paths use the same decoder, comparison, guards and prefix
 arithmetic. The live path retains only the shared evaluator. The existing
 entry points keep their names, inputs and result meanings during the migration.
@@ -47,6 +60,13 @@ whose types name the old numerical body require an explicit catalog disposition
 before that body can leave the active package. The result map lists the first
 affected theorem pins. Extend it to every affected consumer using the Lean
 inventory before changing any existing binding.
+
+Include the legacy refinement `eulerStepArray_refines`, the crosswalk
+`eulerStepArray_eqGeneric` and the direct successor
+`uniformBurgersFirstOrder_refines`. Check the benchmark exports under
+`benchmarks/ReviewCases/E1/`, the signed E1/E1P/E1S and U3 result maps,
+`FVMain` and the audit in `benchmarks/ReviewCases/C3FVDependencyClosure.lean`
+for dependencies before deleting compatibility names.
 
 The first implementation tranche migrates the checker and observation paths.
 `FVMain` must consume the shared observations and preserve the certificate
@@ -92,3 +112,9 @@ lookup and guarantee dispatch use the active inventory.
    before accepting the migration. Keep the full retirement gate open until
    the old body, its deprecated production dispatch and its active proof
    dependencies are gone.
+
+The archived standalone SSPRK3 control checks 30 stage words, both positive
+prefix bounds and nine rejected inputs inside the original executable. The
+paired replay requires its exact success verdict and records the digest of
+that control source. The separate shared SSPRK3 replay compares complete
+structured outputs across revisions and against the independent oracle.

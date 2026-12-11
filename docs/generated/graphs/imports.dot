@@ -536,7 +536,6 @@ digraph {
   "CFDLean.Exec.E1.SSPRK3" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SSPRK3" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SSPRK3Checker" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.E1.SSPRK3Checker" -> "CFDLean.Exec.FV.IndexedPeriodicFE" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SSPRK3Checker" -> "CFDLean.Exec.FV.SSPRK3Slots" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.ShadowBurgers" -> "CFDLean.Exec.E1.RestartSoundness" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.ShadowBurgers" -> "CFDLean.Exec.E1.ShadowScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -635,8 +634,8 @@ digraph {
   "CFDLean.Exec.FV.Instances.Advection" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.AdvectionDiffusion" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Burgers" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Instances.BurgersPeriodic" -> "CFDLean.Exec.FV.IndexedPeriodicFE" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.BurgersPeriodic" -> "CFDLean.Exec.FV.Instances.Burgers" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.FV.Instances.BurgersPeriodic" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.BurgersPeriodic" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Euler" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Instances.Euler" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -687,7 +686,7 @@ digraph {
   "CFDLean.Exec.FixedMeshFixtures" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FixedMeshRefinement" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FixedMeshRefinement" -> "CFDLean.Schemes.ScalarAdvectionGeometry" [kind="import", source_layer="Exec", target_layer="Schemes"];
-  "CFDLean.Exec.Kernel" -> "CFDLean.Exec.Arithmetic" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.Kernel" -> "CFDLean.Exec.FV.Instances.BurgersPeriodic" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.LimiterKernel" -> "CFDLean.Exec.MusclKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.LimiterRefinement" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.LimiterRefinement" -> "CFDLean.Exec.MusclRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];

@@ -3135,11 +3135,6 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.E1.SSPRK3Checker" target="CFDLean.Exec.FV.IndexedPeriodicFE">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="CFDLean.Exec.E1.SSPRK3Checker" target="CFDLean.Exec.FV.SSPRK3Slots">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3630,12 +3625,12 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Instances.BurgersPeriodic" target="CFDLean.Exec.FV.Instances.Burgers">
+    <edge source="CFDLean.Exec.FV.Instances.BurgersPeriodic" target="CFDLean.Exec.FV.IndexedPeriodicFE">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Instances.BurgersPeriodic" target="CFDLean.Exec.FV.Periodic1D">
+    <edge source="CFDLean.Exec.FV.Instances.BurgersPeriodic" target="CFDLean.Exec.FV.Instances.Burgers">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3890,7 +3885,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
-    <edge source="CFDLean.Exec.Kernel" target="CFDLean.Exec.Arithmetic">
+    <edge source="CFDLean.Exec.Kernel" target="CFDLean.Exec.FV.Instances.BurgersPeriodic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>

@@ -147,8 +147,8 @@ theorem eulerStepArray_size (dx dt : ℝ) (a : Array ℝ) : (eulerStepArray dx d
 theorem axpby_size (a b : ℝ) (x y : Array ℝ) : (axpby a x b y).size = min x.size y.size := by
   simp [axpby]
 
-theorem ssprk3StepArray_size (dx dt : ℝ) (a : Array ℝ) : (ssprk3StepArray dx dt a).size = a.size := by
-  simp [ssprk3StepArray, axpby_size, eulerStepArray_size]
+theorem ssprk3StepArray_size (dx dt : ℝ) (a : Array ℝ) : (ssprk3StepArray dx dt a).size = a.size :=
+  FV1D.Compatibility.uniformBurgersSchedule_size .ssprk3 dx dt a
 
 /-! ### Diagnostics against their specifications -/
 
