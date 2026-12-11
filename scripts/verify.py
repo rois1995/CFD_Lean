@@ -375,13 +375,13 @@ C3_REMAINING_1D_SOURCES = {
     "CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean":
         "107cd5dc0de23218a58c5ac3df52080d5219f1062bce5e0e962004bac19b99e7",
     "CFDLean/Exec/FV/Periodic1D.lean":
-        "1a158a1ee0c0cf4bff4d6b4124579d5814a94000ceb032b4d5ef976be47ea9e2",
+        "ef361697302b4ed2e58103ba484596d59653cee46d3f65d69ccc46ad34475aba",
     "CFDLean/Exec/FV/SpatialCompatibility.lean":
-        "ac7e830f22eddee5b2dd5ef6f8ae9a864db7abeac305facb41d91ce1a61329ef",
+        "c40f55668a4f2f3ce5e8001fef278d3cbef8a5e7407a9844ba48c88a5453254b",
     "CFDLean/Exec/FV/TimeCompatibility.lean":
         "4f182c488597bc8052455eee82ef6f64019126bdc44685b529135231c468ba48",
     "CFDLean/Exec/FV1D.lean":
-        "5546fc87e6fe86b7027f758d5f66fd3c35119e73c212a6fd5c73adfad2465cab",
+        "fa5002adede8c927f3ec461df80be2f160b673442b00d0a7747336ffd359ac18",
     "CFDLean/Exec/FV1DUnifiedSSP.lean":
         "1a767df499f2eddda08cbb9c8293230e0ca259af414485df9b02b449c06552a4",
     "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean":
@@ -4464,6 +4464,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
     files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")
+    files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.append(ROOT / ".github/workflows/c3-periodic-stage-archive.yml")
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:

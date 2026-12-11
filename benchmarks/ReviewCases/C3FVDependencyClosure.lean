@@ -72,6 +72,16 @@ example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
       axpby Scalar.third u Scalar.twoThirds (fe (axpby Scalar.threeQuarters u Scalar.quarter (fe (fe u)))) :=
   ⟨rfl, rfl⟩
 
+open CFDLean.Exec FV1D.Compatibility in
+/-- The public uniform dispatch preserves all three previous dimension-one step formulas. -/
+example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
+    uniformBurgersSchedule .forwardEuler dx dt u = eulerStepArray dx dt u ∧
+      uniformBurgersSchedule .ssprk2 dx dt u = ssprk2StepArray dx dt u ∧
+      uniformBurgersSchedule .ssprk3 dx dt u = ssprk3StepArray dx dt u := by
+  have sameFE := funext (eulerStepArray_eqGeneric dx dt)
+  simp only [uniformBurgersSchedule, runLegacySchedule_ssprk2, runLegacySchedule_ssprk3, ← sameFE] <;>
+    exact ⟨rfl, rfl, rfl⟩
+
 run_cmd do
   let env ← getEnv
   for profile in [`CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D,

@@ -8205,7 +8205,7 @@
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="benchmarks.ReviewCases.PeriodicMUSCL" target="CFDLean.Exec.PeriodicMUSCL">
+    <edge source="benchmarks.ReviewCases.PeriodicMUSCL" target="CFDLean.Exec.FV.Periodic2DCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

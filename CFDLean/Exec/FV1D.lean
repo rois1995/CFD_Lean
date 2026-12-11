@@ -43,7 +43,8 @@ theorem firstOrderArray_eq_components [Mul α] [Div α] (M : Model α S)
       let left := old[(i.val + old.size - 1) % old.size]'(pred_mod_lt i)
       let right := old[(i.val + 1) % old.size]'(succ_mod_lt i)
       M.sub old[i] (M.scale (dt / width i) (M.sub (face M half old[i] right) (face M half left old[i])))) := by
-  unfold firstOrderArray FV.Periodic1D.advanceArray
+  unfold firstOrderArray
+  rw [FV.Periodic1D.advanceArray_eq]
   apply congrArg (Array.ofFn (n := old.size))
   funext i
   rw [FV.Periodic1D.gather_apply]

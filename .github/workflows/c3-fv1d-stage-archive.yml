@@ -1,0 +1,91 @@
+name: C3 1D stage archive replay
+
+on:
+  pull_request:
+    branches: [develop, 'feat/**']
+    paths:
+      - '.github/workflows/c3-fv1d-stage-archive.yml'
+      - 'benchmarks/FV1DDriverStageReplay.lean'
+      - 'CFDLean/Exec/FV/**'
+      - 'CFDLean/Exec/FV1D*.lean'
+      - 'CFDLean/Exec/Nonuniform*.lean'
+      - 'CFDLean/Exec/ReconstructedKernel.lean'
+      - 'FV1DDriverStages.lean'
+      - 'FV1DUnifiedDriver.lean'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c3-fv1d-stage-archive-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  archive-replay:
+    name: Compare compiled 1D stages with the archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Compare stage inputs, radii, timesteps and outputs on the frozen fixture
+        shell: bash
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          ulimit -v 16777216
+          archive="$RUNNER_TEMP/c3-fv1d-archive"
+          report="$RUNNER_TEMP/c3-fv1d-stage-results"
+          fixture=benchmarks/FV1DDriverStageReplay.lean
+          executable=.lake/build/bin/fv1dStageReplay
+          archived_revision=5fbc1b321eb94dd42f14ef58df51c842c0eb3ede
+          archived_tree=f5dc27f62da5a9b16c0a51fc4d9ac08f530b975d
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git rev-parse "$archived_revision^{tree}")" = "$archived_tree"
+          git merge-base --is-ancestor "$archived_revision" HEAD
+          git worktree add --detach "$archive" "$archived_revision"
+          mkdir -p "$report" "$archive/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
+          cmp lean-toolchain "$archive/lean-toolchain"
+          cmp lake-manifest.json "$archive/lake-manifest.json"
+          printf '%s  %s\n' 90ad7d055a548f277f3c696c1ab8ca7f48b0f58134bc948cb2375e8654944118 \
+            "$archive/$fixture" | sha256sum --check
+          git show "$CANDIDATE_SHA:$fixture" > "$report/observer.lean"
+          cmp "$fixture" "$report/observer.lean"
+          cp "$report/observer.lean" "$archive/$fixture"
+          test "$(git -C "$archive" diff --name-only)" = "$fixture"
+          compile_observer() (
+            cd "$1"
+            local label=$2
+            cmp "$fixture" "$report/observer.lean"
+            grep -Fx 'moreLeancArgs = ["-ffp-contract=off", "-fno-fast-math"]' lakefile.toml
+            lake build --wfail fv1dStageReplay
+            CFDLEAN_FV1D_STAGE_REPORT="$report/$label.json" timeout 180 "$executable"
+            {
+              git rev-parse HEAD 'HEAD^{tree}'
+              lean --version
+              cc --version
+              sha256sum lean-toolchain lake-manifest.json lakefile.toml "$fixture" "$executable" "$report/$label.json"
+            } > "$report/$label-provenance.txt"
+          )
+          compile_observer "$PWD" candidate
+          compile_observer "$archive" archive
+          cmp "$report/archive.json" "$report/candidate.json"
+      - name: Upload the exact 1D stage reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c3-fv1d-stage-archive-replay
+          path: ${{ runner.temp }}/c3-fv1d-stage-results/
+          if-no-files-found: warn

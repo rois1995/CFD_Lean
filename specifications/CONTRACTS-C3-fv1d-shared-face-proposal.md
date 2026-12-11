@@ -19,12 +19,17 @@ Use the shared periodic gather to assemble the transferred residual in the histo
 Use one periodic residual update across all three representations. A
 uniform width is a constant field. A graded width is read at the cell.
 Reconstruction computes its selected face traces before the common residual
-and update. The component identities retain the original arithmetic
+and update. The common gather stores each oriented transfer once per stage.
+The component identities retain the original arithmetic
 expressions, including the wraparound face and the order of subtraction.
 
 Periodic SSPRK2 and SSPRK3 apply the same Forward Euler update through
 the shared autonomous tableau. For graded meshes the stage widths stay
 fixed, while the traces and transfers are recomputed from that stage's
 state. The compatibility statements preserve each existing coefficient
-and the order of the blends. Retiring the public historical entry points
+and the order of the blends, including all three uniform Burgers dispatches.
+The paired compiled replay at the pinned `5fbc1b3` archive compares stage
+input words, maximum speeds and owners, and final output words for Burgers
+and Euler on both grid types, with eight reconstruction choices and all
+three integrators. Retiring the public historical entry points
 still requires the frozen statement and replay dispositions.
