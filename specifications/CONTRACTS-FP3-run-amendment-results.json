@@ -96,7 +96,31 @@
       }
     },
     "corrected_evidence_commit": "97e404869a34b5b03fdd540b0079c552e40f4816",
-    "accepted_develop_revision": null
+    "accepted_develop_revision": null,
+    "run_comparison": {
+      "workflow": 48688540026,
+      "head": "131753f8068597880ddd4bc3b939f006be1045da",
+      "artifact": 16479779869,
+      "sha256": "sha256:a2a3c55de0a9a046990051ed51714bf0f8d84fb6cdcbfc9032a876c9e9a558a0",
+      "tree": "7c2455ae1c2afc0fb07adc6fe5ebdf3a21bdc237",
+      "checkout": "1b38e60d5b68cfe3ac530e121a3c8d11ae5ec57e",
+      "job": 149667208622,
+      "log_sha256": "75c9d8efb5df0b9dd404a142fb19a9d06818dd15756ba9eeef833106429b54f1",
+      "declaration": "CFDLeanFP.BurgersFE.ssprk3_manifest_sound",
+      "kernels": [
+        "Lean paranoid",
+        "lean4lean",
+        "nanoda",
+        "con-leche",
+        "con-ron",
+        "Lean default"
+      ],
+      "sources": {
+        "fp/Challenges/FP3Run.lean": "d27ec60d6fd31605bcaac90a8cff2fd0f6edb03218233c1e0147d237f2d05839",
+        "fp/comparator/FP3-run.json": "c5b71c0cb87ccaad671ba4f6b596763869a76ec168d315e9c2f14683b25f9fcb",
+        "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean": "f71141eeccdf51764b676e7bc536f3436366c5591b491a9138832734d53de765"
+      }
+    }
   },
   "qualification": {
     "inherited_fp2_revision": "5ee4b66094dcc10b5c5025dcc8a33a9b48f02ccb",

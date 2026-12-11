@@ -3165,6 +3165,16 @@ def check_fp3_run_candidate():
     if (tested_tree != attestation["tree"]
             or attestation["replay"]["scientific_revision"] != attestation["tested"]):
         raise ValueError("The FP3 experimental native replay does not bind its compiled tree")
+    comparison = ledger["proof_evidence"]["run_comparison"]
+    comparison_bytes = json.dumps(comparison, sort_keys=True, separators=(",", ":")).encode()
+    if hashlib.sha256(comparison_bytes).hexdigest() != "27cd90f8f89191e332fe87512c600a35f95e7e6eedbab49ef6cb7b72b8d2c2ea":
+        raise ValueError("FP3-RUN independent comparison metadata differs from the attested artifact")
+    if comparison["head"] != attestation["head"] or comparison["tree"] != tested_tree:
+        raise ValueError("FP3-RUN theorem comparison and experimental replay differ in tested tree")
+    for path, digest in comparison["sources"].items():
+        if (hashlib.sha256(git_blob(comparison["head"], path)).hexdigest() != digest
+                or hashlib.sha256(read_source(path)).hexdigest() != digest):
+            raise ValueError(f"FP3-RUN independent comparison source has changed: {path}")
     if (ledger["status"] != "proposed" or
             ledger["qualification"]["fp3_implementation_revision"] is not None or
             any(r["declarations"] for r in ledger["results"])):
