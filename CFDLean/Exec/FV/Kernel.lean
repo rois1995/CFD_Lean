@@ -57,17 +57,15 @@ inductive ArithmeticProfile where
   | gradedBurgersMUSCL
   | fv1d
   | periodicBurgers2D
-  | fixedEuler2D
-  | periodicAdvection2D
   deriving DecidableEq
 
 def ArithmeticProfile.divideCentral : ArithmeticProfile → Bool
   | .uniformBurgers | .gradedBurgersMUSCL => true
-  | .canonical | .fv1d | .periodicBurgers2D | .fixedEuler2D | .periodicAdvection2D => false
+  | .canonical | .fv1d | .periodicBurgers2D => false
 
 def ArithmeticProfile.unscaledDifferences : ArithmeticProfile → Bool
   | .uniformBurgers => true
-  | .canonical | .gradedBurgersMUSCL | .fv1d | .periodicBurgers2D | .fixedEuler2D | .periodicAdvection2D => false
+  | .canonical | .gradedBurgersMUSCL | .fv1d | .periodicBurgers2D => false
 
 end Internal
 
@@ -301,7 +299,7 @@ def Internal.fvResidualProfile (profile : ArithmeticProfile) (model : Model α m
     (traces : CellField m S → m.Incidence → S) (flux : NumericalTransfer m.Area S)
     (exterior : ExteriorTrace T m S) (time : T) (u : CellField m S) : CellField m S :=
   match profile with
-  | .canonical | .periodicBurgers2D | .fixedEuler2D | .periodicAdvection2D =>
+  | .canonical | .periodicBurgers2D =>
     fvResidual model indices traces flux exterior time u
   | .uniformBurgers | .gradedBurgersMUSCL | .fv1d =>
     assemble periodicGather traces flux exterior time u
@@ -333,8 +331,7 @@ def Internal.advanceProfile [Scalar α] (profile : ArithmeticProfile)
     let residual := op.residual time u
     fun c => coordinates.pack fun k =>
       coordinates.unpack (u c) k + dt * (-coordinates.unpack (residual c) k / m.measure c)
-  | .canonical | .gradedBurgersMUSCL | .fv1d | .periodicBurgers2D | .fixedEuler2D
-  | .periodicAdvection2D => advanceFV model op time dt u
+  | .canonical | .gradedBurgersMUSCL | .fv1d | .periodicBurgers2D => advanceFV model op time dt u
 
 def blend (model : Model α m.Area S) (a : α) (left : CellField m S) (b : α)
     (right : CellField m S) : CellField m S :=

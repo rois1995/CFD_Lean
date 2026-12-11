@@ -368,6 +368,28 @@ def read_source(path):
     return (ROOT / path).read_bytes()
 
 
+C3_OBSOLETE_PROFILES_ARCHIVE = "d80361c809095542be5087878f9386144fc08729"
+C3_OBSOLETE_PROFILES_SOURCES = {
+    "CFDLean/Exec/FV/Kernel.lean":
+        "b502c8975cb324d2f32720c24b624d16c59779d19657b348fec89f1aabaad66d",
+    "CFDLean/Exec/FV/Periodic1D.lean":
+        "adad9548287a0e460866b5000f2adb6b791f10e531b14240a2bb1cb233594275",
+}
+
+
+def c3_pre_obsolete_profiles(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_OBSOLETE_PROFILES_SOURCES.get(path):
+        return git_blob(C3_OBSOLETE_PROFILES_ARCHIVE, path)
+    return active
+
+
+def check_c3_obsolete_profile_sources():
+    subprocess.run(["git", "merge-base", "--is-ancestor", C3_OBSOLETE_PROFILES_ARCHIVE, "HEAD"], check=True)
+    for path, digest in C3_OBSOLETE_PROFILES_SOURCES.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"C3 obsolete profile removal differs from its fixed source: {path}")
+
+
 C3_SHARED_GATHER_BASE = "ca567ee51ac21f4a0eaf031ffea56595dc6b2f8e"
 C3_SHARED_GATHER_SOURCES = {
     "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
@@ -387,11 +409,12 @@ C3_SHARED_GATHER_SOURCES = {
 
 def check_c3_shared_gather_sources():
     for path, digest in C3_SHARED_GATHER_SOURCES.items():
-        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_obsolete_profiles(path, read_source(path))).hexdigest() != digest:
             raise ValueError(f"C3 shared gather differs from its fixed source: {path}")
 
 
 def c3_pre_shared_gather(path, active):
+    active = c3_pre_obsolete_profiles(path, active)
     if hashlib.sha256(active).hexdigest() == C3_SHARED_GATHER_SOURCES.get(path):
         return git_blob(C3_SHARED_GATHER_BASE, path)
     return active
@@ -581,6 +604,7 @@ def check_c3_arithmetic_split():
 
 
 def c3_pre_arithmetic_split(path, active):
+    active = c3_pre_obsolete_profiles(path, active)
     if path == C3_ARITHMETIC_PATH or hashlib.sha256(active).hexdigest() != C3_ARITHMETIC_PINS.get(path):
         return active
     check_c3_arithmetic_split()
@@ -3360,6 +3384,7 @@ def check_fp2_run_scope():
 
 
 def main(record_raw_types=False):
+    check_c3_obsolete_profile_sources()
     check_c3_shared_gather_sources()
     check_c3_shared_face_sources()
     check_c3_array_retirement_sources()

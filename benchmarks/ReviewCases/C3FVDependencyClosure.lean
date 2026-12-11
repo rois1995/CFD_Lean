@@ -72,81 +72,12 @@ example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
       axpby Scalar.third u Scalar.twoThirds (fe (axpby Scalar.threeQuarters u Scalar.quarter (fe (fe u)))) :=
   ⟨rfl, rfl⟩
 
-section UnusedArithmeticProfiles
-
-open CFDLean.Exec FV
-
-variable {α S T Area : Type} [Scalar α]
-
-example :
-    FV.Internal.ArithmeticProfile.divideCentral .fixedEuler2D =
-      FV.Internal.ArithmeticProfile.divideCentral .canonical ∧
-    FV.Internal.ArithmeticProfile.divideCentral .periodicAdvection2D =
-      FV.Internal.ArithmeticProfile.divideCentral .canonical ∧
-    FV.Internal.ArithmeticProfile.unscaledDifferences .fixedEuler2D =
-      FV.Internal.ArithmeticProfile.unscaledDifferences .canonical ∧
-    FV.Internal.ArithmeticProfile.unscaledDifferences .periodicAdvection2D =
-      FV.Internal.ArithmeticProfile.unscaledDifferences .canonical :=
-  ⟨rfl, rfl, rfl, rfl⟩
-
-example (model : FV.Model α Area S) (coordinates : Components α S) (half : α) :
-    FV.Internal.rusanovProfile .fixedEuler2D model coordinates half =
-      FV.Internal.rusanovProfile .canonical model coordinates half ∧
-    FV.Internal.rusanovProfile .periodicAdvection2D model coordinates half =
-      FV.Internal.rusanovProfile .canonical model coordinates half :=
-  ⟨rfl, rfl⟩
-
-example (model : FV.Model α Area α) (physical : α → α) (project : Area → α → α) :
-    FV.Internal.rusanovScalar2DProfile .fixedEuler2D model physical project =
-      FV.Internal.rusanovScalar2DProfile .canonical model physical project ∧
-    FV.Internal.rusanovScalar2DProfile .periodicAdvection2D model physical project =
-      FV.Internal.rusanovScalar2DProfile .canonical model physical project :=
-  ⟨rfl, rfl⟩
-
-example {m : Mesh α} (model : FV.Model α m.Area S) (indices : CellIndex m)
-    (gather : (m.Face → S) → CellField m S)
-    (traces : CellField m S → m.Incidence → S) (flux : NumericalTransfer m.Area S)
-    (exterior : ExteriorTrace T m S) (time : T) (state : CellField m S) :
-    FV.Internal.fvResidualProfile .fixedEuler2D model indices gather traces flux exterior time state =
-      FV.Internal.fvResidualProfile .canonical model indices gather traces flux exterior time state ∧
-    FV.Internal.fvResidualProfile .periodicAdvection2D model indices gather traces flux exterior time state =
-      FV.Internal.fvResidualProfile .canonical model indices gather traces flux exterior time state :=
-  ⟨rfl, rfl⟩
-
-example {m : Mesh α} (model : FV.Model α m.Area S) (coordinates : Components α S)
-    (op : SemiDiscrete α (CellField m S)) (time dt : α) (state : CellField m S) :
-    FV.Internal.advanceProfile .fixedEuler2D model coordinates op time dt state =
-      FV.Internal.advanceProfile .canonical model coordinates op time dt state ∧
-    FV.Internal.advanceProfile .periodicAdvection2D model coordinates op time dt state =
-      FV.Internal.advanceProfile .canonical model coordinates op time dt state :=
-  ⟨rfl, rfl⟩
-
-example {n : Nat} (width : Fin n → α) (one : α) (model : FV.Model α α S)
-    (coordinates : Components α S) (reconstruct : ScalarReconstruction (Periodic1D.mesh width one))
-    (stencil : Fin n → Array (Fin n)) (flux : NumericalTransfer α S) (time dt : α) (state : Fin n → S) :
-    FV.Internal.advanceIndexedProfile .fixedEuler2D width one model coordinates reconstruct stencil flux time dt state =
-      FV.Internal.advanceIndexedProfile .canonical width one model coordinates reconstruct stencil flux time dt state ∧
-    FV.Internal.advanceIndexedProfile .periodicAdvection2D width one model coordinates reconstruct stencil flux time dt state =
-      FV.Internal.advanceIndexedProfile .canonical width one model coordinates reconstruct stencil flux time dt state :=
-  ⟨rfl, rfl⟩
-
-example {n : Nat} (width : Fin n → α) (one : α) (limiter : α → α → α) :
-    (FV.Internal.muscl1D .fixedEuler2D limiter : ScalarReconstruction (Periodic1D.mesh width one)) =
-      FV.Internal.muscl1D .canonical limiter ∧
-    (FV.Internal.muscl1D .periodicAdvection2D limiter : ScalarReconstruction (Periodic1D.mesh width one)) =
-      FV.Internal.muscl1D .canonical limiter :=
-  ⟨rfl, rfl⟩
-
-example {n : Nat} (width : Fin n → α) (one : α) (model : FV.Model α α S)
-    (coordinates : Components α S) (reconstruct : ScalarReconstruction (Periodic1D.mesh width one))
-    (stencil : Fin n → Array (Fin n)) (half time dt : α) (state : Fin n → S) :
-    FV.Internal.periodicStep .fixedEuler2D width one model coordinates reconstruct stencil half time dt state =
-      FV.Internal.periodicStep .canonical width one model coordinates reconstruct stencil half time dt state ∧
-    FV.Internal.periodicStep .periodicAdvection2D width one model coordinates reconstruct stencil half time dt state =
-      FV.Internal.periodicStep .canonical width one model coordinates reconstruct stencil half time dt state :=
-  ⟨rfl, rfl⟩
-
-end UnusedArithmeticProfiles
+run_cmd do
+  let env ← getEnv
+  for profile in [`CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D,
+      `CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D] do
+    if env.contains profile then
+      throwError "Retired arithmetic profile remains in the active package: {profile}"
 
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do
