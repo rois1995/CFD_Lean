@@ -368,7 +368,7 @@ def read_source(path):
     return (ROOT / path).read_bytes()
 
 
-C3_SHARED_FACE_BASE = "da73a44398897be6b138dae3f8dfa81745f4301d"
+C3_SHARED_FACE_BASE = "fd679acc9aae735808c2cf9bd4ba043dced0757b"
 C3_SHARED_FACE_SOURCES = {
     "CFDLean/Exec/EulerReconstructionRefinement.lean":
         "f7a44586b9380e3ef096c5ff3e3fb4e614e87196e72a4c4d42ec929571217887",
@@ -382,6 +382,10 @@ C3_SHARED_FACE_SOURCES = {
 
 
 def check_c3_shared_face_sources():
+    result = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                             C3_SHARED_FACE_BASE, "HEAD"], check=False)
+    if result.returncode:
+        raise ValueError("The exact C3 face predecessor must remain in the candidate history")
     for path, digest in C3_SHARED_FACE_SOURCES.items():
         if hashlib.sha256(read_source(path)).hexdigest() != digest:
             raise ValueError(f"C3 shared face differs from its fixed source: {path}")
