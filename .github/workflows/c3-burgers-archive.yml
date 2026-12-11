@@ -1,0 +1,59 @@
+name: C3 Burgers archive replay
+
+on:
+  pull_request:
+    branches: [develop, 'feat/**']
+    paths:
+      - '.github/workflows/c3-burgers-archive.yml'
+      - 'scripts/replay_c3_archived_burgers.py'
+      - 'specifications/CONTRACTS-C3-legacy-array-retirement-proposal.md'
+      - 'CFDLean/Exec/FV/Instances/BurgersPeriodic.lean'
+      - 'CFDLean/Exec/Kernel.lean'
+      - 'benchmarks/E1*Replay.lean'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c3-burgers-archive-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  archive-replay:
+    name: Compare compiled Burgers controls with the archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build the immutable archive and the candidate on the same runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          archive="$RUNNER_TEMP/c3-burgers-archive"
+          revision=$(PYTHONPATH=scripts python3 -c 'from replay_c3_archived_burgers import ARCHIVE; print(ARCHIVE)')
+          git worktree add --detach "$archive" "$revision"
+          cmp lean-toolchain "$archive/lean-toolchain"
+          cmp lake-manifest.json "$archive/lake-manifest.json"
+          mkdir -p "$archive/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
+          mapfile -t targets < <(PYTHONPATH=scripts python3 -c 'from replay_c3_archived_burgers import TARGETS; print(*TARGETS, sep=chr(10))')
+          test "${#targets[@]}" -ne 0
+          lake build --wfail "${targets[@]}"
+          (cd "$archive" && lake build --wfail "${targets[@]}" e1NativeReplay e1IntervalReplay)
+          python3 scripts/replay_c3_archived_burgers.py "$archive" "$RUNNER_TEMP/c3-burgers-results"
+      - name: Upload the native observations, timings and provenance
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c3-burgers-archive-replay
+          path: ${{ runner.temp }}/c3-burgers-results/
+          if-no-files-found: error
