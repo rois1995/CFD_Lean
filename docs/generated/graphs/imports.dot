@@ -686,7 +686,7 @@ digraph {
   "CFDLean.Exec.FixedMeshFixtures" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FixedMeshRefinement" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FixedMeshRefinement" -> "CFDLean.Schemes.ScalarAdvectionGeometry" [kind="import", source_layer="Exec", target_layer="Schemes"];
-  "CFDLean.Exec.Kernel" -> "CFDLean.Exec.Arithmetic" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.Kernel" -> "CFDLean.Exec.FV.Instances.BurgersPeriodic" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.LimiterKernel" -> "CFDLean.Exec.MusclKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.LimiterRefinement" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.LimiterRefinement" -> "CFDLean.Exec.MusclRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1515,6 +1515,7 @@ digraph {
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.DyadicEvidence" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.IndexedBalance" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.ShadowEvidence" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Verification.ContractsBurgersUniform" [kind="import", source_layer="Benchmarks", target_layer="Verification"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "FV1DUnifiedDriver" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "FV2Main" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];

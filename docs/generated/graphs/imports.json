@@ -4813,7 +4813,7 @@
     },
     {
       "source": "CFDLean.Exec.Kernel",
-      "target": "CFDLean.Exec.Arithmetic",
+      "target": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -10610,6 +10610,13 @@
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "target": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "CFDLean.Exec.FV.Indexed2DRefinement",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
