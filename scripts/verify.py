@@ -1312,6 +1312,12 @@ C3_PERIODIC_TRANSFER_SOURCES = {
     "FV2Burgers.lean": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397",
     "FV2Main.lean": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
 }
+C3_PERIODIC_FE_SOURCES = {
+    "CFDLean/Exec/FV/Periodic2DCompatibility.lean":
+        "467164505a8d7675cfa8c79a6dacfcec186e4c527c57b3b9f72314b57a91ada6",
+    "CFDLean/Exec/FV/Indexed2DRefinement.lean":
+        "f090dcc4abccaaee2f9a921402e886a1fabfd4ef64987da055ef02c0f3dd7686",
+}
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
     "CFDLean/Exec/FV/Fixed2DCompatibility.lean": "fbc7f5c6e48ba11233624a834a5b5cb176959baf97cbdb7c0e3d9fed7e71f16b",
@@ -1346,8 +1352,8 @@ def fv_materialize_live_match(path, expected, active):
 
 
 def c3_periodic_transfer_matches():
-    return all(hashlib.sha256(read_source(name)).hexdigest() == pin
-               for name, pin in C3_PERIODIC_TRANSFER_SOURCES.items())
+    pins = C3_PERIODIC_TRANSFER_SOURCES | C3_PERIODIC_FE_SOURCES
+    return all(hashlib.sha256(read_source(path)).hexdigest() == digest for path, digest in pins.items())
 
 
 def check_u2_driver_pins():

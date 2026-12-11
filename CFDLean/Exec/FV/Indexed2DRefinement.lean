@@ -88,8 +88,16 @@ theorem advectionForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v :
       (upwind (Mesh2D.PeriodicMUSCL.dotPair v)) 1 dt u) k =
       Mesh2D.PeriodicMUSCL.refStep mode h s (areaVector v) dt (read u) k := by
   dsimp only
-  rw [advectionForwardEuler_eqGeneric]
-  exact Mesh2D.PeriodicMUSCL.forwardEuler_refine mode h s v dt u k
+  rw [advectionAdvance_eqGeneric]
+  have volume : (realMesh h s).volume[cellIndex N k] = (PeriodicMesh2D.geometry h s).volume k := by
+    simpa [Mesh2D.geometry, FixedMesh.Geometry.reindex] using
+      (Mesh2D.Periodic.geometry_refines h s).1 (cellIndex N k)
+  simp only [Mesh2D.PeriodicMUSCL.read, Mesh2D.advance, Fin.getElem_fin, Vector.getElem_ofFn,
+    Mesh2D.PeriodicMUSCL.refStep, FixedMesh.step, smul_eq_mul]
+  change u[cellIndex N k] - (dt / (realMesh h s).volume[cellIndex N k]) *
+      read (Mesh2D.PeriodicMUSCL.residual mode 1 (realMesh h s) (realSeam h s) v u) k = _
+  rw [volume, Mesh2D.PeriodicMUSCL.residual_refine]
+  rfl
 
 theorem burgersForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ)
     (u : Values ℝ (N * N)) (k : Cell N) :
@@ -100,8 +108,16 @@ theorem burgersForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ)
       burgersTransfer 1 dt u) k =
       Mesh2D.PeriodicBurgers.refStep mode h s dt (read u) k := by
   dsimp only
-  rw [burgersForwardEuler_eqGeneric]
-  exact Mesh2D.PeriodicBurgers.forwardEuler_refine mode h s dt u k
+  rw [burgersAdvance_eqGeneric]
+  have volume : (realMesh h s).volume[cellIndex N k] = (PeriodicMesh2D.geometry h s).volume k := by
+    simpa [Mesh2D.geometry, FixedMesh.Geometry.reindex] using
+      (Mesh2D.Periodic.geometry_refines h s).1 (cellIndex N k)
+  simp only [Mesh2D.PeriodicMUSCL.read, Mesh2D.advance, Fin.getElem_fin, Vector.getElem_ofFn,
+    Mesh2D.PeriodicBurgers.refStep, FixedMesh.step, smul_eq_mul]
+  change u[cellIndex N k] - (dt / (realMesh h s).volume[cellIndex N k]) *
+      read (Mesh2D.PeriodicBurgers.residual mode 1 (realMesh h s) (realSeam h s) u) k = _
+  rw [volume, Mesh2D.PeriodicBurgers.residual_refine]
+  rfl
 
 private theorem read_autonomous_ssp (grid : Mesh2D.PeriodicMUSCL.Grid ℝ N)
     (topology : Indexed2D.Topology ℝ (N * N) (2 * (N * N)) 0)

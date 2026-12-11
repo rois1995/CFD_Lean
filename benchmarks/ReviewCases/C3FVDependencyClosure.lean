@@ -200,3 +200,13 @@ run_cmd
     `CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero] [
     `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith,
     `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler]
+
+run_cmd
+  requireIndependent "Shared periodic 2D FE refinements and SSP successors" [
+    `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines,
+    `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines,
+    `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,
+    `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines] [
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith]
