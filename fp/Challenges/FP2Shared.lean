@@ -47,7 +47,7 @@ theorem shared_local_words {n : Nat} (width dt : Float) (initial : Fin n → Flo
     let tracked := Array.ofFn fun i => Seen.input (initial i)
     let indexed {α : Type} [Scalar α] (dx t : α) (a : Array α) :=
       FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin a.size => dx) 0 legacyBurgers
-        (FV.scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 t (fun i => a[i])
+        (FV.scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 t (fun i => a[i]'i.isLt)
     (uniformBurgersFirstOrder (Seen.input width) (Seen.input dt) tracked).map Seen.word = uniformBurgersFirstOrder width dt old ∧
       (indexed (Seen.input width) (Seen.input dt) tracked).map Seen.word = indexed width dt old := sorry
 
@@ -59,7 +59,7 @@ theorem shared_local_finite {n : Nat} {initial : Fin n → Float} {q : Fin n →
     let fe := uniformBurgersFirstOrder (Seen.input width) (Seen.input dt) old
     let indexed := FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin old.size => Seen.input width)
       0 legacyBurgers (FV.scalarComponents Seen) FV.firstOrder (fun i => #[i]) Scalar.half 0 (Seen.input dt)
-      (fun i => old[i])
+      (fun i => old[i]'i.isLt)
     ∀ i : Fin n, (fe[i.val]?.map Seen.finite) = some true ∧ (indexed[i.val]?.map Seen.finite) = some true := sorry
 
 theorem shared_local_defect {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}

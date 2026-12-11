@@ -157,6 +157,29 @@ theorem advectionSSP_refines (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ
   exact read_autonomous_ssp _ _ (advectionModel v) rfl rfl _ _
     (fun w => funext (advectionForwardEuler_refines mode h s v dt w)) u
 
+theorem advectionSSP_invariants (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
+    (dt K : ℝ) (u : Values ℝ (N * N)) :
+    let grid := realMesh h s
+    let topology := generatedTopology N (fun n => (n : ℝ)) s
+    let seam := realSeam h s
+    let execute method := run grid topology seam (advectionModel v)
+      (reconstruct grid topology seam mode 1) (upwind (Mesh2D.PeriodicMUSCL.dotPair v)) method 1 dt
+    let constant := Vector.replicate (N * N) K
+    let integral := Mesh2D.PeriodicMUSCL.amount h s
+    (read (execute .ssprk2 constant) = (fun _ => K) ∧
+      integral (read (execute .ssprk2 u)) = integral (read u)) ∧
+    (read (execute .ssprk3 constant) = (fun _ => K) ∧
+      integral (read (execute .ssprk3 u)) = integral (read u)) := by
+  dsimp only
+  have hconstant : read (Vector.replicate (N * N) K) = fun _ => K := by
+    funext k
+    change (Vector.replicate (N * N) K)[(cellIndex N k).val] = K
+    exact Vector.getElem_replicate (cellIndex N k).isLt
+  have constantStages := advectionSSP_refines mode h s v dt (Vector.replicate (N * N) K)
+  have fieldStages := advectionSSP_refines mode h s v dt u
+  rw [constantStages.1, constantStages.2, fieldStages.1, fieldStages.2, hconstant]
+  exact Mesh2D.PeriodicMUSCL.refStep_ssp_invariants mode h s (areaVector v) dt K (read u)
+
 theorem burgersSSP_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ) (u : Values ℝ (N * N)) :
     let grid := realMesh h s
     let topology := generatedTopology N (fun n => (n : ℝ)) s
@@ -169,6 +192,32 @@ theorem burgersSSP_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ) (u : Values 
   dsimp only
   exact read_autonomous_ssp _ _ burgersModel rfl rfl _ _
     (fun w => funext (burgersForwardEuler_refines mode h s dt w)) u
+
+/-- A supplied reconstruction factor is used at every Forward Euler stage of either tableau. -/
+theorem burgersSSPWith_refines (h : 2 ≤ N) (s dt : ℝ)
+    (factors u : Values ℝ (N * N)) :
+    let grid := realMesh h s
+    let topology := generatedTopology N (fun n => (n : ℝ)) s
+    let seam := realSeam h s
+    let reconstruction := supplied grid topology seam factors.get
+    let spatial := step grid topology seam burgersModel reconstruction burgersTransfer 1 dt
+    let execute method := run grid topology seam burgersModel reconstruction burgersTransfer method 1 dt u
+    let spatialOnCells (field : Cell N → ℝ) :=
+      read (spatial (Vector.ofFn (field ∘ (cellIndex N).symm)))
+    read (execute .ssprk2) = Time.SSP.ssprk2 spatialOnCells (read u) ∧
+      read (execute .ssprk3) = Time.SSP.ssprk3 spatialOnCells (read u) := by
+  dsimp only
+  apply read_autonomous_ssp _ _ burgersModel rfl rfl
+  intro field
+  have indexed : Vector.ofFn (read field ∘ (cellIndex N).symm) = field := by
+    apply Vector.ext
+    intro i hi
+    let j : Fin (N * N) := ⟨i, hi⟩
+    change (Vector.ofFn (read field ∘ (cellIndex N).symm))[j.val] = field[j.val]
+    rw [Vector.getElem_ofFn]
+    change field.get (cellIndex N ((cellIndex N).symm j)) = field.get j
+    exact congrArg field.get ((cellIndex N).apply_symm_apply j)
+  rw [indexed]
 
 theorem burgersForwardEulerWith_zero (h : 2 ≤ N) (s dt : ℝ) (u : Values ℝ (N * N)) :
     let grid := realMesh h s
@@ -183,5 +232,17 @@ theorem burgersForwardEulerWith_zero (h : 2 ≤ N) (s dt : ℝ) (u : Values ℝ 
     change (Vector.replicate (N * N) (0 : ℝ))[k.val] = 0
     exact Vector.getElem_replicate k.isLt
   rw [factors, Reconstruction2D.supplied_zero _ _ _ (1 : ℝ) zero_mul add_zero]
+
+theorem burgersSSPWith_zero (h : 2 ≤ N) (s dt : ℝ) (u : Values ℝ (N * N))
+    (method : FV1D.TimeIntegrator) :
+    let grid := realMesh h s
+    let topology := generatedTopology N (fun n => (n : ℝ)) s
+    let seam := realSeam h s
+    let zero := Vector.replicate (N * N) (0 : ℝ)
+    run grid topology seam burgersModel (supplied grid topology seam zero.get) burgersTransfer method 1 dt u =
+      run grid topology seam burgersModel (reconstruct grid topology seam .first 1) burgersTransfer method 1 dt u := by
+  dsimp only
+  unfold run
+  rw [funext (burgersForwardEulerWith_zero h s dt)]
 
 end CFDLean.Exec.FV.Periodic2D

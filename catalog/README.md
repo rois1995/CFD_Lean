@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1033 promised theorems, grouped by layer.
+1034 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 404 | 0 | 382 | 0 | 22 |
-| **Total** | 1033 | 17 | 793 | 30 | 193 |
+| Execution | 405 | 0 | 383 | 0 | 22 |
+| **Total** | 1034 | 17 | 794 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 823 |
+| FVM | 824 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (404)
+## Execution (405)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1164,7 +1164,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.generated_metric_closed` | C1g-PER | FVM | accepted | The signed sum of the actual generated indexed area vectors vanishes at each periodic cell. |
 | `CFDLean.Exec.FV.Contracts.periodic2d_advection_balance` | C1g-PER | FVM | accepted | Periodic advection conserves weighted amount for the selected real upwind and reconstruction paths. |
 | `CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance` | C1g-PER | FVM | accepted | Periodic Burgers conserves weighted amount on the selected real Rusanov arithmetic profile. |
-| `CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch` | C1g-PER | FVM | accepted | The periodic Burgers transfer equals the arithmetic profile selected by the driver for every scalar backend. |
+| `CFDLean.Exec.FV.Instances.burgersDiagonalTransfer_apply` | C1g-PER | FVM | accepted | The periodic Burgers transfer uses the projected average physical flux minus the half-speed jump. |
 | `CFDLean.Exec.FV.Contracts.indexed_advection_boundary` | C1g-BC | FVM | accepted | The returned boundary transfer selects the owner or its own indexed exterior value according to the outward integrated speed. |
 | `CFDLean.Exec.FV.Contracts.indexed_advection_constant` | C1g-BC | FVM | accepted | Signed area closure at a cell preserves its constant mean on the full real indexed advection step with matching exterior states. |
 | `CFDLean.Exec.FV.Contracts.Certification.witness_mem` | C2m-PATH | FVM | accepted | Enumeration includes every typed witness for the selected binary64 FV1D path. |
@@ -1198,3 +1198,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_sound` | C2m-RUN | FVM | accepted | Every serialized interval row comes from the successful selected checker with its corresponding dyadic coverage. |
 | `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.serialized_sound` | C2m-RUN | FVM | accepted | Every serialized shadow row uses the actual prefix of a successful weighted L1 checker run. |
 | `CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_weighted_prefix` | C2m-RUN | FVM | accepted | At every positive Burgers prefix the exact rational weighted L1 field bounds the decoded trajectory error on the original cell count. |
+| `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines` | C3-UNIFORM | FVM | candidate | Every supported time schedule for uniform first-order Burgers refines its exact-real periodic Rusanov evolution. |

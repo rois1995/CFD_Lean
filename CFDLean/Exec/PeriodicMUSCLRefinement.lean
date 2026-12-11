@@ -362,6 +362,19 @@ private theorem refStep_constant (mode : Mode) (h : 2 ≤ N) (s : ℝ)
   exact ScalarAdvection.constant_residual a G.interfaces G.interiorArea G.boundaryArea K k
     (PeriodicMesh2D.closure h s k)
 
+theorem refStep_ssp_invariants (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : CFDLean.Vector 2)
+    (dt K : ℝ) (u : PeriodicMesh2D.Cell N → ℝ) :
+    let E := refStep mode h s a dt
+    (Time.SSP.ssprk2 E (fun _ => K) = (fun _ => K) ∧
+      amount h s (Time.SSP.ssprk2 E u) = amount h s u) ∧
+    (Time.SSP.ssprk3 E (fun _ => K) = (fun _ => K) ∧
+      amount h s (Time.SSP.ssprk3 E u) = amount h s u) := by
+  dsimp only
+  have hc := refStep_constant mode h s a dt K
+  have hm := refStep_amount mode h s a dt
+  exact ⟨⟨Time.SSP.ssprk2_fixed _ _ hc, Time.SSP.ssprk2_linear _ _ hm _⟩,
+    ⟨Time.SSP.ssprk3_fixed _ _ hc, Time.SSP.ssprk3_linear _ _ hm _⟩⟩
+
 theorem ssprk2_invariants (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ) (dt K : ℝ)
     (u : Values ℝ (N * N)) :
     read (ssprk2 mode 1 (realMesh h s) (realSeam h s) a dt (Vector.replicate (N * N) K)) =

@@ -1,0 +1,121 @@
+name: C3 periodic stage archive replay
+
+on:
+  pull_request:
+    branches: [develop, 'feat/**']
+    paths:
+      - '.github/workflows/c3-periodic-stage-archive.yml'
+      - 'scripts/compare_c3_periodic_stages.py'
+      - 'benchmarks/FV2DDriverStageReplay.lean'
+      - 'CFDLean/Exec/FV/**'
+      - 'CFDLean/Exec/Periodic*.lean'
+      - 'FV1DDriverStages.lean'
+      - 'FV2Main.lean'
+      - 'FV2Burgers.lean'
+      - 'CaseFile/**'
+      - 'cases/*2d-sine*.json'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c3-periodic-stage-archive-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  archive-replay:
+    name: Compare compiled periodic stages with the archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Record and compare native FE inputs, radii and outputs
+        shell: bash
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          archive="$RUNNER_TEMP/c3-periodic-archive"
+          report="$RUNNER_TEMP/c3-periodic-stage-results"
+          fixture=benchmarks/FV2DDriverStageReplay.lean
+          executable=.lake/build/bin/c3PeriodicStageObservation
+          archived_revision=5fbc1b321eb94dd42f14ef58df51c842c0eb3ede
+          archived_tree=f5dc27f62da5a9b16c0a51fc4d9ac08f530b975d
+          fixture_revision=96477cccaa758ae7401b0bfcd0092615269acf6d
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(git rev-parse "$archived_revision^{tree}")" = "$archived_tree"
+          git merge-base --is-ancestor "$fixture_revision" HEAD
+          git worktree add --detach "$archive" "$archived_revision"
+          mkdir -p "$report" "$archive/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
+          for path in lean-toolchain lake-manifest.json cases/{advection2d-sine-cosine,burgers2d-sine}{,-sheared}.json; do
+            cmp "$path" "$archive/$path"
+          done
+          git show "$fixture_revision:$fixture" > "$report/archive-observer.lean"
+          printf '%s  %s\n' 233b2f58c377d7d023ebedf5175ea4fde2e4b5aa803d8210a4fbf5e0ced44697 \
+            "$report/archive-observer.lean" | sha256sum --check
+          git show "$CANDIDATE_SHA:$fixture" > "$report/candidate-observer.lean"
+          cmp "$fixture" "$report/candidate-observer.lean"
+          compile_observer() (
+            cd "$1"
+            local label=$2
+            git diff --quiet
+            grep -Fx 'moreLeancArgs = ["-ffp-contract=off", "-fno-fast-math"]' lakefile.toml
+            {
+              git rev-parse HEAD 'HEAD^{tree}'
+              lean --version
+              cc --version
+              sha256sum lean-toolchain lake-manifest.json lakefile.toml FV2Main.lean "$fixture"
+              sha256sum cases/{advection2d-sine-cosine,burgers2d-sine}{,-sheared}.json
+            } > "$report/$label-provenance.txt"
+            test "$(grep -Fxc '#eval replay' "$report/$label-observer.lean")" = 1
+            test "$(grep -Fxc 'import FV2Main' "$report/$label-observer.lean")" = 1
+            test "$(grep -c '^def main ' FV2Main.lean)" = 1
+            if [[ "$label" == archive ]]; then
+              test "$(grep -Fc 'values.map fun x => x.toBits.toNat' "$report/$label-observer.lean")" = 1
+            fi
+            # The observer owns its entry point. Copy the solver module with only its CLI name changed.
+            sed 's/^def main /def c3StageSolverCLI /' FV2Main.lean > C3StageFV2Main.lean
+            sed -e 's/^import FV2Main$/import C3StageFV2Main/' \
+              -e 's/values\.map fun x => x\.toBits\.toNat/values.map fun (x : Float) => x.toBits.toNat/' \
+              -e 's/^#eval replay$/def main : IO Unit := replay/' "$report/$label-observer.lean" \
+              > benchmarks/C3PeriodicStageObservation.lean
+            cat >> lakefile.toml <<'TOML'
+
+          [[lean_lib]]
+          name = "C3StageFV2Main"
+
+          [[lean_exe]]
+          name = "c3PeriodicStageObservation"
+          srcDir = "benchmarks"
+          root = "C3PeriodicStageObservation"
+          TOML
+            lake build --wfail c3PeriodicStageObservation
+            sha256sum lakefile.toml C3StageFV2Main.lean benchmarks/C3PeriodicStageObservation.lean "$executable" \
+              >> "$report/$label-provenance.txt"
+            CFDLEAN_FV2D_STAGE_REPORT="$report/$label.json" timeout 180 "$executable"
+            (cd "$report" && sha256sum "$label.json") >> "$report/$label-provenance.txt"
+          )
+          compile_observer "$PWD" candidate
+          compile_observer "$archive" archive
+          python3 scripts/compare_c3_periodic_stages.py "$report/archive.json" "$report/candidate.json"
+      - name: Upload the complete stage reports and native provenance
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c3-periodic-stage-archive-replay
+          path: ${{ runner.temp }}/c3-periodic-stage-results/
+          if-no-files-found: error

@@ -43,7 +43,14 @@ private def radiusBits (result : FV1DDriver.Radius) : Nat ⊕ (UInt64 × Nat) :=
   | .error cell => .inl cell
   | .ok (speed, cell) => .inr (speed.toBits, cell)
 
+private def radiusJson (result : FV1DDriver.Radius) : Lean.Json :=
+  match result with
+  | .error cell => Lean.Json.mkObj [("invalid_cell", Lean.toJson cell)]
+  | .ok (speed, cell) => Lean.Json.mkObj [("speed_word", Lean.toJson speed.toBits.toNat),
+      ("owner", Lean.toJson cell)]
+
 private def replay : IO Unit := do
+  let mut records : Array Lean.Json := #[]
   let cases := ["advection2d-sine-cosine", "advection2d-sine-cosine-sheared",
     "burgers2d-sine", "burgers2d-sine-sheared"]
   for file in cases do
@@ -96,6 +103,18 @@ private def replay : IO Unit := do
             | .ssprk3 => PeriodicBurgers.ssprk3 mode 1 r.grid.mesh r.seam dt field).toArray.map Float.toBits
         unless observed == accepted do
           throw (IO.userError s!"stage replay mismatch: {file}, {spatial}, {temporal}")
+        let observations := stages.map fun (stage, values) => Lean.Json.mkObj [
+          ("stage", Lean.toJson stage),
+          ("state_words", Lean.toJson (values.map fun (x : Float) => x.toBits.toNat)),
+          ("radius", radiusJson (physics.radius values))]
+        records := records.push (Lean.Json.mkObj [
+          ("case", Lean.toJson file), ("spatial", Lean.toJson spatial), ("temporal", Lean.toJson temporal),
+          ("timestep_word", Lean.toJson dt.toBits.toNat),
+          ("output_words", Lean.toJson (observed.map UInt64.toNat)), ("stages", Lean.toJson observations)])
+  unless records.size = 36 do
+    throw (IO.userError "incomplete fv2d stage replay")
+  if let some path ← IO.getEnv "CFDLEAN_FV2D_STAGE_REPORT" then
+    IO.FS.writeFile path ((Lean.toJson records).compress ++ "\n")
   IO.println "fv2d stage replay: 36 bitwise matches"
 
 #eval replay

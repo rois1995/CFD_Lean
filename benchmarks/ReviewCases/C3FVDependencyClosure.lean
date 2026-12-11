@@ -72,6 +72,16 @@ example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
       axpby Scalar.third u Scalar.twoThirds (fe (axpby Scalar.threeQuarters u Scalar.quarter (fe (fe u)))) :=
   ⟨rfl, rfl⟩
 
+run_cmd do
+  let env ← getEnv
+  for profile in [`CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D,
+      `CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D,
+      `CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D,
+      `CFDLean.Exec.FV.Internal.rusanovScalar2DProfile,
+      `CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch] do
+    if env.contains profile then
+      throwError "Retired arithmetic profile or binding remains in the active package: {profile}"
+
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do
   let env ← getEnv
@@ -178,6 +188,14 @@ run_cmd
     `FV1DDriver.burgersPhysics_fe_eq_legacy,
     `CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch]
 
+open CFDLean.Exec FV1D.Compatibility in
+/-- Each observed native method executes the schedule named by the uniform Burgers manifest proof. -/
+example (method : FV1D.TimeIntegrator) (dx dt : Float) (u : Array Float) :
+    let physics := FV1DDriver.burgersPhysics .firstOrder (.uniform dx) u.size
+    FV1DDriver.observedStep (M := Id) method (fun _ _ => ()) (physics.fe dt) physics.blend u =
+      uniformBurgersSchedule method dx dt u :=
+  FV1DDriver.burgersPhysics_firstOrder_observed method dx dt u
+
 run_cmd
   requireIndependent "Uniform Burgers FE and autonomous SSP successors" [
     `CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule,
@@ -187,6 +205,13 @@ run_cmd
     `CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_sum] [
     `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk2StepArray, `CFDLean.Exec.ssprk3StepArray,
     `CFDLean.Exec.FV1D.burgers, `CFDLean.Exec.FV1D.burgersStep, `CFDLean.Exec.FV1D.face]
+
+run_cmd
+  requireIndependent "Projected periodic Burgers transfer" [
+    `CFDLean.Exec.FV.Instances.burgersDiagonalTransfer,
+    `CFDLean.Exec.FV.Instances.burgersDiagonalTransfer_apply,
+    `CFDLean.Exec.FV.Periodic2D.burgersTransfer] [
+    `CFDLean.Exec.FV.Internal.rusanovScalar2DProfile]
 
 run_cmd
   requireIndependent "Shared periodic 2D SSP refinement" [
@@ -210,3 +235,21 @@ run_cmd
     `CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler,
     `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler,
     `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith]
+
+run_cmd
+  requireIndependent "Shared periodic 2D SSP refinement" [
+    `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,
+    `CFDLean.Exec.FV.Periodic2D.advectionSSP_invariants,
+    `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines] [
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2, `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2, `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3]
+
+run_cmd
+  requireIndependent "Shared tableaux for supplied factors and their zero reduction" [
+    `CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero,
+    `CFDLean.Exec.FV.Periodic2D.burgersSSPWith_zero,
+    `CFDLean.Exec.FV.Periodic2D.burgersSSPWith_refines] [
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler]

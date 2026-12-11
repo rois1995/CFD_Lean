@@ -1,0 +1,136 @@
+{
+  "status": "archive comparison and retirement pending",
+  "archive_revision": "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede",
+  "archive_tree": "f5dc27f62da5a9b16c0a51fc4d9ac08f530b975d",
+  "legacy_stage_replay": "benchmarks/FV2DDriverStageReplay.lean",
+  "bindings": [
+    {
+      "result_map": "specifications/MD-muscl-exec-results.json",
+      "id": "MD-MUSCL-X-E",
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler_refine",
+      "raw_type_sha256": "9b83fb28f71a807233781aebd0500c2be56bb833ff23fb9848187bfc952512bf",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines",
+      "method": "forwardEuler"
+    },
+    {
+      "result_map": "specifications/MD-muscl-exec-results.json",
+      "id": "MD-MUSCL-X-S",
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_refine",
+      "raw_type_sha256": "9b2f7d24f4a289eea1358aa98990df251d4566454d19131f066ebebbad8f5c43",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines",
+      "method": "ssprk2"
+    },
+    {
+      "result_map": "specifications/MD-muscl-exec-results.json",
+      "id": "MD-MUSCL-X-S",
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_refine",
+      "raw_type_sha256": "477f19f448041fe21988d1f651e75c6098347c21b931f519e0cfb2d7225d1e37",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines",
+      "method": "ssprk3"
+    },
+    {
+      "result_map": "specifications/MD-muscl-exec-results.json",
+      "id": "MD-MUSCL-X-S",
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_invariants",
+      "raw_type_sha256": "66f74cd8761880ce018bb1c24312bb0d7992f57a24d774823602b5926fe7ed11",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.advectionSSP_invariants",
+      "method": "ssprk2"
+    },
+    {
+      "result_map": "specifications/MD-muscl-exec-results.json",
+      "id": "MD-MUSCL-X-S",
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_invariants",
+      "raw_type_sha256": "408f1529549e1a21777e045502bf9333a79f7616cc3857e3a89ede1093a05f4f",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.advectionSSP_invariants",
+      "method": "ssprk3"
+    },
+    {
+      "result_map": "specifications/MD-burgers-2d-results.json",
+      "id": "MD-BURGERS-2D-E",
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler_refine",
+      "raw_type_sha256": "2e279581db8c2878b3128b1a761f5d2b092a8fc8d50ba72f776cffba1a02cde9",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines",
+      "method": "forwardEuler"
+    },
+    {
+      "result_map": "specifications/MD-burgers-2d-results.json",
+      "id": "MD-BURGERS-2D-S",
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine",
+      "raw_type_sha256": "5c4fd4aa81cbcc353a6cf274eab8e20818fb4427a09f7dbd9e1907715f827c6d",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersSSP_refines",
+      "method": "ssprk2"
+    },
+    {
+      "result_map": "specifications/MD-burgers-2d-results.json",
+      "id": "MD-BURGERS-2D-S",
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine",
+      "raw_type_sha256": "e26e3b930c0de403014d23340e6a3bd41d23247250b2ee2d609258a005b09035",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersSSP_refines",
+      "method": "ssprk3"
+    },
+    {
+      "result_map": "specifications/MD-burgers-2d-results.json",
+      "id": "MD-BURGERS-2D-Z",
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith_zero",
+      "raw_type_sha256": "a26de02df69944bdd02577a3bdf9e9e0933db6fa2f8aed4dd423706c44778fa5",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero",
+      "method": "forwardEuler"
+    },
+    {
+      "result_map": "specifications/MD-burgers-2d-results.json",
+      "id": "MD-BURGERS-2D-Z",
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicBurgers.sspWith_zero",
+      "raw_type_sha256": "317712ea6263474cde5e4e44537194667bdaa2e4b7a01208336c9215522bd003",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_zero",
+      "method": "ssprk2 and ssprk3"
+    },
+    {
+      "result_map": "specifications/KERNEL-UNIFY-U2-results.json",
+      "id": "KU2-E",
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.advectionSSPRK2_eqGeneric",
+      "raw_type_sha256": "28ab58c3ed49530149a33c0446bf36fbb3e20eaa2ee2ae716d65a96cd49a9698",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines",
+      "method": "ssprk2"
+    },
+    {
+      "result_map": "specifications/KERNEL-UNIFY-U2-results.json",
+      "id": "KU2-E",
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.advectionSSPRK3_eqGeneric",
+      "raw_type_sha256": "f7a649a2dbcf23c0fa3eee73d3de213b301ce89ede2e8db8910000bd7a5b9fbe",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines",
+      "method": "ssprk3"
+    },
+    {
+      "result_map": "specifications/KERNEL-UNIFY-U2-results.json",
+      "id": "KU2-E",
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK2_eqGeneric",
+      "raw_type_sha256": "3739d8ab57b0a8211589fa2a8f764fccd0b3e2af4280110974ddb11a17e41233",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersSSP_refines",
+      "method": "ssprk2"
+    },
+    {
+      "result_map": "specifications/KERNEL-UNIFY-U2-results.json",
+      "id": "KU2-E",
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK3_eqGeneric",
+      "raw_type_sha256": "9957ff5d32ac4b9a6637f34502d39068ffb6076404e98a2fc091166f140c65c2",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersSSP_refines",
+      "method": "ssprk3"
+    },
+    {
+      "result_map": "specifications/KERNEL-UNIFY-U2-results.json",
+      "id": "KU2-E",
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK2With_eqGeneric",
+      "raw_type_sha256": "fb1f40a8e4ec3b12bc41e00c650c1276ac8e9861df0ff61dd0c87fe385dfc8b9",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_refines",
+      "method": "ssprk2"
+    },
+    {
+      "result_map": "specifications/KERNEL-UNIFY-U2-results.json",
+      "id": "KU2-E",
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK3With_eqGeneric",
+      "raw_type_sha256": "602517801017f10edffa424185b3d3bc48b75dd4d03157ff652f59304095683c",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_refines",
+      "method": "ssprk3"
+    }
+  ]
+}

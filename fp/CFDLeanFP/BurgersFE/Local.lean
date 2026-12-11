@@ -316,7 +316,7 @@ theorem shared_local_words {n : Nat} (width dt : Float) (initial : Fin n → Flo
     let tracked := Array.ofFn fun i => Seen.input (initial i)
     let indexed {α : Type} [Scalar α] (dx t : α) (a : Array α) :=
       FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin a.size => dx) 0 legacyBurgers
-        (FV.scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 t (fun i => a[i])
+        (FV.scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 t (fun i => a[i]'i.isLt)
     (uniformBurgersFirstOrder (Seen.input width) (Seen.input dt) tracked).map Seen.word = uniformBurgersFirstOrder width dt old ∧
       (indexed (Seen.input width) (Seen.input dt) tracked).map Seen.word = indexed width dt old := by
   intro old tracked indexed
@@ -333,7 +333,7 @@ theorem shared_local_finite {n : Nat} {initial : Fin n → Float} {q : Fin n →
     let fe := uniformBurgersFirstOrder (Seen.input width) (Seen.input dt) old
     let indexed := FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin old.size => Seen.input width)
       0 legacyBurgers (FV.scalarComponents Seen) FV.firstOrder (fun i => #[i]) Scalar.half 0 (Seen.input dt)
-      (fun i => old[i])
+      (fun i => old[i]'i.isLt)
     ∀ i : Fin n, (fe[i.val]?.map Seen.finite) = some true ∧ (indexed[i.val]?.map Seen.finite) = some true := by
   intro old fe indexed i
   have eqn : indexed = fe := indexed_fe _ _ _
@@ -369,8 +369,8 @@ theorem local_words {n : Nat} (width dt : Float) (initial : Fin n → Float) :
       FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin a.size => dx) 0 legacyBurgers
         (FV.scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 t (fun i => a[i])
     (eulerStepArray (Seen.input width) (Seen.input dt) tracked).map Seen.word = eulerStepArray width dt old ∧
-      (indexed (Seen.input width) (Seen.input dt) tracked).map Seen.word = indexed width dt old :=
-  shared_local_words width dt initial
+      (indexed (Seen.input width) (Seen.input dt) tracked).map Seen.word = indexed width dt old := by
+  exact shared_local_words width dt initial
 
 /-- Compatibility statement for the archived FP2 finite-flag comparison. -/
 theorem local_finite {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}
@@ -382,8 +382,8 @@ theorem local_finite {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}
     let indexed := FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin old.size => Seen.input width)
       0 legacyBurgers (FV.scalarComponents Seen) FV.firstOrder (fun i => #[i]) Scalar.half 0 (Seen.input dt)
       (fun i => old[i])
-    ∀ i : Fin n, (fe[i.val]?.map Seen.finite) = some true ∧ (indexed[i.val]?.map Seen.finite) = some true :=
-  shared_local_finite decoded bounds w time mt positive safe
+    ∀ i : Fin n, (fe[i.val]?.map Seen.finite) = some true ∧ (indexed[i.val]?.map Seen.finite) = some true := by
+  exact shared_local_finite decoded bounds w time mt positive safe
 
 /-- Compatibility statement for the archived FP2 exact reference. -/
 theorem local_defect {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}

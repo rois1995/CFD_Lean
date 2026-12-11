@@ -36,6 +36,13 @@ The compiled archive comparison runs the shared FE, propagation, SSPRK3, dyadic 
 
 The six paired outputs compare complete parsed JSON records, including ordered words, exact rational bounds and rejection controls. Per-case checker timings are removed before the comparison and stored separately. The immutable archive replay allows 900 seconds per executable. The candidate replay keeps 180 seconds per executable and the production restart gate keeps 60 seconds.
 
+The manifest keeps the E0-S refinement identifier. For uniform first-order Burgers it publishes the exact statement of the shared schedule refinement under C3-UNIFORM. The refinement covers Forward Euler, SSPRK2 and SSPRK3. The signed original E0 statements remain reproducible under their original bindings.
+
 ## FP2 successor claims
 
 Compare the legacy statements at the original pinned revision and their three shared successors with independent challenges. The new statements prove exact word projection for the instrumented shared kernel, finite operations feeding every output, and a bound on each native word relative to the real shared step. The independent challenge also binds the real shared operator to the mathematical Rusanov step, and the production trajectory proof uses that binding and the shared error claim. The original FP2 names and comparator remain until the successor claims and the replay against the archived build are accepted.
+
+The new shared FP2 statements supply the `Fin` index proof directly for
+each array read. Lean can then elaborate the original FP2 compatibility
+statements with their own archived proof declarations, as required by the
+exact statement comparator.
