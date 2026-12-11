@@ -20,15 +20,13 @@ The remaining archival step needs live shared statements and independent compari
 
 ## Live dyadic Burgers enclosure proofs
 
-Use the shared uniform Burgers schedule in both the direct checker and its
-exact-reference adapter. Prove the Forward Euler enclosure from the shared
-cell update, then compose it through the two SSPRK3 blends with the accepted
-coefficients. The old enclosure statements keep their signed types during
-this checkpoint as historical references. The
-dependency audit checks the active checkers, adapter soundness and shared
-enclosures for references to the original Forward Euler and SSPRK3 names.
-The existing replay compares the same native words, exact bounds and
-rejection indices against the archived checkers.
+The dyadic scalar layer supplies the interval arithmetic and collection proofs
+used by the shared Forward Euler and SSPRK3 enclosure relations. The signed
+legacy enclosure theorems retain their original types and derive their results
+from those shared relations. The dependency audit requires the direct checker,
+adapter and their shared proof closures to exclude the signed legacy
+enclosures and array steps. The original checker, step equality and archived
+replay still compare the legacy and shared transitions on their existing scope.
 
 ## Accepted statement dispositions
 

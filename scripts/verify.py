@@ -373,10 +373,10 @@ C3_E1M_ARCHIVE_REVISION = "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede"
 C3_E1M_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1m-archive-bindings.json"
 C3_E1M_ARCHIVED_CONTROL = "benchmarks/E1LimiterReplay.lean"
 C3_REMAINING_1D_SOURCES = {
-    "CFDLean/Exec/E1/IntervalTrajectory.lean":
-        "86cb14c7a6988c65df6bba234837f802cb705fe2b351e686f0865142a60360f8",
-    "CFDLean/Exec/E1/SharedInterval.lean":
-        "2d3bd5ac2eaecae9639694df4b0f6324f1055d4a1527cdac189c2e884ad5decb",
+    "CFDLean/Exec/E1/DyadicRelation.lean":
+        "5ac7bd2c8d7d6195627338140afd594965f52f14d884c2e51562ddb99789b28f",
+    "CFDLean/Exec/E1/IntervalKernel.lean":
+        "fbe0341461b46437c96af85f10931b81f7bb60102a54ffc65d31a4a8c2654248",
     "CFDLean/Exec/E1/Limiter.lean":
         "57216d6748c4a626c00de80def5dfeaf38b8e234808ee3dd440864f07a69bf6b",
     "CFDLean/Exec/E1/LimiterChecker.lean":
@@ -601,6 +601,7 @@ def check_c3_array_retirement_sources():
             raise ValueError(f"C3 shared FP2 proof differs from its fixed source: {path}")
     for path, digest in C3_ARRAY_RETIREMENT_SOURCES.items():
         active = c3_pre_fp2_shared(path, fp3_run_pre_candidate(path, read_source(path)))
+        active = c3_pre_remaining_1d(path, active)
         active = c3_pre_indexed_uniform(path, c3_pre_shared_face(path, active))
         if hashlib.sha256(active).hexdigest() != digest:
             raise ValueError(f"C3 uniform array retirement differs from its fixed source: {path}")

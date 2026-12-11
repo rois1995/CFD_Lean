@@ -1,4 +1,4 @@
-import CFDLean.Exec.E1.IntervalKernel
+import CFDLean.Exec.E1.IntervalScalar
 
 namespace CFDLean.Exec.E1.Interval
 

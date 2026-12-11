@@ -284,6 +284,12 @@
       <data key="node_module">CFDLean.Exec.E1.IntervalQualification</data>
       <data key="node_path">CFDLean/Exec/E1/IntervalQualification.lean</data>
     </node>
+    <node id="CFDLean.Exec.E1.IntervalScalar">
+      <data key="node_label">CFDLean.Exec.E1.IntervalScalar</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.E1.IntervalScalar</data>
+      <data key="node_path">CFDLean/Exec/E1/IntervalScalar.lean</data>
+    </node>
     <node id="CFDLean.Exec.E1.IntervalTrajectory">
       <data key="node_label">CFDLean.Exec.E1.IntervalTrajectory</data>
       <data key="node_layer">Exec</data>
@@ -2927,7 +2933,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.E1.DyadicRelation" target="CFDLean.Exec.E1.IntervalKernel">
+    <edge source="CFDLean.Exec.E1.DyadicRelation" target="CFDLean.Exec.E1.IntervalScalar">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -2962,17 +2968,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.E1.IntervalKernel" target="CFDLean.Exec.E1.DyadicInterval">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="CFDLean.Exec.E1.IntervalKernel" target="CFDLean.Exec.LimiterKernel">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="CFDLean.Exec.E1.IntervalKernel" target="CFDLean.Exec.RealScalar">
+    <edge source="CFDLean.Exec.E1.IntervalKernel" target="CFDLean.Exec.E1.BurgersIntervalRelation">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3012,7 +3008,22 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.E1.IntervalTrajectory" target="CFDLean.Exec.E1.BurgersIntervalRelation">
+    <edge source="CFDLean.Exec.E1.IntervalScalar" target="CFDLean.Exec.E1.DyadicInterval">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.IntervalScalar" target="CFDLean.Exec.LimiterKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.IntervalScalar" target="CFDLean.Exec.RealScalar">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.IntervalTrajectory" target="CFDLean.Exec.E1.IntervalKernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
