@@ -1,10 +1,17 @@
 import Lean
 import FV2Main
+import FV1DUnifiedDriver
 import CFDLean.Exec.FV.Contracts.IndexedBalance
+import CFDLean.Exec.FV.Indexed2DRefinement
 import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.E1.SharedStep
 import CFDLean.Exec.E1.SharedPropagation
 import CFDLean.Exec.E1.SharedSSPRK3
+import CFDLean.Exec.E1.RestartSoundness
+import CFDLean.Exec.E1.ShadowBurgers
+import CFDLean.Exec.FV.Contracts.DyadicEvidence
+import CFDLean.Verification.ContractsBurgersUniform
+import CFDLean.Exec.FV.Contracts.ShadowEvidence
 
 open Lean Elab Command
 
@@ -26,6 +33,21 @@ example {α : Type} [Scalar α] :
     FV.Periodic2D.burgersModel (α := α) = FV.Instances.burgersDiagonal ∧
       FV.Periodic2D.burgersTransfer (α := α) = FV.Instances.burgersDiagonalTransfer :=
   ⟨rfl, rfl⟩
+
+open CFDLean.Exec in
+example {α : Type} [Scalar α] :
+    (FV1D.Compatibility.legacyBurgers : FV.Model α α α) =
+      FV1D.Compatibility.unitModel FV1D.burgers 0 (fun _ => true) := rfl
+
+open CFDLean.Exec in
+-- Keep the compiled-model equality available here until the legacy array bodies are archived.
+example (m : E1.Interval.Method) (dx dt : Float) (u : Array Float) :
+    E1.Restart.nativeStages m dx dt u = match m with
+      | .forwardEuler => #[eulerStepArray dx dt u]
+      | .ssprk3 => (FV.ssprk3Slots (0 : Float) (eulerStepArray dx dt) axpby u).toArray := by
+  have step_eq : E1.Interval.Method.sharedStep .forwardEuler dx dt = eulerStepArray dx dt :=
+    funext (E1.Interval.Method.sharedStep_eq .forwardEuler dx dt)
+  cases m <;> simp only [E1.Restart.nativeStages, step_eq]
 
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do
@@ -89,3 +111,79 @@ run_cmd
     `CFDLean.Exec.E1.SSPRK3.observe, `CFDLean.Exec.E1.SSPRK3.checkTrace,
     `CFDLean.Exec.E1.SSPRK3.step_words, `CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound] [
     `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray]
+
+run_cmd
+  requireIndependent "Euler dyadic certificate binding to the observed native driver" [
+    `CFDLean.Exec.FV.Contracts.Certification.euler_native_dispatch] [
+    `CFDLean.Exec.FV1D.face, `CFDLean.Exec.FV1D.stepArray]
+
+run_cmd
+  requireIndependent "Burgers one-dimensional model and native spatial stages" [
+    `CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder,
+    `CFDLean.Exec.FV1D.Compatibility.uniformBurgersMUSCL,
+    `CFDLean.Exec.FV1D.Compatibility.gradedBurgersMUSCL,
+    `CFDLean.Exec.FV1D.Compatibility.burgersWenoProfile,
+    `CFDLean.Exec.FV1D.Compatibility.burgersFirstOrderProfile,
+    `FV1DDriver.burgersPhysics] [
+    `CFDLean.Exec.FV1D.burgers, `CFDLean.Exec.FV1D.face, `CFDLean.Exec.FV1D.stepArray]
+
+run_cmd
+  requireIndependent "Common dyadic and shadow Burgers discrete trajectory" [
+    `CFDLean.Exec.FV.Contracts.Certification.firstOrder_reference,
+    `CFDLean.Exec.FV.Contracts.Certification.decoded_shadow_reference,
+    `CFDLean.Exec.FV.Contracts.Certification.firstOrder_weighted_prefix] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray]
+
+run_cmd
+  requireIndependent "Burgers shadow restart checker and trajectory soundness" [
+    `CFDLean.Exec.E1.Restart.nativeStages, `CFDLean.Exec.E1.Restart.cast_ratStep,
+    `CFDLean.Exec.E1.Restart.checkRestart, `CFDLean.Exec.E1.Restart.checkRestart_sound] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgers]
+
+run_cmd
+  requireIndependent "Fixed-grid Burgers shadow checker and soundness" [
+    `CFDLean.Exec.E1.Shadow.check, `CFDLean.Exec.E1.Shadow.check_sound] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgers]
+
+run_cmd
+  requireIndependent "Burgers observation binding to the native driver and shadow record" [
+    `FV1DDriver.burgersPhysics_fe_eq_profile, `FV1DDriver.burgersPhysics_firstOrder_observed,
+    `CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch,
+    `CFDLean.Exec.FV.Contracts.Certification.reconstructed_output] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgers,
+    `CFDLean.Exec.FV1D.burgersStep, `FV1DDriver.burgersPhysics_step_eq_legacy,
+    `FV1DDriver.burgersPhysics_fe_eq_legacy,
+    `CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch]
+
+run_cmd
+  requireIndependent "Uniform Burgers FE and autonomous SSP successors" [
+    `CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule,
+    `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines,
+    `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_size,
+    `CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable,
+    `CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_sum] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk2StepArray, `CFDLean.Exec.ssprk3StepArray,
+    `CFDLean.Exec.FV1D.burgers, `CFDLean.Exec.FV1D.burgersStep, `CFDLean.Exec.FV1D.face]
+
+run_cmd
+  requireIndependent "Shared periodic 2D SSP refinement" [
+    `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,
+    `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines] [
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2, `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2, `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3]
+
+run_cmd
+  requireIndependent "Shared supplied-factor zero reduction" [
+    `CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero] [
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler]
+
+run_cmd
+  requireIndependent "Shared periodic 2D FE refinements and SSP successors" [
+    `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines,
+    `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines,
+    `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,
+    `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines] [
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith]

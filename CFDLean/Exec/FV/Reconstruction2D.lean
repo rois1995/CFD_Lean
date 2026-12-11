@@ -57,6 +57,14 @@ def supplied (grid : Grid α N) (topology : Indexed2D.Topology α (N * N) (2 * (
     ScalarReconstruction (Indexed2D.mesh grid topology) :=
   reconstructWith grid topology seam (fun _ cell _ => factor cell)
 
+/-- Zero supplied factors select the cell mean when the scalar operations respect zero. -/
+theorem supplied_zero (grid : Grid α N) (topology : Indexed2D.Topology α (N * N) (2 * (N * N)) 0)
+    (seam : Mesh2D.Periodic.SeamData α N) (one : α)
+    (zeroMul : ∀ a : α, 0 * a = 0) (addZero : ∀ a : α, a + 0 = a) :
+    supplied grid topology seam (fun _ => 0) = reconstruct grid topology seam .first one := by
+  funext values cell side
+  simp only [supplied, reconstruct, reconstructWith, firstOrder, scalePair, dotPair, zeroMul, addZero]
+
 /-- Include both gradient sample cells and all limiter cells in the variable-map stencil. -/
 def stencilCells (seam : Mesh2D.Periodic.SeamData α N) (i : Fin (N * N)) : Array (Fin (N * N)) :=
   let points := seam.samples[i]

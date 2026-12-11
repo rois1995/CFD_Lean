@@ -1,0 +1,27 @@
+# CONTRACTS C3 · Retire the periodic array step reference bodies
+
+This tranche covers the remaining original Burgers array functions `eulerStepArray`, `ssprk2StepArray` and `ssprk3StepArray`. The current files that mention them include the signed E0 challenges, their exact-real refinements, E1 historical replays, the older dyadic interval reference and the FP2 local word proof. Freeze the archive revision once the live replacement proofs and equality crosswalk are both present in an integrated revision.
+
+## Principles compliance
+
+Apply principles 2, 7 through 12, 14 and 18. Retain the scalar arithmetic and stencil conventions used by the shared runtime. Keep the original signed statements, comparator and native observations in an immutable checkout. Prove the new live statements from the shared finite-volume operator and the existing mathematical Burgers definitions. The archived results remain reproducible there with their original theorem names and raw types.
+
+## Shared arithmetic boundary
+
+Extract `Scalar`, its instance priorities and binary64 instance, the scalar Burgers operations `Scalar.burgersFlux` and `Scalar.rusanov`, periodic index bounds `succ_mod_lt` and `pred_mod_lt`, and the array utilities `axpby`, `run`, `sumArray`, `maxArray`, `minArray` and `totalVariationArray`. The two Burgers operations remain the common scalar flux and numerical transfer used by uniform and MUSCL paths. Keep the names and bodies byte-identical across the move. The shared kernel and tableau import that layer. The historical SSP dispatch imports the three legacy step definitions explicitly. The current spatial and autonomous compatibility modules still import that dispatch for their historical comparison theorems. Before the retirement checkpoint, split the shared FE and autonomous schedule into modules whose imports exclude those comparison bodies. This extraction checkpoint changes only the arithmetic and array declarations, their affected imports, and the audited E0 module bindings. Preserve the accepted periodic arithmetic profile and test the Float words before and after the extraction.
+
+The extraction checkpoint keeps the legacy step declarations present. It moves only the shared scalar and array declarations and replaces the imports that need only those declarations. Verify each physical file against its candidate digest before resolving historical source checks against the exact predecessor. Run the existing trusted challenge and pin checks, then compare the Euler checker executable closure with the frozen digest for the archival replay. The full qualification uses the hosted compiled replay to verify the native words and bound outputs at the new module layout.
+
+## Accepted statement dispositions
+
+- Preserve the original E0 contracts and human sign-off at their original statement and trusted challenge revisions. Record the archive revisions and original raw type digest per migrated declaration. Keep the existing signed references available from the active catalogue as historical evidence.
+- Publish the live shared Burgers FE, SSPRK2 and SSPRK3 real refinements and the bounds, conservation and all-prefix certificates that depend on them. Preserve the quantifiers and guarantee coverage. The replacement hypotheses may be weaker and the conclusions may be stronger. Any claim that moves from the live catalogue to the archive needs a named disposition, the reason and a reviewed amendment before the live binding can be removed. The crosswalk proves the exact statement relationship before archival without changing signed raw statements.
+- Rebind the FP2 and FP3 native word and defect theorems to the actual compiled shared FE and autonomous SSPRK3 bodies. Audit all arithmetic operations before attributing finiteness to any additional operation. FP2 covers Forward Euler and FP3 covers SSPRK3. The SSPRK2 real refinement and available runtime evidence keep their own existing contract scope.
+- For dyadic intervals, replace the older uniform Burgers exact-reference expressions with the shared operator and tableau, then prove the same decoded-input, timestep and all-prefix error statement from the live checker. The archived path keeps its original exact-reference definitions and replay range.
+- Preserve E1 raw word, rejection and trajectory semantics. Compare the archived E1 FE, propagation, SSPRK3, dyadic and shadow controls against the live checker using the same trace words, limits and failure indices.
+
+## Qualification
+
+Use the accepted Lean toolchain and dependency manifests for the archived and live checkouts. Build each archived executable from its attested source. Record tested trees, binary digests, controls and full parsed outputs. Compare accepted bounds, failed stages and exact rejection reasons. Rerun the affected native cost cases with frozen gates and the applicable independent arithmetic comparators on the same live revision.
+
+Before deleting the old definitions, record every direct and transitive consumer and classify each as live, migrated, or historical. The live proof, runtime, native compiler-replacement and ordinary Lake build dependency graph must reach zero retired bodies. Compare normalized bodies so the deletion cannot be achieved by renaming a duplicate. The ordinary package publishes shared operations and the archive registry. Historical programs are built from the immutable checkout.

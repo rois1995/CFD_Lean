@@ -8,11 +8,8 @@ open E1.Interval FV1D
 
 theorem firstOrder_reference {n : Nat} [NeZero n] (m : Method) (dx dt : ℚ)
     (u : Fin n → ℝ) :
-    sharedBurgersExact m dx dt (Array.ofFn u) = Array.ofFn (E1.Restart.realStep m dx dt u) := by
-  rw [sharedBurgersExact, Method.sharedStep_eq]
-  cases m
-  · exact (represents_iff_eq_ofFn _ _).mp (eulerStepArray_refines _ _ (represents_ofFn _))
-  · exact (represents_iff_eq_ofFn _ _).mp (ssprk3StepArray_refines _ _ (represents_ofFn _))
+    sharedBurgersExact m dx dt (Array.ofFn u) = Array.ofFn (E1.Restart.realStep m dx dt u) :=
+  E1.Restart.sharedExact_eq m dx dt u
 
 /-- The shadow and interval references follow the same decoded timestep schedule at every prefix. -/
 theorem firstOrder_prefix_reference {n : Nat} [NeZero n] (m : Method) (dx : ℚ)
@@ -57,8 +54,8 @@ theorem firstOrder_native_dispatch (m : Method) (p : Nat) (dx : Float) (x : ℚ)
       FV1DDriver.observedStep (M := Id) m.eulerIntegrator (fun _ _ => ())
         ((FV1DDriver.burgersPhysics .firstOrder (.uniform dx) u.size).fe dt)
         (FV1DDriver.burgersPhysics .firstOrder (.uniform dx) u.size).blend u := by
-  rw [FV1DDriver.burgersPhysics_step_eq_legacy]
-  exact firstOrder_step_dispatch m dx dt u
+  rw [FV1DDriver.burgersPhysics_firstOrder_observed]
+  cases m <;> rfl
 
 theorem muscl_real_dispatch (l : Limiter) (t : TimeIntegrator) (x dt : ℚ) (u : Array ℝ) :
     sharedMusclExact l t x dt u = burgersStep (.muscl l) t (.uniform (x : ℝ)) (dt : ℝ) u :=
@@ -94,9 +91,13 @@ theorem euler_native_dispatch (m : Method) (params : EulerParameters Float) (exa
         ((FV1DDriver.eulerPhysics .firstOrder (.uniform params.dx) (unpackEuler words).size params.gamma valid).fe dt)
         (FV1DDriver.eulerPhysics .firstOrder (.uniform params.dx) (unpackEuler words).size params.gamma valid).blend
         (unpackEuler words)) := by
-  rw [FV1DDriver.eulerPhysics_step_eq_legacy]
-  simp only [sharedEulerAdapter, sharedEulerStep_eq]
-  rw [firstOrderEuler_valid_irrelevant _ _ _ _ _ (fun _ => true) valid]
+  rw [FV1DDriver.eulerPhysics_firstOrder_observed]
+  change packEuler (sharedEulerStep m params.dx params.gamma Float.sqrt dt (unpackEuler words)) =
+    packEuler (FV1D.Compatibility.runLegacySchedule m.eulerIntegrator
+      (sharedEulerFE params.dx params.gamma Float.sqrt valid dt) eulerBlend (unpackEuler words))
+  rw [show sharedEulerFE params.dx params.gamma Float.sqrt valid dt =
+      sharedEulerFE params.dx params.gamma Float.sqrt (fun _ => true) dt from funext (sharedEulerFE_valid _ _ _ _ _)]
+  rfl
 
 /-- Execute the chosen interval checker on the recorded words. The fixed-grid shadow
 family has its own checker and yields no dyadic verdict. -/

@@ -88,8 +88,16 @@ theorem advectionForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v :
       (upwind (Mesh2D.PeriodicMUSCL.dotPair v)) 1 dt u) k =
       Mesh2D.PeriodicMUSCL.refStep mode h s (areaVector v) dt (read u) k := by
   dsimp only
-  rw [advectionForwardEuler_eqGeneric]
-  exact Mesh2D.PeriodicMUSCL.forwardEuler_refine mode h s v dt u k
+  rw [advectionAdvance_eqGeneric]
+  have volume : (realMesh h s).volume[cellIndex N k] = (PeriodicMesh2D.geometry h s).volume k := by
+    simpa [Mesh2D.geometry, FixedMesh.Geometry.reindex] using
+      (Mesh2D.Periodic.geometry_refines h s).1 (cellIndex N k)
+  simp only [Mesh2D.PeriodicMUSCL.read, Mesh2D.advance, Fin.getElem_fin, Vector.getElem_ofFn,
+    Mesh2D.PeriodicMUSCL.refStep, FixedMesh.step, smul_eq_mul]
+  change u[cellIndex N k] - (dt / (realMesh h s).volume[cellIndex N k]) *
+      read (Mesh2D.PeriodicMUSCL.residual mode 1 (realMesh h s) (realSeam h s) v u) k = _
+  rw [volume, Mesh2D.PeriodicMUSCL.residual_refine]
+  rfl
 
 theorem burgersForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ)
     (u : Values ℝ (N * N)) (k : Cell N) :
@@ -100,8 +108,40 @@ theorem burgersForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ)
       burgersTransfer 1 dt u) k =
       Mesh2D.PeriodicBurgers.refStep mode h s dt (read u) k := by
   dsimp only
-  rw [burgersForwardEuler_eqGeneric]
-  exact Mesh2D.PeriodicBurgers.forwardEuler_refine mode h s dt u k
+  rw [burgersAdvance_eqGeneric]
+  have volume : (realMesh h s).volume[cellIndex N k] = (PeriodicMesh2D.geometry h s).volume k := by
+    simpa [Mesh2D.geometry, FixedMesh.Geometry.reindex] using
+      (Mesh2D.Periodic.geometry_refines h s).1 (cellIndex N k)
+  simp only [Mesh2D.PeriodicMUSCL.read, Mesh2D.advance, Fin.getElem_fin, Vector.getElem_ofFn,
+    Mesh2D.PeriodicBurgers.refStep, FixedMesh.step, smul_eq_mul]
+  change u[cellIndex N k] - (dt / (realMesh h s).volume[cellIndex N k]) *
+      read (Mesh2D.PeriodicBurgers.residual mode 1 (realMesh h s) (realSeam h s) u) k = _
+  rw [volume, Mesh2D.PeriodicBurgers.residual_refine]
+  rfl
+
+private theorem read_autonomous_ssp (grid : Mesh2D.PeriodicMUSCL.Grid ℝ N)
+    (topology : Indexed2D.Topology ℝ (N * N) (2 * (N * N)) 0)
+    (model : Model ℝ (Area ℝ) ℝ) (add : model.add = (· + ·)) (scale : model.scale = (· * ·))
+    (step : Values ℝ (N * N) → Values ℝ (N * N)) (reference : (Cell N → ℝ) → Cell N → ℝ)
+    (refines : ∀ w, read (step w) = reference (read w)) (u : Values ℝ (N * N)) :
+    let mix := fun a (l : Values ℝ (N * N)) b (r : Values ℝ (N * N)) =>
+      Vector.ofFn (FV.blend (m := Indexed2D.mesh grid topology) model a l.get b r.get)
+    read (FV1D.Compatibility.runLegacySchedule .ssprk2 step mix u) = Time.SSP.ssprk2 reference (read u) ∧
+      read (FV1D.Compatibility.runLegacySchedule .ssprk3 step mix u) = Time.SSP.ssprk3 reference (read u) := by
+  intro mix
+  have mixReading (a b : ℝ) (p q : Values ℝ (N * N)) :
+      read (mix a p b q) = a • read p + b • read q := by
+    funext k
+    let i := cellIndex N k
+    change (mix a p b q)[i.val] = a * p[i.val] + b * q[i.val]
+    simp only [mix, Vector.getElem_ofFn, FV.blend, add, scale]
+    rfl
+  constructor
+  · change read (mix Scalar.half u Scalar.half (step (step u))) = _
+    simp only [mixReading, refines, Time.SSP.ssprk2, Scalar.half]
+  · change read (mix Scalar.third u Scalar.twoThirds
+      (step (mix Scalar.threeQuarters u Scalar.quarter (step (step u))))) = _
+    simp only [mixReading, refines, Time.SSP.ssprk3, Scalar.third, Scalar.twoThirds, Scalar.threeQuarters, Scalar.quarter]
 
 theorem advectionSSP_refines (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
     (dt : ℝ) (u : Values ℝ (N * N)) :
@@ -114,11 +154,8 @@ theorem advectionSSP_refines (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ
     read (execute .ssprk2) = Time.SSP.ssprk2 exactFE (read u) ∧
       read (execute .ssprk3) = Time.SSP.ssprk3 exactFE (read u) := by
   dsimp only
-  constructor
-  · rw [advectionSSPRK2_eqGeneric]
-    exact Mesh2D.PeriodicMUSCL.ssprk2_refine mode h s v dt u
-  · rw [advectionSSPRK3_eqGeneric]
-    exact Mesh2D.PeriodicMUSCL.ssprk3_refine mode h s v dt u
+  exact read_autonomous_ssp _ _ (advectionModel v) rfl rfl _ _
+    (fun w => funext (advectionForwardEuler_refines mode h s v dt w)) u
 
 theorem burgersSSP_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ) (u : Values ℝ (N * N)) :
     let grid := realMesh h s
@@ -130,11 +167,8 @@ theorem burgersSSP_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ) (u : Values 
     read (execute .ssprk2) = Time.SSP.ssprk2 exactFE (read u) ∧
       read (execute .ssprk3) = Time.SSP.ssprk3 exactFE (read u) := by
   dsimp only
-  constructor
-  · rw [burgersSSPRK2_eqGeneric]
-    exact Mesh2D.PeriodicBurgers.ssprk2_refine mode h s dt u
-  · rw [burgersSSPRK3_eqGeneric]
-    exact Mesh2D.PeriodicBurgers.ssprk3_refine mode h s dt u
+  exact read_autonomous_ssp _ _ burgersModel rfl rfl _ _
+    (fun w => funext (burgersForwardEuler_refines mode h s dt w)) u
 
 theorem burgersForwardEulerWith_zero (h : 2 ≤ N) (s dt : ℝ) (u : Values ℝ (N * N)) :
     let grid := realMesh h s
@@ -144,7 +178,10 @@ theorem burgersForwardEulerWith_zero (h : 2 ≤ N) (s dt : ℝ) (u : Values ℝ 
     step grid topology seam burgersModel (supplied grid topology seam zero.get) burgersTransfer 1 dt u =
       step grid topology seam burgersModel (reconstruct grid topology seam .first 1) burgersTransfer 1 dt u := by
   dsimp only
-  rw [burgersForwardEulerWith_eqGeneric, burgersForwardEuler_eqGeneric,
-    Mesh2D.PeriodicBurgers.forwardEulerWith_zero]
+  have factors : (Vector.replicate (N * N) (0 : ℝ)).get = fun _ => 0 := by
+    funext k
+    change (Vector.replicate (N * N) (0 : ℝ))[k.val] = 0
+    exact Vector.getElem_replicate k.isLt
+  rw [factors, Reconstruction2D.supplied_zero _ _ _ (1 : ℝ) zero_mul add_zero]
 
 end CFDLean.Exec.FV.Periodic2D

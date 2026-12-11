@@ -27,9 +27,7 @@ private theorem sharedExactTrajectory_refines {n : ℕ} [NeZero n] (dx : ℝ)
   induction k with
   | zero => exact represents_ofFn initial
   | succ k ih =>
-    exact axpby_refines _ _ ih (uniformBurgersFirstOrder_refines dx (dt k)
-      (axpby_refines _ _ ih (uniformBurgersFirstOrder_refines dx (dt k)
-        (uniformBurgersFirstOrder_refines dx (dt k) ih))))
+    exact uniformBurgersSSPRK3_refines dx (dt k) ih
 
 /-- Transport accepted trace observations and prefix bounds to the shared SSPRK3 tableau. -/
 theorem checkTrace_shared_sound {dx radius : Float} {initial : Array Float} {count : ℕ}
