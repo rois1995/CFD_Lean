@@ -386,10 +386,12 @@ C3_REMAINING_1D_SOURCES = {
         "4f182c488597bc8052455eee82ef6f64019126bdc44685b529135231c468ba48",
     "CFDLean/Exec/FV1D.lean":
         "fa5002adede8c927f3ec461df80be2f160b673442b00d0a7747336ffd359ac18",
+    "CFDLean/Exec/FV1DControls.lean":
+        "a690c54c772206f6da110b963ac8ca3689520bd46873e1abf235aaf4fe9e92d7",
     "CFDLean/Exec/FV1DUnifiedSSP.lean":
         "1a767df499f2eddda08cbb9c8293230e0ca259af414485df9b02b449c06552a4",
     "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean":
-        "7c0edf7e3e6b0f0f9dde5ead29b8bf89bedf894c563f1ccb87b8932066587fa8",
+        "a66d0d7b96f348f92a9f028e045ea2783e17ee354ad5df9bb7f32491dc135174",
     "CFDLean/Exec/NonuniformControls.lean":
         "dc377f0aadee695f247f95f82b38e9a56d5349895fde63400dd6827c4b4af0d3",
     "CFDLean/Exec/NonuniformKernel.lean":
