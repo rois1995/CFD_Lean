@@ -54,8 +54,8 @@ def qualify(baseline, candidate, folder):
     for model, mesh, steps, gate, repetitions in (
         ("euler", "triangles", 1, 1.05, 8), ("euler", "triangles", 2, 0.80, 1),
         ("euler", "patch", 1, 1.05, 8), ("euler", "patch", 2, 0.80, 1),
-        ("euler", "grid16", 2, 1.05, 1), ("scalar", "triangles", 1, 1.05, 8),
-        ("scalar", "patch", 1, 1.05, 8), ("euler", "triangles", 4, None, 1),
+        ("euler", "grid16", 2, 1.05, 1), ("scalar", "triangles", 1, 1.05, 32),
+        ("scalar", "patch", 1, 1.05, 32), ("euler", "triangles", 4, None, 1),
         ("euler", "patch", 4, None, 1), ("euler", "grid16", 4, None, 1),
     ):
         fixture = "fixed-euler-grid16" if mesh == "grid16" else f"fixed-{model}-{mesh}"
@@ -80,17 +80,32 @@ def qualify(baseline, candidate, folder):
         if prior != observed or reference_output != output:
             raise ValueError(f"{path}: baseline and candidate results differ")
 
-        def batch(binary):
-            return sum(run(binary, path)[0] for _ in range(repetitions))
-
         old, new = [], []
-        for i in range(6):
-            if i % 2:
-                new.append(batch(candidate))
-                old.append(batch(baseline))
-            else:
-                old.append(batch(baseline))
-                new.append(batch(candidate))
+        if model == "scalar":
+            # Pair short samples at the invocation level so that a scalar timing
+            # block cannot put all baseline runs before a runner load change.
+            for i in range(12):
+                old_total, new_total = 0, 0
+                for j in range(repetitions):
+                    if (i + j) % 2:
+                        new_total += run(candidate, path)[0]
+                        old_total += run(baseline, path)[0]
+                    else:
+                        old_total += run(baseline, path)[0]
+                        new_total += run(candidate, path)[0]
+                old.append(old_total)
+                new.append(new_total)
+        else:
+            def batch(binary):
+                return sum(run(binary, path)[0] for _ in range(repetitions))
+
+            for i in range(6):
+                if i % 2:
+                    new.append(batch(candidate))
+                    old.append(batch(baseline))
+                else:
+                    old.append(batch(baseline))
+                    new.append(batch(candidate))
         ratio = median(new) / median(old)
         passes.append(ratio <= gate)
         print(json.dumps(dict(case=path.name, repetitions=repetitions, baseline_ns=old, candidate_ns=new,
