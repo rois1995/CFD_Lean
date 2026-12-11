@@ -1091,6 +1091,7 @@ digraph {
   "CFDLean.Verification.ContractsC1Euler" -> "CFDLean.Exec.FV.Contracts.Euler" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1SSP" -> "CFDLean.Exec.FV.Contracts.SSP" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1bTVD" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsC1bTVD" -> "CFDLean.Exec.E1.Limiter" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1bTVD" -> "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1bTraces" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1bTraces" -> "CFDLean.Exec.FV.Contracts.EulerMinmodTraces" [kind="import", source_layer="Verification", target_layer="Exec"];
