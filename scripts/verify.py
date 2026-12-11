@@ -370,6 +370,10 @@ def read_source(path):
 
 C3_REMAINING_1D_BASE = "0389ed875b310b6584c01e0f1f31204bd7614154"
 C3_REMAINING_1D_SOURCES = {
+    "CFDLean/Exec/E1/Limiter.lean":
+        "841150ddc88819bf32f3c599f402a3297a20cfb91bb1c9c40efbe8af6d4a9d71",
+    "CFDLean/Exec/E1/SharedLimiter.lean":
+        "aa26c302636f16e173d374221b2ba187926876a22c1a687cc22cb5aede2995e1",
     "CFDLean/Exec/EulerReconstructionRefinement.lean":
         "4ed5c05ad5e321e09093aa11f310c5fd97e14ee30d02022c00493df15d40fd5c",
     "CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean":
@@ -414,7 +418,7 @@ def c3_pre_remaining_1d(path, active):
 def check_c3_remaining_1d_sources():
     for path, digest in C3_REMAINING_1D_SOURCES.items():
         if hashlib.sha256(read_source(path)).hexdigest() != digest:
-            raise ValueError(f"C3 remaining 1D gather or schedule differs from its fixed source: {path}")
+            raise ValueError(f"C3 1D migration differs from its fixed source: {path}")
 
 
 C3_OBSOLETE_PROFILES_ARCHIVE = "d80361c809095542be5087878f9386144fc08729"

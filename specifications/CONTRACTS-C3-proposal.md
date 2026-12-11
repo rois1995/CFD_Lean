@@ -19,6 +19,15 @@ Start with the [U4 disposition](../reviews/KERNEL-UNIFY/U4-Acceptance.md#ku4-c-d
 | Indexed 2D Euler reference | The independent oriented `Euler2D` flux still depends on `FV1D.face`. Follow the cross-dimension dependency through `Fixed2DCompatibility` and the accepted flux refinements before archiving the old transfer. |
 | Arithmetic profiles | Inventory every active and proof-only use of `ArithmeticProfile` in 1D and 2D. Migrate profiles individually. A mathematically equal rearrangement that changes Float words needs an explicit compatibility disposition and fresh native evidence for the changed order. |
 
+## C3-E1M shared limiter proof
+
+Prove the active uniform Burgers limiter check directly from the binary64
+word equality, the generic per-cell budget and a cast of the shared MUSCL
+trace and update. Keep the existing accepted checker statement and the
+operation order. The closure audit rejects a call to the superseded
+checker or its whole-step cast. Retain the old checker and paired replay at
+this stage to qualify the direct proof before the archival change.
+
 ## C3-E1E claims and hypotheses
 
 For the uniform first-order Euler FE and SSPRK3 scope already supported by the production checker, derive its existing accepted verdict theorem from the shared adapter and the generic checker soundness. Preserve the word and coefficient binding, CFL and positivity premises, exact discrete reference, norm and covered prefixes. Retain the successful and rejected outputs and performance obligations at the current scope.

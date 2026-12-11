@@ -25,7 +25,7 @@ private theorem cast_two : ((Scalar.two : ℚ) : ℝ) = (Scalar.two : ℝ) := by
   change ((2 : ℚ) : ℝ) = 2
   norm_num
 
-private theorem cast_slope (L : Limiter) (a b : ℚ) :
+theorem cast_limiterSlope (L : Limiter) (a b : ℚ) :
     ((limiterSlope L a b : ℚ) : ℝ) = limiterSlope L (a : ℝ) (b : ℝ) := by
   cases L <;>
     simp [limiterSlope, Scalar.maxmodSame, Scalar.minmod, Scalar.min, cast_max, cast_two,
@@ -40,7 +40,7 @@ theorem cast_rusanov (x y : ℚ) :
 private theorem cast_limSlopeAt (L : Limiter) (u : Array ℚ) (i : Fin u.size) :
     ((limSlopeAt L u i : ℚ) : ℝ) =
       limSlopeAt L (u.map fun q : ℚ => (q : ℝ)) ⟨i.val, by simp⟩ := by
-  simp [limSlopeAt, nextIdx, prevIdx, cast_slope]
+  simp [limSlopeAt, nextIdx, prevIdx, cast_limiterSlope]
 
 private theorem cast_limFacePlus (L : Limiter) (u : Array ℚ) (i : Fin u.size) :
     ((limFacePlus L u i : ℚ) : ℝ) =
