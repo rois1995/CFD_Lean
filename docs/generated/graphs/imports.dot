@@ -532,6 +532,7 @@ digraph {
   "CFDLean.Exec.E1.SSPRK3" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SSPRK3" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SSPRK3Checker" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.SSPRK3Checker" -> "CFDLean.Exec.FV.IndexedPeriodicFE" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SSPRK3Checker" -> "CFDLean.Exec.FV.SSPRK3Slots" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.ShadowBurgers" -> "CFDLean.Exec.E1.RestartSoundness" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.ShadowBurgers" -> "CFDLean.Exec.E1.ShadowScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
