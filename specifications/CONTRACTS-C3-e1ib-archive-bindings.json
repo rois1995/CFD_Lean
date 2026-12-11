@@ -13,7 +13,8 @@
     "lakefile.toml": "ea982be2b67474c1e1bcccb0c5bda513337cb06ff0e2e40131f85bc2538b0832",
     "scripts/replay_e1_shared_interval.py": "6a84dc3773425aeb90a9d27d7e3068755c6d22cb35e2b5687311a3050fc5557f",
     "scripts/replay_u5_e1ib.py": "0c1592189bbb15cc9d0aa0b0f72d3b1502399ed356068516b83defdf6b1e53fa",
-    "scripts/check_c3_euler_profile_closure.py": "e7446aeffbd045b3bc39d385f0dc335fb6ba04b5635c00c8286f1a19ce826ac5"
+    "scripts/check_c3_euler_profile_closure.py": "e7446aeffbd045b3bc39d385f0dc335fb6ba04b5635c00c8286f1a19ce826ac5",
+    ".github/workflows/lean-verification.yml": "fcaff73304032fb7b1f3eaf1252c388616b536e79d37b7c77029e59599322ba0"
   },
   "qualification": "evidence/E1/u3-shared-interval-burgers-native-replay.json",
   "qualification_sha256": "84cc24569e70ee9ed62b2fd0321548cc70c649d7035d842206a30cf44ae06abf",

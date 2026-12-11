@@ -373,9 +373,10 @@ C3_E1M_ARCHIVE_REVISION = "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede"
 C3_E1M_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1m-archive-bindings.json"
 C3_E1M_ARCHIVED_CONTROL = "benchmarks/E1LimiterReplay.lean"
 C3_E1IB_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1ib-archive-bindings.json"
-C3_E1IB_ARCHIVE_BINDINGS_SHA256 = "441b9398c2ea5559d156d09b4e43e3bfd1cf9c4ea67f0f6af255cb3ffa424d9e"
+C3_E1IB_ARCHIVE_BINDINGS_SHA256 = "30edf641f59bb13e02f6a0e82d852325b884f005d174712342c5707a02117718"
 C3_E1IB_ARCHIVED_ONLY = {"CFDLean/Exec/E1/IntervalKernel.lean", "benchmarks/E1IntervalReplay.lean"}
 C3_E1IB_LIVE_SOURCES = {
+    ".github/workflows/lean-verification.yml": "e31bc6cfe2f8ba16640b06f94beb40dac8084863510f34cd0bfa4a63197b4589",
     "scripts/check_c3_euler_profile_closure.py": "5a55e98b10b7b2bf2785b733714da032712d0bd2aef939c2b55c6b190581f042",
     ".github/actions/certificate-replay/action.yml": "2a5714a8afa6de911496cb0e76eb0b417b50e1dfe2cfe0f1aa7af28f80dc03ef",
     "CFDLean/Exec/E1/IntervalTrajectory.lean": "3b2b233abd64863648ba10af745f62d3ac3afb827335c608435887a3694cab40",
