@@ -38,7 +38,7 @@ private theorem eulerForwardEuler_eq (r : ReconstructionOption ℝ) (mesh : Mesh
     dsimp only [realEulerForwardEuler]
     cases mesh with
     | uniform dx =>
-      unfold eulerForwardEuler
+      change stepArray (euler 1 Scalar.two γ Scalar.abs Real.sqrt Scalar.max) Scalar.half dx dt u = _
       rw [stepArray_eq_components]
       apply congrArg Array.ofFn
       funext i

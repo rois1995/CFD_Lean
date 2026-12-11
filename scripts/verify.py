@@ -371,7 +371,7 @@ def read_source(path):
 C3_OBSOLETE_PROFILES_ARCHIVE = "d80361c809095542be5087878f9386144fc08729"
 C3_OBSOLETE_PROFILES_SOURCES = {
     "CFDLean/Exec/FV/Kernel.lean":
-        "b0c71b031e0820145903630aa5c1ea77f85562241e8335217842a3e434a9636c",
+        "13574110d444a84d2d9206e28ef79b637665574c4c8a1ef4f966116cc58ae7c1",
     "CFDLean/Exec/FV/Periodic1D.lean":
         "3b252f1a55f5845b93051dbe135fb25d30961be7a958408eacee7332d71b2cf9",
 }
@@ -393,9 +393,9 @@ def check_c3_obsolete_profile_sources():
 C3_SHARED_GATHER_BASE = "ca567ee51ac21f4a0eaf031ffea56595dc6b2f8e"
 C3_SHARED_GATHER_SOURCES = {
     "CFDLean/Exec/FV1DControls.lean":
-        "d9e5c25acb929777b1814362e870699e30b6fa258b6cf31665870a552114386a",
+        "a690c54c772206f6da110b963ac8ca3689520bd46873e1abf235aaf4fe9e92d7",
     "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean":
-        "73ca114245cf1c78014c79481d4e855fb8be9a0c4b63442641f2e61221c089f9",
+        "7d117421e57bc8703c590a14b3ee50e9ba289a4502044b1488a33cf784c2c407",
     "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
         "9da6a73a1524335cd2aa999a603ca884da92fc1134c0999952438c4995a01e77",
     "CFDLean/Exec/FV/Periodic1D.lean":
@@ -1331,7 +1331,7 @@ FV_MATERIALIZE_BASE = "e0834eff1d0cee6e33f6b0fe566702376b15e5d7"
 C3_PERIODIC_TRANSFER_SOURCES = {
     "CFDLean/Exec/PeriodicBurgers.lean": "a416a2bb7c4650a1420566dd08fab60d8390e11c304ddbacfbf17fdd52836d64",
     "CFDLean/Exec/PeriodicBurgersRefinement.lean": "989ae25f02c3bdc301689d9bb81de47d590d988c166713865cb1390fcfa61142",
-    "CFDLean/Exec/FV/Instances/Burgers.lean": "9fd744fe44e7a6b3e3ba5f2bad6ac99e77c4e8d09a62de46aced2df016f891de",
+    "CFDLean/Exec/FV/Instances/Burgers.lean": "1815ce2366c5c6c3787c4ed87e8a4dc4d9e73ce91db4903dc01bc4cc77ac68fe",
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean": "018906a453ccefbed1eabdd5f9aa81818fa59811a5051c5deeb9abe464789796",
     "FV2Burgers.lean": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397",
     "FV2Main.lean": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
@@ -2566,7 +2566,8 @@ def c3_pre_archive(path, active):
         # The second version also uploads the exact closure delta before applying the same gates.
         if not separator or hashlib.sha256(job).hexdigest() not in {
                 "f9dd471463dcb75872fadfb9376cf713f23f9f6a6409a0f7eeb94894c7d88d84",
-                "014aad263a7284b52f364baa96e4e1d937db0a07c337636815a7b0aa9dbf7898"}:
+                "014aad263a7284b52f364baa96e4e1d937db0a07c337636815a7b0aa9dbf7898",
+                "065244008f50c332e29b30a3198ae51ecf84399fc5885a66e397aef5f4860c94"}:
             raise ValueError("C3 archived Euler workflow differs from its reviewed bytes")
         return prefix + separator + git_blob(FP2_NATIVE_SOURCE, path).partition(milestone)[2]
     if path == ".github/actions/certificate-replay/action.yml":
@@ -2668,6 +2669,27 @@ def c3_archive_results():
         if read_source(path) != git_blob(C3_ARCHIVE_FREEZE, path):
             raise ValueError(f"C3 Euler archival freeze changed: {path}")
     return json.loads(read_source(C3_ARCHIVE_RESULTS))
+
+
+def check_c3_euler_profile_scope(archive):
+    scope = "specifications/CONTRACTS-C3-euler-profile-closure-bindings.json"
+    data = read_source(scope)
+    if hashlib.sha256(data).hexdigest() != "df4bfb71e64afcb5fa4b44c4cf1bb00eea9e29f1a5a10c170defc087169c2956":
+        raise ValueError("C3 Euler profile closure differs from the frozen source disposition")
+    binding = json.loads(data)
+    historical = archive["executable_closure"]
+    if (binding["archive_revision"] != archive["archives"]["functional"]["revision"]
+            or binding["historical_sha256"] != historical["historical_sha256"]
+            or binding["archive_constant_count"] != historical["constants"]):
+        raise ValueError("C3 Euler profile closure differs from the accepted archived checker")
+    for path, key in (("benchmarks/ReviewCases/C3EulerFV1DOperations.lean", "operations_sha256"),
+                      ("scripts/check_c3_euler_profile_closure.py", "validator_sha256")):
+        if hashlib.sha256(read_source(path)).hexdigest() != binding[key]:
+            raise ValueError(f"C3 Euler profile qualification source differs from its pin: {path}")
+    observation = binding["observation"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{observation['checkout']}^{{tree}}"], text=True).strip()
+    if tree != observation["tree"]:
+        raise ValueError("C3 Euler closure diagnostic differs from its observed checkout")
 
 
 C3_PROJECTED_BURGERS_RESULTS = "specifications/CONTRACTS-C3-projected-burgers-disposition.json"
@@ -2822,6 +2844,7 @@ def check_c3_burgers_checker_bindings(rows):
 
 def check_c3_archive_bindings(indices, rows):
     archive = c3_archive_results()
+    check_c3_euler_profile_scope(archive)
     retired_suffixes = tuple(".CFDLean.Exec.E1.Interval." + name for name in C3_EULER_RETIRED_NAMES)
     for name in rows:
         if ("." + name).endswith(retired_suffixes):
@@ -4374,6 +4397,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
+    files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")
     files.append(ROOT / ".github/workflows/c3-periodic-stage-archive.yml")
     files.extend((ROOT / "cases").glob("*.json"))

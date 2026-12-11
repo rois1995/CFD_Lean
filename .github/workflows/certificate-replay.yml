@@ -290,6 +290,8 @@ jobs:
             CFDLean/Exec/FV1DUnifiedSSP.lean FVMain.lean \
             benchmarks/U4EulerCost.lean benchmarks/E1SharedEulerIntervalReplay.lean \
             benchmarks/ReviewCases/C3EulerClosure.lean benchmarks/ReviewCases/c3_euler_archive_controls.json \
+            benchmarks/ReviewCases/C3EulerFV1DOperations.lean scripts/check_c3_euler_profile_closure.py \
+            specifications/CONTRACTS-C3-euler-profile-closure-bindings.json \
             specifications/CONTRACTS-C3-E1E-archival-results.json scripts/replay_c3_archived_euler.py \
             scripts/replay_e1e_cost.py; then
             exit 0
@@ -314,6 +316,7 @@ jobs:
           historical="$RUNNER_TEMP/e1e-functional-archive"
           report="$RUNNER_TEMP/e1e-paired-cost"
           map="$GITHUB_WORKSPACE/specifications/CONTRACTS-C3-E1E-archival-results.json"
+          profile_binding="$GITHUB_WORKSPACE/specifications/CONTRACTS-C3-euler-profile-closure-bindings.json"
           audit="$GITHUB_WORKSPACE/benchmarks/ReviewCases/C3EulerClosure.lean"
           archive="$GITHUB_WORKSPACE/evidence/E1/u4-helpers-e1e-native-replay.json"
           executable=".lake/build/bin/u4EulerCost"
@@ -386,9 +389,19 @@ jobs:
             "$RUNNER_TEMP/e1e-archive-expressions" "$RUNNER_TEMP/e1e-live-expressions" \
             > "$report/executable-closure.diff" || test "$?" -eq 1
           check_sha256 "$(jq -er '.executable_closure.historical_sha256' "$map")" "$RUNNER_TEMP/e1e-archive-expressions"
-          check_sha256 "$(jq -er '.executable_closure.expected_live_sha256' "$map")" "$RUNNER_TEMP/e1e-live-expressions"
-          cmp "$RUNNER_TEMP/e1e-archive-expressions" "$RUNNER_TEMP/e1e-live-expressions"
-          test "$(wc -l < "$RUNNER_TEMP/e1e-live-expressions")" = "$(jq -er '.executable_closure.constants' "$map")"
+          test "$(wc -l < "$RUNNER_TEMP/e1e-archive-expressions")" = "$(jq -er '.executable_closure.constants' "$map")"
+          if [[ -f "$profile_binding" ]]; then
+            test "$functional_revision" = "$(jq -er '.archive_revision' "$profile_binding")"
+            operations="$GITHUB_WORKSPACE/benchmarks/ReviewCases/C3EulerFV1DOperations.lean"
+            check_sha256 "$(jq -er '.operations_sha256' "$profile_binding")" "$operations"
+            (cd "$historical" && lake env lean -DautoImplicit=false -DwarningAsError=true "$operations")
+            lake env lean -DautoImplicit=false -DwarningAsError=true "$operations"
+            python3 scripts/check_c3_euler_profile_closure.py "$RUNNER_TEMP/e1e-archive-expressions" \
+              "$RUNNER_TEMP/e1e-live-expressions" "$profile_binding"
+          else
+            check_sha256 "$(jq -er '.executable_closure.expected_live_sha256' "$map")" "$RUNNER_TEMP/e1e-live-expressions"
+            cmp "$RUNNER_TEMP/e1e-archive-expressions" "$RUNNER_TEMP/e1e-live-expressions"
+          fi
           python3 scripts/replay_c3_archived_euler.py "$historical" > "$report/archived-verdicts.json"
           {
             printf 'candidate=%s\n' "$(git rev-parse HEAD)"
