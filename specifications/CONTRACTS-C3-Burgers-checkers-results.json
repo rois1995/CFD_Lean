@@ -83,7 +83,7 @@
   "results": [
     {
       "id": "C3-E1-CHECKERS",
-      "claim": "The uniform first-order Burgers checkers and SSPRK3 observations use the shared FV evaluator with identical full output and inherited guarantees.",
+      "claim": "The uniform first-order Burgers Forward Euler and propagation checkers have identical full results at the intermediate revision.",
       "principles": [
         2,
         9,
@@ -92,20 +92,59 @@
         14,
         18
       ],
-      "declarations": [],
-      "planned_declarations": [
-        "CFDLean.Exec.E1.sharedCheckStep_eq",
-        "CFDLean.Exec.E1.Propagation.sharedPropagationStepOK_eq",
-        "CFDLean.Exec.E1.sharedCheckPropagation_eq",
-        "CFDLean.Exec.E1.SSPRK3.sharedSSPRK3StepOK_eq",
-        "CFDLean.Exec.E1.SSPRK3.sharedCheckTrace_eq"
+      "intermediate_theorems": {
+        "CFDLean.Exec.E1.sharedCheckStep_eq": "525f7c6bfa5cf1e62f39caf847547a337ff4fa10a776d27dafd3ba3565be3cc8",
+        "CFDLean.Exec.E1.Propagation.sharedPropagationStepOK_eq": "3e32730e2b9e385cba908bedeaf3ef85749c1b44f8eb5d34b1f38bc61f765116",
+        "CFDLean.Exec.E1.sharedCheckPropagation_eq": "7c70b8efc77b795f903311d687fe387e61f70c51904b33895f9aae44415d57c9"
+      },
+      "live_guarantees_and_refinement": {
+        "CFDLean.Exec.uniformBurgersFirstOrder_refines": "8d2d3a8b323ccece70c813ecca561c7fa89776ab5dea4f49711005344585b40b",
+        "CFDLean.Exec.E1.real_shared_cell_bound": "416fbb04ba16522a56e6ec62f587b96482abdd66a3cd61bf117d48904c4a6a07",
+        "CFDLean.Exec.E1.checkPropagation_sound": "f8dd796429c9d5ca08afd180819d1d6645117cc12e0bf0d6f089d9952ff888be",
+        "CFDLean.Exec.E1.checkPropagation_shared_sound": "e8f5f3d69b59c87d8811ddbe425277d2accd11e9d1f59a743d77efab1d5d1955"
+      }
+    },
+    {
+      "id": "C3-E1-SSPRK3-CHECKER",
+      "claim": "The historical and shared SSPRK3 observers and trace checkers have identical full results at the intermediate revision.",
+      "principles": [
+        2,
+        9,
+        11,
+        12,
+        14,
+        18
       ],
-      "existing_crosswalk": [
-        "CFDLean.Exec.E1.SSPRK3.observeShared_eq"
-      ]
+      "intermediate_theorems": {
+        "CFDLean.Exec.E1.SSPRK3.sharedSSPRK3StepOK_eq": "c03dd33676670fec028c29adf50a11fe06aac1edecd7d78c394d5b20243f8c0c",
+        "CFDLean.Exec.E1.SSPRK3.sharedCheckTrace_eq": "d45a2af24c6e5728b4b4b8eb94e3ed46f5e8965f8afa46f4dfe4228b2a8508f5",
+        "CFDLean.Exec.E1.SSPRK3.observeShared_eq": "cbbe13ef4147cdd5dd8d9a374783f6bb53a8166d055f344cbdb79f83c4507338"
+      },
+      "live_guarantees_and_refinement": {
+        "CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound": "ead67d8c23b112b1dde779f14867ed75b98c90eea03849f473ae2b4a44076782"
+      }
     }
   ],
-  "observation_archive_dispositions": {
+  "intermediate_revision": "464754f682c4c2929496ec954adfa60fb3df1b7b",
+  "intermediate_tree": "25e997a4b2daa3cdb3965e9933ca57cd0584f72f",
+  "integrated_fe_replay": {
+    "pull_request": 279,
+    "run": 48674252982,
+    "tested_checkout": "2f4588fe9ab9e691c30ff6f113b756b4923d6508",
+    "tested_tree": "f5dc27f62da5a9b16c0a51fc4d9ac08f530b975d",
+    "integrated_revision": "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede",
+    "artifacts": {
+      "single_step": {
+        "id": 16470876053,
+        "sha256": "a58909968f05a4186411dcbff1361149be9cb2fd5fbe35600d8274281ea6d655"
+      },
+      "propagation": {
+        "id": 16470257324,
+        "sha256": "ee3da758bf4a94256bb2b6b01235520e46b4113cbf6d163b98f0c26ab02910da"
+      }
+    }
+  },
+  "archive_dispositions": {
     "CFDLean.Exec.ssprk3StepArray": {
       "source": "CFDLean/Exec/Kernel.lean",
       "kind": "definition",
@@ -114,8 +153,107 @@
     "CFDLean.Exec.E1.SSPRK3.observe_output": {
       "source": "CFDLean/Exec/E1/SSPRK3Checker.lean",
       "kind": "theorem",
-      "type_sha256": "49a7336fce4671104c21ec3fc347f1a31b07e8a77b96adcf916bddcd5a9eb35c"
+      "type_sha256": "4e222d3ec0dc4cdd26a94081d9516ab6c4177ba46e5a3193686890d9007278c6",
+      "raw_type_sha256": "49a7336fce4671104c21ec3fc347f1a31b07e8a77b96adcf916bddcd5a9eb35c"
+    },
+    "CFDLean.Exec.eulerStepArray": {
+      "source": "CFDLean/Exec/Kernel.lean",
+      "kind": "definition",
+      "type_sha256": "90129a36c6dd78b8f38bb2580b7f437b0151c61001b0ba19b2a0ee5940b1ff8b"
+    },
+    "CFDLean.Exec.eulerStepArray_refines": {
+      "source": "CFDLean/Exec/Refinement.lean",
+      "kind": "theorem",
+      "type_sha256": "91bb2a6f6f07b76247d9623df78dab35f313896d99baa2ef46ba2ed6644c030a",
+      "raw_type_sha256": "e856a82ea2a97e54c171cca238ffb8d1485a5ff0a0954c464af46a3c50f28092"
+    },
+    "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric": {
+      "source": "CFDLean/Exec/FV/SpatialCompatibility.lean",
+      "kind": "theorem",
+      "type_sha256": "707970007fb939607592bc8d30611808824f08be6d6903fcb632c42ace7e02f5",
+      "raw_type_sha256": "474f2c5d56f7f7d64960675720d56adfdfbd0a171c98a721d9193f805634c181"
+    },
+    "CFDLean.Exec.E1.cast_step": {
+      "source": "CFDLean/Exec/E1/ExactStep.lean",
+      "kind": "theorem",
+      "type_sha256": "ae4ab8eedbfec5b12cd4ad8a6a34642e668ccc978a08b6b1ceffcbe2a9e01b4e",
+      "raw_type_sha256": "65d14236f170ffe734cb467453d8ca15749bcf17984775b29714e6bf9e305dfd"
+    },
+    "CFDLean.Exec.E1.checkStep_sound": {
+      "source": "CFDLean/Exec/E1/Budget.lean",
+      "kind": "theorem",
+      "type_sha256": "cceadcded586bb54b1efdf20aa23001043df07142c4f82bedbfde1aee7ed6f18",
+      "raw_type_sha256": "0f6635cba5f77eb41613c6beabd7ef9e09b5dd4487e96cdd0b5c8009933f217b"
+    },
+    "CFDLean.Exec.E1.real_cell_bound": {
+      "source": "CFDLean/Exec/E1/Budget.lean",
+      "kind": "theorem",
+      "type_sha256": "5f065ebee3fe7e7fbbc86f01493247043f2b9373ebbe9ec7d22e83227411461f",
+      "raw_type_sha256": "95637f59002ae1c89caa5625098f5b3eadfe47f610b998aa2b62a7ea08be9973"
+    },
+    "CFDLean.Exec.E1.SSPRK3.observe": {
+      "source": "CFDLean/Exec/E1/SSPRK3Checker.lean",
+      "kind": "definition",
+      "type_sha256": "dff4725308672ad3901f830acb208ec3f27eb0cd05e9cc97bada29d2e7e53d04"
+    },
+    "CFDLean.Exec.E1.SSPRK3.checkTrace": {
+      "source": "CFDLean/Exec/E1/SSPRK3Checker.lean",
+      "kind": "definition",
+      "type_sha256": "f3ad35b6db1afbf0da9ac8142ffebf1e4e1691537b01dfbbb0e606fab2965923"
     }
   },
-  "intermediate_revision": "73faf907afe0b8a770a7c32fb19a22fd912ef944"
+  "uniform_array_archive_replay": {
+    "head": "6d4258eb2036c65a599e39e47301e0b34ab890bc",
+    "tested_checkout": "2bdf033fdb507b7876e6edc18e97f41ed2672541",
+    "tested_tree": "e7929fe9f3bf494b56b4be718326e7ab33bfff31",
+    "run": 48696431953,
+    "job": 149684681317,
+    "artifact": 16480623907,
+    "artifact_sha256": "sha256:669b1083eedbc9c9d1a719a16ee927aab0900f4f597c19832a15bc13ede9237f",
+    "provenance": {
+      "archive": {
+        "executables": {
+          "e1DirectIntervalReplay": "d1fc2acebeb90cadb30bb731eb9f6311d96d21426b5ddf1f57e67dc712093c3d",
+          "e1IntervalReplay": "789dfadda8ff09b1d91a226841f624d1fab51e01f69ae2d8d78a2ec8e3476451",
+          "e1NativeReplay": "566ceac599672a970c13524028054de296f933b10ed1f28e3eed280261c0762e",
+          "e1SSPRK3Replay": "6c2bb742abc54e2394d3a8ca475e97acb47e6d952c59ef587fb57a61e522539c",
+          "e1ShadowBurgersReplay": "e80f38f0693770db64f53177ea6112fcb1a318b873fc97c856f8089d9883203b",
+          "e1SharedIntervalReplay": "6d3e85ea3faeaffbbec0746aef242b41d2dbfbcb041149a1f0a1cd97f1174d92",
+          "e1SharedPropagationReplay": "14d471b2d58922ec241f0109020add74514cd695d036596bb94dfca6727ce0de",
+          "e1SharedReplay": "47bb3d771cfdb6221585f239b5f529a28b6dc5c457af187f0e3d675c7c62aaf0",
+          "e1SharedSSPRK3Replay": "7827b0e1e14e81dd6ccd597ef0d198905b79e8f9e3f625b02719c6521fcad749"
+        },
+        "lake_manifest_sha256": "08dde1bf0521d4b49e686c20f1310f113b231ff26b985c60a0b52c9a4f645a3a",
+        "lean_toolchain_sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+        "revision": "ff92cd9e905451a08dec6e4baefcd24bdb298c78",
+        "tree": "66b651a5590c067c1c6b1a9584a7de70b10f9f9e"
+      },
+      "archived_ssprk3_sha256": "0ed80a6b31755e12e1231c2a540521dac74d99465a334ac741f38f7b253526a7",
+      "external_centers_sha256": "ef253b30f2b4ff7c7f78dda8dccf002d53f2270b9d12c6ae5b975ed437bf648a",
+      "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "live": {
+        "executables": {
+          "e1DirectIntervalReplay": "5f89d80f8bbee69fd6a930125a1447773a666ded4de91a8582328cec9b259aa9",
+          "e1ShadowBurgersReplay": "fc7ebe35833db450fc2ff78ae82f21bd1398a759cfdc18840777541e399d3d79",
+          "e1SharedIntervalReplay": "49672b6012962cedeea23349e1b5843400c2f15f9e5e7d546bc27e2e72160827",
+          "e1SharedPropagationReplay": "87dcd1087436c778fab862e0b059c7806e2753cb357beca1f259fcceada4913b",
+          "e1SharedReplay": "d882d5f4cf1d756c537dac09410b3a710a0a1cd0c2ef6281ea0dff3c23f0fed8",
+          "e1SharedSSPRK3Replay": "4b8e53b8062b7a1267ade398707ca785437a57b601cc9e73dc0937daddded633"
+        },
+        "lake_manifest_sha256": "08dde1bf0521d4b49e686c20f1310f113b231ff26b985c60a0b52c9a4f645a3a",
+        "lean_toolchain_sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+        "revision": "2bdf033fdb507b7876e6edc18e97f41ed2672541",
+        "tree": "e7929fe9f3bf494b56b4be718326e7ab33bfff31"
+      },
+      "observations_sha256": "44f3a5487e5a24cd4e78f03cf26cdd2c4495575402e33e2ce0e5d2413562ea41"
+    },
+    "targets": [
+      "e1DirectIntervalReplay",
+      "e1ShadowBurgersReplay",
+      "e1SharedIntervalReplay",
+      "e1SharedPropagationReplay",
+      "e1SharedReplay",
+      "e1SharedSSPRK3Replay"
+    ]
+  }
 }
