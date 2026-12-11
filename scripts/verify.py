@@ -2991,9 +2991,9 @@ def check_c3_e1ib_archive_bindings(indices, rows):
     for binding in record["bindings"]:
         name = binding["archived_declaration"]
         original = historical[name]
-        scope = binding["milestone"]
-        claim = (scope, binding["id"])
-        if (name in rows or indices[scope].get(name) != claim or not trusted_theorem(original)
+        claim = (binding["milestone"], binding["id"])
+        matches = [index for index in indices.values() if name in index]
+        if (name in rows or len(matches) != 1 or matches[0][name] != claim or not trusted_theorem(original)
                 or hashlib.sha256(original["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
             raise ValueError(f"C3 E1I-B theorem no longer matches its frozen binding: {name}")
         if "shared_successor" in binding:
@@ -3001,7 +3001,7 @@ def check_c3_e1ib_archive_bindings(indices, rows):
             if (not trusted_theorem(successor) or hashlib.sha256(successor["raw_type"].encode()).hexdigest()
                     != binding["successor_raw_type_sha256"]):
                 raise ValueError(f"C3 E1I-B successor differs from its pinned type: {name}")
-        del indices[scope][name]
+        del matches[0][name]
 
 
 def c3_e1m_archive_record():
