@@ -30,7 +30,7 @@ theorem stepArray_eqGeneric [Mul α] [Div α] (model : FV1D.Model α S)
     FV1D.stepArray model half dx dt u =
       advanceGather model half dt u (fun _ => dx) (fun i => (u[i], u[i])) := by
   rw [FV1D.stepArray_eq_components]
-  unfold advanceGather
+  dsimp only [advanceGather]
   rw [FV.Periodic1D.advanceArray_eq]
   congr 1
   funext i
@@ -42,7 +42,7 @@ theorem nonuniformStepArray_eqGeneric [Mul α] [Div α] [Zero α] (model : FV1D.
     FV1D.nonuniformStepArray model half dt w u =
       advanceGather model half dt u (fun i => widthAt w i.val) (fun i => (u[i], u[i])) := by
   rw [FV1D.nonuniformStepArray_eq_components]
-  unfold advanceGather
+  dsimp only [advanceGather]
   rw [FV.Periodic1D.advanceArray_eq]
   congr 1
   funext i
@@ -79,7 +79,7 @@ theorem advanceGather_eq_profile (model : FV1D.Model α S) (zero : S) (valid : S
     advanceGather model half dt u width traces =
       Array.ofFn (Internal.periodicStep .fv1d width one (unitModel model zero valid) coordinates
         reconstruct stencil half 0 dt (fun j => u[j])) := by
-  unfold advanceGather
+  dsimp only [advanceGather]
   rw [FV.Periodic1D.advanceArray_eq]
   apply congrArg (Array.ofFn (n := u.size))
   funext i

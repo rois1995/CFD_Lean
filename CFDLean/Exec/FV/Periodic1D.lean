@@ -247,7 +247,7 @@ theorem advanceArray_eq {S : Type} [Div α] (sub : S → S → S) (scale : α �
     funext i
     change (Vector.ofFn transfer)[i.val] = transfer i
     rw [Vector.getElem_ofFn]
-  unfold advanceArray
+  change (Array.ofFn fun i => sub (state i) (scale (dt / width i) (gather sub (Vector.ofFn transfer).get i))) = _
   rw [transfers]
 
 end CFDLean.Exec.FV.Periodic1D
