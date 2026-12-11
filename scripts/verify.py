@@ -2649,7 +2649,7 @@ def c3_pre_archive(path, active):
     if path == ".github/actions/certificate-replay/action.yml":
         if hashlib.sha256(active).hexdigest() not in {
                 "50da7135ae3f49f87e783981f5561ee992927280abf4cc6c6fb959edd8917792",
-                "c9ebba080c3310bd399812ed9d9eb22ffccaee68bc34f17ee72d29452e290535"}:
+                "d4b00c74122317146c9f4e8c3951b20e198f87b6c1fa0393482d835eaa154740"}:
             raise ValueError("C3 archived certificate replay action differs from its pinned source")
         return git_blob(FP2_NATIVE_SOURCE, path)
     return active
@@ -2821,7 +2821,7 @@ def c3_historical_types():
 
 def c3_e1m_archive_record():
     source = read_source(C3_E1M_ARCHIVE_BINDINGS)
-    if hashlib.sha256(source).hexdigest() != "963d3fd020c923eb60f4be8efa8d3c479741cc0fe692c69968b8752ff00fd73f":
+    if hashlib.sha256(source).hexdigest() != "fad071687decef90487aab9aed70d07f8f9309c8a3c4ba75da07a1e5b778a961":
         raise ValueError("C3 E1M disposition differs from the frozen claims")
     record = json.loads(source)
     archive = record["archive"]
@@ -2832,8 +2832,15 @@ def c3_e1m_archive_record():
     for path, digest in archive["sources"].items():
         if hashlib.sha256(git_blob(archive["revision"], path)).hexdigest() != digest:
             raise ValueError(f"C3 E1M source differs from its archive: {path}")
-    if read_source(record["qualification"]) != git_blob(archive["revision"], record["qualification"]):
+    qualification = read_source(record["qualification"])
+    if qualification != git_blob(archive["revision"], record["qualification"]):
         raise ValueError("C3 E1M accepted replay differs from the archive bytes")
+    original = json.loads(qualification)
+    provenance = record["qualification_provenance"]
+    if (any(original[key] != value for key, value in provenance.items()) or
+            subprocess.check_output(["git", "rev-parse", f"{provenance['candidate']}^{{tree}}"],
+                                    text=True).strip() != provenance["tested_tree"]):
+        raise ValueError("C3 E1M original qualification differs from its pinned tree or binaries")
     return record
 
 

@@ -29,5 +29,13 @@
       "shared_successor": "CFDLean.Exec.E1.E1M.checkSharedLimiterStep_sound",
       "successor_raw_type_sha256": "1dc0280b01f066a49bebde0fd05df3af97aa4b095bc9fc4db6895dee68de367f"
     }
-  ]
+  ],
+  "qualification_provenance": {
+    "candidate": "1e53aa47dc894b337c1329d5949e195523ea7557",
+    "tested_tree": "04a1c971fb698d02c02a44373bb0db706b3841f3",
+    "executable_sha256": {
+      "legacy": "203fb7ad3f67e5cd43e18bd82312c27e23764cbcc9b2911dc30e68552c288be6",
+      "shared": "b6d5e6b0cc3277238301ebc40348c557cf97d1d3dac4d1bd4b7cc962887cd107"
+    }
+  }
 }

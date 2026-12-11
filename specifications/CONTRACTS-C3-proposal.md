@@ -29,6 +29,9 @@ checker or its whole-step cast. The [E1M archive disposition](CONTRACTS-C3-e1m-a
 keeps both original types and executable controls at a pinned checkout.
 The paired native replay runs the original controls there and compares the
 live words, exact cells and decisions to the accepted record and oracle.
+The report names the earlier qualification and hashes its original binaries.
+The archive rebuild has its own source revision and binary hashes. The live
+replay checks the whole candidate tree before comparing the observations.
 
 ## C3-E1E claims and hypotheses
 
