@@ -4261,6 +4261,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
     files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")
+    files.append(ROOT / ".github/workflows/c3-periodic-stage-archive.yml")
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
