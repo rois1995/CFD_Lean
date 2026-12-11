@@ -2556,7 +2556,8 @@ def c3_pre_archive(path, active):
         # The second version also uploads the exact closure delta before applying the same gates.
         if not separator or hashlib.sha256(job).hexdigest() not in {
                 "f9dd471463dcb75872fadfb9376cf713f23f9f6a6409a0f7eeb94894c7d88d84",
-                "014aad263a7284b52f364baa96e4e1d937db0a07c337636815a7b0aa9dbf7898"}:
+                "014aad263a7284b52f364baa96e4e1d937db0a07c337636815a7b0aa9dbf7898",
+                "065244008f50c332e29b30a3198ae51ecf84399fc5885a66e397aef5f4860c94"}:
             raise ValueError("C3 archived Euler workflow differs from its reviewed bytes")
         return prefix + separator + git_blob(FP2_NATIVE_SOURCE, path).partition(milestone)[2]
     if path == ".github/actions/certificate-replay/action.yml":
@@ -2658,6 +2659,27 @@ def c3_archive_results():
         if read_source(path) != git_blob(C3_ARCHIVE_FREEZE, path):
             raise ValueError(f"C3 Euler archival freeze changed: {path}")
     return json.loads(read_source(C3_ARCHIVE_RESULTS))
+
+
+def check_c3_euler_profile_scope(archive):
+    scope = "specifications/CONTRACTS-C3-euler-profile-closure-bindings.json"
+    data = read_source(scope)
+    if hashlib.sha256(data).hexdigest() != "df4bfb71e64afcb5fa4b44c4cf1bb00eea9e29f1a5a10c170defc087169c2956":
+        raise ValueError("C3 Euler profile closure differs from the frozen source disposition")
+    binding = json.loads(data)
+    historical = archive["executable_closure"]
+    if (binding["archive_revision"] != archive["archives"]["functional"]["revision"]
+            or binding["historical_sha256"] != historical["historical_sha256"]
+            or binding["archive_constant_count"] != historical["constants"]):
+        raise ValueError("C3 Euler profile closure differs from the accepted archived checker")
+    for path, key in (("benchmarks/ReviewCases/C3EulerFV1DOperations.lean", "operations_sha256"),
+                      ("scripts/check_c3_euler_profile_closure.py", "validator_sha256")):
+        if hashlib.sha256(read_source(path)).hexdigest() != binding[key]:
+            raise ValueError(f"C3 Euler profile qualification source differs from its pin: {path}")
+    observation = binding["observation"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{observation['checkout']}^{{tree}}"], text=True).strip()
+    if tree != observation["tree"]:
+        raise ValueError("C3 Euler closure diagnostic differs from its observed checkout")
 
 
 C3_PROJECTED_BURGERS_RESULTS = "specifications/CONTRACTS-C3-projected-burgers-disposition.json"
@@ -2785,6 +2807,7 @@ def check_c3_burgers_checker_bindings(rows):
 
 def check_c3_archive_bindings(indices, rows):
     archive = c3_archive_results()
+    check_c3_euler_profile_scope(archive)
     retired_suffixes = tuple(".CFDLean.Exec.E1.Interval." + name for name in C3_EULER_RETIRED_NAMES)
     for name in rows:
         if ("." + name).endswith(retired_suffixes):
@@ -4335,6 +4358,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
+    files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")
     files.append(ROOT / ".github/workflows/c3-periodic-stage-archive.yml")
     files.extend((ROOT / "cases").glob("*.json"))
