@@ -2458,6 +2458,14 @@ C3_BURGERS_SHADOW_SOURCES = {
 }
 
 
+C3_BURGERS_RESTART_TABLEAU_SOURCES = {
+    "CFDLean/Exec/E1/RestartArithmetic.lean":
+        "489e9fa6d08f25450fe15de8c66b6a7aac9fa7dcad9051255ae8aaa588742349",
+    "CFDLean/Exec/E1/RestartChecker.lean":
+        "d4fa6e1da5548283ea8ced274cbfea69563a297f95bdd3eccb81866bcd3fb662",
+}
+
+
 def c3_burgers_pre_crosswalk(path, active):
     active = c3_pre_autonomous_split(path, active)
     digest = hashlib.sha256(active).hexdigest()
@@ -2466,7 +2474,8 @@ def c3_burgers_pre_crosswalk(path, active):
     if digest in (
             C3_BURGERS_SOURCES.get(path), C3_BURGERS_FE_SOURCES.get(path),
             C3_BURGERS_PROPAGATION_SOURCES.get(path), C3_BURGERS_SSPRK3_SOURCES.get(path),
-            C3_BURGERS_COMMON_REFERENCE_SOURCES.get(path), C3_BURGERS_SHADOW_SOURCES.get(path)):
+            C3_BURGERS_COMMON_REFERENCE_SOURCES.get(path), C3_BURGERS_SHADOW_SOURCES.get(path),
+            C3_BURGERS_RESTART_TABLEAU_SOURCES.get(path)):
         return git_blob(C3_BURGERS_BASE, path)
     return active
 
