@@ -187,7 +187,8 @@ theorem lift_scalar (model : Model α m.Area α) (reconstruct : ScalarReconstruc
 
 abbrev NumericalTransfer (Area S : Type) := Area → S → S → S
 
-private def rusanovFromCenter {Area : Type} (model : Model α Area S)
+/-- Combine an equation's centred face transfer and half-speed with the Rusanov jump. -/
+def rusanovFromCenter {Area : Type} (model : Model α Area S)
     (center : NumericalTransfer Area S) (halfSpeed : α → α) : NumericalTransfer Area S :=
   fun area left right =>
     model.sub (center area left right)
