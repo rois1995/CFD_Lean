@@ -1094,6 +1094,7 @@ digraph {
   "CFDLean.Verification.BurgersE0Challenge" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0SharedChallenge" -> "CFDLean.Exec.FV.Instances.BurgersPeriodic" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0SharedChallenge" -> "CFDLean.Verification.BurgersE0Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "CFDLean.Verification.BurgersE0SharedVerify" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0SharedVerify" -> "CFDLean.Verification.BurgersE0SharedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.BurgersE0SharedVerify" -> "CFDLean.Verification.BurgersE0Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.BurgersE0SharedVerify" -> "CFDLean.Verification.ContractsBurgersUniform" [kind="import", source_layer="Verification", target_layer="Verification"];

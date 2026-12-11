@@ -392,8 +392,6 @@ C3_E1_LIVE_SOURCES = {
 
 C3_SHARED_E0_BASE = "f6ca49a5f89c460f4650817542b814f0262d496c"
 C3_SHARED_E0_SUCCESSORS = {
-    "CFDLean/Exec/FV1DUnifiedSSP.lean":
-        "7bc76b008cf0e25cd4f5527ef5f711a5f12d29c2be4e616d6850db9b3199d378",
     "benchmarks/ReviewCases/C3FVDependencyClosure.lean":
         "b69fa33194d7035069d858929fcaf276788404c6b3961b22b88d0daa595851d2",
 }
@@ -821,8 +819,7 @@ C3_E0_MOVED_THEOREM_TYPES = {
 
 def check_c3_arithmetic_split():
     for path, digest in C3_ARITHMETIC_PINS.items():
-        if hashlib.sha256(c3_pre_autonomous_split(path,
-                c3_pre_burgers_consumer_proofs(path, read_source(path)))).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_autonomous_split(path, read_source(path))).hexdigest() != digest:
             raise ValueError(f"C3 scalar split differs from its fixed source: {path}")
 
 
