@@ -3155,6 +3155,16 @@ def check_fp3_run_candidate():
     for path, digest in candidate.items():
         if hashlib.sha256(read_source(path)).hexdigest() != digest:
             raise ValueError(f"FP3-RUN source differs from its candidate binding: {path}")
+    fixture_entry = ledger["qualification"]["experimental_native_replay"]
+    fixture = read_source(fixture_entry["path"])
+    if hashlib.sha256(fixture).hexdigest() != fixture_entry["sha256"]:
+        raise ValueError("The FP3 experimental native replay differs from its fixed artifact")
+    attestation = json.loads(fixture)
+    tested_tree = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", attestation["head"] + "^{tree}"], text=True).strip()
+    if (tested_tree != attestation["tree"]
+            or attestation["replay"]["scientific_revision"] != attestation["tested"]):
+        raise ValueError("The FP3 experimental native replay does not bind its compiled tree")
     if (ledger["status"] != "proposed" or
             ledger["qualification"]["fp3_implementation_revision"] is not None or
             any(r["declarations"] for r in ledger["results"])):
@@ -3957,7 +3967,8 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / item for item in (C2M_DRIVER_PATCH, C2M_CLAIMS, "evidence/CONTRACTS/c2m-legacy-replay.json",
                                           "benchmarks/ReviewCases/contracts_manifest_replay.py",
                                           "benchmarks/ReviewCases/FP2FEFixture.lean",
-                                          "benchmarks/ReviewCases/fp2_fe_oracle.py", "benchmarks/ReviewCases/fp3_ssprk3_oracle.py"))
+                                          "benchmarks/ReviewCases/fp2_fe_oracle.py", "benchmarks/ReviewCases/fp3_ssprk3_oracle.py",
+                                          "evidence/CONTRACTS/fp3-native-fixture-131753f.json"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
     files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C4Fixture.lean",
                  "benchmarks/ReviewCases/c4_periodic_transport_oracle.py", "reviews/CONTRACTS/C4-Contract-Freeze.md",

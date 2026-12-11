@@ -105,7 +105,11 @@
       "native/fp2/fpenv.c": "2ad910d9862f59f02b3a1822a1758fbe31cde8b8a1d726b8849a72980e110483",
       "native/fp2/Fp2Native.lean": "bce1e508a434ad85e86588651845ed8ef9470aee90776437ccc65e4b3aec157d"
     },
-    "fp3_implementation_revision": null
+    "fp3_implementation_revision": null,
+    "experimental_native_replay": {
+      "path": "evidence/CONTRACTS/fp3-native-fixture-131753f.json",
+      "sha256": "6f100d501bd398becac63baebd6b3387bf3a3ec61836d28793ac64bfe72b12fb"
+    }
   },
   "candidate_sources_sha256": {
     "CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean": "32886f3897bbad9097afb936a20b5dec1101422865d375661efb3b3c88e0e877",
