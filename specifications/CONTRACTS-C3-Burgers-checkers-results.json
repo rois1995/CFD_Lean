@@ -83,7 +83,7 @@
   "results": [
     {
       "id": "C3-E1-CHECKERS",
-      "claim": "The uniform first-order Burgers checkers and SSPRK3 observations use the shared FV evaluator with identical full output and inherited guarantees.",
+      "claim": "The uniform first-order Burgers Forward Euler and propagation checkers have identical full results at the intermediate revision.",
       "principles": [
         2,
         9,
@@ -92,20 +92,59 @@
         14,
         18
       ],
-      "declarations": [],
-      "planned_declarations": [
-        "CFDLean.Exec.E1.sharedCheckStep_eq",
-        "CFDLean.Exec.E1.Propagation.sharedPropagationStepOK_eq",
-        "CFDLean.Exec.E1.sharedCheckPropagation_eq",
-        "CFDLean.Exec.E1.SSPRK3.sharedSSPRK3StepOK_eq",
-        "CFDLean.Exec.E1.SSPRK3.sharedCheckTrace_eq"
+      "intermediate_theorems": {
+        "CFDLean.Exec.E1.sharedCheckStep_eq": "525f7c6bfa5cf1e62f39caf847547a337ff4fa10a776d27dafd3ba3565be3cc8",
+        "CFDLean.Exec.E1.Propagation.sharedPropagationStepOK_eq": "3e32730e2b9e385cba908bedeaf3ef85749c1b44f8eb5d34b1f38bc61f765116",
+        "CFDLean.Exec.E1.sharedCheckPropagation_eq": "7c70b8efc77b795f903311d687fe387e61f70c51904b33895f9aae44415d57c9"
+      },
+      "live_guarantees_and_refinement": [
+        "CFDLean.Exec.uniformBurgersFirstOrder_refines",
+        "CFDLean.Exec.E1.real_shared_cell_bound",
+        "CFDLean.Exec.E1.checkPropagation_sound",
+        "CFDLean.Exec.E1.checkPropagation_shared_sound"
+      ]
+    },
+    {
+      "id": "C3-E1-SSPRK3-CHECKER",
+      "claim": "The historical and shared SSPRK3 observers and trace checkers have identical full results at the intermediate revision.",
+      "principles": [
+        2,
+        9,
+        11,
+        12,
+        14,
+        18
       ],
-      "existing_crosswalk": [
-        "CFDLean.Exec.E1.SSPRK3.observeShared_eq"
+      "intermediate_theorems": {
+        "CFDLean.Exec.E1.SSPRK3.sharedSSPRK3StepOK_eq": "c03dd33676670fec028c29adf50a11fe06aac1edecd7d78c394d5b20243f8c0c",
+        "CFDLean.Exec.E1.SSPRK3.sharedCheckTrace_eq": "d45a2af24c6e5728b4b4b8eb94e3ed46f5e8965f8afa46f4dfe4228b2a8508f5",
+        "CFDLean.Exec.E1.SSPRK3.observeShared_eq": "cbbe13ef4147cdd5dd8d9a374783f6bb53a8166d055f344cbdb79f83c4507338"
+      },
+      "live_guarantees_and_refinement": [
+        "CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound"
       ]
     }
   ],
-  "observation_archive_dispositions": {
+  "intermediate_revision": "464754f682c4c2929496ec954adfa60fb3df1b7b",
+  "intermediate_tree": "25e997a4b2daa3cdb3965e9933ca57cd0584f72f",
+  "integrated_fe_replay": {
+    "pull_request": 279,
+    "run": 48674252982,
+    "tested_checkout": "2f4588fe9ab9e691c30ff6f113b756b4923d6508",
+    "tested_tree": "f5dc27f62da5a9b16c0a51fc4d9ac08f530b975d",
+    "integrated_revision": "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede",
+    "artifacts": {
+      "single_step": {
+        "id": 16470876053,
+        "sha256": "a58909968f05a4186411dcbff1361149be9cb2fd5fbe35600d8274281ea6d655"
+      },
+      "propagation": {
+        "id": 16470257324,
+        "sha256": "ee3da758bf4a94256bb2b6b01235520e46b4113cbf6d163b98f0c26ab02910da"
+      }
+    }
+  },
+  "archive_dispositions": {
     "CFDLean.Exec.ssprk3StepArray": {
       "source": "CFDLean/Exec/Kernel.lean",
       "kind": "definition",
@@ -114,8 +153,53 @@
     "CFDLean.Exec.E1.SSPRK3.observe_output": {
       "source": "CFDLean/Exec/E1/SSPRK3Checker.lean",
       "kind": "theorem",
-      "type_sha256": "49a7336fce4671104c21ec3fc347f1a31b07e8a77b96adcf916bddcd5a9eb35c"
+      "type_sha256": "4e222d3ec0dc4cdd26a94081d9516ab6c4177ba46e5a3193686890d9007278c6",
+      "raw_type_sha256": "49a7336fce4671104c21ec3fc347f1a31b07e8a77b96adcf916bddcd5a9eb35c"
+    },
+    "CFDLean.Exec.eulerStepArray": {
+      "source": "CFDLean/Exec/Kernel.lean",
+      "kind": "definition",
+      "type_sha256": "90129a36c6dd78b8f38bb2580b7f437b0151c61001b0ba19b2a0ee5940b1ff8b"
+    },
+    "CFDLean.Exec.eulerStepArray_refines": {
+      "source": "CFDLean/Exec/Refinement.lean",
+      "kind": "theorem",
+      "type_sha256": "91bb2a6f6f07b76247d9623df78dab35f313896d99baa2ef46ba2ed6644c030a",
+      "raw_type_sha256": "e856a82ea2a97e54c171cca238ffb8d1485a5ff0a0954c464af46a3c50f28092"
+    },
+    "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric": {
+      "source": "CFDLean/Exec/FV/SpatialCompatibility.lean",
+      "kind": "theorem",
+      "type_sha256": "707970007fb939607592bc8d30611808824f08be6d6903fcb632c42ace7e02f5",
+      "raw_type_sha256": "474f2c5d56f7f7d64960675720d56adfdfbd0a171c98a721d9193f805634c181"
+    },
+    "CFDLean.Exec.E1.cast_step": {
+      "source": "CFDLean/Exec/E1/ExactStep.lean",
+      "kind": "theorem",
+      "type_sha256": "ae4ab8eedbfec5b12cd4ad8a6a34642e668ccc978a08b6b1ceffcbe2a9e01b4e",
+      "raw_type_sha256": "65d14236f170ffe734cb467453d8ca15749bcf17984775b29714e6bf9e305dfd"
+    },
+    "CFDLean.Exec.E1.checkStep_sound": {
+      "source": "CFDLean/Exec/E1/Budget.lean",
+      "kind": "theorem",
+      "type_sha256": "cceadcded586bb54b1efdf20aa23001043df07142c4f82bedbfde1aee7ed6f18",
+      "raw_type_sha256": "0f6635cba5f77eb41613c6beabd7ef9e09b5dd4487e96cdd0b5c8009933f217b"
+    },
+    "CFDLean.Exec.E1.real_cell_bound": {
+      "source": "CFDLean/Exec/E1/Budget.lean",
+      "kind": "theorem",
+      "type_sha256": "5f065ebee3fe7e7fbbc86f01493247043f2b9373ebbe9ec7d22e83227411461f",
+      "raw_type_sha256": "95637f59002ae1c89caa5625098f5b3eadfe47f610b998aa2b62a7ea08be9973"
+    },
+    "CFDLean.Exec.E1.SSPRK3.observe": {
+      "source": "CFDLean/Exec/E1/SSPRK3Checker.lean",
+      "kind": "definition",
+      "type_sha256": "dff4725308672ad3901f830acb208ec3f27eb0cd05e9cc97bada29d2e7e53d04"
+    },
+    "CFDLean.Exec.E1.SSPRK3.checkTrace": {
+      "source": "CFDLean/Exec/E1/SSPRK3Checker.lean",
+      "kind": "definition",
+      "type_sha256": "f3ad35b6db1afbf0da9ac8142ffebf1e4e1691537b01dfbbb0e606fab2965923"
     }
-  },
-  "intermediate_revision": "73faf907afe0b8a770a7c32fb19a22fd912ef944"
+  }
 }

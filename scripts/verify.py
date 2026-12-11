@@ -2572,6 +2572,48 @@ def c3_historical_types():
     return types
 
 
+def check_c3_burgers_checker_bindings(rows):
+    record = json.loads(read_source("specifications/CONTRACTS-C3-Burgers-checkers-results.json"))
+
+    def tree(revision):
+        return subprocess.check_output(
+            ["git", "rev-parse", f"{revision}^{{tree}}"], text=True
+        ).strip()
+
+    def digest(statement):
+        return hashlib.sha256(statement.encode()).hexdigest()
+
+    intermediate = record["intermediate_revision"]
+    if tree(intermediate) != record["intermediate_tree"]:
+        raise ValueError("C3 Burgers comparison revision does not match the recorded tree")
+    comparison = json.loads(git_blob(intermediate, "evidence/verification.json"))["declarations"]
+    archive = record["functional_archive"]
+    if tree(archive) != record["archive_tree"]:
+        raise ValueError("C3 Burgers functional archive does not match the recorded tree")
+    historical = json.loads(git_blob(archive, "evidence/verification.json"))["declarations"]
+    for claim in record["results"]:
+        for name, type_pin in claim["intermediate_theorems"].items():
+            row = comparison[name]
+            if (row["kind"] != "theorem" or not row["root"] or row["unsafe"]
+                    or digest(row["raw_type"]) != type_pin):
+                raise ValueError(f"C3 Burgers historical comparison binding changed: {name}")
+        for name in claim["live_guarantees_and_refinement"]:
+            row = rows[name]
+            if row["kind"] != "theorem" or not row["root"] or row["unsafe"]:
+                raise ValueError(f"C3 Burgers live guarantee or refinement is absent: {name}")
+    for name, binding in record["archive_dispositions"].items():
+        row = historical[name]
+        raw_type_pin = digest(row["raw_type"]) if row["raw_type"] else None
+        if (row["kind"] != binding["kind"] or row["unsafe"]
+                or row["module"].replace(".", "/") + ".lean" != binding["source"]
+                or digest(row["type"]) != binding["type_sha256"]
+                or raw_type_pin != binding.get("raw_type_sha256")):
+            raise ValueError(f"C3 Burgers archive binding changed: {name}")
+    replay = record["integrated_fe_replay"]
+    if tree(replay["integrated_revision"]) != replay["tested_tree"]:
+        raise ValueError("C3 Burgers FE replay tree differs from the integrated tree")
+
+
 def check_c3_archive_bindings(indices, rows):
     archive = c3_archive_results()
     retired_suffixes = tuple(".CFDLean.Exec.E1.Interval." + name for name in C3_EULER_RETIRED_NAMES)
@@ -3387,12 +3429,7 @@ def main(record_raw_types=False):
     (evidence / "kernel-inventory.log").write_text(result.stdout)
     result.check_returncode()
     rows = parse_axioms(result.stdout)
-    c3_burgers = json.loads(read_source("specifications/CONTRACTS-C3-Burgers-checkers-results.json"))
-    for claim in c3_burgers["results"]:
-        for name in claim["planned_declarations"] + claim["existing_crosswalk"]:
-            row = rows[name]
-            if row["kind"] != "theorem" or not row["root"] or row["unsafe"]:
-                raise ValueError(f"C3 shared checker comparison is absent from the trusted inventory: {name}")
+    check_c3_burgers_checker_bindings(rows)
     c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
     c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"
     c4_acceptance = "reviews/CONTRACTS/C4-Acceptance.md"
