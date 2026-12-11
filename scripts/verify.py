@@ -2701,16 +2701,17 @@ def check_c3_archive_bindings(indices, rows):
     projected, _ = c3_projected_burgers_archive()
     retired = projected["archived_declaration"]
     successor = projected["successor"]
-    index = indices[projected["milestone"]]
+    matches = [index for index in indices.values() if retired in index]
     claim = (projected["milestone"], projected["result"])
-    active = rows[successor]
-    if (retired in rows or index.get(retired) != claim or successor in index
-            or active["kind"] != "theorem" or not active["root"] or active["unsafe"]
-            or set(active["axioms"]) - ALLOWED
+    active = rows.get(successor)
+    if (retired in rows or len(matches) != 1 or matches[0][retired] != claim
+            or any(successor in index for index in indices.values())
+            or active is None or active["kind"] != "theorem" or not active["root"] or active["unsafe"]
+            or set(active["axioms"]) - ALLOWED or active["raw_type"] is None
             or hashlib.sha256(active["raw_type"].encode()).hexdigest() != projected["successor_raw_type_sha256"]):
         raise ValueError("C3 projected Burgers successor does not preserve its signed disposition")
-    del index[retired]
-    index[successor] = claim
+    del matches[0][retired]
+    matches[0][successor] = claim
 
     for binding in archive["live_bindings"]:
         name = binding["declaration"]

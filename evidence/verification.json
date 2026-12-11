@@ -77439,30 +77439,6 @@
       "type": "\u2200 {n : \u2115} (dx dt : \u211d) (u : Fin n \u2192 \u211d),\n  CFDLean.Exec.FV.Contracts.burgersStep dx dt u =\n    CFDLean.Exec.FV.Contracts.uniformStep CFDLean.Exec.FV.Instances.burgers (CFDLean.Exec.FV.scalarComponents \u211d) dx dt u",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch": {
-      "axioms": [
-        "propext"
-      ],
-      "direct": [
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.Scalar.toAdd",
-        "CFDLean.Exec.Scalar.toMul",
-        "CFDLean.Exec.Mesh2D.Area",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
-        "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile",
-        "CFDLean.Exec.FV.NumericalTransfer",
-        "CFDLean.Exec.FV.Periodic2D.burgersModel",
-        "CFDLean.Exec.FV.Periodic2D.burgersTransfer",
-        "CFDLean.Exec.Scalar.burgersFlux"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
-      "name": "CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch",
-      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1],\n  Eq CFDLean.Exec.FV.Periodic2D.burgersTransfer\n    (CFDLean.Exec.FV.Internal.rusanovScalar2DProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D\n      CFDLean.Exec.FV.Periodic2D.burgersModel CFDLean.Exec.Scalar.burgersFlux fun area value =>\n      HMul.hMul (HAdd.hAdd area.1 area.2) value)",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1],\n  CFDLean.Exec.FV.Periodic2D.burgersTransfer =\n    CFDLean.Exec.FV.Internal.rusanovScalar2DProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D\n      CFDLean.Exec.FV.Periodic2D.burgersModel CFDLean.Exec.Scalar.burgersFlux fun area value =>\n      (area.1 + area.2) * value",
-      "unsafe": false
-    },
     "CFDLean.Exec.FV.Contracts.burgers_balance": {
       "axioms": [
         "propext",
@@ -84419,6 +84395,30 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Instances.burgersDiagonalTransfer_apply": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.Scalar.max",
+        "CFDLean.Exec.FV.Instances.burgersDiagonalTransfer",
+        "CFDLean.Exec.Scalar.burgersFlux",
+        "CFDLean.Exec.Scalar.abs"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Instances.Burgers",
+      "name": "CFDLean.Exec.FV.Instances.burgersDiagonalTransfer_apply",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (area : Prod \u03b1 \u03b1) (left right : \u03b1),\n  Eq (CFDLean.Exec.FV.Instances.burgersDiagonalTransfer area left right)\n    (HSub.hSub\n      (HMul.hMul (HAdd.hAdd area.1 area.2)\n        (HDiv.hDiv (HAdd.hAdd (CFDLean.Exec.Scalar.burgersFlux left) (CFDLean.Exec.Scalar.burgersFlux right))\n          CFDLean.Exec.Scalar.two))\n      (HMul.hMul\n        (HDiv.hDiv\n          (HMul.hMul (CFDLean.Exec.Scalar.abs (HAdd.hAdd area.1 area.2))\n            (CFDLean.Exec.Scalar.max (CFDLean.Exec.Scalar.abs left) (CFDLean.Exec.Scalar.abs right)))\n          CFDLean.Exec.Scalar.two)\n        (HSub.hSub right left)))",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (area : \u03b1 \u00d7 \u03b1) (left right : \u03b1),\n  CFDLean.Exec.FV.Instances.burgersDiagonalTransfer area left right =\n    (area.1 + area.2) *\n        ((CFDLean.Exec.Scalar.burgersFlux left + CFDLean.Exec.Scalar.burgersFlux right) / CFDLean.Exec.Scalar.two) -\n      CFDLean.Exec.Scalar.abs (area.1 + area.2) *\n            CFDLean.Exec.Scalar.max (CFDLean.Exec.Scalar.abs left) (CFDLean.Exec.Scalar.abs right) /\n          CFDLean.Exec.Scalar.two *\n        (right - left)",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Instances.euler": {
       "axioms": [
