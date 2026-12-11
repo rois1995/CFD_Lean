@@ -3586,11 +3586,6 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Instances.Burgers" target="CFDLean.Exec.FV1D">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="CFDLean.Exec.FV.Instances.Euler" target="CFDLean.Exec.FV.Kernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3917,6 +3912,11 @@
       <data key="edge_target_layer">Schemes</data>
     </edge>
     <edge source="CFDLean.Exec.NonuniformTransfer" target="CFDLean.Exec.NonuniformRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.PeriodicBurgers" target="CFDLean.Exec.FV.Instances.Burgers">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>

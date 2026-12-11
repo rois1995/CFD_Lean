@@ -1065,6 +1065,14 @@ U2_DECODER_PATHS = {"CaseFile/Planar.lean", "CaseFile/Indexed.lean"}
 
 
 FV_MATERIALIZE_BASE = "e0834eff1d0cee6e33f6b0fe566702376b15e5d7"
+C3_PERIODIC_TRANSFER_SOURCES = {
+    "CFDLean/Exec/PeriodicBurgers.lean": "a416a2bb7c4650a1420566dd08fab60d8390e11c304ddbacfbf17fdd52836d64",
+    "CFDLean/Exec/PeriodicBurgersRefinement.lean": "989ae25f02c3bdc301689d9bb81de47d590d988c166713865cb1390fcfa61142",
+    "CFDLean/Exec/FV/Instances/Burgers.lean": "110a49c27ae5013d7bd1932266386210d6d0eb19b0e9549103c9070f4e4a5a32",
+    "CFDLean/Exec/FV/Periodic2DCompatibility.lean": "018906a453ccefbed1eabdd5f9aa81818fa59811a5051c5deeb9abe464789796",
+    "FV2Burgers.lean": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397",
+    "FV2Main.lean": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
+}
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
     "CFDLean/Exec/FV/Fixed2DCompatibility.lean": "fbc7f5c6e48ba11233624a834a5b5cb176959baf97cbdb7c0e3d9fed7e71f16b",
@@ -1089,7 +1097,17 @@ def fv_materialize_live_match(path, expected, active):
         return (digest == C3_INDEXED_TRANSFER_SOURCES[path]
                 and all(hashlib.sha256(read_source(name)).hexdigest() == pin
                         for name, pin in C3_INDEXED_TRANSFER_SOURCES.items()))
+    if path == "FV2Main.lean":
+        archived = git_blob(C3_INDEXED_TRANSFER_ARCHIVE, path)
+        return (hashlib.sha256(archived).hexdigest() == FV_MATERIALIZE_PINS[path]
+                and digest == C3_PERIODIC_TRANSFER_SOURCES[path]
+                and c3_periodic_transfer_matches())
     return digest == FV_MATERIALIZE_PINS[path]
+
+
+def c3_periodic_transfer_matches():
+    return all(hashlib.sha256(read_source(name)).hexdigest() == pin
+               for name, pin in C3_PERIODIC_TRANSFER_SOURCES.items())
 
 
 def check_u2_driver_pins():
@@ -1108,8 +1126,12 @@ def check_u2_driver_pins():
     for path, digest in record["active_sha256"].items():
         source = git_blob(record["source_revision"], path)
         active = read_source(path)
-        matches = (fv_materialize_live_match(path, source, active)
-                   if path in FV_MATERIALIZE_PINS else active == source)
+        if path in FV_MATERIALIZE_PINS:
+            matches = fv_materialize_live_match(path, source, active)
+        elif path == "FV2Burgers.lean":
+            matches = c3_periodic_transfer_matches()
+        else:
+            matches = active == source
         if hashlib.sha256(source).hexdigest() != digest or not matches:
             raise ValueError(f"U2 active driver differs from its binding: {path}")
     for path in U2_DECODER_PATHS:

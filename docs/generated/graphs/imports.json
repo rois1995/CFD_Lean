@@ -4399,13 +4399,6 @@
       "target_layer": "Exec"
     },
     {
-      "source": "CFDLean.Exec.FV.Instances.Burgers",
-      "target": "CFDLean.Exec.FV1D",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
       "source": "CFDLean.Exec.FV.Instances.Euler",
       "target": "CFDLean.Exec.FV.Kernel",
       "kind": "import",
@@ -4863,6 +4856,13 @@
     {
       "source": "CFDLean.Exec.NonuniformTransfer",
       "target": "CFDLean.Exec.NonuniformRefinement",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicBurgers",
+      "target": "CFDLean.Exec.FV.Instances.Burgers",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

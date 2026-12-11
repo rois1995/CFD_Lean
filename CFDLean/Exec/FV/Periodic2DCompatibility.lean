@@ -20,18 +20,10 @@ def advectionModel (velocity : Area α) : Model α (Area α) α where
   admissible := fun _ => True
   testAdmissible := fun _ => true
 
-def burgersModel : Model α (Area α) α where
-  zero := 0
-  add := (· + ·)
-  sub := (· - ·)
-  scale := (· * ·)
-  flux area value := (area.1 + area.2) * Scalar.burgersFlux value
-  speed := Mesh2D.PeriodicBurgers.dissipation
-  admissible := fun _ => True
-  testAdmissible := fun _ => true
+def burgersModel : Model α (Area α) α := Instances.burgersDiagonal
 
 def burgersTransfer : NumericalTransfer (Area α) α :=
-  Internal.rusanovScalar2DProfile .periodicBurgers2D burgersModel Scalar.burgersFlux (fun area value => (area.1 + area.2) * value)
+  Instances.burgersDiagonalTransfer
 
 theorem flux_eqGeneric : Mesh2D.PeriodicBurgers.flux = (burgersTransfer (α := α)) := rfl
 
