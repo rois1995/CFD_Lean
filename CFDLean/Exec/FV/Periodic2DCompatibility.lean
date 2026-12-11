@@ -316,11 +316,13 @@ def blendVectors (model : Model α (Area α) α) (a : α) (u : Values α (N * N)
     (b : α) (v : Values α (N * N)) : Values α (N * N) :=
   Vector.ofFn (FV.blend (m := Indexed2D.mesh grid topology) model a u.get b v.get)
 
+omit [LT α] [DecidableLT α] [LE α] [DecidableLE α] in
 theorem blendVectors_get (model : Model α (Area α) α)
     (hAdd : model.add = (· + ·)) (hScale : model.scale = (· * ·)) (a : α) (u : Values α (N * N))
     (b : α) (v : Values α (N * N)) (i : Fin (N * N)) :
     (blendVectors grid topology model a u b v)[i] = a * u[i] + b * v[i] := by
-  simp only [blendVectors, Fin.getElem_fin, Vector.getElem_ofFn, FV.blend, hAdd, hScale] <;> rfl
+  simp only [blendVectors, Fin.getElem_fin, Vector.getElem_ofFn, FV.blend, hAdd, hScale]
+  rfl
 
 def run (model : Model α (Area α) α)
     (reconstruction : ScalarReconstruction (Indexed2D.mesh grid topology))

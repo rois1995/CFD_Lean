@@ -80,8 +80,8 @@ example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
       uniformBurgersSchedule .ssprk2 dx dt u = ssprk2StepArray dx dt u ∧
       uniformBurgersSchedule .ssprk3 dx dt u = ssprk3StepArray dx dt u := by
   have sameFE := funext (eulerStepArray_eqGeneric dx dt)
-  simp only [uniformBurgersSchedule, runLegacySchedule_ssprk2, runLegacySchedule_ssprk3, ← sameFE] <;>
-    exact ⟨rfl, rfl, rfl⟩
+  simp only [uniformBurgersSchedule, runLegacySchedule_ssprk2, runLegacySchedule_ssprk3, ← sameFE]
+  exact ⟨rfl, rfl, rfl⟩
 
 run_cmd do
   let env ← getEnv

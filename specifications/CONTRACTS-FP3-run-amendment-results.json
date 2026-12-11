@@ -1,0 +1,150 @@
+{
+  "scope": "specifications/CONTRACTS-FP3-run-amendment-proposal.md",
+  "status": "proposed",
+  "fp3_proof_candidate": "97e404869a34b5b03fdd540b0079c552e40f4816",
+  "source": {
+    "path": "FV1DUnifiedDriver.lean",
+    "baseline_revision": "5ee4b66094dcc10b5c5025dcc8a33a9b48f02ccb",
+    "baseline_sha256": "e459759ffc1d9e0b03e9c14b04a2f7d571b3408575101a8a13dd9063ed46f19a",
+    "candidate_sha256": "43eb54e641a84b5b49affb3129889b22ecb61464446675991a6abc93b7293e62",
+    "patch": "specifications/CONTRACTS-FP3-run-FV1D-driver.patch",
+    "patch_sha256": "100b5d791ca96e040b21006c405b4dfe637d97802bfe4404695fbaa9661e1514"
+  },
+  "results": [
+    {
+      "id": "FP3-RUN-CAPTURE",
+      "principles": [
+        2,
+        7,
+        9,
+        11,
+        14
+      ],
+      "claim": "A successful existing callback receives the pure SSPRK3 output of the one executed step, with the original input, number and timestep word.",
+      "planned_declarations": [
+        "FV1DDriver.observedStep_success_output",
+        "FV1DDriver.evolveStep_pure_callback",
+        "CFDLean.Exec.FV.Contracts.APriori.burgers_ssprk3_observation_output",
+        "CFDLean.Exec.FV.Contracts.APriori.burgers_ssprk3_saved_callback",
+        "CFDLean.Exec.FV.Contracts.APriori.capturedSSPRK3Trace"
+      ],
+      "declarations": []
+    },
+    {
+      "id": "FP3-RUN-CHECK",
+      "principles": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        14,
+        18
+      ],
+      "claim": "Every accepted serialized prefix binds the exact decoded data, the shared Burgers SSPRK3 trajectory and the proved weighted-L1 error.",
+      "planned_declarations": [
+        "CFDLeanFP.BurgersFE.ssprk3_manifest_sound"
+      ],
+      "declarations": [],
+      "verification": {
+        "declaration": "CFDLeanFP.BurgersFE.ssprk3_manifest_sound",
+        "comparator": "fp/comparator/FP3-run.json"
+      }
+    },
+    {
+      "id": "FP3-RUN-QUALIFY",
+      "principles": [
+        11,
+        12,
+        14,
+        18
+      ],
+      "claim": "Native issuance requires the method-specific reviewed executable qualification. The common run and strict truncation controls replay using the three scoped methods.",
+      "planned_declarations": [],
+      "declarations": []
+    }
+  ],
+  "proof_evidence": {
+    "comparator_candidate": "2e8636e5ef603b4e80c1c4a2d4b6c81e25195c98",
+    "comparator_run": 48648321796,
+    "staged_source_commit": "32bbd9063e982be863e2a2015d477e97fcc84c53",
+    "staged_tree": "b2f8bd2c8c4cf113cf5b827730a40b81fc28fdac",
+    "build_artifact": 16457137135,
+    "build_artifact_sha256": "837e20ce17198baacd97a8e8e7957c834fdf539c5e0686a5861553702f6231dd",
+    "staged_root_sha256": {
+      "CFDLean/Exec/E1/SSPRK3Checker.lean": "28a77b94a5510aee0b08d7e0dde8c7b33c13fc45a93c86b716883073d76fc804",
+      "CFDLean/Exec/E1/SharedSSPRK3.lean": "cf3b0af48a04cba53a559f4ea8d02a534c1be8897e9f85211683c6d74477cf05",
+      "CFDLean/Exec/FV/Contracts/APriori.lean": "b6ec55ec38536cab8e66ac0003f35428185d115fe4faa4b8cc91e021d70c8154",
+      "CFDLean/Exec/FV/SpatialCompatibility.lean": "a57058cd9af50e77dbf8a800cdf65f6e15b7f7b615aa500216d11b81490982f6",
+      "FV1DUnifiedDriver.lean": "27f6ea9ef6b07970154bc543c2df6996f4b1f50985ef6d8acbc1f6ebe5c17f1f"
+    },
+    "statements": {
+      "blend": {
+        "declaration": "CFDLeanFP.BurgersFE.blend_cell_finite",
+        "checked_challenge_statement_sha256": "28471a1a3c704e3413ba032daff8fd5bfffd1642d339cc6adeab0889ad29827e",
+        "comparator_sha256": "6ab467e868a64c95b1323286ea0ca2e5d09e5cda4f2504c13f1ae21aa0dbff51"
+      },
+      "step": {
+        "declaration": "CFDLeanFP.BurgersFE.step_bound",
+        "checked_challenge_statement_sha256": "f3c00d5de10130d89f1fe77ae16503b4825843bf4855025dd55e4e339f9a8a55",
+        "comparator_sha256": "a248916c1251ffaf1e20b56b28c806d8fbe4cf5dfeb10a7301269642a02c0cdc"
+      },
+      "trajectory": {
+        "declaration": "CFDLeanFP.BurgersFE.ssprk3_trajectory_prefix",
+        "checked_challenge_statement_sha256": "c8d09ca56a361e24f3dab96ce6fdd22f7a0bbe26c3d1547a031ab9477f79627d",
+        "comparator_sha256": "1ea150569e78900763738bd0c8e9f7d7588d561c0cd907343f66096b91e22df2"
+      }
+    },
+    "corrected_evidence_commit": "97e404869a34b5b03fdd540b0079c552e40f4816",
+    "accepted_develop_revision": null,
+    "run_comparison": {
+      "workflow": 48688540026,
+      "head": "131753f8068597880ddd4bc3b939f006be1045da",
+      "artifact": 16479779869,
+      "sha256": "sha256:a2a3c55de0a9a046990051ed51714bf0f8d84fb6cdcbfc9032a876c9e9a558a0",
+      "tree": "7c2455ae1c2afc0fb07adc6fe5ebdf3a21bdc237",
+      "checkout": "1b38e60d5b68cfe3ac530e121a3c8d11ae5ec57e",
+      "job": 149667208622,
+      "log_sha256": "75c9d8efb5df0b9dd404a142fb19a9d06818dd15756ba9eeef833106429b54f1",
+      "declaration": "CFDLeanFP.BurgersFE.ssprk3_manifest_sound",
+      "kernels": [
+        "Lean paranoid",
+        "lean4lean",
+        "nanoda",
+        "con-leche",
+        "con-ron",
+        "Lean default"
+      ],
+      "sources": {
+        "fp/Challenges/FP3Run.lean": "d27ec60d6fd31605bcaac90a8cff2fd0f6edb03218233c1e0147d237f2d05839",
+        "fp/comparator/FP3-run.json": "c5b71c0cb87ccaad671ba4f6b596763869a76ec168d315e9c2f14683b25f9fcb",
+        "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean": "f71141eeccdf51764b676e7bc536f3436366c5591b491a9138832734d53de765"
+      }
+    }
+  },
+  "qualification": {
+    "inherited_fp2_revision": "5ee4b66094dcc10b5c5025dcc8a33a9b48f02ccb",
+    "inherited_source_sha256": {
+      "CFDLean/Exec/FV/Contracts/APrioriNative.lean": "1839e7b42ccdb69e3fd7d3b483da1738809747beecfdfce976d96cdbc350d9df",
+      "native/fp2/fpenv.c": "2ad910d9862f59f02b3a1822a1758fbe31cde8b8a1d726b8849a72980e110483",
+      "native/fp2/Fp2Native.lean": "bce1e508a434ad85e86588651845ed8ef9470aee90776437ccc65e4b3aec157d"
+    },
+    "fp3_implementation_revision": null,
+    "experimental_native_replay": {
+      "path": "evidence/CONTRACTS/fp3-native-fixture-131753f.json",
+      "sha256": "6f100d501bd398becac63baebd6b3387bf3a3ec61836d28793ac64bfe72b12fb"
+    }
+  },
+  "candidate_sources_sha256": {
+    "CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean": "32886f3897bbad9097afb936a20b5dec1101422865d375661efb3b3c88e0e877",
+    "CFDLean/Exec/FV/Contracts/APrioriRun.lean": "8811d1911a748dbd07a7d01708268c4b7f9e58b6963fe343608509f71df1afe5",
+    "CFDLean/Exec/FV/Contracts/APrioriNative.lean": "df374ed510e4f51faf84d85d83fdd4b1cc9b20345f8eb0cf1bdcc0705bc08c9e",
+    "CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean": "cf951488a54a04403dbd277c90c6a11359e876c7a64e2bd2574424b601fe939e",
+    "FV1DUnifiedDriver.lean": "e1c7b9186dafe88136cbbdae69d81ae08a2821066037ed124c87de6ed3cd1aad",
+    "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean": "f71141eeccdf51764b676e7bc536f3436366c5591b491a9138832734d53de765",
+    "fp/Challenges/FP3Run.lean": "d27ec60d6fd31605bcaac90a8cff2fd0f6edb03218233c1e0147d237f2d05839",
+    "fp/comparator/FP3-run.json": "c5b71c0cb87ccaad671ba4f6b596763869a76ec168d315e9c2f14683b25f9fcb",
+    "benchmarks/ReviewCases/fp3_run_native_replay.py": "28b5067a6a0deb941a7903103415e20300d57c0aef5531ec59bc77b7ca77c756",
+    "benchmarks/ReviewCases/fp3_ssprk3_oracle.py": "a8fa426fb0894ec5f2bae2b26e4a5c7b66244b13a296bc81b3e63421ada8cce3"
+  }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check `lake env lean Audit.lean` output: every audited declaration uses only the three standard axioms, and every
-FP-1 or FP2 satellite binding (and every control) is audited and named in its comparator
+FP-1, FP2 or FP3 satellite binding (and every control) is audited and named in its comparator
 configurations, which name nothing else."""
 import json
 import pathlib
@@ -70,6 +70,50 @@ def check_bindings(audited):
             or target["solution_module"] != "CFDLeanFP"):
         sys.exit("FP2-RUN requires its independent challenge with no definition holes")
     groups.append((row["id"], row["declarations"], row["comparator"]))
+    fp3 = json.loads((root / "specifications/CONTRACTS-FP3-results.json").read_text())
+    fp3_rows = {r["id"]: r for r in fp3["results"]}
+    fp3_contracts = {
+        "FP3-BLEND": ("FP3-blend", "Challenges.FP3Blend", "blend_cell_finite"),
+        "FP3-STEP": ("FP3-step", "Challenges.FP3Step", "step_bound"),
+        "FP3-TRAJ": ("FP3-trajectory", "Challenges.FP3Trajectory", "ssprk3_trajectory_prefix"),
+    }
+    if list(fp3_rows) != list(fp3_contracts) or len(fp3_rows) != len(fp3["results"]):
+        sys.exit("Unexpected FP3 result set")
+    amendment = root / "specifications/CONTRACTS-FP3-run-amendment-results.json"
+    if amendment.is_file():
+        run = json.loads(amendment.read_text())
+        rows = [r for r in run["results"] if r["id"] == "FP3-RUN-CHECK"]
+        if len(rows) != 1:
+            sys.exit("Missing or repeated FP3-RUN-CHECK result")
+        fp3_rows["FP3-RUN-CHECK"] = rows[0]
+        fp3_contracts["FP3-RUN-CHECK"] = ("FP3-run", "Challenges.FP3Run", "ssprk3_manifest_sound")
+    for result, (config, challenge, name) in fp3_contracts.items():
+        comparator = f"fp/comparator/{config}.json"
+        declaration = "CFDLeanFP.BurgersFE." + name
+        row = fp3_rows[result]
+        verification = row.get("verification")
+        if any(decl != declaration for decl in row["declarations"]):
+            sys.exit(f"Unexpected accepted theorem for {result}")
+        if verification is None:
+            if row["declarations"]:
+                sys.exit(f"{result} needs comparator verification before acceptance")
+            continue
+        if verification != {"declaration": declaration, "comparator": comparator}:
+            sys.exit(f"Missing or unexpected bindings for {result}")
+        target = json.loads((root / comparator).read_text())
+        if (target["definition_names"] or target["challenge_module"] != challenge
+                or target["solution_module"] != "CFDLeanFP" or target["theorem_names"] != [declaration]):
+            sys.exit(f"{result} requires its independent challenge with no definition holes")
+        groups.append((result, [declaration], [comparator]))
+    successors = ["CFDLeanFP.BurgersFE." + name for name in
+                  ("shared_fe_reference", "shared_local_words", "shared_local_finite", "shared_local_defect")]
+    shared_config = "fp/comparator/FP2-shared.json"
+    shared = json.loads((root / shared_config).read_text())
+    if (shared["definition_names"] or shared["challenge_module"] != "Challenges.FP2Shared"
+            or shared["solution_module"] != "CFDLeanFP" or shared["theorem_names"] != successors
+            or shared["permitted_axioms"] != ["propext", "Quot.sound", "Classical.choice"]):
+        sys.exit("Unexpected C3 FP2 shared comparison scope")
+    groups.append(("C3-FP2-SHARED", successors, [shared_config]))
     named = set()
     for config in sorted((root / "fp" / "comparator").glob("*.json")):
         named |= set(json.loads(config.read_text())["theorem_names"])

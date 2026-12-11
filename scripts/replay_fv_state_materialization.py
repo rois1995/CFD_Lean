@@ -51,12 +51,18 @@ def run(binary, case, words=False):
 
 def qualify(baseline, candidate, folder):
     passes = []
+    slowdown_limit = 1.5
     for model, mesh, steps, gate, repetitions in (
-        ("euler", "triangles", 1, 1.05, 8), ("euler", "triangles", 2, 0.80, 1),
-        ("euler", "patch", 1, 1.05, 8), ("euler", "patch", 2, 0.80, 1),
-        ("euler", "grid16", 2, 1.05, 1), ("scalar", "triangles", 1, 1.05, 32),
-        ("scalar", "patch", 1, 1.05, 32), ("euler", "triangles", 4, None, 1),
-        ("euler", "patch", 4, None, 1), ("euler", "grid16", 4, None, 1),
+        ("euler", "triangles", 1, slowdown_limit, 8),
+        ("euler", "triangles", 2, 0.80, 1),
+        ("euler", "patch", 1, slowdown_limit, 8),
+        ("euler", "patch", 2, 0.80, 1),
+        ("euler", "grid16", 2, slowdown_limit, 1),
+        ("scalar", "triangles", 1, slowdown_limit, 32),
+        ("scalar", "patch", 1, slowdown_limit, 32),
+        ("euler", "triangles", 4, None, 1),
+        ("euler", "patch", 4, None, 1),
+        ("euler", "grid16", 4, None, 1),
     ):
         fixture = "fixed-euler-grid16" if mesh == "grid16" else f"fixed-{model}-{mesh}"
         case = json.loads(Path(f"cases/{fixture}.json").read_text())

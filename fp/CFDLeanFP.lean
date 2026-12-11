@@ -8,3 +8,4 @@ import CFDLeanFP.Binary64.Overflow
 import CFDLeanFP.Binary64.Controls
 import CFDLeanFP.BurgersFE.Trajectory
 import CFDLeanFP.BurgersFE.Manifest
+import CFDLeanFP.BurgersFE.SSPRK3Manifest
