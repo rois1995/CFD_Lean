@@ -2,7 +2,7 @@ import ReviewCases.E1.Budget
 
 namespace ReviewCases.E1
 
-open CFDLean.Exec
+open CFDLean.Exec.FV1D.Compatibility
 
 -- Singleton seam, constant state, zero timestep, then a nonconstant exactly representable update.
 #guard checkStep 1 0.125 #[3] 0
@@ -13,7 +13,7 @@ open CFDLean.Exec
 -- Exact result: (5/6, 13/12, 13/12). The middle cell has the largest observed error.
 private def rounded : Array Float := #[1, 2, 0]
 private def largest : Rat := 1 / 6755399441055744
-#guard (eulerStepArray (3 : Rat) 1 #[1, 2, 0]) == #[5/6, 13/12, 13/12]
+#guard (uniformBurgersFirstOrder (3 : Rat) 1 #[1, 2, 0]) == #[5/6, 13/12, 13/12]
 #guard checkStep 3 1 rounded largest
 #guard !(checkStep 3 1 rounded (largest/2))
 #guard !(checkStep 3 1 rounded 0)

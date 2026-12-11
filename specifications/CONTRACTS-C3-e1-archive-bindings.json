@@ -1,0 +1,48 @@
+{
+  "archive_revision": "1ce2f8d2eb9d54697a0acd208b0355aca70cb68c",
+  "archive_tree": "c95f5394a5cb38cd4810f9685e0c461f3cadf48f",
+  "sources": {
+    ".github/actions/certificate-replay/action.yml": "2a5714a8afa6de911496cb0e76eb0b417b50e1dfe2cfe0f1aa7af28f80dc03ef",
+    "CFDLean/Exec/E1/Budget.lean": "8d4e0ce5c70326467aefeb6a5b84236ba27a38f444bf5f74e062148881480d8c",
+    "CFDLean/Exec/E1/ExactStep.lean": "3c1de24685803b882ed46a71298fe054e1ed2fdba647004743dd63bc77a3c916",
+    "benchmarks/E1NativeReplay.lean": "5f149fb4c733eef115c58b51dc505eb582517320f13e29284ddaadfac0b80a67",
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean": "7c4ce44f476b693d693dd861e315d64c20fd6290a05289b93be84f0b549f82b5",
+    "benchmarks/ReviewCases/E1/Budget.lean": "ea28794ddc0e619563e3419bc618ea2b7d44024d49173468cdbcd25ab4384b93",
+    "benchmarks/ReviewCases/E1/Controls.lean": "d0ddfff8c827c5f74f411656130d3a653031a131aebe9b06c8dab1c63379f5d9",
+    "benchmarks/ReviewCases/E1/ExactStep.lean": "d7d7e7985c3afe15ed22cdae2c8efceaf8e408379bf8d78e67db6e29d5849c1e",
+    "benchmarks/ReviewCases/E1/Trajectory.lean": "49bf73c8bfba6efeb9423f0f26e4c4cec6c31e96fbcf5e0b1e2553ba70d44a70",
+    "lakefile.toml": "2204e4d90cc88e0d2bbc99d2d11cd6601a7828cf1fd24112a2cf753ceff3087f",
+    "scripts/replay_e1_shared.py": "bc712d98b81a5d396d985bb0cdd8dbaec8353e86fe67155548c315f4396b245b"
+  },
+  "qualification": "evidence/E1/u3-shared-native-replay.json",
+  "qualification_sha256": "07c98bfe48ce6974a34a9272af2de010fde11745a70f1b165863e91914d266ea",
+  "bindings": [
+    {
+      "milestone": "E1",
+      "id": "E1-2",
+      "archived_declaration": "CFDLean.Exec.E1.cast_step",
+      "raw_type_sha256": "65d14236f170ffe734cb467453d8ca15749bcf17984775b29714e6bf9e305dfd",
+      "shared_successor": "CFDLean.Exec.E1.cast_shared_step",
+      "successor_raw_type_sha256": "f006de7e53d132e530cd6610725c21b6dd841195124bb2bf6fe79e68f423b85c",
+      "retired": true
+    },
+    {
+      "milestone": "E1",
+      "id": "E1-3",
+      "archived_declaration": "CFDLean.Exec.E1.checkStep_sound",
+      "raw_type_sha256": "0f6635cba5f77eb41613c6beabd7ef9e09b5dd4487e96cdd0b5c8009933f217b",
+      "shared_successor": "CFDLean.Exec.E1.sharedCheckStep_sound",
+      "successor_raw_type_sha256": "bf1a3009de40d84e89a2c2affc81a83867638c1f89cd13c140a880d9b79b46be",
+      "retired": true
+    },
+    {
+      "milestone": "E1",
+      "id": "E1-3",
+      "archived_declaration": "CFDLean.Exec.E1.real_cell_bound",
+      "raw_type_sha256": "95637f59002ae1c89caa5625098f5b3eadfe47f610b998aa2b62a7ea08be9973",
+      "shared_successor": "CFDLean.Exec.E1.real_shared_cell_bound",
+      "successor_raw_type_sha256": "416fbb04ba16522a56e6ec62f587b96482abdd66a3cd61bf117d48904c4a6a07",
+      "retired": true
+    }
+  ]
+}

@@ -35,10 +35,4 @@ theorem cast_shared_step (dx dt : ℚ) (u : Array ℚ) :
     uniformBurgersFirstOrder_apply _ _ _ ⟨i, im⟩]
   simp [nextIdx, prevIdx, cast_face]
 
-/-- Compatibility statement for the same rational cast. -/
-theorem cast_step (dx dt : ℚ) (u : Array ℚ) :
-    (eulerStepArray dx dt u).map (fun q : ℚ => (q : ℝ)) =
-    eulerStepArray (dx : ℝ) (dt : ℝ) (u.map fun q : ℚ => (q : ℝ)) :=
-  cast_shared_step dx dt u
-
 end CFDLean.Exec.E1

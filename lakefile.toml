@@ -49,11 +49,6 @@ srcDir = "benchmarks"
 globs = ["ReviewCases.+"]
 
 [[lean_exe]]
-name = "e1NativeReplay"
-srcDir = "benchmarks"
-root = "E1NativeReplay"
-
-[[lean_exe]]
 name = "e1SharedReplay"
 srcDir = "benchmarks"
 root = "E1SharedReplay"

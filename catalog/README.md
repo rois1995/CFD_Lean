@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1007 promised theorems, grouped by layer.
+1004 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 378 | 0 | 356 | 0 | 22 |
-| **Total** | 1007 | 17 | 767 | 30 | 193 |
+| Execution | 375 | 0 | 353 | 0 | 22 |
+| **Total** | 1004 | 17 | 764 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 797 |
+| FVM | 794 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -106,7 +106,7 @@ that this file equals the generated text. Do not edit by hand.
 | FVA | accepted | 2 |
 | FVN | accepted | 17 |
 | FVNA | accepted | 20 |
-| E1 | accepted | 4 |
+| E1 | accepted | 1 |
 | FVT | accepted | 5 |
 | WENO | accepted | 17 |
 | MD | accepted | 4 |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (378)
+## Execution (375)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -870,9 +870,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.run_nuLimiterSsprk2StepArray_stable` | FVNA-T | FVM | accepted | The same bounds and total-variation result for any number of non-uniform MUSCL SSPRK2 kernel steps. |
 | `CFDLean.Exec.run_nuLimiterSsprk3StepArray_stable` | FVNA-T | FVM | accepted | The same bounds and total-variation result for any number of non-uniform MUSCL SSPRK3 kernel steps. |
 | `CFDLean.Exec.E1.value_isSome` | E1-1 | method-free | accepted | Decoder succeeds exactly on finite binary64 values. |
-| `CFDLean.Exec.E1.cast_step` | E1-2 | FVM | accepted | Casting the rational Burgers update to reals agrees with the entire exact-real array step. |
-| `CFDLean.Exec.E1.checkStep_sound` | E1-3 | FVM | accepted | Acceptance implies finite output and a per-cell bound for the represented inputs. |
-| `CFDLean.Exec.E1.real_cell_bound` | E1-3 | FVM | accepted | Every present real-step output is within the supplied absolute budget of the decoded observed cell. |
 | `CFDLean.Exec.EulerTraces.face_admissible` | FVT-A | FVM | accepted | Every oriented face receives two admissible selected traces when all means are admissible. |
 | `CFDLean.Exec.EulerTraces.pair_sum` | FVT-M | FVM | accepted | The selected pair sums componentwise to twice its parent mean. |
 | `CFDLean.Exec.EulerTraces.retain_raw` | FVT-R | FVM | accepted | An admissible raw pair is retained exactly. |
