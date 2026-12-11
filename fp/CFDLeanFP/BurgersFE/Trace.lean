@@ -58,9 +58,23 @@ theorem unary_value (f : Float → Float) {x : Seen} (hx : x.finite = true) :
 theorem seen_step {n : Nat} (width dt : Float) (u : Fin n → Float) :
     (eulerStepArray (.input width) (.input dt) (Array.ofFn fun i => Seen.input (u i))).map Seen.word =
       eulerStepArray width dt (Array.ofFn u) := by
-  apply Array.ext (by simp [eulerStepArray])
+  let tracked := Array.ofFn fun i => Seen.input (u i)
+  let original := Array.ofFn u
+  change (eulerStepArray (.input width) (.input dt) tracked).map Seen.word =
+    eulerStepArray width dt original
+  apply Array.ext (by simp [eulerStepArray, tracked, original])
   intro i hi hj
-  simp [eulerStepArray]
+  have ht : i < tracked.size := by
+    simpa [eulerStepArray] using hi
+  have ho : i < original.size := by
+    simpa [eulerStepArray] using hj
+  have trackedCell := FV1D.Compatibility.uniformBurgersFirstOrder_apply (.input width) (.input dt)
+    tracked ⟨i, ht⟩
+  have originalCell := FV1D.Compatibility.uniformBurgersFirstOrder_apply width dt original ⟨i, ho⟩
+  change (eulerStepArray (.input width) (.input dt) tracked)[i]'(by simpa using hi) = _ at trackedCell
+  change (eulerStepArray width dt original)[i]'hj = _ at originalCell
+  rw [Array.getElem_map, trackedCell, originalCell]
+  simp only [tracked, original, Fin.getElem_fin, nextIdx, prevIdx, Array.getElem_ofFn, Array.size_ofFn]
   rfl
 
 end CFDLeanFP.BurgersFE

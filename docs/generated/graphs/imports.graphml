@@ -212,6 +212,12 @@
       <data key="node_module">CFDLean.Entropy.Scalar.Periodic</data>
       <data key="node_path">CFDLean/Entropy/Scalar/Periodic.lean</data>
     </node>
+    <node id="CFDLean.Exec.Arithmetic">
+      <data key="node_label">CFDLean.Exec.Arithmetic</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.Arithmetic</data>
+      <data key="node_path">CFDLean/Exec/Arithmetic.lean</data>
+    </node>
     <node id="CFDLean.Exec.E1.Binary64">
       <data key="node_label">CFDLean.Exec.E1.Binary64</data>
       <data key="node_layer">Exec</data>
@@ -650,6 +656,12 @@
       <data key="node_module">CFDLean.Exec.FV.Instances.Burgers</data>
       <data key="node_path">CFDLean/Exec/FV/Instances/Burgers.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Instances.BurgersPeriodic">
+      <data key="node_label">CFDLean.Exec.FV.Instances.BurgersPeriodic</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Instances.BurgersPeriodic</data>
+      <data key="node_path">CFDLean/Exec/FV/Instances/BurgersPeriodic.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Instances.Euler">
       <data key="node_label">CFDLean.Exec.FV.Instances.Euler</data>
       <data key="node_layer">Exec</data>
@@ -751,6 +763,12 @@
       <data key="node_layer">Exec</data>
       <data key="node_module">CFDLean.Exec.FV.TimeCompatibility</data>
       <data key="node_path">CFDLean/Exec/FV/TimeCompatibility.lean</data>
+    </node>
+    <node id="CFDLean.Exec.FV.TimeLegacyProofs">
+      <data key="node_label">CFDLean.Exec.FV.TimeLegacyProofs</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.TimeLegacyProofs</data>
+      <data key="node_path">CFDLean/Exec/FV/TimeLegacyProofs.lean</data>
     </node>
     <node id="CFDLean.Exec.FV1D">
       <data key="node_label">CFDLean.Exec.FV1D</data>
@@ -1958,6 +1976,12 @@
       <data key="node_module">CFDLean.Verification.ContractsAPrioriSSPRK3Capture</data>
       <data key="node_path">CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean</data>
     </node>
+    <node id="CFDLean.Verification.ContractsBurgersUniform">
+      <data key="node_label">CFDLean.Verification.ContractsBurgersUniform</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsBurgersUniform</data>
+      <data key="node_path">CFDLean/Verification/ContractsBurgersUniform.lean</data>
+    </node>
     <node id="CFDLean.Verification.ContractsC1">
       <data key="node_label">CFDLean.Verification.ContractsC1</data>
       <data key="node_layer">Verification</data>
@@ -3123,11 +3147,6 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.E1.SSPRK3Checker" target="CFDLean.Exec.FV.IndexedPeriodicFE">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="CFDLean.Exec.E1.SSPRK3Checker" target="CFDLean.Exec.FV.SSPRK3Slots">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3628,6 +3647,21 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Instances.BurgersPeriodic" target="CFDLean.Exec.FV.IndexedPeriodicFE">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.BurgersPeriodic" target="CFDLean.Exec.FV.Instances.Burgers">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Instances.BurgersPeriodic" target="CFDLean.Exec.FV.TimeCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Instances.Euler" target="CFDLean.Exec.FV.Kernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3638,12 +3672,12 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.FV.Mesh">
+    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.FV.Mesh">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3753,7 +3787,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.FV.Instances.Burgers">
+    <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.FV.Instances.BurgersPeriodic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3763,12 +3797,12 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.FV.TimeCompatibility">
+    <edge source="CFDLean.Exec.FV.SpatialCompatibility" target="CFDLean.Exec.FV.TimeLegacyProofs">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Tableau" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.FV.Tableau" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3783,12 +3817,17 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.TimeCompatibility" target="CFDLean.Exec.FV1DUnifiedSSP">
+    <edge source="CFDLean.Exec.FV.TimeLegacyProofs" target="CFDLean.Exec.FV.TimeCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV1D" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.FV.TimeLegacyProofs" target="CFDLean.Exec.FV1DUnifiedSSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV1D" target="CFDLean.Exec.FV.Periodic1D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3817,6 +3856,16 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV1DUnifiedSSP" target="CFDLean.Exec.FV.TimeCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV1DUnifiedSSP" target="CFDLean.Exec.Kernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV1DUnifiedSSP" target="CFDLean.Exec.UnifiedMUSCL">
       <data key="edge_kind">import</data>
@@ -3858,6 +3907,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
+    <edge source="CFDLean.Exec.Kernel" target="CFDLean.Exec.FV.Instances.BurgersPeriodic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.LimiterKernel" target="CFDLean.Exec.MusclKernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3883,7 +3937,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
-    <edge source="CFDLean.Exec.MusclKernel" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.MusclKernel" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5948,6 +6002,11 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Verification.ContractsBurgersUniform" target="CFDLean.Exec.Refinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Verification.ContractsC1" target="CFDLean.Exec.FV.Contracts.InvariantDomain">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -7508,7 +7567,7 @@
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="FV1DDriverStages" target="CFDLean.Exec.FV.TimeCompatibility">
+    <edge source="FV1DDriverStages" target="CFDLean.Exec.FV1DUnifiedSSP">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Exec</data>
@@ -7684,6 +7743,11 @@
       <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.ContractsAPrioriSSPRK3Capture">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsBurgersUniform">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
@@ -7997,6 +8061,21 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Contracts.ShadowEvidence">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Indexed2DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Verification.ContractsBurgersUniform">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="FV1DUnifiedDriver">
       <data key="edge_kind">import</data>

@@ -2,6 +2,7 @@ import Lean
 import FV2Main
 import FV1DUnifiedDriver
 import CFDLean.Exec.FV.Contracts.IndexedBalance
+import CFDLean.Exec.FV.Indexed2DRefinement
 import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.E1.SharedStep
 import CFDLean.Exec.E1.SharedPropagation
@@ -9,6 +10,8 @@ import CFDLean.Exec.E1.SharedSSPRK3
 import CFDLean.Exec.E1.RestartSoundness
 import CFDLean.Exec.E1.ShadowBurgers
 import CFDLean.Exec.FV.Contracts.DyadicEvidence
+import CFDLean.Verification.ContractsBurgersUniform
+import CFDLean.Exec.FV.Contracts.ShadowEvidence
 
 open Lean Elab Command
 
@@ -45,6 +48,29 @@ example (m : E1.Interval.Method) (dx dt : Float) (u : Array Float) :
   have step_eq : E1.Interval.Method.sharedStep .forwardEuler dx dt = eulerStepArray dx dt :=
     funext (E1.Interval.Method.sharedStep_eq .forwardEuler dx dt)
   cases m <;> simp only [E1.Restart.nativeStages, step_eq]
+
+open CFDLean.Exec FV1D.Compatibility in
+/-- The shared FE update agrees with the exact archived modulo-index expression for every scalar. -/
+example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
+    uniformBurgersFirstOrder dx dt u = Array.ofFn (fun i : Fin u.size =>
+      u[i] + dt * (-(Scalar.rusanov u[i] (u[(i.val + 1) % u.size]'(succ_mod_lt i)) -
+        Scalar.rusanov (u[(i.val + u.size - 1) % u.size]'(pred_mod_lt i)) u[i]) / dx)) := by
+  apply Array.ext (by simp)
+  intro j hj _
+  have within : j < u.size := by simpa using hj
+  have cell := uniformBurgersFirstOrder_apply dx dt u ⟨j, within⟩
+  change (uniformBurgersFirstOrder dx dt u)[j]'hj = _ at cell
+  rw [cell]
+  simp only [Array.getElem_ofFn, nextIdx, prevIdx, Fin.getElem_fin]
+
+open CFDLean.Exec FV1D.Compatibility in
+/-- The autonomous schedules agree with the archived stage expressions and operand order. -/
+example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
+    let fe := uniformBurgersFirstOrder dx dt
+    uniformBurgersSchedule .ssprk2 dx dt u = axpby Scalar.half u Scalar.half (fe (fe u)) ∧
+    uniformBurgersSchedule .ssprk3 dx dt u =
+      axpby Scalar.third u Scalar.twoThirds (fe (axpby Scalar.threeQuarters u Scalar.quarter (fe (fe u)))) :=
+  ⟨rfl, rfl⟩
 
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do
@@ -141,3 +167,36 @@ run_cmd
   requireIndependent "Fixed-grid Burgers shadow checker and soundness" [
     `CFDLean.Exec.E1.Shadow.check, `CFDLean.Exec.E1.Shadow.check_sound] [
     `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgers]
+
+run_cmd
+  requireIndependent "Burgers observation binding to the native driver and shadow record" [
+    `FV1DDriver.burgersPhysics_fe_eq_profile, `FV1DDriver.burgersPhysics_firstOrder_observed,
+    `CFDLean.Exec.FV.Contracts.Certification.firstOrder_native_dispatch,
+    `CFDLean.Exec.FV.Contracts.Certification.reconstructed_output] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgers,
+    `CFDLean.Exec.FV1D.burgersStep, `FV1DDriver.burgersPhysics_step_eq_legacy,
+    `FV1DDriver.burgersPhysics_fe_eq_legacy,
+    `CFDLean.Exec.FV.Contracts.Certification.firstOrder_step_dispatch]
+
+run_cmd
+  requireIndependent "Uniform Burgers FE and autonomous SSP successors" [
+    `CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule,
+    `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines,
+    `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_size,
+    `CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable,
+    `CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_sum] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk2StepArray, `CFDLean.Exec.ssprk3StepArray,
+    `CFDLean.Exec.FV1D.burgers, `CFDLean.Exec.FV1D.burgersStep, `CFDLean.Exec.FV1D.face]
+
+run_cmd
+  requireIndependent "Shared periodic 2D SSP refinement" [
+    `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,
+    `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines] [
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2, `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2, `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3]
+
+run_cmd
+  requireIndependent "Shared supplied-factor zero reduction" [
+    `CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero] [
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler]

@@ -9,9 +9,9 @@ open CFDLean.Exec CFDLean.Exec.FV1D.Compatibility
 
 def Method.sharedStep {σ : Type} [Scalar σ] (method : Method) (dx dt : σ)
     (old : Array σ) : Array σ :=
-  runLegacySchedule (match method with
+  uniformBurgersSchedule (match method with
     | .forwardEuler => .forwardEuler
-    | .ssprk3 => .ssprk3) (uniformBurgersFirstOrder dx dt) axpby old
+    | .ssprk3 => .ssprk3) dx dt old
 
 /-- Assemble each indexed trace and transfer once in native execution. -/
 private def indexedFirstOrder {σ : Type} [Scalar σ] (dx dt : σ) (u : Array σ) : Array σ :=
@@ -34,7 +34,7 @@ private def indexedSharedStep {σ : Type} [Scalar σ] (method : Method) (dx dt :
 
 @[csimp] theorem Method.sharedStep_compiled : @Method.sharedStep = @indexedSharedStep := by
   funext σ scalar method dx dt old
-  unfold Method.sharedStep indexedSharedStep
+  unfold Method.sharedStep uniformBurgersSchedule indexedSharedStep
   rw [funext (indexedFirstOrder_eq dx dt)]
 
 theorem Method.sharedStep_eq {σ : Type} [Scalar σ] (method : Method) (dx dt : σ)
@@ -42,7 +42,7 @@ theorem Method.sharedStep_eq {σ : Type} [Scalar σ] (method : Method) (dx dt : 
   have fe : eulerStepArray dx dt = uniformBurgersFirstOrder dx dt :=
     funext (eulerStepArray_eqGeneric dx dt)
   cases method <;>
-    simp only [Method.sharedStep, Method.step, runLegacySchedule, runAutonomous_fe,
+    simp only [Method.sharedStep, uniformBurgersSchedule, Method.step, runLegacySchedule, runAutonomous_fe,
       ← fe, ssprk3StepArray_eqTableau]
 
 def directBurgersAdapter (method : Method) (p : Nat) (dx : Float) (x : ℚ) : Adapter where

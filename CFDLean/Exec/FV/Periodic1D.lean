@@ -225,4 +225,11 @@ theorem lift_pair {S : Type} (width : Fin n → α) (one : α) (model : Model α
   rw [both]
   cases side <;> split <;> rfl
 
+theorem next_previous (i : Fin n) : nextIdx (prevIdx i) = i := by
+  apply Fin.ext
+  have positive : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le _) i.isLt
+  have within : 1 ≤ i.val + n := Nat.le_trans (Nat.succ_le_of_lt positive) (Nat.le_add_left _ _)
+  simp only [nextIdx, prevIdx]
+  rw [Nat.mod_add_mod, Nat.sub_add_cancel within, Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
+
 end CFDLean.Exec.FV.Periodic1D

@@ -1,3 +1,5 @@
+import CFDLean.Exec.FV.TimeCompatibility
+import CFDLean.Exec.Kernel
 import CFDLean.Exec.UnifiedMUSCL
 
 /-! FV1D-U shared reconstruction, time integration and mesh selectors.
@@ -11,11 +13,6 @@ inductive ReconstructionOption (α : Type) where
   | firstOrder
   | muscl (limiter : Limiter)
   | wenoJS5 (epsilon : α)
-
-inductive TimeIntegrator where
-  | forwardEuler
-  | ssprk2
-  | ssprk3
 
 inductive MeshOption (α : Type) where
   | uniform (dx : α)
