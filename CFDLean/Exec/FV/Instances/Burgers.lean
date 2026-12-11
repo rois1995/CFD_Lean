@@ -35,10 +35,7 @@ theorem burgersDiagonal_eq_model {α : Type} [Scalar α] :
         testAdmissible := fun _ => true } := rfl
 
 def burgersDiagonalTransfer {α : Type} [Scalar α] : NumericalTransfer (α × α) α :=
-  rusanovFromCenter burgersDiagonal
-    (fun area left right =>
-      (area.1 + area.2) * ((Scalar.burgersFlux left + Scalar.burgersFlux right) / Scalar.two))
-    (· / Scalar.two)
+  projectedRusanov burgersDiagonal Scalar.burgersFlux (fun area flux => (area.1 + area.2) * flux)
 
 theorem burgersDiagonalTransfer_apply {α : Type} [Scalar α] (area : α × α) (left right : α) :
     burgersDiagonalTransfer area left right =
