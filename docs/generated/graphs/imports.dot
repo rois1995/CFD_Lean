@@ -670,7 +670,7 @@ digraph {
   "CFDLean.Exec.FV.TimeCompatibility" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.TimeLegacyProofs" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.TimeLegacyProofs" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.FV1D" -> "CFDLean.Exec.Arithmetic" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV1D" -> "CFDLean.Exec.FV.Periodic1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DControls" -> "CFDLean.Exec.FV1DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Exec", target_layer="Exec"];

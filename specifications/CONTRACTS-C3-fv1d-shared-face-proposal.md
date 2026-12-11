@@ -1,0 +1,15 @@
+# C3 · Use the shared Rusanov transfer for the historical 1D interface
+
+Route the historical `FV1D.face` through the common cell-centred numerical transfer. The legacy callers use one unit face and retain their supplied model arithmetic. The compatibility theorem proves that the central contribution is still scaled by the supplied half and that the same half scales the maximum speed before multiplying the state jump. The theorem preserves that operation order for every scalar and state type.
+
+## Principles compliance
+
+Apply principles 2, 7 through 12, 14 and 18. Keep the existing shared Rusanov definition and transport the old refinement proofs through the component equation. The compatibility name remains for the old refinements until their catalogue and archived comparisons have qualified.
+
+## Replay and acceptance
+
+Verify the installed Lean modules, the full proof audit, native U2 and Burgers replays, and the archived Euler executable-closure digest. The source verifier checks the exact new modules before resolving earlier pinned source. Recheck the rejected paths and the arithmetic profile used by each live driver.
+
+## Uniform array step
+
+Use the shared periodic gather to assemble the transferred residual in the historical uniform array step. Retain the supplied model operations and the same divide-before-scale update. Prove agreement with the old modulo-index expression for every state type, including singleton and empty storage. The existing real refinements use that equation, and native replay checks the binary64 observations.

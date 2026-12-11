@@ -15,7 +15,10 @@ private theorem entry (half dx dt : ℝ) (old : Array (EulerState ℝ))
         (model.scale (dt/dx) (model.sub
           (face model half old[j] (getElem old ((j + 1) % old.size) (succ_mod_lt ⟨j, hj⟩)))
           (face model half (getElem old ((j + old.size - 1) % old.size) (pred_mod_lt ⟨j, hj⟩)) old[j]))) := by
-  exact Array.getElem_ofFn _
+  have output := congrArg (fun values : Array (EulerState ℝ) => values[j]!)
+    (stepArray_eq_components model half dx dt old)
+  simpa only [getElem!_pos, size_stepArray, Array.size_ofFn, Array.getElem_ofFn, Fin.getElem_fin, hj]
+    using output
 
 /-- Nine entries of the actual array output, including the wraparound face. -/
 example : stepArray model (1/2) 1 (1/16) #[wave 1, wave 4, wave 9] =
@@ -26,7 +29,7 @@ example : stepArray model (1/2) 1 (1/16) #[wave 1, wave 4, wave 9] =
   have h : j < 3 := by simpa using hj
   rw [entry _ _ _ _ j (by simpa using hj)]
   funext k
-  interval_cases j <;> fin_cases k <;> norm_num [face, model, euler, pressure, wave]
+  interval_cases j <;> fin_cases k <;> norm_num [face_eq_components, model, euler, pressure, wave]
 
 example : stepArray burgers (1/2) 1 (1/8) #[(1 : ℝ), -2, 4] =
     eulerStepArray 1 (1/8) #[1, -2, 4] := by
@@ -44,7 +47,7 @@ example : stepArray model (1/2) 1 1 #[triple 1 2 3] = #[triple 1 2 3] := by
   subst j
   rw [entry _ _ _ _ 0 (by simp)]
   funext k
-  fin_cases k <;> norm_num [face, model, euler, pressure]
+  fin_cases k <;> norm_num [face_eq_components, model, euler, pressure]
 
 example : stepArray model (1/2) 1 0 #[wave 1, wave 4, wave 9] = #[wave 1, wave 4, wave 9] := by
   apply Array.ext (by simp)

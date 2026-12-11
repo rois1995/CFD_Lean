@@ -169,7 +169,7 @@ theorem nonuniformStepArray_compatible {S : Type} [AddCommGroup S] [Module ℝ S
   have hp : (zmodGrid n).prev i = i - 1 := by simp [zmodGrid, Grid.prev, sub_eq_add_neg]
   simp only [_root_.CFDLean.FV1D.Nonuniform.firstOrderStep, _root_.CFDLean.FV1D.Nonuniform.update, meshOf_grid,
     hp]
-  simp [FV1D.face, _root_.CFDLean.FV1D.face, zmodGrid, div_eq_mul_inv, meshOf]
+  simp [FV1D.face_eq_components, _root_.CFDLean.FV1D.face, zmodGrid, div_eq_mul_inv, meshOf]
 
 /-- FVNA-F (Burgers). The first-order array kernel with the real Burgers model stores the FVN first-order Burgers
 step on `meshOf widths`, in every cell. -/
@@ -326,10 +326,10 @@ with `dx`, for every real model. -/
 theorem nonuniformStepArray_uniform {S : Type} (M : FV1D.Model ℝ S) (half : ℝ) (_hdx : 0 < dx) (old : Array S)
     (hs : widths.size = old.size) (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
     FV1D.nonuniformStepArray M half dt widths old = FV1D.stepArray M half dx dt old := by
-  apply Array.ext (by simp [FV1D.stepArray])
+  apply Array.ext (by simp [FV1D.stepArray_eq_components])
   intro j hj _
   have hjw : j < widths.size := by rw [hs]; simpa using hj
-  simp only [FV1D.nonuniformStepArray, FV1D.stepArray, Array.getElem_ofFn]
+  simp only [FV1D.nonuniformStepArray, FV1D.stepArray_eq_components, Array.getElem_ofFn]
   rw [widthAt_of_lt widths hjw, hw j hjw]
 
 /-- FVNA-U (first order, Burgers). If every width equals `dx > 0`, the first-order non-uniform kernel with the real

@@ -33,7 +33,8 @@ theorem stepArray_eqGeneric [Mul α] [Div α] (model : FV1D.Model α S)
     (half dx dt : α) (u : Array S) :
     FV1D.stepArray model half dx dt u =
       advanceGather model half dt u (fun _ => dx) (fun i => (u[i], u[i])) := by
-  unfold FV1D.stepArray advanceGather gatheredStep
+  rw [FV1D.stepArray_eq_components]
+  unfold advanceGather gatheredStep
   congr 1
   funext i
   rw [gatherTracePairs]

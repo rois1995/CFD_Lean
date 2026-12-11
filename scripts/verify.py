@@ -379,7 +379,76 @@ C3_FP2_SHARED_SOURCES = {
 }
 
 
-C3_INDEXED_UNIFORM_BASE = "ffb13943666243cd5fad78f69c33296e07971534"
+C3_SHARED_GATHER_BASE = "22c255f3a863ec0c33cc962b0158c405ddc788aa"
+C3_SHARED_GATHER_SOURCES = {
+    "CFDLean/Exec/FV1DControls.lean":
+        "a690c54c772206f6da110b963ac8ca3689520bd46873e1abf235aaf4fe9e92d7",
+    "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean":
+        "7d117421e57bc8703c590a14b3ee50e9ba289a4502044b1488a33cf784c2c407",
+    "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
+        "9da6a73a1524335cd2aa999a603ca884da92fc1134c0999952438c4995a01e77",
+    "CFDLean/Exec/FV/Periodic1D.lean":
+        "1cb1aea52e353297eb8c156480fb551dd61c46ca65240347aab4e43c0cf1e884",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean":
+        "e9aa966386cd1a07afe74751afd9fbfd5a99c84e560151fa1046bbe22f249a86",
+    "CFDLean/Exec/FV1D.lean":
+        "e1b15417a01573aa5e8c00baac3a8825881e53f228e09f4724a7c21455092717",
+    "CFDLean/Exec/FV1DRefinement.lean":
+        "0c66c11401c7c37cd0be21f36a8ab961cfc087ff482c3ca4e6feee42b736e5ee",
+    "CFDLean/Exec/NonuniformRefinement.lean":
+        "0c6acb00cfae160d698f0083bac113bcf3c7e6f7a46da1eba393d3471a5560bd",
+}
+
+
+def check_c3_shared_gather_sources():
+    result = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                             C3_SHARED_GATHER_BASE, "HEAD"], check=False)
+    if result.returncode:
+        raise ValueError("The exact C3 gather predecessor must remain in the candidate history")
+    for path, digest in C3_SHARED_GATHER_SOURCES.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"C3 shared gather differs from its fixed source: {path}")
+
+
+def c3_pre_shared_gather(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_SHARED_GATHER_SOURCES.get(path):
+        return git_blob(C3_SHARED_GATHER_BASE, path)
+    return active
+
+
+C3_SHARED_FACE_BASE = "fd679acc9aae735808c2cf9bd4ba043dced0757b"
+C3_SHARED_FACE_SOURCES = {
+    "CFDLean/Exec/EulerReconstructionRefinement.lean":
+        "f7a44586b9380e3ef096c5ff3e3fb4e614e87196e72a4c4d42ec929571217887",
+    "CFDLean/Exec/FV1D.lean":
+        "162129205bb3a83ebfeb6a6330c6e29fea044b1c7d5cb8c4538b685e9247bc5c",
+    "CFDLean/Exec/FV1DControls.lean":
+        "99e1c0af9df95a9902b9e353c74a4687ca79e4875475e5a6ce851369ca9f78b6",
+    "CFDLean/Exec/FV1DRefinement.lean":
+        "f824e1c271dd2590cfef006c901255b5d17d4453ed1d37437e0283bfdafef0f7",
+    "CFDLean/Exec/NonuniformRefinement.lean":
+        "b30eac9a439ca320e439367171c5d62d0fad6d55f519a82b746022561bf2b722",
+}
+
+
+def check_c3_shared_face_sources():
+    result = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                             C3_SHARED_FACE_BASE, "HEAD"], check=False)
+    if result.returncode:
+        raise ValueError("The exact C3 face predecessor must remain in the candidate history")
+    for path, digest in C3_SHARED_FACE_SOURCES.items():
+        if hashlib.sha256(c3_pre_shared_gather(path, read_source(path))).hexdigest() != digest:
+            raise ValueError(f"C3 shared face differs from its fixed source: {path}")
+
+
+def c3_pre_shared_face(path, active):
+    active = c3_pre_shared_gather(path, active)
+    if hashlib.sha256(active).hexdigest() == C3_SHARED_FACE_SOURCES.get(path):
+        return git_blob(C3_SHARED_FACE_BASE, path)
+    return active
+
+
+C3_INDEXED_UNIFORM_BASE = "2709040335ffa93e286acee74a0e1ef106aae302"
 C3_INDEXED_UNIFORM_SOURCES = {
     "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
         "8f41c726d1898b43574c4ab291ba8f93d8e9cb9c01b899718d6e200d52ed2fa5",
@@ -436,16 +505,18 @@ def check_c3_array_retirement_sources():
         if hashlib.sha256(read_source(path)).hexdigest() != digest:
             raise ValueError(f"C3 shared FP2 proof differs from its fixed source: {path}")
     for path, digest in C3_INDEXED_UNIFORM_SOURCES.items():
-        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_shared_gather(path, read_source(path))).hexdigest() != digest:
             raise ValueError(f"C3 indexed uniform compilation source differs from its pin: {path}")
     for path, digest in C3_ARRAY_RETIREMENT_SOURCES.items():
-        active = c3_pre_fp2_shared(path, c3_pre_indexed_uniform(path, read_source(path)))
+        active = c3_pre_fp2_shared(path, read_source(path))
+        active = c3_pre_indexed_uniform(path, c3_pre_shared_face(path, active))
         if hashlib.sha256(active).hexdigest() != digest:
             raise ValueError(f"C3 uniform array retirement differs from its fixed source: {path}")
 
 
 def c3_pre_array_retirement(path, active):
     active = c3_pre_fp2_shared(path, active)
+    active = c3_pre_shared_face(path, active)
     active = c3_pre_indexed_uniform(path, active)
     if hashlib.sha256(active).hexdigest() == C3_ARRAY_RETIREMENT_SOURCES.get(path):
         return git_blob(C3_ARRAY_RETIREMENT_BASE, path)
@@ -2606,6 +2677,77 @@ def c3_historical_types():
     return types
 
 
+def check_c3_burgers_checker_bindings(rows):
+    source = read_source("specifications/CONTRACTS-C3-Burgers-checkers-archive-bindings.json")
+    if hashlib.sha256(source).hexdigest() != "64146c3e9b73ea32e993c2be532db83280217a794ea6b4a396fc135778765f7e":
+        raise ValueError("C3 Burgers checker disposition differs from the frozen result map")
+    record = json.loads(source)
+
+    def tree(revision):
+        return subprocess.check_output(
+            ["git", "rev-parse", f"{revision}^{{tree}}"], text=True
+        ).strip()
+
+    def trusted_theorem(row):
+        return (row["kind"] == "theorem" and row["root"] and not row["unsafe"]
+                and row["raw_type"] is not None and set(row["axioms"]) <= ALLOWED)
+
+    def digest(statement):
+        return hashlib.sha256(statement.encode()).hexdigest()
+
+    intermediate = record["intermediate_revision"]
+    archive = record["functional_archive"]
+    replay = record["integrated_fe_replay"]
+    if (intermediate != "464754f682c4c2929496ec954adfa60fb3df1b7b"
+            or replay["integrated_revision"] != "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede"):
+        raise ValueError("C3 Burgers comparison or integration revision differs from merged develop history")
+    if (archive != "443ac2714e60dd429c91709a23d1754fec04d539"
+            or record["archive_tree"] != "a824fb278156f9b202335a3a534f8f1440842bce"
+            or tree(archive) != record["archive_tree"]):
+        raise ValueError("C3 Burgers functional archive does not match the frozen revision and tree")
+    for revision in (archive, intermediate):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", revision, replay["integrated_revision"]],
+                          check=False).returncode:
+            raise ValueError(f"C3 Burgers archive is outside the recorded develop ancestry: {revision}")
+    if tree(intermediate) != record["intermediate_tree"]:
+        raise ValueError("C3 Burgers comparison revision does not match the recorded tree")
+    comparison = json.loads(git_blob(intermediate, "evidence/verification.json"))["declarations"]
+    for path, digest_pin in record["archive_sha256"].items():
+        if hashlib.sha256(git_blob(archive, path)).hexdigest() != digest_pin:
+            raise ValueError(f"C3 Burgers historical source differs from its pin: {path}")
+    historical = json.loads(git_blob(archive, "evidence/verification.json"))["declarations"]
+    for claim in record["results"]:
+        for name, type_pin in claim["intermediate_theorems"].items():
+            row = comparison[name]
+            if not trusted_theorem(row) or digest(row["raw_type"]) != type_pin:
+                raise ValueError(f"C3 Burgers historical comparison binding changed: {name}")
+        for name, type_pin in claim["live_guarantees_and_refinement"].items():
+            row = rows[name]
+            if not trusted_theorem(row) or digest(row["raw_type"]) != type_pin:
+                raise ValueError(f"C3 Burgers live guarantee or refinement differs from its pin: {name}")
+    for name, binding in record["archive_dispositions"].items():
+        row = historical[name]
+        raw_type_pin = digest(row["raw_type"]) if row["raw_type"] else None
+        if (row["kind"] != binding["kind"] or not row["root"] or row["unsafe"]
+                or (row["kind"] == "theorem" and not trusted_theorem(row))
+                or row["module"].replace(".", "/") + ".lean" != binding["source"]
+                or digest(row["type"]) != binding["type_sha256"]
+                or raw_type_pin != binding.get("raw_type_sha256")):
+            raise ValueError(f"C3 Burgers archive binding changed: {name}")
+    if tree(replay["integrated_revision"]) != replay["tested_tree"]:
+        raise ValueError("C3 Burgers FE replay tree differs from the integrated tree")
+
+    paired = record["uniform_array_archive_replay"]
+    archived = paired["provenance"]["archive"]
+    tested = paired["provenance"]["live"]
+    if (tree(paired["head"]) != paired["tested_tree"] or tested["tree"] != paired["tested_tree"]
+            or tested["revision"] != paired["tested_checkout"] or tree(archived["revision"]) != archived["tree"]):
+        raise ValueError("C3 Burgers paired replay source trees differ from their attestations")
+    for revision in (archived["revision"], C3_INDEXED_UNIFORM_BASE):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", revision, "HEAD"], check=False).returncode:
+            raise ValueError(f"C3 Burgers paired replay source is outside the candidate ancestry: {revision}")
+
+
 def check_c3_archive_bindings(indices, rows):
     archive = c3_archive_results()
     retired_suffixes = tuple(".CFDLean.Exec.E1.Interval." + name for name in C3_EULER_RETIRED_NAMES)
@@ -3333,6 +3475,8 @@ def check_fp2_run_scope():
 
 
 def main(record_raw_types=False):
+    check_c3_shared_gather_sources()
+    check_c3_shared_face_sources()
     check_c3_array_retirement_sources()
     check_c3_autonomous_sources()
     check_c3_arithmetic_split()
@@ -3421,12 +3565,7 @@ def main(record_raw_types=False):
     (evidence / "kernel-inventory.log").write_text(result.stdout)
     result.check_returncode()
     rows = parse_axioms(result.stdout)
-    c3_burgers = json.loads(read_source("specifications/CONTRACTS-C3-Burgers-checkers-results.json"))
-    for claim in c3_burgers["results"]:
-        for name in claim["planned_declarations"] + claim["existing_crosswalk"]:
-            row = rows[name]
-            if row["kind"] != "theorem" or not row["root"] or row["unsafe"]:
-                raise ValueError(f"C3 shared checker comparison is absent from the trusted inventory: {name}")
+    check_c3_burgers_checker_bindings(rows)
     c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
     c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"
     c4_acceptance = "reviews/CONTRACTS/C4-Acceptance.md"
@@ -4143,6 +4282,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
+    files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
