@@ -273,7 +273,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "fb711557525c4f1b9350a5afe1e617aab85896e508d547b03cfa4c49a9740ee5"
+RAW_TYPES_SHA256 = "33b634d0ee8803bfc4d17d69754ef111eea96760f4016fe861ce0750d0120292"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
