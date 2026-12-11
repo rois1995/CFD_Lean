@@ -74,13 +74,21 @@ jobs:
               git rev-parse HEAD 'HEAD^{tree}'
               lean --version
               cc --version
-              sha256sum lean-toolchain lake-manifest.json lakefile.toml "$fixture"
+              sha256sum lean-toolchain lake-manifest.json lakefile.toml FV2Main.lean "$fixture"
               sha256sum cases/{advection2d-sine-cosine,burgers2d-sine}{,-sheared}.json
             } > "$report/$label-provenance.txt"
             test "$(grep -Fxc '#eval replay' "$report/$label-observer.lean")" = 1
-            sed 's/^#eval replay$/def main : IO Unit := replay/' "$report/$label-observer.lean" \
+            test "$(grep -Fxc 'import FV2Main' "$report/$label-observer.lean")" = 1
+            test "$(grep -c '^def main ' FV2Main.lean)" = 1
+            # The observer owns its entry point. Copy the solver module with only its CLI name changed.
+            sed 's/^def main /def c3StageSolverCLI /' FV2Main.lean > C3StageFV2Main.lean
+            sed -e 's/^import FV2Main$/import C3StageFV2Main/' \
+              -e 's/^#eval replay$/def main : IO Unit := replay/' "$report/$label-observer.lean" \
               > benchmarks/C3PeriodicStageObservation.lean
             cat >> lakefile.toml <<'TOML'
+
+          [[lean_lib]]
+          name = "C3StageFV2Main"
 
           [[lean_exe]]
           name = "c3PeriodicStageObservation"
@@ -88,7 +96,7 @@ jobs:
           root = "C3PeriodicStageObservation"
           TOML
             lake build --wfail c3PeriodicStageObservation
-            sha256sum lakefile.toml benchmarks/C3PeriodicStageObservation.lean "$executable" \
+            sha256sum lakefile.toml C3StageFV2Main.lean benchmarks/C3PeriodicStageObservation.lean "$executable" \
               >> "$report/$label-provenance.txt"
             CFDLEAN_FV2D_STAGE_REPORT="$report/$label.json" timeout 180 "$executable"
             (cd "$report" && sha256sum "$label.json") >> "$report/$label-provenance.txt"
