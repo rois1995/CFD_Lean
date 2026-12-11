@@ -70,6 +70,14 @@ def check_bindings(audited):
             or target["solution_module"] != "CFDLeanFP"):
         sys.exit("FP2-RUN requires its independent challenge with no definition holes")
     groups.append((row["id"], row["declarations"], row["comparator"]))
+    successors = ["CFDLeanFP.BurgersFE." + name for name in
+                  ("shared_local_words", "shared_local_finite", "shared_local_defect")]
+    shared_config = "fp/comparator/FP2-shared.json"
+    shared = json.loads((root / shared_config).read_text())
+    if (shared["definition_names"] or shared["challenge_module"] != "Challenges.FP2Shared"
+            or shared["solution_module"] != "CFDLeanFP" or shared["theorem_names"] != successors):
+        sys.exit("Unexpected C3 FP2 shared comparison scope")
+    groups.append(("C3-FP2-SHARED", successors, [shared_config]))
     named = set()
     for config in sorted((root / "fp" / "comparator").glob("*.json")):
         named |= set(json.loads(config.read_text())["theorem_names"])

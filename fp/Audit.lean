@@ -155,6 +155,14 @@ axiom outside `propext`, `Classical.choice` and `Quot.sound` (`check_audit.py`).
 #check @CFDLeanFP.BurgersFE.local_defect
 #print axioms CFDLeanFP.BurgersFE.local_defect
 
+-- C3 replacement statements over the shared kernel
+#check @CFDLeanFP.BurgersFE.shared_local_words
+#print axioms CFDLeanFP.BurgersFE.shared_local_words
+#check @CFDLeanFP.BurgersFE.shared_local_finite
+#print axioms CFDLeanFP.BurgersFE.shared_local_finite
+#check @CFDLeanFP.BurgersFE.shared_local_defect
+#print axioms CFDLeanFP.BurgersFE.shared_local_defect
+
 -- FP2-TRAJ prefix theorem and its transitive axiom dependencies
 #check @CFDLeanFP.BurgersFE.trajectory_prefix
 #print axioms CFDLeanFP.BurgersFE.trajectory_prefix

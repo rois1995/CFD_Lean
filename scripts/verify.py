@@ -368,6 +368,17 @@ def read_source(path):
     return (ROOT / path).read_bytes()
 
 
+C3_FP2_SHARED_BASE = "4a79f4cfe5908135f998a6df01887cbeee02c816"
+C3_FP2_SHARED_SOURCES = {
+    "fp/CFDLeanFP/BurgersFE/Trace.lean":
+        "8d23632d37888846d16aaa276e1c5e7ac05004b98565bdbee285cc91095a3f37",
+    "fp/CFDLeanFP/BurgersFE/Local.lean":
+        "eafea3e356cbd1350e325e4c39038a65be3ce584f504bd1321c902f3a5835077",
+    "fp/CFDLeanFP/BurgersFE/Trajectory.lean":
+        "5796a06b23ec8a6f3cd292a2468a3a0a616062b0a0a6fcf07326c01e115b57b2",
+}
+
+
 C3_ARRAY_RETIREMENT_BASE = "ff92cd9e905451a08dec6e4baefcd24bdb298c78"
 C3_ARRAY_RETIREMENT_SOURCES = {
     "CFDLean/Exec/E1/ExactStep.lean":
@@ -391,15 +402,31 @@ C3_ARRAY_RETIREMENT_SOURCES = {
     "fp/CFDLeanFP/BurgersFE/Trace.lean":
         "1067b44e1e69b41c967b3110d2ce4f40fb761500206b052e3c542d84b671f4ae",
 }
+C3_FP2_SHARED_CHALLENGES = {
+    "fp/Challenges/FP2Shared.lean":
+        "040b3b7883ecfd4b264268414a1c862ca99df07933acead5c1275ebd5e76cacc",
+    "fp/comparator/FP2-shared.json":
+        "16d6e2758db1273544c7f6e7427dbf0e4e3e2e58492532c37184ac8dcd339978",
+}
+
+
+def c3_pre_fp2_shared(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_FP2_SHARED_SOURCES.get(path):
+        return git_blob(C3_FP2_SHARED_BASE, path)
+    return active
 
 
 def check_c3_array_retirement_sources():
-    for path, digest in C3_ARRAY_RETIREMENT_SOURCES.items():
+    for path, digest in (C3_FP2_SHARED_SOURCES | C3_FP2_SHARED_CHALLENGES).items():
         if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"C3 shared FP2 proof differs from its fixed source: {path}")
+    for path, digest in C3_ARRAY_RETIREMENT_SOURCES.items():
+        if hashlib.sha256(c3_pre_fp2_shared(path, read_source(path))).hexdigest() != digest:
             raise ValueError(f"C3 uniform array retirement differs from its fixed source: {path}")
 
 
 def c3_pre_array_retirement(path, active):
+    active = c3_pre_fp2_shared(path, active)
     if hashlib.sha256(active).hexdigest() == C3_ARRAY_RETIREMENT_SOURCES.get(path):
         return git_blob(C3_ARRAY_RETIREMENT_BASE, path)
     return active
@@ -4089,6 +4116,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
+    files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

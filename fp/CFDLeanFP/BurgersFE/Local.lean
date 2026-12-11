@@ -6,7 +6,7 @@ import CFDLeanFP.Binary64.StandardModel
 
 namespace CFDLeanFP.BurgersFE
 
-open CFDLean.Exec E1 CFDLean.Exec.FV.Contracts.APriori
+open CFDLean.Exec E1 FV1D.Compatibility CFDLean.Exec.FV.Contracts.APriori
 
 private theorem abs_add_bound (a b M N : ℚ) (ha : |a| ≤ M) (hb : |b| ≤ N) : |a+b| ≤ M+N :=
   (abs_add_le a b).trans (add_le_add ha hb)
@@ -210,10 +210,10 @@ private theorem local_array {n : Nat} {initial : Fin n → Seen} {q : Fin n → 
     {width dt : Seen} {d t B T : ℚ} (decoded : ∀ i, Seen.value (initial i) = some (q i))
     (bounds : ∀ i, |q i| ≤ B) (w : Seen.value width = some d) (time : Seen.value dt = some t)
     (mt : |t| ≤ T) (positive : 0 < d) (safe : (forwardEuler B d T).peak ≤ maxFinite) :
-    let next := eulerStepArray width dt (Array.ofFn initial)
-    let target := eulerStepArray d t (Array.ofFn q)
-    ∀ i : Fin n, ∃ word, Seen.value (next[i.val]'(by simp [next, eulerStepArray, i.isLt])) = some word ∧
-      |word - target[i.val]'(by simp [target, eulerStepArray, i.isLt])| ≤ (forwardEuler B d T).error := by
+    let next := uniformBurgersFirstOrder width dt (Array.ofFn initial)
+    let target := uniformBurgersFirstOrder d t (Array.ofFn q)
+    ∀ i : Fin n, ∃ word, Seen.value (next[i.val]'(by simp [next, uniformBurgersFirstOrder, i.isLt])) = some word ∧
+      |word - target[i.val]'(by simp [target, uniformBurgersFirstOrder, i.isLt])| ≤ (forwardEuler B d T).error := by
   intro next target i
   let left : Fin n := ⟨(i.val + n - 1) % n, pred_mod_lt i⟩
   let right : Fin n := ⟨(i.val + 1) % n, succ_mod_lt i⟩
@@ -225,8 +225,8 @@ private theorem local_array {n : Nat} {initial : Fin n → Seen} {q : Fin n → 
     ⟨i.val, hi⟩
   have targetCell := FV1D.Compatibility.uniformBurgersFirstOrder_apply d t (Array.ofFn q)
     ⟨i.val, hq⟩
-  change next[i.val]'(by simp [next, eulerStepArray]) = _ at nextCell
-  change target[i.val]'(by simp [target, eulerStepArray]) = _ at targetCell
+  change next[i.val]'(by simp [next, uniformBurgersFirstOrder]) = _ at nextCell
+  change target[i.val]'(by simp [target, uniformBurgersFirstOrder]) = _ at targetCell
   rw [nextCell, targetCell]
   exact ⟨v,
     by simpa only [Fin.getElem_fin, nextIdx, prevIdx, Array.getElem_ofFn, Array.size_ofFn, left, right]
@@ -239,11 +239,11 @@ private theorem tracked_local {n : Nat} {initial : Fin n → Float} {q : Fin n �
     {width dt : Float} {d t B T : ℚ} (decoded : ∀ i, E1.value (initial i) = some (q i))
     (bounds : ∀ i, |q i| ≤ B) (w : E1.value width = some d) (time : E1.value dt = some t)
     (mt : |t| ≤ T) (positive : 0 < d) (safe : (forwardEuler B d T).peak ≤ maxFinite) :
-    let next := eulerStepArray (Seen.input width) (Seen.input dt) (Array.ofFn fun i => Seen.input (initial i))
-    let target := eulerStepArray d t (Array.ofFn q)
-    ∀ i : Fin n, ∃ word, (next[i.val]'(by simp [next, eulerStepArray, i.isLt])).finite = true ∧
-      E1.value (next[i.val]'(by simp [next, eulerStepArray, i.isLt])).word = some word ∧
-      |word - target[i.val]'(by simp [target, eulerStepArray, i.isLt])| ≤ (forwardEuler B d T).error := by
+    let next := uniformBurgersFirstOrder (Seen.input width) (Seen.input dt) (Array.ofFn fun i => Seen.input (initial i))
+    let target := uniformBurgersFirstOrder d t (Array.ofFn q)
+    ∀ i : Fin n, ∃ word, (next[i.val]'(by simp [next, uniformBurgersFirstOrder, i.isLt])).finite = true ∧
+      E1.value (next[i.val]'(by simp [next, uniformBurgersFirstOrder, i.isLt])).word = some word ∧
+      |word - target[i.val]'(by simp [target, uniformBurgersFirstOrder, i.isLt])| ≤ (forwardEuler B d T).error := by
   intro next target i
   obtain ⟨v, h, err⟩ := local_array (fun i => (Seen.value_input _).trans (decoded i))
     bounds ((Seen.value_input _).trans w) ((Seen.value_input _).trans time) mt positive safe i
@@ -253,16 +253,16 @@ private theorem word_defect {n : Nat} {initial : Fin n → Float} {q : Fin n →
     {width dt : Float} {d t B T : ℚ} (decoded : ∀ i, E1.value (initial i) = some (q i))
     (bounds : ∀ i, |q i| ≤ B) (w : E1.value width = some d) (time : E1.value dt = some t)
     (mt : |t| ≤ T) (positive : 0 < d) (safe : (forwardEuler B d T).peak ≤ maxFinite) :
-    let next := eulerStepArray width dt (Array.ofFn initial)
-    let target := eulerStepArray d t (Array.ofFn q)
-    ∀ i : Fin n, ∃ word, E1.value (next[i.val]'(by simp [next, eulerStepArray, i.isLt])) = some word ∧
-      |word - target[i.val]'(by simp [target, eulerStepArray, i.isLt])| ≤ (forwardEuler B d T).error := by
+    let next := uniformBurgersFirstOrder width dt (Array.ofFn initial)
+    let target := uniformBurgersFirstOrder d t (Array.ofFn q)
+    ∀ i : Fin n, ∃ word, E1.value (next[i.val]'(by simp [next, uniformBurgersFirstOrder, i.isLt])) = some word ∧
+      |word - target[i.val]'(by simp [target, uniformBurgersFirstOrder, i.isLt])| ≤ (forwardEuler B d T).error := by
   intro next target i
   obtain ⟨q', _, h, err⟩ := tracked_local decoded bounds w time mt positive safe i
-  have sizes := seen_step width dt initial
+  have sizes := seen_shared_step width dt initial
   have atCell := congrArg (fun (v : Array Float) => v[i.val]?) sizes
-  have lt1 : i.val < ((eulerStepArray (.input width) (.input dt) (Array.ofFn fun k => Seen.input (initial k))).map Seen.word).size := by simp [eulerStepArray,i.isLt]
-  have lt2 : i.val < (eulerStepArray width dt (Array.ofFn initial)).size := by simp [eulerStepArray,i.isLt]
+  have lt1 : i.val < ((uniformBurgersFirstOrder (.input width) (.input dt) (Array.ofFn fun k => Seen.input (initial k))).map Seen.word).size := by simp [uniformBurgersFirstOrder,i.isLt]
+  have lt2 : i.val < (uniformBurgersFirstOrder width dt (Array.ofFn initial)).size := by simp [uniformBurgersFirstOrder,i.isLt]
   simp only [Array.getElem?_eq_getElem lt1, Array.getElem?_eq_getElem lt2, Array.getElem_map, Option.some.injEq] at atCell
   exact ⟨q', atCell ▸ h, err⟩
 
@@ -271,15 +271,15 @@ private theorem real_defect {n : Nat} {initial : Fin n → Float} {q : Fin n →
     {width dt : Float} {d t B T : ℚ} (decoded : ∀ i, E1.value (initial i) = some (q i))
     (bounds : ∀ i, |q i| ≤ B) (w : E1.value width = some d) (time : E1.value dt = some t)
     (mt : |t| ≤ T) (positive : 0 < d) (safe : (forwardEuler B d T).peak ≤ maxFinite) :
-    let next := eulerStepArray width dt (Array.ofFn initial)
-    let target := eulerStepArray (d : ℝ) (t : ℝ) (Array.ofFn (fun i => (q i : ℝ)))
-    ∀ i : Fin n, ∃ word, E1.value (next[i.val]'(by simp [next, eulerStepArray, i.isLt])) = some word ∧
-      |(word : ℝ) - target[i.val]'(by simp [target, eulerStepArray, i.isLt])| ≤
+    let next := uniformBurgersFirstOrder width dt (Array.ofFn initial)
+    let target := uniformBurgersFirstOrder (d : ℝ) (t : ℝ) (Array.ofFn (fun i => (q i : ℝ)))
+    ∀ i : Fin n, ∃ word, E1.value (next[i.val]'(by simp [next, uniformBurgersFirstOrder, i.isLt])) = some word ∧
+      |(word : ℝ) - target[i.val]'(by simp [target, uniformBurgersFirstOrder, i.isLt])| ≤
         ((forwardEuler B d T).error : ℝ) := by
   intro next target i
   obtain ⟨word, native, err⟩ := word_defect decoded bounds w time mt positive safe i
-  have bridge := cast_step d t (Array.ofFn q)
-  have heq : target = (eulerStepArray d t (Array.ofFn q)).map (fun r : ℚ => (r : ℝ)) := by
+  have bridge := cast_shared_step d t (Array.ofFn q)
+  have heq : target = (uniformBurgersFirstOrder d t (Array.ofFn q)).map (fun r : ℚ => (r : ℝ)) := by
     simpa [target, Array.map_ofFn, Function.comp_def] using bridge.symm
   refine ⟨word, native, ?_⟩
   simp only [heq, Array.getElem_map]
@@ -287,35 +287,73 @@ private theorem real_defect {n : Nat} {initial : Fin n → Float} {q : Fin n →
 
 open CFDLean.Exec.E1.Interval CFDLean.Exec.FV.Contracts.Certification
 
-private theorem shared_fe {α : Type} [Scalar α] (dx dt : α) (a : Array α) :
-    Method.forwardEuler.sharedStep dx dt a = eulerStepArray dx dt a :=
-  Method.sharedStep_eq _ _ _ _
-
 private theorem observed_fe (dx dt : Float) (a : Array Float) :
     FV1DDriver.observedStep (M := Id) FV1D.TimeIntegrator.forwardEuler (fun _ _ => ())
       ((FV1DDriver.burgersPhysics .firstOrder (.uniform dx) a.size).fe dt)
-      (FV1DDriver.burgersPhysics .firstOrder (.uniform dx) a.size).blend a = eulerStepArray dx dt a := by
-  calc
-    _ = (sharedBurgersAdapter .forwardEuler 0 dx 0).native dt a :=
-      (firstOrder_native_dispatch .forwardEuler 0 dx 0 dt a).symm
-    _ = _ := shared_fe dx dt a
-
-private theorem shared_real_fe (d t : ℚ) (a : Array ℝ) :
-    FV1D.burgersStep .firstOrder .forwardEuler (.uniform (d : ℝ)) (t : ℝ) a = eulerStepArray (d : ℝ) (t : ℝ) a :=
-  (firstOrder_real_dispatch .forwardEuler d t a).symm.trans (shared_fe _ _ _)
-
-open CFDLean.Exec.FV1D.Compatibility
+      (FV1DDriver.burgersPhysics .firstOrder (.uniform dx) a.size).blend a =
+        uniformBurgersFirstOrder dx dt a :=
+  (firstOrder_native_dispatch .forwardEuler 0 dx 0 dt a).symm
 
 /-- The arithmetic-independent indexed binding applies to the instrumented scalar as well. -/
 private theorem indexed_fe {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
     FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin u.size => dx) 0 legacyBurgers
       (FV.scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 dt (fun i => u[i]'i.isLt) =
-        eulerStepArray dx dt u := by
-  rw [eulerStepArray_eqGeneric]
+        uniformBurgersFirstOrder dx dt u := by
   unfold uniformBurgersFirstOrder
   rw [FV.Periodic1D.advanceIndexedArray_eq]
 
 /-- Erasing the finite flags recovers the binary64 results of each public implementation. -/
+theorem shared_local_words {n : Nat} (width dt : Float) (initial : Fin n → Float) :
+    let old := Array.ofFn initial
+    let tracked := Array.ofFn fun i => Seen.input (initial i)
+    let indexed {α : Type} [Scalar α] (dx t : α) (a : Array α) :=
+      FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin a.size => dx) 0 legacyBurgers
+        (FV.scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 t (fun i => a[i])
+    (uniformBurgersFirstOrder (Seen.input width) (Seen.input dt) tracked).map Seen.word = uniformBurgersFirstOrder width dt old ∧
+      (indexed (Seen.input width) (Seen.input dt) tracked).map Seen.word = indexed width dt old := by
+  intro old tracked indexed
+  exact ⟨seen_shared_step width dt initial,
+    (congrArg (Array.map Seen.word) (indexed_fe _ _ _)).trans
+      ((seen_shared_step width dt initial).trans (indexed_fe width dt old).symm)⟩
+
+/-- The arithmetic feeding each output is finite in both public implementations of the FE step. -/
+theorem shared_local_finite {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}
+    {width dt : Float} {d t B T : ℚ} (decoded : ∀ i, E1.value (initial i) = some (q i))
+    (bounds : ∀ i, |q i| ≤ B) (w : E1.value width = some d) (time : E1.value dt = some t)
+    (mt : |t| ≤ T) (positive : 0 < d) (safe : (forwardEuler B d T).peak ≤ maxFinite) :
+    let old := Array.ofFn fun i => Seen.input (initial i)
+    let fe := uniformBurgersFirstOrder (Seen.input width) (Seen.input dt) old
+    let indexed := FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin old.size => Seen.input width)
+      0 legacyBurgers (FV.scalarComponents Seen) FV.firstOrder (fun i => #[i]) Scalar.half 0 (Seen.input dt)
+      (fun i => old[i])
+    ∀ i : Fin n, (fe[i.val]?.map Seen.finite) = some true ∧ (indexed[i.val]?.map Seen.finite) = some true := by
+  intro old fe indexed i
+  have eqn : indexed = fe := indexed_fe _ _ _
+  obtain ⟨_, finite, _, _⟩ := tracked_local decoded bounds w time mt positive safe i
+  have ix : i.val < fe.size := by simp [fe, old, uniformBurgersFirstOrder, i.isLt]
+  rw [eqn, Array.getElem?_eq_getElem ix, Option.map_some]
+  exact ⟨congrArg some finite, congrArg some finite⟩
+
+/-- Each observed output decodes to a value within the computed local defect of the exact shared step. -/
+theorem shared_local_defect {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}
+    {width dt : Float} {d t B T : ℚ} (decoded : ∀ i, E1.value (initial i) = some (q i))
+    (bounds : ∀ i, |q i| ≤ B) (w : E1.value width = some d) (time : E1.value dt = some t)
+    (mt : |t| ≤ T) (positive : 0 < d) (safe : (forwardEuler B d T).peak ≤ maxFinite) :
+    let old := Array.ofFn initial
+    let physics := FV1DDriver.burgersPhysics .firstOrder (.uniform width) old.size
+    let observed : Array Float := FV1DDriver.observedStep (M := Id) FV1D.TimeIntegrator.forwardEuler (fun _ _ => ())
+      (physics.fe dt) physics.blend old
+    let exactState := uniformBurgersFirstOrder (d : ℝ) (t : ℝ) (Array.ofFn fun i => (q i : ℝ))
+    ∀ i : Fin n, ∃ word : ℚ, ∃ ideal : ℝ, observed[i.val]?.bind E1.value = some word ∧
+      exactState[i.val]? = some ideal ∧ |(word : ℝ) - ideal| ≤ ((forwardEuler B d T).error : ℝ) := by
+  intro old physics observed exactState i
+  obtain ⟨v, h, err⟩ := real_defect decoded bounds w time mt positive safe i
+  have dispatch : observed = uniformBurgersFirstOrder width dt old := observed_fe width dt old
+  rw [dispatch, Array.getElem?_eq_getElem (by simp [old, i.isLt]),
+    Array.getElem?_eq_getElem (by simp [exactState, i.isLt])]
+  exact ⟨v, _, h, rfl, err⟩
+
+/-- Compatibility statement for the archived FP2 local word comparison. -/
 theorem local_words {n : Nat} (width dt : Float) (initial : Fin n → Float) :
     let old := Array.ofFn initial
     let tracked := Array.ofFn fun i => Seen.input (initial i)
@@ -323,13 +361,10 @@ theorem local_words {n : Nat} (width dt : Float) (initial : Fin n → Float) :
       FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin a.size => dx) 0 legacyBurgers
         (FV.scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 t (fun i => a[i])
     (eulerStepArray (Seen.input width) (Seen.input dt) tracked).map Seen.word = eulerStepArray width dt old ∧
-      (indexed (Seen.input width) (Seen.input dt) tracked).map Seen.word = indexed width dt old := by
-  intro old tracked indexed
-  exact ⟨seen_step width dt initial,
-    (congrArg (Array.map Seen.word) (indexed_fe _ _ _)).trans
-      ((seen_step width dt initial).trans (indexed_fe width dt old).symm)⟩
+      (indexed (Seen.input width) (Seen.input dt) tracked).map Seen.word = indexed width dt old :=
+  shared_local_words width dt initial
 
-/-- The arithmetic feeding each output is finite in both public implementations of the FE step. -/
+/-- Compatibility statement for the archived FP2 finite-flag comparison. -/
 theorem local_finite {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}
     {width dt : Float} {d t B T : ℚ} (decoded : ∀ i, E1.value (initial i) = some (q i))
     (bounds : ∀ i, |q i| ≤ B) (w : E1.value width = some d) (time : E1.value dt = some t)
@@ -339,15 +374,10 @@ theorem local_finite {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}
     let indexed := FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin old.size => Seen.input width)
       0 legacyBurgers (FV.scalarComponents Seen) FV.firstOrder (fun i => #[i]) Scalar.half 0 (Seen.input dt)
       (fun i => old[i])
-    ∀ i : Fin n, (fe[i.val]?.map Seen.finite) = some true ∧ (indexed[i.val]?.map Seen.finite) = some true := by
-  intro old fe indexed i
-  have eqn : indexed = fe := indexed_fe _ _ _
-  obtain ⟨_, finite, _, _⟩ := tracked_local decoded bounds w time mt positive safe i
-  have ix : i.val < fe.size := by simp [fe, old, eulerStepArray, i.isLt]
-  rw [eqn, Array.getElem?_eq_getElem ix, Option.map_some]
-  exact ⟨congrArg some finite, congrArg some finite⟩
+    ∀ i : Fin n, (fe[i.val]?.map Seen.finite) = some true ∧ (indexed[i.val]?.map Seen.finite) = some true :=
+  shared_local_finite decoded bounds w time mt positive safe
 
-/-- Each observed output decodes to a value within the computed local defect of the exact shared step. -/
+/-- Compatibility statement for the archived FP2 exact reference. -/
 theorem local_defect {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}
     {width dt : Float} {d t B T : ℚ} (decoded : ∀ i, E1.value (initial i) = some (q i))
     (bounds : ∀ i, |q i| ≤ B) (w : E1.value width = some d) (time : E1.value dt = some t)
@@ -361,12 +391,10 @@ theorem local_defect {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}
     ∀ i : Fin n, ∃ word : ℚ, ∃ ideal : ℝ, observed[i.val]?.bind E1.value = some word ∧
       exactState[i.val]? = some ideal ∧ |(word : ℝ) - ideal| ≤ ((forwardEuler B d T).error : ℝ) := by
   intro old physics observed exactState i
-  obtain ⟨v, h, err⟩ := real_defect decoded bounds w time mt positive safe i
-  have dispatch : observed = eulerStepArray width dt old := observed_fe width dt old
-  have reference : exactState = eulerStepArray (d : ℝ) (t : ℝ) (Array.ofFn (fun j => (q j : ℝ))) :=
-    shared_real_fe _ _ _
-  rw [dispatch, reference, Array.getElem?_eq_getElem (by simp [eulerStepArray, old, i.isLt]),
-    Array.getElem?_eq_getElem (by simp [eulerStepArray, i.isLt])]
-  exact ⟨v, _, h, rfl, err⟩
+  have reference : exactState = uniformBurgersFirstOrder (d : ℝ) (t : ℝ)
+      (Array.ofFn fun i => (q i : ℝ)) :=
+    (firstOrder_real_dispatch .forwardEuler d t _).symm
+  rw [reference]
+  exact shared_local_defect decoded bounds w time mt positive safe i
 
 end CFDLeanFP.BurgersFE

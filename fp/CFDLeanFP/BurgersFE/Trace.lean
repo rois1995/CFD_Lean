@@ -1,8 +1,8 @@
 import CFDLean.Exec.E1.Binary64
-import CFDLean.Exec.Kernel
+import CFDLean.Exec.FV.Instances.BurgersPeriodic
 
 namespace CFDLeanFP.BurgersFE
-open CFDLean.Exec
+open CFDLean.Exec CFDLean.Exec.FV1D.Compatibility
 
 /-- Proof-only instrumentation of the same scalar operations used by the FE kernel. -/
 structure Seen where
@@ -55,24 +55,24 @@ theorem unary_value (f : Float → Float) {x : Seen} (hx : x.finite = true) :
     (Seen.unary f x).value = E1.value (f x.word) := by
   simpa only [Seen.unary, hx, Bool.true_and, Seen.input] using Seen.value_input (f x.word)
 
-theorem seen_step {n : Nat} (width dt : Float) (u : Fin n → Float) :
-    (eulerStepArray (.input width) (.input dt) (Array.ofFn fun i => Seen.input (u i))).map Seen.word =
-      eulerStepArray width dt (Array.ofFn u) := by
+theorem seen_shared_step {n : Nat} (width dt : Float) (u : Fin n → Float) :
+    (uniformBurgersFirstOrder (.input width) (.input dt) (Array.ofFn fun i => Seen.input (u i))).map Seen.word =
+      uniformBurgersFirstOrder width dt (Array.ofFn u) := by
   let tracked := Array.ofFn fun i => Seen.input (u i)
   let original := Array.ofFn u
-  change (eulerStepArray (.input width) (.input dt) tracked).map Seen.word =
-    eulerStepArray width dt original
-  apply Array.ext (by simp [eulerStepArray, tracked, original])
+  change (uniformBurgersFirstOrder (.input width) (.input dt) tracked).map Seen.word =
+    uniformBurgersFirstOrder width dt original
+  apply Array.ext (by simp [uniformBurgersFirstOrder, tracked, original])
   intro i hi hj
   have ht : i < tracked.size := by
-    simpa [eulerStepArray] using hi
+    simpa [uniformBurgersFirstOrder] using hi
   have ho : i < original.size := by
-    simpa [eulerStepArray] using hj
+    simpa [uniformBurgersFirstOrder] using hj
   have trackedCell := FV1D.Compatibility.uniformBurgersFirstOrder_apply (.input width) (.input dt)
     tracked ⟨i, ht⟩
   have originalCell := FV1D.Compatibility.uniformBurgersFirstOrder_apply width dt original ⟨i, ho⟩
-  change (eulerStepArray (.input width) (.input dt) tracked)[i]'(by simpa using hi) = _ at trackedCell
-  change (eulerStepArray width dt original)[i]'hj = _ at originalCell
+  change (uniformBurgersFirstOrder (.input width) (.input dt) tracked)[i]'(by simpa using hi) = _ at trackedCell
+  change (uniformBurgersFirstOrder width dt original)[i]'hj = _ at originalCell
   rw [Array.getElem_map, trackedCell, originalCell]
   simp only [tracked, original, Fin.getElem_fin, nextIdx, prevIdx, Array.getElem_ofFn, Array.size_ofFn]
   rfl

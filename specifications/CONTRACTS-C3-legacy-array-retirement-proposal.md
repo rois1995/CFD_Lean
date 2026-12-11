@@ -31,3 +31,7 @@ The remaining archival step needs live shared statements and independent compari
 Use the accepted Lean toolchain and dependency manifests for the archived and live checkouts. Build each archived executable from its attested source. Record tested trees, binary digests, controls and full parsed outputs. Compare accepted bounds, failed stages and exact rejection reasons. Rerun the affected native cost cases with frozen gates and the applicable independent arithmetic comparators on the same live revision.
 
 Before deleting the old definitions, record every direct and transitive consumer and classify each as live, migrated, or historical. The live proof, runtime, native compiler-replacement and ordinary Lake build dependency graph must reach zero retired bodies. Compare normalized bodies so the deletion cannot be achieved by renaming a duplicate. The ordinary package publishes shared operations and the archive registry. Historical programs are built from the immutable checkout.
+
+## FP2 successor claims
+
+Compare the legacy statements at the original pinned revision and their three shared successors with independent challenges. The new statements prove exact word projection for the instrumented shared kernel, finite operations feeding every output, and a bound on each native word relative to the real shared step. The production trajectory proof uses the shared error claim directly. The original FP2 names and comparator remain until the successor claims and the replay against the archived build are accepted.

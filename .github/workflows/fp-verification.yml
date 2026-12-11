@@ -110,13 +110,14 @@ jobs:
         run: |
           start=$(date +%s)
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Trajectory Challenges.FP2Run
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run
           end=$(date +%s)
           kind=cold; [ "$CACHE_HIT" = true ] && kind=warm
           echo "fp-build $kind build (FloatLib cache hit: ${CACHE_HIT:-false}): $((end - start)) s" | tee build-time.txt
       - name: Axiom audit
         working-directory: fp
         run: |
+          set -o pipefail
           ~/.elan/bin/lake env lean Audit.lean 2>&1 | tee audit.log
           python3 check_audit.py audit.log | tee -a audit.log
       - name: Upload the build time and the audit
@@ -140,7 +141,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local, FP2-trajectory, FP2-run]
+        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local, FP2-shared, FP2-trajectory, FP2-run]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -175,7 +176,7 @@ jobs:
         working-directory: fp
         run: |
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Trajectory Challenges.FP2Run
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run
       - name: Install bubblewrap sandbox
         run: |
           sudo apt-get update -qq
