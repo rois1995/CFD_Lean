@@ -2438,7 +2438,7 @@ C3_BURGERS_PROPAGATION_SOURCES = {
 C3_BURGERS_SSPRK3_SOURCES = {
     "CFDLean/Exec/E1/RestartChecker.lean": "243e23bc9610fabe5ade5c395f3a4509a589f023430bb1c890f93e7b30d5bfd2",
     "CFDLean/Exec/E1/SSPRK3.lean": "e0d7c44d85e0bce4287603b0af848562e966da71881c9be2f054b5b4538bc39d",
-    "CFDLean/Exec/E1/SSPRK3Checker.lean": "9359e2f64ffc9af8dffe894e870d198c9de63201cef7874f7f87346d77c0acf4",
+    "CFDLean/Exec/E1/SSPRK3Checker.lean": "634aa06aa30d0fa66abe7fcc83623b5eaf840ca419144e50eeed3e700b035a4a",
     "CFDLean/Exec/E1/SharedSSPRK3.lean": "9e5acab858e3e48c4031a5edcf0352c7b84fbdff0d576905d64e82da5769fb26",
 }
 
