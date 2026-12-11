@@ -3135,9 +3135,35 @@ def check_fp2_run_scope():
             raise ValueError(f"FP2-RUN checker definition or challenge changed: {path}")
 
 
+def check_fp3_run_candidate():
+    ledger = json.loads(read_source("specifications/CONTRACTS-FP3-run-amendment-results.json"))
+    sources = {
+        "CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean",
+        "CFDLean/Exec/FV/Contracts/APrioriRun.lean",
+        "CFDLean/Exec/FV/Contracts/APrioriNative.lean",
+        "CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean",
+        "FV1DUnifiedDriver.lean",
+        "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean",
+        "fp/Challenges/FP3Run.lean",
+        "fp/comparator/FP3-run.json",
+        "benchmarks/ReviewCases/fp3_run_native_replay.py",
+    }
+    candidate = ledger["candidate_sources_sha256"]
+    if set(candidate) != sources:
+        raise ValueError("FP3-RUN candidate source scope changed")
+    for path, digest in candidate.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"FP3-RUN source differs from its candidate binding: {path}")
+    if (ledger["status"] != "proposed" or
+            ledger["qualification"]["fp3_implementation_revision"] is not None or
+            any(r["declarations"] for r in ledger["results"])):
+        raise ValueError("FP3-RUN candidate cannot publish an accepted binding")
+
+
 def main(record_raw_types=False):
     check_fp2_scope()
     check_fp2_run_scope()
+    check_fp3_run_candidate()
     os.chdir(ROOT)
     evidence = ROOT / "evidence"
     evidence.mkdir(exist_ok=True)

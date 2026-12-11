@@ -24,7 +24,9 @@
       "planned_declarations": [
         "FV1DDriver.observedStep_success_output",
         "FV1DDriver.evolveStep_pure_callback",
-        "CFDLean.Exec.FV.Contracts.APriori.burgers_ssprk3_observation_output"
+        "CFDLean.Exec.FV.Contracts.APriori.burgers_ssprk3_observation_output",
+        "CFDLean.Exec.FV.Contracts.APriori.burgers_ssprk3_saved_callback",
+        "CFDLean.Exec.FV.Contracts.APriori.capturedSSPRK3Trace"
       ],
       "declarations": []
     },
@@ -104,5 +106,16 @@
       "native/fp2/Fp2Native.lean": "bce1e508a434ad85e86588651845ed8ef9470aee90776437ccc65e4b3aec157d"
     },
     "fp3_implementation_revision": null
+  },
+  "candidate_sources_sha256": {
+    "CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean": "32886f3897bbad9097afb936a20b5dec1101422865d375661efb3b3c88e0e877",
+    "CFDLean/Exec/FV/Contracts/APrioriRun.lean": "8811d1911a748dbd07a7d01708268c4b7f9e58b6963fe343608509f71df1afe5",
+    "CFDLean/Exec/FV/Contracts/APrioriNative.lean": "df374ed510e4f51faf84d85d83fdd4b1cc9b20345f8eb0cf1bdcc0705bc08c9e",
+    "CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean": "cf951488a54a04403dbd277c90c6a11359e876c7a64e2bd2574424b601fe939e",
+    "FV1DUnifiedDriver.lean": "ed3ae283311f22f0355d2fd9283c0b2563eafc6b41e91a471687cafddc93a690",
+    "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean": "b5b6644929f00de2047b06363c886d95e0c132d410d2c6b44d28e02cfba205c2",
+    "fp/Challenges/FP3Run.lean": "d27ec60d6fd31605bcaac90a8cff2fd0f6edb03218233c1e0147d237f2d05839",
+    "fp/comparator/FP3-run.json": "c5b71c0cb87ccaad671ba4f6b596763869a76ec168d315e9c2f14683b25f9fcb",
+    "benchmarks/ReviewCases/fp3_run_native_replay.py": "171915a95ab607f5a257d9c07f010d6f0fb4fb1ccc2c768c382751b5f897584d"
   }
 }
