@@ -12,7 +12,20 @@ The Lean controls compare the two tags with `canonical` for reconstruction scali
 
 The pre-removal controls are preserved in [`d80361c80909`](https://github.com/rois1995/CFD_Lean/blob/d80361c809095542be5087878f9386144fc08729/benchmarks/ReviewCases/C3FVDependencyClosure.lean). The candidate deletes the constructor branches and checks the active Lean environment for the retired names. The archived comparison and paired native replay must pass before the retirement is accepted.
 
-The periodic Burgers transfer already selects a distinct arithmetic order. It averages the physical flux before projecting onto the area and divides the local speed by two. The candidate binds these choices directly to the shared Rusanov transfer. The [archive disposition](CONTRACTS-C3-projected-burgers-disposition.json) pins the old C1g equality at the merged develop tree and uses the existing pointwise flux formula as the active theorem for C1g-PER. Both raw type hashes are checked. The paired native replay remains required before integration.
+## Euler interval closure
+
+The [Euler closure disposition](CONTRACTS-C3-euler-profile-closure-bindings.json)
+keeps the original archive fingerprint and records the exact post-retirement
+closure and every changed or removed declaration. Constructor removal
+changes the compiled profile and match definitions reached by the 1D path.
+The same Lean operation checks run against the original and the candidate
+modules. They fix the selected `.fv1d` branch for the ordered residual and
+indexed gather, the centred flux and jump, and the divide-before-scale
+cell update. The original Euler verdict replay and same-runner cost bound
+still qualify the new closure. The disposition requires a hosted match to
+the complete candidate fingerprint before acceptance.
+
+The periodic Burgers transfer already selects a distinct arithmetic order. It averages the physical flux before projecting onto the area and divides the local speed by two. The projected transfer calls the same private Rusanov helper as the 1D path, through a scalar projection interface. The [archive disposition](CONTRACTS-C3-projected-burgers-disposition.json) pins the old C1g equality at the merged develop tree and uses the existing pointwise flux formula as the active theorem for C1g-PER. Both raw type hashes are checked. The paired native replay remains required before integration.
 
 ### Periodic stage replay
 
