@@ -1391,7 +1391,7 @@ C3_PERIODIC_FE_SOURCES = {
     "CFDLean/Exec/PeriodicMUSCLRefinement.lean":
         "44eca9c015f8141921e7bb1b92bc8256fe11b21f40bc4082c8683904ca7e0f5c",
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean":
-        "dc098c0b4abb4b564ce6e3aee938442d283eca0d1754321751f65aca4ac33f9a",
+        "ea2f58c2f92f1857ce41195d84e24ff891484cb329311f6c602a1b7dc8fcb61c",
     "CFDLean/Exec/FV/Indexed2DRefinement.lean":
         "a05d425b16e62c31644ab39e63947013ba3592eefc3dcdf6b1cac9feb4301d25",
     "CFDLean/Exec/PeriodicBurgers.lean":

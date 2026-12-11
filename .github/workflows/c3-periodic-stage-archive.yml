@@ -36,6 +36,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
           auto-config: false
@@ -43,6 +44,8 @@ jobs:
           use-mathlib-cache: true
       - name: Record and compare native FE inputs, radii and outputs
         shell: bash
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           export LEAN_NUM_THREADS=2
@@ -53,6 +56,7 @@ jobs:
           archived_revision=5fbc1b321eb94dd42f14ef58df51c842c0eb3ede
           archived_tree=f5dc27f62da5a9b16c0a51fc4d9ac08f530b975d
           fixture_revision=96477cccaa758ae7401b0bfcd0092615269acf6d
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           test "$(git rev-parse "$archived_revision^{tree}")" = "$archived_tree"
           git merge-base --is-ancestor "$fixture_revision" HEAD
           git worktree add --detach "$archive" "$archived_revision"
@@ -64,7 +68,8 @@ jobs:
           git show "$fixture_revision:$fixture" > "$report/archive-observer.lean"
           printf '%s  %s\n' 233b2f58c377d7d023ebedf5175ea4fde2e4b5aa803d8210a4fbf5e0ced44697 \
             "$report/archive-observer.lean" | sha256sum --check
-          cp "$fixture" "$report/candidate-observer.lean"
+          git show "$CANDIDATE_SHA:$fixture" > "$report/candidate-observer.lean"
+          cmp "$fixture" "$report/candidate-observer.lean"
           compile_observer() (
             cd "$1"
             local label=$2

@@ -244,7 +244,9 @@ run_cmd
 run_cmd
   requireIndependent "Shared periodic 2D FE refinements and SSP successors" [
     `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines,
+    `CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric,
     `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines,
+    `CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric,
     `CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric,
     `CFDLean.Exec.FV.Periodic2D.blendVectors_get,
     `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,
