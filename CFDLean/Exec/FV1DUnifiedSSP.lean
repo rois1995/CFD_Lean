@@ -1,3 +1,4 @@
+import CFDLean.Exec.Kernel
 import CFDLean.Exec.UnifiedMUSCL
 
 /-! FV1D-U shared reconstruction, time integration and mesh selectors.

@@ -669,6 +669,7 @@ digraph {
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Schemes.Burgers.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Schemes.Euler.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
+  "CFDLean.Exec.FV1DUnifiedSSP" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DUnifiedSSP" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DUnifiedSSPRefinement" -> "CFDLean.Exec.FV1DUnifiedSSPSpec" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DUnifiedSSPRefinement" -> "CFDLean.Exec.UnifiedMUSCLRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
