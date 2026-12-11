@@ -56,18 +56,15 @@ inductive ArithmeticProfile where
   | uniformBurgers
   | gradedBurgersMUSCL
   | fv1d
-  | periodicBurgers2D
-  | fixedEuler2D
-  | periodicAdvection2D
   deriving DecidableEq
 
 def ArithmeticProfile.divideCentral : ArithmeticProfile → Bool
   | .uniformBurgers | .gradedBurgersMUSCL => true
-  | .canonical | .fv1d | .periodicBurgers2D | .fixedEuler2D | .periodicAdvection2D => false
+  | .canonical | .fv1d => false
 
 def ArithmeticProfile.unscaledDifferences : ArithmeticProfile → Bool
   | .uniformBurgers => true
-  | .canonical | .gradedBurgersMUSCL | .fv1d | .periodicBurgers2D | .fixedEuler2D | .periodicAdvection2D => false
+  | .canonical | .gradedBurgersMUSCL | .fv1d => false
 
 end Internal
 
@@ -204,6 +201,12 @@ private def rusanovWith {Area : Type} [Mul α] (model : Model α Area S)
 def rusanov {Area : Type} [Mul α] (model : Model α Area S) (half : α) : NumericalTransfer Area S :=
   rusanovWith model (model.scale half) (· * half)
 
+/-- Average the two scalar fluxes before projecting to the oriented face. -/
+def projectedRusanov {Area : Type} [Scalar α] (model : Model α Area α)
+    (physical : α → α) (project : Area → α → α) : NumericalTransfer Area α :=
+  rusanovFromCenter model (fun area left right =>
+    project area ((physical left + physical right) / Scalar.two)) (· / Scalar.two)
+
 def Internal.rusanovProfile {Area : Type} [Scalar α] (profile : ArithmeticProfile)
     (model : Model α Area S) (coordinates : Components α S) (half : α) : NumericalTransfer Area S :=
   if profile.divideCentral then
@@ -211,16 +214,6 @@ def Internal.rusanovProfile {Area : Type} [Scalar α] (profile : ArithmeticProfi
     rusanovWith model divide (· / Scalar.two)
   else
     rusanov model half
-
-/-- The periodic 2D Burgers profile averages before projecting the central flux. -/
-def Internal.rusanovScalar2DProfile {Area : Type} [Scalar α] (profile : ArithmeticProfile)
-    (model : Model α Area α) (physical : α → α) (project : Area → α → α) : NumericalTransfer Area α :=
-  match profile with
-  | .periodicBurgers2D =>
-    rusanovFromCenter model
-      (fun area left right => project area ((physical left + physical right) / Scalar.two))
-      (· / Scalar.two)
-  | other => rusanovProfile other model (scalarComponents α) Scalar.half
 
 def upwind {Area : Type} [Zero α] [LE α] [DecidableLE α] [Mul α]
     (normalVelocity : Area → α) : NumericalTransfer Area α :=
@@ -301,7 +294,7 @@ def Internal.fvResidualProfile (profile : ArithmeticProfile) (model : Model α m
     (traces : CellField m S → m.Incidence → S) (flux : NumericalTransfer m.Area S)
     (exterior : ExteriorTrace T m S) (time : T) (u : CellField m S) : CellField m S :=
   match profile with
-  | .canonical | .periodicBurgers2D | .fixedEuler2D | .periodicAdvection2D =>
+  | .canonical =>
     fvResidual model indices traces flux exterior time u
   | .uniformBurgers | .gradedBurgersMUSCL | .fv1d =>
     assemble periodicGather traces flux exterior time u
@@ -333,8 +326,7 @@ def Internal.advanceProfile [Scalar α] (profile : ArithmeticProfile)
     let residual := op.residual time u
     fun c => coordinates.pack fun k =>
       coordinates.unpack (u c) k + dt * (-coordinates.unpack (residual c) k / m.measure c)
-  | .canonical | .gradedBurgersMUSCL | .fv1d | .periodicBurgers2D | .fixedEuler2D
-  | .periodicAdvection2D => advanceFV model op time dt u
+  | .canonical | .gradedBurgersMUSCL | .fv1d => advanceFV model op time dt u
 
 def blend (model : Model α m.Area S) (a : α) (left : CellField m S) (b : α)
     (right : CellField m S) : CellField m S :=

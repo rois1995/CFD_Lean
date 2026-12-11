@@ -565,9 +565,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 11283,
+    "roots": 11271,
     "unsafe_reached": [],
-    "visited": 75084
+    "visited": 75072
   },
   "source_modules": {
     "CFDLean": {
@@ -936,7 +936,7 @@
     },
     "CFDLean.Exec.FV.Contracts.ManifestClaims": {
       "path": "CFDLean/Exec/FV/Contracts/ManifestClaims.lean",
-      "sha256": "fdbe779c2ab18c70710dbe0a902e3823fff10e8d6902319fb52fa14a0664ea88"
+      "sha256": "07ca0e95f5145da8187678380d2f64a786885405ffeaef0fe284a8a7d343fb97"
     },
     "CFDLean.Exec.FV.Contracts.ManifestEvidence": {
       "path": "CFDLean/Exec/FV/Contracts/ManifestEvidence.lean",
@@ -944,7 +944,7 @@
     },
     "CFDLean.Exec.FV.Contracts.Periodic2DBalance": {
       "path": "CFDLean/Exec/FV/Contracts/Periodic2DBalance.lean",
-      "sha256": "3357e9489185fc0c36ef8b0f398e746b47d2762e35ebfa2fa4a351965df0b612"
+      "sha256": "daa9277f359a9b0cbf3ed136a3befcd84a7ebc2f68dc678e9002ad475050a1be"
     },
     "CFDLean.Exec.FV.Contracts.PeriodicBindings": {
       "path": "CFDLean/Exec/FV/Contracts/PeriodicBindings.lean",
@@ -984,7 +984,7 @@
     },
     "CFDLean.Exec.FV.Indexed2DRefinement": {
       "path": "CFDLean/Exec/FV/Indexed2DRefinement.lean",
-      "sha256": "f090dcc4abccaaee2f9a921402e886a1fabfd4ef64987da055ef02c0f3dd7686"
+      "sha256": "8e50e0e02803765d9d7fc35eccca43d69d538a0e4107c4edaf4f8f76ed5cac8f"
     },
     "CFDLean.Exec.FV.IndexedPeriodicFE": {
       "path": "CFDLean/Exec/FV/IndexedPeriodicFE.lean",
@@ -1000,7 +1000,7 @@
     },
     "CFDLean.Exec.FV.Instances.Burgers": {
       "path": "CFDLean/Exec/FV/Instances/Burgers.lean",
-      "sha256": "110a49c27ae5013d7bd1932266386210d6d0eb19b0e9549103c9070f4e4a5a32"
+      "sha256": "1815ce2366c5c6c3787c4ed87e8a4dc4d9e73ce91db4903dc01bc4cc77ac68fe"
     },
     "CFDLean.Exec.FV.Instances.BurgersPeriodic": {
       "path": "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean",
@@ -1012,7 +1012,7 @@
     },
     "CFDLean.Exec.FV.Kernel": {
       "path": "CFDLean/Exec/FV/Kernel.lean",
-      "sha256": "8be5574a50b329ed4534589f55bc7f5889645846ed19d108de89bc8705d89cd9"
+      "sha256": "13574110d444a84d2d9206e28ef79b637665574c4c8a1ef4f966116cc58ae7c1"
     },
     "CFDLean.Exec.FV.KernelRelation": {
       "path": "CFDLean/Exec/FV/KernelRelation.lean",
@@ -1024,7 +1024,7 @@
     },
     "CFDLean.Exec.FV.Periodic1D": {
       "path": "CFDLean/Exec/FV/Periodic1D.lean",
-      "sha256": "1cb1aea52e353297eb8c156480fb551dd61c46ca65240347aab4e43c0cf1e884"
+      "sha256": "3b252f1a55f5845b93051dbe135fb25d30961be7a958408eacee7332d71b2cf9"
     },
     "CFDLean.Exec.FV.Periodic2DAdvectionRate": {
       "path": "CFDLean/Exec/FV/Periodic2DAdvectionRate.lean",
@@ -1168,7 +1168,7 @@
     },
     "CFDLean.Exec.PeriodicMUSCLRefinement": {
       "path": "CFDLean/Exec/PeriodicMUSCLRefinement.lean",
-      "sha256": "afd636f484edcd25c44c888b4cb22b65527fde7afa16ed3b238e39154f6da9a9"
+      "sha256": "014ee197a9e4cb0749829ba87ef0ac3d0705b4c5f0c6b0f4a3a6615539f5ab49"
     },
     "CFDLean.Exec.PeriodicMesh2D": {
       "path": "CFDLean/Exec/PeriodicMesh2D.lean",
@@ -1940,7 +1940,7 @@
     },
     "CFDLean.Verification.ContractsRun": {
       "path": "CFDLean/Verification/ContractsRun.lean",
-      "sha256": "e257cdf6e5bc2a920ed4f94bd14dd5e133cbb1ba61c75befd04ccc43dc65c6d0"
+      "sha256": "7fbf3ca89814f5fb81599ca1c4cfcce9bec6ea55cf1bb1aa7f4bfead5820c02d"
     },
     "CFDLean.Verification.ContractsShadow": {
       "path": "CFDLean/Verification/ContractsShadow.lean",
@@ -73572,25 +73572,6 @@
         "propext"
       ],
       "direct": [
-        "CFDLean.Exec.FV1D.MeshOption.explicit",
-        "CFDLean.Exec.FV1D.MeshOption.ctorIdx",
-        "CFDLean.Exec.FV1D.MeshOption.rec",
-        "CFDLean.Exec.FV1D.MeshOption",
-        "CFDLean.Exec.FV1D.MeshOption.uniform"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
-      "name": "CFDLean.Exec.FV.Contracts.Certification.conditionalNames._sparseCasesOn_3",
-      "raw_type": null,
-      "root": true,
-      "type": "{\u03b1 : Type} \u2192\n  {motive : CFDLean.Exec.FV1D.MeshOption \u03b1 \u2192 Sort u} \u2192\n    (t : CFDLean.Exec.FV1D.MeshOption \u03b1) \u2192\n      ((dx : \u03b1) \u2192 motive (CFDLean.Exec.FV1D.MeshOption.uniform dx)) \u2192 (Nat.hasNotBit 1 t.ctorIdx \u2192 motive t) \u2192 motive t",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Contracts.Certification.conditionalNames._sparseCasesOn_4": {
-      "axioms": [
-        "propext"
-      ],
-      "direct": [
         "CFDLean.Exec.Limiter.mc",
         "CFDLean.Exec.Limiter.superbee",
         "CFDLean.Exec.Limiter.minmod",
@@ -73603,7 +73584,7 @@
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
-      "name": "CFDLean.Exec.FV.Contracts.Certification.conditionalNames._sparseCasesOn_4",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.conditionalNames._sparseCasesOn_3",
       "raw_type": null,
       "root": true,
       "type": "{motive : CFDLean.Exec.Limiter \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.Limiter) \u2192 motive CFDLean.Exec.Limiter.minmod \u2192 (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
@@ -73616,12 +73597,12 @@
       "direct": [
         "CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler",
         "CFDLean.Exec.FV1D.MeshOption.casesOn",
+        "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_6",
         "CFDLean.Exec.FV1D.ReconstructionOption.ctorIdx",
         "CFDLean.Exec.FV1D.ReconstructionOption",
         "CFDLean.Exec.FV1D.MeshOption.explicit",
         "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_1",
         "CFDLean.Exec.FV1D.MeshOption.ctorIdx",
-        "CFDLean.Exec.FV.Contracts.Certification.conditionalNames._sparseCasesOn_4",
         "CFDLean.Exec.FV1D.TimeIntegrator.ctorIdx",
         "CFDLean.Exec.Limiter.minmod",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
@@ -75855,9 +75836,12 @@
       "direct": [
         "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_1",
         "CFDLean.Exec.FV1D.ReconstructionOption",
-        "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_11",
+        "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_16",
         "CFDLean.Exec.FV.Contracts.Certification.Path",
         "CFDLean.Exec.FV.Contracts.Certification.Path.time",
+        "CFDLean.Exec.FV.Contracts.Certification.Path.mesh",
+        "CFDLean.Exec.FV1D.MeshOption",
+        "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_14",
         "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_4",
         "_private.CFDLean.Exec.FV.Contracts.ManifestClaims.0.CFDLean.Exec.FV.Contracts.Certification.integratorClaim",
         "CFDLean.Exec.FV.Contracts.Certification.Path.model",
@@ -76434,17 +76418,6 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Contracts.Certification.refinementNames._closed_54": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
-      "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames._closed_54",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "CFDLean.Exec.FV.Contracts.Certification.refinementNames._closed_6": {
       "axioms": [],
       "direct": [],
@@ -76502,7 +76475,60 @@
       "type": "{motive : CaseFile.Model \u2192 Sort u} \u2192\n  (t : CaseFile.Model) \u2192\n    motive CaseFile.Model.burgers \u2192\n      ((gamma : Float) \u2192 motive (CaseFile.Model.euler gamma)) \u2192 (Nat.hasNotBit 3 t.ctorIdx \u2192 motive t) \u2192 motive t",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_10": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler",
+        "CFDLean.Exec.FV1D.TimeIntegrator.rec",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ctorIdx",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
+        "CFDLean.Exec.FV1D.TimeIntegrator"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_10",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV1D.TimeIntegrator \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n    motive CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 \u2192 (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_11": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler",
+        "CFDLean.Exec.FV1D.TimeIntegrator.rec",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ctorIdx",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
+        "CFDLean.Exec.FV1D.TimeIntegrator"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_11",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CFDLean.Exec.FV1D.TimeIntegrator \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n    motive CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 \u2192\n      motive CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 \u2192 (Nat.hasNotBit 6 t.ctorIdx \u2192 motive t) \u2192 motive t",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_4": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_4",
+      "raw_type": null,
+      "root": true,
+      "type": "{motive : CaseFile.Model \u2192 Sort u} \u2192\n  (t : CaseFile.Model) \u2192 motive CaseFile.Model.burgers \u2192 (Nat.hasNotBit 1 t.ctorIdx \u2192 motive t) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_5": {
       "axioms": [
         "propext"
       ],
@@ -76517,30 +76543,10 @@
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
-      "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_4",
-      "raw_type": null,
-      "root": true,
-      "type": "{\u03b1 : Type} \u2192\n  {motive : CFDLean.Exec.FV1D.ReconstructionOption \u03b1 \u2192 Sort u} \u2192\n    (t : CFDLean.Exec.FV1D.ReconstructionOption \u03b1) \u2192\n      ((epsilon : \u03b1) \u2192 motive (CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5 epsilon)) \u2192\n        motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder \u2192 (Nat.hasNotBit 5 t.ctorIdx \u2192 motive t) \u2192 motive t",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_5": {
-      "axioms": [
-        "propext"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler",
-        "CFDLean.Exec.FV1D.TimeIntegrator.rec",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ctorIdx",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
-        "CFDLean.Exec.FV1D.TimeIntegrator"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
       "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_5",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV1D.TimeIntegrator \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n    motive CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 \u2192 (Nat.hasNotBit 2 t.ctorIdx \u2192 motive t) \u2192 motive t",
+      "type": "{\u03b1 : Type} \u2192\n  {motive : CFDLean.Exec.FV1D.ReconstructionOption \u03b1 \u2192 Sort u} \u2192\n    (t : CFDLean.Exec.FV1D.ReconstructionOption \u03b1) \u2192\n      motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder \u2192 (Nat.hasNotBit 1 t.ctorIdx \u2192 motive t) \u2192 motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_6": {
@@ -76548,19 +76554,39 @@
         "propext"
       ],
       "direct": [
-        "CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler",
-        "CFDLean.Exec.FV1D.TimeIntegrator.rec",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ctorIdx",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
-        "CFDLean.Exec.FV1D.TimeIntegrator"
+        "CFDLean.Exec.FV1D.MeshOption.explicit",
+        "CFDLean.Exec.FV1D.MeshOption.ctorIdx",
+        "CFDLean.Exec.FV1D.MeshOption.rec",
+        "CFDLean.Exec.FV1D.MeshOption",
+        "CFDLean.Exec.FV1D.MeshOption.uniform"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
       "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_6",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV1D.TimeIntegrator \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n    motive CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 \u2192\n      motive CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 \u2192 (Nat.hasNotBit 6 t.ctorIdx \u2192 motive t) \u2192 motive t",
+      "type": "{\u03b1 : Type} \u2192\n  {motive : CFDLean.Exec.FV1D.MeshOption \u03b1 \u2192 Sort u} \u2192\n    (t : CFDLean.Exec.FV1D.MeshOption \u03b1) \u2192\n      ((dx : \u03b1) \u2192 motive (CFDLean.Exec.FV1D.MeshOption.uniform dx)) \u2192 (Nat.hasNotBit 1 t.ctorIdx \u2192 motive t) \u2192 motive t",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_9": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV1D.ReconstructionOption.ctorIdx",
+        "CFDLean.Exec.FV1D.ReconstructionOption",
+        "CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
+        "CFDLean.Exec.FV1D.ReconstructionOption.rec",
+        "CFDLean.Exec.FV1D.ReconstructionOption.muscl",
+        "CFDLean.Exec.Limiter"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_9",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {motive : CFDLean.Exec.FV1D.ReconstructionOption \u03b1 \u2192 Sort u} \u2192\n    (t : CFDLean.Exec.FV1D.ReconstructionOption \u03b1) \u2192\n      ((epsilon : \u03b1) \u2192 motive (CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5 epsilon)) \u2192\n        motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder \u2192 (Nat.hasNotBit 5 t.ctorIdx \u2192 motive t) \u2192 motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_1": {
@@ -76578,12 +76604,29 @@
       "type": "(motive : CaseFile.Model \u2192 Sort u_1) \u2192\n  (x : CaseFile.Model) \u2192\n    (Unit \u2192 motive CaseFile.Model.burgers) \u2192\n      ((gamma : Float) \u2192 motive (CaseFile.Model.euler gamma)) \u2192 ((x : CaseFile.Model) \u2192 motive x) \u2192 motive x",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_11": {
+    "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_14": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
+        "CFDLean.Exec.FV1D.TimeIntegrator",
+        "CFDLean.Exec.FV1D.TimeIntegrator.casesOn"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_14",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : CFDLean.Exec.FV1D.TimeIntegrator \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV1D.TimeIntegrator.ssprk2) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV1D.TimeIntegrator.ssprk3) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_16": {
       "axioms": [],
       "direct": [],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
-      "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_11",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_16",
       "raw_type": null,
       "root": true,
       "type": "(motive : String \u2192 Sort u_1) \u2192\n  (id : String) \u2192\n    (Unit \u2192 motive \"FVA-B\") \u2192\n      (Unit \u2192 motive \"FVA-E\") \u2192\n        (Unit \u2192 motive \"FVNA-F\") \u2192\n          (Unit \u2192 motive \"E0-S\") \u2192\n            (Unit \u2192 motive \"E0c-S\") \u2192\n              (Unit \u2192 motive \"FVNA-M\") \u2192\n                (Unit \u2192 motive \"U-B1\") \u2192\n                  (Unit \u2192 motive \"B-F\") \u2192\n                    (Unit \u2192 motive \"B-3\") \u2192\n                      (Unit \u2192 motive \"G-P\") \u2192\n                        (Unit \u2192 motive \"E-F\") \u2192\n                          (Unit \u2192 motive \"U-S1\") \u2192\n                            (Unit \u2192 motive \"U-L2\") \u2192 (Unit \u2192 motive \"U-I\") \u2192 ((x : String) \u2192 motive x) \u2192 motive id",
@@ -76598,12 +76641,10 @@
         "CFDLean.Exec.FV1D.ReconstructionOption.ctorIdx",
         "CFDLean.Exec.FV1D.ReconstructionOption",
         "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_4",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ctorIdx",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
-        "CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5",
+        "CFDLean.Exec.FV1D.MeshOption.ctorIdx",
         "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
-        "CFDLean.Exec.FV1D.TimeIntegrator",
+        "CFDLean.Exec.FV1D.MeshOption",
+        "CFDLean.Exec.FV1D.MeshOption.uniform",
         "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_5"
       ],
       "kind": "definition",
@@ -76611,24 +76652,32 @@
       "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_4",
       "raw_type": null,
       "root": true,
-      "type": "(motive : CFDLean.Exec.FV1D.ReconstructionOption Float \u2192 CFDLean.Exec.FV1D.TimeIntegrator \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV1D.ReconstructionOption Float) \u2192\n    (x_1 : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n      ((epsilon : Float) \u2192\n          motive (CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5 epsilon) CFDLean.Exec.FV1D.TimeIntegrator.ssprk2) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder CFDLean.Exec.FV1D.TimeIntegrator.ssprk2) \u2192\n          (Unit \u2192 motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder CFDLean.Exec.FV1D.TimeIntegrator.ssprk3) \u2192\n            ((x : CFDLean.Exec.FV1D.ReconstructionOption Float) \u2192\n                (x_2 : CFDLean.Exec.FV1D.TimeIntegrator) \u2192 motive x x_2) \u2192\n              motive x x_1",
+      "type": "(motive :\n    CaseFile.Model \u2192 CFDLean.Exec.FV1D.ReconstructionOption Float \u2192 CFDLean.Exec.FV1D.MeshOption Float \u2192 Sort u_1) \u2192\n  (x : CaseFile.Model) \u2192\n    (x_1 : CFDLean.Exec.FV1D.ReconstructionOption Float) \u2192\n      (x_2 : CFDLean.Exec.FV1D.MeshOption Float) \u2192\n        ((dx : Float) \u2192\n            motive CaseFile.Model.burgers CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n              (CFDLean.Exec.FV1D.MeshOption.uniform dx)) \u2192\n          ((x : CaseFile.Model) \u2192\n              (x_3 : CFDLean.Exec.FV1D.ReconstructionOption Float) \u2192\n                (x_4 : CFDLean.Exec.FV1D.MeshOption Float) \u2192 motive x x_3 x_4) \u2192\n            motive x x_1 x_2",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_9": {
-      "axioms": [],
+      "axioms": [
+        "propext"
+      ],
       "direct": [
-        "CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler",
+        "CFDLean.Exec.FV1D.ReconstructionOption.ctorIdx",
+        "CFDLean.Exec.FV1D.ReconstructionOption",
+        "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_10",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ctorIdx",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
+        "CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5",
+        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
         "CFDLean.Exec.FV1D.TimeIntegrator",
-        "CFDLean.Exec.FV1D.TimeIntegrator.casesOn"
+        "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_11",
+        "CFDLean.Exec.FV.Contracts.Certification.refinementNames._sparseCasesOn_9"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
       "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames.match_9",
       "raw_type": null,
       "root": true,
-      "type": "(motive : CFDLean.Exec.FV1D.TimeIntegrator \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV1D.TimeIntegrator.ssprk2) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV1D.TimeIntegrator.ssprk3) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler) \u2192 motive x",
+      "type": "(motive : CFDLean.Exec.FV1D.ReconstructionOption Float \u2192 CFDLean.Exec.FV1D.TimeIntegrator \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV1D.ReconstructionOption Float) \u2192\n    (x_1 : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n      ((epsilon : Float) \u2192\n          motive (CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5 epsilon) CFDLean.Exec.FV1D.TimeIntegrator.ssprk2) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder CFDLean.Exec.FV1D.TimeIntegrator.ssprk2) \u2192\n          (Unit \u2192 motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder CFDLean.Exec.FV1D.TimeIntegrator.ssprk3) \u2192\n            ((x : CFDLean.Exec.FV1D.ReconstructionOption Float) \u2192\n                (x_2 : CFDLean.Exec.FV1D.TimeIntegrator) \u2192 motive x x_2) \u2192\n              motive x x_1",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.Certification.report_at_prefix": {
@@ -78748,30 +78797,6 @@
       "raw_type": "\u2200 {n : Nat} (dx dt : Real) (u : Fin n \u2192 Real),\n  Eq (CFDLean.Exec.FV.Contracts.burgersStep dx dt u)\n    (CFDLean.Exec.FV.Contracts.uniformStep CFDLean.Exec.FV.Instances.burgers (CFDLean.Exec.FV.scalarComponents Real) dx\n      dt u)",
       "root": true,
       "type": "\u2200 {n : \u2115} (dx dt : \u211d) (u : Fin n \u2192 \u211d),\n  CFDLean.Exec.FV.Contracts.burgersStep dx dt u =\n    CFDLean.Exec.FV.Contracts.uniformStep CFDLean.Exec.FV.Instances.burgers (CFDLean.Exec.FV.scalarComponents \u211d) dx dt u",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch": {
-      "axioms": [
-        "propext"
-      ],
-      "direct": [
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.Scalar.toAdd",
-        "CFDLean.Exec.Scalar.toMul",
-        "CFDLean.Exec.Mesh2D.Area",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
-        "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile",
-        "CFDLean.Exec.FV.NumericalTransfer",
-        "CFDLean.Exec.FV.Periodic2D.burgersModel",
-        "CFDLean.Exec.FV.Periodic2D.burgersTransfer",
-        "CFDLean.Exec.Scalar.burgersFlux"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
-      "name": "CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch",
-      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1],\n  Eq CFDLean.Exec.FV.Periodic2D.burgersTransfer\n    (CFDLean.Exec.FV.Internal.rusanovScalar2DProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D\n      CFDLean.Exec.FV.Periodic2D.burgersModel CFDLean.Exec.Scalar.burgersFlux fun area value =>\n      HMul.hMul (HAdd.hAdd area.1 area.2) value)",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1],\n  CFDLean.Exec.FV.Periodic2D.burgersTransfer =\n    CFDLean.Exec.FV.Internal.rusanovScalar2DProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D\n      CFDLean.Exec.FV.Periodic2D.burgersModel CFDLean.Exec.Scalar.burgersFlux fun area value =>\n      (area.1 + area.2) * value",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Contracts.burgers_balance": {
@@ -86789,17 +86814,14 @@
       "unsafe": null
     },
     "CFDLean.Exec.FV.Instances.burgersDiagonalTransfer": {
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "direct": [
         "CFDLean.Exec.Scalar",
         "CFDLean.Exec.Scalar.toAdd",
         "CFDLean.Exec.Scalar.toMul",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
-        "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile",
         "CFDLean.Exec.FV.NumericalTransfer",
         "CFDLean.Exec.FV.Instances.burgersDiagonal",
+        "CFDLean.Exec.FV.projectedRusanov",
         "CFDLean.Exec.Scalar.burgersFlux"
       ],
       "kind": "definition",
@@ -86833,9 +86855,7 @@
       "unsafe": null
     },
     "CFDLean.Exec.FV.Instances.burgersDiagonalTransfer_apply": {
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "direct": [
         "CFDLean.Exec.Scalar",
         "CFDLean.Exec.Scalar.toAdd",
@@ -87336,10 +87356,7 @@
       "direct": [
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
       ],
       "kind": "inductive",
@@ -87461,12 +87478,9 @@
       "direct": [
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.rec",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
       ],
       "kind": "definition",
@@ -87474,7 +87488,7 @@
       "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.casesOn",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical \u2192\n      motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers \u2192\n        motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL \u2192\n          motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d \u2192\n            motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D \u2192\n              motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D \u2192\n                motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D \u2192 motive t",
+      "type": "{motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical \u2192\n      motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers \u2192\n        motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL \u2192\n          motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d \u2192 motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Internal.ArithmeticProfile.ctorElim": {
@@ -87482,13 +87496,10 @@
       "direct": [
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.ctorElimType",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.casesOn",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.ctorIdx",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
       ],
@@ -87538,11 +87549,8 @@
       "direct": [
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
       ],
       "kind": "definition",
@@ -87621,12 +87629,9 @@
       "direct": [
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.casesOn",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
       ],
       "kind": "definition",
@@ -87634,85 +87639,7 @@
       "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.divideCentral.match_1",
       "raw_type": null,
       "root": true,
-      "type": "(motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical) \u2192\n          (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d) \u2192\n            (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D) \u2192\n              (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D) \u2192\n                (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D) \u2192 motive x",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile"
-      ],
-      "kind": "constructor",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
-      "raw_type": null,
-      "root": true,
-      "type": "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D.elim": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.ctorIdx",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.ctorElim"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D.elim",
-      "raw_type": null,
-      "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    t.ctorIdx = 5 \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D \u2192 motive t",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D.elim._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D.elim._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D.elim._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D.elim._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D.elim._redArg._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D.elim._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D.sizeOf_spec": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile._sizeOf_inst"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D.sizeOf_spec",
-      "raw_type": "Eq (sizeOf CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D) (OfNat.ofNat 1)",
-      "root": true,
-      "type": "sizeOf CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D = 1",
+      "type": "(motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical) \u2192\n          (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d) \u2192 motive x",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d": {
@@ -87905,11 +87832,8 @@
       "direct": [
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
       ],
       "kind": "definition",
@@ -87937,12 +87861,9 @@
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.ofNat",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.casesOn",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.ctorIdx",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
       ],
@@ -87954,172 +87875,13 @@
       "type": "\u2200 (x : CFDLean.Exec.FV.Internal.ArithmeticProfile), CFDLean.Exec.FV.Internal.ArithmeticProfile.ofNat x.ctorIdx = x",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D"
-      ],
-      "kind": "constructor",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
-      "raw_type": null,
-      "root": true,
-      "type": "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D.elim": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.ctorIdx",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.ctorElim"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D.elim",
-      "raw_type": null,
-      "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    t.ctorIdx = 6 \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D \u2192 motive t",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D.elim._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D.elim._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D.elim._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D.elim._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D.elim._redArg._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D.elim._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D.sizeOf_spec": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile._sizeOf_inst"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D.sizeOf_spec",
-      "raw_type": "Eq (sizeOf CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D) (OfNat.ofNat 1)",
-      "root": true,
-      "type": "sizeOf CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D = 1",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile"
-      ],
-      "kind": "constructor",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
-      "raw_type": null,
-      "root": true,
-      "type": "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D.elim": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.ctorIdx",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.ctorElim"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D.elim",
-      "raw_type": null,
-      "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    t.ctorIdx = 4 \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D \u2192 motive t",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D.elim._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D.elim._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D.elim._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D.elim._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D.elim._redArg._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D.elim._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D.sizeOf_spec": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile._sizeOf_inst"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D.sizeOf_spec",
-      "raw_type": "Eq (sizeOf CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D) (OfNat.ofNat 1)",
-      "root": true,
-      "type": "sizeOf CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D = 1",
-      "unsafe": false
-    },
     "CFDLean.Exec.FV.Internal.ArithmeticProfile.rec": {
       "axioms": [],
       "direct": [
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
       ],
       "kind": "recursor",
@@ -88127,7 +87889,7 @@
       "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.rec",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u} \u2192\n  motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical \u2192\n    motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers \u2192\n      motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL \u2192\n        motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d \u2192\n          motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D \u2192\n            motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D \u2192\n              motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D \u2192\n                (t : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192 motive t",
+      "type": "{motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u} \u2192\n  motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical \u2192\n    motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers \u2192\n      motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL \u2192\n        motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d \u2192\n          (t : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192 motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Internal.ArithmeticProfile.recOn": {
@@ -88135,12 +87897,9 @@
       "direct": [
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.rec",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
       ],
       "kind": "definition",
@@ -88148,7 +87907,7 @@
       "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.recOn",
       "raw_type": null,
       "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical \u2192\n      motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers \u2192\n        motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL \u2192\n          motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d \u2192\n            motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D \u2192\n              motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D \u2192\n                motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D \u2192 motive t",
+      "type": "{motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical \u2192\n      motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers \u2192\n        motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL \u2192\n          motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d \u2192 motive t",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers": {
@@ -88310,59 +88069,14 @@
       "type": "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d.unscaledDifferences = false",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.unscaledDifferences.eq_5": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.unscaledDifferences"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.EulerCompatibility",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.unscaledDifferences.eq_5",
-      "raw_type": "Eq CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D.unscaledDifferences false",
-      "root": true,
-      "type": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D.unscaledDifferences = false",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.unscaledDifferences.eq_6": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.unscaledDifferences",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.EulerCompatibility",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.unscaledDifferences.eq_6",
-      "raw_type": "Eq CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D.unscaledDifferences false",
-      "root": true,
-      "type": "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D.unscaledDifferences = false",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.ArithmeticProfile.unscaledDifferences.eq_7": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.unscaledDifferences",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.EulerCompatibility",
-      "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.unscaledDifferences.eq_7",
-      "raw_type": "Eq CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D.unscaledDifferences false",
-      "root": true,
-      "type": "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D.unscaledDifferences = false",
-      "unsafe": false
-    },
     "CFDLean.Exec.FV.Internal.ArithmeticProfile.unscaledDifferences.match_1": {
       "axioms": [],
       "direct": [
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.casesOn",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
       ],
       "kind": "definition",
@@ -88370,7 +88084,7 @@
       "name": "CFDLean.Exec.FV.Internal.ArithmeticProfile.unscaledDifferences.match_1",
       "raw_type": null,
       "root": true,
-      "type": "(motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL) \u2192\n          (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d) \u2192\n            (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D) \u2192\n              (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D) \u2192\n                (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D) \u2192 motive x",
+      "type": "(motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u_1) \u2192\n  (x : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL) \u2192\n          (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d) \u2192 motive x",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Internal.addFace": {
@@ -89712,9 +89426,9 @@
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Periodic1D",
       "name": "CFDLean.Exec.FV.Internal.advanceIndexedProfile.eq_1",
-      "raw_type": "\u2200 {\u03b1 : Type} {n : Nat} [inst : Add \u03b1] [inst_1 : Zero \u03b1] [inst_2 : CFDLean.Exec.Scalar \u03b1] {S : Type}\n  (profile : CFDLean.Exec.FV.Internal.ArithmeticProfile) (width : Fin n \u2192 \u03b1) (one : \u03b1)\n  (model : CFDLean.Exec.FV.Model \u03b1 \u03b1 S) (coordinates : CFDLean.Exec.FV.Components \u03b1 S)\n  (reconstruct : CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Periodic1D.mesh width one))\n  (stencilCells : Fin n \u2192 Array (Fin n)) (flux : CFDLean.Exec.FV.NumericalTransfer \u03b1 S) (time dt : \u03b1) (u : Fin n \u2192 S),\n  Eq\n    (CFDLean.Exec.FV.Internal.advanceIndexedProfile profile width one model coordinates reconstruct stencilCells flux\n      time dt u)\n    (CFDLean.Exec.FV.Internal.advancePeriodicWith width one model coordinates reconstruct stencilCells flux\n      (fun transfers =>\n        CFDLean.Exec.FV.Internal.advanceIndexedProfile.match_1 (fun profile => Vector S n) profile\n          (fun _ => CFDLean.Exec.FV.Internal.periodicScatter width one model transfers)\n          (fun _ => CFDLean.Exec.FV.Internal.periodicScatter width one model transfers)\n          (fun _ => CFDLean.Exec.FV.Internal.periodicScatter width one model transfers)\n          (fun _ => CFDLean.Exec.FV.Internal.periodicScatter width one model transfers)\n          (fun _ =>\n            have values := Vector.ofFn transfers;\n            Vector.ofFn fun c => model.sub (values.get c) (values.get (CFDLean.Exec.prevIdx c)))\n          (fun _ =>\n            have values := Vector.ofFn transfers;\n            Vector.ofFn fun c => model.sub (values.get c) (values.get (CFDLean.Exec.prevIdx c)))\n          fun _ =>\n          have values := Vector.ofFn transfers;\n          Vector.ofFn fun c => model.sub (values.get c) (values.get (CFDLean.Exec.prevIdx c)))\n      (CFDLean.Exec.FV.Internal.advanceProfile profile model coordinates) time dt u)",
+      "raw_type": "\u2200 {\u03b1 : Type} {n : Nat} [inst : Add \u03b1] [inst_1 : Zero \u03b1] [inst_2 : CFDLean.Exec.Scalar \u03b1] {S : Type}\n  (profile : CFDLean.Exec.FV.Internal.ArithmeticProfile) (width : Fin n \u2192 \u03b1) (one : \u03b1)\n  (model : CFDLean.Exec.FV.Model \u03b1 \u03b1 S) (coordinates : CFDLean.Exec.FV.Components \u03b1 S)\n  (reconstruct : CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Periodic1D.mesh width one))\n  (stencilCells : Fin n \u2192 Array (Fin n)) (flux : CFDLean.Exec.FV.NumericalTransfer \u03b1 S) (time dt : \u03b1) (u : Fin n \u2192 S),\n  Eq\n    (CFDLean.Exec.FV.Internal.advanceIndexedProfile profile width one model coordinates reconstruct stencilCells flux\n      time dt u)\n    (CFDLean.Exec.FV.Internal.advancePeriodicWith width one model coordinates reconstruct stencilCells flux\n      (fun transfers =>\n        CFDLean.Exec.FV.Internal.advanceIndexedProfile.match_1 (fun profile => Vector S n) profile\n          (fun _ => CFDLean.Exec.FV.Internal.periodicScatter width one model transfers)\n          (fun _ =>\n            have values := Vector.ofFn transfers;\n            Vector.ofFn fun c => model.sub (values.get c) (values.get (CFDLean.Exec.prevIdx c)))\n          (fun _ =>\n            have values := Vector.ofFn transfers;\n            Vector.ofFn fun c => model.sub (values.get c) (values.get (CFDLean.Exec.prevIdx c)))\n          fun _ =>\n          have values := Vector.ofFn transfers;\n          Vector.ofFn fun c => model.sub (values.get c) (values.get (CFDLean.Exec.prevIdx c)))\n      (CFDLean.Exec.FV.Internal.advanceProfile profile model coordinates) time dt u)",
       "root": true,
-      "type": "\u2200 {\u03b1 : Type} {n : \u2115} [inst : Add \u03b1] [inst_1 : Zero \u03b1] [inst_2 : CFDLean.Exec.Scalar \u03b1] {S : Type}\n  (profile : CFDLean.Exec.FV.Internal.ArithmeticProfile) (width : Fin n \u2192 \u03b1) (one : \u03b1)\n  (model : CFDLean.Exec.FV.Model \u03b1 \u03b1 S) (coordinates : CFDLean.Exec.FV.Components \u03b1 S)\n  (reconstruct : CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Periodic1D.mesh width one))\n  (stencilCells : Fin n \u2192 Array (Fin n)) (flux : CFDLean.Exec.FV.NumericalTransfer \u03b1 S) (time dt : \u03b1) (u : Fin n \u2192 S),\n  CFDLean.Exec.FV.Internal.advanceIndexedProfile profile width one model coordinates reconstruct stencilCells flux time\n      dt u =\n    CFDLean.Exec.FV.Internal.advancePeriodicWith width one model coordinates reconstruct stencilCells flux\n      (fun transfers =>\n        match profile with\n        | CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical =>\n          CFDLean.Exec.FV.Internal.periodicScatter width one model transfers\n        | CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D =>\n          CFDLean.Exec.FV.Internal.periodicScatter width one model transfers\n        | CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D =>\n          CFDLean.Exec.FV.Internal.periodicScatter width one model transfers\n        | CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D =>\n          CFDLean.Exec.FV.Internal.periodicScatter width one model transfers\n        | CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers =>\n          have values := Vector.ofFn transfers;\n          Vector.ofFn fun c => model.sub (values.get c) (values.get (CFDLean.Exec.prevIdx c))\n        | CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL =>\n          have values := Vector.ofFn transfers;\n          Vector.ofFn fun c => model.sub (values.get c) (values.get (CFDLean.Exec.prevIdx c))\n        | CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d =>\n          have values := Vector.ofFn transfers;\n          Vector.ofFn fun c => model.sub (values.get c) (values.get (CFDLean.Exec.prevIdx c)))\n      (CFDLean.Exec.FV.Internal.advanceProfile profile model coordinates) time dt u",
+      "type": "\u2200 {\u03b1 : Type} {n : \u2115} [inst : Add \u03b1] [inst_1 : Zero \u03b1] [inst_2 : CFDLean.Exec.Scalar \u03b1] {S : Type}\n  (profile : CFDLean.Exec.FV.Internal.ArithmeticProfile) (width : Fin n \u2192 \u03b1) (one : \u03b1)\n  (model : CFDLean.Exec.FV.Model \u03b1 \u03b1 S) (coordinates : CFDLean.Exec.FV.Components \u03b1 S)\n  (reconstruct : CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Periodic1D.mesh width one))\n  (stencilCells : Fin n \u2192 Array (Fin n)) (flux : CFDLean.Exec.FV.NumericalTransfer \u03b1 S) (time dt : \u03b1) (u : Fin n \u2192 S),\n  CFDLean.Exec.FV.Internal.advanceIndexedProfile profile width one model coordinates reconstruct stencilCells flux time\n      dt u =\n    CFDLean.Exec.FV.Internal.advancePeriodicWith width one model coordinates reconstruct stencilCells flux\n      (fun transfers =>\n        match profile with\n        | CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical =>\n          CFDLean.Exec.FV.Internal.periodicScatter width one model transfers\n        | CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers =>\n          have values := Vector.ofFn transfers;\n          Vector.ofFn fun c => model.sub (values.get c) (values.get (CFDLean.Exec.prevIdx c))\n        | CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL =>\n          have values := Vector.ofFn transfers;\n          Vector.ofFn fun c => model.sub (values.get c) (values.get (CFDLean.Exec.prevIdx c))\n        | CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d =>\n          have values := Vector.ofFn transfers;\n          Vector.ofFn fun c => model.sub (values.get c) (values.get (CFDLean.Exec.prevIdx c)))\n      (CFDLean.Exec.FV.Internal.advanceProfile profile model coordinates) time dt u",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Internal.advanceIndexedProfile.match_1": {
@@ -89722,12 +89436,9 @@
       "direct": [
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.casesOn",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
       ],
       "kind": "definition",
@@ -89735,7 +89446,7 @@
       "name": "CFDLean.Exec.FV.Internal.advanceIndexedProfile.match_1",
       "raw_type": null,
       "root": true,
-      "type": "(motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u_1) \u2192\n  (profile : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D) \u2192\n          (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D) \u2192\n            (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers) \u2192\n              (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL) \u2192\n                (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d) \u2192 motive profile",
+      "type": "(motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u_1) \u2192\n  (profile : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL) \u2192\n          (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d) \u2192 motive profile",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Internal.advancePeriodicWith": {
@@ -91215,75 +90926,6 @@
       "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : CFDLean.Exec.Scalar \u03b1] (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (coordinates : CFDLean.Exec.FV.Components \u03b1 S) (op : CFDLean.Exec.FV.SemiDiscrete \u03b1 (CFDLean.Exec.FV.CellField m S))\n  (time dt : \u03b1) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.Internal.advanceProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d model coordinates op time dt\n      u =\n    CFDLean.Exec.FV.advanceFV model op time dt u",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Internal.advanceProfile.eq_5": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.FV.Model",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
-        "CFDLean.Exec.FV.SemiDiscrete",
-        "CFDLean.Exec.Scalar.toDiv",
-        "CFDLean.Exec.FV.Mesh.Area",
-        "CFDLean.Exec.FV.CellField",
-        "CFDLean.Exec.FV.Mesh",
-        "CFDLean.Exec.FV.advanceFV",
-        "CFDLean.Exec.FV.Components",
-        "CFDLean.Exec.FV.Internal.advanceProfile"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Periodic1D",
-      "name": "CFDLean.Exec.FV.Internal.advanceProfile.eq_5",
-      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : CFDLean.Exec.Scalar \u03b1] (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (coordinates : CFDLean.Exec.FV.Components \u03b1 S) (op : CFDLean.Exec.FV.SemiDiscrete \u03b1 (CFDLean.Exec.FV.CellField m S))\n  (time dt : \u03b1) (u : CFDLean.Exec.FV.CellField m S),\n  Eq\n    (CFDLean.Exec.FV.Internal.advanceProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D model\n      coordinates op time dt u)\n    (CFDLean.Exec.FV.advanceFV model op time dt u)",
-      "root": true,
-      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : CFDLean.Exec.Scalar \u03b1] (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (coordinates : CFDLean.Exec.FV.Components \u03b1 S) (op : CFDLean.Exec.FV.SemiDiscrete \u03b1 (CFDLean.Exec.FV.CellField m S))\n  (time dt : \u03b1) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.Internal.advanceProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D model coordinates\n      op time dt u =\n    CFDLean.Exec.FV.advanceFV model op time dt u",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.advanceProfile.eq_6": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.FV.Model",
-        "CFDLean.Exec.FV.SemiDiscrete",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
-        "CFDLean.Exec.Scalar.toDiv",
-        "CFDLean.Exec.FV.Mesh.Area",
-        "CFDLean.Exec.FV.CellField",
-        "CFDLean.Exec.FV.Mesh",
-        "CFDLean.Exec.FV.advanceFV",
-        "CFDLean.Exec.FV.Components",
-        "CFDLean.Exec.FV.Internal.advanceProfile"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Periodic1D",
-      "name": "CFDLean.Exec.FV.Internal.advanceProfile.eq_6",
-      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : CFDLean.Exec.Scalar \u03b1] (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (coordinates : CFDLean.Exec.FV.Components \u03b1 S) (op : CFDLean.Exec.FV.SemiDiscrete \u03b1 (CFDLean.Exec.FV.CellField m S))\n  (time dt : \u03b1) (u : CFDLean.Exec.FV.CellField m S),\n  Eq\n    (CFDLean.Exec.FV.Internal.advanceProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D model coordinates\n      op time dt u)\n    (CFDLean.Exec.FV.advanceFV model op time dt u)",
-      "root": true,
-      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : CFDLean.Exec.Scalar \u03b1] (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (coordinates : CFDLean.Exec.FV.Components \u03b1 S) (op : CFDLean.Exec.FV.SemiDiscrete \u03b1 (CFDLean.Exec.FV.CellField m S))\n  (time dt : \u03b1) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.Internal.advanceProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D model coordinates op\n      time dt u =\n    CFDLean.Exec.FV.advanceFV model op time dt u",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.advanceProfile.eq_7": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.FV.Model",
-        "CFDLean.Exec.FV.SemiDiscrete",
-        "CFDLean.Exec.Scalar.toDiv",
-        "CFDLean.Exec.FV.Mesh.Area",
-        "CFDLean.Exec.FV.CellField",
-        "CFDLean.Exec.FV.Mesh",
-        "CFDLean.Exec.FV.advanceFV",
-        "CFDLean.Exec.FV.Components",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
-        "CFDLean.Exec.FV.Internal.advanceProfile"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Periodic1D",
-      "name": "CFDLean.Exec.FV.Internal.advanceProfile.eq_7",
-      "raw_type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : CFDLean.Exec.Scalar \u03b1] (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (coordinates : CFDLean.Exec.FV.Components \u03b1 S) (op : CFDLean.Exec.FV.SemiDiscrete \u03b1 (CFDLean.Exec.FV.CellField m S))\n  (time dt : \u03b1) (u : CFDLean.Exec.FV.CellField m S),\n  Eq\n    (CFDLean.Exec.FV.Internal.advanceProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D model\n      coordinates op time dt u)\n    (CFDLean.Exec.FV.advanceFV model op time dt u)",
-      "root": true,
-      "type": "\u2200 {\u03b1 S : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} [inst : CFDLean.Exec.Scalar \u03b1] (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (coordinates : CFDLean.Exec.FV.Components \u03b1 S) (op : CFDLean.Exec.FV.SemiDiscrete \u03b1 (CFDLean.Exec.FV.CellField m S))\n  (time dt : \u03b1) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.Internal.advanceProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D model\n      coordinates op time dt u =\n    CFDLean.Exec.FV.advanceFV model op time dt u",
-      "unsafe": false
-    },
     "CFDLean.Exec.FV.Internal.assemble": {
       "axioms": [],
       "direct": [
@@ -91629,87 +91271,6 @@
       ],
       "direct": [
         "CFDLean.Exec.FV.Model",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
-        "CFDLean.Exec.FV.fvResidual",
-        "CFDLean.Exec.FV.Mesh.Incidence",
-        "CFDLean.Exec.FV.NumericalTransfer",
-        "CFDLean.Exec.FV.ExteriorTrace",
-        "CFDLean.Exec.FV.Mesh.Area",
-        "CFDLean.Exec.FV.CellField",
-        "CFDLean.Exec.FV.Mesh",
-        "CFDLean.Exec.FV.Mesh.Face",
-        "CFDLean.Exec.FV.Internal.fvResidualProfile",
-        "CFDLean.Exec.FV.CellIndex"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Periodic1D",
-      "name": "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_2",
-      "raw_type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (periodicGather : (m.Face \u2192 S) \u2192 CFDLean.Exec.FV.CellField m S)\n  (traces : CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (u : CFDLean.Exec.FV.CellField m S),\n  Eq\n    (CFDLean.Exec.FV.Internal.fvResidualProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D model\n      indices periodicGather traces flux exterior time u)\n    (CFDLean.Exec.FV.fvResidual model indices traces flux exterior time u)",
-      "root": true,
-      "type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (periodicGather : (m.Face \u2192 S) \u2192 CFDLean.Exec.FV.CellField m S)\n  (traces : CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.Internal.fvResidualProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D model indices\n      periodicGather traces flux exterior time u =\n    CFDLean.Exec.FV.fvResidual model indices traces flux exterior time u",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_3": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Model",
-        "CFDLean.Exec.FV.fvResidual",
-        "CFDLean.Exec.FV.Mesh.Incidence",
-        "CFDLean.Exec.FV.NumericalTransfer",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
-        "CFDLean.Exec.FV.ExteriorTrace",
-        "CFDLean.Exec.FV.Mesh.Area",
-        "CFDLean.Exec.FV.CellField",
-        "CFDLean.Exec.FV.Mesh",
-        "CFDLean.Exec.FV.Mesh.Face",
-        "CFDLean.Exec.FV.Internal.fvResidualProfile",
-        "CFDLean.Exec.FV.CellIndex"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Periodic1D",
-      "name": "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_3",
-      "raw_type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (periodicGather : (m.Face \u2192 S) \u2192 CFDLean.Exec.FV.CellField m S)\n  (traces : CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (u : CFDLean.Exec.FV.CellField m S),\n  Eq\n    (CFDLean.Exec.FV.Internal.fvResidualProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D model indices\n      periodicGather traces flux exterior time u)\n    (CFDLean.Exec.FV.fvResidual model indices traces flux exterior time u)",
-      "root": true,
-      "type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (periodicGather : (m.Face \u2192 S) \u2192 CFDLean.Exec.FV.CellField m S)\n  (traces : CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.Internal.fvResidualProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D model indices\n      periodicGather traces flux exterior time u =\n    CFDLean.Exec.FV.fvResidual model indices traces flux exterior time u",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_4": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Model",
-        "CFDLean.Exec.FV.fvResidual",
-        "CFDLean.Exec.FV.Mesh.Incidence",
-        "CFDLean.Exec.FV.NumericalTransfer",
-        "CFDLean.Exec.FV.ExteriorTrace",
-        "CFDLean.Exec.FV.Mesh.Area",
-        "CFDLean.Exec.FV.CellField",
-        "CFDLean.Exec.FV.Mesh",
-        "CFDLean.Exec.FV.Mesh.Face",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
-        "CFDLean.Exec.FV.Internal.fvResidualProfile",
-        "CFDLean.Exec.FV.CellIndex"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Periodic1D",
-      "name": "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_4",
-      "raw_type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (periodicGather : (m.Face \u2192 S) \u2192 CFDLean.Exec.FV.CellField m S)\n  (traces : CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (u : CFDLean.Exec.FV.CellField m S),\n  Eq\n    (CFDLean.Exec.FV.Internal.fvResidualProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D model\n      indices periodicGather traces flux exterior time u)\n    (CFDLean.Exec.FV.fvResidual model indices traces flux exterior time u)",
-      "root": true,
-      "type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (periodicGather : (m.Face \u2192 S) \u2192 CFDLean.Exec.FV.CellField m S)\n  (traces : CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.Internal.fvResidualProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D model\n      indices periodicGather traces flux exterior time u =\n    CFDLean.Exec.FV.fvResidual model indices traces flux exterior time u",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_5": {
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.FV.Mesh.Incidence",
         "CFDLean.Exec.FV.Internal.assemble",
         "CFDLean.Exec.FV.NumericalTransfer",
@@ -91724,13 +91285,13 @@
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Periodic1D",
-      "name": "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_5",
+      "name": "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_2",
       "raw_type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (periodicGather : (m.Face \u2192 S) \u2192 CFDLean.Exec.FV.CellField m S)\n  (traces : CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (u : CFDLean.Exec.FV.CellField m S),\n  Eq\n    (CFDLean.Exec.FV.Internal.fvResidualProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers model indices\n      periodicGather traces flux exterior time u)\n    (CFDLean.Exec.FV.Internal.assemble periodicGather traces flux exterior time u)",
       "root": true,
       "type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (periodicGather : (m.Face \u2192 S) \u2192 CFDLean.Exec.FV.CellField m S)\n  (traces : CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.Internal.fvResidualProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers model indices\n      periodicGather traces flux exterior time u =\n    CFDLean.Exec.FV.Internal.assemble periodicGather traces flux exterior time u",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_6": {
+    "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_3": {
       "axioms": [
         "propext",
         "Quot.sound"
@@ -91751,13 +91312,13 @@
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Periodic1D",
-      "name": "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_6",
+      "name": "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_3",
       "raw_type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (periodicGather : (m.Face \u2192 S) \u2192 CFDLean.Exec.FV.CellField m S)\n  (traces : CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (u : CFDLean.Exec.FV.CellField m S),\n  Eq\n    (CFDLean.Exec.FV.Internal.fvResidualProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL model\n      indices periodicGather traces flux exterior time u)\n    (CFDLean.Exec.FV.Internal.assemble periodicGather traces flux exterior time u)",
       "root": true,
       "type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (periodicGather : (m.Face \u2192 S) \u2192 CFDLean.Exec.FV.CellField m S)\n  (traces : CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.Internal.fvResidualProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL model indices\n      periodicGather traces flux exterior time u =\n    CFDLean.Exec.FV.Internal.assemble periodicGather traces flux exterior time u",
       "unsafe": false
     },
-    "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_7": {
+    "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_4": {
       "axioms": [
         "propext",
         "Quot.sound"
@@ -91778,7 +91339,7 @@
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.FV.Periodic1D",
-      "name": "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_7",
+      "name": "CFDLean.Exec.FV.Internal.fvResidualProfile.eq_4",
       "raw_type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (periodicGather : (m.Face \u2192 S) \u2192 CFDLean.Exec.FV.CellField m S)\n  (traces : CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (u : CFDLean.Exec.FV.CellField m S),\n  Eq\n    (CFDLean.Exec.FV.Internal.fvResidualProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d model indices\n      periodicGather traces flux exterior time u)\n    (CFDLean.Exec.FV.Internal.assemble periodicGather traces flux exterior time u)",
       "root": true,
       "type": "\u2200 {\u03b1 S T : Type} {m : CFDLean.Exec.FV.Mesh \u03b1} (model : CFDLean.Exec.FV.Model \u03b1 m.Area S)\n  (indices : CFDLean.Exec.FV.CellIndex m) (periodicGather : (m.Face \u2192 S) \u2192 CFDLean.Exec.FV.CellField m S)\n  (traces : CFDLean.Exec.FV.CellField m S \u2192 m.Incidence \u2192 S) (flux : CFDLean.Exec.FV.NumericalTransfer m.Area S)\n  (exterior : CFDLean.Exec.FV.ExteriorTrace T m S) (time : T) (u : CFDLean.Exec.FV.CellField m S),\n  CFDLean.Exec.FV.Internal.fvResidualProfile CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d model indices\n      periodicGather traces flux exterior time u =\n    CFDLean.Exec.FV.Internal.assemble periodicGather traces flux exterior time u",
@@ -91789,12 +91350,9 @@
       "direct": [
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.casesOn",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
       ],
       "kind": "definition",
@@ -91802,7 +91360,7 @@
       "name": "CFDLean.Exec.FV.Internal.fvResidualProfile.match_1",
       "raw_type": null,
       "root": true,
-      "type": "(motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u_1) \u2192\n  (profile : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D) \u2192\n          (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D) \u2192\n            (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers) \u2192\n              (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL) \u2192\n                (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d) \u2192 motive profile",
+      "type": "(motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u_1) \u2192\n  (profile : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers) \u2192\n        (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL) \u2192\n          (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d) \u2192 motive profile",
       "unsafe": false
     },
     "CFDLean.Exec.FV.Internal.instDecidableEqArithmeticProfile": {
@@ -94349,129 +93907,6 @@
       "root": false,
       "type": null,
       "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.rusanovProfile._redArg._lam_2": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.rusanovProfile._redArg._lam_2",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile": {
-      "axioms": [
-        "propext"
-      ],
-      "direct": [
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile.match_1",
-        "CFDLean.Exec.Scalar.toAdd",
-        "CFDLean.Exec.Scalar.two",
-        "CFDLean.Exec.FV.Model",
-        "CFDLean.Exec.Scalar.half",
-        "CFDLean.Exec.FV.NumericalTransfer",
-        "CFDLean.Exec.Scalar.toDiv",
-        "CFDLean.Exec.FV.Internal.rusanovProfile",
-        "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovFromCenter",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.scalarComponents"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile",
-      "raw_type": null,
-      "root": true,
-      "type": "{\u03b1 Area : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192\n      CFDLean.Exec.FV.Model \u03b1 Area \u03b1 \u2192 (\u03b1 \u2192 \u03b1) \u2192 (Area \u2192 \u03b1 \u2192 \u03b1) \u2192 CFDLean.Exec.FV.NumericalTransfer Area \u03b1",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile._redArg._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile._redArg._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile._redArg._lam_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile._redArg._lam_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile._sparseCasesOn_1": {
-      "axioms": [
-        "propext"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.rec",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.ctorIdx",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile._sparseCasesOn_1",
-      "raw_type": null,
-      "root": true,
-      "type": "{motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u} \u2192\n  (t : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D \u2192\n      (Nat.hasNotBit 16 t.ctorIdx \u2192 motive t) \u2192 motive t",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile.match_1": {
-      "axioms": [
-        "propext"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
-        "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile._sparseCasesOn_1",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.ctorIdx"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV.Kernel",
-      "name": "CFDLean.Exec.FV.Internal.rusanovScalar2DProfile.match_1",
-      "raw_type": null,
-      "root": true,
-      "type": "(motive : CFDLean.Exec.FV.Internal.ArithmeticProfile \u2192 Sort u_1) \u2192\n  (profile : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192\n    (Unit \u2192 motive CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D) \u2192\n      ((other : CFDLean.Exec.FV.Internal.ArithmeticProfile) \u2192 motive other) \u2192 motive profile",
-      "unsafe": false
     },
     "CFDLean.Exec.FV.Internal.updateIncidentCells": {
       "axioms": [
@@ -97894,7 +97329,6 @@
         "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.FV.ScalarReconstruction",
         "CFDLean.Exec.FV.SemiDiscrete.residual",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.fvOperator",
         "CFDLean.Exec.FV.SemiDiscrete",
         "CFDLean.Exec.FV.Internal.advanceIndexedProfile",
@@ -97903,7 +97337,6 @@
         "CFDLean.Exec.FV.Components.count",
         "CFDLean.Exec.FV.transfers",
         "CFDLean.Exec.FV.NumericalTransfer",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.casesOn",
         "CFDLean.Exec.Scalar.toNeg",
         "CFDLean.Exec.Scalar.toDiv",
@@ -97922,7 +97355,6 @@
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
         "CFDLean.Exec.prevIdx",
         "CFDLean.Exec.FV.Internal.periodicOperator",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Components.unpack",
         "CFDLean.Exec.FV.Mesh.measure",
         "CFDLean.Exec.FV.Internal.advanceIndexedProfile.match_1",
@@ -102127,21 +101559,18 @@
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.canonical",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.fv1d",
         "CFDLean.Exec.FV.Model",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D",
         "CFDLean.Exec.FV.fvResidual",
         "CFDLean.Exec.FV.Mesh.Incidence",
         "CFDLean.Exec.FV.Model.add",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.gradedBurgersMUSCL",
         "CFDLean.Exec.FV.transfers",
         "CFDLean.Exec.FV.NumericalTransfer",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile.casesOn",
         "CFDLean.Exec.FV.Mesh.Area",
         "CFDLean.Exec.FV.CellField",
         "CFDLean.Exec.FV.Mesh.Face",
         "CFDLean.Exec.FV.Periodic1D.residualProfile_eq_residual.match_1",
         "CFDLean.Exec.FV.Internal.ArithmeticProfile",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D",
         "CFDLean.Exec.FV.Periodic1D.gather",
         "CFDLean.Exec.FV.Model.zero",
         "CFDLean.Exec.FV.Internal.fvResidualProfile",
@@ -103296,6 +102725,68 @@
       "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1] [inst_3 : LE \u03b1]\n  [inst_4 : DecidableLE \u03b1] (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one : \u03b1)\n  (velocity : CFDLean.Exec.Mesh2D.Area \u03b1) (dt : \u03b1) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)),\n  CFDLean.Exec.FV.Periodic2D.run grid topology seam (CFDLean.Exec.FV.Periodic2D.advectionModel velocity)\n      (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode one)\n      (CFDLean.Exec.FV.upwind (CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair velocity))\n      CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 one dt u =\n    CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3 mode one grid seam velocity dt u",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Periodic2D.advectionSSP_invariants": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.SSP.ssprk3",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.FV.Periodic2D.generatedTopology",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
+        "CFDLean.Exec.FV.Periodic2D.advectionModel",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.read",
+        "CFDLean.Exec.Mesh2D.areaVector",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
+        "CFDLean.Time.SSP.ssprk2",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Periodic2D.run",
+        "CFDLean.Exec.FV1D.TimeIntegrator",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep",
+        "CFDLean.Exec.FV.upwind",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_ssp_invariants"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionSSP_invariants",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s : Real)\n  (v : CFDLean.Exec.Mesh2D.Area Real) (dt K : Real) (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)),\n  have grid := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s;\n  have topology := CFDLean.Exec.FV.Periodic2D.generatedTopology N (fun n => n.cast) s;\n  have seam := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s;\n  have execute := fun method =>\n    CFDLean.Exec.FV.Periodic2D.run grid topology seam (CFDLean.Exec.FV.Periodic2D.advectionModel v)\n      (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode (OfNat.ofNat 1))\n      (CFDLean.Exec.FV.upwind (CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair v)) method (OfNat.ofNat 1) dt;\n  have constant := Vector.replicate (HMul.hMul N N) K;\n  have integral := CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s;\n  And\n    (And\n      (Eq (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (execute CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 constant)) fun x =>\n        K)\n      (Eq\n        (DFunLike.coe integral\n          (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (execute CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 u)))\n        (DFunLike.coe integral (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u))))\n    (And\n      (Eq (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (execute CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 constant)) fun x =>\n        K)\n      (Eq\n        (DFunLike.coe integral\n          (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (execute CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 u)))\n        (DFunLike.coe integral (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u))))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s : \u211d) (v : CFDLean.Exec.Mesh2D.Area \u211d)\n  (dt K : \u211d) (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)),\n  have grid := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s;\n  have topology := CFDLean.Exec.FV.Periodic2D.generatedTopology N (fun n => \u2191n) s;\n  have seam := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s;\n  have execute := fun method =>\n    CFDLean.Exec.FV.Periodic2D.run grid topology seam (CFDLean.Exec.FV.Periodic2D.advectionModel v)\n      (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode 1)\n      (CFDLean.Exec.FV.upwind (CFDLean.Exec.Mesh2D.PeriodicMUSCL.dotPair v)) method 1 dt;\n  have constant := Vector.replicate (N * N) K;\n  have integral := CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s;\n  ((CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (execute CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 constant) = fun x => K) \u2227\n      integral (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (execute CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 u)) =\n        integral (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u)) \u2227\n    (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (execute CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 constant) = fun x => K) \u2227\n      integral (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (execute CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 u)) =\n        integral (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic2D.advectionSSP_invariants._proof_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "name": "CFDLean.Exec.FV.Periodic2D.advectionSSP_invariants._proof_1_1",
+      "raw_type": "\u2200 {N : Nat} (k : CFDLean.PeriodicMesh2D.Cell N),\n  Not (LT.lt (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N) k).val (HMul.hMul N N)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (k : CFDLean.PeriodicMesh2D.Cell N), \u00ac\u2191((CFDLean.PeriodicMesh2D.cellIndex N) k) < N * N \u2192 False",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines": {
       "axioms": [
         "propext",
@@ -104143,6 +103634,85 @@
       "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] {N : \u2115} (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N)\n  (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0)\n  (seam : CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N) [inst_1 : LT \u03b1] [inst_2 : DecidableLT \u03b1]\n  (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (one dt : \u03b1) (u : CFDLean.Exec.Mesh2D.Values \u03b1 (N * N)),\n  CFDLean.Exec.FV.Periodic2D.run grid topology seam CFDLean.Exec.FV.Periodic2D.burgersModel\n      (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam mode one)\n      CFDLean.Exec.FV.Periodic2D.burgersTransfer CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 one dt u =\n    CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3 mode one grid seam dt u",
       "unsafe": false
     },
+    "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_refines": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Time.SSP.ssprk3",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.FV.Periodic2D.generatedTopology",
+        "_private.CFDLean.Exec.FV.Indexed2DRefinement.0.CFDLean.Exec.FV.Periodic2D.read_autonomous_ssp",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
+        "CFDLean.Exec.FV.Periodic2D.step",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.read",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.Periodic2D.burgersModel",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
+        "CFDLean.Time.SSP.ssprk2",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Periodic2D.run",
+        "CFDLean.Exec.FV1D.TimeIntegrator",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.FV.Periodic2D.burgersTransfer",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.FV.Reconstruction2D.supplied"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_refines",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s dt : Real) (factors u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N)),\n  have grid := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s;\n  have topology := CFDLean.Exec.FV.Periodic2D.generatedTopology N (fun n => n.cast) s;\n  have seam := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s;\n  have reconstruction := CFDLean.Exec.FV.Reconstruction2D.supplied grid topology seam (Vector.get factors);\n  have spatial :=\n    CFDLean.Exec.FV.Periodic2D.step grid topology seam CFDLean.Exec.FV.Periodic2D.burgersModel reconstruction\n      CFDLean.Exec.FV.Periodic2D.burgersTransfer (OfNat.ofNat 1) dt;\n  have execute := fun method =>\n    CFDLean.Exec.FV.Periodic2D.run grid topology seam CFDLean.Exec.FV.Periodic2D.burgersModel reconstruction\n      CFDLean.Exec.FV.Periodic2D.burgersTransfer method (OfNat.ofNat 1) dt u;\n  have spatialOnCells := fun field =>\n    CFDLean.Exec.Mesh2D.PeriodicMUSCL.read\n      (spatial (Vector.ofFn (Function.comp field (DFunLike.coe (CFDLean.PeriodicMesh2D.cellIndex N).symm))));\n  And\n    (Eq (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (execute CFDLean.Exec.FV1D.TimeIntegrator.ssprk2))\n      (CFDLean.Time.SSP.ssprk2 spatialOnCells (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u)))\n    (Eq (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (execute CFDLean.Exec.FV1D.TimeIntegrator.ssprk3))\n      (CFDLean.Time.SSP.ssprk3 spatialOnCells (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u)))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s dt : \u211d) (factors u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)),\n  have grid := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s;\n  have topology := CFDLean.Exec.FV.Periodic2D.generatedTopology N (fun n => \u2191n) s;\n  have seam := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s;\n  have reconstruction := CFDLean.Exec.FV.Reconstruction2D.supplied grid topology seam (Vector.get factors);\n  have spatial :=\n    CFDLean.Exec.FV.Periodic2D.step grid topology seam CFDLean.Exec.FV.Periodic2D.burgersModel reconstruction\n      CFDLean.Exec.FV.Periodic2D.burgersTransfer 1 dt;\n  have execute := fun method =>\n    CFDLean.Exec.FV.Periodic2D.run grid topology seam CFDLean.Exec.FV.Periodic2D.burgersModel reconstruction\n      CFDLean.Exec.FV.Periodic2D.burgersTransfer method 1 dt u;\n  have spatialOnCells := fun field =>\n    CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (spatial (Vector.ofFn (field \u2218 \u21d1(CFDLean.PeriodicMesh2D.cellIndex N).symm)));\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (execute CFDLean.Exec.FV1D.TimeIntegrator.ssprk2) =\n      CFDLean.Time.SSP.ssprk2 spatialOnCells (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u) \u2227\n    CFDLean.Exec.Mesh2D.PeriodicMUSCL.read (execute CFDLean.Exec.FV1D.TimeIntegrator.ssprk3) =\n      CFDLean.Time.SSP.ssprk3 spatialOnCells (CFDLean.Exec.Mesh2D.PeriodicMUSCL.read u)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_zero": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.FV.Periodic2D.generatedTopology",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam",
+        "CFDLean.Exec.FV1D.Compatibility.runLegacySchedule",
+        "CFDLean.Exec.FV.Periodic2D.step",
+        "CFDLean.Exec.FV.Periodic2D.burgersModel",
+        "CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.FV.Periodic2D.run",
+        "CFDLean.Exec.FV1D.TimeIntegrator",
+        "CFDLean.Exec.FV.Periodic2D.burgersTransfer",
+        "CFDLean.Exec.FV.Reconstruction2D.supplied",
+        "CFDLean.Exec.FV.blend"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_zero",
+      "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s dt : Real) (u : CFDLean.Exec.Mesh2D.Values Real (HMul.hMul N N))\n  (method : CFDLean.Exec.FV1D.TimeIntegrator),\n  have grid := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s;\n  have topology := CFDLean.Exec.FV.Periodic2D.generatedTopology N (fun n => n.cast) s;\n  have seam := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s;\n  have zero := Vector.replicate (HMul.hMul N N) (OfNat.ofNat 0);\n  Eq\n    (CFDLean.Exec.FV.Periodic2D.run grid topology seam CFDLean.Exec.FV.Periodic2D.burgersModel\n      (CFDLean.Exec.FV.Reconstruction2D.supplied grid topology seam zero.get) CFDLean.Exec.FV.Periodic2D.burgersTransfer\n      method (OfNat.ofNat 1) dt u)\n    (CFDLean.Exec.FV.Periodic2D.run grid topology seam CFDLean.Exec.FV.Periodic2D.burgersModel\n      (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first\n        (OfNat.ofNat 1))\n      CFDLean.Exec.FV.Periodic2D.burgersTransfer method (OfNat.ofNat 1) dt u)",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s dt : \u211d) (u : CFDLean.Exec.Mesh2D.Values \u211d (N * N)) (method : CFDLean.Exec.FV1D.TimeIntegrator),\n  have grid := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realMesh h s;\n  have topology := CFDLean.Exec.FV.Periodic2D.generatedTopology N (fun n => \u2191n) s;\n  have seam := CFDLean.Exec.Mesh2D.PeriodicMUSCL.realSeam h s;\n  have zero := Vector.replicate (N * N) 0;\n  CFDLean.Exec.FV.Periodic2D.run grid topology seam CFDLean.Exec.FV.Periodic2D.burgersModel\n      (CFDLean.Exec.FV.Reconstruction2D.supplied grid topology seam zero.get) CFDLean.Exec.FV.Periodic2D.burgersTransfer\n      method 1 dt u =\n    CFDLean.Exec.FV.Periodic2D.run grid topology seam CFDLean.Exec.FV.Periodic2D.burgersModel\n      (CFDLean.Exec.FV.Reconstruction2D.reconstruct grid topology seam CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.first 1)\n      CFDLean.Exec.FV.Periodic2D.burgersTransfer method 1 dt u",
+      "unsafe": false
+    },
     "CFDLean.Exec.FV.Periodic2D.burgersSSP_refines": {
       "axioms": [
         "propext",
@@ -104187,9 +103757,7 @@
       "unsafe": false
     },
     "CFDLean.Exec.FV.Periodic2D.burgersTransfer": {
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "direct": [
         "CFDLean.Exec.Scalar",
         "CFDLean.Exec.Mesh2D.Area",
@@ -104264,9 +103832,7 @@
       "unsafe": false
     },
     "CFDLean.Exec.FV.Periodic2D.flux_eqGeneric": {
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "direct": [
         "CFDLean.Exec.Scalar",
         "CFDLean.Exec.Mesh2D.Area",
@@ -111934,6 +111500,58 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.CellRates",
       "name": "CFDLean.Exec.FV.maximumCellRate._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.projectedRusanov": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.Scalar.toDiv",
+        "_private.CFDLean.Exec.FV.Kernel.0.CFDLean.Exec.FV.rusanovFromCenter"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.projectedRusanov",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 Area : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    CFDLean.Exec.FV.Model \u03b1 Area \u03b1 \u2192 (\u03b1 \u2192 \u03b1) \u2192 (Area \u2192 \u03b1 \u2192 \u03b1) \u2192 CFDLean.Exec.FV.NumericalTransfer Area \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.projectedRusanov._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.projectedRusanov._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.projectedRusanov._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.projectedRusanov._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.projectedRusanov._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Kernel",
+      "name": "CFDLean.Exec.FV.projectedRusanov._redArg._lam_1",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -136274,9 +135892,7 @@
       "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux": {
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "direct": [
         "CFDLean.Exec.Scalar",
         "CFDLean.Exec.Mesh2D.Area",
@@ -136302,9 +135918,7 @@
       "unsafe": null
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux.eq_1": {
-      "axioms": [
-        "propext"
-      ],
+      "axioms": [],
       "direct": [
         "CFDLean.Exec.Scalar",
         "CFDLean.Exec.Mesh2D.Area",
@@ -142518,6 +142132,35 @@
       "raw_type": "\u2200 {N : Nat} (h : LE.le (OfNat.ofNat 2) N) (s : Real) (a : CFDLean.Vector (OfNat.ofNat 2)) (dt : Real)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n  Eq (CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclNone h s a dt u)\n    (CFDLean.ScalarMUSCL.stepWithFactor (CFDLean.PeriodicMesh2D.geometry h s) a dt u\n      (CFDLean.PeriodicScalarMUSCL.rawGradient h s u) (fun x => OfNat.ofNat 1) (CFDLean.PeriodicMesh2D.faceOffsets s))",
       "root": true,
       "type": "\u2200 {N : \u2115} (h : 2 \u2264 N) (s : \u211d) (a : CFDLean.Vector 2) (dt : \u211d) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n  CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode.musclNone h s a dt u =\n    CFDLean.ScalarMUSCL.stepWithFactor (CFDLean.PeriodicMesh2D.geometry h s) a dt u\n      (CFDLean.PeriodicScalarMUSCL.rawGradient h s u) (fun x => 1) (CFDLean.PeriodicMesh2D.faceOffsets s)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_ssp_invariants": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Time.SSP.ssprk3",
+        "CFDLean.Time.SSP.ssprk3_linear",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount",
+        "_private.CFDLean.Exec.PeriodicMUSCLRefinement.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_amount",
+        "_private.CFDLean.Exec.PeriodicMUSCLRefinement.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_constant",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
+        "CFDLean.Time.SSP.ssprk3_fixed",
+        "CFDLean.Time.SSP.ssprk2_fixed",
+        "CFDLean.Time.SSP.ssprk2",
+        "CFDLean.Time.SSP.ssprk2_linear",
+        "CFDLean.Vector",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep_ssp_invariants",
+      "raw_type": "\u2200 {N : Nat} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : LE.le (OfNat.ofNat 2) N) (s : Real)\n  (a : CFDLean.Vector (OfNat.ofNat 2)) (dt K : Real) (u : CFDLean.PeriodicMesh2D.Cell N \u2192 Real),\n  have E := CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep mode h s a dt;\n  And\n    (And (Eq (CFDLean.Time.SSP.ssprk2 E fun x => K) fun x => K)\n      (Eq (DFunLike.coe (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) (CFDLean.Time.SSP.ssprk2 E u))\n        (DFunLike.coe (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) u)))\n    (And (Eq (CFDLean.Time.SSP.ssprk3 E fun x => K) fun x => K)\n      (Eq (DFunLike.coe (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) (CFDLean.Time.SSP.ssprk3 E u))\n        (DFunLike.coe (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) u)))",
+      "root": true,
+      "type": "\u2200 {N : \u2115} (mode : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode) (h : 2 \u2264 N) (s : \u211d) (a : CFDLean.Vector 2) (dt K : \u211d)\n  (u : CFDLean.PeriodicMesh2D.Cell N \u2192 \u211d),\n  have E := CFDLean.Exec.Mesh2D.PeriodicMUSCL.refStep mode h s a dt;\n  (((CFDLean.Time.SSP.ssprk2 E fun x => K) = fun x => K) \u2227\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) (CFDLean.Time.SSP.ssprk2 E u) =\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) u) \u2227\n    ((CFDLean.Time.SSP.ssprk3 E fun x => K) = fun x => K) \u2227\n      (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) (CFDLean.Time.SSP.ssprk3 E u) =\n        (CFDLean.Exec.Mesh2D.PeriodicMUSCL.amount h s) u",
       "unsafe": false
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.refTraces": {
@@ -287798,6 +287441,39 @@
       "type": null,
       "unsafe": null
     },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_2._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "List.forIn'.loop._at_._private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.spec_4": {
       "axioms": [],
       "direct": [],
@@ -335216,6 +334892,7 @@
         "CFDLean.Exec.FV1D.ReconstructionOption",
         "CFDLean.Exec.FV.Contracts.Certification.exactClaims",
         "CFDLean.Exec.FV1D.MeshOption.explicit",
+        "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.match_10",
         "CFDLean.Exec.FV.Contracts.Certification.Family",
         "CFDLean.Exec.FV.Contracts.Certification.legacyRefinementIds",
         "CFDLean.Exec.Limiter.mc",
@@ -335495,6 +335172,17 @@
       "raw_type": null,
       "root": true,
       "type": "(motive : CaseFile.Model \u2192 Sort u_1) \u2192\n  (model : CaseFile.Model) \u2192\n    (Unit \u2192 motive CaseFile.Model.burgers) \u2192\n      ((velocity : Float) \u2192 motive (CaseFile.Model.advection velocity)) \u2192\n        ((gamma : Float) \u2192 motive (CaseFile.Model.euler gamma)) \u2192 motive model",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.match_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Verification.ContractsRun",
+      "name": "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.match_10",
+      "raw_type": null,
+      "root": true,
+      "type": "(motive : String \u2192 String \u2192 Sort u_1) \u2192\n  (id name : String) \u2192\n    (Unit \u2192 motive \"E0-S\" \"uniformBurgersSchedule_refines\") \u2192 ((x x_1 : String) \u2192 motive x x_1) \u2192 motive id name",
       "unsafe": false
     },
     "_private.CFDLean.Verification.ContractsRun.0.CFDLean.Verification.ContractsRun.coverage.match_3": {
@@ -339804,7 +339492,7 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 1033,
+  "catalog_entries": 1034,
   "fva_promised_theorems": [
     "CFDLean.Exec.FV1D.burgers_refines",
     "CFDLean.Exec.FV1D.euler_refines"
@@ -340408,5 +340096,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 1033
+  "raw_types_checked": 1034
 }

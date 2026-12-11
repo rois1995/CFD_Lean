@@ -9,3 +9,21 @@ Apply principles 2, 7 through 12 and 18 of the [repository principles](../roadma
 ## Forward Euler refinements
 
 The advection and Burgers FE proofs identify the shared ordered residual and transfer it to the real step through the existing periodic mesh and residual refinements. The FE and SSP statements keep the original hypotheses and conclusion. The closure audit rejects both historical FE definitions and the historical supplied-factor step as dependencies. The pinned compile and U2 tests continue to check agreement at the binary64 driver boundary.
+
+## Archive checkpoint
+
+Before retiring the old periodic step functions, record the already compared input words, stage CFL observations, timestep and final output words for all 36 driver combinations. The artifact records the exact solver behavior on uniform and sheared periodic grids for both equations and all three supported time choices. Compare the same live driver observations to this pinned replay when the old function bodies leave the active package.
+
+## Shared periodic SSP successors
+
+The advection invariant and supplied-factor statements use the same
+shared Forward Euler operator at each tableau stage. The advection statement
+preserves constants and total amount under both SSP methods. For Burgers,
+the general supplied-factor statement records the real shared step under
+the indexed-to-cell correspondence, and the zero-factor theorem reduces it
+to first order without calling the historical stage wrappers.
+
+The [stage archive disposition](CONTRACTS-C3-periodic-stage-dispositions.json)
+pins the original MD and KU2 declarations and their exact types. Its shared
+successors are subject to the trust and transitive dependency checks before
+the corresponding historical entry points can be removed.

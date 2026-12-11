@@ -88,7 +88,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted"}
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -273,7 +273,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "63688e82d3feed03448d0116a72a13600ac1365715ac5dc7fb9509c3a4820e9f"
+RAW_TYPES_SHA256 = "666ce413739456098c364156250ca3e641c7ee6bcdc5b0dfbd77541559f8d3c1"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -368,6 +368,28 @@ def read_source(path):
     return (ROOT / path).read_bytes()
 
 
+C3_OBSOLETE_PROFILES_ARCHIVE = "d80361c809095542be5087878f9386144fc08729"
+C3_OBSOLETE_PROFILES_SOURCES = {
+    "CFDLean/Exec/FV/Kernel.lean":
+        "13574110d444a84d2d9206e28ef79b637665574c4c8a1ef4f966116cc58ae7c1",
+    "CFDLean/Exec/FV/Periodic1D.lean":
+        "3b252f1a55f5845b93051dbe135fb25d30961be7a958408eacee7332d71b2cf9",
+}
+
+
+def c3_pre_obsolete_profiles(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_OBSOLETE_PROFILES_SOURCES.get(path):
+        return git_blob(C3_OBSOLETE_PROFILES_ARCHIVE, path)
+    return active
+
+
+def check_c3_obsolete_profile_sources():
+    subprocess.run(["git", "merge-base", "--is-ancestor", C3_OBSOLETE_PROFILES_ARCHIVE, "HEAD"], check=True)
+    for path, digest in C3_OBSOLETE_PROFILES_SOURCES.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"C3 obsolete profile removal differs from its fixed source: {path}")
+
+
 C3_FP2_SHARED_BASE = "4a79f4cfe5908135f998a6df01887cbeee02c816"
 C3_FP2_SHARED_SOURCES = {
     "fp/CFDLeanFP/BurgersFE/Trace.lean":
@@ -406,11 +428,12 @@ def check_c3_shared_gather_sources():
     if result.returncode:
         raise ValueError("The exact C3 gather predecessor must remain in the candidate history")
     for path, digest in C3_SHARED_GATHER_SOURCES.items():
-        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_obsolete_profiles(path, read_source(path))).hexdigest() != digest:
             raise ValueError(f"C3 shared gather differs from its fixed source: {path}")
 
 
 def c3_pre_shared_gather(path, active):
+    active = c3_pre_obsolete_profiles(path, active)
     if hashlib.sha256(active).hexdigest() == C3_SHARED_GATHER_SOURCES.get(path):
         return git_blob(C3_SHARED_GATHER_BASE, path)
     return active
@@ -619,6 +642,7 @@ def check_c3_arithmetic_split():
 
 
 def c3_pre_arithmetic_split(path, active):
+    active = c3_pre_obsolete_profiles(path, active)
     if path == C3_ARITHMETIC_PATH or hashlib.sha256(active).hexdigest() != C3_ARITHMETIC_PINS.get(path):
         return active
     check_c3_arithmetic_split()
@@ -1341,16 +1365,19 @@ FV_MATERIALIZE_BASE = "e0834eff1d0cee6e33f6b0fe566702376b15e5d7"
 C3_PERIODIC_TRANSFER_SOURCES = {
     "CFDLean/Exec/PeriodicBurgers.lean": "a416a2bb7c4650a1420566dd08fab60d8390e11c304ddbacfbf17fdd52836d64",
     "CFDLean/Exec/PeriodicBurgersRefinement.lean": "989ae25f02c3bdc301689d9bb81de47d590d988c166713865cb1390fcfa61142",
-    "CFDLean/Exec/FV/Instances/Burgers.lean": "110a49c27ae5013d7bd1932266386210d6d0eb19b0e9549103c9070f4e4a5a32",
+    "CFDLean/Exec/FV/Instances/Burgers.lean": "1815ce2366c5c6c3787c4ed87e8a4dc4d9e73ce91db4903dc01bc4cc77ac68fe",
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean": "018906a453ccefbed1eabdd5f9aa81818fa59811a5051c5deeb9abe464789796",
     "FV2Burgers.lean": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397",
     "FV2Main.lean": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
 }
+C3_PERIODIC_STAGE_BASE = "eaa3dde36d1e3ef6d308fe9cfbbc29c53e20b7f4"
 C3_PERIODIC_FE_SOURCES = {
+    "CFDLean/Exec/PeriodicMUSCLRefinement.lean":
+        "014ee197a9e4cb0749829ba87ef0ac3d0705b4c5f0c6b0f4a3a6615539f5ab49",
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean":
         "467164505a8d7675cfa8c79a6dacfcec186e4c527c57b3b9f72314b57a91ada6",
     "CFDLean/Exec/FV/Indexed2DRefinement.lean":
-        "f090dcc4abccaaee2f9a921402e886a1fabfd4ef64987da055ef02c0f3dd7686",
+        "8e50e0e02803765d9d7fc35eccca43d69d538a0e4107c4edaf4f8f76ed5cac8f",
 }
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
@@ -1388,6 +1415,13 @@ def fv_materialize_live_match(path, expected, active):
 def c3_periodic_transfer_matches():
     pins = C3_PERIODIC_TRANSFER_SOURCES | C3_PERIODIC_FE_SOURCES
     return all(hashlib.sha256(read_source(path)).hexdigest() == digest for path, digest in pins.items())
+
+
+def c3_pre_periodic_stage_successors(path, active):
+    if (path == "CFDLean/Exec/PeriodicMUSCLRefinement.lean"
+            and hashlib.sha256(active).hexdigest() == C3_PERIODIC_FE_SOURCES[path]):
+        return git_blob(C3_PERIODIC_STAGE_BASE, path)
+    return active
 
 
 def check_u2_driver_pins():
@@ -2552,17 +2586,34 @@ def fp2_pre_activation(path, active):
 
 
 def c3_pre_archive(path, active):
+    if path == ".github/workflows/lean-verification.yml" and hashlib.sha256(active).hexdigest() == (
+            "65d1e3ecb2d751929131c9e69483f3b7aa9aa7efdfe56fe8e8d72e463a4bfd46"):
+        return git_blob(FP2_NATIVE_SOURCE, path)
     if path == "lakefile.toml":
         anchor = b"# User-defined case files are trusted driver code outside the proofs"
         if active.count(anchor) != 1 or C3_EULER_REPLAY_TARGET in active:
             raise ValueError("Unexpected archived Euler replay registration")
         return active.replace(anchor, C3_EULER_REPLAY_TARGET + anchor, 1)
     if path == ".github/workflows/certificate-replay.yml":
+        historical = git_blob(FP2_NATIVE_SOURCE, path)
         milestone = b"\n  euler-cost:\n"
         prefix, separator, job = active.partition(milestone)
-        if not separator or hashlib.sha256(job).hexdigest() != "f9dd471463dcb75872fadfb9376cf713f23f9f6a6409a0f7eeb94894c7d88d84":
+        # The second version also uploads the exact closure delta before applying the same gates.
+        if not separator or hashlib.sha256(job).hexdigest() not in {
+                "f9dd471463dcb75872fadfb9376cf713f23f9f6a6409a0f7eeb94894c7d88d84",
+                "014aad263a7284b52f364baa96e4e1d937db0a07c337636815a7b0aa9dbf7898",
+                "065244008f50c332e29b30a3198ae51ecf84399fc5885a66e397aef5f4860c94"}:
             raise ValueError("C3 archived Euler workflow differs from its reviewed bytes")
-        return prefix + separator + git_blob(FP2_NATIVE_SOURCE, path).partition(milestone)[2]
+        limiter = b"\n  limiter-cost:\n"
+        restart = b"\n  restart-paired:\n"
+        before_limiter, limiter_start, after_limiter_start = prefix.partition(limiter)
+        limiter_job, restart_start, after_limiter = after_limiter_start.partition(restart)
+        # The hosted build can use swap. The frozen measurement and the other jobs still have exact pins.
+        if (limiter_start and restart_start and hashlib.sha256(limiter_job).hexdigest() ==
+                "bb7f770d854c185656dda5ff9b89a8251f8907e1ab73e33ec7cde0731a4432d3"):
+            old_limiter_job = historical.partition(limiter)[2].partition(restart)[0]
+            prefix = before_limiter + limiter_start + old_limiter_job + restart_start + after_limiter
+        return prefix + separator + historical.partition(milestone)[2]
     if path == ".github/actions/certificate-replay/action.yml":
         if hashlib.sha256(active).hexdigest() != "50da7135ae3f49f87e783981f5561ee992927280abf4cc6c6fb959edd8917792":
             raise ValueError("C3 archived Euler Integration action differs from its pinned source")
@@ -2664,6 +2715,61 @@ def c3_archive_results():
     return json.loads(read_source(C3_ARCHIVE_RESULTS))
 
 
+def check_c3_euler_profile_scope(archive):
+    scope = "specifications/CONTRACTS-C3-euler-profile-closure-bindings.json"
+    data = read_source(scope)
+    if hashlib.sha256(data).hexdigest() != "2a091f627dc46aadafd462e214a9cbd5ce738b908c9d7efa6d4dcbc0fd00386a":
+        raise ValueError("C3 Euler profile closure differs from the frozen source disposition")
+    binding = json.loads(data)
+    historical = archive["executable_closure"]
+    if (binding["archive_revision"] != archive["archives"]["functional"]["revision"]
+            or binding["historical_sha256"] != historical["historical_sha256"]
+            or binding["archive_constant_count"] != historical["constants"]):
+        raise ValueError("C3 Euler profile closure differs from the accepted archived checker")
+    for path, key in (("benchmarks/ReviewCases/C3EulerFV1DOperations.lean", "operations_sha256"),
+                      ("scripts/check_c3_euler_profile_closure.py", "validator_sha256")):
+        if hashlib.sha256(read_source(path)).hexdigest() != binding[key]:
+            raise ValueError(f"C3 Euler profile qualification source differs from its pin: {path}")
+    observation = binding["observation"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{observation['checkout']}^{{tree}}"], text=True).strip()
+    if tree != observation["tree"]:
+        raise ValueError("C3 Euler closure diagnostic differs from its observed checkout")
+
+
+C3_PROJECTED_BURGERS_RESULTS = "specifications/CONTRACTS-C3-projected-burgers-disposition.json"
+C3_PROJECTED_BURGERS_RESULTS_SHA256 = "d03f82ebe82b256d24050825a693f58e93eed1bc911628da73c8a4edcb0fcac6"
+
+
+def c3_projected_burgers_archive():
+    content = read_source(C3_PROJECTED_BURGERS_RESULTS)
+    if hashlib.sha256(content).hexdigest() != C3_PROJECTED_BURGERS_RESULTS_SHA256:
+        raise ValueError("C3 periodic Burgers archive disposition differs from its fixed scope")
+    record = json.loads(content)
+    revision = record["archived_revision"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{revision}^{{tree}}"], text=True).strip()
+    if tree != record["archived_tree"]:
+        raise ValueError("C3 periodic Burgers archive differs from the frozen tree")
+    types = json.loads(git_blob(revision, RAW_TYPES))["theorems"]
+    historical = types[record["archived_declaration"]]
+    if hashlib.sha256(historical["raw_type"].encode()).hexdigest() != record["archived_raw_type_sha256"]:
+        raise ValueError("C3 projected Burgers historical theorem type changed")
+    return record, historical
+
+
+def c3_uniform_refinement_index(rows):
+    name = "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines"
+    row = rows.get(name)
+    if (row is None or row["kind"] != "theorem" or not row["root"] or row["unsafe"]
+            or set(row["axioms"]) - ALLOWED or row["raw_type"] is None
+            or hashlib.sha256(row["raw_type"].encode()).hexdigest() !=
+            "f94880af2ab68676fb34ff3d9a0cc12688bdf36984a0785e51413ab203b402c9"):
+        raise ValueError("The live uniform Burgers schedule does not match the reviewed E0-S type")
+    source = read_source("specifications/CONTRACTS-C3-uniform-first-order-results.json")
+    if hashlib.sha256(source).hexdigest() != "9ba935a318545073c9247e97532f18bc26a611a67026b0bb0bbed843bcb8576b":
+        raise ValueError("The live uniform Burgers schedule differs from the frozen result binding")
+    return catalog_index("C3", json.loads(source))
+
+
 def c3_historical_types():
     types = json.loads(read_source(RAW_TYPES))["theorems"]
     historical = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
@@ -2674,7 +2780,39 @@ def c3_historical_types():
                 or hashlib.sha256(recorded["raw_type"].encode()).hexdigest() != entry["raw_type_sha256"]):
             raise ValueError(f"C3 archived type differs from its pin: {name}")
         types[name] = recorded
+    projected, historical = c3_projected_burgers_archive()
+    retired = projected["archived_declaration"]
+    if retired in types:
+        raise ValueError("C3 projected Burgers historical theorem is still in the active raw type ledger")
+    types[retired] = historical
     return types
+
+
+def check_c3_periodic_stage_dispositions(rows):
+    source = read_source("specifications/CONTRACTS-C3-periodic-stage-dispositions.json")
+    if hashlib.sha256(source).hexdigest() != "19da0b2f71565dc088166468f63c37f9c37d0a4ef1880a4ea0b4e008fcfab8d3":
+        raise ValueError("C3 periodic stage disposition differs from the frozen claims")
+    record = json.loads(source)
+    revision = record["archive_revision"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{revision}^{{tree}}"], text=True).strip()
+    if tree != record["archive_tree"]:
+        raise ValueError("C3 periodic stage archive differs from the recorded tree")
+    historical = json.loads(git_blob(revision, "evidence/verification.json"))["declarations"]
+    result_maps = {path: {claim["id"]: claim["declarations"]
+                         for claim in json.loads(git_blob(revision, path))["results"]}
+                   for path in {binding["result_map"] for binding in record["bindings"]}}
+    for binding in record["bindings"]:
+        name = binding["archived_declaration"]
+        archived = historical[name]
+        live = rows[binding["shared_successor"]]
+        if (name not in result_maps[binding["result_map"]][binding["id"]]
+                or archived["kind"] != "theorem" or not archived["root"] or archived["unsafe"]
+                or not set(archived["axioms"]) <= ALLOWED
+                or hashlib.sha256(archived["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
+            raise ValueError(f"C3 periodic stage archive binding changed: {name}")
+        if (live["kind"] != "theorem" or not live["root"] or live["unsafe"]
+                or live["raw_type"] is None or not set(live["axioms"]) <= ALLOWED):
+            raise ValueError(f"C3 periodic stage successor failed the trust check: {binding['shared_successor']}")
 
 
 def check_c3_burgers_checker_bindings(rows):
@@ -2750,6 +2888,7 @@ def check_c3_burgers_checker_bindings(rows):
 
 def check_c3_archive_bindings(indices, rows):
     archive = c3_archive_results()
+    check_c3_euler_profile_scope(archive)
     retired_suffixes = tuple(".CFDLean.Exec.E1.Interval." + name for name in C3_EULER_RETIRED_NAMES)
     for name in rows:
         if ("." + name).endswith(retired_suffixes):
@@ -2764,6 +2903,21 @@ def check_c3_archive_bindings(indices, rows):
                 or hashlib.sha256(raw).hexdigest() != binding["raw_type_sha256"]):
             raise ValueError(f"C3 archived theorem differs from its accepted binding: {name}")
         del matches[0][name]
+    projected, _ = c3_projected_burgers_archive()
+    retired = projected["archived_declaration"]
+    successor = projected["successor"]
+    matches = [index for index in indices.values() if retired in index]
+    claim = (projected["milestone"], projected["result"])
+    active = rows.get(successor)
+    if (retired in rows or len(matches) != 1 or matches[0][retired] != claim
+            or any(successor in index for index in indices.values())
+            or active is None or active["kind"] != "theorem" or not active["root"] or active["unsafe"]
+            or set(active["axioms"]) - ALLOWED or active["raw_type"] is None
+            or hashlib.sha256(active["raw_type"].encode()).hexdigest() != projected["successor_raw_type_sha256"]):
+        raise ValueError("C3 projected Burgers successor does not preserve its signed disposition")
+    del matches[0][retired]
+    matches[0][successor] = claim
+
     for binding in archive["live_bindings"]:
         name = binding["declaration"]
         row = rows[name]
@@ -3475,6 +3629,7 @@ def check_fp2_run_scope():
 
 
 def main(record_raw_types=False):
+    check_c3_obsolete_profile_sources()
     check_c3_shared_gather_sources()
     check_c3_shared_face_sources()
     check_c3_array_retirement_sources()
@@ -3566,6 +3721,7 @@ def main(record_raw_types=False):
     result.check_returncode()
     rows = parse_axioms(result.stdout)
     check_c3_burgers_checker_bindings(rows)
+    check_c3_periodic_stage_dispositions(rows)
     c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
     c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"
     c4_acceptance = "reviews/CONTRACTS/C4-Acceptance.md"
@@ -4033,7 +4189,8 @@ def main(record_raw_types=False):
                     if baseline != git_blob("1cc3a42f38a24d7f77d655106a185441ac805ace", path):
                         raise ValueError("MD-BURGERS-2D historical driver differs from the shared E1E baseline")
                     baseline = active_u1_driver[path]
-                if fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, read_source(path))) != baseline:
+                active = c3_pre_periodic_stage_successors(path, read_source(path))
+                if fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, active)) != baseline:
                     raise ValueError(f"MD-BURGERS-2D inherited source differs from its pin: {path}")
             for result in results:
                 for name in result["declarations"]:
@@ -4151,6 +4308,7 @@ def main(record_raw_types=False):
     fv_indices["U5-generic-interval"] = u5_generic_catalog_index()
     fv_indices["E1E-shared"] = e1e_shared_catalog_index()
     check_c3_archive_bindings(fv_indices, rows)
+    fv_indices["C3-uniform"] = c3_uniform_refinement_index(rows)
     check_u3_e1m_rational_sign(rows)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())
     for milestone, index in [(m, catalog_index(m, r)) for m, r in
@@ -4196,7 +4354,9 @@ open CFDLean.Exec.FV.Contracts.Certification
         "current_type": rows[name]["type"]
     } for name in promised}, indent=2) + "\n")
     (evidence / "bindings-diff.patch").write_bytes(subprocess.check_output(
-        ["git", "diff", ACCEPTED_BASELINE, "--", "specifications/M2-results.json", "specifications/M3-results.json", "specifications/M4-results.json", "specifications/M5-results.json"]))
+        ["git", "diff", "--full-index", ACCEPTED_BASELINE, "--",
+         "specifications/M2-results.json", "specifications/M3-results.json",
+         "specifications/M4-results.json", "specifications/M5-results.json"]))
     with (evidence / "statement-checks.log").open("w") as log:
         subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "StatementChecks.lean"],
                        env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
@@ -4281,8 +4441,10 @@ open CFDLean.Exec.FV.Contracts.Certification
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
+    files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
     files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")
+    files.append(ROOT / ".github/workflows/c3-periodic-stage-archive.yml")
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")

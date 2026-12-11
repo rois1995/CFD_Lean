@@ -13020,17 +13020,17 @@
       "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
     },
     {
-      "name": "CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch",
+      "name": "CFDLean.Exec.FV.Instances.burgersDiagonalTransfer_apply",
       "id": "C1g-PER",
       "milestone": "C1g",
-      "module": "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "module": "CFDLean.Exec.FV.Instances.Burgers",
       "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
       ],
-      "summary": "The periodic Burgers transfer equals the arithmetic profile selected by the driver for every scalar backend.",
-      "source": "specifications/CONTRACTS-C1g-results.json C1g-PER"
+      "summary": "The periodic Burgers transfer uses the projected average physical flux minus the half-speed jump.",
+      "source": "specifications/CONTRACTS-C3-projected-burgers-disposition.json C1g-PER"
     },
     {
       "name": "CFDLean.Exec.FV.Contracts.indexed_advection_boundary",
@@ -13460,6 +13460,19 @@
       ],
       "summary": "At every positive Burgers prefix the exact rational weighted L1 field bounds the decoded trajectory error on the original cell count.",
       "source": "specifications/CONTRACTS-C2m-results.json C2m-RUN"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines",
+      "id": "C3-UNIFORM",
+      "milestone": "C3",
+      "module": "CFDLean.Verification.ContractsBurgersUniform",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Every supported time schedule for uniform first-order Burgers refines its exact-real periodic Rusanov evolution.",
+      "source": "specifications/CONTRACTS-C3-uniform-first-order-results.json C3-UNIFORM"
     }
   ]
 }
