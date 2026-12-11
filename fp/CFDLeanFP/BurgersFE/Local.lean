@@ -405,4 +405,37 @@ theorem local_defect {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}
   rw [reference]
   exact shared_local_defect decoded bounds w time mt positive safe i
 
+
+/-- A priori rounding bound for two binary64 products followed by their sum. -/
+def blendBound (amplitude a b : ℚ) : Bound :=
+  ((Bound.input |a|).product (Bound.input amplitude)).sum
+    ((Bound.input |b|).product (Bound.input amplitude))
+
+theorem blend_cell_finite {aWord bWord xWord yWord : Float} {a b x y amplitude : ℚ}
+    (decodeA : E1.value aWord = some a) (decodeB : E1.value bWord = some b)
+    (decodeX : E1.value xWord = some x) (decodeY : E1.value yWord = some y)
+    (boundX : |x| ≤ amplitude) (boundY : |y| ≤ amplitude)
+    (safe : (blendBound amplitude a b).peak ≤ maxFinite) :
+    (aWord*xWord).isFinite = true ∧ (bWord*yWord).isFinite = true ∧
+      ∃ output, E1.value ((aWord*xWord) + (bWord*yWord)) = some output ∧
+        |output - (a*x + b*y)| ≤ (blendBound amplitude a b).error := by
+  let leftBound := (Bound.input |a|).product (Bound.input amplitude)
+  let rightBound := (Bound.input |b|).product (Bound.input amplitude)
+  have left : Fits leftBound (Seen.input aWord * Seen.input xWord) (a*x) :=
+    product_fits (fits_input ((Seen.value_input aWord).trans decodeA) (le_refl _))
+      (fits_input ((Seen.value_input xWord).trans decodeX) boundX) (fun _ _ => mul_native)
+  have right : Fits rightBound (Seen.input bWord * Seen.input yWord) (b*y) :=
+    product_fits (fits_input ((Seen.value_input bWord).trans decodeB) (le_refl _))
+      (fits_input ((Seen.value_input yWord).trans decodeY) boundY) (fun _ _ => mul_native)
+  have inherited : max leftBound.peak rightBound.peak ≤ maxFinite := round_safe safe
+  obtain ⟨l, hl, _, _⟩ := left ((le_max_left _ _).trans inherited)
+  obtain ⟨r, hr, _, _⟩ := right ((le_max_right _ _).trans inherited)
+  obtain ⟨output, decoded, _, error⟩ := fits_add left right (fun _ _ => add_native) safe
+  have lFinite := (Seen.value_iff.mp hl).2
+  have rFinite := (Seen.value_iff.mp hr).2
+  change E1.value (aWord*xWord) = some l at lFinite
+  change E1.value (bWord*yWord) = some r at rFinite
+  exact ⟨by rw [← E1.value_isSome, lFinite]; rfl,
+    by rw [← E1.value_isSome, rFinite]; rfl, output, (Seen.value_iff.mp decoded).2, error⟩
+
 end CFDLeanFP.BurgersFE

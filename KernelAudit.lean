@@ -28,6 +28,7 @@ import CFDLean.Verification.ContractsRun
 import CFDLean.Verification.ContractsAPriori
 import CFDLean.Verification.ContractsAPrioriRun
 import CFDLean.Verification.ContractsAPrioriCapture
+import CFDLean.Verification.ContractsAPrioriSSPRK3Capture
 import CFDLean.Verification.ContractsC4
 import CFDLean.Verification.ContractsFluxControl
 import CFDLean.Verification.ContractsMultiBlock

@@ -9,7 +9,7 @@ open E1 E1.Interval
 private abbrev Saved := FV1DDriver.SavedStep Float
 
 
-private theorem stateAt_succ (initial : Array Float) (saved : List Saved) (j : Nat)
+theorem stateAt_succ (initial : Array Float) (saved : List Saved) (j : Nat)
     (hj : j < saved.length) : stateAt initial saved (j+1) = saved[j].output := by
   induction saved generalizing initial j with
   | nil => simp at hj
@@ -51,7 +51,7 @@ private theorem mapM_length {α β : Type} (f : α → Option β) (xs : List α)
     subst ys
     simp [ih _ rest]
 
-private theorem decoded_initial {n : Nat} {initial : Array Float} (frame : Restart.Frame n initial)
+theorem decoded_initial {n : Nat} {initial : Array Float} (frame : Restart.Frame n initial)
     (i : Fin n) : E1.value (Restart.view n initial i) = some (frame.vec i) := by
   have listDecoded : initial.toList.mapM E1.value = some frame.rats.toList := by
     rw [← Array.toList_mapM, frame.decoded]

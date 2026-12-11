@@ -110,7 +110,7 @@ jobs:
         run: |
           start=$(date +%s)
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run Challenges.FP3Blend Challenges.FP3Step Challenges.FP3Trajectory Challenges.FP3Run
           end=$(date +%s)
           kind=cold; [ "$CACHE_HIT" = true ] && kind=warm
           echo "fp-build $kind build (FloatLib cache hit: ${CACHE_HIT:-false}): $((end - start)) s" | tee build-time.txt
@@ -131,6 +131,71 @@ jobs:
             fp/source-pins.log
           if-no-files-found: warn
 
+  fp3-native-replay:
+    name: FP3 native replay
+    needs: fp-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up the lean toolchain and Mathlib cache
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Prepare the hosted native fixture environment
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile /swapfile
+          sudo fallocate -l 16G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Build fv1d with the candidate revision enabled only in the fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          mkdir -p "$RUNNER_TEMP/fp3-native"
+          revision=$(git rev-parse HEAD)
+          source=CFDLean/Exec/FV/Contracts/APrioriNative.lean
+          test "$(grep -Fc '  collectPriorWithFP3 none p selection cells planned initial' "$source")" = 1
+          sed -i "s/  collectPriorWithFP3 none p selection cells planned initial/  collectPriorWithFP3 (some \"$revision\") p selection cells planned initial/" "$source"
+          test "$(git diff --name-only)" = "$source"
+          git diff -- "$source" > "$RUNNER_TEMP/fp3-native/fixture-activation.patch"
+          {
+            git log -1 --format=%H
+            git rev-parse 'HEAD^{tree}'
+            lean --version
+            sha256sum lean-toolchain lake-manifest.json
+          } > "$RUNNER_TEMP/fp3-native/source.txt"
+          {
+            uname -sm
+            "$(lean --print-prefix)/bin/clang" --version
+          } > "$RUNNER_TEMP/fp3-native/compiler.txt"
+          lake -v build --wfail fv1d 2>&1 | tee "$RUNNER_TEMP/fp3-native-build.log"
+          grep -F -- '-ffp-contract=off' "$RUNNER_TEMP/fp3-native-build.log" | grep -F -- '-fno-fast-math' \
+            > "$RUNNER_TEMP/fp3-native/compiler-commands.txt"
+          python3 benchmarks/ReviewCases/fp3_run_native_replay.py \
+            .lake/build/bin/fv1d "$revision" "$revision" "$(lean --print-prefix)" \
+            > "$RUNNER_TEMP/fp3-native/replay.json"
+          cat "$RUNNER_TEMP/fp3-native/replay.json"
+      - name: Upload compiled SSPRK3 controls
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fp3-native-replay
+          path: ${{ runner.temp }}/fp3-native/
+          if-no-files-found: warn
+
   fp-comparator:
     name: fp-comparator (${{ matrix.config }})
     needs: fp-build
@@ -141,7 +206,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local, FP2-shared, FP2-trajectory, FP2-run]
+        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local, FP2-shared, FP2-trajectory, FP2-run, FP3-blend, FP3-step, FP3-trajectory, FP3-run]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -176,7 +241,7 @@ jobs:
         working-directory: fp
         run: |
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run Challenges.FP3Blend Challenges.FP3Step Challenges.FP3Trajectory Challenges.FP3Run
       - name: Install bubblewrap sandbox
         run: |
           sudo apt-get update -qq
