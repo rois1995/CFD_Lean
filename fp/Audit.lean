@@ -156,6 +156,8 @@ axiom outside `propext`, `Classical.choice` and `Quot.sound` (`check_audit.py`).
 #print axioms CFDLeanFP.BurgersFE.local_defect
 
 -- C3 replacement statements over the shared kernel
+#check @CFDLeanFP.BurgersFE.shared_fe_reference
+#print axioms CFDLeanFP.BurgersFE.shared_fe_reference
 #check @CFDLeanFP.BurgersFE.shared_local_words
 #print axioms CFDLeanFP.BurgersFE.shared_local_words
 #check @CFDLeanFP.BurgersFE.shared_local_finite

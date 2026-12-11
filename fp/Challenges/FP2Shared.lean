@@ -38,6 +38,10 @@ instance : Scalar Seen where
   quarter := Seen.input Scalar.quarter
   threeQuarters := Seen.input Scalar.threeQuarters
 
+theorem shared_fe_reference {n : Nat} [NeZero n] (dx dt : ℝ) (u : Fin n → ℝ) :
+    uniformBurgersFirstOrder dx dt (Array.ofFn u) =
+      Array.ofFn (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Periodic.finGrid n) dx dt u) := sorry
+
 theorem shared_local_words {n : Nat} (width dt : Float) (initial : Fin n → Float) :
     let old := Array.ofFn initial
     let tracked := Array.ofFn fun i => Seen.input (initial i)

@@ -1,5 +1,6 @@
 import CFDLean.Exec.FV.Contracts.APriori
 import CFDLean.Exec.FV.Contracts.DyadicEvidence
+import CFDLean.Exec.Kernel
 import CFDLeanFP.BurgersFE.Trace
 import CFDLeanFP.Binary64.Overflow
 import CFDLeanFP.Binary64.StandardModel
@@ -301,6 +302,13 @@ private theorem indexed_fe {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
         uniformBurgersFirstOrder dx dt u := by
   unfold uniformBurgersFirstOrder
   rw [FV.Periodic1D.advanceIndexedArray_eq]
+
+/-- The exact shared operator implements the mathematical Rusanov step. -/
+theorem shared_fe_reference {n : Nat} [NeZero n] (dx dt : ℝ) (u : Fin n → ℝ) :
+    uniformBurgersFirstOrder dx dt (Array.ofFn u) =
+      Array.ofFn (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Periodic.finGrid n) dx dt u) :=
+  (represents_iff_eq_ofFn _ _).mp
+    (uniformBurgersFirstOrder_refines _ _ (represents_ofFn _))
 
 /-- Erasing the finite flags recovers the binary64 results of each public implementation. -/
 theorem shared_local_words {n : Nat} (width dt : Float) (initial : Fin n → Float) :
