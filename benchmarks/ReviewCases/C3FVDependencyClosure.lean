@@ -246,6 +246,8 @@ run_cmd do
       `CFDLean.Exec.E1.Interval.ssprk3_encloses,
       `CFDLean.Exec.E1.Interval.checkBurgers,
       `CFDLean.Exec.E1.Interval.checkBurgers_sound,
+      `CFDLean.Exec.E1.Interval.directBurgersAdapter_eq,
+      `CFDLean.Exec.E1.Interval.checkDirectBurgers_eq,
       `CFDLean.Exec.E1.Interval.burgersAdapter,
       `CFDLean.Exec.E1.Interval.burgersExact] do
     if env.contains name then
@@ -257,6 +259,7 @@ run_cmd
     `CFDLean.Exec.E1.Interval.directBurgersAdapter,
     `CFDLean.Exec.E1.Interval.checkDirectBurgers,
     `CFDLean.Exec.E1.Interval.checkDirectBurgers_sound,
+    `CFDLean.Exec.E1.Interval.checkSharedBurgers_sound,
     `CFDLean.Exec.E1.Interval.uniformBurgersFirstOrder_related,
     `CFDLean.Exec.E1.Interval.uniformBurgersSSPRK3_related] [
     `CFDLean.Exec.E1.Interval.Method.step,

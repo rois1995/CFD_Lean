@@ -120,12 +120,15 @@ def main(candidate, archive):
     shared = compiled_observation(output(COMMANDS["shared"]))
     oracle = oracle_observation(output(COMMANDS["oracle"]))
     compare_observations(legacy, shared, oracle)
-    frozen = json.loads(Path("evidence/E1/u3-shared-interval-burgers-native-replay.json").read_text())
+    qualification = Path("evidence/E1/u3-shared-interval-burgers-native-replay.json")
+    if qualification.read_bytes() != (Path(archive) / qualification).read_bytes():
+        raise ValueError("The accepted interval replay differs from the pinned archive")
+    frozen = json.loads(qualification.read_bytes())
     for name, result in (("legacy", legacy), ("shared", shared)):
         expected = frozen[name]
-        if (result["rejections"] != expected["rejections"]
-                or result["absorbing_errors"] != expected["absorbing_errors"]):
-            raise ValueError(f"{name} interval rejection controls differ from the accepted replay")
+        stable = result | {"cost": without(result["cost"], "checker_ns")}
+        if stable != expected | {"cost": without(expected["cost"], "checker_ns")}:
+            raise ValueError(f"{name} interval controls differ from the accepted replay")
     manifest = json.loads(Path("lake-manifest.json").read_text())
     print(json.dumps({
         "candidate": candidate,
@@ -137,7 +140,7 @@ def main(candidate, archive):
         "mathlib_revision": next(p["rev"] for p in manifest["packages"] if p["name"] == "mathlib"),
         "lake_manifest_sha256": digest("lake-manifest.json"),
         "build_commands": {"candidate": LIVE_BUILD, "archive": ARCHIVE_BUILD},
-        "commands": COMMANDS,
+        "commands": COMMANDS | {"legacy": [str(legacy_exe), "--measure"]},
         "executable_sha256": {"legacy": digest(legacy_exe), "shared": digest(SHARED)},
         "exit_status": 0, "oracle": oracle, "legacy": legacy, "shared": shared,
     }, indent=2))

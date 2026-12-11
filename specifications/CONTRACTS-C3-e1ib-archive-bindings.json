@@ -23,7 +23,8 @@
       "archived_declaration": "CFDLean.Exec.E1.Interval.euler_encloses",
       "raw_type_sha256": "6f36b32afb42afbc49ef04b2f27fc353be6ef0250390729a8ca970d7afe33d2a",
       "shared_successor": "CFDLean.Exec.E1.Interval.uniformBurgersFirstOrder_related",
-      "successor_raw_type_sha256": "22a0e94100953fd65d52d96fde556cb5b5c9703ca7094e43c34e362bb338cbe3"
+      "successor_raw_type_sha256": "22a0e94100953fd65d52d96fde556cb5b5c9703ca7094e43c34e362bb338cbe3",
+      "retired": true
     },
     {
       "milestone": "E1I-B",
@@ -31,7 +32,8 @@
       "archived_declaration": "CFDLean.Exec.E1.Interval.ssprk3_encloses",
       "raw_type_sha256": "53e943768d6604153db9bca1b8a821fbc00352ab6870d4615ced9b1e8a7a28fb",
       "shared_successor": "CFDLean.Exec.E1.Interval.uniformBurgersSSPRK3_related",
-      "successor_raw_type_sha256": "e8ce8ede56c849f3576226955efb1665e8250f76d809ba203dd7d1d4f46d778d"
+      "successor_raw_type_sha256": "e8ce8ede56c849f3576226955efb1665e8250f76d809ba203dd7d1d4f46d778d",
+      "retired": true
     },
     {
       "milestone": "E1I-B",
@@ -39,19 +41,22 @@
       "archived_declaration": "CFDLean.Exec.E1.Interval.checkBurgers_sound",
       "raw_type_sha256": "6079beb323f6988be4cbbd8a9b40298f597cbd7a2f523d4ca93792f89ef5e772",
       "shared_successor": "CFDLean.Exec.E1.Interval.checkSharedBurgers_sound",
-      "successor_raw_type_sha256": "4fda0eb63006bc8ad0cb720ebcdf6a88dea1c77c0f631152791f1c032524fdde"
+      "successor_raw_type_sha256": "4fda0eb63006bc8ad0cb720ebcdf6a88dea1c77c0f631152791f1c032524fdde",
+      "retired": true
     },
     {
       "milestone": "U5-E1I-B",
       "id": "KU5-P",
       "archived_declaration": "CFDLean.Exec.E1.Interval.directBurgersAdapter_eq",
-      "raw_type_sha256": "84f3e4c2b4975155dfa45adf87e340e6bc4848144531e919fde793b994fcabe9"
+      "raw_type_sha256": "84f3e4c2b4975155dfa45adf87e340e6bc4848144531e919fde793b994fcabe9",
+      "retired": true
     },
     {
       "milestone": "U5-E1I-B",
       "id": "KU5-P",
       "archived_declaration": "CFDLean.Exec.E1.Interval.checkDirectBurgers_eq",
-      "raw_type_sha256": "e83c5cc6967edec68989e789727d47275da21b42a3c7369927ccbd14a985b686"
+      "raw_type_sha256": "e83c5cc6967edec68989e789727d47275da21b42a3c7369927ccbd14a985b686",
+      "retired": true
     }
   ]
 }
