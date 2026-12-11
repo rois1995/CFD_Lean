@@ -14,6 +14,7 @@ import CFDLean.Exec.E1.ShadowBurgers
 import CFDLean.Exec.FV.Contracts.Burgers
 import CFDLean.Exec.FV.Contracts.DyadicEvidence
 import CFDLean.Verification.ContractsBurgersUniform
+import CFDLean.Verification.BurgersE0SharedVerify
 import CFDLean.Exec.FV.Contracts.ShadowEvidence
 
 open Lean Elab Command
@@ -238,6 +239,29 @@ run_cmd
     `CFDLean.Exec.FV.Contracts.burgers_profile_eq,
     `CFDLean.Exec.E1.Interval.auditedStep_fits,
     `CFDLean.Exec.E1.Interval.sharedMusclStep_eq] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk2StepArray, `CFDLean.Exec.ssprk3StepArray,
+    `CFDLean.Exec.FV1D.burgersStep_dispatch]
+
+open CFDLean.Verification in
+/-- Each new E0 obligation is definitionally equal to its signed predecessor. -/
+example :
+    BurgersE0SharedChallenge.EulerStepRefines = BurgersE0Challenge.EulerStepRefines ∧
+    BurgersE0SharedChallenge.SSPRK3StepRefines = BurgersE0Challenge.SSPRK3StepRefines ∧
+    BurgersE0SharedChallenge.SSPRK3RunRefines = BurgersE0Challenge.SSPRK3RunRefines ∧
+    BurgersE0SharedChallenge.SSPRK3RunBounds = BurgersE0Challenge.SSPRK3RunBounds ∧
+    BurgersE0SharedChallenge.SSPRK3RunSum = BurgersE0Challenge.SSPRK3RunSum ∧
+    BurgersE0SharedChallenge.SSPRK3RunTotalVariation = BurgersE0Challenge.SSPRK3RunTotalVariation :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+run_cmd
+  requireIndependent "Shared Burgers E0 bridge and selector dispatch" [
+    `CFDLean.Verification.BurgersE0SharedVerify.euler_step_refines,
+    `CFDLean.Verification.BurgersE0SharedVerify.ssprk3_step_refines,
+    `CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_refines,
+    `CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_bounds,
+    `CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_sum,
+    `CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_total_variation,
+    `CFDLean.Exec.FV1D.burgersStep_shared_dispatch] [
     `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk2StepArray, `CFDLean.Exec.ssprk3StepArray,
     `CFDLean.Exec.FV1D.burgersStep_dispatch]
 

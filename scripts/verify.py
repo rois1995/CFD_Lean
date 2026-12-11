@@ -390,6 +390,31 @@ C3_E1_LIVE_SOURCES = {
 }
 
 
+C3_SHARED_E0_BASE = "f6ca49a5f89c460f4650817542b814f0262d496c"
+C3_SHARED_E0_SUCCESSORS = {
+    "CFDLean/Exec/FV1DUnifiedSSP.lean":
+        "7bc76b008cf0e25cd4f5527ef5f711a5f12d29c2be4e616d6850db9b3199d378",
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean":
+        "b69fa33194d7035069d858929fcaf276788404c6b3961b22b88d0daa595851d2",
+}
+C3_SHARED_E0_CHALLENGE = {
+    "CFDLean/Verification/BurgersE0SharedChallenge.lean":
+        "9bc9a3287388cd59dbcfe6e6fab37f491b39d8c53a5f6cdeefc15f01dd7c48e9",
+    "Challenges/BurgersE0Shared.lean":
+        "8a84db691e84d346c14409bd4acfa5fb14736c25bb459e590b3159df0e1720b8",
+    "Challenges/BurgersE0Shared.comparator.json":
+        "6309a062191ff6fa62d57c3139424331520dbcf10105515ef478b5119838c6b8",
+}
+
+
+def check_c3_shared_e0_challenge():
+    subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                    C3_SHARED_E0_BASE, "HEAD"], check=True)
+    for path, digest in C3_SHARED_E0_CHALLENGE.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"Shared Burgers E0 challenge differs from its fixed source: {path}")
+
+
 C3_BURGERS_CONSUMER_BASE = "52d0b9388c57db8d393b10aaf178cafb6bd621e9"
 C3_BURGERS_CONSUMER_SOURCES = {
     "CFDLean/Exec/E1/IntervalLimiter.lean":
@@ -406,6 +431,10 @@ C3_BURGERS_CONSUMER_SOURCES = {
 
 
 def c3_pre_burgers_consumer_proofs(path, active):
+    if path in C3_SHARED_E0_SUCCESSORS:
+        if hashlib.sha256(active).hexdigest() != C3_SHARED_E0_SUCCESSORS[path]:
+            raise ValueError(f"Shared Burgers E0 successor differs from its fixed source: {path}")
+        active = git_blob(C3_SHARED_E0_BASE, path)
     if path not in C3_BURGERS_CONSUMER_SOURCES:
         return active
     if hashlib.sha256(active).hexdigest() != C3_BURGERS_CONSUMER_SOURCES[path]:
@@ -792,7 +821,8 @@ C3_E0_MOVED_THEOREM_TYPES = {
 
 def check_c3_arithmetic_split():
     for path, digest in C3_ARITHMETIC_PINS.items():
-        if hashlib.sha256(c3_pre_autonomous_split(path, read_source(path))).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_autonomous_split(path,
+                c3_pre_burgers_consumer_proofs(path, read_source(path)))).hexdigest() != digest:
             raise ValueError(f"C3 scalar split differs from its fixed source: {path}")
 
 
@@ -4032,6 +4062,7 @@ def check_fp3_run_candidate():
 
 
 def main(record_raw_types=False):
+    check_c3_shared_e0_challenge()
     subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
                     C3_BURGERS_CONSUMER_BASE, "HEAD"], check=True)
     check_c3_remaining_1d_sources()

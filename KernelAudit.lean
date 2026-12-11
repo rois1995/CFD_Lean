@@ -6,6 +6,7 @@ import CFDLean.Verification.BurgersB3Verify
 import CFDLean.Verification.BurgersB3bVerify
 import CFDLean.Verification.BurgersB4Verify
 import CFDLean.Verification.BurgersE0Verify
+import CFDLean.Verification.BurgersE0SharedVerify
 import CFDLean.Verification.BurgersE0bVerify
 import CFDLean.Verification.BurgersE0cVerify
 import CFDLean.Verification.FV1DNonuniformVerify
