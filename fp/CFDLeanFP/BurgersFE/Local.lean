@@ -306,7 +306,7 @@ private theorem indexed_fe {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
 /-- The exact shared operator implements the mathematical Rusanov step. -/
 theorem shared_fe_reference {n : Nat} [NeZero n] (dx dt : ℝ) (u : Fin n → ℝ) :
     uniformBurgersFirstOrder dx dt (Array.ofFn u) =
-      Array.ofFn (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Periodic.finGrid n) dx dt u) :=
+      Array.ofFn (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt u) :=
   (represents_iff_eq_ofFn _ _).mp
     (uniformBurgersFirstOrder_refines _ _ (represents_ofFn _))
 

@@ -373,7 +373,7 @@ C3_FP2_SHARED_SOURCES = {
     "fp/CFDLeanFP/BurgersFE/Trace.lean":
         "8d23632d37888846d16aaa276e1c5e7ac05004b98565bdbee285cc91095a3f37",
     "fp/CFDLeanFP/BurgersFE/Local.lean":
-        "b150ae1af69ea2d5a372f7394abb1a328eafa405975ebf7a7b326152212ffe96",
+        "15c65b612ade9fda61d36bf1d66bb8ec7b8f510f66856cd141cb1f626a9892b6",
     "fp/CFDLeanFP/BurgersFE/Trajectory.lean":
         "476fe0f3ef9a2d49658c8ba775915cd197f185694b87fd51cbaccd2e46c7608b",
 }
@@ -404,7 +404,7 @@ C3_ARRAY_RETIREMENT_SOURCES = {
 }
 C3_FP2_SHARED_CHALLENGES = {
     "fp/Challenges/FP2Shared.lean":
-        "6d79723840f3f41b94aa27962286e1053f84d15a4abc6f5fb65b8e1477ffc8ce",
+        "38f40ca4a0ab54acbce601efd0f48c99f1d9cd76df0c0aeba563832b4e0e0d9a",
     "fp/comparator/FP2-shared.json":
         "cc8b28af2c2b9b896b4fb9a87a1adc0585fa971bcaa2f36bf255104340975960",
 }
@@ -3813,7 +3813,7 @@ def main(record_raw_types=False):
                     read_source(path)
             for path, digest in {**frozen["dependency_sha256"], scope: frozen["scope_sha256"],
                                  frozen["proposal_oracle"]: frozen["proposal_oracle_sha256"]}.items():
-                source = fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, read_source(path)))
+                source = fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, historical_fv_source(path)))
                 if hashlib.sha256(source).hexdigest() != digest:
                     raise ValueError(f"E1W-B source differs from its pin: {path}")
             if read_source(frozen["freeze_record"]) != git_blob(revision, frozen["freeze_record"]):

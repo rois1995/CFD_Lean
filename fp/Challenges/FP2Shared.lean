@@ -40,7 +40,7 @@ instance : Scalar Seen where
 
 theorem shared_fe_reference {n : Nat} [NeZero n] (dx dt : ℝ) (u : Fin n → ℝ) :
     uniformBurgersFirstOrder dx dt (Array.ofFn u) =
-      Array.ofFn (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Periodic.finGrid n) dx dt u) := sorry
+      Array.ofFn (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt u) := sorry
 
 theorem shared_local_words {n : Nat} (width dt : Float) (initial : Fin n → Float) :
     let old := Array.ofFn initial
