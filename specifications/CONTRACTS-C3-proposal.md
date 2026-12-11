@@ -19,6 +19,23 @@ Start with the [U4 disposition](../reviews/KERNEL-UNIFY/U4-Acceptance.md#ku4-c-d
 | Indexed 2D Euler reference | The independent oriented `Euler2D` flux still depends on `FV1D.face`. Follow the cross-dimension dependency through `Fixed2DCompatibility` and the accepted flux refinements before archiving the old transfer. |
 | Arithmetic profiles | Inventory every active and proof-only use of `ArithmeticProfile` in 1D and 2D. Migrate profiles individually. A mathematically equal rearrangement that changes Float words needs an explicit compatibility disposition and fresh native evidence for the changed order. |
 
+## C3-E1M shared limiter proof
+
+Prove the active uniform Burgers limiter check directly from the binary64
+word equality, the generic per-cell budget and a cast of the shared MUSCL
+trace and update. The active U3-E1M-B theorem retains its accepted statement
+and operation order. It decodes the admissible inputs, binds the observed
+binary64 words to the shared stage, and bounds the per-cell error against the
+shared exact-real update. The closure audit rejects a call to the superseded
+checker or its whole-step cast. The legacy cast in E1M-1 and checker soundness in
+E1M-2 retain their original statements and proofs at the pinned checkout in the
+[E1M archive disposition](CONTRACTS-C3-e1m-archive-bindings.json). The paired
+native replay runs the original controls there and compares the live words,
+exact cells and decisions to the accepted record and oracle.
+The report names the earlier qualification and hashes its original binaries.
+The archive rebuild has its own source revision and binary hashes. The live
+replay checks the whole candidate tree before comparing the observations.
+
 ## C3-E1E claims and hypotheses
 
 For the uniform first-order Euler FE and SSPRK3 scope already supported by the production checker, derive its existing accepted verdict theorem from the shared adapter and the generic checker soundness. Preserve the word and coefficient binding, CFL and positivity premises, exact discrete reference, norm and covered prefixes. Retain the successful and rejected outputs and performance obligations at the current scope.

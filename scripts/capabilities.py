@@ -5,7 +5,7 @@ from collections import defaultdict
 from hashlib import sha256
 from pathlib import Path
 
-from verify import CATALOG, CATALOG_STATUS, C3_ARCHIVE_RESULTS, C3_PERIODIC_STAGE_DISPOSITIONS, catalog_index, m1_accepted_theorems
+from verify import CATALOG, CATALOG_STATUS, C3_ARCHIVE_RESULTS, C3_E1M_ARCHIVE_BINDINGS, C3_PERIODIC_STAGE_DISPOSITIONS, catalog_index, m1_accepted_theorems
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = "catalog/capabilities.json"
@@ -107,9 +107,11 @@ def load(root=ROOT):
                 raise ValueError(f"Unknown or duplicate archived theorem: {result_id} / {name}")
             del result_maps[result_id][name]
             archived.add(name)
-    periodic = root / C3_PERIODIC_STAGE_DISPOSITIONS
-    if periodic.is_file():
-        for binding in read_json(periodic)["bindings"]:
+    for disposition in (C3_PERIODIC_STAGE_DISPOSITIONS, C3_E1M_ARCHIVE_BINDINGS):
+        path = root / disposition
+        if not path.is_file():
+            continue
+        for binding in read_json(path)["bindings"]:
             if not binding.get("retired"):
                 continue
             result_id, name = binding["id"], binding["archived_declaration"]

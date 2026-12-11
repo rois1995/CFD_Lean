@@ -7,6 +7,7 @@ import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.E1.SharedStep
 import CFDLean.Exec.E1.SharedPropagation
 import CFDLean.Exec.E1.SharedSSPRK3
+import CFDLean.Exec.E1.SharedLimiter
 import CFDLean.Exec.E1.RestartSoundness
 import CFDLean.Exec.E1.ShadowBurgers
 import CFDLean.Exec.FV.Contracts.DyadicEvidence
@@ -237,6 +238,23 @@ run_cmd
     `CFDLean.Exec.FV.Instances.burgersDiagonalTransfer_apply,
     `CFDLean.Exec.FV.Periodic2D.burgersTransfer] [
     `CFDLean.Exec.FV.Internal.rusanovScalar2DProfile]
+
+run_cmd
+  requireIndependent "Shared E1M limiter certificate and cast" [
+    `CFDLean.Exec.E1.E1M.checkSharedLimiterStep,
+    `CFDLean.Exec.E1.E1M.checkSharedLimiterStep_sound,
+    `CFDLean.Exec.E1.E1M.cast_sharedLimiterStep] [
+    `CFDLean.Exec.E1.E1M.checkLimiterStep,
+    `CFDLean.Exec.E1.E1M.checkLimiterStep_sound,
+    `CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray,
+    `CFDLean.Exec.limiterEulerStepArray]
+
+run_cmd do
+  let env ← getEnv
+  for name in [`CFDLean.Exec.E1.E1M.checkLimiterStep, `CFDLean.Exec.E1.E1M.checkLimiterStep_sound,
+      `CFDLean.Exec.E1.E1M.checkSharedLimiterStep_eq, `CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray] do
+    if env.contains name then
+      throwError "Archived E1M binding remains in the active package: {name}"
 
 run_cmd
   requireIndependent "Shared periodic 2D SSP refinement" [

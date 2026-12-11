@@ -57,8 +57,34 @@ runs:
     shell: bash
     run: |
       set -euo pipefail
-      ~/.elan/bin/lake build --wfail e1LimiterReplay e1SharedLimiterReplay
-      PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared_limiter.py "$CANDIDATE" > "$RUNNER_TEMP/u3-e1m-native-replay.json"
+      export PATH="$HOME/.elan/bin:$PATH"
+      archive="$RUNNER_TEMP/c3-e1m-archive"
+      binding="$GITHUB_WORKSPACE/specifications/CONTRACTS-C3-e1m-archive-bindings.json"
+      printf '%s  %s\n' fad071687decef90487aab9aed70d07f8f9309c8a3c4ba75da07a1e5b778a961 "$binding" | sha256sum --check
+      revision=$(jq -er '.archive.revision' "$binding")
+      tree=$(jq -er '.archive.tree' "$binding")
+      qualification=$(jq -er '.qualification' "$binding")
+      test "$(git rev-parse "$CANDIDATE^{tree}")" = "$(git rev-parse 'HEAD^{tree}')"
+      if [[ "$(git rev-parse HEAD)" != "$CANDIDATE" ]]; then
+        test "$(git rev-parse HEAD^2)" = "$CANDIDATE"
+      fi
+      git merge-base --is-ancestor "$revision" HEAD
+      git worktree add --detach "$archive" "$revision"
+      test "$(git -C "$archive" rev-parse 'HEAD^{tree}')" = "$tree"
+      cmp lean-toolchain "$archive/lean-toolchain"
+      cmp lake-manifest.json "$archive/lake-manifest.json"
+      cmp "$qualification" "$archive/$qualification"
+      mkdir -p "$archive/.lake"
+      ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
+      (
+        cd "$archive"
+        jq -er '.archive.sources | to_entries[] | "\(.value)  \(.key)"' "$binding" | sha256sum --check
+        git diff --quiet HEAD --
+        lake build --wfail e1LimiterReplay e1SharedLimiterReplay
+      )
+      git diff --quiet HEAD --
+      lake build --wfail e1SharedLimiterReplay
+      python3 scripts/replay_c3_archived_limiter.py "$archive" "$binding" "$CANDIDATE" > "$RUNNER_TEMP/u3-e1m-native-replay.json"
   - name: Upload the U3 E1M native replay report
     if: ${{ !cancelled() && steps.u3-e1m-replay.outcome == 'success' }}
     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
