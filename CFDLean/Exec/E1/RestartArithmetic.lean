@@ -52,16 +52,9 @@ theorem cast_euler {n : ℕ} [NeZero n] (dx dt : ℚ) (u : Fin n → ℚ) :
   have h := congrArg (fun a : Array ℝ => a[i.val]!) arr
   simpa [real, ratEuler, view, getElem!_pos, hi] using h
 
+/-- Use the same exact tableau as the dyadic path, with the restart centres as input. -/
 def ratStep {n : ℕ} (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=
-  let H := ratEuler dx dt
-  let y₁ := H u
-  match method with
-  | .forwardEuler => y₁
-  | .ssprk3 =>
-    let y₂ := H (view n y₁)
-    let z := ratMix (3/4) u (1/4) (view n y₂)
-    let y₃ := H z
-    Array.ofFn (ratMix (1/3) u (2/3) (view n y₃))
+  method.sharedStep dx dt (Array.ofFn u)
 
 noncomputable def realStep {n : ℕ} [NeZero n] (method : Method) (dx dt : ℚ) :
     (Fin n → ℝ) → Fin n → ℝ :=
@@ -77,6 +70,51 @@ theorem sharedExact_eq {n : Nat} [NeZero n] (method : Method) (dx dt : ℚ)
   cases method
   · exact (represents_iff_eq_ofFn _ _).mp (uniformBurgersFirstOrder_refines _ _ (represents_ofFn _))
   · exact (represents_iff_eq_ofFn _ _).mp (uniformBurgersSSPRK3_refines _ _ (represents_ofFn _))
+
+private theorem ofFn_view {n : ℕ} (a : Array ℚ) (h : a.size = n) :
+    Array.ofFn (view n a) = a := by
+  apply Array.ext
+  · simpa using h.symm
+  intro i hi hj
+  simp [view, getElem!_pos, hj]
+
+private theorem ratBlend_eq {n : ℕ} (a b : ℚ) (u : Fin n → ℚ) (v : Array ℚ)
+    (h : v.size = n) :
+    axpby a (Array.ofFn u) b v = Array.ofFn (ratMix a u b (view n v)) := by
+  apply Array.ext
+  · simp [axpby, h]
+  intro i hi hj
+  have hv : i < v.size := by simpa [h] using hj
+  simp [axpby, ratMix, view, getElem!_pos, hv]
+
+/-- The shared schedule preserves the former explicit stage formula, including the view at each stage. -/
+theorem ratStep_eq_stages {n : ℕ} (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) :
+    ratStep method dx dt u =
+      let H := ratEuler dx dt
+      let y₁ := H u
+      match method with
+      | .forwardEuler => y₁
+      | .ssprk3 =>
+        let y₂ := H (view n y₁)
+        let z := ratMix (3/4) u (1/4) (view n y₂)
+        let y₃ := H z
+        Array.ofFn (ratMix (1/3) u (2/3) (view n y₃)) := by
+  cases method
+  · rfl
+  · let step := uniformBurgersFirstOrder dx dt
+    let a := Array.ofFn u
+    have size (w : Array ℚ) : (step w).size = w.size := by simp [step, uniformBurgersFirstOrder]
+    change axpby Scalar.third a Scalar.twoThirds
+      (step (axpby Scalar.threeQuarters a Scalar.quarter (step (step a)))) =
+        Array.ofFn (ratMix (1/3) u (2/3)
+          (view n (step (Array.ofFn (ratMix (3/4) u (1/4)
+            (view n (step (Array.ofFn (view n (step a))))))))))
+    have h₁ : (step a).size = n := by simp [size, a]
+    rw [ofFn_view _ h₁]
+    have h₂ : (step (step a)).size = n := (size _).trans h₁
+    rw [ratBlend_eq _ _ u _ h₂, ratBlend_eq _ _ u _ (by simp [size])]
+    rfl
+
 
 theorem cast_ratStep {n : ℕ} [NeZero n] (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) :
     real (view n (ratStep method dx dt u)) = realStep method dx dt (real u) := by
@@ -110,40 +148,9 @@ theorem sharedRatEuler_eq {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) :
 
 
 def sharedRatStep {n : ℕ} (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=
-  method.sharedStep dx dt (Array.ofFn u)
-
-private theorem ofFn_view {n : ℕ} (a : Array ℚ) (h : a.size = n) :
-    Array.ofFn (view n a) = a := by
-  apply Array.ext
-  · simpa using h.symm
-  intro i hi hj
-  simp [view, getElem!_pos, hj]
-
-private theorem ratBlend_eq {n : ℕ} (a b : ℚ) (u : Fin n → ℚ) (v : Array ℚ)
-    (h : v.size = n) :
-    axpby a (Array.ofFn u) b v = Array.ofFn (ratMix a u b (view n v)) := by
-  apply Array.ext
-  · simp [axpby, h]
-  intro i hi hj
-  have hv : i < v.size := by simpa [h] using hj
-  simp [axpby, ratMix, view, getElem!_pos, hv]
+  ratStep method dx dt u
 
 theorem sharedRatStep_eq {n : ℕ} (method : Method) (dx dt : ℚ) (u : Fin n → ℚ) :
-    sharedRatStep method dx dt u = ratStep method dx dt u := by
-  cases method
-  · rfl
-  · let step := uniformBurgersFirstOrder dx dt
-    let a := Array.ofFn u
-    have size (w : Array ℚ) : (step w).size = w.size := by simp [step, uniformBurgersFirstOrder]
-    change axpby Scalar.third a Scalar.twoThirds
-      (step (axpby Scalar.threeQuarters a Scalar.quarter (step (step a)))) =
-        Array.ofFn (ratMix (1/3) u (2/3)
-          (view n (step (Array.ofFn (ratMix (3/4) u (1/4)
-            (view n (step (Array.ofFn (view n (step a))))))))))
-    have h₁ : (step a).size = n := by simp [size, a]
-    rw [ofFn_view _ h₁]
-    have h₂ : (step (step a)).size = n := (size _).trans h₁
-    rw [ratBlend_eq _ _ u _ h₂, ratBlend_eq _ _ u _ (by simp [size])]
-    rfl
+    sharedRatStep method dx dt u = ratStep method dx dt u := rfl
 
 end CFDLean.Exec.E1.Restart
