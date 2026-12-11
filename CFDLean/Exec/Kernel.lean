@@ -1,28 +1,23 @@
-import CFDLean.Exec.Arithmetic
+import CFDLean.Exec.FV.Instances.BurgersPeriodic
 
-/-! Burgers E0-K, the kernel: an executable array implementation of the first-order periodic Rusanov finite-volume scheme for the
-1D Burgers equation with Forward Euler, SSPRK2 and SSPRK3 in Shu-Osher form. Generic over the arithmetic `α`; the
-`Float` instance is for execution, the `ℝ` instance (`CFDLean.Exec.RealScalar`) is for the specification. No Mathlib. -/
+/-! Compatibility names for the original uniform Burgers array API. -/
+
 namespace CFDLean.Exec
 
-open Scalar
+open FV1D.Compatibility
 
 variable {α : Type} [Scalar α]
 
-/-- One Forward-Euler step of the periodic Rusanov scheme; entry `i` is
-`u[i] + dt * (-(F(u[i], u[i+1]) - F(u[i-1], u[i])) / dx)` with periodic indices. Same size as `u`. -/
+/-- The uniform periodic Rusanov Forward Euler step. -/
 def eulerStepArray (dx dt : α) (u : Array α) : Array α :=
-  Array.ofFn fun i : Fin u.size =>
-    u[i] + dt * (-(rusanov u[i] (u[(i.val + 1) % u.size]'(succ_mod_lt i)) -
-      rusanov (u[(i.val + u.size - 1) % u.size]'(pred_mod_lt i)) u[i]) / dx)
+  uniformBurgersFirstOrder dx dt u
 
-/-- SSPRK2 in Shu-Osher form: `½ u + ½ E(E u)`. -/
+/-- The uniform Rusanov step evaluated with the SSPRK2 tableau. -/
 def ssprk2StepArray (dx dt : α) (u : Array α) : Array α :=
-  axpby half u half (eulerStepArray dx dt (eulerStepArray dx dt u))
+  uniformBurgersSchedule .ssprk2 dx dt u
 
-/-- SSPRK3 in Shu-Osher form: `⅓ u + ⅔ E(¾ u + ¼ E(E u))`. -/
+/-- The uniform Rusanov step evaluated with the SSPRK3 tableau. -/
 def ssprk3StepArray (dx dt : α) (u : Array α) : Array α :=
-  axpby third u twoThirds
-    (eulerStepArray dx dt (axpby threeQuarters u quarter (eulerStepArray dx dt (eulerStepArray dx dt u))))
+  uniformBurgersSchedule .ssprk3 dx dt u
 
 end CFDLean.Exec

@@ -24,16 +24,8 @@ theorem uniformBurgersSchedule_refines (method : FV1D.TimeIntegrator) (dx dt : �
   · exact uniformBurgersSSPRK3_refines dx dt input
 
 theorem uniformBurgersSchedule_size {α : Type} [Scalar α] (method : FV1D.TimeIntegrator)
-    (dx dt : α) (a : Array α) : (uniformBurgersSchedule method dx dt a).size = a.size := by
-  let step := uniformBurgersFirstOrder dx dt
-  have stepSize (u : Array α) : (step u).size = u.size := by simp [step, uniformBurgersFirstOrder]
-  cases method
-  · exact stepSize _
-  · change (axpby Scalar.half a Scalar.half (step (step a))).size = a.size
-    simp [axpby, stepSize]
-  · change (axpby Scalar.third a Scalar.twoThirds
-      (step (axpby Scalar.threeQuarters a Scalar.quarter (step (step a))))).size = a.size
-    simp [axpby, stepSize]
+    (dx dt : α) (a : Array α) : (uniformBurgersSchedule method dx dt a).size = a.size :=
+  FV1D.Compatibility.uniformBurgersSchedule_size method dx dt a
 
 /-- At every iteration the shared exact-real evolution keeps the initial box and its variation bound. -/
 theorem run_uniformBurgersSchedule_stable (method : FV1D.TimeIntegrator)
