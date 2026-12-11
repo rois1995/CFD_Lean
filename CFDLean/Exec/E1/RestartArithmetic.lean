@@ -120,7 +120,7 @@ theorem cast_ratStep {n : ℕ} [NeZero n] (method : Method) (dx dt : ℚ) (u : F
     real (view n (ratStep method dx dt u)) = realStep method dx dt (real u) := by
   cases method
   · exact cast_euler _ _ _
-  · simp only [ratStep, view_ofFn, cast_mix, cast_euler, Rat.cast_div, Rat.cast_ofNat, realStep]
+  · simp only [ratStep_eq_stages, view_ofFn, cast_mix, cast_euler, Rat.cast_div, Rat.cast_ofNat, realStep]
     rfl
 
 theorem halfCFL_mem {n : ℕ} [NeZero n] (method : Method) {dx dt A : ℚ}
