@@ -68,6 +68,9 @@ private theorem div_fits {x y : Eval p} {a b : ℝ} (hx : x.Fits a) (hy : y.Fits
     (x/y).Fits (a/b) := binary_fits (fun _ _ _ _ => div_encloses p) hx hy
 private theorem neg_fits {x : Eval p} {a : ℝ} (hx : x.Fits a) :
     (-x).Fits (-a) := unary_fits (fun _ _ => neg_encloses p) hx
+private theorem max_fits {x y : Eval p} {a b : ℝ} (hx : x.Fits a) (hy : y.Fits b) :
+    (Scalar.max x y).Fits (max a b) := binary_fits (fun _ _ _ _ => maximum_encloses p) hx hy
+
 private theorem constant_fits (p : Nat) (q : ℚ) : (constant p q).Fits (q : ℝ) :=
   round_encloses p le_rfl le_rfl
 
