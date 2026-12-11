@@ -4,7 +4,7 @@ The second C3 retirement group covers the rational single-step checker, the
 fixed-step propagation checker and the SSPRK3 trace checker for uniform
 periodic first-order Burgers. The functional archive is the
 [reviewed C3 inventory baseline](https://github.com/rois1995/CFD_Lean/tree/443ac2714e60dd429c91709a23d1754fec04d539)
-on `develop`. The [result map](CONTRACTS-C3-Burgers-checkers-results.json)
+on `develop`. The [result map](CONTRACTS-C3-Burgers-checkers-archive-bindings.json)
 pins the relevant source, toolchain, accepted statement types and replay inputs.
 
 ## Principles compliance

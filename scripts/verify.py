@@ -2573,7 +2573,7 @@ def c3_historical_types():
 
 
 def check_c3_burgers_checker_bindings(rows):
-    source = read_source("specifications/CONTRACTS-C3-Burgers-checkers-results.json")
+    source = read_source("specifications/CONTRACTS-C3-Burgers-checkers-archive-bindings.json")
     if hashlib.sha256(source).hexdigest() != "64146c3e9b73ea32e993c2be532db83280217a794ea6b4a396fc135778765f7e":
         raise ValueError("C3 Burgers checker disposition differs from the frozen result map")
     record = json.loads(source)
