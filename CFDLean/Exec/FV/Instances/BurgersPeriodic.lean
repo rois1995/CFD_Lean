@@ -1,7 +1,6 @@
 import CFDLean.Exec.FV.IndexedPeriodicFE
 import CFDLean.Exec.FV.TimeCompatibility
 import CFDLean.Exec.FV.Instances.Burgers
-import Init.Omega
 
 /-! Shared uniform periodic Burgers finite-volume step and autonomous time update. -/
 
@@ -34,12 +33,8 @@ private def uniformBurgersFirstOrderIndexed (dx dt : α) (u : Array α) : Array 
   unfold uniformBurgersFirstOrder uniformBurgersFirstOrderIndexed
   rw [FV.Periodic1D.advanceIndexedArray_eq]
 
-theorem nextOfPrevious {n : Nat} (i : Fin n) : nextIdx (prevIdx i) = i := by
-  apply Fin.ext
-  have inRange := i.isLt
-  simp only [nextIdx, prevIdx]
-  rw [Nat.mod_add_mod, show i.val + n - 1 + 1 = i.val + n by omega,
-    Nat.add_mod_right, Nat.mod_eq_of_lt inRange]
+theorem nextOfPrevious {n : Nat} (i : Fin n) : nextIdx (prevIdx i) = i :=
+  Periodic1D.next_previous i
 
 theorem unitBurgersTransfer_eq (profile : Internal.ArithmeticProfile) (h : profile.divideCentral = true)
     (one half left right : α) :

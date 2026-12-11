@@ -96,7 +96,7 @@ private theorem face_real_euler (γ : ℝ) :
         squareSum, pow_two]
   rw [hmodel]
   funext l r
-  simp [face, CFDLean.FV1D.face, div_eq_mul_inv]
+  simp [face_eq_components, CFDLean.FV1D.face, div_eq_mul_inv]
 
 /-- A full native Forward Euler update over reals is the mathematical reconstruction step. -/
 theorem eulerReconstructedStep_refines (method : EulerReconstruction) (γ : ℝ)
