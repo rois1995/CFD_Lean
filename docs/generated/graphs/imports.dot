@@ -76,6 +76,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.APrioriNative" [label="CFDLean.Exec.FV.Contracts.APrioriNative", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriNative", path="CFDLean/Exec/FV/Contracts/APrioriNative.lean"];
   "CFDLean.Exec.FV.Contracts.APrioriRequest" [label="CFDLean.Exec.FV.Contracts.APrioriRequest", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriRequest", path="CFDLean/Exec/FV/Contracts/APrioriRequest.lean"];
   "CFDLean.Exec.FV.Contracts.APrioriRun" [label="CFDLean.Exec.FV.Contracts.APrioriRun", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriRun", path="CFDLean/Exec/FV/Contracts/APrioriRun.lean"];
+  "CFDLean.Exec.FV.Contracts.APrioriSSPRK3" [label="CFDLean.Exec.FV.Contracts.APrioriSSPRK3", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriSSPRK3", path="CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean"];
   "CFDLean.Exec.FV.Contracts.Burgers" [label="CFDLean.Exec.FV.Contracts.Burgers", layer="Exec", module="CFDLean.Exec.FV.Contracts.Burgers", path="CFDLean/Exec/FV/Contracts/Burgers.lean"];
   "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD" [label="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD", layer="Exec", module="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD", path="CFDLean/Exec/FV/Contracts/BurgersMinmodTVD.lean"];
   "CFDLean.Exec.FV.Contracts.C4CFL" [label="CFDLean.Exec.FV.Contracts.C4CFL", layer="Exec", module="CFDLean.Exec.FV.Contracts.C4CFL", path="CFDLean/Exec/FV/Contracts/C4CFL.lean"];
@@ -325,6 +326,7 @@ digraph {
   "CFDLean.Verification.ContractsAPriori" [label="CFDLean.Verification.ContractsAPriori", layer="Verification", module="CFDLean.Verification.ContractsAPriori", path="CFDLean/Verification/ContractsAPriori.lean"];
   "CFDLean.Verification.ContractsAPrioriCapture" [label="CFDLean.Verification.ContractsAPrioriCapture", layer="Verification", module="CFDLean.Verification.ContractsAPrioriCapture", path="CFDLean/Verification/ContractsAPrioriCapture.lean"];
   "CFDLean.Verification.ContractsAPrioriRun" [label="CFDLean.Verification.ContractsAPrioriRun", layer="Verification", module="CFDLean.Verification.ContractsAPrioriRun", path="CFDLean/Verification/ContractsAPrioriRun.lean"];
+  "CFDLean.Verification.ContractsAPrioriSSPRK3Capture" [label="CFDLean.Verification.ContractsAPrioriSSPRK3Capture", layer="Verification", module="CFDLean.Verification.ContractsAPrioriSSPRK3Capture", path="CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean"];
   "CFDLean.Verification.ContractsBurgersUniform" [label="CFDLean.Verification.ContractsBurgersUniform", layer="Verification", module="CFDLean.Verification.ContractsBurgersUniform", path="CFDLean/Verification/ContractsBurgersUniform.lean"];
   "CFDLean.Verification.ContractsC1" [label="CFDLean.Verification.ContractsC1", layer="Verification", module="CFDLean.Verification.ContractsC1", path="CFDLean/Verification/ContractsC1.lean"];
   "CFDLean.Verification.ContractsC1Burgers" [label="CFDLean.Verification.ContractsC1Burgers", layer="Verification", module="CFDLean.Verification.ContractsC1Burgers", path="CFDLean/Verification/ContractsC1Burgers.lean"];
@@ -576,8 +578,10 @@ digraph {
   "CFDLean.Exec.FV.Contracts.APrioriNative" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.APrioriRequest" -> "CFDLean.Exec.FV.Contracts.APrioriRun" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.APrioriRun" -> "CFDLean.Exec.E1.RestartChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.FV.Contracts.APrioriRun" -> "CFDLean.Exec.FV.Contracts.APriori" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.APrioriRun" -> "CFDLean.Exec.FV.Contracts.APrioriSSPRK3" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.APrioriRun" -> "FV1DUnifiedDriver" [kind="import", source_layer="Exec", target_layer="Entry points"];
+  "CFDLean.Exec.FV.Contracts.APrioriSSPRK3" -> "CFDLean.Exec.E1.SSPRK3" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.APrioriSSPRK3" -> "CFDLean.Exec.FV.Contracts.APriori" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Burgers" -> "CFDLean.Exec.FV.Contracts.PeriodicBindings" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Burgers" -> "CFDLean.Exec.FV.Instances.Burgers" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Burgers" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1106,6 +1110,8 @@ digraph {
   "CFDLean.Verification.ContractsAPriori" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsAPrioriCapture" -> "CFDLean.Exec.FV.Contracts.APrioriRun" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsAPrioriRun" -> "CFDLean.Exec.FV.Contracts.APrioriRun" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsAPrioriSSPRK3Capture" -> "CFDLean.Exec.FV.Contracts.APrioriRun" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsAPrioriSSPRK3Capture" -> "CFDLean.Exec.FV.Contracts.ShadowEvidence" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsBurgersUniform" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1" -> "CFDLean.Exec.FV.Contracts.InvariantDomain" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsC1Burgers" -> "CFDLean.Exec.FV.Contracts.Burgers" [kind="import", source_layer="Verification", target_layer="Exec"];
@@ -1454,6 +1460,7 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.ContractsAPriori" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsAPrioriCapture" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsAPrioriRun" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.ContractsAPrioriSSPRK3Capture" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsBurgersUniform" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsC1" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsC1Burgers" [kind="import", source_layer="Verification", target_layer="Verification"];

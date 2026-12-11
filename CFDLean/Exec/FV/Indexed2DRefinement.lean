@@ -173,7 +173,8 @@ theorem advectionSSP_invariants (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area 
   dsimp only
   have hconstant : read (Vector.replicate (N * N) K) = fun _ => K := by
     funext k
-    simp [read]
+    change (Vector.replicate (N * N) K)[(cellIndex N k).val] = K
+    exact Vector.getElem_replicate (cellIndex N k).isLt
   have constantStages := advectionSSP_refines mode h s v dt (Vector.replicate (N * N) K)
   have fieldStages := advectionSSP_refines mode h s v dt u
   rw [constantStages.1, constantStages.2, fieldStages.1, fieldStages.2, hconstant]
@@ -214,8 +215,8 @@ theorem burgersSSPWith_refines (h : 2 ≤ N) (s dt : ℝ)
     let j : Fin (N * N) := ⟨i, hi⟩
     change (Vector.ofFn (read field ∘ (cellIndex N).symm))[j.val] = field[j.val]
     rw [Vector.getElem_ofFn]
-    change field[cellIndex N ((cellIndex N).symm j)] = field[j]
-    rw [Equiv.apply_symm_apply]
+    change field.get (cellIndex N ((cellIndex N).symm j)) = field.get j
+    exact congrArg field.get ((cellIndex N).apply_symm_apply j)
   rw [indexed]
 
 theorem burgersForwardEulerWith_zero (h : 2 ≤ N) (s dt : ℝ) (u : Values ℝ (N * N)) :

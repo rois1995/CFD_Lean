@@ -8,8 +8,8 @@ open CFDLean.Exec CFDLean.Exec.FV
 variable {α S Area : Type} [Scalar α] {m : Mesh α}
 
 example (model : Model α Area S) (coordinates : Components α S)
-    (half one : α) (area : Area) (left right : S) :
-    Internal.rusanovProfile .fv1d model coordinates half one area left right =
+    (half : α) (area : Area) (left right : S) :
+    Internal.rusanovProfile .fv1d model coordinates half area left right =
       model.sub (model.scale half (model.add (model.flux area left) (model.flux area right)))
         (model.scale (model.speed area left right * half) (model.sub right left)) := rfl
 

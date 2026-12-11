@@ -27,7 +27,12 @@ theorem reconstructedStep_eq_components {α S : Type} [Mul α] [Div α] [Zero α
        let flux := Vector.ofFn fun i : Fin old.size =>
          FV1D.face M half endpoints[i].2 endpoints[nextIdx i].1
        Array.ofFn fun i : Fin old.size =>
-         M.sub old[i] (M.scale (dt / widthAt widths i.val) (M.sub flux[i] flux[prevIdx i]))) := rfl
+         M.sub old[i] (M.scale (dt / widthAt widths i.val) (M.sub flux[i] flux[prevIdx i]))) := by
+  unfold reconstructedStep
+  rw [FV.Periodic1D.advanceArray_eq]
+  apply congrArg (Array.ofFn (n := old.size))
+  funext i
+  simp [FV.Periodic1D.gather_apply, Fin.getElem_fin, Vector.get]
 
 def burgersWenoStep {α : Type} [Scalar α] [∀ n, OfNat α n] (ε dt : α) (w u : Array α) : Array α :=
   reconstructedStep FV1D.burgers Scalar.half dt w u

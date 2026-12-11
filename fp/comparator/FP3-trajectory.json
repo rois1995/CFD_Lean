@@ -1,0 +1,7 @@
+{
+  "challenge_module": "Challenges.FP3Trajectory",
+  "solution_module": "CFDLeanFP",
+  "theorem_names": ["CFDLeanFP.BurgersFE.ssprk3_trajectory_prefix"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

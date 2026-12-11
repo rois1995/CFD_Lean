@@ -239,6 +239,7 @@ def advanceArray {S : Type} [Div α] (sub : S → S → S) (scale : α → S →
   let residual := gather sub transfers.get
   Array.ofFn fun i => sub (state i) (scale (dt / width i) (residual i))
 
+omit [Add α] [Zero α] in
 theorem advanceArray_eq {S : Type} [Div α] (sub : S → S → S) (scale : α → S → S)
     (dt : α) (width : Fin n → α) (transfer : Fin n → S) (state : Fin n → S) :
     advanceArray sub scale dt width transfer state =

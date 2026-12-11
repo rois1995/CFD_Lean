@@ -375,7 +375,7 @@ C3_REMAINING_1D_SOURCES = {
     "CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean":
         "107cd5dc0de23218a58c5ac3df52080d5219f1062bce5e0e962004bac19b99e7",
     "CFDLean/Exec/FV/Periodic1D.lean":
-        "c55bc5a4ea9de9a98744f2ad55e5b908be5ed36e44725bccf38734fb786fb417",
+        "fbce0bdb86c6783e0d90e782400cbd885c266d4ed52e9d78e32335a101540f1c",
     "CFDLean/Exec/FV/SpatialCompatibility.lean":
         "5b686dad8acac3dfbe9b8b448ff2b6ad781e6649d7ccc600dc7801123ce74806",
     "CFDLean/Exec/FV/TimeCompatibility.lean":
@@ -395,7 +395,7 @@ C3_REMAINING_1D_SOURCES = {
     "CFDLean/Exec/NonuniformRefinement.lean":
         "5e3b0437a42b4ed88ea2a1e42c39a10bb1e0dc6bfd57772978adc326e7d846ab",
     "CFDLean/Exec/ReconstructedKernel.lean":
-        "d63e5240f24856677305a69ea9e11562d7871dccc98eecc4c1130f918c4a9533",
+        "2001a250d3aeeb284885257ba6e3d9d4e9670f5d9e17db253808428af5190670",
     "CFDLean/Exec/UnifiedBurgersRefinement.lean":
         "86819b5cc737377f2e858c69ee4da24446ba9173da040c691aaccf64265fe622",
     "CFDLean/Exec/UnifiedMUSCL.lean":
@@ -442,7 +442,18 @@ def check_c3_obsolete_profile_sources():
             raise ValueError(f"C3 obsolete profile removal differs from its fixed source: {path}")
 
 
-C3_SHARED_GATHER_BASE = "ca567ee51ac21f4a0eaf031ffea56595dc6b2f8e"
+C3_FP2_SHARED_BASE = "4a79f4cfe5908135f998a6df01887cbeee02c816"
+C3_FP2_SHARED_SOURCES = {
+    "fp/CFDLeanFP/BurgersFE/Trace.lean":
+        "8d23632d37888846d16aaa276e1c5e7ac05004b98565bdbee285cc91095a3f37",
+    "fp/CFDLeanFP/BurgersFE/Local.lean":
+        "9357ca1feead1ac80fb5e4a2a03bab99507accfd3d94e179fe59d020e99d52d7",
+    "fp/CFDLeanFP/BurgersFE/Trajectory.lean":
+        "476fe0f3ef9a2d49658c8ba775915cd197f185694b87fd51cbaccd2e46c7608b",
+}
+
+
+C3_SHARED_GATHER_BASE = "22c255f3a863ec0c33cc962b0158c405ddc788aa"
 C3_SHARED_GATHER_SOURCES = {
     "CFDLean/Exec/FV1DControls.lean":
         "a690c54c772206f6da110b963ac8ca3689520bd46873e1abf235aaf4fe9e92d7",
@@ -464,6 +475,10 @@ C3_SHARED_GATHER_SOURCES = {
 
 
 def check_c3_shared_gather_sources():
+    result = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                             C3_SHARED_GATHER_BASE, "HEAD"], check=False)
+    if result.returncode:
+        raise ValueError("The exact C3 gather predecessor must remain in the candidate history")
     for path, digest in C3_SHARED_GATHER_SOURCES.items():
         if hashlib.sha256(c3_pre_obsolete_profiles(path, read_source(path))).hexdigest() != digest:
             raise ValueError(f"C3 shared gather differs from its fixed source: {path}")
@@ -482,6 +497,8 @@ C3_SHARED_FACE_SOURCES = {
         "f7a44586b9380e3ef096c5ff3e3fb4e614e87196e72a4c4d42ec929571217887",
     "CFDLean/Exec/FV1D.lean":
         "162129205bb3a83ebfeb6a6330c6e29fea044b1c7d5cb8c4538b685e9247bc5c",
+    "CFDLean/Exec/FV1DControls.lean":
+        "99e1c0af9df95a9902b9e353c74a4687ca79e4875475e5a6ce851369ca9f78b6",
     "CFDLean/Exec/FV1DRefinement.lean":
         "f824e1c271dd2590cfef006c901255b5d17d4453ed1d37437e0283bfdafef0f7",
     "CFDLean/Exec/NonuniformRefinement.lean":
@@ -544,19 +561,36 @@ C3_ARRAY_RETIREMENT_SOURCES = {
     "fp/CFDLeanFP/BurgersFE/Trace.lean":
         "1067b44e1e69b41c967b3110d2ce4f40fb761500206b052e3c542d84b671f4ae",
 }
+C3_FP2_SHARED_CHALLENGES = {
+    "fp/Challenges/FP2Shared.lean":
+        "1501dd5b99e53af5cb8b7ebd156d2d88901c308a60a506e05b1ae1b6f8e453da",
+    "fp/comparator/FP2-shared.json":
+        "cc8b28af2c2b9b896b4fb9a87a1adc0585fa971bcaa2f36bf255104340975960",
+}
+
+
+def c3_pre_fp2_shared(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_FP2_SHARED_SOURCES.get(path):
+        return git_blob(C3_FP2_SHARED_BASE, path)
+    return active
 
 
 def check_c3_array_retirement_sources():
     for path, digest in C3_INDEXED_UNIFORM_SOURCES.items():
         if hashlib.sha256(c3_pre_shared_gather(path, read_source(path))).hexdigest() != digest:
             raise ValueError(f"C3 indexed uniform compilation source differs from its pin: {path}")
+    for path, digest in (C3_FP2_SHARED_SOURCES | C3_FP2_SHARED_CHALLENGES).items():
+        if hashlib.sha256(fp3_run_pre_candidate(path, read_source(path))).hexdigest() != digest:
+            raise ValueError(f"C3 shared FP2 proof differs from its fixed source: {path}")
     for path, digest in C3_ARRAY_RETIREMENT_SOURCES.items():
-        active = c3_pre_indexed_uniform(path, c3_pre_shared_face(path, read_source(path)))
+        active = c3_pre_fp2_shared(path, fp3_run_pre_candidate(path, read_source(path)))
+        active = c3_pre_indexed_uniform(path, c3_pre_shared_face(path, active))
         if hashlib.sha256(active).hexdigest() != digest:
             raise ValueError(f"C3 uniform array retirement differs from its fixed source: {path}")
 
 
 def c3_pre_array_retirement(path, active):
+    active = c3_pre_fp2_shared(path, fp3_run_pre_candidate(path, active))
     active = c3_pre_shared_face(path, active)
     active = c3_pre_indexed_uniform(path, active)
     if hashlib.sha256(active).hexdigest() == C3_ARRAY_RETIREMENT_SOURCES.get(path):
@@ -1393,9 +1427,9 @@ C3_PERIODIC_FE_SOURCES = {
     "CFDLean/Exec/PeriodicMUSCLRefinement.lean":
         "44eca9c015f8141921e7bb1b92bc8256fe11b21f40bc4082c8683904ca7e0f5c",
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean":
-        "ea2f58c2f92f1857ce41195d84e24ff891484cb329311f6c602a1b7dc8fcb61c",
+        "f89b139095c5412aa936636bf8860a8d6dabdedc65f8903e6a4a00fd6f0b0599",
     "CFDLean/Exec/FV/Indexed2DRefinement.lean":
-        "a05d425b16e62c31644ab39e63947013ba3592eefc3dcdf6b1cac9feb4301d25",
+        "8e50e0e02803765d9d7fc35eccca43d69d538a0e4107c4edaf4f8f76ed5cac8f",
     "CFDLean/Exec/PeriodicBurgers.lean":
         "e606ddd124e1214321c1d89fea24b5f5ece7059e3ff5c02f610209c7328fb370",
     "CFDLean/Exec/PeriodicBurgersRefinement.lean":
@@ -2593,6 +2627,36 @@ C3_BURGERS_UNIT_MODEL_DRIVER_PROOF = "ead117bc17de5fceb1a37111cf56929365fddb0c51
 C3_BURGERS_OBSERVATION_DRIVER_PROOF = "ff93f192c4f83c797cacd4a45abace695a6488125733b649054d4af45e349f19"
 
 
+FP3_RUN_PREDECESSOR = "146f2d2ae09607e0f9e1fd5805ca17a7d2e25052"
+FP3_RUN_CANDIDATE_SOURCES = {
+    "FV1DUnifiedDriver.lean":
+        "e1c7b9186dafe88136cbbdae69d81ae08a2821066037ed124c87de6ed3cd1aad",
+    "CFDLean/Exec/FV/Contracts/APrioriRun.lean":
+        "8811d1911a748dbd07a7d01708268c4b7f9e58b6963fe343608509f71df1afe5",
+    "CFDLean/Exec/FV/Contracts/APrioriNative.lean":
+        "df374ed510e4f51faf84d85d83fdd4b1cc9b20345f8eb0cf1bdcc0705bc08c9e",
+}
+
+
+FP3_RUN_FP2_SHARED_BASE = "b60c9c5a047d50becf14fa3d38a0de073de7b960"
+FP3_RUN_FP2_SHARED_SOURCES = {
+    "fp/CFDLeanFP/BurgersFE/Local.lean":
+        "341d7d35f21a2859ebd7d681418b9cf22bb761036505261935b2c5b946402396",
+    "fp/CFDLeanFP/BurgersFE/Trajectory.lean":
+        "e8f7ad7c17b5a9869b7ad7a0eb6d92cf64e1a034cf4b341d6feb66be67b21bca",
+}
+
+
+def fp3_run_pre_candidate(path, active):
+    # The FP2 certificate is checked against its exact archived definitions for candidate source changes.
+    digest = hashlib.sha256(active).hexdigest()
+    if digest == FP3_RUN_FP2_SHARED_SOURCES.get(path):
+        return git_blob(FP3_RUN_FP2_SHARED_BASE, path)
+    if digest == FP3_RUN_CANDIDATE_SOURCES.get(path):
+        return git_blob(FP3_RUN_PREDECESSOR, path)
+    return active
+
+
 def c3_euler_driver_pre_proof(path, active):
     if path == "FV1DUnifiedDriver.lean" and hashlib.sha256(active).hexdigest() in (
             C3_EULER_DRIVER_PROOF, C3_BURGERS_UNIT_MODEL_DRIVER_PROOF,
@@ -2603,7 +2667,7 @@ def c3_euler_driver_pre_proof(path, active):
 
 def fp2_pre_activation(path, active):
     # Compare historical claims against the byte-pinned predecessor of this activation.
-    active = c3_euler_driver_pre_proof(path, active)
+    active = c3_euler_driver_pre_proof(path, fp3_run_pre_candidate(path, active))
     if path in FP2_NATIVE_TRANSITIONS and active == git_blob(FP2_NATIVE_SOURCE, path):
         return git_blob(FP2_NATIVE_BASE, path)
     return active
@@ -2619,6 +2683,7 @@ def c3_pre_archive(path, active):
             raise ValueError("Unexpected archived Euler replay registration")
         return active.replace(anchor, C3_EULER_REPLAY_TARGET + anchor, 1)
     if path == ".github/workflows/certificate-replay.yml":
+        historical = git_blob(FP2_NATIVE_SOURCE, path)
         milestone = b"\n  euler-cost:\n"
         prefix, separator, job = active.partition(milestone)
         # The second version also uploads the exact closure delta before applying the same gates.
@@ -2627,7 +2692,16 @@ def c3_pre_archive(path, active):
                 "014aad263a7284b52f364baa96e4e1d937db0a07c337636815a7b0aa9dbf7898",
                 "065244008f50c332e29b30a3198ae51ecf84399fc5885a66e397aef5f4860c94"}:
             raise ValueError("C3 archived Euler workflow differs from its reviewed bytes")
-        return prefix + separator + git_blob(FP2_NATIVE_SOURCE, path).partition(milestone)[2]
+        limiter = b"\n  limiter-cost:\n"
+        restart = b"\n  restart-paired:\n"
+        before_limiter, limiter_start, after_limiter_start = prefix.partition(limiter)
+        limiter_job, restart_start, after_limiter = after_limiter_start.partition(restart)
+        # The hosted build can use swap. The frozen measurement and the other jobs still have exact pins.
+        if (limiter_start and restart_start and hashlib.sha256(limiter_job).hexdigest() ==
+                "bb7f770d854c185656dda5ff9b89a8251f8907e1ab73e33ec7cde0731a4432d3"):
+            old_limiter_job = historical.partition(limiter)[2].partition(restart)[0]
+            prefix = before_limiter + limiter_start + old_limiter_job + restart_start + after_limiter
+        return prefix + separator + historical.partition(milestone)[2]
     if path == ".github/actions/certificate-replay/action.yml":
         if hashlib.sha256(active).hexdigest() != "50da7135ae3f49f87e783981f5561ee992927280abf4cc6c6fb959edd8917792":
             raise ValueError("C3 archived Euler Integration action differs from its pinned source")
@@ -2732,7 +2806,7 @@ def c3_archive_results():
 def check_c3_euler_profile_scope(archive):
     scope = "specifications/CONTRACTS-C3-euler-profile-closure-bindings.json"
     data = read_source(scope)
-    if hashlib.sha256(data).hexdigest() != "df4bfb71e64afcb5fa4b44c4cf1bb00eea9e29f1a5a10c170defc087169c2956":
+    if hashlib.sha256(data).hexdigest() != "2a091f627dc46aadafd462e214a9cbd5ce738b908c9d7efa6d4dcbc0fd00386a":
         raise ValueError("C3 Euler profile closure differs from the frozen source disposition")
     binding = json.loads(data)
     historical = archive["executable_closure"]
@@ -3639,7 +3713,7 @@ def check_fp2_run_scope():
         if read_source(path) != git_blob(frozen, path):
             raise ValueError(f"FP2-RUN scope or callback patch changed: {path}")
     for path in FP2_NATIVE_INPUTS:
-        live = c3_burgers_pre_crosswalk(path, c3_euler_driver_pre_proof(path, read_source(path)))
+        live = c3_burgers_pre_crosswalk(path, c3_euler_driver_pre_proof(path, fp3_run_pre_candidate(path, read_source(path))))
         if c3_pre_archive(path, live) != git_blob(FP2_NATIVE_SOURCE, path):
             raise ValueError(f"FP2-RUN native input differs from its pinned source: {path}")
     expected = json.loads(git_blob(recorded, contract))
@@ -3671,9 +3745,55 @@ def check_fp2_run_scope():
         "fp/comparator/FP2-run.json":
             "6a31841b16549c71d4f9b862e5bc06891b8c816248f5184190ce7e826ccac8e1",
     }.items():
-        live = c3_burgers_pre_crosswalk(path, c3_euler_driver_pre_proof(path, read_source(path)))
-        if hashlib.sha256(live).hexdigest() != digest:
+        source = c3_burgers_pre_crosswalk(path, c3_euler_driver_pre_proof(path, fp3_run_pre_candidate(path, read_source(path))))
+        if hashlib.sha256(source).hexdigest() != digest:
             raise ValueError(f"FP2-RUN checker definition or challenge changed: {path}")
+
+
+def check_fp3_run_candidate():
+    ledger = json.loads(read_source("specifications/CONTRACTS-FP3-run-amendment-results.json"))
+    sources = {
+        "CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean",
+        "CFDLean/Exec/FV/Contracts/APrioriRun.lean",
+        "CFDLean/Exec/FV/Contracts/APrioriNative.lean",
+        "CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean",
+        "FV1DUnifiedDriver.lean",
+        "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean",
+        "fp/Challenges/FP3Run.lean",
+        "fp/comparator/FP3-run.json",
+        "benchmarks/ReviewCases/fp3_run_native_replay.py",
+        "benchmarks/ReviewCases/fp3_ssprk3_oracle.py",
+    }
+    candidate = ledger["candidate_sources_sha256"]
+    if set(candidate) != sources:
+        raise ValueError("FP3-RUN candidate source scope changed")
+    for path, digest in candidate.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"FP3-RUN source differs from its candidate binding: {path}")
+    fixture_entry = ledger["qualification"]["experimental_native_replay"]
+    fixture = read_source(fixture_entry["path"])
+    if hashlib.sha256(fixture).hexdigest() != fixture_entry["sha256"]:
+        raise ValueError("The FP3 experimental native replay differs from its fixed artifact")
+    attestation = json.loads(fixture)
+    tested_tree = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", attestation["head"] + "^{tree}"], text=True).strip()
+    if (tested_tree != attestation["tree"]
+            or attestation["replay"]["scientific_revision"] != attestation["tested"]):
+        raise ValueError("The FP3 experimental native replay does not bind its compiled tree")
+    comparison = ledger["proof_evidence"]["run_comparison"]
+    comparison_bytes = json.dumps(comparison, sort_keys=True, separators=(",", ":")).encode()
+    if hashlib.sha256(comparison_bytes).hexdigest() != "27cd90f8f89191e332fe87512c600a35f95e7e6eedbab49ef6cb7b72b8d2c2ea":
+        raise ValueError("FP3-RUN independent comparison metadata differs from the attested artifact")
+    if comparison["head"] != attestation["head"] or comparison["tree"] != tested_tree:
+        raise ValueError("FP3-RUN theorem comparison and experimental replay differ in tested tree")
+    for path, digest in comparison["sources"].items():
+        if (hashlib.sha256(git_blob(comparison["head"], path)).hexdigest() != digest
+                or hashlib.sha256(read_source(path)).hexdigest() != digest):
+            raise ValueError(f"FP3-RUN independent comparison source has changed: {path}")
+    if (ledger["status"] != "proposed" or
+            ledger["qualification"]["fp3_implementation_revision"] is not None or
+            any(r["declarations"] for r in ledger["results"])):
+        raise ValueError("FP3-RUN candidate cannot publish an accepted binding")
 
 
 def main(record_raw_types=False):
@@ -3686,6 +3806,7 @@ def main(record_raw_types=False):
     check_c3_arithmetic_split()
     check_fp2_scope()
     check_fp2_run_scope()
+    check_fp3_run_candidate()
     os.chdir(ROOT)
     evidence = ROOT / "evidence"
     evidence.mkdir(exist_ok=True)
@@ -3761,6 +3882,9 @@ def main(record_raw_types=False):
                         str(ROOT / ".lake/build/bin/fv1d"), "--fp2"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/fp3_ssprk3_oracle.py"),
+                        str(ROOT / ".lake/build/bin/fv1d"), revision], cwd=ROOT, env=env,
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
         subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py"),
                         str(ROOT / ".lake/build/bin/fv1d"), revision], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
@@ -4476,7 +4600,8 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / item for item in (C2M_DRIVER_PATCH, C2M_CLAIMS, "evidence/CONTRACTS/c2m-legacy-replay.json",
                                           "benchmarks/ReviewCases/contracts_manifest_replay.py",
                                           "benchmarks/ReviewCases/FP2FEFixture.lean",
-                                          "benchmarks/ReviewCases/fp2_fe_oracle.py"))
+                                          "benchmarks/ReviewCases/fp2_fe_oracle.py", "benchmarks/ReviewCases/fp3_ssprk3_oracle.py",
+                                          "evidence/CONTRACTS/fp3-native-fixture-131753f.json"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
     files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C4Fixture.lean",
                  "benchmarks/ReviewCases/c4_periodic_transport_oracle.py", "reviews/CONTRACTS/C4-Contract-Freeze.md",
@@ -4492,6 +4617,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
     files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
+    files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
     files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.append(ROOT / ".github/workflows/c3-periodic-stage-archive.yml")
@@ -4506,6 +4632,9 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP2-Contract-Freeze.md",
         "reviews/CONTRACTS/FP2-Acceptance.md", "reviews/CONTRACTS/FP2-Local-Statement-Review.md", "reviews/CONTRACTS/FP2-Trajectory-Statement-Review.md",
         "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json", "fp/comparator/FP2-trajectory.json", "fp/comparator/FP2-run.json",
+        "fp/comparator/FP3-blend.json", "fp/comparator/FP3-step.json", "fp/comparator/FP3-trajectory.json",
+        "fp/comparator/FP3-run.json", "benchmarks/ReviewCases/fp3_run_native_replay.py",
+        "reviews/CONTRACTS/FP3-Contract-Freeze.md",
         ".github/workflows/fp-verification.yml"))
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)
     (evidence / "SHA256SUMS").write_text("".join(
