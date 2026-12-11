@@ -255,17 +255,18 @@ theorem advance_eqGeneric (model : Model α (Area α) α)
 
 variable [LE α] [DecidableLE α]
 
-theorem advectionForwardEuler_eqGeneric (mode : Mode) (one : α) (velocity : Area α)
+/-- The selected transfer assembly supplies the same ordered residual to the shared update. -/
+theorem advectionAdvance_eqGeneric (mode : Mode) (one : α) (velocity : Area α)
     (dt : α) (u : Values α (N * N)) :
     step grid topology seam (advectionModel velocity) (reconstruct grid topology seam mode one)
       (upwind (Mesh2D.PeriodicMUSCL.dotPair velocity)) one dt u =
-      Mesh2D.PeriodicMUSCL.forwardEuler mode one grid seam velocity dt u := by
+      Mesh2D.advance grid (· * ·) dt u (Mesh2D.PeriodicMUSCL.residual mode one grid seam velocity u) := by
   rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
     transfers_eqGeneric grid topology seam _ rfl rfl]
   cases mode
   case first =>
-    simp only [Mesh2D.PeriodicMUSCL.forwardEuler, Mesh2D.step, Mesh2D.transfers,
-      Mesh2D.PeriodicBurgers.scatterInterior]
+    simp only [Mesh2D.PeriodicMUSCL.residual, Mesh2D.PeriodicMUSCL.transfers, Mesh2D.transfers,
+      Mesh2D.PeriodicBurgers.scatterInterior, Vector.eq_empty]
     congr 2
     apply Vector.ext
     intro i hi
@@ -274,14 +275,33 @@ theorem advectionForwardEuler_eqGeneric (mode : Mode) (one : α) (velocity : Are
   case musclNone => rfl
   case musclBJ => rfl
 
+theorem advectionForwardEuler_eqGeneric (mode : Mode) (one : α) (velocity : Area α)
+    (dt : α) (u : Values α (N * N)) :
+    step grid topology seam (advectionModel velocity) (reconstruct grid topology seam mode one)
+      (upwind (Mesh2D.PeriodicMUSCL.dotPair velocity)) one dt u =
+      Mesh2D.PeriodicMUSCL.forwardEuler mode one grid seam velocity dt u := by
+  rw [advectionAdvance_eqGeneric]
+  cases mode
+  · simp only [Mesh2D.PeriodicMUSCL.forwardEuler, Mesh2D.step, Mesh2D.PeriodicMUSCL.residual,
+      Mesh2D.PeriodicMUSCL.transfers, Vector.eq_empty]
+  · rfl
+  · rfl
+
+omit [LE α] [DecidableLE α] in
+theorem burgersAdvance_eqGeneric (mode : Mode) (one dt : α) (u : Values α (N * N)) :
+    step grid topology seam burgersModel (reconstruct grid topology seam mode one)
+      burgersTransfer one dt u =
+      Mesh2D.advance grid (· * ·) dt u (Mesh2D.PeriodicBurgers.residual mode one grid seam u) := by
+  rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
+    transfers_eqGeneric grid topology seam _ rfl rfl]
+  rfl
+
 omit [LE α] [DecidableLE α] in
 theorem burgersForwardEuler_eqGeneric (mode : Mode) (one dt : α) (u : Values α (N * N)) :
     step grid topology seam burgersModel (reconstruct grid topology seam mode one)
       burgersTransfer one dt u =
-      Mesh2D.PeriodicBurgers.forwardEuler mode one grid seam dt u := by
-  rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
-    transfers_eqGeneric grid topology seam _ rfl rfl]
-  rfl
+      Mesh2D.PeriodicBurgers.forwardEuler mode one grid seam dt u :=
+  burgersAdvance_eqGeneric grid topology seam mode one dt u
 
 omit [LT α] [DecidableLT α] [LE α] [DecidableLE α] in
 theorem burgersTransfersWith_eqGeneric (factors u : Values α (N * N)) :
