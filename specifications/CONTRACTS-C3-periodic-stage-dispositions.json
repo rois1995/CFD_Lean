@@ -1,5 +1,5 @@
 {
-  "status": "candidate SSP entry-point retirement",
+  "status": "candidate periodic stage entry-point retirement",
   "archive_revision": "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede",
   "archive_tree": "f5dc27f62da5a9b16c0a51fc4d9ac08f530b975d",
   "legacy_stage_replay": "benchmarks/FV2DDriverStageReplay.lean",
@@ -11,7 +11,7 @@
       "raw_type_sha256": "9b83fb28f71a807233781aebd0500c2be56bb833ff23fb9848187bfc952512bf",
       "shared_successor": "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines",
       "method": "forwardEuler",
-      "retired": false
+      "retired": true
     },
     {
       "result_map": "specifications/MD-muscl-exec-results.json",
@@ -56,7 +56,7 @@
       "raw_type_sha256": "2e279581db8c2878b3128b1a761f5d2b092a8fc8d50ba72f776cffba1a02cde9",
       "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines",
       "method": "forwardEuler",
-      "retired": false
+      "retired": true
     },
     {
       "result_map": "specifications/MD-burgers-2d-results.json",
@@ -83,7 +83,7 @@
       "raw_type_sha256": "a26de02df69944bdd02577a3bdf9e9e0933db6fa2f8aed4dd423706c44778fa5",
       "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero",
       "method": "forwardEuler",
-      "retired": false
+      "retired": true
     },
     {
       "result_map": "specifications/MD-burgers-2d-results.json",
@@ -146,6 +146,42 @@
       "raw_type_sha256": "602517801017f10edffa424185b3d3bc48b75dd4d03157ff652f59304095683c",
       "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_refines",
       "method": "ssprk3",
+      "retired": true
+    },
+    {
+      "result_map": "specifications/KERNEL-UNIFY-U2-results.json",
+      "id": "KU2-E",
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_eqGeneric",
+      "raw_type_sha256": "8afa13f616b263e9ef577c5eb3b44d6151f8056eda0d2ea2e713dd986d777baf",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric",
+      "method": "forwardEuler",
+      "retired": true
+    },
+    {
+      "result_map": "specifications/KERNEL-UNIFY-U2-results.json",
+      "id": "KU2-E",
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_eqGeneric",
+      "raw_type_sha256": "794023a322cb1514f02834d8e6b5b0c14a0bb1e9356e965762c208763c82cb9a",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric",
+      "method": "forwardEuler",
+      "retired": true
+    },
+    {
+      "result_map": "specifications/KERNEL-UNIFY-U2-results.json",
+      "id": "KU2-E",
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_eqGeneric",
+      "raw_type_sha256": "f4ad631f2993e69bd9fdcf93409a91c9a043953a2d3864d6223eaecad0f8d26e",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric",
+      "method": "forwardEuler",
+      "retired": true
+    },
+    {
+      "result_map": "specifications/KERNEL-UNIFY-U2-results.json",
+      "id": "KU2-E",
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.blend_eqGeneric",
+      "raw_type_sha256": "82a94f04fcd702f90467e3ac038e412e02c77aefc0cc513cbb90d5fc226b7095",
+      "shared_successor": "CFDLean.Exec.FV.Periodic2D.blendVectors_get",
+      "method": "blend",
       "retired": true
     }
   ]

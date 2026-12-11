@@ -40,10 +40,6 @@ def transfersWith (mesh : Grid α N) (seam : Periodic.SeamData α N) (φ u : Val
 def scatterInterior (mesh : Grid α N) (fs : Values α (2 * (N * N))) : Values α (N * N) :=
   scatter mesh fs (Vector.ofFn Fin.elim0)
 
-def forwardEulerWith (mesh : Grid α N) (seam : Periodic.SeamData α N) (φ : Values α (N * N))
-    (dt : α) (u : Values α (N * N)) : Values α (N * N) :=
-  advance mesh (· * ·) dt u (scatterInterior mesh (transfersWith mesh seam φ u))
-
 variable [LT α] [DecidableLT α]
 
 def stageDissipations (mode : Mode) (one : α) (mesh : Grid α N)
@@ -77,9 +73,5 @@ def transfers (mode : Mode) (one : α) (mesh : Grid α N) (seam : Periodic.SeamD
 def residual (mode : Mode) (one : α) (mesh : Grid α N) (seam : Periodic.SeamData α N)
     (u : Values α (N * N)) : Values α (N * N) :=
   scatterInterior mesh (transfers mode one mesh seam u)
-
-def forwardEuler (mode : Mode) (one : α) (mesh : Grid α N) (seam : Periodic.SeamData α N)
-    (dt : α) (u : Values α (N * N)) : Values α (N * N) :=
-  advance mesh (· * ·) dt u (residual mode one mesh seam u)
 
 end CFDLean.Exec.Mesh2D.PeriodicBurgers

@@ -86,18 +86,6 @@ theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N
   exact FixedMesh.residual_reindex (cellIndex N) (faceIndex N) (Equiv.refl _)
     (PeriodicMesh2D.geometry h s).interfaces (refTransfer mode h s (PeriodicMUSCL.read u)) Fin.elim0 k
 
-theorem forwardEuler_refine (mode : Mode) (h : 2 ≤ N) (s dt : ℝ) (u : Values ℝ (N * N)) (k : Cell N) :
-    PeriodicMUSCL.read (forwardEuler mode 1 (realMesh h s) (realSeam h s) dt u) k =
-      refStep mode h s dt (PeriodicMUSCL.read u) k := by
-  have volume : (realMesh h s).volume[cellIndex N k] = (PeriodicMesh2D.geometry h s).volume k := by
-    simpa [Mesh2D.geometry, FixedMesh.Geometry.reindex] using (Periodic.geometry_refines h s).1 (cellIndex N k)
-  simp only [forwardEuler, PeriodicMUSCL.read, advance, Fin.getElem_fin, Vector.getElem_ofFn, refStep, FixedMesh.step,
-    smul_eq_mul]
-  change u[cellIndex N k] - (dt / (realMesh h s).volume[cellIndex N k]) *
-    PeriodicMUSCL.read (residual mode 1 (realMesh h s) (realSeam h s) u) k = _
-  rw [volume, residual_refine]
-  rfl
-
 theorem residual_balance (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Cell N → ℝ) :
     ∑ k, refResidual mode h s u k = 0 :=
   FixedMesh.closed_balance _ _ _
@@ -162,12 +150,6 @@ theorem residualWith_zero (mesh : PeriodicMUSCL.Grid ℝ N) (seam : Periodic.Sea
       residual .first 1 mesh seam u := by
   rw [transfersWith_zero]
   rfl
-
-theorem forwardEulerWith_zero (mesh : PeriodicMUSCL.Grid ℝ N) (seam : Periodic.SeamData ℝ N)
-    (dt : ℝ) :
-    forwardEulerWith mesh seam (Vector.replicate (N * N) 0) dt = forwardEuler .first 1 mesh seam dt := by
-  funext u
-  simp only [forwardEulerWith, transfersWith_zero, forwardEuler, residual]
 
 section Relabel
 

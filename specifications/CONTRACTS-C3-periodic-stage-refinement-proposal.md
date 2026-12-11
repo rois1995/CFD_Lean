@@ -1,6 +1,6 @@
 # C3 · Refine the shared periodic 2D stages directly
 
-The periodic advection and Burgers real refinements now derive SSPRK2 and SSPRK3 from the shared stage and the readout of the scalar blend. Keep the existing statement types and math reference. The proofs reuse the existing Forward Euler refinement, which still compares with the historical Forward Euler routine. The real zero supplied-factor result follows directly from `supplied` and `reconstruct` on the same indexed geometry. The proof uses zero annihilation and additive identity, so its scope does not extend to an arbitrary binary64 value.
+The periodic advection and Burgers real refinements derive SSPRK2 and SSPRK3 from the shared stage and the readout of the scalar blend. The Forward Euler refinement preserves the existing statement and real reference. The real zero supplied-factor result follows directly from `supplied` and `reconstruct` on the same indexed geometry. It uses zero annihilation and additive identity under the real arithmetic instance.
 
 ## Principles compliance
 
@@ -31,12 +31,16 @@ the corresponding historical entry points can be removed.
 ## Candidate retirement
 
 The active periodic drivers use the shared tableaux. The candidate removes
-the six previous executable stage entry points and archives the 13 theorem
-bindings that name them. Their original types and result IDs remain in the
-stage disposition and the immutable checkout. The real Forward Euler and
-reconstruction witnesses continue to support the corresponding live stages.
+the six previous SSP entry points, the three Forward Euler wrappers and the
+old scalar blend. The archive disposition records the 20 affected theorem
+bindings, original types and result IDs. The shared ordered residual and
+the real reconstruction witnesses support the live stepping proofs.
+The arbitrary supplied-factor comparison still uses the independent
+ordered transfer and residual as its reference. The indexed blend evaluates
+the shared `FV.blend` at each stored cell.
 
 The live-stage observation program uses the normal driver. The paired
 compiled replay evaluates the historical stage entry points at the pinned
 archive and compares every recorded word. The rational oracle controls run
-on the shared schedule with the same expected results.
+on the shared schedule with the same expected results, including the
+relabelled Burgers topology and the stale-factor rejection control.

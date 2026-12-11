@@ -84,14 +84,18 @@ run_cmd do
 
 run_cmd do
   let env ← getEnv
-  for entryPoint in [`CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2,
+  for entryPoint in [`CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler,
+      `CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend,
+      `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler,
+      `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith,
+      `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2,
       `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3,
       `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2,
       `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3,
       `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With,
       `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With] do
     if env.contains entryPoint then
-      throwError "Retired periodic SSP entry point remains in the active package: {entryPoint}"
+      throwError "Retired periodic stage entry point remains in the active package: {entryPoint}"
 
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do
@@ -241,11 +245,14 @@ run_cmd
   requireIndependent "Shared periodic 2D FE refinements and SSP successors" [
     `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines,
     `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines,
+    `CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.blendVectors_get,
     `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,
     `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines] [
     `CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler,
     `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler,
-    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith]
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.blend]
 
 run_cmd
   requireIndependent "Shared periodic 2D SSP refinement" [

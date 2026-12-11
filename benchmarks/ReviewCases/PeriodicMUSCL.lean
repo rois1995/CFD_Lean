@@ -24,9 +24,12 @@ private def seam := Mesh2D.Periodic.generateSeam sizeTwo (fun n => (n : Rat)) (1
 private def initial : Values Rat 4 := #v[1, 3, 2, 7]
 private def constant : Values Rat 4 := #v[9, 9, 9, 9]
 private def velocity : Area Rat := (1, -1)
+private def topology := Periodic2D.generatedTopology 2 (fun n => (n : Rat)) (1/2)
+
+private def mix : Rat → Values Rat 4 → Rat → Values Rat 4 → Values Rat 4 :=
+  Periodic2D.blendVectors mesh topology (Periodic2D.advectionModel velocity)
 
 private def run (mode : Mode) (method : FV1D.TimeIntegrator) (u : Values Rat 4) : Values Rat 4 :=
-  let topology := Periodic2D.generatedTopology 2 (fun n => (n : Rat)) (1/2)
   let reconstruction := Reconstruction2D.reconstruct mesh topology seam mode 1
   Periodic2D.run mesh topology seam (Periodic2D.advectionModel velocity) reconstruction
     (upwind (dotPair velocity)) method 1 (1/8) u
@@ -46,7 +49,7 @@ private def amount (u : Values Rat 4) : Rat :=
 private def checkMode (mode : Mode) (fe rk2 rk3 : Array Rat) : IO Unit := do
   let u1 := step mode initial
   let u2 := step mode u1
-  let w := blend (3/4) initial (1/4) u2
+  let w := mix (3/4) initial (1/4) u2
   let s2 := second mode initial
   let s3 := third mode initial
   unless u1.toArray == fe && s2.toArray == rk2 && s3.toArray == rk3 do
@@ -55,7 +58,7 @@ private def checkMode (mode : Mode) (fe rk2 rk3 : Array Rat) : IO Unit := do
     throw (IO.userError "periodic MUSCL stage changed the rational amount")
   let c1 := step mode constant
   let c2 := step mode c1
-  let cw := blend (3/4) constant (1/4) c2
+  let cw := mix (3/4) constant (1/4) c2
   unless [c1, c2, cw, step mode cw, second mode constant, third mode constant].all
       (fun u => u.toArray == constant.toArray) do
     throw (IO.userError "periodic MUSCL stage changed the constant state")
@@ -78,7 +81,7 @@ private def checkMode (mode : Mode) (fe rk2 rk3 : Array Rat) : IO Unit := do
 private def checkLimitedStages : IO Unit := do
   let u1 := step .musclBJ initial
   let u2 := step .musclBJ u1
-  let w := blend (3/4) initial (1/4) u2
+  let w := mix (3/4) initial (1/4) u2
   let readFactors := fun u => (factors 1 seam u (rawGradients seam u)).toArray
   unless u2.toArray == #[1013/320, 16231/5120, 437/160, 20137/5120] &&
       w.toArray == #[1973/1280, 62311/20480, 1397/640, 127657/20480] do

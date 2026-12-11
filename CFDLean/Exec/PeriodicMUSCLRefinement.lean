@@ -270,31 +270,6 @@ theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ)
   exact FixedMesh.residual_reindex c e (Equiv.refl _) (PeriodicMesh2D.geometry h s).interfaces
     (refFlux mode h s (areaVector a) (read u)) Fin.elim0 k
 
-private theorem forwardEuler_eq_advance (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ)
-    (dt : ℝ) (u : Values ℝ (N * N)) :
-    forwardEuler mode 1 (realMesh h s) (realSeam h s) a dt u =
-      advance (realMesh h s) (· * ·) dt u
-        (residual mode 1 (realMesh h s) (realSeam h s) a u) := by
-  cases mode
-  · simp only [forwardEuler, Mesh2D.step, residual, transfers, Vector.eq_empty]
-  · rfl
-  · rfl
-
-theorem forwardEuler_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ)
-    (dt : ℝ) (u : Values ℝ (N * N)) (k : PeriodicMesh2D.Cell N) :
-    read (forwardEuler mode 1 (realMesh h s) (realSeam h s) a dt u) k =
-      refStep mode h s (areaVector a) dt (read u) k := by
-  let i := PeriodicMesh2D.cellIndex N k
-  have vol := (Periodic.geometry_refines h s).1 i
-  have hv : (realMesh h s).volume[i] = (PeriodicMesh2D.geometry h s).volume k := by
-    simpa [Mesh2D.geometry, FixedMesh.Geometry.reindex, i] using vol
-  rw [forwardEuler_eq_advance]
-  simp only [read, advance, Fin.getElem_fin, Vector.getElem_ofFn, refStep, FixedMesh.step, smul_eq_mul]
-  change u[i] - (dt / (realMesh h s).volume[i]) *
-    read (residual mode 1 (realMesh h s) (realSeam h s) a u) k = _
-  rw [hv, residual_refine]
-  rfl
-
 def amount (h : 2 ≤ N) (s : ℝ) : (PeriodicMesh2D.Cell N → ℝ) →ₗ[ℝ] ℝ where
   toFun u := ∑ k, (PeriodicMesh2D.geometry h s).volume k * u k
   map_add' u v := by

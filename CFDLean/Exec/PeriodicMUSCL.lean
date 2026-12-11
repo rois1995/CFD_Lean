@@ -99,13 +99,4 @@ def residual (mode : Mode) (one : α) (m : Grid α N) (seam : Periodic.SeamData 
     (a : Area α) (u : Values α (N * N)) : Values α (N * N) :=
   scatter m (transfers mode one m seam a u) noBoundary
 
-def forwardEuler (mode : Mode) (one : α) (m : Grid α N) (seam : Periodic.SeamData α N)
-    (a : Area α) (dt : α) (u : Values α (N * N)) : Values α (N * N) :=
-  match mode with
-  | .first => Mesh2D.step m (· * ·) (upwind a) dt u noBoundary
-  | .musclNone | .musclBJ => advance m (· * ·) dt u (residual mode one m seam a u)
-
-def blend {n : ℕ} (a : α) (u : Values α n) (b : α) (v : Values α n) : Values α n :=
-  Vector.ofFn fun i => a * u[i] + b * v[i]
-
 end CFDLean.Exec.Mesh2D.PeriodicMUSCL

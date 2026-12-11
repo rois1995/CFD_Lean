@@ -1389,17 +1389,17 @@ C3_PERIODIC_TRANSFER_SOURCES = {
 C3_PERIODIC_STAGE_BASE = "eaa3dde36d1e3ef6d308fe9cfbbc29c53e20b7f4"
 C3_PERIODIC_FE_SOURCES = {
     "CFDLean/Exec/PeriodicMUSCLRefinement.lean":
-        "0427a60b1ecc46280a2043106dfed8ed20f02e76725e509d81611b9295ec589e",
+        "44eca9c015f8141921e7bb1b92bc8256fe11b21f40bc4082c8683904ca7e0f5c",
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean":
-        "d3eb143e9ede59149083f397f2f27f6b141d705df963d796449b755ea700a8cd",
+        "dc098c0b4abb4b564ce6e3aee938442d283eca0d1754321751f65aca4ac33f9a",
     "CFDLean/Exec/FV/Indexed2DRefinement.lean":
         "a05d425b16e62c31644ab39e63947013ba3592eefc3dcdf6b1cac9feb4301d25",
     "CFDLean/Exec/PeriodicBurgers.lean":
-        "477b9bbb4061c666b9b6e9cb6eaf9337b7158a343f562594806d7c5dbdf08230",
+        "e606ddd124e1214321c1d89fea24b5f5ece7059e3ff5c02f610209c7328fb370",
     "CFDLean/Exec/PeriodicBurgersRefinement.lean":
-        "58f6ecfa9f39701babd741f14ac61a4836a80ee7ff403e19e816dd619eaad194",
+        "18637618c0187d47c4cab6ab67e16247e1d218df6d13d773608986ccb4989230",
     "CFDLean/Exec/PeriodicMUSCL.lean":
-        "fde0f54055961cebe2b427ead31e32bb557bd60e9fce40de7147ea5c00b3ce6a",
+        "0947ed627f8f57d7bb609744f13dbbbed82bca6ec0952be21bd63d7b6eeb2689",
 }
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
@@ -2790,7 +2790,7 @@ C3_PERIODIC_STAGE_DISPOSITIONS = "specifications/CONTRACTS-C3-periodic-stage-dis
 
 def c3_periodic_stage_record():
     source = read_source(C3_PERIODIC_STAGE_DISPOSITIONS)
-    if hashlib.sha256(source).hexdigest() != "5f50dfbe9067ec38e3707ca1c8a70fe3ff5784745d924a42aa22b49da2bf1186":
+    if hashlib.sha256(source).hexdigest() != "eb24bbb5358a66e84b50a60511171caf2b9e3adf60e2279188c75d74caf2bc09":
         raise ValueError("C3 periodic stage disposition differs from the frozen claims")
     return json.loads(source)
 
