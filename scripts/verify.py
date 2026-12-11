@@ -2573,7 +2573,7 @@ C3_BURGERS_COMMON_REFERENCE_SOURCES = {
 
 
 C3_BURGERS_SHADOW_SOURCES = {
-    "CFDLean/Exec/E1/RestartArithmetic.lean": "80b01b943a4901bdfc6237f9488df61d42acd28249c9268df770020eb46d4074",
+    "CFDLean/Exec/E1/RestartArithmetic.lean": "9f78890972126f800dfbd61a016dbcf358099962bcca3efff11b862452e37b93",
     "CFDLean/Exec/E1/RestartChecker.lean": "9b6e6ac68a5ae3187ca717a4549582337bdcfe90831b0eaf2f5b4e57ed552391",
     "CFDLean/Exec/E1/ShadowBurgers.lean": "f6c5f2f40bf650d483829bd6200ec2dd4d2df857546817e1f3814c2c7d02111f",
 }
@@ -2581,7 +2581,7 @@ C3_BURGERS_SHADOW_SOURCES = {
 
 C3_BURGERS_RESTART_TABLEAU_SOURCES = {
     "CFDLean/Exec/E1/RestartArithmetic.lean":
-        "489e9fa6d08f25450fe15de8c66b6a7aac9fa7dcad9051255ae8aaa588742349",
+        "efa94de771b6177e266c6af599683f2e7eadb362643fec721b1cfc7a6737110c",
     "CFDLean/Exec/E1/RestartChecker.lean":
         "d4fa6e1da5548283ea8ced274cbfea69563a297f95bdd3eccb81866bcd3fb662",
 }
@@ -2631,6 +2631,77 @@ def c3_historical_types():
             raise ValueError(f"C3 archived type differs from its pin: {name}")
         types[name] = recorded
     return types
+
+
+def check_c3_burgers_checker_bindings(rows):
+    source = read_source("specifications/CONTRACTS-C3-Burgers-checkers-results.json")
+    if hashlib.sha256(source).hexdigest() != "64146c3e9b73ea32e993c2be532db83280217a794ea6b4a396fc135778765f7e":
+        raise ValueError("C3 Burgers checker disposition differs from the frozen result map")
+    record = json.loads(source)
+
+    def tree(revision):
+        return subprocess.check_output(
+            ["git", "rev-parse", f"{revision}^{{tree}}"], text=True
+        ).strip()
+
+    def trusted_theorem(row):
+        return (row["kind"] == "theorem" and row["root"] and not row["unsafe"]
+                and row["raw_type"] is not None and set(row["axioms"]) <= ALLOWED)
+
+    def digest(statement):
+        return hashlib.sha256(statement.encode()).hexdigest()
+
+    intermediate = record["intermediate_revision"]
+    archive = record["functional_archive"]
+    replay = record["integrated_fe_replay"]
+    if (intermediate != "464754f682c4c2929496ec954adfa60fb3df1b7b"
+            or replay["integrated_revision"] != "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede"):
+        raise ValueError("C3 Burgers comparison or integration revision differs from merged develop history")
+    if (archive != "443ac2714e60dd429c91709a23d1754fec04d539"
+            or record["archive_tree"] != "a824fb278156f9b202335a3a534f8f1440842bce"
+            or tree(archive) != record["archive_tree"]):
+        raise ValueError("C3 Burgers functional archive does not match the frozen revision and tree")
+    for revision in (archive, intermediate):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", revision, replay["integrated_revision"]],
+                          check=False).returncode:
+            raise ValueError(f"C3 Burgers archive is outside the recorded develop ancestry: {revision}")
+    if tree(intermediate) != record["intermediate_tree"]:
+        raise ValueError("C3 Burgers comparison revision does not match the recorded tree")
+    comparison = json.loads(git_blob(intermediate, "evidence/verification.json"))["declarations"]
+    for path, digest_pin in record["archive_sha256"].items():
+        if hashlib.sha256(git_blob(archive, path)).hexdigest() != digest_pin:
+            raise ValueError(f"C3 Burgers historical source differs from its pin: {path}")
+    historical = json.loads(git_blob(archive, "evidence/verification.json"))["declarations"]
+    for claim in record["results"]:
+        for name, type_pin in claim["intermediate_theorems"].items():
+            row = comparison[name]
+            if not trusted_theorem(row) or digest(row["raw_type"]) != type_pin:
+                raise ValueError(f"C3 Burgers historical comparison binding changed: {name}")
+        for name, type_pin in claim["live_guarantees_and_refinement"].items():
+            row = rows[name]
+            if not trusted_theorem(row) or digest(row["raw_type"]) != type_pin:
+                raise ValueError(f"C3 Burgers live guarantee or refinement differs from its pin: {name}")
+    for name, binding in record["archive_dispositions"].items():
+        row = historical[name]
+        raw_type_pin = digest(row["raw_type"]) if row["raw_type"] else None
+        if (row["kind"] != binding["kind"] or not row["root"] or row["unsafe"]
+                or (row["kind"] == "theorem" and not trusted_theorem(row))
+                or row["module"].replace(".", "/") + ".lean" != binding["source"]
+                or digest(row["type"]) != binding["type_sha256"]
+                or raw_type_pin != binding.get("raw_type_sha256")):
+            raise ValueError(f"C3 Burgers archive binding changed: {name}")
+    if tree(replay["integrated_revision"]) != replay["tested_tree"]:
+        raise ValueError("C3 Burgers FE replay tree differs from the integrated tree")
+
+    paired = record["uniform_array_archive_replay"]
+    archived = paired["provenance"]["archive"]
+    tested = paired["provenance"]["live"]
+    if (tree(paired["head"]) != paired["tested_tree"] or tested["tree"] != paired["tested_tree"]
+            or tested["revision"] != paired["tested_checkout"] or tree(archived["revision"]) != archived["tree"]):
+        raise ValueError("C3 Burgers paired replay source trees differ from their attestations")
+    for revision in (archived["revision"], C3_INDEXED_UNIFORM_BASE):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", revision, "HEAD"], check=False).returncode:
+            raise ValueError(f"C3 Burgers paired replay source is outside the candidate ancestry: {revision}")
 
 
 def check_c3_archive_bindings(indices, rows):
@@ -3450,12 +3521,7 @@ def main(record_raw_types=False):
     (evidence / "kernel-inventory.log").write_text(result.stdout)
     result.check_returncode()
     rows = parse_axioms(result.stdout)
-    c3_burgers = json.loads(read_source("specifications/CONTRACTS-C3-Burgers-checkers-results.json"))
-    for claim in c3_burgers["results"]:
-        for name in claim["planned_declarations"] + claim["existing_crosswalk"]:
-            row = rows[name]
-            if row["kind"] != "theorem" or not row["root"] or row["unsafe"]:
-                raise ValueError(f"C3 shared checker comparison is absent from the trusted inventory: {name}")
+    check_c3_burgers_checker_bindings(rows)
     c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
     c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"
     c4_acceptance = "reviews/CONTRACTS/C4-Acceptance.md"
