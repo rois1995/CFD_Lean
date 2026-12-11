@@ -60,6 +60,15 @@ only in the shared historical checkout. CI compares the independently
 accepted words, exercises the unchanged budget controls, and records the
 exact archive and live binaries.
 
+## Shared proof dependencies
+
+The real Burgers profile now uses the shared uniform update directly in its
+refinement proof. The interval MUSCL proofs unfold the selected implementation
+without invoking the old dispatch lemma. The C3 closure audit checks all three
+proofs for references to the array aliases and dispatch lemma. The
+existing signed types and the original proof sources remain bound to their
+respective revisions.
+
 ## Accepted statement dispositions
 
 - Preserve the original E0 contracts and human sign-off at their original statement and trusted challenge revisions. Record the archive revisions and original raw type digest per migrated declaration. Keep the existing signed references available from the active catalogue as historical evidence.

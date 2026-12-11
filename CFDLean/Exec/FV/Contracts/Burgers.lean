@@ -89,8 +89,8 @@ theorem burgers_profile_eq {N : ℕ} [NeZero N] (dx dt : ℝ) (hdx : 0 < dx) (hd
     (u : ZMod N → ℝ) :
     Array.ofFn (burgersStep dx dt (fun j : Fin N => u j.val)) =
       FV1D.Compatibility.uniformBurgersFirstOrder dx dt (FV1D.samples u) := by
-  have bridge := FV1D.burgers_refines dx dt hdx hdt u _ rfl
-  rw [← FV1D.Compatibility.eulerStepArray_eqGeneric, ← bridge.2, bridge.1]
+  rw [← FV1D.burgers_stepArray_eq_shared,
+    FV1D.burgers_stepArray_refines dx dt hdx hdt u _ rfl]
   apply congrArg Array.ofFn
   funext c
   rw [burgersStep, uniformStep_refines _ ops _ _ _ unitFlux unitSpeed _ _ _ _ (fun _ => rfl),

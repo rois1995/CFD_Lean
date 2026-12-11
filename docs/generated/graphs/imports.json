@@ -10602,6 +10602,13 @@
     },
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "target": "CFDLean.Exec.E1.SharedLimiter",
       "kind": "import",
       "source_layer": "Benchmarks",
@@ -10624,6 +10631,13 @@
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "target": "CFDLean.Exec.E1.SharedStep",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "CFDLean.Exec.FV.Contracts.Burgers",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

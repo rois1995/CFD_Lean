@@ -8,8 +8,10 @@ import CFDLean.Exec.E1.SharedStep
 import CFDLean.Exec.E1.SharedPropagation
 import CFDLean.Exec.E1.SharedSSPRK3
 import CFDLean.Exec.E1.SharedLimiter
+import CFDLean.Exec.E1.SharedIntervalLimiter
 import CFDLean.Exec.E1.RestartSoundness
 import CFDLean.Exec.E1.ShadowBurgers
+import CFDLean.Exec.FV.Contracts.Burgers
 import CFDLean.Exec.FV.Contracts.DyadicEvidence
 import CFDLean.Verification.ContractsBurgersUniform
 import CFDLean.Exec.FV.Contracts.ShadowEvidence
@@ -230,6 +232,14 @@ example (method : FV1D.TimeIntegrator) (dx dt : Float) (u : Array Float) :
     FV1DDriver.observedStep (M := Id) method (fun _ _ => ()) (physics.fe dt) physics.blend u =
       uniformBurgersSchedule method dx dt u :=
   FV1DDriver.burgersPhysics_firstOrder_observed method dx dt u
+
+run_cmd
+  requireIndependent "Shared Burgers profile and MUSCL bindings" [
+    `CFDLean.Exec.FV.Contracts.burgers_profile_eq,
+    `CFDLean.Exec.E1.Interval.auditedStep_fits,
+    `CFDLean.Exec.E1.Interval.sharedMusclStep_eq] [
+    `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk2StepArray, `CFDLean.Exec.ssprk3StepArray,
+    `CFDLean.Exec.FV1D.burgersStep_dispatch]
 
 run_cmd
   requireIndependent "Uniform Burgers FE and autonomous SSP successors" [
