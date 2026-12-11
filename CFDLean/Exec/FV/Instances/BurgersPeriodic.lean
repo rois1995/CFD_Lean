@@ -1,4 +1,4 @@
-import CFDLean.Exec.FV.Periodic1D
+import CFDLean.Exec.FV.IndexedPeriodicFE
 import CFDLean.Exec.FV.TimeCompatibility
 import CFDLean.Exec.FV.Instances.Burgers
 import Init.Omega
@@ -22,6 +22,17 @@ def legacyBurgers : FV.Model α α α :=
 def uniformBurgersFirstOrder (dx dt : α) (u : Array α) : Array α :=
   Array.ofFn (Internal.periodicStep .uniformBurgers (fun _ : Fin u.size => dx) 0 legacyBurgers
     (scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 dt (fun i => u[i]))
+
+private def uniformBurgersFirstOrderIndexed (dx dt : α) (u : Array α) : Array α :=
+  FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin u.size => dx) 0 legacyBurgers
+    (scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 dt (fun i => u[i])
+
+/-- Materialize each transfer once in native code while retaining the reference equation in proofs. -/
+@[csimp] theorem uniformBurgersFirstOrder_compiled :
+    @uniformBurgersFirstOrder = @uniformBurgersFirstOrderIndexed := by
+  funext α inst dx dt u
+  unfold uniformBurgersFirstOrder uniformBurgersFirstOrderIndexed
+  rw [FV.Periodic1D.advanceIndexedArray_eq]
 
 theorem nextOfPrevious {n : Nat} (i : Fin n) : nextIdx (prevIdx i) = i := by
   apply Fin.ext
