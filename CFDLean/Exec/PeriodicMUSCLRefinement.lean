@@ -2,7 +2,7 @@ import CFDLean.Exec.PeriodicMUSCL
 import CFDLean.Schemes.PeriodicScalarMUSCL
 import CFDLean.Time.SSP
 
-/-! Exact-real interpretation of the generated periodic MUSCL and SSP kernels. -/
+/-! Exact-real interpretation of the generated periodic MUSCL kernel. -/
 noncomputable section
 namespace CFDLean.Exec.Mesh2D.PeriodicMUSCL
 
@@ -295,32 +295,6 @@ theorem forwardEuler_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ)
   rw [hv, residual_refine]
   rfl
 
-private theorem read_blend (p q : ℝ) (u v : Values ℝ (N * N)) :
-    read (blend p u q v) = p • read u + q • read v := by
-  funext k
-  simp [read, blend]
-
-theorem ssprk2_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ) (dt : ℝ)
-    (u : Values ℝ (N * N)) :
-    read (ssprk2 mode 1 (realMesh h s) (realSeam h s) a dt u) =
-      Time.SSP.ssprk2 (refStep mode h s (areaVector a) dt) (read u) := by
-  have stepReading (v : Values ℝ (N * N)) :
-      read (forwardEuler mode 1 (realMesh h s) (realSeam h s) a dt v) =
-        refStep mode h s (areaVector a) dt (read v) :=
-    funext (forwardEuler_refine mode h s a dt v)
-  simp only [ssprk2, Time.SSP.ssprk2, read_blend, stepReading, Scalar.half]
-
-theorem ssprk3_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ) (dt : ℝ)
-    (u : Values ℝ (N * N)) :
-    read (ssprk3 mode 1 (realMesh h s) (realSeam h s) a dt u) =
-      Time.SSP.ssprk3 (refStep mode h s (areaVector a) dt) (read u) := by
-  have stepReading (v : Values ℝ (N * N)) :
-      read (forwardEuler mode 1 (realMesh h s) (realSeam h s) a dt v) =
-        refStep mode h s (areaVector a) dt (read v) :=
-    funext (forwardEuler_refine mode h s a dt v)
-  simp only [ssprk3, Time.SSP.ssprk3, read_blend, stepReading, Scalar.third, Scalar.twoThirds,
-    Scalar.threeQuarters, Scalar.quarter]
-
 def amount (h : 2 ≤ N) (s : ℝ) : (PeriodicMesh2D.Cell N → ℝ) →ₗ[ℝ] ℝ where
   toFun u := ∑ k, (PeriodicMesh2D.geometry h s).volume k * u k
   map_add' u v := by
@@ -374,25 +348,5 @@ theorem refStep_ssp_invariants (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : CFDLea
   have hm := refStep_amount mode h s a dt
   exact ⟨⟨Time.SSP.ssprk2_fixed _ _ hc, Time.SSP.ssprk2_linear _ _ hm _⟩,
     ⟨Time.SSP.ssprk3_fixed _ _ hc, Time.SSP.ssprk3_linear _ _ hm _⟩⟩
-
-theorem ssprk2_invariants (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ) (dt K : ℝ)
-    (u : Values ℝ (N * N)) :
-    read (ssprk2 mode 1 (realMesh h s) (realSeam h s) a dt (Vector.replicate (N * N) K)) =
-        (fun _ => K) ∧
-      amount h s (read (ssprk2 mode 1 (realMesh h s) (realSeam h s) a dt u)) = amount h s (read u) := by
-  have hc : read (Vector.replicate (N * N) K) = fun _ => K := by funext k; simp [read]
-  simp only [ssprk2_refine, hc]
-  exact ⟨Time.SSP.ssprk2_fixed _ _ (refStep_constant mode h s (areaVector a) dt K),
-    Time.SSP.ssprk2_linear _ (amount h s) (refStep_amount mode h s (areaVector a) dt) _⟩
-
-theorem ssprk3_invariants (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ) (dt K : ℝ)
-    (u : Values ℝ (N * N)) :
-    read (ssprk3 mode 1 (realMesh h s) (realSeam h s) a dt (Vector.replicate (N * N) K)) =
-        (fun _ => K) ∧
-      amount h s (read (ssprk3 mode 1 (realMesh h s) (realSeam h s) a dt u)) = amount h s (read u) := by
-  have hc : read (Vector.replicate (N * N) K) = fun _ => K := by funext k; simp [read]
-  simp only [ssprk3_refine, hc]
-  exact ⟨Time.SSP.ssprk3_fixed _ _ (refStep_constant mode h s (areaVector a) dt K),
-    Time.SSP.ssprk3_linear _ (amount h s) (refStep_amount mode h s (areaVector a) dt) _⟩
 
 end CFDLean.Exec.Mesh2D.PeriodicMUSCL

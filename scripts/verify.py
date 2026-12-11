@@ -273,7 +273,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "666ce413739456098c364156250ca3e641c7ee6bcdc5b0dfbd77541559f8d3c1"
+RAW_TYPES_SHA256 = "fb711557525c4f1b9350a5afe1e617aab85896e508d547b03cfa4c49a9740ee5"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1332,13 +1332,20 @@ C3_PERIODIC_TRANSFER_SOURCES = {
     "FV2Burgers.lean": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397",
     "FV2Main.lean": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
 }
+C3_PERIODIC_STAGE_BASE = "eaa3dde36d1e3ef6d308fe9cfbbc29c53e20b7f4"
 C3_PERIODIC_FE_SOURCES = {
     "CFDLean/Exec/PeriodicMUSCLRefinement.lean":
-        "014ee197a9e4cb0749829ba87ef0ac3d0705b4c5f0c6b0f4a3a6615539f5ab49",
+        "0427a60b1ecc46280a2043106dfed8ed20f02e76725e509d81611b9295ec589e",
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean":
-        "467164505a8d7675cfa8c79a6dacfcec186e4c527c57b3b9f72314b57a91ada6",
+        "d3eb143e9ede59149083f397f2f27f6b141d705df963d796449b755ea700a8cd",
     "CFDLean/Exec/FV/Indexed2DRefinement.lean":
         "a05d425b16e62c31644ab39e63947013ba3592eefc3dcdf6b1cac9feb4301d25",
+    "CFDLean/Exec/PeriodicBurgers.lean":
+        "477b9bbb4061c666b9b6e9cb6eaf9337b7158a343f562594806d7c5dbdf08230",
+    "CFDLean/Exec/PeriodicBurgersRefinement.lean":
+        "58f6ecfa9f39701babd741f14ac61a4836a80ee7ff403e19e816dd619eaad194",
+    "CFDLean/Exec/PeriodicMUSCL.lean":
+        "fde0f54055961cebe2b427ead31e32bb557bd60e9fce40de7147ea5c00b3ce6a",
 }
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
@@ -1376,6 +1383,13 @@ def fv_materialize_live_match(path, expected, active):
 def c3_periodic_transfer_matches():
     pins = C3_PERIODIC_TRANSFER_SOURCES | C3_PERIODIC_FE_SOURCES
     return all(hashlib.sha256(read_source(path)).hexdigest() == digest for path, digest in pins.items())
+
+
+def c3_pre_periodic_stage_successors(path, active):
+    if (path in {"CFDLean/Exec/PeriodicMUSCL.lean", "CFDLean/Exec/PeriodicMUSCLRefinement.lean"}
+            and hashlib.sha256(active).hexdigest() == C3_PERIODIC_FE_SOURCES[path]):
+        return git_blob(C3_PERIODIC_STAGE_BASE, path)
+    return active
 
 
 def check_u2_driver_pins():
@@ -2704,14 +2718,31 @@ def c3_historical_types():
     if retired in types:
         raise ValueError("C3 projected Burgers historical theorem is still in the active raw type ledger")
     types[retired] = historical
+    stages = c3_periodic_stage_record()
+    original = json.loads(git_blob(stages["archive_revision"], RAW_TYPES))["theorems"]
+    for binding in stages["bindings"]:
+        if not binding["retired"]:
+            continue
+        name = binding["archived_declaration"]
+        entry = original[name]
+        if name in types or hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
+            raise ValueError(f"Periodic stage raw type differs from its historical binding: {name}")
+        types[name] = entry
     return types
 
 
-def check_c3_periodic_stage_dispositions(rows):
-    source = read_source("specifications/CONTRACTS-C3-periodic-stage-dispositions.json")
-    if hashlib.sha256(source).hexdigest() != "19da0b2f71565dc088166468f63c37f9c37d0a4ef1880a4ea0b4e008fcfab8d3":
+C3_PERIODIC_STAGE_DISPOSITIONS = "specifications/CONTRACTS-C3-periodic-stage-dispositions.json"
+
+
+def c3_periodic_stage_record():
+    source = read_source(C3_PERIODIC_STAGE_DISPOSITIONS)
+    if hashlib.sha256(source).hexdigest() != "5f50dfbe9067ec38e3707ca1c8a70fe3ff5784745d924a42aa22b49da2bf1186":
         raise ValueError("C3 periodic stage disposition differs from the frozen claims")
-    record = json.loads(source)
+    return json.loads(source)
+
+
+def check_c3_periodic_stage_dispositions(rows):
+    record = c3_periodic_stage_record()
     revision = record["archive_revision"]
     tree = subprocess.check_output(["git", "rev-parse", f"{revision}^{{tree}}"], text=True).strip()
     if tree != record["archive_tree"]:
@@ -2720,9 +2751,14 @@ def check_c3_periodic_stage_dispositions(rows):
     result_maps = {path: {claim["id"]: claim["declarations"]
                          for claim in json.loads(git_blob(revision, path))["results"]}
                    for path in {binding["result_map"] for binding in record["bindings"]}}
+    archived_rows = {}
     for binding in record["bindings"]:
         name = binding["archived_declaration"]
         archived = historical[name]
+        if binding["retired"]:
+            if name in rows or name in archived_rows:
+                raise ValueError(f"Retired periodic stage theorem is live or archived twice: {name}")
+            archived_rows[name] = archived
         live = rows[binding["shared_successor"]]
         if (name not in result_maps[binding["result_map"]][binding["id"]]
                 or archived["kind"] != "theorem" or not archived["root"] or archived["unsafe"]
@@ -2732,6 +2768,18 @@ def check_c3_periodic_stage_dispositions(rows):
         if (live["kind"] != "theorem" or not live["root"] or live["unsafe"]
                 or live["raw_type"] is None or not set(live["axioms"]) <= ALLOWED):
             raise ValueError(f"C3 periodic stage successor failed the trust check: {binding['shared_successor']}")
+    return archived_rows
+
+
+def retire_c3_periodic_catalog_entries(indices):
+    for binding in c3_periodic_stage_record()["bindings"]:
+        if not binding["retired"]:
+            continue
+        name = binding["archived_declaration"]
+        matches = [index for index in indices.values() if name in index]
+        if len(matches) != 1 or matches[0][name][1] != binding["id"]:
+            raise ValueError(f"Historical periodic stage theorem has no unique catalog binding: {name}")
+        del matches[0][name]
 
 
 def check_c3_burgers_checker_bindings(rows):
@@ -3639,7 +3687,7 @@ def main(record_raw_types=False):
     result.check_returncode()
     rows = parse_axioms(result.stdout)
     check_c3_burgers_checker_bindings(rows)
-    check_c3_periodic_stage_dispositions(rows)
+    archived_periodic_rows = check_c3_periodic_stage_dispositions(rows)
     c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
     c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"
     c4_acceptance = "reviews/CONTRACTS/C4-Acceptance.md"
@@ -4107,11 +4155,12 @@ def main(record_raw_types=False):
                     if baseline != git_blob("1cc3a42f38a24d7f77d655106a185441ac805ace", path):
                         raise ValueError("MD-BURGERS-2D historical driver differs from the shared E1E baseline")
                     baseline = active_u1_driver[path]
-                if fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, read_source(path))) != baseline:
+                active = c3_pre_periodic_stage_successors(path, read_source(path))
+                if fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, active)) != baseline:
                     raise ValueError(f"MD-BURGERS-2D inherited source differs from its pin: {path}")
             for result in results:
                 for name in result["declarations"]:
-                    entry = rows[name]
+                    entry = archived_periodic_rows[name] if name in archived_periodic_rows else rows[name]
                     if "✝" in entry["type"] or "_private." in json.dumps(entry["raw_type"]):
                         raise ValueError(f"MD-BURGERS-2D binding exposes a private definition: {name}")
         if milestone == "MD-MUSCL-X":
@@ -4225,6 +4274,7 @@ def main(record_raw_types=False):
     fv_indices["U5-generic-interval"] = u5_generic_catalog_index()
     fv_indices["E1E-shared"] = e1e_shared_catalog_index()
     check_c3_archive_bindings(fv_indices, rows)
+    retire_c3_periodic_catalog_entries(fv_indices)
     fv_indices["C3-uniform"] = c3_uniform_refinement_index(rows)
     check_u3_e1m_rational_sign(rows)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())

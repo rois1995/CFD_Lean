@@ -27,3 +27,16 @@ The [stage archive disposition](CONTRACTS-C3-periodic-stage-dispositions.json)
 pins the original MD and KU2 declarations and their exact types. Its shared
 successors are subject to the trust and transitive dependency checks before
 the corresponding historical entry points can be removed.
+
+## Candidate retirement
+
+The active periodic drivers use the shared tableaux. The candidate removes
+the six previous executable stage entry points and archives the 13 theorem
+bindings that name them. Their original types and result IDs remain in the
+stage disposition and the immutable checkout. The real Forward Euler and
+reconstruction witnesses continue to support the corresponding live stages.
+
+The live-stage observation program uses the normal driver. The paired
+compiled replay evaluates the historical stage entry points at the pinned
+archive and compares every recorded word. The rational oracle controls run
+on the shared schedule with the same expected results.

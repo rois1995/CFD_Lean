@@ -10840,7 +10840,7 @@
     },
     {
       "source": "benchmarks.ReviewCases.PeriodicBurgers",
-      "target": "CFDLean.Exec.PeriodicBurgers",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

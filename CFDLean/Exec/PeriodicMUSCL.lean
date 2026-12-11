@@ -1,6 +1,6 @@
 import CFDLean.Exec.PeriodicMeshSeam
 
-/-! Indexed scalar reconstruction and Shu–Osher composition on a generated periodic mesh. -/
+/-! Indexed scalar reconstruction on a generated periodic mesh. -/
 namespace CFDLean.Exec.Mesh2D.PeriodicMUSCL
 
 open CFDLean.PeriodicMesh2D
@@ -107,16 +107,5 @@ def forwardEuler (mode : Mode) (one : α) (m : Grid α N) (seam : Periodic.SeamD
 
 def blend {n : ℕ} (a : α) (u : Values α n) (b : α) (v : Values α n) : Values α n :=
   Vector.ofFn fun i => a * u[i] + b * v[i]
-
-def ssprk2 (mode : Mode) (one : α) (m : Grid α N) (seam : Periodic.SeamData α N)
-    (a : Area α) (dt : α) (u : Values α (N * N)) : Values α (N * N) :=
-  let E := forwardEuler mode one m seam a dt
-  blend Scalar.half u Scalar.half (E (E u))
-
-def ssprk3 (mode : Mode) (one : α) (m : Grid α N) (seam : Periodic.SeamData α N)
-    (a : Area α) (dt : α) (u : Values α (N * N)) : Values α (N * N) :=
-  let E := forwardEuler mode one m seam a dt
-  let w := blend Scalar.threeQuarters u Scalar.quarter (E (E u))
-  blend Scalar.third u Scalar.twoThirds (E w)
 
 end CFDLean.Exec.Mesh2D.PeriodicMUSCL

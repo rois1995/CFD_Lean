@@ -44,25 +44,7 @@ def forwardEulerWith (mesh : Grid α N) (seam : Periodic.SeamData α N) (φ : Va
     (dt : α) (u : Values α (N * N)) : Values α (N * N) :=
   advance mesh (· * ·) dt u (scatterInterior mesh (transfersWith mesh seam φ u))
 
-def ssprk2With {n : ℕ} (euler : Values α n → Values α n) (u : Values α n) : Values α n :=
-  FV.runTableau (M := Id) (FV.ssprk2Tableau (0 : α)) (T := Unit) (fun _ _ _ => ())
-    (fun _ _ _ => euler) (fun _ => blend) () () u
-
-def ssprk3With {n : ℕ} (euler : Values α n → Values α n) (u : Values α n) : Values α n :=
-  FV.runTableau (M := Id) (FV.ssprk3Tableau (0 : α)) (T := Unit) (fun _ _ _ => ())
-    (fun _ _ _ => euler) (fun _ => blend) () () u
-
 variable [LT α] [DecidableLT α]
-
-theorem advection_ssprk2_eq (mode : Mode) (one : α) (mesh : Grid α N)
-    (seam : Periodic.SeamData α N) [LE α] [DecidableLE α] (a : Area α) (dt : α) (u : Values α (N * N)) :
-    PeriodicMUSCL.ssprk2 mode one mesh seam a dt u =
-      ssprk2With (PeriodicMUSCL.forwardEuler mode one mesh seam a dt) u := rfl
-
-theorem advection_ssprk3_eq (mode : Mode) (one : α) (mesh : Grid α N)
-    (seam : Periodic.SeamData α N) [LE α] [DecidableLE α] (a : Area α) (dt : α) (u : Values α (N * N)) :
-    PeriodicMUSCL.ssprk3 mode one mesh seam a dt u =
-      ssprk3With (PeriodicMUSCL.forwardEuler mode one mesh seam a dt) u := rfl
 
 def stageDissipations (mode : Mode) (one : α) (mesh : Grid α N)
     (seam : Periodic.SeamData α N) (u : Values α (N * N)) :
@@ -99,13 +81,5 @@ def residual (mode : Mode) (one : α) (mesh : Grid α N) (seam : Periodic.SeamDa
 def forwardEuler (mode : Mode) (one : α) (mesh : Grid α N) (seam : Periodic.SeamData α N)
     (dt : α) (u : Values α (N * N)) : Values α (N * N) :=
   advance mesh (· * ·) dt u (residual mode one mesh seam u)
-
-def ssprk2 (mode : Mode) (one : α) (mesh : Grid α N) (seam : Periodic.SeamData α N)
-    (dt : α) (u : Values α (N * N)) : Values α (N * N) :=
-  ssprk2With (forwardEuler mode one mesh seam dt) u
-
-def ssprk3 (mode : Mode) (one : α) (mesh : Grid α N) (seam : Periodic.SeamData α N)
-    (dt : α) (u : Values α (N * N)) : Values α (N * N) :=
-  ssprk3With (forwardEuler mode one mesh seam dt) u
 
 end CFDLean.Exec.Mesh2D.PeriodicBurgers

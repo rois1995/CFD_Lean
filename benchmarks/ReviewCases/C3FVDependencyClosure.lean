@@ -82,6 +82,17 @@ run_cmd do
     if env.contains profile then
       throwError "Retired arithmetic profile or binding remains in the active package: {profile}"
 
+run_cmd do
+  let env ← getEnv
+  for entryPoint in [`CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2,
+      `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3,
+      `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2,
+      `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3,
+      `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With,
+      `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With] do
+    if env.contains entryPoint then
+      throwError "Retired periodic SSP entry point remains in the active package: {entryPoint}"
+
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do
   let env ← getEnv

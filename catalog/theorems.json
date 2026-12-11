@@ -9731,58 +9731,6 @@
       "source": "references/MD-muscl-exec.md"
     },
     {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_refine",
-      "id": "MD-MUSCL-X-S",
-      "milestone": "MD-MUSCL-X",
-      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Reading the indexed SSPRK2 result gives the existing real SSPRK2 map.",
-      "source": "references/MD-muscl-exec.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_refine",
-      "id": "MD-MUSCL-X-S",
-      "milestone": "MD-MUSCL-X",
-      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Reading the indexed SSPRK3 result gives the existing real SSPRK3 map.",
-      "source": "references/MD-muscl-exec.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2_invariants",
-      "id": "MD-MUSCL-X-S",
-      "milestone": "MD-MUSCL-X",
-      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The exact-real indexed SSPRK2 map preserves constants and scalar amount.",
-      "source": "references/MD-muscl-exec.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3_invariants",
-      "id": "MD-MUSCL-X-S",
-      "milestone": "MD-MUSCL-X",
-      "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The exact-real indexed SSPRK3 map preserves constants and scalar amount.",
-      "source": "references/MD-muscl-exec.md"
-    },
-    {
       "name": "CFDLean.Exec.FV1D.eulerMusclCell_refines",
       "id": "U-L1",
       "milestone": "FV1D-U",
@@ -10823,19 +10771,6 @@
       "source": "references/MD-burgers-2d.md"
     },
     {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.sspWith_zero",
-      "id": "MD-BURGERS-2D-Z",
-      "milestone": "MD-BURGERS-2D",
-      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Explicit zero reconstruction factors recover first order.",
-      "source": "references/MD-burgers-2d.md"
-    },
-    {
       "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine",
       "id": "MD-BURGERS-2D-E",
       "milestone": "MD-BURGERS-2D",
@@ -10898,32 +10833,6 @@
         "FVM"
       ],
       "summary": "Pointwise indexed and exact-real correspondence.",
-      "source": "references/MD-burgers-2d.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2_refine",
-      "id": "MD-BURGERS-2D-S",
-      "milestone": "MD-BURGERS-2D",
-      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Exact-real Shu–Osher refinement of the indexed SSP maps.",
-      "source": "references/MD-burgers-2d.md"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3_refine",
-      "id": "MD-BURGERS-2D-S",
-      "milestone": "MD-BURGERS-2D",
-      "module": "CFDLean.Exec.PeriodicBurgersRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Exact-real Shu–Osher refinement of the indexed SSP maps.",
       "source": "references/MD-burgers-2d.md"
     },
     {
@@ -11291,32 +11200,6 @@
       "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
     },
     {
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionSSPRK2_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared SSPRK2 tableau agrees with the legacy periodic advection schedule.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.advectionSSPRK3_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared SSPRK3 tableau agrees with the legacy periodic advection schedule.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
       "name": "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_eqGeneric",
       "id": "KU2-E",
       "milestone": "KU2",
@@ -11327,32 +11210,6 @@
         "FVM"
       ],
       "summary": "The shared periodic Burgers FE step equals the legacy step.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK2_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared SSPRK2 tableau agrees with the legacy periodic Burgers schedule.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK3_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared SSPRK3 tableau agrees with the legacy periodic Burgers schedule.",
       "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
     },
     {
@@ -11379,32 +11236,6 @@
         "FVM"
       ],
       "summary": "The shared Burgers FE update agrees with the supplied-factor legacy step.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK2With_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "A fixed supplied Burgers factor field gives the legacy SSPRK2 update.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersSSPRK3With_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "A fixed supplied Burgers factor field gives the legacy SSPRK3 update.",
       "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
     },
     {
