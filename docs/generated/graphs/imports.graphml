@@ -2006,6 +2006,12 @@
       <data key="node_module">CFDLean.Verification.ContractsDyadic</data>
       <data key="node_path">CFDLean/Verification/ContractsDyadic.lean</data>
     </node>
+    <node id="CFDLean.Verification.ContractsFluxControl">
+      <data key="node_label">CFDLean.Verification.ContractsFluxControl</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsFluxControl</data>
+      <data key="node_path">CFDLean/Verification/ContractsFluxControl.lean</data>
+    </node>
     <node id="CFDLean.Verification.ContractsGeometry">
       <data key="node_label">CFDLean.Verification.ContractsGeometry</data>
       <data key="node_layer">Verification</data>
@@ -2017,6 +2023,12 @@
       <data key="node_layer">Verification</data>
       <data key="node_module">CFDLean.Verification.ContractsGeometryPeriodic</data>
       <data key="node_path">CFDLean/Verification/ContractsGeometryPeriodic.lean</data>
+    </node>
+    <node id="CFDLean.Verification.ContractsMultiBlock">
+      <data key="node_label">CFDLean.Verification.ContractsMultiBlock</data>
+      <data key="node_layer">Verification</data>
+      <data key="node_module">CFDLean.Verification.ContractsMultiBlock</data>
+      <data key="node_path">CFDLean/Verification/ContractsMultiBlock.lean</data>
     </node>
     <node id="CFDLean.Verification.ContractsRun">
       <data key="node_label">CFDLean.Verification.ContractsRun</data>
@@ -5923,6 +5935,16 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Verification.ContractsFluxControl" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsFluxControl" target="CFDLean.Exec.FV.Instances.Advection">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Verification.ContractsGeometry" target="CFDLean.Exec.E1.ExactStep">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -5949,6 +5971,21 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Verification.ContractsGeometryPeriodic" target="CFDLean.Exec.FV.Contracts.Periodic2DBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsMultiBlock" target="CFDLean.Exec.E1.ExactStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsMultiBlock" target="CFDLean.Exec.E1.Limiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Verification.ContractsMultiBlock" target="CFDLean.Exec.E1.SharedIntervalLimiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -7618,12 +7655,22 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsFluxControl">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.ContractsGeometry">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.ContractsGeometryPeriodic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Verification</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="KernelAudit" target="CFDLean.Verification.ContractsMultiBlock">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
