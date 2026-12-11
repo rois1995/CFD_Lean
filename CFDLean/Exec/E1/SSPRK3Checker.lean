@@ -1,4 +1,5 @@
 import CFDLean.Exec.E1.PropagationChecker
+import CFDLean.Exec.FV.IndexedPeriodicFE
 import CFDLean.Exec.FV.SSPRK3Slots
 
 namespace CFDLean.Exec.E1.SSPRK3
@@ -34,6 +35,26 @@ def observe (dx dt : Float) (old : Array Float) (budget : Budgets) : Step :=
   -- The autonomous actions ignore the tableau's time coefficients.
   let slots := FV.ssprk3Slots (0 : Float) (uniformBurgersFirstOrder dx dt) axpby old
   ⟨dt, slots[0], slots[1], slots[2], slots[3], slots[4], budget⟩
+
+private def indexedFirstOrder (dx dt : Float) (old : Array Float) : Array Float :=
+  FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin old.size => dx) 0 legacyBurgers
+    (FV.scalarComponents Float) FV.firstOrder (fun i => #[i]) Scalar.half 0 dt (fun i => old[i])
+
+private theorem indexedFirstOrder_eq (dx dt : Float) (old : Array Float) :
+    indexedFirstOrder dx dt old = uniformBurgersFirstOrder dx dt old := by
+  unfold indexedFirstOrder uniformBurgersFirstOrder
+  rw [FV.Periodic1D.advanceIndexedArray_eq]
+
+private def observeIndexed (dx dt : Float) (old : Array Float) (budget : Budgets) : Step :=
+  let slots := FV.ssprk3Slots (0 : Float) (indexedFirstOrder dx dt) axpby old
+  ⟨dt, slots[0], slots[1], slots[2], slots[3], slots[4], budget⟩
+
+/-- Assemble the indexed transfers once per stage in the native restart and SSPRK3 observers. -/
+@[csimp] theorem observe_compiled : @observe = @observeIndexed := by
+  funext dx dt old budget
+  have step : indexedFirstOrder dx dt = uniformBurgersFirstOrder dx dt :=
+    funext (indexedFirstOrder_eq dx dt)
+  simp only [observe, observeIndexed, step]
 
 theorem observe_output (dx dt : Float) (old : Array Float) (b : Budgets) :
     (observe dx dt old b).output = ssprk3StepArray dx dt old := by
