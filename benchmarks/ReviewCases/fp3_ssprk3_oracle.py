@@ -130,6 +130,7 @@ def check_observations(result, *, issued=False, external=False):
         prefixes = method["prefixes"]
         require(len(prefixes) == STEPS + 1 and prefixes[0]["prefix"] == 0
                 and Q(prefixes[0]["weighted_l1_upper_bound"]) == 0, "SSPRK3 zero prefix")
+    exact_errors = ["0"]
     for k, (saved, words) in enumerate(zip(replay["steps"], expected["words"], strict=True), 1):
         require(saved["prefix"] == k and saved["input_words"] == old_words
                 and list(map(int, saved["output_words"])) == words[-1], "saved SSPRK3 callback binding")
@@ -149,6 +150,7 @@ def check_observations(result, *, issued=False, external=False):
         require(l1(out, exact_step("ssprk3", DX, DT, old)) <= len(old) * budget, "FP3 local weighted bound")
         exact = exact_step("ssprk3", DX, DT, exact)
         error = DX * l1(out, exact)
+        exact_errors.append(str(error))
         require(dyadic["prefixes"][k]["prefix"] == shadow["prefixes"][k]["prefix"] == k, "reported prefix")
         require(error <= k * len(old) * DX * budget
                 and error <= Q(dyadic["prefixes"][k]["weighted_l1_upper_bound"])
@@ -156,7 +158,8 @@ def check_observations(result, *, issued=False, external=False):
         if issued:
             require(error <= apriori_bounds[k], f"FP3 a priori bound missed exact error at prefix {k}")
         old_words = saved["output_words"]
-    return {"fp3_common_ssprk3_prefixes": STEPS + 1, "negative_controls": True}
+    return {"fp3_common_ssprk3_prefixes": STEPS + 1, "negative_controls": True,
+            "exact_weighted_l1_by_prefix": exact_errors}
 
 
 if __name__ == "__main__":

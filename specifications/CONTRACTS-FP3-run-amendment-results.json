@@ -116,6 +116,7 @@
     "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean": "f71141eeccdf51764b676e7bc536f3436366c5591b491a9138832734d53de765",
     "fp/Challenges/FP3Run.lean": "d27ec60d6fd31605bcaac90a8cff2fd0f6edb03218233c1e0147d237f2d05839",
     "fp/comparator/FP3-run.json": "c5b71c0cb87ccaad671ba4f6b596763869a76ec168d315e9c2f14683b25f9fcb",
-    "benchmarks/ReviewCases/fp3_run_native_replay.py": "9fa486463c1c2d281954feeaf0fbb38bd436f6aac9edb919fc431b1cfcd17c03"
+    "benchmarks/ReviewCases/fp3_run_native_replay.py": "28b5067a6a0deb941a7903103415e20300d57c0aef5531ec59bc77b7ca77c756",
+    "benchmarks/ReviewCases/fp3_ssprk3_oracle.py": "d50b2db55d5b6ce3a558d3890bef723d3dac7e386e0db7d24d54f84764fdd445"
   }
 }

@@ -60,6 +60,8 @@ def replay(executable, revision, scientific_revision, toolchain, work):
         "error_budget": str(STEPS * per_step),
     }
     cases = []
+    outcomes = {}
+    common_reports = {}
 
     def invoke(case, methods, installed=(), stage_stop=None):
         case_dir = Path(tempfile.mkdtemp(prefix="case-", dir=work))
@@ -93,6 +95,7 @@ def replay(executable, revision, scientific_revision, toolchain, work):
         if prefix is not None:
             require(row["first_rejection"] == prefix and row["prefixes"] == [], f"{name}: {row}")
         cases.append(name)
+        outcomes[name] = row
         return row
 
     case = fixture("ssprk3")
@@ -129,7 +132,11 @@ def replay(executable, revision, scientific_revision, toolchain, work):
         require(accepted["native_qualification"] == qualification, "SSPRK3 record digest")
         actual_coefficients = tuple(f"{int(value):016x}" for value in report["replay"]["blend_coefficient_words"])
         require(actual_coefficients == COEFF_WORDS, "compiled coefficient words")
-        check_observations(report, issued=True, external=external)
+        checked = check_observations(report, issued=True, external=external)
+        common_reports["external" if external else "internal"] = {
+            "request_sha256": report["request_sha256"], "replay": report["replay"],
+            "results": report["results"], "oracle": checked,
+        }
 
     changed = fixture("ssprk3")
     initial_expression = changed["initial_condition"]["u"]
@@ -159,11 +166,14 @@ def replay(executable, revision, scientific_revision, toolchain, work):
                     u="if x < 0.25 then 1 else if x < 0.5 then -1 else if x < 0.75 then 1 else -1")
     stop["time"]["cfl_max"] = 1.2
     invoke(stop, only_prior, (ssprk3_dir,), stage_stop=b"step 1 stage 2 cell 0: CFL stop")
-    cases.append("later stage CFL rejection issues no manifest")
+    cfl_case = "later stage CFL rejection issues no manifest"
+    cases.append(cfl_case)
+    outcomes[cfl_case] = {"exit_status": 2, "manifest_written": False}
 
     return {"executable_sha256": executable_hash, "scientific_revision": scientific_revision,
             "qualification_sha256": qualification, "compiled_coefficient_words": list(COEFF_WORDS),
-            "controls": cases}
+            "fixture_qualification": fp3_record, "controls": cases, "outcomes": outcomes,
+            "common_ssprk3": common_reports}
 
 
 if __name__ == "__main__":

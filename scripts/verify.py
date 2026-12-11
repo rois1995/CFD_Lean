@@ -3147,6 +3147,7 @@ def check_fp3_run_candidate():
         "fp/Challenges/FP3Run.lean",
         "fp/comparator/FP3-run.json",
         "benchmarks/ReviewCases/fp3_run_native_replay.py",
+        "benchmarks/ReviewCases/fp3_ssprk3_oracle.py",
     }
     candidate = ledger["candidate_sources_sha256"]
     if set(candidate) != sources:

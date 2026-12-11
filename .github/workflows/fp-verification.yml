@@ -177,7 +177,13 @@ jobs:
             lean --version
             sha256sum lean-toolchain lake-manifest.json
           } > "$RUNNER_TEMP/fp3-native/source.txt"
-          lake build --wfail fv1d
+          {
+            uname -sm
+            "$(lean --print-prefix)/bin/clang" --version
+          } > "$RUNNER_TEMP/fp3-native/compiler.txt"
+          lake -v build --wfail fv1d 2>&1 | tee "$RUNNER_TEMP/fp3-native-build.log"
+          grep -F -- '-ffp-contract=off' "$RUNNER_TEMP/fp3-native-build.log" | grep -F -- '-fno-fast-math' \
+            > "$RUNNER_TEMP/fp3-native/compiler-commands.txt"
           python3 benchmarks/ReviewCases/fp3_run_native_replay.py \
             .lake/build/bin/fv1d "$revision" "$revision" "$(lean --print-prefix)" \
             > "$RUNNER_TEMP/fp3-native/replay.json"
