@@ -4245,7 +4245,9 @@ open CFDLean.Exec.FV.Contracts.Certification
         "current_type": rows[name]["type"]
     } for name in promised}, indent=2) + "\n")
     (evidence / "bindings-diff.patch").write_bytes(subprocess.check_output(
-        ["git", "diff", ACCEPTED_BASELINE, "--", "specifications/M2-results.json", "specifications/M3-results.json", "specifications/M4-results.json", "specifications/M5-results.json"]))
+        ["git", "diff", "--full-index", ACCEPTED_BASELINE, "--",
+         "specifications/M2-results.json", "specifications/M3-results.json",
+         "specifications/M4-results.json", "specifications/M5-results.json"]))
     with (evidence / "statement-checks.log").open("w") as log:
         subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "StatementChecks.lean"],
                        env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
