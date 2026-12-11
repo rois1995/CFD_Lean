@@ -399,7 +399,7 @@ C3_REMAINING_1D_SOURCES = {
     "CFDLean/Exec/UnifiedBurgersRefinement.lean":
         "86819b5cc737377f2e858c69ee4da24446ba9173da040c691aaccf64265fe622",
     "CFDLean/Exec/UnifiedMUSCL.lean":
-        "10f587b8248e634441ad5c138080cbfb54f1e084a1a18ce1a8e9c90b763968ff",
+        "fa44f82d3965db17c45a129bb0bd9e2060462ace2082be3698609b832155fb3e",
     "CFDLean/Exec/UnifiedMUSCLRefinement.lean":
         "d9c3c50f619d486641c987e7f6e3052df9949cceb32ff763fdbb0e9527af2cbb",
     "CFDLean/Exec/WenoRefinement.lean":
