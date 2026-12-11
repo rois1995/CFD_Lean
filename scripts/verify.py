@@ -390,7 +390,6 @@ C3_E1_LIVE_SOURCES = {
 }
 
 
-
 C3_BURGERS_CONSUMER_BASE = "52d0b9388c57db8d393b10aaf178cafb6bd621e9"
 C3_BURGERS_CONSUMER_SOURCES = {
     "CFDLean/Exec/E1/IntervalLimiter.lean":
@@ -400,7 +399,7 @@ C3_BURGERS_CONSUMER_SOURCES = {
     "CFDLean/Exec/FV/Contracts/Burgers.lean":
         "02dc304a98f34c411231ab2ccc7f4f520525fdf30323354d62a9541ae35638dd",
     "CFDLean/Exec/FV1DRefinement.lean":
-        "ad4675949328aa7ecf9665e5457f4b6d800e5755464be75c3c23f4617b983a82",
+        "560c5814ed9d44bac42757a73aaf6a893759c7316a0b5ed98439f638b0f31cf5",
     "benchmarks/ReviewCases/C3FVDependencyClosure.lean":
         "68d58ff42c20bd9873604fc7bc0cb861b740c627b88345c8ce6446b5b293a08b",
 }
@@ -3713,7 +3712,7 @@ def check_u5_e1im_source_scope():
         b"import CFDLean.Exec.E1.SharedLimiter\nimport CFDLean.Exec.E1.BurgersIntervalRelation\n", 1
     ).replace(b"open CFDLean.Exec CFDLean.Exec.FV1D.Compatibility",
               b"open CFDLean.Exec CFDLean.Exec.FV CFDLean.Exec.FV1D.Compatibility", 1)
-    if not read_source(shared).startswith(expected):
+    if not c3_pre_burgers_consumer_proofs(shared, read_source(shared)).startswith(expected):
         raise ValueError("U5 E1I-M changed the limiter preamble outside the approved imports")
 
 
@@ -4033,6 +4032,8 @@ def check_fp3_run_candidate():
 
 
 def main(record_raw_types=False):
+    subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                    C3_BURGERS_CONSUMER_BASE, "HEAD"], check=True)
     check_c3_remaining_1d_sources()
     check_c3_obsolete_profile_sources()
     check_c3_shared_gather_sources()

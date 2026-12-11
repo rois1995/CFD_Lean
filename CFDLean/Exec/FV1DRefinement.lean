@@ -66,9 +66,9 @@ private theorem euler_model (γ : ℝ) :
 /-- The uniform array interface uses the same real Burgers cell update as the shared operator. -/
 theorem burgers_stepArray_eq_shared (dx dt : ℝ) (old : Array ℝ) :
     stepArray burgers (1/2) dx dt old = Compatibility.uniformBurgersFirstOrder dx dt old := by
-  apply Array.ext (by simp [Compatibility.uniformBurgersFirstOrder])
+  apply Array.ext (by simp)
   intro j hj he
-  have inRange : j < old.size := by simpa [Compatibility.uniformBurgersFirstOrder] using he
+  have inRange : j < old.size := by simpa using he
   have cell := Compatibility.uniformBurgersFirstOrder_apply dx dt old ⟨j, inRange⟩
   change (Compatibility.uniformBurgersFirstOrder dx dt old)[j]'he = _ at cell
   rw [cell]
