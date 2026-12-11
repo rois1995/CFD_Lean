@@ -201,5 +201,59 @@
       "kind": "definition",
       "type_sha256": "f3ad35b6db1afbf0da9ac8142ffebf1e4e1691537b01dfbbb0e606fab2965923"
     }
+  },
+  "uniform_array_archive_replay": {
+    "head": "6d4258eb2036c65a599e39e47301e0b34ab890bc",
+    "tested_checkout": "2bdf033fdb507b7876e6edc18e97f41ed2672541",
+    "tested_tree": "e7929fe9f3bf494b56b4be718326e7ab33bfff31",
+    "run": 48696431953,
+    "job": 149684681317,
+    "artifact": 16480623907,
+    "artifact_sha256": "sha256:669b1083eedbc9c9d1a719a16ee927aab0900f4f597c19832a15bc13ede9237f",
+    "provenance": {
+      "archive": {
+        "executables": {
+          "e1DirectIntervalReplay": "d1fc2acebeb90cadb30bb731eb9f6311d96d21426b5ddf1f57e67dc712093c3d",
+          "e1IntervalReplay": "789dfadda8ff09b1d91a226841f624d1fab51e01f69ae2d8d78a2ec8e3476451",
+          "e1NativeReplay": "566ceac599672a970c13524028054de296f933b10ed1f28e3eed280261c0762e",
+          "e1SSPRK3Replay": "6c2bb742abc54e2394d3a8ca475e97acb47e6d952c59ef587fb57a61e522539c",
+          "e1ShadowBurgersReplay": "e80f38f0693770db64f53177ea6112fcb1a318b873fc97c856f8089d9883203b",
+          "e1SharedIntervalReplay": "6d3e85ea3faeaffbbec0746aef242b41d2dbfbcb041149a1f0a1cd97f1174d92",
+          "e1SharedPropagationReplay": "14d471b2d58922ec241f0109020add74514cd695d036596bb94dfca6727ce0de",
+          "e1SharedReplay": "47bb3d771cfdb6221585f239b5f529a28b6dc5c457af187f0e3d675c7c62aaf0",
+          "e1SharedSSPRK3Replay": "7827b0e1e14e81dd6ccd597ef0d198905b79e8f9e3f625b02719c6521fcad749"
+        },
+        "lake_manifest_sha256": "08dde1bf0521d4b49e686c20f1310f113b231ff26b985c60a0b52c9a4f645a3a",
+        "lean_toolchain_sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+        "revision": "ff92cd9e905451a08dec6e4baefcd24bdb298c78",
+        "tree": "66b651a5590c067c1c6b1a9584a7de70b10f9f9e"
+      },
+      "archived_ssprk3_sha256": "0ed80a6b31755e12e1231c2a540521dac74d99465a334ac741f38f7b253526a7",
+      "external_centers_sha256": "ef253b30f2b4ff7c7f78dda8dccf002d53f2270b9d12c6ae5b975ed437bf648a",
+      "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "live": {
+        "executables": {
+          "e1DirectIntervalReplay": "5f89d80f8bbee69fd6a930125a1447773a666ded4de91a8582328cec9b259aa9",
+          "e1ShadowBurgersReplay": "fc7ebe35833db450fc2ff78ae82f21bd1398a759cfdc18840777541e399d3d79",
+          "e1SharedIntervalReplay": "49672b6012962cedeea23349e1b5843400c2f15f9e5e7d546bc27e2e72160827",
+          "e1SharedPropagationReplay": "87dcd1087436c778fab862e0b059c7806e2753cb357beca1f259fcceada4913b",
+          "e1SharedReplay": "d882d5f4cf1d756c537dac09410b3a710a0a1cd0c2ef6281ea0dff3c23f0fed8",
+          "e1SharedSSPRK3Replay": "4b8e53b8062b7a1267ade398707ca785437a57b601cc9e73dc0937daddded633"
+        },
+        "lake_manifest_sha256": "08dde1bf0521d4b49e686c20f1310f113b231ff26b985c60a0b52c9a4f645a3a",
+        "lean_toolchain_sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+        "revision": "2bdf033fdb507b7876e6edc18e97f41ed2672541",
+        "tree": "e7929fe9f3bf494b56b4be718326e7ab33bfff31"
+      },
+      "observations_sha256": "44f3a5487e5a24cd4e78f03cf26cdd2c4495575402e33e2ce0e5d2413562ea41"
+    },
+    "targets": [
+      "e1DirectIntervalReplay",
+      "e1ShadowBurgersReplay",
+      "e1SharedIntervalReplay",
+      "e1SharedPropagationReplay",
+      "e1SharedReplay",
+      "e1SharedSSPRK3Replay"
+    ]
   }
 }

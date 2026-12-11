@@ -2632,6 +2632,13 @@ def check_c3_burgers_checker_bindings(rows):
     if tree(replay["integrated_revision"]) != replay["tested_tree"]:
         raise ValueError("C3 Burgers FE replay tree differs from the integrated tree")
 
+    paired = record["uniform_array_archive_replay"]
+    if digest(json.dumps(paired, sort_keys=True, separators=(",", ":"))) != "4c608b3ce6b8c58f6a90f62f28ca21485bb209356d32d348a6e7b7cd92bde1f9":
+        raise ValueError("C3 Burgers paired replay metadata differs from the attested GitHub artifact")
+    if (tree(paired["head"]) != paired["tested_tree"]
+            or tree(paired["provenance"]["archive"]["revision"]) != paired["provenance"]["archive"]["tree"]):
+        raise ValueError("C3 Burgers paired replay source trees differ from their attestations")
+
 
 def check_c3_archive_bindings(indices, rows):
     archive = c3_archive_results()
