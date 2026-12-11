@@ -119,6 +119,15 @@ jobs:
             exit 0
           fi
           echo "run=true" >> "$GITHUB_OUTPUT"
+      - name: Add swap for the paired limiter build
+        if: steps.scope.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          swap_file="$RUNNER_TEMP/cfdlean-limiter-build.swap"
+          sudo fallocate -l 16G "$swap_file"
+          sudo chmod 600 "$swap_file"
+          sudo mkswap "$swap_file"
+          sudo swapon "$swap_file"
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         if: steps.scope.outputs.run == 'true'
         with:
@@ -131,7 +140,6 @@ jobs:
         run: |
           set -euo pipefail
           export LEAN_NUM_THREADS=2
-          ulimit -v 16777216
           revision=$(PYTHONPATH=scripts python3 -c 'from replay_u5_e1im import BASELINE; print(BASELINE)')
           baseline="$RUNNER_TEMP/cfdlean-u5-e1im-baseline"
           git worktree add --detach "$baseline" "$revision"
@@ -143,6 +151,8 @@ jobs:
           PYTHONPATH=scripts python3 -c 'from replay_u5_e1im import REGISTRATION; import sys; sys.stdout.buffer.write(REGISTRATION)' >> "$baseline/lakefile.toml"
           lake build --wfail e1IntervalLimiterReplay e1SharedIntervalLimiterReplay fv1d e1DirectIntervalLimiterReplay
           (cd "$baseline" && lake build --wfail e1IntervalLimiterReplay e1SharedIntervalLimiterReplay fv1d e1DirectIntervalLimiterReplay)
+          sudo swapoff "$RUNNER_TEMP/cfdlean-limiter-build.swap"
+          ulimit -v 16777216
           python3 scripts/replay_u5_e1im.py "$baseline" > "$RUNNER_TEMP/u5-e1i-m-paired-replay.json"
       - name: Upload the U5 E1I-M paired replay
         if: always() && steps.scope.outputs.run == 'true'
