@@ -1332,6 +1332,7 @@ C3_PERIODIC_TRANSFER_SOURCES = {
     "FV2Burgers.lean": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397",
     "FV2Main.lean": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
 }
+C3_PERIODIC_STAGE_BASE = "eaa3dde36d1e3ef6d308fe9cfbbc29c53e20b7f4"
 C3_PERIODIC_FE_SOURCES = {
     "CFDLean/Exec/PeriodicMUSCLRefinement.lean":
         "014ee197a9e4cb0749829ba87ef0ac3d0705b4c5f0c6b0f4a3a6615539f5ab49",
@@ -1376,6 +1377,13 @@ def fv_materialize_live_match(path, expected, active):
 def c3_periodic_transfer_matches():
     pins = C3_PERIODIC_TRANSFER_SOURCES | C3_PERIODIC_FE_SOURCES
     return all(hashlib.sha256(read_source(path)).hexdigest() == digest for path, digest in pins.items())
+
+
+def c3_pre_periodic_stage_successors(path, active):
+    if (path == "CFDLean/Exec/PeriodicMUSCLRefinement.lean"
+            and hashlib.sha256(active).hexdigest() == C3_PERIODIC_FE_SOURCES[path]):
+        return git_blob(C3_PERIODIC_STAGE_BASE, path)
+    return active
 
 
 def check_u2_driver_pins():
@@ -4107,7 +4115,8 @@ def main(record_raw_types=False):
                     if baseline != git_blob("1cc3a42f38a24d7f77d655106a185441ac805ace", path):
                         raise ValueError("MD-BURGERS-2D historical driver differs from the shared E1E baseline")
                     baseline = active_u1_driver[path]
-                if fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, read_source(path))) != baseline:
+                active = c3_pre_periodic_stage_successors(path, read_source(path))
+                if fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, active)) != baseline:
                     raise ValueError(f"MD-BURGERS-2D inherited source differs from its pin: {path}")
             for result in results:
                 for name in result["declarations"]:
