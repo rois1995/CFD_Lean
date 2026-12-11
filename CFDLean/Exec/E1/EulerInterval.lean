@@ -264,23 +264,6 @@ private theorem storeEuler_eq {α : Type} (u : Array (EulerState α)) : storeEul
   funext k
   fin_cases k <;> rfl
 
-def eulerStage (dx gamma dt : Eval p) (u : Array (EulerState (Eval p))) :
-    Except Failure (Array (EulerState (Eval p))) := do
-  let _ ← u.mapM (auditEulerState gamma)
-  pure (storeEuler (eulerForwardEuler .firstOrder (.uniform dx) gamma evalSqrt (fun _ => true) dt u))
-
-/-- Audit the state at each original Euler stage input, with the original blends. -/
-def auditedEulerStep (method : Method) (dx gamma dt : Eval p) (u : Array (EulerState (Eval p))) :
-    Except Failure (Array (EulerState (Eval p))) :=
-  match method with
-  | .forwardEuler => eulerStage dx gamma dt u
-  | .ssprk3 => do
-    let e := eulerStage dx gamma dt
-    let u1 ← e u
-    let u2 ← e u1
-    let u3 ← e (storeEuler (eulerBlend Scalar.threeQuarters u Scalar.quarter u2))
-    pure (storeEuler (eulerBlend Scalar.third u Scalar.twoThirds u3))
-
 private theorem bindOk {α β : Type} {result : Except Failure α}
     {next : α → Except Failure β} {out : β} (h : result.bind next = .ok out) :
     ∃ value, result = .ok value ∧ next value = .ok out := by
@@ -302,33 +285,6 @@ private theorem auditEulerArray_admissible {gamma : Eval p} {g : ℝ} {u : Array
   rw [trivialValue] at checked
   exact auditEulerState_sound hg (h.cell i hu hi) checked
 
-theorem eulerStage_admissible {dx gamma dt : Eval p} {g : ℝ} {u out : Array (EulerState (Eval p))}
-    {v : Array (EulerState ℝ)} (hg : gamma.Fits g) (h : ArrayRel EulerFits u v)
-    (done : eulerStage dx gamma dt u = .ok out) :
-    ∀ i (hi : i < v.size), (eulerMargin : ℝ) ≤ v[i] 0 ∧
-      (eulerMargin : ℝ) ≤ pressure 1 Scalar.two g v[i] := by
-  obtain ⟨audits, ha, _⟩ := bindOk done
-  exact auditEulerArray_admissible hg h ha
-
-private theorem eulerStage_eq {dx gamma dt : Eval p} {u out : Array (EulerState (Eval p))}
-    (h : eulerStage dx gamma dt u = .ok out) :
-    out = eulerForwardEuler .firstOrder (.uniform dx) gamma evalSqrt (fun _ => true) dt u := by
-  obtain ⟨_, _, eq⟩ := bindOk h
-  simpa only [storeEuler_eq] using (Except.ok.inj eq).symm
-
-theorem auditedEulerStep_eq {method : Method} {dx gamma dt : Eval p}
-    {u out : Array (EulerState (Eval p))} (h : auditedEulerStep method dx gamma dt u = .ok out) :
-    out = eulerStep .firstOrder method.eulerIntegrator (.uniform dx) gamma evalSqrt (fun _ => true) dt u := by
-  cases method with
-  | forwardEuler => exact eulerStage_eq h
-  | ssprk3 =>
-    unfold auditedEulerStep at h
-    obtain ⟨u1, h1, h⟩ := bindOk h
-    obtain ⟨u2, h2, h⟩ := bindOk h
-    obtain ⟨u3, h3, h⟩ := bindOk h
-    rw [← Except.ok.inj h, eulerStage_eq h3, eulerStage_eq h2, eulerStage_eq h1, storeEuler_eq, storeEuler_eq]
-    rfl
-
 private theorem middleBlend_fits {xs ys : Array (EulerState (Eval p))}
     {us vs : Array (EulerState ℝ)} (hx : ArrayRel EulerFits xs us) (hy : ArrayRel EulerFits ys vs) :
     ArrayRel EulerFits (eulerBlend Scalar.threeQuarters xs Scalar.quarter ys)
@@ -348,19 +304,6 @@ private theorem finalBlend_fits {xs ys : Array (EulerState (Eval p))}
     simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using constant_fits p (1/3)
   · change (constant p (2/3)).Fits (2/3 : ℝ)
     simpa only [Rat.cast_div, Rat.cast_ofNat] using constant_fits p (2/3)
-
-theorem auditedEulerStep_fits {method : Method} {dx gamma dt : Eval p} {x g t : ℝ}
-    {u out : Array (EulerState (Eval p))} {v : Array (EulerState ℝ)}
-    (hdx : dx.Fits x) (hg : gamma.Fits g) (hdt : dt.Fits t) (h : ArrayRel EulerFits u v)
-    (done : auditedEulerStep method dx gamma dt u = .ok out) :
-    ArrayRel EulerFits out
-      (eulerStep .firstOrder method.eulerIntegrator (.uniform x) g Real.sqrt (fun _ => true) t v) := by
-  rw [auditedEulerStep_eq done]
-  cases method with
-  | forwardEuler => exact eulerStage_fits hdx hg hdt h
-  | ssprk3 =>
-    exact finalBlend_fits h (eulerStage_fits hdx hg hdt
-      (middleBlend_fits h (eulerStage_fits hdx hg hdt (eulerStage_fits hdx hg hdt h))))
 
 open CFDLean.Exec.FV1D.Compatibility
 
@@ -421,11 +364,6 @@ def sharedEulerStage (dx gamma dt : Eval p) (u : Array (EulerState (Eval p))) :
   let _ ← u.mapM (auditEulerState gamma)
   pure (storeEuler (sharedEulerFE dx gamma evalSqrt (fun _ => true) dt u))
 
-theorem sharedEulerStage_eq (dx gamma dt : Eval p) (u : Array (EulerState (Eval p))) :
-    sharedEulerStage dx gamma dt u = eulerStage dx gamma dt u := by
-  unfold sharedEulerStage eulerStage
-  rw [sharedEulerFE_eq]
-
 def sharedAuditedEulerStep (method : Method) (dx gamma dt : Eval p)
     (u : Array (EulerState (Eval p))) : Except Failure (Array (EulerState (Eval p))) :=
   let tab := match method with
@@ -434,21 +372,6 @@ def sharedAuditedEulerStep (method : Method) (dx gamma dt : Eval p)
   FV.runTableau tab (T := Unit) (fun _ _ _ => ())
     (fun _ _ _ => sharedEulerStage dx gamma dt)
     (fun _ a v b w => pure (storeEuler (eulerBlend a v b w))) () () u
-
-theorem sharedAuditedEulerStep_eq (method : Method) (dx gamma dt : Eval p)
-    (u : Array (EulerState (Eval p))) :
-    sharedAuditedEulerStep method dx gamma dt u = auditedEulerStep method dx gamma dt u := by
-  have stage : sharedEulerStage dx gamma dt = eulerStage dx gamma dt :=
-    funext (sharedEulerStage_eq dx gamma dt)
-  unfold sharedAuditedEulerStep
-  rw [stage]
-  cases method
-  · simp [FV.runTableau, FV.runTableau.evaluate, FV.feTableau, Fin.cases, Fin.induction, Fin.induction.go,
-      auditedEulerStep]
-    change id <$> eulerStage dx gamma dt u = eulerStage dx gamma dt u
-    simp
-  · rw [FV.ssprk3Tableau_autonomousM]
-    simp [auditedEulerStep]
 
 theorem sharedEulerStage_admissible {dx gamma dt : Eval p} {g : ℝ}
     {u out : Array (EulerState (Eval p))} {v : Array (EulerState ℝ)}

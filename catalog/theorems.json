@@ -10550,19 +10550,6 @@
       "source": "references/E1E.md"
     },
     {
-      "name": "CFDLean.Exec.E1.Interval.eulerStage_admissible",
-      "id": "E1E-1",
-      "milestone": "E1E",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Every exact state used in a successfully audited Forward Euler stage satisfies the floors.",
-      "source": "references/E1E.md"
-    },
-    {
       "name": "CFDLean.Exec.E1.Interval.eulerSpeed_fits",
       "id": "E1E-1",
       "milestone": "E1E",
@@ -10589,32 +10576,6 @@
       "source": "references/E1E.md"
     },
     {
-      "name": "CFDLean.Exec.E1.Interval.auditedEulerStep_eq",
-      "id": "E1E-2",
-      "milestone": "E1E",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "A successful audited FE or SSPRK3 evaluation invokes the original Euler dispatch.",
-      "source": "references/E1E.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.auditedEulerStep_fits",
-      "id": "E1E-2",
-      "milestone": "E1E",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Successful audited dispatch encloses the exact-real Euler step.",
-      "source": "references/E1E.md"
-    },
-    {
       "name": "CFDLean.Exec.E1.Interval.unpackEuler_packEuler",
       "id": "E1E-2",
       "milestone": "E1E",
@@ -10638,32 +10599,6 @@
         "FVM"
       ],
       "summary": "A complete cell-major array of components round-trips exactly.",
-      "source": "references/E1E.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.eulerAdapter_sound",
-      "id": "E1E-2",
-      "milestone": "E1E",
-      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The Euler adapter encloses the exact step on its flattened component array.",
-      "source": "references/E1E.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.checkEuler_sound",
-      "id": "E1E-2",
-      "milestone": "E1E",
-      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "An accepted trajectory binds all step words and bounds every component discrepancy.",
       "source": "references/E1E.md"
     },
     {
@@ -12188,19 +12123,6 @@
       "source": "specifications/KERNEL-UNIFY-U3-E1I-M-results.json U3-E1I-M-B"
     },
     {
-      "name": "CFDLean.Exec.E1.Interval.sharedAuditedEulerStep_eq",
-      "id": "U3-E1E-A",
-      "milestone": "U3-E1E",
-      "module": "CFDLean.Exec.E1.EulerInterval",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Shared tableau execution preserves the complete audited Euler result.",
-      "source": "specifications/KERNEL-UNIFY-U3-E1E-results.json U3-E1E-A"
-    },
-    {
       "name": "CFDLean.Exec.E1.Interval.sharedEulerStage_admissible",
       "id": "U3-E1E-D",
       "milestone": "U3-E1E",
@@ -12524,19 +12446,6 @@
       ],
       "summary": "The compiled shared Euler schedule stores each stage without changing its result.",
       "source": "specifications/E1E-shared-checker-production-results.json E1E-SHARED-COST"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.checkSharedEuler_eq",
-      "id": "E1E-SHARED-REBIND",
-      "milestone": "E1E-shared",
-      "module": "CFDLean.Exec.E1.EulerIntervalTrajectory",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared Euler checker returns exactly the accepted checker outcome.",
-      "source": "specifications/E1E-shared-checker-production-results.json E1E-SHARED-REBIND"
     },
     {
       "name": "CFDLean.Exec.FV.Contracts.rusanov_zero",

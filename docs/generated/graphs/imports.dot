@@ -379,7 +379,6 @@ digraph {
   "StatementChecks" [label="StatementChecks", layer="Verification", module="StatementChecks", path="StatementChecks.lean"];
   "benchmarks.E1DirectIntervalLimiterReplay" [label="benchmarks.E1DirectIntervalLimiterReplay", layer="Benchmarks", module="benchmarks.E1DirectIntervalLimiterReplay", path="benchmarks/E1DirectIntervalLimiterReplay.lean"];
   "benchmarks.E1DirectIntervalReplay" [label="benchmarks.E1DirectIntervalReplay", layer="Benchmarks", module="benchmarks.E1DirectIntervalReplay", path="benchmarks/E1DirectIntervalReplay.lean"];
-  "benchmarks.E1EulerIntervalReplay" [label="benchmarks.E1EulerIntervalReplay", layer="Benchmarks", module="benchmarks.E1EulerIntervalReplay", path="benchmarks/E1EulerIntervalReplay.lean"];
   "benchmarks.E1GenericIntervalQualification" [label="benchmarks.E1GenericIntervalQualification", layer="Benchmarks", module="benchmarks.E1GenericIntervalQualification", path="benchmarks/E1GenericIntervalQualification.lean"];
   "benchmarks.E1IntervalLimiterReplay" [label="benchmarks.E1IntervalLimiterReplay", layer="Benchmarks", module="benchmarks.E1IntervalLimiterReplay", path="benchmarks/E1IntervalLimiterReplay.lean"];
   "benchmarks.E1IntervalReplay" [label="benchmarks.E1IntervalReplay", layer="Benchmarks", module="benchmarks.E1IntervalReplay", path="benchmarks/E1IntervalReplay.lean"];
@@ -1448,8 +1447,6 @@ digraph {
   "StatementChecks" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
   "benchmarks.E1DirectIntervalLimiterReplay" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1DirectIntervalReplay" -> "CFDLean.Exec.E1.SharedInterval" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
-  "benchmarks.E1EulerIntervalReplay" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
-  "benchmarks.E1EulerIntervalReplay" -> "CFDLean.Exec.E1.Limiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1GenericIntervalQualification" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1GenericIntervalQualification" -> "CFDLean.Exec.E1.IntervalQualification" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1IntervalLimiterReplay" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
