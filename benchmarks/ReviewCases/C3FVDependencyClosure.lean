@@ -49,6 +49,27 @@ example (m : E1.Interval.Method) (dx dt : Float) (u : Array Float) :
     funext (E1.Interval.Method.sharedStep_eq .forwardEuler dx dt)
   cases m <;> simp only [E1.Restart.nativeStages, step_eq]
 
+open CFDLean.Exec FV1D.Compatibility in
+/-- The shared FE update agrees with the exact archived modulo-index expression for every scalar. -/
+example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
+    uniformBurgersFirstOrder dx dt u = Array.ofFn (fun i : Fin u.size =>
+      u[i] + dt * (-(Scalar.rusanov u[i] (u[(i.val + 1) % u.size]'(succ_mod_lt i)) -
+        Scalar.rusanov (u[(i.val + u.size - 1) % u.size]'(pred_mod_lt i)) u[i]) / dx)) := by
+  apply Array.ext (by simp)
+  intro j hj _
+  have within : j < u.size := by simpa using hj
+  rw [uniformBurgersFirstOrder_apply dx dt u ⟨j, within⟩]
+  simp only [Array.getElem_ofFn, nextIdx, prevIdx, Fin.getElem_fin]
+
+open CFDLean.Exec FV1D.Compatibility in
+/-- The autonomous schedules agree with the archived stage expressions and operand order. -/
+example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
+    let fe := uniformBurgersFirstOrder dx dt
+    uniformBurgersSchedule .ssprk2 dx dt u = axpby Scalar.half u Scalar.half (fe (fe u)) ∧
+    uniformBurgersSchedule .ssprk3 dx dt u =
+      axpby Scalar.third u Scalar.twoThirds (fe (axpby Scalar.threeQuarters u Scalar.quarter (fe (fe u)))) :=
+  ⟨rfl, rfl⟩
+
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do
   let env ← getEnv
