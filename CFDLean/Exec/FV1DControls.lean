@@ -15,7 +15,9 @@ private theorem entry (half dx dt : ℝ) (old : Array (EulerState ℝ))
         (model.scale (dt/dx) (model.sub
           (face model half old[j] (getElem old ((j + 1) % old.size) (succ_mod_lt ⟨j, hj⟩)))
           (face model half (getElem old ((j + old.size - 1) % old.size) (pred_mod_lt ⟨j, hj⟩)) old[j]))) := by
-  exact Array.getElem_ofFn _
+  have output := congrArg (fun values : Array (EulerState ℝ) => values[j]!)
+    (stepArray_eq_components model half dx dt old)
+  simpa only [getElem!_pos, size_stepArray, Array.size_ofFn, Array.getElem_ofFn, hj] using output
 
 /-- Nine entries of the actual array output, including the wraparound face. -/
 example : stepArray model (1/2) 1 (1/16) #[wave 1, wave 4, wave 9] =

@@ -38,7 +38,8 @@ private theorem eulerForwardEuler_eq (r : ReconstructionOption ℝ) (mesh : Mesh
     dsimp only [realEulerForwardEuler]
     cases mesh with
     | uniform dx =>
-      unfold eulerForwardEuler stepArray
+      unfold eulerForwardEuler
+      rw [stepArray_eq_components]
       apply congrArg Array.ofFn
       funext i
       have hw : widthAt ((MeshOption.uniform dx).toWidths u.size) i.val = dx := by

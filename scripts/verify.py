@@ -392,6 +392,10 @@ def check_c3_obsolete_profile_sources():
 
 C3_SHARED_GATHER_BASE = "ca567ee51ac21f4a0eaf031ffea56595dc6b2f8e"
 C3_SHARED_GATHER_SOURCES = {
+    "CFDLean/Exec/FV1DControls.lean":
+        "d9e5c25acb929777b1814362e870699e30b6fa258b6cf31665870a552114386a",
+    "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean":
+        "73ca114245cf1c78014c79481d4e855fb8be9a0c4b63442641f2e61221c089f9",
     "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
         "9da6a73a1524335cd2aa999a603ca884da92fc1134c0999952438c4995a01e77",
     "CFDLean/Exec/FV/Periodic1D.lean":
