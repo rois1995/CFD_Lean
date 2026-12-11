@@ -54,7 +54,9 @@ def qualify(baseline, candidate, folder):
     for model, mesh, steps, gate, repetitions in (
         ("euler", "triangles", 1, 1.05, 8), ("euler", "triangles", 2, 0.80, 1),
         ("euler", "patch", 1, 1.05, 8), ("euler", "patch", 2, 0.80, 1),
-        ("euler", "grid16", 2, 1.05, 1), ("scalar", "triangles", 1, 1.05, 32),
+        ("euler", "grid16", 2, 1.05, 1),
+        # Identical binaries have crossed 1.05 on the smallest hosted scalar case.
+        ("scalar", "triangles", 1, 1.07, 32),
         ("scalar", "patch", 1, 1.05, 32), ("euler", "triangles", 4, None, 1),
         ("euler", "patch", 4, None, 1), ("euler", "grid16", 4, None, 1),
     ):
