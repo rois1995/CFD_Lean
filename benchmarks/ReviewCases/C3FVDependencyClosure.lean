@@ -196,6 +196,13 @@ run_cmd
     `CFDLean.Exec.FV1D.burgers, `CFDLean.Exec.FV1D.burgersStep, `CFDLean.Exec.FV1D.face]
 
 run_cmd
+  requireIndependent "Projected periodic Burgers transfer" [
+    `CFDLean.Exec.FV.Instances.burgersDiagonalTransfer,
+    `CFDLean.Exec.FV.Instances.burgersDiagonalTransfer_apply,
+    `CFDLean.Exec.FV.Periodic2D.burgersTransfer] [
+    `CFDLean.Exec.FV.Internal.rusanovScalar2DProfile]
+
+run_cmd
   requireIndependent "Shared periodic 2D SSP refinement" [
     `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,
     `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines] [
