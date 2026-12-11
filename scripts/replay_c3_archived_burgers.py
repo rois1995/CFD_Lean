@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 import replay_e1_shared_interval as interval
+import replay_e1_shared_ssprk3 as ssprk3
 import replay_u5_shadow as shadow
 
 
@@ -96,17 +97,25 @@ def main(archive, report):
         output(archive, binary(archive, "e1IntervalReplay"), "--measure"))
     oracle = interval.oracle_observation(output(live, "python3", interval.ORACLE))
     interval.compare_observations(archived_interval, live_controls["e1SharedIntervalReplay"], oracle)
+    legacy_ssprk3 = output(archive, binary(archive, "e1SSPRK3Replay"))
+    ssp_reference = ssprk3.oracle_observation(output(live, "python3", ssprk3.ORACLE))
+    ssp_observed = ssprk3.normalize(live_controls["e1SharedSSPRK3Replay"])
+    if ssp_reference != {key: ssp_observed[key] for key in ssp_reference}:
+        raise ValueError("Current SSPRK3 stage words or prefix bounds differ from the independent oracle")
+    (report / "archived-ssprk3.txt").write_text(legacy_ssprk3 + "\n")
+
 
     (report / "observations.json").write_text(json.dumps(live_controls, indent=2, sort_keys=True) + "\n")
     (report / "timings.json").write_text(json.dumps(
         {"archive": archived_cost, "live": live_cost}, indent=2, sort_keys=True) + "\n")
     metadata = {
         "archive": historical | {"executables": {
-            target: digest(binary(archive, target)) for target in (*TARGETS, "e1NativeReplay", "e1IntervalReplay")}},
+            target: digest(binary(archive, target)) for target in (*TARGETS, "e1NativeReplay", "e1IntervalReplay", "e1SSPRK3Replay")}},
         "live": current | {"executables": {target: digest(binary(live, target)) for target in TARGETS}},
         "lean": output(live, "lean", "--version"),
         "external_centers_sha256": digest(centers),
         "observations_sha256": digest(report / "observations.json"),
+        "archived_ssprk3_sha256": digest(report / "archived-ssprk3.txt"),
     }
     (report / "provenance.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
 

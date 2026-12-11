@@ -7,9 +7,21 @@ on:
       - '.github/workflows/c3-burgers-archive.yml'
       - 'scripts/replay_c3_archived_burgers.py'
       - 'specifications/CONTRACTS-C3-legacy-array-retirement-proposal.md'
-      - 'CFDLean/Exec/FV/Instances/BurgersPeriodic.lean'
+      - 'CFDLean/Exec/FV/**'
+      - 'CFDLean/Exec/E1/**'
+      - 'CFDLean/Exec/FV1D*.lean'
+      - 'CFDLean/Exec/Arithmetic.lean'
       - 'CFDLean/Exec/Kernel.lean'
       - 'benchmarks/E1*Replay.lean'
+      - 'benchmarks/ReviewCases/e1i_burgers_oracle.py'
+      - 'benchmarks/ReviewCases/e1s_ssprk3_oracle.py'
+      - 'benchmarks/ReviewCases/u5_shadow_burgers_oracle.py'
+      - 'scripts/replay_e1_shared_interval.py'
+      - 'scripts/replay_e1_shared_ssprk3.py'
+      - 'scripts/replay_u5_shadow.py'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
   workflow_dispatch:
 
 permissions:
@@ -49,7 +61,7 @@ jobs:
           mapfile -t targets < <(PYTHONPATH=scripts python3 -c 'from replay_c3_archived_burgers import TARGETS; print(*TARGETS, sep=chr(10))')
           test "${#targets[@]}" -ne 0
           lake build --wfail "${targets[@]}"
-          (cd "$archive" && lake build --wfail "${targets[@]}" e1NativeReplay e1IntervalReplay)
+          (cd "$archive" && lake build --wfail "${targets[@]}" e1NativeReplay e1IntervalReplay e1SSPRK3Replay)
           python3 scripts/replay_c3_archived_burgers.py "$archive" "$RUNNER_TEMP/c3-burgers-results"
       - name: Upload the native observations, timings and provenance
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

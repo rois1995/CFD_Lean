@@ -58,7 +58,9 @@ example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
   apply Array.ext (by simp)
   intro j hj _
   have within : j < u.size := by simpa using hj
-  rw [uniformBurgersFirstOrder_apply dx dt u ⟨j, within⟩]
+  have cell := uniformBurgersFirstOrder_apply dx dt u ⟨j, within⟩
+  change (uniformBurgersFirstOrder dx dt u)[j]'hj = _ at cell
+  rw [cell]
   simp only [Array.getElem_ofFn, nextIdx, prevIdx, Fin.getElem_fin]
 
 open CFDLean.Exec FV1D.Compatibility in
