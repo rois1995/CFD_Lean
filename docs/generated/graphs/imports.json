@@ -2731,13 +2731,6 @@
       "path": "benchmarks/E1IntervalLimiterReplay.lean"
     },
     {
-      "id": "benchmarks.E1NativeReplay",
-      "label": "benchmarks.E1NativeReplay",
-      "module": "benchmarks.E1NativeReplay",
-      "layer": "Benchmarks",
-      "path": "benchmarks/E1NativeReplay.lean"
-    },
-    {
       "id": "benchmarks.E1PropagationReplay",
       "label": "benchmarks.E1PropagationReplay",
       "module": "benchmarks.E1PropagationReplay",
@@ -10433,13 +10426,6 @@
       "target_layer": "Exec"
     },
     {
-      "source": "benchmarks.E1NativeReplay",
-      "target": "CFDLean.Exec.Kernel",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Exec"
-    },
-    {
       "source": "benchmarks.E1PropagationReplay",
       "target": "CFDLean.Exec.E1.PropagationChecker",
       "kind": "import",
@@ -10707,7 +10693,7 @@
     },
     {
       "source": "benchmarks.ReviewCases.E1.Budget",
-      "target": "CFDLean.Exec.E1.Budget",
+      "target": "CFDLean.Exec.E1.SharedStep",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

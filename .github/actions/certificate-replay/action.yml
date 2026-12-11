@@ -12,8 +12,18 @@ runs:
     shell: bash
     run: |
       set -euo pipefail
-      ~/.elan/bin/lake build --wfail e1NativeReplay e1SharedReplay
-      PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared.py | tee "$RUNNER_TEMP/u3-e1-native-replay.json"
+      export PATH="$HOME/.elan/bin:$PATH"
+      archive="$RUNNER_TEMP/cfdlean-c3-e1ib-archive"
+      revision=$(PYTHONPATH=scripts python3 -c 'from replay_e1_shared_interval import ARCHIVE_REVISION; print(ARCHIVE_REVISION)')
+      git worktree add --detach "$archive" "$revision"
+      cmp lean-toolchain "$archive/lean-toolchain"
+      cmp lake-manifest.json "$archive/lake-manifest.json"
+      mkdir -p "$archive/.lake"
+      ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
+      (cd "$archive" && lake build --wfail e1NativeReplay)
+      lake build --wfail e1SharedReplay
+      python3 scripts/replay_e1_shared.py "$archive" | tee "$RUNNER_TEMP/u3-e1-native-replay.json"
+      echo "archive=$archive" >> "$GITHUB_OUTPUT"
   - name: Upload the U3 E1 native replay report
     if: ${{ !cancelled() && steps.u3-e1-replay.outcome == 'success' }}
     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -95,17 +105,12 @@ runs:
     id: u3-e1i-b-replay
     env:
       CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+      E1_ARCHIVE: ${{ steps.u3-e1-replay.outputs.archive }}
     shell: bash
     run: |
       set -euo pipefail
       export PATH="$HOME/.elan/bin:$PATH"
-      archive="$RUNNER_TEMP/cfdlean-c3-e1ib-archive"
-      revision=$(PYTHONPATH=scripts python3 -c 'from replay_e1_shared_interval import ARCHIVE_REVISION; print(ARCHIVE_REVISION)')
-      git worktree add --detach "$archive" "$revision"
-      cmp lean-toolchain "$archive/lean-toolchain"
-      cmp lake-manifest.json "$archive/lake-manifest.json"
-      mkdir -p "$archive/.lake"
-      ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
+      archive="${E1_ARCHIVE:?missing E1 archive checkout}"
       (cd "$archive" && lake build --wfail e1IntervalReplay)
       lake build --wfail e1SharedIntervalReplay
       python3 scripts/replay_e1_shared_interval.py "$CANDIDATE" "$archive" > "$RUNNER_TEMP/u3-e1i-b-native-replay.json"

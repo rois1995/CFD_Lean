@@ -49,6 +49,17 @@ words and bounds, and the coverage of each rejection from the accepted
 replay. CI also rebuilds the existing U5 control at its own pinned revision
 to compare the direct interval checker and its endpoints.
 
+## Archived one-step Burgers certificate reference
+
+Keep the runtime checker and its shared per-cell guarantee in the active
+package. The [E1 archive map](CONTRACTS-C3-e1-archive-bindings.json) binds
+the three original cast and budget statements to the pinned checkout and
+records the three shared successor types. The active trajectory fixtures
+use the shared periodic Forward Euler step. The original executable builds
+only in the shared historical checkout. CI compares the independently
+accepted words, exercises the unchanged budget controls, and records the
+exact archive and live binaries.
+
 ## Accepted statement dispositions
 
 - Preserve the original E0 contracts and human sign-off at their original statement and trusted challenge revisions. Record the archive revisions and original raw type digest per migrated declaration. Keep the existing signed references available from the active catalogue as historical evidence.

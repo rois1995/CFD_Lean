@@ -273,7 +273,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "a624737836dd43f22365e02be7943ee4ba9bc9aee8c80f08ea491fb5646839df"
+RAW_TYPES_SHA256 = "1de7ad66bc2c62df03a7de109ba097cd5d5a3f5a9105e343df895d7a9eddf057"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -372,6 +372,37 @@ C3_REMAINING_1D_BASE = "acf39d93c7f9ce71667c9afa37b9ad835a410c6b"
 C3_E1M_ARCHIVE_REVISION = "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede"
 C3_E1M_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1m-archive-bindings.json"
 C3_E1M_ARCHIVED_CONTROL = "benchmarks/E1LimiterReplay.lean"
+C3_E1_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1-archive-bindings.json"
+C3_E1_ARCHIVE_BINDINGS_SHA256 = "820cbfbc800b1e3f9d372b90945d7a7ba2efad78b865b4a72c07110b0222cb4a"
+C3_E1_ARCHIVE_REVISION = "1ce2f8d2eb9d54697a0acd208b0355aca70cb68c"
+C3_E1_ARCHIVED_CONTROL = "benchmarks/E1NativeReplay.lean"
+C3_E1_LIVE_SOURCES = {
+    ".github/actions/certificate-replay/action.yml": "b2bbc1b7b2b30feca47762a67c568e4059eb2929851f713df6a235bf7fda99e0",
+    "CFDLean/Exec/E1/Budget.lean": "2738df841020f09cf86f50b2f989b26822e6c1dfa27d41fa59a338979adb11aa",
+    "CFDLean/Exec/E1/ExactStep.lean": "092f65546b96e3b949e957114f0ff203a573199ff1524fde73154545b89718c9",
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean": "d5a9d2abf321d24c44ea61aafb575f0a5ad243e98aee56baa907ef8ad10bbc6d",
+    "benchmarks/ReviewCases/E1/Budget.lean": "02fe40e903f75d2819fc90bb8937aea94f53a945789fbd61e518bf3bf61c01c4",
+    "benchmarks/ReviewCases/E1/Controls.lean": "12927b4d8124cd642b5029cc9c53cb9d1fb7d1ea3ff412b8714529ff1518156a",
+    "benchmarks/ReviewCases/E1/ExactStep.lean": "4bfcfe43cc9a35f567c025902a50d8a045a149bd66ec90dd7c46a8340d4e9373",
+    "benchmarks/ReviewCases/E1/Trajectory.lean": "c3a25962cc094e5054c548b5da8f35a7fcebf3134945edde863250165d2823f9",
+    "lakefile.toml": "da10174c9cabe847115c09079340bfc128ead4c1a94a9505fd0654c6830f3d29",
+    "scripts/replay_e1_shared.py": "a79124fc1ad31600e192ccad5b1aa1d5ff04116bce4e388ad0e94aee3297317c",
+}
+
+
+def c3_pre_e1_retirement(path):
+    if path == C3_E1_ARCHIVED_CONTROL:
+        if (ROOT / path).exists():
+            raise ValueError(f"Retired Burgers one-step control remains live: {path}")
+    else:
+        active = read_source(path)
+        if path not in C3_E1_LIVE_SOURCES:
+            return active
+        if hashlib.sha256(active).hexdigest() != C3_E1_LIVE_SOURCES[path]:
+            raise ValueError(f"Shared Burgers one-step source differs from its fixed source: {path}")
+    return git_blob(C3_E1_ARCHIVE_REVISION, path)
+
+
 C3_E1IB_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1ib-archive-bindings.json"
 C3_E1IB_ARCHIVE_BINDINGS_SHA256 = "30edf641f59bb13e02f6a0e82d852325b884f005d174712342c5707a02117718"
 C3_E1IB_ARCHIVED_ONLY = {"CFDLean/Exec/E1/IntervalKernel.lean", "benchmarks/E1IntervalReplay.lean"}
@@ -395,7 +426,7 @@ def c3_pre_e1ib_retirement(path):
         if (ROOT / path).exists():
             raise ValueError(f"Retired Burgers interval source remains live: {path}")
     else:
-        active = read_source(path)
+        active = c3_pre_e1_retirement(path)
         if path not in C3_E1IB_LIVE_SOURCES:
             return active
         if hashlib.sha256(active).hexdigest() != C3_E1IB_LIVE_SOURCES[path]:
@@ -2938,14 +2969,14 @@ def c3_historical_types():
         if name in types or hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
             raise ValueError(f"E1M raw type differs from its historical binding: {name}")
         types[name] = entry
-    e1ib = c3_e1ib_archive_record()
-    original_e1ib = json.loads(git_blob(e1ib["archive_revision"], RAW_TYPES))["theorems"]
-    for binding in e1ib["bindings"]:
-        name = binding["archived_declaration"]
-        entry = original_e1ib[name]
-        if name in types or hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
-            raise ValueError(f"E1I-B raw type differs from its historical binding: {name}")
-        types[name] = entry
+    for record in (c3_e1_archive_record(), c3_e1ib_archive_record()):
+        original = json.loads(git_blob(record["archive_revision"], RAW_TYPES))["theorems"]
+        for binding in record["bindings"]:
+            name = binding["archived_declaration"]
+            entry = original[name]
+            if name in types or hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
+                raise ValueError(f"Burgers E1 raw type differs from its historical binding: {name}")
+            types[name] = entry
     stages = c3_periodic_stage_record()
     original = json.loads(git_blob(stages["archive_revision"], RAW_TYPES))["theorems"]
     for binding in stages["bindings"]:
@@ -2957,6 +2988,26 @@ def c3_historical_types():
             raise ValueError(f"Periodic stage raw type differs from its historical binding: {name}")
         types[name] = entry
     return types
+
+
+def c3_e1_archive_record():
+    payload = read_source(C3_E1_ARCHIVE_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != C3_E1_ARCHIVE_BINDINGS_SHA256:
+        raise ValueError("C3 E1 one-step disposition differs from the frozen claims")
+    record = json.loads(payload)
+    revision = record["archive_revision"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{revision}^{{tree}}"], text=True).strip()
+    if revision != C3_E1_ARCHIVE_REVISION or record["archive_tree"] != tree:
+        raise ValueError("C3 E1 archive differs from its pinned tree")
+    subprocess.run(["git", "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+    for path, digest in record["sources"].items():
+        if hashlib.sha256(c3_pre_e1_retirement(path)).hexdigest() != digest:
+            raise ValueError(f"C3 E1 source differs from its archive: {path}")
+    qualification = read_source(record["qualification"])
+    if (qualification != git_blob(revision, record["qualification"])
+            or hashlib.sha256(qualification).hexdigest() != record["qualification_sha256"]):
+        raise ValueError("C3 E1 accepted replay differs from its archive")
+    return record
 
 
 def c3_e1ib_archive_record():
@@ -2985,23 +3036,23 @@ def c3_e1ib_archive_record():
     return record
 
 
-def check_c3_e1ib_archive_bindings(indices, rows):
-    record = c3_e1ib_archive_record()
-    historical = json.loads(git_blob(record["archive_revision"], "evidence/verification.json"))["declarations"]
-    for binding in record["bindings"]:
-        name = binding["archived_declaration"]
-        original = historical[name]
-        claim = (binding["milestone"], binding["id"])
-        matches = [index for index in indices.values() if name in index]
-        if (name in rows or len(matches) != 1 or matches[0][name] != claim or not trusted_theorem(original)
-                or hashlib.sha256(original["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
-            raise ValueError(f"C3 E1I-B theorem no longer matches its frozen binding: {name}")
-        if "shared_successor" in binding:
-            successor = rows[binding["shared_successor"]]
-            if (not trusted_theorem(successor) or hashlib.sha256(successor["raw_type"].encode()).hexdigest()
-                    != binding["successor_raw_type_sha256"]):
-                raise ValueError(f"C3 E1I-B successor differs from its pinned type: {name}")
-        del matches[0][name]
+def check_c3_burgers_e1_archive_bindings(indices, rows):
+    for record in (c3_e1_archive_record(), c3_e1ib_archive_record()):
+        historical = json.loads(git_blob(record["archive_revision"], "evidence/verification.json"))["declarations"]
+        for binding in record["bindings"]:
+            name = binding["archived_declaration"]
+            original = historical[name]
+            claim = (binding["milestone"], binding["id"])
+            matches = [index for index in indices.values() if name in index]
+            if (name in rows or len(matches) != 1 or matches[0][name] != claim or not trusted_theorem(original)
+                    or hashlib.sha256(original["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
+                raise ValueError(f"C3 E1I-B theorem no longer matches its frozen binding: {name}")
+            if "shared_successor" in binding:
+                successor = rows[binding["shared_successor"]]
+                if (not trusted_theorem(successor) or hashlib.sha256(successor["raw_type"].encode()).hexdigest()
+                        != binding["successor_raw_type_sha256"]):
+                    raise ValueError(f"C3 E1I-B successor differs from its pinned type: {name}")
+            del matches[0][name]
 
 
 def c3_e1m_archive_record():
@@ -4145,7 +4196,7 @@ def main(record_raw_types=False):
     native = e1["results"][-1]
     replay = json.loads(read_source(native["provenance"]))
     if (native["proposal_obligation"] != 4 or native["declarations"] or not native["native_assumption"]
-            or replay["control"] != native["control"] or not (ROOT / native["control"]).is_file()
+            or replay["control"] != native["control"] or native["control"] != C3_E1_ARCHIVED_CONTROL
             or replay["exit_status"] != 0 or not re.fullmatch(r"[0-9a-f]{64}", replay["executable_sha256"])
             or replay["output_bits_hex"] != ["3feaaaaaaaaaaaab", "3ff1555555555556", "3ff1555555555555"]):
         raise ValueError("Incomplete E1 native execution record")
@@ -4643,7 +4694,7 @@ def main(record_raw_types=False):
     fv_indices["E1E-shared"] = e1e_shared_catalog_index()
     check_c3_archive_bindings(fv_indices, rows)
     retire_c3_periodic_catalog_entries(fv_indices)
-    check_c3_e1ib_archive_bindings(fv_indices, rows)
+    check_c3_burgers_e1_archive_bindings(fv_indices, rows)
     fv_indices["C3-uniform"] = c3_uniform_refinement_index(rows)
     check_u3_e1m_rational_sign(rows)
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())

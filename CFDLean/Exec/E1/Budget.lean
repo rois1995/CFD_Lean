@@ -77,42 +77,4 @@ theorem sharedCheckStep_sound {dx dt : Float} {old : Array Float} {budget : ℚ}
         |(q : ℝ) - (((uniformBurgersFirstOrder x t qs)[i] : ℚ) : ℝ)| ≤ (budget : ℝ) :=
   checkStepWith_sound uniformBurgersFirstOrder uniformBurgersFirstOrder accepted
 
-/-- Acceptance gives a finite observed value at every reference cell, within the requested real budget. -/
-theorem checkStep_sound {dx dt : Float} {old : Array Float} {budget : ℚ}
-    (accepted : checkStep dx dt old budget = true) :
-    ∃ x t qs, value dx = some x ∧ value dt = some t ∧ old.mapM value = some qs ∧
-      (0 < old.size ∧ 0 < x ∧ 0 ≤ t ∧ 0 ≤ budget) ∧
-      (eulerStepArray dx dt old).size = (eulerStepArray x t qs).size ∧
-      ∀ i : Fin (eulerStepArray x t qs).size, ∃ q : ℚ,
-        ((eulerStepArray dx dt old)[i.val]?.bind value) = some q ∧
-        |(q : ℝ) - (((eulerStepArray x t qs)[i] : ℚ) : ℝ)| ≤ (budget : ℝ) := by
-  obtain ⟨x, t, qs, hx, ht, hu, guards, size, cells⟩ := sharedCheckStep_sound accepted
-  have exactStep := eulerStepArray_eqGeneric x t qs
-  rw [← eulerStepArray_eqGeneric dx dt old] at size cells
-  let withinReference (ref : Array ℚ) : Prop :=
-    ∀ i : Fin ref.size, ∃ q : ℚ,
-      ((eulerStepArray dx dt old)[i.val]?.bind value) = some q ∧
-      |(q : ℝ) - (ref[i.val]'i.isLt : ℝ)| ≤ (budget : ℝ)
-  have checked : withinReference (uniformBurgersFirstOrder x t qs) := cells
-  exact ⟨x, t, qs, hx, ht, hu, guards, size.trans (congrArg Array.size exactStep).symm,
-    (congrArg withinReference exactStep).mpr checked⟩
-
-/-- Express the certificate directly against E0's real kernel at the decoded input values. -/
-theorem real_cell_bound {dx dt : Float} {old : Array Float} {budget x t : ℚ} {qs : Array ℚ}
-    (accepted : checkStep dx dt old budget = true) (hx : value dx = some x)
-    (ht : value dt = some t) (hu : old.mapM value = some qs) (i : Nat) (r : ℝ)
-    (hr : (eulerStepArray (x : ℝ) (t : ℝ) (qs.map fun q : ℚ => (q : ℝ)))[i]? = some r) :
-    ∃ q : ℚ, ((eulerStepArray dx dt old)[i]?.bind value) = some q ∧ |(q : ℝ) - r| ≤ (budget : ℝ) := by
-  obtain ⟨x', t', qs', hx', ht', hu', _, _, hc⟩ := checkStep_sound accepted
-  rw [hx] at hx'
-  rw [ht] at ht'
-  rw [hu] at hu'
-  cases hx'
-  cases ht'
-  cases hu'
-  rw [← cast_step, Array.getElem?_map] at hr
-  obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp hr
-  obtain ⟨hi, rfl⟩ := getElem?_eq_some_iff.mp ha
-  exact hc ⟨i, hi⟩
-
 end CFDLean.Exec.E1

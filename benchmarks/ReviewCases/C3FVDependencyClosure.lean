@@ -155,9 +155,18 @@ run_cmd
     `CFDLean.Exec.FV.Instances.burgersDiagonal_eq_model, `FV2Driver.burgersPhysics] [
     `CFDLean.Exec.FV1D.burgers]
 
+run_cmd do
+  let env ← getEnv
+  for name in [`CFDLean.Exec.E1.cast_step,
+      `CFDLean.Exec.E1.checkStep_sound,
+      `CFDLean.Exec.E1.real_cell_bound] do
+    if env.contains name then
+      throwError "Retired Burgers one-step declaration remains active: {name}"
+
 run_cmd
   requireIndependent "Burgers FE checker and real cell bound" [
     `CFDLean.Exec.E1.checkStep, `CFDLean.Exec.E1.sharedCheckStep_sound,
+    `CFDLean.Exec.E1.cast_shared_step,
     `CFDLean.Exec.E1.real_shared_cell_bound] [`CFDLean.Exec.eulerStepArray]
 
 run_cmd
