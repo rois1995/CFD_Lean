@@ -1,4 +1,4 @@
-import CFDLean.Exec.PeriodicBurgers
+import CFDLean.Exec.FV.Periodic2DCompatibility
 
 /-! Replay the frozen rational oracle against the production array kernel. -/
 namespace ReviewCases.PeriodicBurgers
@@ -6,6 +6,7 @@ namespace ReviewCases.PeriodicBurgers
 open CFDLean.Exec
 open CFDLean.Exec.Mesh2D (Area Values)
 open CFDLean.Exec.Mesh2D.PeriodicBurgers
+open CFDLean.Exec.FV (Periodic2D Reconstruction2D)
 
 local instance : Scalar Rat where
   abs x := if x < 0 then -x else x
@@ -36,18 +37,28 @@ private def checkSeams : IO Unit := do
         flux mesh.interior[7].area 4 (-2) == 17/2 do
       throw (IO.userError s!"periodic Burgers seam disagrees with the rational oracle at shear {shear}")
 
+private def solverStep (mode : Mesh2D.PeriodicMUSCL.Mode) (method : FV1D.TimeIntegrator)
+    (u : Values Rat 4) : Values Rat 4 :=
+  let topology := Periodic2D.generatedTopology 2 (fun n => (n : Rat)) (1 / 2)
+  let reconstruction := Reconstruction2D.reconstruct mesh topology seam mode 1
+  Periodic2D.run mesh topology seam Periodic2D.burgersModel reconstruction Periodic2D.burgersTransfer method 1 dt u
+
+private def schedule (method : FV1D.TimeIntegrator) (step : Values Rat 4 → Values Rat 4)
+    (u : Values Rat 4) : Values Rat 4 :=
+  FV1D.Compatibility.runLegacySchedule method step Mesh2D.PeriodicMUSCL.blend u
+
 private def stages (step : Values Rat 4 → Values Rat 4) (u : Values Rat 4) :
     List (Values Rat 4) :=
   let u1 := step u
   let u2 := step u1
   let w := Mesh2D.PeriodicMUSCL.blend (3/4) u (1/4) u2
-  [u1, u2, w, step w, ssprk2With step u, ssprk3With step u]
+  [u1, u2, w, step w, schedule .ssprk2 step u, schedule .ssprk3 step u]
 
 private def checkMode (mode : Mesh2D.PeriodicMUSCL.Mode) (fe : Array Rat) (rk2 rk3 : Rat) :
     IO Unit := do
-  let u1 := forwardEuler mode 1 mesh seam dt initial
-  let s2 := ssprk2 mode 1 mesh seam dt initial
-  let s3 := ssprk3 mode 1 mesh seam dt initial
+  let u1 := solverStep mode .forwardEuler initial
+  let s2 := solverStep mode .ssprk2 initial
+  let s3 := solverStep mode .ssprk3 initial
   unless u1.toArray == fe && s2[1] == rk2 && s3[1] == rk3 do
     throw (IO.userError "periodic Burgers step disagrees with the rational oracle")
 
@@ -73,8 +84,8 @@ private def checkFreshFactors : IO Unit := do
   unless factors == #v[0, 1, 2/5, 0] do
     throw (IO.userError "initial Burgers factors disagree with the rational oracle")
   let stale := forwardEulerWith mesh seam factors dt
-  unless ssprk2With stale initial != ssprk2 .musclBJ 1 mesh seam dt initial &&
-      ssprk3With stale initial != ssprk3 .musclBJ 1 mesh seam dt initial do
+  unless schedule .ssprk2 stale initial != solverStep .musclBJ .ssprk2 initial &&
+      schedule .ssprk3 stale initial != solverStep .musclBJ .ssprk3 initial do
     throw (IO.userError "periodic Burgers SSP replay failed to detect stale initial factors")
 
 private def cell (i : Fin 4) : Fin 4 := (#v[2, 0, 3, 1] : Values (Fin 4) 4)[i]
