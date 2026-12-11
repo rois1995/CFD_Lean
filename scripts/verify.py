@@ -4281,7 +4281,7 @@ def main(record_raw_types=False):
             for control in e1e_controls:
                 certificate_source(control)
             baseline_types = json.loads(git_blob(reviewed["kernel_revision"], RAW_TYPES))["theorems"]
-            current_types = json.loads(read_source(RAW_TYPES))["theorems"]
+            current_types = c3_historical_types()
             for name, previous in baseline_types.items():
                 if current_types.get(name) != previous:
                     raise ValueError(f"E1E changed an accepted theorem type: {name}")
