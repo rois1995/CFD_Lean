@@ -85,9 +85,13 @@ jobs:
             test "$(grep -Fxc '#eval replay' "$report/$label-observer.lean")" = 1
             test "$(grep -Fxc 'import FV2Main' "$report/$label-observer.lean")" = 1
             test "$(grep -c '^def main ' FV2Main.lean)" = 1
+            if [[ "$label" == archive ]]; then
+              test "$(grep -Fc 'values.map fun x => x.toBits.toNat' "$report/$label-observer.lean")" = 1
+            fi
             # The observer owns its entry point. Copy the solver module with only its CLI name changed.
             sed 's/^def main /def c3StageSolverCLI /' FV2Main.lean > C3StageFV2Main.lean
             sed -e 's/^import FV2Main$/import C3StageFV2Main/' \
+              -e 's/values\.map fun x => x\.toBits\.toNat/values.map fun (x : Float) => x.toBits.toNat/' \
               -e 's/^#eval replay$/def main : IO Unit := replay/' "$report/$label-observer.lean" \
               > benchmarks/C3PeriodicStageObservation.lean
             cat >> lakefile.toml <<'TOML'

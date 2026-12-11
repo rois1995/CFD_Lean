@@ -35,7 +35,7 @@ private def replay : IO Unit := do
         let observed := output.map Float.toBits
         let observations := stages.map fun (stage, values) => Lean.Json.mkObj [
           ("stage", Lean.toJson stage),
-          ("state_words", Lean.toJson (values.map fun x => x.toBits.toNat)),
+          ("state_words", Lean.toJson (values.map fun (x : Float) => x.toBits.toNat)),
           ("radius", radiusJson (physics.radius values))]
         records := records.push (Lean.Json.mkObj [
           ("case", Lean.toJson file), ("spatial", Lean.toJson spatial), ("temporal", Lean.toJson temporal),
