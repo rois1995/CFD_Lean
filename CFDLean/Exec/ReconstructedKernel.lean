@@ -32,7 +32,16 @@ theorem reconstructedStep_eq_components {α S : Type} [Mul α] [Div α] [Zero α
   rw [FV.Periodic1D.advanceArray_eq]
   apply congrArg (Array.ofFn (n := old.size))
   funext i
-  simp [FV.Periodic1D.gather_apply, Fin.getElem_fin, Vector.get]
+  let endpoints := Vector.ofFn cell
+  let transfer (j : Fin old.size) :=
+    FV1D.face M half (endpoints.get j).2 (endpoints.get (nextIdx j)).1
+  have observed (j : Fin old.size) : (Vector.ofFn transfer).get j = transfer j := by
+    change (Vector.ofFn transfer)[j.val] = transfer j
+    rw [Vector.getElem_ofFn]
+  change M.sub old[i] (M.scale (dt / widthAt widths i.val) (FV.Periodic1D.gather M.sub transfer i)) =
+    M.sub old[i] (M.scale (dt / widthAt widths i.val)
+      (M.sub ((Vector.ofFn transfer).get i) ((Vector.ofFn transfer).get (prevIdx i))))
+  simp only [FV.Periodic1D.gather_apply, observed]
 
 def burgersWenoStep {α : Type} [Scalar α] [∀ n, OfNat α n] (ε dt : α) (w u : Array α) : Array α :=
   reconstructedStep FV1D.burgers Scalar.half dt w u
