@@ -154,6 +154,7 @@ private theorem euler_words {dx dt : Float} {old next : Array Float} {b : ℚ}
     (h : Propagation.stepOK dx dt old next b = true) :
     next = eulerStepArray dx dt old := by
   simp only [Propagation.stepOK, Propagation.stepOKWith, Bool.and_eq_true, decide_eq_true_eq] at h
+  rw [FV1D.Compatibility.eulerStepArray_eqGeneric]
   exact (Array.map_inj_right (fun _ _ hw => toBits_injective hw)).mp h.1
 
 private theorem affine_words {n : ℕ} {a b : Float} {left right out : Array Float} {r : ℚ}

@@ -3,8 +3,28 @@ import FV2Main
 import CFDLean.Exec.FV.Contracts.IndexedBalance
 import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.E1.SharedStep
+import CFDLean.Exec.E1.SharedPropagation
 
 open Lean Elab Command
+
+open CFDLean.Exec in
+example {α : Type} [Scalar α] :
+    (FV.Instances.burgers : FV.Model α α α) =
+      let legacy : FV1D.Model α α := FV1D.burgers
+      { zero := 0
+        add := legacy.add
+        sub := legacy.sub
+        scale := legacy.scale
+        flux := fun area u => area * legacy.flux u
+        speed := fun area l r => Scalar.abs area * legacy.speed l r
+        admissible := fun _ => True
+        testAdmissible := fun _ => true } := rfl
+
+open CFDLean.Exec in
+example {α : Type} [Scalar α] :
+    FV.Periodic2D.burgersModel (α := α) = FV.Instances.burgersDiagonal ∧
+      FV.Periodic2D.burgersTransfer (α := α) = FV.Instances.burgersDiagonalTransfer :=
+  ⟨rfl, rfl⟩
 
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do
@@ -49,10 +69,16 @@ run_cmd
 
 run_cmd
   requireIndependent "Periodic Burgers transfer and driver" [
-    `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux, `FV2Driver.burgersPhysics] [
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux, `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines,
+    `CFDLean.Exec.FV.Instances.burgersDiagonal_eq_model, `FV2Driver.burgersPhysics] [
     `CFDLean.Exec.FV1D.burgers]
 
 run_cmd
   requireIndependent "Burgers FE checker and real cell bound" [
     `CFDLean.Exec.E1.checkStep, `CFDLean.Exec.E1.sharedCheckStep_sound,
     `CFDLean.Exec.E1.real_shared_cell_bound] [`CFDLean.Exec.eulerStepArray]
+
+run_cmd
+  requireIndependent "Burgers propagation checker and prefix soundness" [
+    `CFDLean.Exec.E1.checkPropagation, `CFDLean.Exec.E1.checkPropagation_sound,
+    `CFDLean.Exec.E1.checkPropagation_shared_sound] [`CFDLean.Exec.eulerStepArray]

@@ -3016,6 +3016,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.E1.Propagation" target="CFDLean.Exec.E1.SharedStep">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.E1.Propagation" target="CFDLean.Exec.Refinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -4017,6 +4022,11 @@
       <data key="edge_target_layer">Discrete</data>
     </edge>
     <edge source="CFDLean.Exec.ReconstructedKernel" target="CFDLean.Exec.NonuniformKernel">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.Refinement" target="CFDLean.Exec.FV.SpatialCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -7897,6 +7907,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.EulerIntervalTrajectory">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.SharedPropagation">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

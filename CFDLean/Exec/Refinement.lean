@@ -1,5 +1,6 @@
 import CFDLean.Schemes.Burgers.RusanovSSP
 import CFDLean.Exec.RealScalar
+import CFDLean.Exec.FV.SpatialCompatibility
 
 /-! Burgers E0-R, E0-S, E0-N, E0-D, E0-T: the array kernel of `CFDLean.Exec.Kernel`, instantiated at `ℝ`, computes the mathematical Rusanov scheme of
 `CFDLean.Burgers.Rusanov` on the periodic grid `Fin n`. The stability and conservation theorems of the scheme then
@@ -73,17 +74,26 @@ theorem Represents.getElem_eq {n : ℕ} {a : Array ℝ} {u : Fin n → ℝ} (h :
 
 /-! ### Refinement of the one-step maps -/
 
-/-- 1. The array Euler step computes the Rusanov Euler map on `finGrid n`. -/
-theorem eulerStepArray_refines {n : ℕ} [NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ}
-    (h : Represents a u) : Represents (eulerStepArray dx dt a) (Rusanov.eulerStep (finGrid n) dx dt u) := by
+open FV1D.Compatibility in
+theorem uniformBurgersFirstOrder_refines {n : ℕ} [NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ}
+    (h : Represents a u) :
+    Represents (uniformBurgersFirstOrder dx dt a) (Rusanov.eulerStep (finGrid n) dx dt u) := by
   have hs : a.size = n := h.1
-  refine ⟨Array.size_ofFn.trans hs, fun i => ?_⟩
-  simp only [eulerStepArray, Array.getElem_ofFn, Fin.getElem_fin]
+  refine ⟨by simpa [uniformBurgersFirstOrder] using hs, fun i => ?_⟩
+  have localIndex : i.val < a.size := hs ▸ i.isLt
+  rw [uniformBurgersFirstOrder_apply dx dt a ⟨i.val, localIndex⟩]
+  simp only [nextIdx, prevIdx, Fin.getElem_fin]
   rw [h.getElem_eq _ _ i rfl, h.getElem_eq _ _ ((finGrid n).next i) (by rw [finGrid_next_val, hs]),
     h.getElem_eq _ _ ((finGrid n).prev i) (by rw [finGrid_prev_val, hs])]
   simp only [Rusanov.eulerStep, Time.ForwardEuler.step, FiniteVolume.rhs, FiniteVolume.interfaceFlux,
     Grid.next_prev, rusanov_eq]
   rfl
+
+/-- 1. The array Euler step computes the Rusanov Euler map on `finGrid n`. -/
+theorem eulerStepArray_refines {n : ℕ} [NeZero n] (dx dt : ℝ) {a : Array ℝ} {u : Fin n → ℝ}
+    (h : Represents a u) : Represents (eulerStepArray dx dt a) (Rusanov.eulerStep (finGrid n) dx dt u) := by
+  rw [FV1D.Compatibility.eulerStepArray_eqGeneric]
+  exact uniformBurgersFirstOrder_refines dx dt h
 
 /-- 2. The array linear combination computes the pointwise linear combination. -/
 theorem axpby_refines {n : ℕ} (a b : ℝ) {x y : Array ℝ} {u v : Fin n → ℝ} (hx : Represents x u)

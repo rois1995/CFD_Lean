@@ -513,6 +513,7 @@ digraph {
   "CFDLean.Exec.E1.LimiterChecker" -> "CFDLean.Exec.E1.Limiter" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.LimiterChecker" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Propagation" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.Propagation" -> "CFDLean.Exec.E1.SharedStep" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Propagation" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Propagation" -> "CFDLean.Schemes.Burgers.RusanovContraction" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.E1.PropagationChecker" -> "CFDLean.Exec.E1.Budget" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -714,6 +715,7 @@ digraph {
   "CFDLean.Exec.RealScalarSign" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.ReconstructedKernel" -> "CFDLean.Discrete.Periodic.WenoStencil" [kind="import", source_layer="Exec", target_layer="Discrete"];
   "CFDLean.Exec.ReconstructedKernel" -> "CFDLean.Exec.NonuniformKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.Refinement" -> "CFDLean.Exec.FV.SpatialCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.Refinement" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.Refinement" -> "CFDLean.Schemes.Burgers.RusanovSSP" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.UnifiedBurgersRefinement" -> "CFDLean.Exec.NonuniformTransfer" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1490,6 +1492,7 @@ digraph {
   "benchmarks.FV2DIndexedCaseReplay" -> "CaseFile.Indexed" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.C3EulerClosure" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.SharedPropagation" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.SharedStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.IndexedBalance" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "FV2Main" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];

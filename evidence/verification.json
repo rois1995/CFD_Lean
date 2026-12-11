@@ -561,9 +561,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 11303,
+    "roots": 11302,
     "unsafe_reached": [],
-    "visited": 75101
+    "visited": 75100
   },
   "source_modules": {
     "CFDLean": {
@@ -764,11 +764,11 @@
     },
     "CFDLean.Exec.E1.Propagation": {
       "path": "CFDLean/Exec/E1/Propagation.lean",
-      "sha256": "c705c293ab37299c5d5c6f465c6f43a1fc4830b244324912efd524d81ebe72d4"
+      "sha256": "c2a2047c207d3abab9a91868c8ca4bd91b343c3dec614fc241f7f56d87672a3f"
     },
     "CFDLean.Exec.E1.PropagationChecker": {
       "path": "CFDLean/Exec/E1/PropagationChecker.lean",
-      "sha256": "0731535cece7180e9528cd26da07c381925d32f7ec385b41c35fe1ee424667ea"
+      "sha256": "d88fac8fc044c1785243873b94c84cc9f118da3e71527987426145f43a787c00"
     },
     "CFDLean.Exec.E1.RestartArithmetic": {
       "path": "CFDLean/Exec/E1/RestartArithmetic.lean",
@@ -792,7 +792,7 @@
     },
     "CFDLean.Exec.E1.SSPRK3": {
       "path": "CFDLean/Exec/E1/SSPRK3.lean",
-      "sha256": "f4c714ca946a8826e619725e845ecf153d94ec5e0c74096c46f49476bfc00f82"
+      "sha256": "5379e358e7b455875f96b375371703d04d77b5cc711d340f176766d95bee9c95"
     },
     "CFDLean.Exec.E1.SSPRK3Checker": {
       "path": "CFDLean/Exec/E1/SSPRK3Checker.lean",
@@ -820,7 +820,7 @@
     },
     "CFDLean.Exec.E1.SharedPropagation": {
       "path": "CFDLean/Exec/E1/SharedPropagation.lean",
-      "sha256": "fc5fc5aa7c5a770effde1f1c06e87a71f5b706242ea10c77ddddf44585beb36c"
+      "sha256": "0fb674578e879c991147515336a4b8920a3ed77de1be92ac0517adb5aa3b97ac"
     },
     "CFDLean.Exec.E1.SharedSSPRK3": {
       "path": "CFDLean/Exec/E1/SharedSSPRK3.lean",
@@ -1176,7 +1176,7 @@
     },
     "CFDLean.Exec.Refinement": {
       "path": "CFDLean/Exec/Refinement.lean",
-      "sha256": "11c3750b4cbc3df0d4f950980cf06d31890800a5da721c3a6d47afd247ff3e60"
+      "sha256": "02008d167d19014b1416f0baaf6e8076a8c6e66d10c61c0e4d1a294bed82c8fa"
     },
     "CFDLean.Exec.RestartRadius": {
       "path": "CFDLean/Exec/RestartRadius.lean",
@@ -2367,23 +2367,23 @@
       "type": null,
       "unsafe": null
     },
-    "Array.zipWithMAux._at_.CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0.spec_0": {
+    "Array.zipWithMAux._at_.CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_1.spec_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SSPRK3Checker",
-      "name": "Array.zipWithMAux._at_.CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0.spec_0",
+      "name": "Array.zipWithMAux._at_.CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_1.spec_2",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "Array.zipWithMAux._at_.CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0.spec_0._boxed": {
+    "Array.zipWithMAux._at_.CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_1.spec_2._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SSPRK3Checker",
-      "name": "Array.zipWithMAux._at_.CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0.spec_0._boxed",
+      "name": "Array.zipWithMAux._at_.CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_1.spec_2._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -35349,13 +35349,8 @@
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric",
         "CFDLean.Exec.E1.Propagation.sharedStepOK",
-        "CFDLean.Exec.E1.Propagation.stepOK",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Exec.E1.checkStep",
-        "CFDLean.Exec.instScalarFloat"
+        "CFDLean.Exec.E1.Propagation.stepOK"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.PropagationChecker",
@@ -35372,10 +35367,7 @@
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.E1.Propagation.stepOKWith",
-        "CFDLean.Exec.instScalarFloat",
-        "CFDLean.Exec.E1.sharedCheckStep"
+        "CFDLean.Exec.E1.Propagation.stepOK"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.E1.PropagationChecker",
@@ -35395,38 +35387,6 @@
       "root": false,
       "type": null,
       "unsafe": null
-    },
-    "CFDLean.Exec.E1.Propagation.sharedStepOK._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
-      "name": "CFDLean.Exec.E1.Propagation.sharedStepOK._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.E1.Propagation.sharedStepOK.eq_1": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.E1.Propagation.stepOKWith",
-        "CFDLean.Exec.E1.Propagation.sharedStepOK",
-        "CFDLean.Exec.instScalarFloat",
-        "CFDLean.Exec.E1.sharedCheckStep"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
-      "name": "CFDLean.Exec.E1.Propagation.sharedStepOK.eq_1",
-      "raw_type": "\u2200 (dx dt : Float) (old next : Array Float) (b : Rat),\n  Eq (CFDLean.Exec.E1.Propagation.sharedStepOK dx dt old next b)\n    (CFDLean.Exec.E1.Propagation.stepOKWith CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder\n      CFDLean.Exec.E1.sharedCheckStep dx dt old next b)",
-      "root": true,
-      "type": "\u2200 (dx dt : Float) (old next : Array Float) (b : \u211a),\n  CFDLean.Exec.E1.Propagation.sharedStepOK dx dt old next b =\n    CFDLean.Exec.E1.Propagation.stepOKWith CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder\n      CFDLean.Exec.E1.sharedCheckStep dx dt old next b",
-      "unsafe": false
     },
     "CFDLean.Exec.E1.Propagation.stateOK": {
       "axioms": [
@@ -35481,8 +35441,8 @@
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
         "CFDLean.Exec.E1.Propagation.stepOKWith",
-        "CFDLean.Exec.eulerStepArray",
         "CFDLean.Exec.E1.checkStep",
         "CFDLean.Exec.instScalarFloat"
       ],
@@ -35534,18 +35494,18 @@
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
         "CFDLean.Exec.E1.Propagation.stepOKWith",
         "CFDLean.Exec.E1.Propagation.stepOK",
-        "CFDLean.Exec.eulerStepArray",
         "CFDLean.Exec.E1.checkStep",
         "CFDLean.Exec.instScalarFloat"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "module": "CFDLean.Exec.E1.Propagation",
       "name": "CFDLean.Exec.E1.Propagation.stepOK.eq_1",
-      "raw_type": "\u2200 (dx dt : Float) (old next : Array Float) (b : Rat),\n  Eq (CFDLean.Exec.E1.Propagation.stepOK dx dt old next b)\n    (CFDLean.Exec.E1.Propagation.stepOKWith CFDLean.Exec.eulerStepArray CFDLean.Exec.E1.checkStep dx dt old next b)",
+      "raw_type": "\u2200 (dx dt : Float) (old next : Array Float) (b : Rat),\n  Eq (CFDLean.Exec.E1.Propagation.stepOK dx dt old next b)\n    (CFDLean.Exec.E1.Propagation.stepOKWith CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder\n      CFDLean.Exec.E1.checkStep dx dt old next b)",
       "root": true,
-      "type": "\u2200 (dx dt : Float) (old next : Array Float) (b : \u211a),\n  CFDLean.Exec.E1.Propagation.stepOK dx dt old next b =\n    CFDLean.Exec.E1.Propagation.stepOKWith CFDLean.Exec.eulerStepArray CFDLean.Exec.E1.checkStep dx dt old next b",
+      "type": "\u2200 (dx dt : Float) (old next : Array Float) (b : \u211a),\n  CFDLean.Exec.E1.Propagation.stepOK dx dt old next b =\n    CFDLean.Exec.E1.Propagation.stepOKWith CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder\n      CFDLean.Exec.E1.checkStep dx dt old next b",
       "unsafe": false
     },
     "CFDLean.Exec.E1.Propagation.stepOKWith": {
@@ -35582,7 +35542,7 @@
         "CFDLean.Exec.E1.Propagation.stepOKWith"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "module": "CFDLean.Exec.E1.Propagation",
       "name": "CFDLean.Exec.E1.Propagation.stepOKWith.eq_1",
       "raw_type": "\u2200 (step : Float \u2192 Float \u2192 Array Float \u2192 Array Float) (budgetOK : Float \u2192 Float \u2192 Array Float \u2192 Rat \u2192 Bool)\n  (dx dt : Float) (old next : Array Float) (b : Rat),\n  Eq (CFDLean.Exec.E1.Propagation.stepOKWith step budgetOK dx dt old next b)\n    ((decide (Eq (Array.map Float.toBits next) (Array.map Float.toBits (step dx dt old)))).and (budgetOK dx dt old b))",
       "root": true,
@@ -46995,7 +46955,6 @@
         "CFDLean.Exec.E1.SSPRK3.Step.dt",
         "CFDLean.Exec.Scalar.twoThirds",
         "CFDLean.Exec.E1.SSPRK3.Step.first",
-        "CFDLean.Exec.E1.Propagation.sharedStepOK",
         "CFDLean.Exec.E1.SSPRK3.Step.output",
         "CFDLean.Exec.E1.SSPRK3.Budgets.e2",
         "CFDLean.Exec.Scalar.quarter",
@@ -47011,7 +46970,6 @@
         "CFDLean.Exec.E1.SSPRK3.sharedStepOK",
         "CFDLean.Exec.E1.SSPRK3.Step.second",
         "CFDLean.Exec.E1.SSPRK3.Budgets.e1",
-        "CFDLean.Exec.E1.Propagation.sharedPropagationStepOK_eq",
         "CFDLean.Exec.E1.value",
         "CFDLean.Exec.E1.SSPRK3.Step.blend",
         "CFDLean.Exec.E1.SSPRK3.Budgets.r3"
@@ -47049,17 +47007,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SSPRK3Checker",
       "name": "CFDLean.Exec.E1.SSPRK3.sharedStepOK._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.E1.SSPRK3.sharedStepOK._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.SSPRK3Checker",
-      "name": "CFDLean.Exec.E1.SSPRK3.sharedStepOK._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -53585,7 +53532,7 @@
         "CFDLean.Exec.E1.checkPropagationWith"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
+      "module": "CFDLean.Exec.E1.Propagation",
       "name": "CFDLean.Exec.E1.checkPropagation.eq_1",
       "raw_type": "\u2200 (dx dt A : Float) (states : Array (Array Float)) (budgets : Array Rat),\n  Eq (CFDLean.Exec.E1.checkPropagation dx dt A states budgets)\n    (CFDLean.Exec.E1.checkPropagationWith CFDLean.Exec.E1.Propagation.stepOK dx dt A states budgets)",
       "root": true,
@@ -53756,8 +53703,6 @@
       "direct": [
         "CFDLean.Exec.finGrid",
         "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.eulerStepArray_refines",
-        "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric",
         "CFDLean.Exec.E1.Propagation.prefixBounds",
         "CFDLean.Burgers.Rusanov.eulerStep",
         "CFDLean.Exec.run",
@@ -53766,9 +53711,9 @@
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.run_refines",
         "CFDLean.Exec.Represents",
-        "CFDLean.Exec.eulerStepArray",
         "CFDLean.Exec.E1.checkPropagation",
         "CFDLean.Exec.E1.checkStep",
+        "CFDLean.Exec.uniformBurgersFirstOrder_refines",
         "CFDLean.Time.l1Distance",
         "CFDLean.Exec.instScalarFloat",
         "CFDLean.Exec.E1.checkPropagationWith.match_1",
@@ -53794,22 +53739,22 @@
       ],
       "direct": [
         "CFDLean.Exec.finGrid",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
         "CFDLean.Exec.E1.decoded_entry",
         "CFDLean.Exec.E1.propagation_bound",
-        "CFDLean.Exec.eulerStepArray_refines",
+        "CFDLean.Exec.E1.checkPropagation_sound._proof_1_3",
         "CFDLean.Exec.E1.Propagation.prefixBounds",
         "CFDLean.Burgers.Rusanov.eulerStep",
         "CFDLean.Exec.E1.stateOK_sound",
         "CFDLean.Exec.E1.Propagation.stateOK",
-        "CFDLean.Exec.E1.real_cell_bound",
         "CFDLean.Exec.Represents.getElem_eq",
         "CFDLean.Exec.E1.Propagation.stepOK",
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.Represents",
-        "CFDLean.Exec.E1.checkPropagation_sound._proof_1_2",
-        "CFDLean.Exec.eulerStepArray",
         "CFDLean.Exec.E1.checkPropagation",
+        "CFDLean.Exec.E1.real_shared_cell_bound",
         "CFDLean.Exec.E1.checkStep",
+        "CFDLean.Exec.uniformBurgersFirstOrder_refines",
         "CFDLean.Time.l1Distance",
         "CFDLean.Exec.Represents._proof_1",
         "CFDLean.Exec.E1.toBits_injective",
@@ -53828,7 +53773,7 @@
       "type": "\u2200 {dx dt A : Float} {states : Array (Array Float)} {budgets : Array \u211a} {bounds : List \u211a},\n  CFDLean.Exec.E1.checkPropagation dx dt A states budgets = some bounds \u2192\n    \u2203 x t a,\n      CFDLean.Exec.E1.value dx = some x \u2227\n        CFDLean.Exec.E1.value dt = some t \u2227\n          CFDLean.Exec.E1.value A = some a \u2227\n            (0 < x \u2227 0 \u2264 t \u2227 0 \u2264 a \u2227 4 * a * t \u2264 x) \u2227\n              states.size = budgets.size + 1 \u2227\n                \u2203 (nonzero : NeZero (states[0]?.getD #[]).size),\n                  \u2203 U,\n                    \u2200 k \u2264 budgets.size,\n                      \u2203 qs b,\n                        Array.mapM CFDLean.Exec.E1.value (states[k]?.getD #[]) = some qs \u2227\n                          CFDLean.Exec.Represents (Array.map (fun q => \u2191q) qs) (U k) \u2227\n                            bounds[k]? = some b \u2227\n                              \u2191b = \u2191(states[0]?.getD #[]).size * \u2191x * \u2211 j \u2208 Finset.range k, \u2191budgets[j]! \u2227\n                                \u2191x *\n                                    CFDLean.Time.l1Distance (U k)\n                                      ((CFDLean.Burgers.Rusanov.eulerStep\n                                            (CFDLean.Exec.finGrid (states[0]?.getD #[]).size) \u2191x \u2191t)^[k]\n                                        (U 0)) \u2264\n                                  \u2191b",
       "unsafe": false
     },
-    "CFDLean.Exec.E1.checkPropagation_sound._proof_1_2": {
+    "CFDLean.Exec.E1.checkPropagation_sound._proof_1_3": {
       "axioms": [
         "propext",
         "Classical.choice",
@@ -53842,7 +53787,7 @@
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.Propagation",
-      "name": "CFDLean.Exec.E1.checkPropagation_sound._proof_1_2",
+      "name": "CFDLean.Exec.E1.checkPropagation_sound._proof_1_3",
       "raw_type": "\u2200 {dx dt : Float} {states : Array (Array Float)} {budgets : Array Rat} (x t a : Rat),\n  And\n      (And\n        (And (LT.lt (OfNat.ofNat 0) ((getElem? states (OfNat.ofNat 0)).getD List.nil.toArray).size)\n          (And (Eq states.size (HAdd.hAdd budgets.size (OfNat.ofNat 1)))\n            (And (LT.lt (OfNat.ofNat 0) x)\n              (And (LE.le (OfNat.ofNat 0) t)\n                (And (LE.le (OfNat.ofNat 0) a) (LE.le (HMul.hMul (HMul.hMul (OfNat.ofNat 4) a) t) x))))))\n        (\u2200 (k : Fin states.size),\n          Eq\n            (CFDLean.Exec.E1.Propagation.stateOK a ((getElem? states (OfNat.ofNat 0)).getD List.nil.toArray).size\n              (getElem states k \u22ef))\n            true))\n      (\u2200 (k : Fin budgets.size),\n        Eq\n          (CFDLean.Exec.E1.Propagation.stepOK dx dt ((getElem? states k.val).getD List.nil.toArray)\n            ((getElem? states (HAdd.hAdd k.val (OfNat.ofNat 1))).getD List.nil.toArray) (getElem budgets k \u22ef))\n          true) \u2192\n    \u2200 (k : Nat), LE.le k budgets.size \u2192 Not (LT.lt k states.size) \u2192 False",
       "root": true,
       "type": "\u2200 {dx dt : Float} {states : Array (Array Float)} {budgets : Array \u211a} (x t a : \u211a),\n  (((0 < (states[0]?.getD #[]).size \u2227 states.size = budgets.size + 1 \u2227 0 < x \u2227 0 \u2264 t \u2227 0 \u2264 a \u2227 4 * a * t \u2264 x) \u2227\n        \u2200 (k : Fin states.size), CFDLean.Exec.E1.Propagation.stateOK a (states[0]?.getD #[]).size states[k] = true) \u2227\n      \u2200 (k : Fin budgets.size),\n        CFDLean.Exec.E1.Propagation.stepOK dx dt (states[\u2191k]?.getD #[]) (states[\u2191k + 1]?.getD #[]) budgets[k] = true) \u2192\n    \u2200 k \u2264 budgets.size, \u00ack < states.size \u2192 False",
@@ -54312,8 +54257,7 @@
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Exec.E1.Propagation.sharedStepOK",
-        "CFDLean.Exec.E1.checkPropagationWith"
+        "CFDLean.Exec.E1.checkPropagation"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.E1.PropagationChecker",
@@ -54334,36 +54278,6 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.E1.sharedCheckPropagation._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
-      "name": "CFDLean.Exec.E1.sharedCheckPropagation._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.E1.sharedCheckPropagation.eq_1": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.E1.Propagation.sharedStepOK",
-        "CFDLean.Exec.E1.checkPropagationWith",
-        "CFDLean.Exec.E1.sharedCheckPropagation"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
-      "name": "CFDLean.Exec.E1.sharedCheckPropagation.eq_1",
-      "raw_type": "\u2200 (dx dt A : Float) (states : Array (Array Float)) (budgets : Array Rat),\n  Eq (CFDLean.Exec.E1.sharedCheckPropagation dx dt A states budgets)\n    (CFDLean.Exec.E1.checkPropagationWith CFDLean.Exec.E1.Propagation.sharedStepOK dx dt A states budgets)",
-      "root": true,
-      "type": "\u2200 (dx dt A : Float) (states : Array (Array Float)) (budgets : Array \u211a),\n  CFDLean.Exec.E1.sharedCheckPropagation dx dt A states budgets =\n    CFDLean.Exec.E1.checkPropagationWith CFDLean.Exec.E1.Propagation.sharedStepOK dx dt A states budgets",
-      "unsafe": false
-    },
     "CFDLean.Exec.E1.sharedCheckPropagation_eq": {
       "axioms": [
         "propext",
@@ -54371,12 +54285,8 @@
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Exec.E1.Propagation.sharedStepOK",
-        "CFDLean.Exec.E1.Propagation.stepOK",
         "CFDLean.Exec.E1.checkPropagation",
-        "CFDLean.Exec.E1.checkPropagationWith",
-        "CFDLean.Exec.E1.sharedCheckPropagation",
-        "CFDLean.Exec.E1.Propagation.sharedPropagationStepOK_eq"
+        "CFDLean.Exec.E1.sharedCheckPropagation"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.PropagationChecker",
@@ -149759,45 +149669,34 @@
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1",
       "unsafe": false
     },
-    "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9": {
+    "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_10": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9",
+      "name": "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_10",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9._boxed": {
+    "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_10._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9._boxed",
+      "name": "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_10._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9._closed_0": {
+    "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8.spec_14": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7.spec_13": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7.spec_13",
+      "name": "CFDLean.Exec.Scalar.maxmodSame._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8.spec_14",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -149902,34 +149801,34 @@
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1",
       "unsafe": false
     },
-    "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_8.spec_10": {
+    "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9.spec_11": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_8.spec_10",
+      "name": "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9.spec_11",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_8.spec_10._boxed": {
+    "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9.spec_11._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_8.spec_10._boxed",
+      "name": "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9.spec_11._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7.spec_12.spec_14": {
+    "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8.spec_13.spec_15": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7.spec_12.spec_14",
+      "name": "CFDLean.Exec.Scalar.min._at_.CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8.spec_13.spec_15",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -150034,45 +149933,56 @@
       "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 \u03b1 \u2192 \u03b1",
       "unsafe": false
     },
-    "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_8": {
+    "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_8",
+      "name": "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_8._boxed": {
+    "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_8._boxed",
+      "name": "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7.spec_12": {
+    "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9._closed_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7.spec_12",
+      "name": "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_0.spec_1.spec_3.spec_9._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7.spec_12._closed_0": {
+    "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8.spec_13": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7.spec_12._closed_0",
+      "name": "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8.spec_13",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8.spec_13._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.LimiterChecker",
+      "name": "CFDLean.Exec.Scalar.minmod._at_.CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8.spec_13._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -150308,39 +150218,6 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0.spec_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
-      "name": "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0.spec_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0.spec_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
-      "name": "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0.spec_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0.spec_0._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
-      "name": "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0.spec_0._closed_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Restart.ratEuler.spec_0.spec_0": {
       "axioms": [],
       "direct": [],
@@ -150363,6 +150240,28 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.SSPRK3Checker",
+      "name": "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.SSPRK3Checker",
+      "name": "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.FV1D.burgersStep._at_._private.CFDLean.Verification.ContractsC1bTVD.0.CFDLean.Verification.ContractsC1bTVD.firstOrder.spec_0.spec_0.spec_1": {
       "axioms": [],
       "direct": [],
@@ -150374,12 +150273,34 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_5": {
+    "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_2": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_5",
+      "name": "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.LimiterChecker",
+      "name": "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_0.spec_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.LimiterChecker",
+      "name": "CFDLean.Exec.Scalar.rusanov._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_6",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -150807,34 +150728,34 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0": {
+    "CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SSPRK3Checker",
-      "name": "CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0",
+      "name": "CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0._boxed": {
+    "CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_1._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SSPRK3Checker",
-      "name": "CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0._boxed",
+      "name": "CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_1._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0._closed_0": {
+    "CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_1._closed_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.SSPRK3Checker",
-      "name": "CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0._closed_0",
+      "name": "CFDLean.Exec.axpby._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_1._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -152626,50 +152547,6 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
-      "name": "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
-      "name": "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0._lam_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
-      "name": "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0._lam_0",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0._lam_0._boxed": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.E1.PropagationChecker",
-      "name": "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Propagation.stepOK.spec_0._lam_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
     "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Restart.ratEuler.spec_0": {
       "axioms": [],
       "direct": [],
@@ -152698,6 +152575,50 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.RestartArithmetic",
       "name": "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.Restart.ratEuler.spec_0._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.SSPRK3Checker",
+      "name": "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.SSPRK3Checker",
+      "name": "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.SSPRK3Checker",
+      "name": "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.E1.SSPRK3Checker",
+      "name": "CFDLean.Exec.eulerStepArray._at_.CFDLean.Exec.E1.SSPRK3.observe.spec_0._lam_0._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -152882,32 +152803,13 @@
       ],
       "direct": [
         "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.finGrid_prev_val",
-        "CFDLean.Periodic.Grid.next_prev",
-        "CFDLean.Periodic.Grid.prev",
-        "CFDLean.Exec.Scalar.toAdd",
-        "CFDLean.Exec.Scalar.toMul",
-        "CFDLean.Exec.eulerStepArray._proof_3",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric",
         "CFDLean.Burgers.Rusanov.eulerStep",
-        "CFDLean.Scalar.NumericalFlux.eval",
-        "CFDLean.Exec.Scalar.rusanov",
-        "CFDLean.Burgers.Rusanov.numericalFlux",
-        "CFDLean.Exec.Represents.getElem_eq",
-        "CFDLean.Exec.rusanov_eq",
         "CFDLean.Exec.instScalarReal",
-        "CFDLean.Scalar.FiniteVolume.rhs",
         "CFDLean.Exec.Represents",
-        "CFDLean.Exec.eulerStepArray._proof_2",
         "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Exec.Scalar.toNeg",
-        "CFDLean.Exec.Scalar.toDiv",
-        "CFDLean.Burgers.Rusanov.eval",
-        "CFDLean.Exec.Scalar.toSub",
-        "CFDLean.Exec.eulerStepArray._proof_4",
-        "CFDLean.Exec.Represents._proof_1",
-        "CFDLean.Periodic.Grid.next",
-        "CFDLean.Exec.finGrid_next_val",
-        "CFDLean.Scalar.FiniteVolume.interfaceFlux"
+        "CFDLean.Exec.uniformBurgersFirstOrder_refines"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.Refinement",
@@ -154225,23 +154127,23 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.limFaceMinus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4": {
+    "CFDLean.Exec.limFaceMinus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_5": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.limFaceMinus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4",
+      "name": "CFDLean.Exec.limFaceMinus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_5",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.limFaceMinus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4._boxed": {
+    "CFDLean.Exec.limFaceMinus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_5._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.limFaceMinus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4._boxed",
+      "name": "CFDLean.Exec.limFaceMinus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_5._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -154451,23 +154353,23 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3": {
+    "CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3",
+      "name": "CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3._boxed": {
+    "CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3._boxed",
+      "name": "CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -154675,23 +154577,23 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5": {
+    "CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5",
+      "name": "CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5._boxed": {
+    "CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5._boxed",
+      "name": "CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -155472,34 +155374,34 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7": {
+    "CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7",
+      "name": "CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7._boxed": {
+    "CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7._boxed",
+      "name": "CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7._closed_0": {
+    "CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8._closed_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.E1.LimiterChecker",
-      "name": "CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_3.spec_5.spec_7._closed_0",
+      "name": "CFDLean.Exec.limiterSlope._at_.CFDLean.Exec.limSlopeAt._at_.CFDLean.Exec.limFacePlus._at_.CFDLean.Exec.limiterEulerStepArray._at_.CFDLean.Exec.E1.E1M.checkLimiterStep.spec_1.spec_4.spec_6.spec_8._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -161533,6 +161435,63 @@
       "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (U : ZMod n \u2192 Real),\n  Eq (CFDLean.Exec.totalVariationArray (CFDLean.Exec.FV1D.samples U))\n    (CFDLean.Scalar.FiniteVolume.totalVariation (CFDLean.Periodic.zmodGrid n) U)",
       "root": true,
       "type": "\u2200 {n : \u2115} [inst : NeZero n] (U : ZMod n \u2192 \u211d),\n  CFDLean.Exec.totalVariationArray (CFDLean.Exec.FV1D.samples U) =\n    CFDLean.Scalar.FiniteVolume.totalVariation (CFDLean.Periodic.zmodGrid n) U",
+      "unsafe": false
+    },
+    "CFDLean.Exec.uniformBurgersFirstOrder_refines": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.finGrid",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.finGrid_prev_val",
+        "CFDLean.Periodic.Grid.next_prev",
+        "CFDLean.Periodic.Grid.prev",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.FV.Internal.periodicStep",
+        "CFDLean.Exec.Scalar.half",
+        "CFDLean.Burgers.Rusanov.eulerStep",
+        "CFDLean.Scalar.NumericalFlux.eval",
+        "CFDLean.Exec.FV1D.Compatibility.legacyBurgers",
+        "CFDLean.Exec.Scalar.rusanov",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder_apply._proof_2",
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "CFDLean.Exec.Represents.getElem_eq",
+        "CFDLean.Exec.rusanov_eq",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Scalar.FiniteVolume.rhs",
+        "CFDLean.Exec.Represents",
+        "CFDLean.Exec.pred_mod_lt",
+        "CFDLean.Exec.Scalar.toNeg",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Burgers.Rusanov.eval",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV1D.Compatibility.advanceGather._proof_2",
+        "CFDLean.Exec.succ_mod_lt",
+        "CFDLean.Exec.FV.firstOrder",
+        "CFDLean.Exec.Represents._proof_1",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder_apply._proof_3",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder_apply",
+        "CFDLean.Periodic.Grid.next",
+        "CFDLean.Exec.finGrid_next_val",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.Exec.FV1D.Compatibility.advanceGather._proof_1",
+        "CFDLean.Scalar.FiniteVolume.interfaceFlux",
+        "CFDLean.Exec.FV.Periodic1D.mesh",
+        "CFDLean.Exec.FV.Internal.ArithmeticProfile.uniformBurgers"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.Refinement",
+      "name": "CFDLean.Exec.uniformBurgersFirstOrder_refines",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (dx dt : Real) {a : Array Real} {u : Fin n \u2192 Real},\n  CFDLean.Exec.Represents a u \u2192\n    CFDLean.Exec.Represents (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt a)\n      (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt u)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] (dx dt : \u211d) {a : Array \u211d} {u : Fin n \u2192 \u211d},\n  CFDLean.Exec.Represents a u \u2192\n    CFDLean.Exec.Represents (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt a)\n      (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt u)",
       "unsafe": false
     },
     "CFDLean.Exec.weightedSumArray_samples": {
@@ -305369,6 +305328,7 @@
       ],
       "direct": [
         "CFDLean.Exec.finGrid",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
         "CFDLean.Exec.E1.decoded_entry",
         "CFDLean.Exec.eulerStepArray_refines",
         "CFDLean.Burgers.Rusanov.eulerStep",
@@ -305404,6 +305364,8 @@
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric",
         "CFDLean.Exec.E1.Propagation.stepOK",
         "CFDLean.Exec.eulerStepArray",
         "CFDLean.Exec.E1.checkStep",
