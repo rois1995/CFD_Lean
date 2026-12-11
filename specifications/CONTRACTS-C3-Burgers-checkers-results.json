@@ -97,12 +97,12 @@
         "CFDLean.Exec.E1.Propagation.sharedPropagationStepOK_eq": "3e32730e2b9e385cba908bedeaf3ef85749c1b44f8eb5d34b1f38bc61f765116",
         "CFDLean.Exec.E1.sharedCheckPropagation_eq": "7c70b8efc77b795f903311d687fe387e61f70c51904b33895f9aae44415d57c9"
       },
-      "live_guarantees_and_refinement": [
-        "CFDLean.Exec.uniformBurgersFirstOrder_refines",
-        "CFDLean.Exec.E1.real_shared_cell_bound",
-        "CFDLean.Exec.E1.checkPropagation_sound",
-        "CFDLean.Exec.E1.checkPropagation_shared_sound"
-      ]
+      "live_guarantees_and_refinement": {
+        "CFDLean.Exec.uniformBurgersFirstOrder_refines": "8d2d3a8b323ccece70c813ecca561c7fa89776ab5dea4f49711005344585b40b",
+        "CFDLean.Exec.E1.real_shared_cell_bound": "416fbb04ba16522a56e6ec62f587b96482abdd66a3cd61bf117d48904c4a6a07",
+        "CFDLean.Exec.E1.checkPropagation_sound": "f8dd796429c9d5ca08afd180819d1d6645117cc12e0bf0d6f089d9952ff888be",
+        "CFDLean.Exec.E1.checkPropagation_shared_sound": "e8f5f3d69b59c87d8811ddbe425277d2accd11e9d1f59a743d77efab1d5d1955"
+      }
     },
     {
       "id": "C3-E1-SSPRK3-CHECKER",
@@ -120,9 +120,9 @@
         "CFDLean.Exec.E1.SSPRK3.sharedCheckTrace_eq": "d45a2af24c6e5728b4b4b8eb94e3ed46f5e8965f8afa46f4dfe4228b2a8508f5",
         "CFDLean.Exec.E1.SSPRK3.observeShared_eq": "cbbe13ef4147cdd5dd8d9a374783f6bb53a8166d055f344cbdb79f83c4507338"
       },
-      "live_guarantees_and_refinement": [
-        "CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound"
-      ]
+      "live_guarantees_and_refinement": {
+        "CFDLean.Exec.E1.SSPRK3.checkTrace_shared_sound": "ead67d8c23b112b1dde779f14867ed75b98c90eea03849f473ae2b4a44076782"
+      }
     }
   ],
   "intermediate_revision": "464754f682c4c2929496ec954adfa60fb3df1b7b",

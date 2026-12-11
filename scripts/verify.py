@@ -2580,27 +2580,38 @@ def check_c3_burgers_checker_bindings(rows):
             ["git", "rev-parse", f"{revision}^{{tree}}"], text=True
         ).strip()
 
+    def trusted_theorem(row):
+        return (row["kind"] == "theorem" and row["root"] and not row["unsafe"]
+                and row["raw_type"] is not None and set(row["axioms"]) <= ALLOWED)
+
     def digest(statement):
         return hashlib.sha256(statement.encode()).hexdigest()
 
     intermediate = record["intermediate_revision"]
+    archive = record["functional_archive"]
+    replay = record["integrated_fe_replay"]
+    if (intermediate != "464754f682c4c2929496ec954adfa60fb3df1b7b"
+            or replay["integrated_revision"] != "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede"):
+        raise ValueError("C3 Burgers comparison or integration revision differs from merged develop history")
+    for revision in (archive, intermediate):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", revision, replay["integrated_revision"]],
+                          check=False).returncode:
+            raise ValueError(f"C3 Burgers archive is outside the recorded develop ancestry: {revision}")
     if tree(intermediate) != record["intermediate_tree"]:
         raise ValueError("C3 Burgers comparison revision does not match the recorded tree")
     comparison = json.loads(git_blob(intermediate, "evidence/verification.json"))["declarations"]
-    archive = record["functional_archive"]
     if tree(archive) != record["archive_tree"]:
         raise ValueError("C3 Burgers functional archive does not match the recorded tree")
     historical = json.loads(git_blob(archive, "evidence/verification.json"))["declarations"]
     for claim in record["results"]:
         for name, type_pin in claim["intermediate_theorems"].items():
             row = comparison[name]
-            if (row["kind"] != "theorem" or not row["root"] or row["unsafe"]
-                    or digest(row["raw_type"]) != type_pin):
+            if not trusted_theorem(row) or digest(row["raw_type"]) != type_pin:
                 raise ValueError(f"C3 Burgers historical comparison binding changed: {name}")
-        for name in claim["live_guarantees_and_refinement"]:
+        for name, type_pin in claim["live_guarantees_and_refinement"].items():
             row = rows[name]
-            if row["kind"] != "theorem" or not row["root"] or row["unsafe"]:
-                raise ValueError(f"C3 Burgers live guarantee or refinement is absent: {name}")
+            if not trusted_theorem(row) or digest(row["raw_type"]) != type_pin:
+                raise ValueError(f"C3 Burgers live guarantee or refinement differs from its pin: {name}")
     for name, binding in record["archive_dispositions"].items():
         row = historical[name]
         raw_type_pin = digest(row["raw_type"]) if row["raw_type"] else None
@@ -2609,7 +2620,9 @@ def check_c3_burgers_checker_bindings(rows):
                 or digest(row["type"]) != binding["type_sha256"]
                 or raw_type_pin != binding.get("raw_type_sha256")):
             raise ValueError(f"C3 Burgers archive binding changed: {name}")
-    replay = record["integrated_fe_replay"]
+    attested = json.dumps(replay, sort_keys=True, separators=(",", ":"))
+    if digest(attested) != "1c1a0df81d638ea5c214d99a4d14ac2b86633bbd2de3c730d1f0c469eff4470e":
+        raise ValueError("C3 Burgers FE and propagation replay metadata differs from the attested GitHub run")
     if tree(replay["integrated_revision"]) != replay["tested_tree"]:
         raise ValueError("C3 Burgers FE replay tree differs from the integrated tree")
 
