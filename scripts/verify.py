@@ -370,6 +370,8 @@ def read_source(path):
 
 C3_AUTONOMOUS_BASE = "e9a8dc8bf20008aa3ee54ddb77bcba5c04696fd0"
 C3_AUTONOMOUS_PINS = {
+    "FV1DDriverStages.lean":
+        "8ca6b1724d30c005e2ed1f015a8e7ee4f708c404fb33c636819e3ba8e3a8736a",
     "CFDLean/Exec/E1/SharedInterval.lean":
         "b826c77bbcff52d91d081d83cab979a04a8f8ce173cc505832fe9da8a814fbf2",
     "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
@@ -388,6 +390,7 @@ C3_AUTONOMOUS_PINS = {
 C3_AUTONOMOUS_MOVED = {
     "CFDLean/Exec/E1/SharedInterval.lean", "CFDLean/Exec/FV/SpatialCompatibility.lean",
     "CFDLean/Exec/FV/TimeCompatibility.lean", "CFDLean/Exec/FV1DUnifiedSSP.lean",
+    "FV1DDriverStages.lean",
 }
 
 
