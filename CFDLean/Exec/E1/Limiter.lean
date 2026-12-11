@@ -37,27 +37,4 @@ theorem cast_rusanov (x y : ℚ) :
     ((Scalar.rusanov x y : ℚ) : ℝ) = Scalar.rusanov (x : ℝ) (y : ℝ) := by
   simp [Scalar.rusanov, Scalar.burgersFlux, cast_abs, cast_max, cast_two]
 
-private theorem cast_limSlopeAt (L : Limiter) (u : Array ℚ) (i : Fin u.size) :
-    ((limSlopeAt L u i : ℚ) : ℝ) =
-      limSlopeAt L (u.map fun q : ℚ => (q : ℝ)) ⟨i.val, by simp⟩ := by
-  simp [limSlopeAt, nextIdx, prevIdx, cast_limiterSlope]
-
-private theorem cast_limFacePlus (L : Limiter) (u : Array ℚ) (i : Fin u.size) :
-    ((limFacePlus L u i : ℚ) : ℝ) =
-      limFacePlus L (u.map fun q : ℚ => (q : ℝ)) ⟨i.val, by simp⟩ := by
-  simp [limFacePlus, cast_limSlopeAt, cast_two]
-
-private theorem cast_limFaceMinus (L : Limiter) (u : Array ℚ) (i : Fin u.size) :
-    ((limFaceMinus L u i : ℚ) : ℝ) =
-      limFaceMinus L (u.map fun q : ℚ => (q : ℝ)) ⟨i.val, by simp⟩ := by
-  simp [limFaceMinus, cast_limSlopeAt, cast_two]
-
-/-- Casting the rational periodic limiter step gives the same step on the cast real parameters and cells. -/
-theorem cast_limiterEulerStepArray (L : Limiter) (dx dt : ℚ) (u : Array ℚ) :
-    (limiterEulerStepArray L dx dt u).map (fun q : ℚ => (q : ℝ)) =
-      limiterEulerStepArray L (dx : ℝ) (dt : ℝ) (u.map fun q : ℚ => (q : ℝ)) := by
-  apply Array.ext (by simp [limiterEulerStepArray])
-  intro i hi hj
-  simp [limiterEulerStepArray, cast_rusanov, cast_limFacePlus, cast_limFaceMinus, nextIdx, prevIdx]
-
 end CFDLean.Exec.E1.E1M

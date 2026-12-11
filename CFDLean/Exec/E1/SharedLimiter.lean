@@ -1,3 +1,4 @@
+import CFDLean.Exec.E1.Limiter
 import CFDLean.Exec.E1.LimiterChecker
 import CFDLean.Exec.FV.SpatialCompatibility
 import CFDLean.Exec.FV.IndexedPeriodicFE
@@ -62,12 +63,6 @@ theorem cast_sharedLimiterStep (L : Limiter) (dx dt : ℚ) (u : Array ℚ) :
   intro i hi hj
   simp [sharedLimiterStep, runLegacySchedule, uniformBurgersMUSCL, uniformBurgersCell_eq,
     nextOfPrevious, cast_rusanov, cast_musclTrace, nextIdx, prevIdx]
-
-theorem checkSharedLimiterStep_eq (L : Limiter) (dx dt : Float) (old observed : Array Float)
-    (budget : ℚ) :
-    checkSharedLimiterStep L dx dt old observed budget = checkLimiterStep L dx dt old observed budget := by
-  cases hx : value dx <;> cases ht : value dt <;> cases hu : old.mapM value <;>
-    simp [checkSharedLimiterStep, checkLimiterStep, sharedLimiterStep_eq, hx, ht, hu]
 
 /-- Accepted shared observations meet the exact-real per-cell limiter budget. -/
 theorem checkSharedLimiterStep_sound {L : Limiter} {dx dt : Float} {old observed : Array Float}

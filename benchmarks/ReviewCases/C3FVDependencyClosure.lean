@@ -249,6 +249,13 @@ run_cmd
     `CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray,
     `CFDLean.Exec.limiterEulerStepArray]
 
+run_cmd do
+  let env ← getEnv
+  for name in [`CFDLean.Exec.E1.E1M.checkLimiterStep, `CFDLean.Exec.E1.E1M.checkLimiterStep_sound,
+      `CFDLean.Exec.E1.E1M.checkSharedLimiterStep_eq, `CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray] do
+    if env.contains name then
+      throwError "Archived E1M binding remains in the active package: {name}"
+
 run_cmd
   requireIndependent "Shared periodic 2D SSP refinement" [
     `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,

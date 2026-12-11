@@ -2724,13 +2724,6 @@
       "path": "benchmarks/E1IntervalReplay.lean"
     },
     {
-      "id": "benchmarks.E1LimiterReplay",
-      "label": "benchmarks.E1LimiterReplay",
-      "module": "benchmarks.E1LimiterReplay",
-      "layer": "Benchmarks",
-      "path": "benchmarks/E1LimiterReplay.lean"
-    },
-    {
       "id": "benchmarks.E1NativeReplay",
       "label": "benchmarks.E1NativeReplay",
       "module": "benchmarks.E1NativeReplay",
@@ -3609,13 +3602,6 @@
     },
     {
       "source": "CFDLean.Exec.E1.LimiterChecker",
-      "target": "CFDLean.Exec.E1.Limiter",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean.Exec.E1.LimiterChecker",
       "target": "CFDLean.Exec.E1.Propagation",
       "kind": "import",
       "source_layer": "Exec",
@@ -3834,6 +3820,13 @@
     {
       "source": "CFDLean.Exec.E1.SharedIntervalLimiter",
       "target": "CFDLean.Exec.E1.SharedLimiter",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SharedLimiter",
+      "target": "CFDLean.Exec.E1.Limiter",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -10400,13 +10393,6 @@
     {
       "source": "benchmarks.E1IntervalReplay",
       "target": "CFDLean.Exec.E1.IntervalTrajectory",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "benchmarks.E1LimiterReplay",
-      "target": "CFDLean.Exec.E1.LimiterChecker",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

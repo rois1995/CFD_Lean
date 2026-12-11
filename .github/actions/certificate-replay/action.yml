@@ -52,13 +52,30 @@ runs:
       path: ${{ runner.temp }}/u3-e1s-native-replay.json
   - name: Replay the shared E1M native binding
     id: u3-e1m-replay
-    env:
-      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
     shell: bash
     run: |
       set -euo pipefail
-      ~/.elan/bin/lake build --wfail e1LimiterReplay e1SharedLimiterReplay
-      PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared_limiter.py "$CANDIDATE" > "$RUNNER_TEMP/u3-e1m-native-replay.json"
+      export PATH="$HOME/.elan/bin:$PATH"
+      archive="$RUNNER_TEMP/c3-e1m-archive"
+      binding="$GITHUB_WORKSPACE/specifications/CONTRACTS-C3-e1m-archive-bindings.json"
+      revision=$(jq -er '.archive.revision' "$binding")
+      tree=$(jq -er '.archive.tree' "$binding")
+      qualification=$(jq -er '.qualification' "$binding")
+      git merge-base --is-ancestor "$revision" HEAD
+      git worktree add --detach "$archive" "$revision"
+      test "$(git -C "$archive" rev-parse 'HEAD^{tree}')" = "$tree"
+      cmp lean-toolchain "$archive/lean-toolchain"
+      cmp lake-manifest.json "$archive/lake-manifest.json"
+      cmp "$qualification" "$archive/$qualification"
+      mkdir -p "$archive/.lake"
+      ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
+      (
+        cd "$archive"
+        jq -er '.archive.sources | to_entries[] | "\(.value)  \(.key)"' "$binding" | sha256sum --check
+        lake build --wfail e1LimiterReplay e1SharedLimiterReplay
+      )
+      lake build --wfail e1SharedLimiterReplay
+      python3 scripts/replay_c3_archived_limiter.py "$archive" "$binding" > "$RUNNER_TEMP/u3-e1m-native-replay.json"
   - name: Upload the U3 E1M native replay report
     if: ${{ !cancelled() && steps.u3-e1m-replay.outcome == 'success' }}
     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

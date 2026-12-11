@@ -25,8 +25,10 @@ Prove the active uniform Burgers limiter check directly from the binary64
 word equality, the generic per-cell budget and a cast of the shared MUSCL
 trace and update. Keep the existing accepted checker statement and the
 operation order. The closure audit rejects a call to the superseded
-checker or its whole-step cast. Retain the old checker and paired replay at
-this stage to qualify the direct proof before the archival change.
+checker or its whole-step cast. The [E1M archive disposition](CONTRACTS-C3-e1m-archive-bindings.json)
+keeps both original types and executable controls at a pinned checkout.
+The paired native replay runs the original controls there and compares the
+live words, exact cells and decisions to the accepted record and oracle.
 
 ## C3-E1E claims and hypotheses
 

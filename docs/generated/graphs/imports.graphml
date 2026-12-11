@@ -2342,12 +2342,6 @@
       <data key="node_module">benchmarks.E1IntervalReplay</data>
       <data key="node_path">benchmarks/E1IntervalReplay.lean</data>
     </node>
-    <node id="benchmarks.E1LimiterReplay">
-      <data key="node_label">benchmarks.E1LimiterReplay</data>
-      <data key="node_layer">Benchmarks</data>
-      <data key="node_module">benchmarks.E1LimiterReplay</data>
-      <data key="node_path">benchmarks/E1LimiterReplay.lean</data>
-    </node>
     <node id="benchmarks.E1NativeReplay">
       <data key="node_label">benchmarks.E1NativeReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -3025,11 +3019,6 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.E1.LimiterChecker" target="CFDLean.Exec.E1.Limiter">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="CFDLean.Exec.E1.LimiterChecker" target="CFDLean.Exec.E1.Propagation">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3186,6 +3175,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.E1.SharedIntervalLimiter" target="CFDLean.Exec.E1.SharedLimiter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.SharedLimiter" target="CFDLean.Exec.E1.Limiter">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -7876,11 +7870,6 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1IntervalReplay" target="CFDLean.Exec.E1.IntervalTrajectory">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="benchmarks.E1LimiterReplay" target="CFDLean.Exec.E1.LimiterChecker">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1014 promised theorems, grouped by layer.
+1012 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 385 | 0 | 363 | 0 | 22 |
-| **Total** | 1014 | 17 | 774 | 30 | 193 |
+| Execution | 383 | 0 | 361 | 0 | 22 |
+| **Total** | 1012 | 17 | 772 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 804 |
+| FVM | 802 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (385)
+## Execution (383)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -894,8 +894,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.E1.cell_error_le` | E1P-3, E1S-3 | FVM | accepted | The weighted L¹ arithmetic bound divided by positive cell width bounds each cell. |
 | `CFDLean.Exec.E1.checkPropagation_sound` | E1P-4 | FVM | accepted | The returned rational prefix bounds enclose the decoded trace relative to the exact-real discrete trajectory. |
 | `CFDLean.Exec.E1.E1M.cast_isPos` | E1M-1 | FVM | accepted | The rational strict sign test agrees with the real test on the cast argument. |
-| `CFDLean.Exec.E1.E1M.cast_limiterEulerStepArray` | E1M-1 | FVM | accepted | Casting the rational limiter step gives the pinned real step on the cast inputs. |
-| `CFDLean.Exec.E1.E1M.checkLimiterStep_sound` | E1M-2 | FVM | accepted | An accepted observation matches the Float step and its decoded cells satisfy the requested real budget. |
 | `CFDLean.Exec.E1.SSPRK3.step_words` | E1S-1 | FVM | accepted | Accepted stage words equal the five observations of the logical SSPRK3 step. |
 | `CFDLean.Exec.E1.SSPRK3.local_bound` | E1S-1 | FVM | accepted | Three Euler and two affine budgets plus coefficient error enclose the weighted local discrepancy. |
 | `CFDLean.Exec.E1.SSPRK3.propagation_bound` | E1S-3 | FVM | accepted | Local arithmetic budgets bound every prefix of a variable-timestep SSPRK3 trajectory. |
