@@ -2829,6 +2829,13 @@
       "path": "benchmarks/ReviewCases/C3EulerClosure.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.C3IndexedTransfer",
+      "label": "benchmarks.ReviewCases.C3IndexedTransfer",
+      "module": "benchmarks.ReviewCases.C3IndexedTransfer",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/C3IndexedTransfer.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.C4Fixture",
       "label": "benchmarks.ReviewCases.C4Fixture",
       "module": "benchmarks.ReviewCases.C4Fixture",
@@ -3854,7 +3861,7 @@
     },
     {
       "source": "CFDLean.Exec.Euler2D",
-      "target": "CFDLean.Exec.FV1D",
+      "target": "CFDLean.Exec.FV.Kernel",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -10417,6 +10424,20 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3IndexedTransfer",
+      "target": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3IndexedTransfer",
+      "target": "FV2Main",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
     },
     {
       "source": "benchmarks.ReviewCases.C4Fixture",

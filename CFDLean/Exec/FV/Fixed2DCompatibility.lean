@@ -159,19 +159,12 @@ theorem step_eqGeneric [Div α] [Zero S] [Add S] [Sub S]
     change (advanceFromTransfers records topology model one dt u inside outside, inside, outside) = _
     rw [advance_eqGeneric records topology model hZero hAdd hSub]
 
-open Mesh2D.Euler (State physical)
+open Mesh2D.Euler (State)
 
 def eulerModel [Zero α] [Add α] [Sub α] [Mul α] [Div α] [OfNat α 1] [OfNat α 2]
     (γ : α) (abs sqrt : α → α) (max : α → α → α)
-    (admissible : State α → Prop) (test : State α → Bool) : Model α (Area α) (State α) where
-  zero := fun _ => 0
-  add := fun l r k => l k + r k
-  sub := fun l r k => l k - r k
-  scale := fun a u k => a * u k
-  flux := physical γ
-  speed := Mesh2D.Euler.waveSpeed γ abs sqrt max
-  admissible := admissible
-  testAdmissible := test
+    (admissible : State α → Prop) (test : State α → Bool) : Model α (Area α) (State α) :=
+  Mesh2D.Euler.model (fun _ => 0) γ abs sqrt max admissible test
 
 theorem flux_eqGeneric [Zero α] [Add α] [Sub α] [Mul α] [Div α] [OfNat α 1] [OfNat α 2]
     (γ : α) (abs sqrt : α → α) (max : α → α → α)
@@ -182,8 +175,7 @@ theorem flux_eqGeneric [Zero α] [Add α] [Sub α] [Mul α] [Div α] [OfNat α 1
 def eulerTransfer [Scalar α] [OfNat α 1] [OfNat α 2]
     (γ : α) (abs sqrt : α → α) (max : α → α → α)
     (admissible : State α → Prop) (test : State α → Bool) : NumericalTransfer (Area α) (State α) :=
-  Internal.rusanovProfile .fixedEuler2D (eulerModel γ abs sqrt max admissible test)
-    (conservedComponents α 4) (1 / 2)
+  rusanov (eulerModel γ abs sqrt max admissible test) (1 / 2)
 
 theorem eulerTransfer_eq_legacy [Scalar α] [OfNat α 1] [OfNat α 2]
     (γ : α) (abs sqrt : α → α) (max : α → α → α)

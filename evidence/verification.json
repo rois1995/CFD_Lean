@@ -561,9 +561,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 11290,
+    "roots": 11291,
     "unsafe_reached": [],
-    "visited": 75088
+    "visited": 75089
   },
   "source_modules": {
     "CFDLean": {
@@ -832,11 +832,11 @@
     },
     "CFDLean.Exec.Euler2D": {
       "path": "CFDLean/Exec/Euler2D.lean",
-      "sha256": "8ed63242c3148e2b06f42f6bf1aaa496fb0ddc41e09a97d3873f67a4a7bacae2"
+      "sha256": "d307e1d6478ca409c2f09635afe783c80a1ec2fb0e99a4cd73c8bf4b19249f14"
     },
     "CFDLean.Exec.Euler2DRefinement": {
       "path": "CFDLean/Exec/Euler2DRefinement.lean",
-      "sha256": "caf54c693d6cf2c77a33510f58998eaa99f7faea58c7b7b06c114a12114612c1"
+      "sha256": "ead64c30ab79d9bdafe288ce2f4d9886ba84613047a576cb3850354264af821d"
     },
     "CFDLean.Exec.EulerReconstruction": {
       "path": "CFDLean/Exec/EulerReconstruction.lean",
@@ -968,7 +968,7 @@
     },
     "CFDLean.Exec.FV.Fixed2DCompatibility": {
       "path": "CFDLean/Exec/FV/Fixed2DCompatibility.lean",
-      "sha256": "fbc7f5c6e48ba11233624a834a5b5cb176959baf97cbdb7c0e3d9fed7e71f16b"
+      "sha256": "9eb5946f70745de8f8167630b64f557f0428ac930065d788730dc179b9698627"
     },
     "CFDLean.Exec.FV.Indexed2D": {
       "path": "CFDLean/Exec/FV/Indexed2D.lean",
@@ -81842,13 +81842,10 @@
         "propext"
       ],
       "direct": [
-        "CFDLean.Exec.Mesh2D.Euler.waveSpeed",
         "CFDLean.Exec.FV.Model",
         "CFDLean.Exec.Mesh2D.Area",
-        "CFDLean.Exec.FV.Model.mk",
         "CFDLean.Exec.Mesh2D.Euler.State",
-        "CFDLean.Exec.FV.VariableMap",
-        "CFDLean.Exec.Mesh2D.Euler.physical"
+        "CFDLean.Exec.Mesh2D.Euler.model"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
@@ -81886,28 +81883,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
       "name": "CFDLean.Exec.FV.Fixed2D.eulerModel._redArg._lam_0._boxed",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Fixed2D.eulerModel._redArg._lam_1": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
-      "name": "CFDLean.Exec.FV.Fixed2D.eulerModel._redArg._lam_1",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Fixed2D.eulerModel._redArg._lam_3": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
-      "name": "CFDLean.Exec.FV.Fixed2D.eulerModel._redArg._lam_3",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -81967,18 +81942,16 @@
       ],
       "direct": [
         "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.rusanov",
         "CFDLean.Exec.Scalar.toAdd",
         "CFDLean.Exec.Scalar.toMul",
         "CFDLean.Exec.Mesh2D.Area",
         "CFDLean.Exec.FV.Fixed2D.eulerModel",
         "CFDLean.Exec.Mesh2D.Euler.State",
         "CFDLean.Exec.FV.NumericalTransfer",
-        "CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D",
         "CFDLean.Exec.Scalar.toDiv",
-        "CFDLean.Exec.FV.Internal.rusanovProfile",
         "CFDLean.Exec.Scalar.toSub",
-        "CFDLean.Exec.Scalar.toZero",
-        "CFDLean.Exec.FV.conservedComponents"
+        "CFDLean.Exec.Scalar.toZero"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
@@ -81994,17 +81967,6 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
       "name": "CFDLean.Exec.FV.Fixed2D.eulerTransfer._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.FV.Fixed2D.eulerTransfer._redArg._closed_0": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.FV.Fixed2DCompatibility",
-      "name": "CFDLean.Exec.FV.Fixed2D.eulerTransfer._redArg._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -135581,12 +135543,10 @@
         "propext"
       ],
       "direct": [
-        "CFDLean.Exec.Mesh2D.Euler.waveSpeed",
+        "CFDLean.Exec.FV.rusanov",
         "CFDLean.Exec.Mesh2D.Area",
-        "CFDLean.Exec.FV1D.face",
         "CFDLean.Exec.Mesh2D.Euler.State",
-        "CFDLean.Exec.FV1D.Model.mk",
-        "CFDLean.Exec.Mesh2D.Euler.physical"
+        "CFDLean.Exec.Mesh2D.Euler.model"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.Euler2D",
@@ -135607,6 +135567,17 @@
       "type": null,
       "unsafe": null
     },
+    "CFDLean.Exec.Mesh2D.Euler.flux._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_0": {
       "axioms": [],
       "direct": [],
@@ -135618,12 +135589,34 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_2": {
+    "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_0._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.Euler2D",
-      "name": "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_2",
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.flux._redArg._lam_1._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -135636,26 +135629,18 @@
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Exec.FV1D.Model.scale",
         "CFDLean.Exec.Mesh2D.Euler.pressure",
         "CFDLean.Exec.Mesh2D.Euler.waveSpeed",
         "CFDLean.Exec.Mesh2D.Area",
-        "CFDLean.Exec.FV1D.Model.flux",
         "CFDLean.Exec.Mesh2D.Euler.normalMomentum",
-        "CFDLean.Exec.FV1D.face",
         "CFDLean.Exec.Mesh2D.Euler.pressure._proof_1",
         "_private.CFDLean.Exec.Euler2DRefinement.0.CFDLean.Exec.Mesh2D.Euler.momentum_eq",
-        "CFDLean.FixedEuler.State",
         "CFDLean.Exec.Mesh2D.Euler.State",
-        "CFDLean.Exec.FV1D.Model.add",
         "_private.CFDLean.Exec.Euler2DRefinement.0.CFDLean.Exec.Mesh2D.Euler.pressure_eq",
         "CFDLean.Conservative.momentum",
         "CFDLean.Exec.Mesh2D.Euler.flux",
         "CFDLean.dot",
-        "CFDLean.Exec.FV1D.Model.speed",
         "CFDLean.Exec.Mesh2D.areaVector",
-        "CFDLean.Exec.FV1D.Model.sub",
-        "CFDLean.Exec.FV1D.Model.mk",
         "CFDLean.FixedEuler.flux",
         "CFDLean.Conservative.pressure",
         "CFDLean.FixedEuler.conservative",
@@ -135670,6 +135655,60 @@
       "root": true,
       "type": "\u2200 (\u03b3 : \u211d) (a : CFDLean.Exec.Mesh2D.Area \u211d) (l r : CFDLean.Exec.Mesh2D.Euler.State \u211d),\n  CFDLean.Exec.Mesh2D.Euler.flux \u03b3 abs Real.sqrt max a l r =\n    CFDLean.FixedEuler.flux \u03b3 (CFDLean.Exec.Mesh2D.areaVector a) l r",
       "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.model": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Euler.waveSpeed",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Model.mk",
+        "CFDLean.Exec.Mesh2D.Euler.State",
+        "CFDLean.Exec.FV.VariableMap",
+        "CFDLean.Exec.Mesh2D.Euler.physical"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.model",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [Add \u03b1] \u2192\n    [Sub \u03b1] \u2192\n      [Mul \u03b1] \u2192\n        [Div \u03b1] \u2192\n          [OfNat \u03b1 1] \u2192\n            [OfNat \u03b1 2] \u2192\n              CFDLean.Exec.Mesh2D.Euler.State \u03b1 \u2192\n                \u03b1 \u2192\n                  (\u03b1 \u2192 \u03b1) \u2192\n                    (\u03b1 \u2192 \u03b1) \u2192\n                      (\u03b1 \u2192 \u03b1 \u2192 \u03b1) \u2192\n                        (CFDLean.Exec.Mesh2D.Euler.State \u03b1 \u2192 Prop) \u2192\n                          (CFDLean.Exec.Mesh2D.Euler.State \u03b1 \u2192 Bool) \u2192\n                            CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) (CFDLean.Exec.Mesh2D.Euler.State \u03b1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.Mesh2D.Euler.model._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.model._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.model._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.model._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.Mesh2D.Euler.model._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.Euler2D",
+      "name": "CFDLean.Exec.Mesh2D.Euler.model._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.Mesh2D.Euler.normalMomentum": {
       "axioms": [

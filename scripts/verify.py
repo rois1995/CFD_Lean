@@ -1070,11 +1070,26 @@ FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Fixed2DCompatibility.lean": "fbc7f5c6e48ba11233624a834a5b5cb176959baf97cbdb7c0e3d9fed7e71f16b",
     "FV2Main.lean": "f38da9905d70d6d9194cdb571ae173f212a48192e4e6481cb499268c8466269b",
 }
+C3_INDEXED_TRANSFER_SOURCES = {
+    "CFDLean/Exec/Euler2D.lean": "d307e1d6478ca409c2f09635afe783c80a1ec2fb0e99a4cd73c8bf4b19249f14",
+    "CFDLean/Exec/Euler2DRefinement.lean": "ead64c30ab79d9bdafe288ce2f4d9886ba84613047a576cb3850354264af821d",
+    "CFDLean/Exec/FV/Fixed2DCompatibility.lean": "9eb5946f70745de8f8167630b64f557f0428ac930065d788730dc179b9698627",
+}
+C3_INDEXED_TRANSFER_ARCHIVE = "6c152fb928e5e8174b06a8237b97d0cf05723d55"
 
 
 def fv_materialize_live_match(path, expected, active):
-    return (expected == git_blob(FV_MATERIALIZE_BASE, path)
-            and hashlib.sha256(active).hexdigest() == FV_MATERIALIZE_PINS[path])
+    if expected != git_blob(FV_MATERIALIZE_BASE, path):
+        return False
+    digest = hashlib.sha256(active).hexdigest()
+    if path == "CFDLean/Exec/FV/Fixed2DCompatibility.lean":
+        archived = git_blob(C3_INDEXED_TRANSFER_ARCHIVE, path)
+        if hashlib.sha256(archived).hexdigest() != FV_MATERIALIZE_PINS[path]:
+            return False
+        return (digest == C3_INDEXED_TRANSFER_SOURCES[path]
+                and all(hashlib.sha256(read_source(name)).hexdigest() == pin
+                        for name, pin in C3_INDEXED_TRANSFER_SOURCES.items()))
+    return digest == FV_MATERIALIZE_PINS[path]
 
 
 def check_u2_driver_pins():
@@ -3061,7 +3076,7 @@ def main(record_raw_types=False):
         # The trusted-statement bridges are not in the `CFDLean` umbrella; KernelAudit.lean imports them.
         bridges = [burgers_bridge(m) for m in BURGERS] + [JST1_SOLUTION]
         subprocess.run(["lake", "build"] + bridges, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
-        subprocess.run(["lake", "build", "fv1d", "CFDLean.Exec.FV.Contracts.APriori",
+        subprocess.run(["lake", "build", "fv1d", "+FV2Main:olean", "CFDLean.Exec.FV.Contracts.APriori",
                         "CFDLean.Exec.FV.Contracts.C4CFL"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
         c4_fixture = subprocess.check_output(
@@ -3073,6 +3088,9 @@ def main(record_raw_types=False):
         if json.loads(c4_fixture) != json.loads(c4_expected):
             raise ValueError("C4 kernel fixtures differ from the independent rational oracle")
         log.write(c4_fixture.decode())
+        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true",
+                        "benchmarks/ReviewCases/C3IndexedTransfer.lean"],
+                       cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_manifest_replay.py"),
                         str(ROOT / ".lake/build/bin/fv1d"), "--fp2"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
@@ -3805,6 +3823,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                  (U5_SHADOW_SOURCES | U5_GENERIC_SOURCES) - HISTORICAL_CERTIFICATE_WORKFLOWS
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
+    files.append(ROOT / "benchmarks/ReviewCases/C3IndexedTransfer.lean")
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
