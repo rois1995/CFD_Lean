@@ -12,6 +12,12 @@ Extract `Scalar`, its instance priorities and binary64 instance, the scalar Burg
 
 The extraction checkpoint keeps the legacy step declarations present. It moves only the shared scalar and array declarations and replaces the imports that need only those declarations. Verify each physical file against its candidate digest before resolving historical source checks against the exact predecessor. Run the existing trusted challenge and pin checks, then compare the Euler checker executable closure with the frozen digest for the archival replay. The full qualification uses the hosted compiled replay to verify the native words and bound outputs at the new module layout.
 
+## Array implementation migration
+
+The uniform array API delegates Forward Euler to the shared periodic Burgers spatial operator and uses that operator in every shared SSPRK2 and SSPRK3 stage. The compatibility declarations preserve the signed E0 raw statements and the binary64 bindings still exercised by FP2. The rational cast, the dyadic interval proof and the FP2 finite-word trace use the shared per-cell equality to derive their original conclusions. The field instrumentation, finite-flag conjunction and independent FP2 challenge are unchanged. The archive revision preceding the body migration is `ff92cd9e905451a08dec6e4baefcd24bdb298c78`. Historical checks resolve its source only after the verifier has checked the exact successor sources.
+
+The remaining archival step needs live shared statements and independent comparisons before deleting the compatibility names. Until that disposition lands, the native replay and signed challenges continue to exercise them.
+
 ## Accepted statement dispositions
 
 - Preserve the original E0 contracts and human sign-off at their original statement and trusted challenge revisions. Record the archive revisions and original raw type digest per migrated declaration. Keep the existing signed references available from the active catalogue as historical evidence.

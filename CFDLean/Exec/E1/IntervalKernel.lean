@@ -123,7 +123,12 @@ private theorem euler_fits {dx dt : Eval p} {a b : ℝ} {xs : Array (Eval p)} {y
     (by rw [hs]; exact succ_mod_lt ⟨i, iy⟩)
   have left := hu.cell ((i+xs.size-1) % xs.size) (pred_mod_lt ⟨i, ix⟩)
     (by rw [hs]; exact pred_mod_lt ⟨i, iy⟩)
-  simpa only [eulerStepArray, Array.getElem_ofFn, Fin.getElem_fin, hs] using
+  have intervalCell := FV1D.Compatibility.uniformBurgersFirstOrder_apply dx dt xs ⟨i, ix⟩
+  have realCell := FV1D.Compatibility.uniformBurgersFirstOrder_apply a b ys ⟨i, iy⟩
+  change (eulerStepArray dx dt xs)[i]'(hi) = _ at intervalCell
+  change (eulerStepArray a b ys)[i]'(hj) = _ at realCell
+  rw [intervalCell, realCell]
+  simpa only [Fin.getElem_fin, nextIdx, prevIdx, hs] using
     add_fits center (mul_fits ht (div_fits (neg_fits (sub_fits (face_fits center right) (face_fits left center))) hx))
 
 private theorem blend_fits {a b : Eval p} {c d : ℝ} {xs ys : Array (Eval p)} {us vs : Array ℝ}

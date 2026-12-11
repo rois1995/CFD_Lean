@@ -368,6 +368,43 @@ def read_source(path):
     return (ROOT / path).read_bytes()
 
 
+C3_ARRAY_RETIREMENT_BASE = "ff92cd9e905451a08dec6e4baefcd24bdb298c78"
+C3_ARRAY_RETIREMENT_SOURCES = {
+    "CFDLean/Exec/E1/ExactStep.lean":
+        "3c1de24685803b882ed46a71298fe054e1ed2fdba647004743dd63bc77a3c916",
+    "CFDLean/Exec/E1/IntervalKernel.lean":
+        "fe9220aaad484ad0b2920cba8df60db1361147082d77887ec1a7b6917399fcae",
+    "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
+        "bc252216c391a2a1aaf85e102e73bfcc08f383c355566bba263a968c4cffc7e6",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean":
+        "a86dd37c526aeb44cef33cb51165542a3d6088ddf33c4c7b4a81eb528e0858c5",
+    "CFDLean/Exec/FV1DRefinement.lean":
+        "7db139fd88541919fdb77b6c0de72e60ea143aaecfe0aea1e92077e2943d8146",
+    "CFDLean/Exec/Kernel.lean":
+        "3312edf0d819586e907e23a1303f37366bf073798a1dc0b07dc8dfbc1c075a78",
+    "CFDLean/Exec/Refinement.lean":
+        "26b060263dbfe8a24634be79cebfd87e6300bbddc200ab9f64f11cc87767138f",
+    "CFDLean/Verification/ContractsBurgersUniform.lean":
+        "564ba5eb56176be5cf559f18e279d621d538278d6f06e351079a8ed25167bb73",
+    "fp/CFDLeanFP/BurgersFE/Local.lean":
+        "2ad69deda53de180bfb9c8703e7e057585418c61a28b20a55dc0d181b73be000",
+    "fp/CFDLeanFP/BurgersFE/Trace.lean":
+        "1067b44e1e69b41c967b3110d2ce4f40fb761500206b052e3c542d84b671f4ae",
+}
+
+
+def check_c3_array_retirement_sources():
+    for path, digest in C3_ARRAY_RETIREMENT_SOURCES.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"C3 uniform array retirement differs from its fixed source: {path}")
+
+
+def c3_pre_array_retirement(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_ARRAY_RETIREMENT_SOURCES.get(path):
+        return git_blob(C3_ARRAY_RETIREMENT_BASE, path)
+    return active
+
+
 C3_AUTONOMOUS_BASE = "e9a8dc8bf20008aa3ee54ddb77bcba5c04696fd0"
 C3_AUTONOMOUS_PINS = {
     "FV1DDriverStages.lean":
@@ -396,7 +433,7 @@ C3_AUTONOMOUS_MOVED = {
 
 def check_c3_autonomous_sources():
     for path, digest in C3_AUTONOMOUS_PINS.items():
-        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_array_retirement(path, read_source(path))).hexdigest() != digest:
             raise ValueError(f"C3 autonomous split differs from its fixed source: {path}")
     retired_imports = {"CFDLean.Exec.Kernel", "CFDLean.Exec.FV1DUnifiedSSP",
                        "CFDLean.Exec.FV.SpatialCompatibility", "CFDLean.Exec.FV.TimeLegacyProofs"}
@@ -413,6 +450,7 @@ def check_c3_autonomous_sources():
 
 
 def c3_pre_autonomous_split(path, active):
+    active = c3_pre_array_retirement(path, active)
     if path not in C3_AUTONOMOUS_MOVED or hashlib.sha256(active).hexdigest() != C3_AUTONOMOUS_PINS[path]:
         return active
     check_c3_autonomous_sources()
@@ -3172,7 +3210,7 @@ def check_fp2_scope():
     statement_candidate = "d5b3cba2469ad2129c1cb4d67f0cd2baf15bb1f8"
     for path in ("CFDLean/Exec/FV/Contracts/APriori.lean", "fp/CFDLeanFP/BurgersFE/Trace.lean",
                  "fp/Challenges/FP2.lean", "fp/comparator/FP2-local.json"):
-        if read_source(path) != git_blob(statement_candidate, path):
+        if c3_pre_array_retirement(path, read_source(path)) != git_blob(statement_candidate, path):
             raise ValueError(f"FP2 local statement, arithmetic or finite flag changed: {path}")
     trajectory_candidate = "b4a0d71048dd7cf4cd2a09772a1f45c478d9f095"
     for path in ("fp/Challenges/FP2Trajectory.lean", "fp/comparator/FP2-trajectory.json"):
@@ -3242,6 +3280,7 @@ def check_fp2_run_scope():
 
 
 def main(record_raw_types=False):
+    check_c3_array_retirement_sources()
     check_c3_autonomous_sources()
     check_c3_arithmetic_split()
     check_fp2_scope()

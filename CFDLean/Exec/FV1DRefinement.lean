@@ -72,9 +72,13 @@ theorem burgers_refines (dx dt : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt) (u : ZMod 
   · rw [hu, burgers_model, exact_step]
     exact congrArg samples (funext (Burgers.fv1d_step_eq dx dt hdx hdt u))
   · apply Array.ext (by simp [eulerStepArray])
-    intro j hj _
-    simp only [stepArray, eulerStepArray, Array.getElem_ofFn, Fin.getElem_fin, face, burgers,
-      Scalar.rusanov, real_two]
+    intro j hj he
+    have inRange : j < old.size := by simpa [eulerStepArray] using he
+    have cell := Compatibility.uniformBurgersFirstOrder_apply dx dt old ⟨j, inRange⟩
+    change (eulerStepArray dx dt old)[j]'he = _ at cell
+    rw [cell]
+    simp only [stepArray, Array.getElem_ofFn, Fin.getElem_fin, face, burgers,
+      nextIdx, prevIdx, Scalar.rusanov, real_two]
     ring
 
 /-- FVA-E. Equality of the three stored coordinates to the assembled M1 Euler step. -/

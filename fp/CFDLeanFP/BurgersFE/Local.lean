@@ -219,9 +219,20 @@ private theorem local_array {n : Nat} {initial : Fin n → Seen} {q : Fin n → 
   let right : Fin n := ⟨(i.val + 1) % n, succ_mod_lt i⟩
   obtain ⟨v, verified, _, err⟩ := cell_fits
     (decoded left) (decoded i) (decoded right) w time (bounds left) (bounds i) (bounds right) mt positive safe
-  refine ⟨v, ?_, ?_⟩
-  · simpa [next, eulerStepArray, left, right] using verified
-  · simpa [target, eulerStepArray, left, right] using err
+  have hi : i.val < (Array.ofFn initial).size := by simp [i.isLt]
+  have hq : i.val < (Array.ofFn q).size := by simp [i.isLt]
+  have nextCell := FV1D.Compatibility.uniformBurgersFirstOrder_apply width dt (Array.ofFn initial)
+    ⟨i.val, hi⟩
+  have targetCell := FV1D.Compatibility.uniformBurgersFirstOrder_apply d t (Array.ofFn q)
+    ⟨i.val, hq⟩
+  change next[i.val]'(by simp [next, eulerStepArray]) = _ at nextCell
+  change target[i.val]'(by simp [target, eulerStepArray]) = _ at targetCell
+  rw [nextCell, targetCell]
+  exact ⟨v,
+    by simpa only [Fin.getElem_fin, nextIdx, prevIdx, Array.getElem_ofFn, Array.size_ofFn, left, right]
+      using verified,
+    by simpa only [Fin.getElem_fin, nextIdx, prevIdx, Array.getElem_ofFn, Array.size_ofFn, left, right]
+      using err⟩
 
 /-- The finite flag covers all operands of every update reaching the cell, under the same kernel. -/
 private theorem tracked_local {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}
