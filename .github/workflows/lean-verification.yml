@@ -87,8 +87,16 @@ jobs:
         run: |
           ~/.elan/bin/lake build --wfail fv1d fv2d fv1dStageReplay CFDLean.Exec.FixedMeshFixtures
           ./.lake/build/bin/fv1dStageReplay
-          CFDLEAN_FV2D_STAGE_REPORT="$RUNNER_TEMP/c3-periodic-stages.json" \
+          stage_report="$RUNNER_TEMP/c3-periodic-stages"
+          mkdir -p "$stage_report"
+          CFDLEAN_FV2D_STAGE_REPORT="$stage_report/observations.json" \
             ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DDriverStageReplay.lean
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            ~/.elan/bin/lean --version
+            sha256sum lean-toolchain lake-manifest.json benchmarks/FV2DDriverStageReplay.lean .lake/build/bin/fv2d
+            (cd "$stage_report" && sha256sum observations.json)
+          } > "$stage_report/provenance.txt"
           ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/FV2DIndexedCaseReplay.lean
           ./.lake/build/bin/fv1d --case cases/burgers-sine-e1s.json --cells 8
           ./.lake/build/bin/fv1d --case cases/euler-density-wave-vanleer.json
@@ -106,7 +114,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: c3-periodic-stages
-          path: ${{ runner.temp }}/c3-periodic-stages.json
+          path: ${{ runner.temp }}/c3-periodic-stages/
           if-no-files-found: error
       - name: Replay native U2 baseline bytes
         if: steps.docs.outputs.only != 'true'

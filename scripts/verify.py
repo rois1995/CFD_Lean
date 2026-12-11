@@ -2539,7 +2539,7 @@ def fp2_pre_activation(path, active):
 
 def c3_pre_archive(path, active):
     if path == ".github/workflows/lean-verification.yml" and hashlib.sha256(active).hexdigest() == (
-            "bdbc908d30af12d9206e8192cf32388c983f56c68c90abaed5ad0779880a624d"):
+            "65d1e3ecb2d751929131c9e69483f3b7aa9aa7efdfe56fe8e8d72e463a4bfd46"):
         return git_blob(FP2_NATIVE_SOURCE, path)
     if path == "lakefile.toml":
         anchor = b"# User-defined case files are trusted driver code outside the proofs"
