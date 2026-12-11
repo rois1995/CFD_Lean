@@ -22,7 +22,9 @@ stage observers on the same runner. The archive uses commit
 taken from a separate pinned revision, checks against the archive’s legacy
 Forward Euler, CFL and SSP paths, and is compiled without changing those paths.
 The live observer runs the candidate driver. Both use the same toolchain,
-dependencies, case bytes and floating-point compiler flags.
+dependencies, case bytes and floating-point compiler flags. The temporary
+Lake targets copy the driver module with only its CLI entry point renamed, so
+the observer can define its own entry point. The report hashes both copies.
 
 The comparator requires all 36 combinations of the four periodic advection
 and Burgers cases, three reconstruction modes and three time integrators. It
