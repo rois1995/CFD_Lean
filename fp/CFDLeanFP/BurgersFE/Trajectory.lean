@@ -15,15 +15,16 @@ private theorem local_index {n : Nat} [NeZero n] {old next : Fin n → Float} {q
               (p.fe dt) p.blend a : Array Float)) :
     ∃ r : Fin n → ℚ, (∀ i, E1.value (next i) = some (r i)) ∧ ∀ i,
       |(r i : ℝ) - Restart.realStep .forwardEuler d t (Restart.real q) i| ≤ ((forwardEuler B d T).error : ℝ) := by
-  have ref := (firstOrder_real_dispatch .forwardEuler d t (Array.ofFn (Restart.real q))).symm.trans
-    (firstOrder_reference .forwardEuler d t (Restart.real q))
+  have ref : FV1D.Compatibility.uniformBurgersFirstOrder (d : ℝ) (t : ℝ)
+      (Array.ofFn (Restart.real q)) =
+      Array.ofFn (Restart.realStep .forwardEuler d t (Restart.real q)) :=
+    shared_fe_reference _ _ _
   have perCell (i : Fin n) : ∃ v : ℚ, E1.value (next i) = some v ∧
       |(v : ℝ) - Restart.realStep .forwardEuler d t (Restart.real q) i| ≤ ((forwardEuler B d T).error : ℝ) := by
-    obtain ⟨v,z,h,zval,err⟩ := local_defect decoded bounds w time ht hd safe i
+    obtain ⟨v,z,h,zval,err⟩ := shared_local_defect decoded bounds w time ht hd safe i
     rw [← step] at h
-    change (FV1D.burgersStep .firstOrder .forwardEuler (.uniform (d : ℝ)) (t : ℝ)
+    change (FV1D.Compatibility.uniformBurgersFirstOrder (d : ℝ) (t : ℝ)
       (Array.ofFn (Restart.real q)))[i.val]? = some z at zval
-    change FV1D.burgersStep .firstOrder .forwardEuler (.uniform (d : ℝ)) (t : ℝ) (Array.ofFn (Restart.real q)) = _ at ref
     rw [ref] at zval
     simp [i.isLt] at h zval
     exact ⟨v,h,zval.symm ▸ err⟩

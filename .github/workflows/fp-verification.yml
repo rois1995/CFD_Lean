@@ -110,13 +110,14 @@ jobs:
         run: |
           start=$(date +%s)
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Trajectory Challenges.FP2Run
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run
           end=$(date +%s)
           kind=cold; [ "$CACHE_HIT" = true ] && kind=warm
           echo "fp-build $kind build (FloatLib cache hit: ${CACHE_HIT:-false}): $((end - start)) s" | tee build-time.txt
       - name: Axiom audit
         working-directory: fp
         run: |
+          set -o pipefail
           ~/.elan/bin/lake env lean Audit.lean 2>&1 | tee audit.log
           python3 check_audit.py audit.log | tee -a audit.log
       - name: Upload the build time and the audit
@@ -140,7 +141,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local, FP2-trajectory, FP2-run]
+        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local, FP2-shared, FP2-trajectory, FP2-run]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -175,7 +176,7 @@ jobs:
         working-directory: fp
         run: |
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Trajectory Challenges.FP2Run
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run
       - name: Install bubblewrap sandbox
         run: |
           sudo apt-get update -qq
@@ -198,6 +199,33 @@ jobs:
           kill -INT "$sampler"; wait "$sampler" || true
           cat "memory-$CONFIG.txt"
           exit $status
+      - name: Capture the elaborated theorem types on an FP2 statement mismatch
+        if: failure() && (matrix.config == 'FP2-local' || matrix.config == 'FP2-shared')
+        working-directory: fp
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: |
+          set -euo pipefail
+          grep -q 'theorem statement do not match' "comparator-$CONFIG.log" || exit 0
+          python3 - "$CONFIG" <<'PYTHON'
+          import json
+          from pathlib import Path
+          import sys
+
+          config = json.loads(Path(f"comparator/{sys.argv[1]}.json").read_bytes())
+          for side in ("challenge", "solution"):
+              text = [f"import {config[f'{side}_module']}", "open Lean"]
+              for name in config["theorem_names"]:
+                  text.extend([
+                      "run_cmd do",
+                      f"  let info ← getConstInfo `{name}",
+                      f'  logInfo m!"{name} {{repr info.type}}"',
+                  ])
+              Path(f"diagnostic-{side}.lean").write_text("\n".join(text) + "\n")
+          PYTHON
+          for side in challenge solution; do
+            ~/.elan/bin/lake env lean "diagnostic-$side.lean" > "types-$CONFIG-$side.log"
+          done
       - name: Upload the comparator log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -206,4 +234,5 @@ jobs:
           path: |
             fp/comparator-${{ matrix.config }}.log
             fp/memory-${{ matrix.config }}.txt
+            fp/types-${{ matrix.config }}-*.log
           if-no-files-found: warn
