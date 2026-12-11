@@ -113,6 +113,9 @@ def replay(executable, revision, scientific_revision, toolchain, work):
     ):
         record(ssprk3_dir, fp3_record | alteration)
         verdict(label, invoke(case, only_prior, (ssprk3_dir,)), "unavailable", "native-qualification-unavailable")
+    (ssprk3_dir / file_name).write_text("{ invalid record\n")
+    verdict("malformed SSPRK3 record", invoke(case, only_prior, (ssprk3_dir,)),
+            "unavailable", "native-qualification-unavailable")
     require(record(ssprk3_dir, fp3_record) == qualification, "SSPRK3 qualification metadata changed")
 
     for external in (False, True):
@@ -128,7 +131,17 @@ def replay(executable, revision, scientific_revision, toolchain, work):
         require(actual_coefficients == COEFF_WORDS, "compiled coefficient words")
         check_observations(report, issued=True, external=external)
 
+    changed = fixture("ssprk3")
+    initial_expression = changed["initial_condition"]["u"]
+    require("then -1 else" in initial_expression, "unexpected initial fixture")
+    changed["initial_condition"]["u"] = initial_expression.replace("then -1 else", "then -1.125 else", 1)
+    verdict("changed initial word outside the envelope", invoke(changed, only_prior, (ssprk3_dir,)),
+            "rejected", "envelope", 0)
+
     for label, fields, reason, first in (
+        ("FE peak over the binary64 limit", {"amplitude_word": word(2.0**600)}, "overflow", 0),
+        ("requested timestep cap violates CFL", {"timestep_cap_word": word(1/8)}, "cfl", 0),
+        ("envelope has no retention margin", {"amplitude_word": word(1)}, "retention", 0),
         ("last prefix over budget", {"error_budget": str((STEPS - 1) * per_step)}, "error-budget", STEPS),
         ("cap below first saved timestep", {"timestep_cap_word": str(int(word(cap)) - 1)}, "timestep-cap", 1),
         ("fixed plan above cap", {"max_steps": str(STEPS - 1)}, "resource-limit", 0),
@@ -142,8 +155,9 @@ def replay(executable, revision, scientific_revision, toolchain, work):
         "prefix": STEPS - 1, "weighted_l1_upper_bound": str((STEPS - 1) * per_step),
     }, "strict prefix differs from its original bound")
 
-    stop = burgers("none", integrator="ssprk3", cells=4, steps=1, cfl=0.25, u="if x < 0.5 then -1 else 1")
-    stop["time"]["cfl_max"] = 0.26
+    stop = burgers(integrator="ssprk3", cells=4, steps=1, cfl=1.125, reconstruction="first-order",
+                    u="if x < 0.25 then 1 else if x < 0.5 then -1 else if x < 0.75 then 1 else -1")
+    stop["time"]["cfl_max"] = 1.2
     invoke(stop, only_prior, (ssprk3_dir,), stage_stop=b"step 1 stage 2 cell 0: CFL stop")
     cases.append("later stage CFL rejection issues no manifest")
 
