@@ -368,6 +368,41 @@ def read_source(path):
     return (ROOT / path).read_bytes()
 
 
+C3_ARITHMETIC_BASE = "204c5626da6421a6a9129623c55272f173f664e3"
+C3_ARITHMETIC_PATH = "CFDLean/Exec/Arithmetic.lean"
+C3_ARITHMETIC_PINS = {
+    "CFDLean/Exec/Arithmetic.lean":
+        "1435125437df660db88c19a2a5ed2293a659891bea6d347a757195d7b753edda",
+    "CFDLean/Exec/FV/Kernel.lean":
+        "8be5574a50b329ed4534589f55bc7f5889645846ed19d108de89bc8705d89cd9",
+    "CFDLean/Exec/FV/Tableau.lean":
+        "223f4f707025432164db6770fe2a86d18101c93966a9c1bbc89e0969dc956f54",
+    "CFDLean/Exec/FV1D.lean":
+        "139ede09569cc03520bcc2e5661d29565a56dacfeefebee0549130741dac56c2",
+    "CFDLean/Exec/Kernel.lean":
+        "f3e97cf5a27e5a8f104035b3a602ab8f49a0377084625e18293e1a8ec200ebcd",
+    "CFDLean/Exec/MusclKernel.lean":
+        "8206db3b381877ff48cff4031d931481edb60bfb69532c9b9f14c4ba2b508c33",
+}
+
+
+def check_c3_arithmetic_split():
+    for path, digest in C3_ARITHMETIC_PINS.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"C3 scalar split differs from its fixed source: {path}")
+
+
+def c3_pre_arithmetic_split(path, active):
+    if path == C3_ARITHMETIC_PATH or hashlib.sha256(active).hexdigest() != C3_ARITHMETIC_PINS.get(path):
+        return active
+    check_c3_arithmetic_split()
+    return git_blob(C3_ARITHMETIC_BASE, path)
+
+
+def historical_fv_source(path):
+    return c3_pre_arithmetic_split(path, read_source(path))
+
+
 def same_or_ported_source(path, accepted_sha256, moves=None, read=read_source, blob=None,
                           accepted_revision=ACCEPTED_BASELINE):
     """An accepted source (old `path`) is unchanged, or byte-identical to the MC-T port. A file listed in the MR-1 map
@@ -631,7 +666,7 @@ def burgers_acceptance(milestone):
     return "accepted at " + BURGERS_ACCEPTED_REVISION, f"reviews/Burgers-{milestone}/Acceptance.md"
 
 
-def check_burgers(milestone, rows, record, contract_text, read=read_source, pins=None):
+def check_burgers(milestone, rows, record, contract_text, read=historical_fv_source, pins=None):
     """One Burgers milestone: the result map covers exactly the frozen IDs; each bound definition and theorem is in its
     module, each theorem is a root theorem with standard axioms; the results file records "pending" acceptance exactly
     when the pins say `pending`; the trusted statements and the comparator challenge are the pinned files and import
@@ -1087,6 +1122,7 @@ C3_INDEXED_TRANSFER_ARCHIVE = "6c152fb928e5e8174b06a8237b97d0cf05723d55"
 
 
 def fv_materialize_live_match(path, expected, active):
+    active = c3_pre_arithmetic_split(path, active)
     if expected != git_blob(FV_MATERIALIZE_BASE, path):
         return False
     digest = hashlib.sha256(active).hexdigest()
@@ -2363,7 +2399,7 @@ def certificate_source(path):
         if (ROOT / path).exists():
             raise ValueError("Archived Euler replay is still in the active package")
         return git_blob(C3_PROOF_BASE, path)
-    active = c3_pre_archive(path, c3_burgers_pre_crosswalk(path, read_source(path)))
+    active = c3_pre_archive(path, c3_burgers_pre_crosswalk(path, historical_fv_source(path)))
     return c3_pre_proofs(path, fp2_pre_activation(path, active))
 
 
@@ -3114,6 +3150,7 @@ def check_fp2_run_scope():
 
 
 def main(record_raw_types=False):
+    check_c3_arithmetic_split()
     check_fp2_scope()
     check_fp2_run_scope()
     os.chdir(ROOT)
@@ -3133,11 +3170,11 @@ def main(record_raw_types=False):
                                 lambda path: (ROOT / path).is_file())
     check_mc_n_module_paths(moves)
     for module, record in accepted_evidence["source_modules"].items():
-        if module != "CFDLean" and not same_or_ported_source(record["path"], record["sha256"]):
+        if module != "CFDLean" and not same_or_ported_source(record["path"], record["sha256"], read=historical_fv_source):
             raise ValueError(f"Accepted mathematical source changed: {record['path']}")
     check_result_ids(contract, frozen.decode())
     for name, expected in contract["accepted_m1_sources"].items():
-        if not same_or_ported_source(name, expected):
+        if not same_or_ported_source(name, expected, read=historical_fv_source):
             raise ValueError(f"Accepted M1 source changed: {name}")
     m3 = json.loads((ROOT / "specifications/M3-results.json").read_text())
     for field, digest_field in [("contract", "contract_sha256"), ("representation_contract", "representation_sha256")]:
@@ -3304,7 +3341,7 @@ def main(record_raw_types=False):
                  "CFDLean/Exec/E1/Binary64.lean", "CFDLean/Exec/E1/ExactStep.lean",
                  "CFDLean/Exec/E1/Budget.lean", native["control"], native["provenance"],
                  "specifications/E1-results.json"):
-        if c3_burgers_pre_crosswalk(path, read_source(path)) != git_blob(E1_ACCEPTED_REVISION, path):
+        if c3_burgers_pre_crosswalk(path, historical_fv_source(path)) != git_blob(E1_ACCEPTED_REVISION, path):
             raise ValueError(f"E1 accepted source differs from reviewed revision: {path}")
     fv_indices["E1"] = catalog_index("E1", e1)
     traces = json.loads(read_source("specifications/FV1D-euler-traces-results.json"))

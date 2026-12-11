@@ -10,6 +10,8 @@ Apply principles 2, 7 through 12, 14 and 18. Retain the scalar arithmetic and st
 
 Extract only the scalar class, audited Float instance, index arithmetic and generic array blend and iteration used by both implementations. Keep their declaration names and bodies byte-identical across the move. The common finite-volume kernel, time tableau and scalar reconstruction import that layer. The common Burgers FE and autonomous time implementation imports the finite-volume layer from a module that has no reference to the old array bodies. Preserve the accepted periodic arithmetic profile and test the Float words before and after the extraction.
 
+The extraction checkpoint keeps the legacy step declarations present. It moves only the shared scalar and array declarations and replaces the imports that need only those declarations. Verify each physical file against its candidate digest before resolving historical source checks against the exact predecessor. Run the existing trusted challenge and pin checks, then compare the Euler checker executable closure with the frozen digest for the archival replay. The full qualification uses the hosted compiled replay to verify the native words and bound outputs at the new module layout.
+
 ## Accepted statement dispositions
 
 - Preserve the original E0 contracts and human sign-off at their original statement and trusted challenge revisions. Record the archive revisions and original raw type digest per migrated declaration. Keep the existing signed references available from the active catalogue as historical evidence.

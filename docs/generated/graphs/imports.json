@@ -239,6 +239,13 @@
       "path": "CFDLean/Entropy/Scalar/Periodic.lean"
     },
     {
+      "id": "CFDLean.Exec.Arithmetic",
+      "label": "CFDLean.Exec.Arithmetic",
+      "module": "CFDLean.Exec.Arithmetic",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/Arithmetic.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.Binary64",
       "label": "CFDLean.Exec.E1.Binary64",
       "module": "CFDLean.Exec.E1.Binary64",
@@ -4435,14 +4442,14 @@
     },
     {
       "source": "CFDLean.Exec.FV.Kernel",
-      "target": "CFDLean.Exec.FV.Mesh",
+      "target": "CFDLean.Exec.Arithmetic",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV.Kernel",
-      "target": "CFDLean.Exec.Kernel",
+      "target": "CFDLean.Exec.FV.Mesh",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4617,7 +4624,7 @@
     },
     {
       "source": "CFDLean.Exec.FV.Tableau",
-      "target": "CFDLean.Exec.Kernel",
+      "target": "CFDLean.Exec.Arithmetic",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4645,7 +4652,7 @@
     },
     {
       "source": "CFDLean.Exec.FV1D",
-      "target": "CFDLean.Exec.Kernel",
+      "target": "CFDLean.Exec.Arithmetic",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4742,6 +4749,13 @@
       "target_layer": "Schemes"
     },
     {
+      "source": "CFDLean.Exec.Kernel",
+      "target": "CFDLean.Exec.Arithmetic",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.LimiterKernel",
       "target": "CFDLean.Exec.MusclKernel",
       "kind": "import",
@@ -4778,7 +4792,7 @@
     },
     {
       "source": "CFDLean.Exec.MusclKernel",
-      "target": "CFDLean.Exec.Kernel",
+      "target": "CFDLean.Exec.Arithmetic",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -10512,6 +10526,13 @@
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "target": "CFDLean.Exec.FV.Contracts.IndexedBalance",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "CFDLean.Exec.FV.Contracts.ShadowEvidence",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

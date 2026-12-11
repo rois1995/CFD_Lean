@@ -212,6 +212,12 @@
       <data key="node_module">CFDLean.Entropy.Scalar.Periodic</data>
       <data key="node_path">CFDLean/Entropy/Scalar/Periodic.lean</data>
     </node>
+    <node id="CFDLean.Exec.Arithmetic">
+      <data key="node_label">CFDLean.Exec.Arithmetic</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.Arithmetic</data>
+      <data key="node_path">CFDLean/Exec/Arithmetic.lean</data>
+    </node>
     <node id="CFDLean.Exec.E1.Binary64">
       <data key="node_label">CFDLean.Exec.E1.Binary64</data>
       <data key="node_layer">Exec</data>
@@ -3611,12 +3617,12 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.FV.Mesh">
+    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.FV.Kernel" target="CFDLean.Exec.FV.Mesh">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3741,7 +3747,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV.Tableau" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.FV.Tableau" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3761,7 +3767,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV1D" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.FV1D" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -3831,6 +3837,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
+    <edge source="CFDLean.Exec.Kernel" target="CFDLean.Exec.Arithmetic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.LimiterKernel" target="CFDLean.Exec.MusclKernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3856,7 +3867,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
-    <edge source="CFDLean.Exec.MusclKernel" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.MusclKernel" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -7952,6 +7963,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Contracts.IndexedBalance">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.FV.Contracts.ShadowEvidence">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
