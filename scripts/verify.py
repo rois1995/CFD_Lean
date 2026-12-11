@@ -1333,10 +1333,12 @@ C3_PERIODIC_TRANSFER_SOURCES = {
     "FV2Main.lean": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
 }
 C3_PERIODIC_FE_SOURCES = {
+    "CFDLean/Exec/PeriodicMUSCLRefinement.lean":
+        "014ee197a9e4cb0749829ba87ef0ac3d0705b4c5f0c6b0f4a3a6615539f5ab49",
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean":
         "467164505a8d7675cfa8c79a6dacfcec186e4c527c57b3b9f72314b57a91ada6",
     "CFDLean/Exec/FV/Indexed2DRefinement.lean":
-        "f090dcc4abccaaee2f9a921402e886a1fabfd4ef64987da055ef02c0f3dd7686",
+        "a05d425b16e62c31644ab39e63947013ba3592eefc3dcdf6b1cac9feb4301d25",
 }
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
@@ -2705,6 +2707,33 @@ def c3_historical_types():
     return types
 
 
+def check_c3_periodic_stage_dispositions(rows):
+    source = read_source("specifications/CONTRACTS-C3-periodic-stage-dispositions.json")
+    if hashlib.sha256(source).hexdigest() != "19da0b2f71565dc088166468f63c37f9c37d0a4ef1880a4ea0b4e008fcfab8d3":
+        raise ValueError("C3 periodic stage disposition differs from the frozen claims")
+    record = json.loads(source)
+    revision = record["archive_revision"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{revision}^{{tree}}"], text=True).strip()
+    if tree != record["archive_tree"]:
+        raise ValueError("C3 periodic stage archive differs from the recorded tree")
+    historical = json.loads(git_blob(revision, "evidence/verification.json"))["declarations"]
+    result_maps = {path: {claim["id"]: claim["declarations"]
+                         for claim in json.loads(git_blob(revision, path))["results"]}
+                   for path in {binding["result_map"] for binding in record["bindings"]}}
+    for binding in record["bindings"]:
+        name = binding["archived_declaration"]
+        archived = historical[name]
+        live = rows[binding["shared_successor"]]
+        if (name not in result_maps[binding["result_map"]][binding["id"]]
+                or archived["kind"] != "theorem" or not archived["root"] or archived["unsafe"]
+                or not set(archived["axioms"]) <= ALLOWED
+                or hashlib.sha256(archived["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
+            raise ValueError(f"C3 periodic stage archive binding changed: {name}")
+        if (live["kind"] != "theorem" or not live["root"] or live["unsafe"]
+                or live["raw_type"] is None or not set(live["axioms"]) <= ALLOWED):
+            raise ValueError(f"C3 periodic stage successor failed the trust check: {binding['shared_successor']}")
+
+
 def check_c3_burgers_checker_bindings(rows):
     source = read_source("specifications/CONTRACTS-C3-Burgers-checkers-archive-bindings.json")
     if hashlib.sha256(source).hexdigest() != "64146c3e9b73ea32e993c2be532db83280217a794ea6b4a396fc135778765f7e":
@@ -3610,6 +3639,7 @@ def main(record_raw_types=False):
     result.check_returncode()
     rows = parse_axioms(result.stdout)
     check_c3_burgers_checker_bindings(rows)
+    check_c3_periodic_stage_dispositions(rows)
     c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
     c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"
     c4_acceptance = "reviews/CONTRACTS/C4-Acceptance.md"

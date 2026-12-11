@@ -235,3 +235,21 @@ run_cmd
     `CFDLean.Exec.Mesh2D.PeriodicMUSCL.forwardEuler,
     `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler,
     `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith]
+
+run_cmd
+  requireIndependent "Shared periodic 2D SSP refinement" [
+    `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,
+    `CFDLean.Exec.FV.Periodic2D.advectionSSP_invariants,
+    `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines] [
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2, `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2, `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3]
+
+run_cmd
+  requireIndependent "Shared tableaux for supplied factors and their zero reduction" [
+    `CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero,
+    `CFDLean.Exec.FV.Periodic2D.burgersSSPWith_zero,
+    `CFDLean.Exec.FV.Periodic2D.burgersSSPWith_refines] [
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2With,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3With,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler]
