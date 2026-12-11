@@ -373,9 +373,10 @@ C3_E1M_ARCHIVE_REVISION = "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede"
 C3_E1M_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1m-archive-bindings.json"
 C3_E1M_ARCHIVED_CONTROL = "benchmarks/E1LimiterReplay.lean"
 C3_E1IB_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1ib-archive-bindings.json"
-C3_E1IB_ARCHIVE_BINDINGS_SHA256 = "6b8b5a4ef31184de4408f310aaf94c62b1740febf4244d3ff9bfef5cf9fb2280"
+C3_E1IB_ARCHIVE_BINDINGS_SHA256 = "441b9398c2ea5559d156d09b4e43e3bfd1cf9c4ea67f0f6af255cb3ffa424d9e"
 C3_E1IB_ARCHIVED_ONLY = {"CFDLean/Exec/E1/IntervalKernel.lean", "benchmarks/E1IntervalReplay.lean"}
 C3_E1IB_LIVE_SOURCES = {
+    "scripts/check_c3_euler_profile_closure.py": "5a55e98b10b7b2bf2785b733714da032712d0bd2aef939c2b55c6b190581f042",
     ".github/actions/certificate-replay/action.yml": "2a5714a8afa6de911496cb0e76eb0b417b50e1dfe2cfe0f1aa7af28f80dc03ef",
     "CFDLean/Exec/E1/IntervalTrajectory.lean": "3b2b233abd64863648ba10af745f62d3ac3afb827335c608435887a3694cab40",
     "CFDLean/Exec/E1/SharedInterval.lean": "d1a7959a7811ae67c3dddaf0b8b0f5b019f1336a8ba284842212883f07c6d3e2",
@@ -2871,7 +2872,7 @@ def check_c3_euler_profile_scope(archive):
         raise ValueError("C3 Euler profile closure differs from the accepted archived checker")
     for path, key in (("benchmarks/ReviewCases/C3EulerFV1DOperations.lean", "operations_sha256"),
                       ("scripts/check_c3_euler_profile_closure.py", "validator_sha256")):
-        if hashlib.sha256(read_source(path)).hexdigest() != binding[key]:
+        if hashlib.sha256(c3_pre_e1ib_retirement(path)).hexdigest() != binding[key]:
             raise ValueError(f"C3 Euler profile qualification source differs from its pin: {path}")
     observation = binding["observation"]
     tree = subprocess.check_output(["git", "rev-parse", f"{observation['checkout']}^{{tree}}"], text=True).strip()
@@ -2971,6 +2972,11 @@ def c3_e1ib_archive_record():
     for path, digest in record["sources"].items():
         if hashlib.sha256(c3_pre_e1ib_retirement(path)).hexdigest() != digest:
             raise ValueError(f"C3 E1I-B source differs from its archive: {path}")
+    observation = record["euler_scalar_move"]
+    probe_tree = subprocess.check_output(
+        ["git", "rev-parse", f"{observation['candidate']}^{{tree}}"], text=True).strip()
+    if probe_tree != observation["tree"]:
+        raise ValueError("C3 Euler scalar relocation differs from its diagnosed tree")
     qualification = read_source(record["qualification"])
     if (qualification != git_blob(revision, record["qualification"])
             or hashlib.sha256(qualification).hexdigest() != record["qualification_sha256"]):

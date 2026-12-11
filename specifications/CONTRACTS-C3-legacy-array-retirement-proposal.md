@@ -36,7 +36,11 @@ transitions have been proved equal. The
 [dyadic archive map](CONTRACTS-C3-e1ib-archive-bindings.json) binds all five
 signed historical declarations and the three corresponding live proof
 statements. The two comparison theorems remain reproducible at the archive
-where both sides exist. The production checker uses the original shared
+where both sides exist. The Euler closure audit pins the resulting exact
+closure and compares its original rows after restoring the module name
+in precisely the three moved private scalar helpers and their instance.
+All original Euler operation, executable and verdict controls still apply.
+The production checker uses the original shared
 checker interface and its accepted soundness statements.
 
 Build the superseded interval replay only from the clean pinned checkout.

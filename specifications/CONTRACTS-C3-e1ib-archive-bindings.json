@@ -12,7 +12,8 @@
     "benchmarks/ReviewCases/C3FVDependencyClosure.lean": "c6836a312622043e207671feedea6738fb3e35943d809c1d713ec8d7edf9a2e0",
     "lakefile.toml": "ea982be2b67474c1e1bcccb0c5bda513337cb06ff0e2e40131f85bc2538b0832",
     "scripts/replay_e1_shared_interval.py": "6a84dc3773425aeb90a9d27d7e3068755c6d22cb35e2b5687311a3050fc5557f",
-    "scripts/replay_u5_e1ib.py": "0c1592189bbb15cc9d0aa0b0f72d3b1502399ed356068516b83defdf6b1e53fa"
+    "scripts/replay_u5_e1ib.py": "0c1592189bbb15cc9d0aa0b0f72d3b1502399ed356068516b83defdf6b1e53fa",
+    "scripts/check_c3_euler_profile_closure.py": "e7446aeffbd045b3bc39d385f0dc335fb6ba04b5635c00c8286f1a19ce826ac5"
   },
   "qualification": "evidence/E1/u3-shared-interval-burgers-native-replay.json",
   "qualification_sha256": "84cc24569e70ee9ed62b2fd0321548cc70c649d7035d842206a30cf44ae06abf",
@@ -58,5 +59,12 @@
       "raw_type_sha256": "e83c5cc6967edec68989e789727d47275da21b42a3c7369927ccbd14a985b686",
       "retired": true
     }
-  ]
+  ],
+  "euler_scalar_move": {
+    "candidate": "763e0f3e8324afae5326d383030f502327a140c5",
+    "tree": "d6b86c1edc2aa48db52e120b7adc0653ae2316c0",
+    "artifact": 16558146966,
+    "artifact_sha256": "e61d5cfe9bf0febe426f2a77a0712645fe99f5be831ec31f83df5df7f1fb461e",
+    "candidate_sha256": "323b9d1562b97684cfaa228de1b80262cb55c12acc23d2de20f178908ca4acc9"
+  }
 }
