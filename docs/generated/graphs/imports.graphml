@@ -3111,6 +3111,16 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.E1.SSPRK3Checker" target="CFDLean.Exec.FV.IndexedPeriodicFE">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.E1.SSPRK3Checker" target="CFDLean.Exec.FV.SSPRK3Slots">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.E1.ShadowBurgers" target="CFDLean.Exec.E1.RestartSoundness">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -7912,6 +7922,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.SharedPropagation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.ReviewCases.C3FVDependencyClosure" target="CFDLean.Exec.E1.SharedSSPRK3">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

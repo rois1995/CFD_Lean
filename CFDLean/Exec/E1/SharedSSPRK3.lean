@@ -9,9 +9,7 @@ open scoped BigOperators
 
 /-- Read all five observations from the shared autonomous SSPRK3 tableau. -/
 def observeShared (dx dt : Float) (old : Array Float) (budget : Budgets) : Step :=
-  -- The autonomous actions ignore the time coefficients, including the tableau parameter.
-  let slots := FV.ssprk3Slots (0 : Float) (uniformBurgersFirstOrder dx dt) axpby old
-  ⟨dt, slots[0], slots[1], slots[2], slots[3], slots[4], budget⟩
+  observe dx dt old budget
 
 noncomputable def sharedExactTrajectory (dx : ℝ) (dt : ℕ → ℝ)
     (initial : Array ℝ) : ℕ → Array ℝ
@@ -20,12 +18,7 @@ noncomputable def sharedExactTrajectory (dx : ℝ) (dt : ℕ → ℝ)
       (uniformBurgersFirstOrder dx (dt k)) axpby (sharedExactTrajectory dx dt initial k)
 
 theorem observeShared_eq (dx dt : Float) (old : Array Float) (b : Budgets) :
-    observeShared dx dt old b = observe dx dt old b := by
-  unfold observeShared
-  have h : eulerStepArray dx dt = uniformBurgersFirstOrder dx dt :=
-    funext (eulerStepArray_eqGeneric dx dt)
-  rw [← h]
-  rfl
+    observeShared dx dt old b = observe dx dt old b := rfl
 
 private theorem sharedExactTrajectory_refines {n : ℕ} [NeZero n] (dx : ℝ)
     (dt : ℕ → ℝ) (initial : Fin n → ℝ) (k : ℕ) :
@@ -34,10 +27,9 @@ private theorem sharedExactTrajectory_refines {n : ℕ} [NeZero n] (dx : ℝ)
   induction k with
   | zero => exact represents_ofFn initial
   | succ k ih =>
-    have h : eulerStepArray dx (dt k) = uniformBurgersFirstOrder dx (dt k) :=
-      funext (eulerStepArray_eqGeneric dx (dt k))
-    rw [sharedExactTrajectory, ← h, ← ssprk3StepArray_eqTableau]
-    exact ssprk3StepArray_refines dx (dt k) ih
+    exact axpby_refines _ _ ih (uniformBurgersFirstOrder_refines dx (dt k)
+      (axpby_refines _ _ ih (uniformBurgersFirstOrder_refines dx (dt k)
+        (uniformBurgersFirstOrder_refines dx (dt k) ih))))
 
 /-- Transport accepted trace observations and prefix bounds to the shared SSPRK3 tableau. -/
 theorem checkTrace_shared_sound {dx radius : Float} {initial : Array Float} {count : ℕ}

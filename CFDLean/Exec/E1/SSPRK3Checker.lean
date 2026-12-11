@@ -1,8 +1,10 @@
 import CFDLean.Exec.E1.PropagationChecker
+import CFDLean.Exec.FV.IndexedPeriodicFE
+import CFDLean.Exec.FV.SSPRK3Slots
 
 namespace CFDLean.Exec.E1.SSPRK3
 
-open CFDLean.Exec
+open CFDLean.Exec CFDLean.Exec.FV1D.Compatibility
 
 structure Budgets where
   e1 : Rat
@@ -30,14 +32,35 @@ def kernelCoefficientWords : Array UInt64 :=
 
 /-- The driver consumes the output of this same observation when E1S is requested. -/
 def observe (dx dt : Float) (old : Array Float) (budget : Budgets) : Step :=
-  let first := eulerStepArray dx dt old
-  let second := eulerStepArray dx dt first
-  let blend := axpby Scalar.threeQuarters old Scalar.quarter second
-  let third := eulerStepArray dx dt blend
-  ⟨dt, first, second, blend, third, axpby Scalar.third old Scalar.twoThirds third, budget⟩
+  -- The autonomous actions ignore the tableau's time coefficients.
+  let slots := FV.ssprk3Slots (0 : Float) (uniformBurgersFirstOrder dx dt) axpby old
+  ⟨dt, slots[0], slots[1], slots[2], slots[3], slots[4], budget⟩
+
+private def indexedFirstOrder (dx dt : Float) (old : Array Float) : Array Float :=
+  FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin old.size => dx) 0 legacyBurgers
+    (FV.scalarComponents Float) FV.firstOrder (fun i => #[i]) Scalar.half 0 dt (fun i => old[i])
+
+private theorem indexedFirstOrder_eq (dx dt : Float) (old : Array Float) :
+    indexedFirstOrder dx dt old = uniformBurgersFirstOrder dx dt old := by
+  unfold indexedFirstOrder uniformBurgersFirstOrder
+  rw [FV.Periodic1D.advanceIndexedArray_eq]
+
+private def observeIndexed (dx dt : Float) (old : Array Float) (budget : Budgets) : Step :=
+  let slots := FV.ssprk3Slots (0 : Float) (indexedFirstOrder dx dt) axpby old
+  ⟨dt, slots[0], slots[1], slots[2], slots[3], slots[4], budget⟩
+
+/-- Assemble the indexed transfers once per stage in the native restart and SSPRK3 observers. -/
+@[csimp] theorem observe_compiled : @observe = @observeIndexed := by
+  funext dx dt old budget
+  have step : indexedFirstOrder dx dt = uniformBurgersFirstOrder dx dt :=
+    funext (indexedFirstOrder_eq dx dt)
+  simp only [observe, observeIndexed, step]
 
 theorem observe_output (dx dt : Float) (old : Array Float) (b : Budgets) :
-    (observe dx dt old b).output = ssprk3StepArray dx dt old := rfl
+    (observe dx dt old b).output = ssprk3StepArray dx dt old := by
+  unfold observe
+  rw [← funext (FV1D.Compatibility.eulerStepArray_eqGeneric dx dt)]
+  rfl
 
 def localBudget (A : Rat) (b : Budgets) : Rat :=
   (2 / 3) * ((b.e1 + b.e2) / 4 + b.r2 + b.e3) + b.r3 + A / 2^54
@@ -68,11 +91,10 @@ def stepOK (dx : Float) (x A : Rat) (n : Nat) (old : Array Float) (s : Step) : B
   stepOKWith Propagation.stepOK dx x A n old s
 
 def sharedStepOK (dx : Float) (x A : Rat) (n : Nat) (old : Array Float) (s : Step) : Bool :=
-  stepOKWith Propagation.sharedStepOK dx x A n old s
+  stepOK dx x A n old s
 
 theorem sharedSSPRK3StepOK_eq (dx : Float) (x A : Rat) (n : Nat) (old : Array Float) (s : Step) :
-    sharedStepOK dx x A n old s = stepOK dx x A n old s := by
-  simp only [sharedStepOK, stepOK, stepOKWith, Propagation.sharedPropagationStepOK_eq]
+    sharedStepOK dx x A n old s = stepOK dx x A n old s := rfl
 
 def inputAt (initial : Array Float) (steps : Array Step) (k : Nat) : Array Float :=
   match k with
@@ -100,14 +122,11 @@ def checkTrace (dx radius : Float) (initial : Array Float) (expectedSteps : Nat)
 
 def sharedCheckTrace (dx radius : Float) (initial : Array Float) (expectedSteps : Nat)
     (coefficients : Array UInt64) (steps : Array Step) : Option (List Rat) :=
-  checkTraceWith sharedStepOK dx radius initial expectedSteps coefficients steps
+  checkTrace dx radius initial expectedSteps coefficients steps
 
 theorem sharedCheckTrace_eq (dx radius : Float) (initial : Array Float) (expectedSteps : Nat)
     (coefficients : Array UInt64) (steps : Array Step) :
     sharedCheckTrace dx radius initial expectedSteps coefficients steps =
-      checkTrace dx radius initial expectedSteps coefficients steps := by
-  have same : sharedStepOK = stepOK := funext fun dx => funext fun x => funext fun A =>
-    funext fun n => funext fun old => funext fun step => sharedSSPRK3StepOK_eq dx x A n old step
-  simp only [sharedCheckTrace, checkTrace, same]
+      checkTrace dx radius initial expectedSteps coefficients steps := rfl
 
 end CFDLean.Exec.E1.SSPRK3

@@ -532,6 +532,8 @@ digraph {
   "CFDLean.Exec.E1.SSPRK3" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SSPRK3" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.SSPRK3Checker" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.SSPRK3Checker" -> "CFDLean.Exec.FV.IndexedPeriodicFE" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.SSPRK3Checker" -> "CFDLean.Exec.FV.SSPRK3Slots" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.ShadowBurgers" -> "CFDLean.Exec.E1.RestartSoundness" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.ShadowBurgers" -> "CFDLean.Exec.E1.ShadowScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.ShadowScalar" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1493,6 +1495,7 @@ digraph {
   "benchmarks.ReviewCases.C3EulerClosure" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.SharedPropagation" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.SharedSSPRK3" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.E1.SharedStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.IndexedBalance" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "FV2Main" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];

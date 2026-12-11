@@ -3734,6 +3734,20 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.E1.SSPRK3Checker",
+      "target": "CFDLean.Exec.FV.IndexedPeriodicFE",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.SSPRK3Checker",
+      "target": "CFDLean.Exec.FV.SSPRK3Slots",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.E1.ShadowBurgers",
       "target": "CFDLean.Exec.E1.RestartSoundness",
       "kind": "import",
@@ -10456,6 +10470,13 @@
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "target": "CFDLean.Exec.E1.SharedPropagation",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "CFDLean.Exec.E1.SharedSSPRK3",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
