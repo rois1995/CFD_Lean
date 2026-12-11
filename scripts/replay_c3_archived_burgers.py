@@ -106,6 +106,8 @@ def main(archive, report):
     oracle = interval.oracle_observation(output(live, "python3", interval.ORACLE))
     interval.compare_observations(archived_interval, live_controls["e1SharedIntervalReplay"], oracle)
     legacy_ssprk3 = output(archive, binary(archive, "e1SSPRK3Replay"), timeout=900)
+    if legacy_ssprk3 != "E1S verified all 30 stage words, both prefix bounds and the rejection cases":
+        raise ValueError("Archived SSPRK3 controls did not report the frozen success verdict")
     ssp_reference = ssprk3.oracle_observation(output(live, "python3", ssprk3.ORACLE))
     ssp_observed = ssprk3.normalize(live_controls["e1SharedSSPRK3Replay"])
     if ssp_reference != {key: ssp_observed[key] for key in ssp_reference}:
@@ -123,6 +125,7 @@ def main(archive, report):
         "external_centers_sha256": digest(centers),
         "observations_sha256": digest(report / "observations.json"),
         "archived_ssprk3_sha256": digest(report / "archived-ssprk3.txt"),
+        "archived_ssprk3_controls_sha256": digest(archive / "benchmarks/E1SSPRK3Replay.lean"),
     }
     (report / "provenance.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
 

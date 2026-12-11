@@ -112,3 +112,9 @@ lookup and guarantee dispatch use the active inventory.
    before accepting the migration. Keep the full retirement gate open until
    the old body, its deprecated production dispatch and its active proof
    dependencies are gone.
+
+The archived standalone SSPRK3 control checks 30 stage words, both positive
+prefix bounds and nine rejected inputs inside the original executable. The
+paired replay requires its exact success verdict and records the digest of
+that control source. The separate shared SSPRK3 replay compares complete
+structured outputs across revisions and against the independent oracle.
