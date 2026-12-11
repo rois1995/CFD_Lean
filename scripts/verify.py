@@ -373,7 +373,7 @@ C3_SHARED_GATHER_SOURCES = {
     "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
         "4ff65d844b4507917ae94e77e75ff69948224b056696055bfd9f6406f81ffa5b",
     "CFDLean/Exec/FV/Periodic1D.lean":
-        "76d2f17966d3569fca077fdd2f34e3714fd5c9ea6b8b2c1dff50f1d7cb99e9de",
+        "1cb1aea52e353297eb8c156480fb551dd61c46ca65240347aab4e43c0cf1e884",
     "CFDLean/Exec/FV/SpatialCompatibility.lean":
         "e9aa966386cd1a07afe74751afd9fbfd5a99c84e560151fa1046bbe22f249a86",
     "CFDLean/Exec/FV1D.lean":
@@ -3848,7 +3848,7 @@ def main(record_raw_types=False):
                     read_source(path)
             for path, digest in {**frozen["dependency_sha256"], scope: frozen["scope_sha256"],
                                  frozen["proposal_oracle"]: frozen["proposal_oracle_sha256"]}.items():
-                source = fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, read_source(path)))
+                source = fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, historical_fv_source(path)))
                 if hashlib.sha256(source).hexdigest() != digest:
                     raise ValueError(f"E1W-B source differs from its pin: {path}")
             if read_source(frozen["freeze_record"]) != git_blob(revision, frozen["freeze_record"]):
