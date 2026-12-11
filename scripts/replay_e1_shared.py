@@ -18,7 +18,11 @@ def output(command):
     return subprocess.check_output(command, text=True).strip()
 
 
-def main(archive):
+def main(candidate, archive):
+    tested_checkout = output(["git", "rev-parse", "HEAD"])
+    tested_tree = output(["git", "rev-parse", "HEAD^{tree}"])
+    if tested_tree != output(["git", "rev-parse", f"{candidate}^{{tree}}"]):
+        raise ValueError("The compiled E1 checkout differs from the candidate tree")
     legacy_command = [dyadic.archive_source(archive).with_name("e1NativeReplay")]
     shared_command = [".lake/build/bin/e1SharedReplay"]
     legacy_words = json.loads(output(legacy_command).removeprefix("#"))
@@ -34,12 +38,13 @@ def main(archive):
 
     manifest = json.loads(Path("lake-manifest.json").read_text())
     print(json.dumps({
-        "candidate": output(["git", "rev-parse", "HEAD"]),
+        "candidate": candidate,
+        "tested_checkout": tested_checkout,
         "lean": output(["lean", "--version"]),
         "platform": f"{platform.system()} {platform.machine()}",
         "mathlib_revision": next(package["rev"] for package in manifest["packages"] if package["name"] == "mathlib"),
         "lake_manifest_sha256": digest("lake-manifest.json"),
-        "tested_tree": output(["git", "rev-parse", "HEAD^{tree}"]),
+        "tested_tree": tested_tree,
         "archive_revision": dyadic.ARCHIVE_REVISION,
         "archive_tree": dyadic.ARCHIVE_TREE,
         "build_commands": {
@@ -56,4 +61,4 @@ def main(archive):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])

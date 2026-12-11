@@ -9,6 +9,8 @@ runs:
   steps:
   - name: Replay the shared E1 native binding
     id: u3-e1-replay
+    env:
+      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
     shell: bash
     run: |
       set -euo pipefail
@@ -22,7 +24,7 @@ runs:
       ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
       (cd "$archive" && lake build --wfail e1NativeReplay)
       lake build --wfail e1SharedReplay
-      python3 scripts/replay_e1_shared.py "$archive" | tee "$RUNNER_TEMP/u3-e1-native-replay.json"
+      python3 scripts/replay_e1_shared.py "$CANDIDATE" "$archive" | tee "$RUNNER_TEMP/u3-e1-native-replay.json"
       echo "archive=$archive" >> "$GITHUB_OUTPUT"
   - name: Upload the U3 E1 native replay report
     if: ${{ !cancelled() && steps.u3-e1-replay.outcome == 'success' }}

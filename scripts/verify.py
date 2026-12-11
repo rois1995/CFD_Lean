@@ -377,7 +377,7 @@ C3_E1_ARCHIVE_BINDINGS_SHA256 = "820cbfbc800b1e3f9d372b90945d7a7ba2efad78b865b4a
 C3_E1_ARCHIVE_REVISION = "1ce2f8d2eb9d54697a0acd208b0355aca70cb68c"
 C3_E1_ARCHIVED_CONTROL = "benchmarks/E1NativeReplay.lean"
 C3_E1_LIVE_SOURCES = {
-    ".github/actions/certificate-replay/action.yml": "b2bbc1b7b2b30feca47762a67c568e4059eb2929851f713df6a235bf7fda99e0",
+    ".github/actions/certificate-replay/action.yml": "e1edb06bf7aebc3efdadcb840b7322eb370fea4e941663267af807cc708179ff",
     "CFDLean/Exec/E1/Budget.lean": "2738df841020f09cf86f50b2f989b26822e6c1dfa27d41fa59a338979adb11aa",
     "CFDLean/Exec/E1/ExactStep.lean": "092f65546b96e3b949e957114f0ff203a573199ff1524fde73154545b89718c9",
     "benchmarks/ReviewCases/C3FVDependencyClosure.lean": "d5a9d2abf321d24c44ea61aafb575f0a5ad243e98aee56baa907ef8ad10bbc6d",
@@ -386,7 +386,7 @@ C3_E1_LIVE_SOURCES = {
     "benchmarks/ReviewCases/E1/ExactStep.lean": "4bfcfe43cc9a35f567c025902a50d8a045a149bd66ec90dd7c46a8340d4e9373",
     "benchmarks/ReviewCases/E1/Trajectory.lean": "c3a25962cc094e5054c548b5da8f35a7fcebf3134945edde863250165d2823f9",
     "lakefile.toml": "da10174c9cabe847115c09079340bfc128ead4c1a94a9505fd0654c6830f3d29",
-    "scripts/replay_e1_shared.py": "a79124fc1ad31600e192ccad5b1aa1d5ff04116bce4e388ad0e94aee3297317c",
+    "scripts/replay_e1_shared.py": "561f33dbd4843031ca066344a29c20afc2dc14e3f6e77d9c6c6a904f2684d327",
 }
 
 
