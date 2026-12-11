@@ -60,6 +60,7 @@ runs:
       export PATH="$HOME/.elan/bin:$PATH"
       archive="$RUNNER_TEMP/c3-e1m-archive"
       binding="$GITHUB_WORKSPACE/specifications/CONTRACTS-C3-e1m-archive-bindings.json"
+      printf '%s  %s\n' fad071687decef90487aab9aed70d07f8f9309c8a3c4ba75da07a1e5b778a961 "$binding" | sha256sum --check
       revision=$(jq -er '.archive.revision' "$binding")
       tree=$(jq -er '.archive.tree' "$binding")
       qualification=$(jq -er '.qualification' "$binding")
@@ -78,8 +79,10 @@ runs:
       (
         cd "$archive"
         jq -er '.archive.sources | to_entries[] | "\(.value)  \(.key)"' "$binding" | sha256sum --check
+        git diff --quiet HEAD --
         lake build --wfail e1LimiterReplay e1SharedLimiterReplay
       )
+      git diff --quiet HEAD --
       lake build --wfail e1SharedLimiterReplay
       python3 scripts/replay_c3_archived_limiter.py "$archive" "$binding" "$CANDIDATE" > "$RUNNER_TEMP/u3-e1m-native-replay.json"
   - name: Upload the U3 E1M native replay report

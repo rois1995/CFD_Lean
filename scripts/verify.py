@@ -2724,7 +2724,7 @@ def c3_pre_archive(path, active):
     if path == ".github/actions/certificate-replay/action.yml":
         if hashlib.sha256(active).hexdigest() not in {
                 "50da7135ae3f49f87e783981f5561ee992927280abf4cc6c6fb959edd8917792",
-                "d4b00c74122317146c9f4e8c3951b20e198f87b6c1fa0393482d835eaa154740"}:
+                "841c08ca77db07b21633cfcdaacd2f8c4b2ccc607fe261e82048777cc49c2f36"}:
             raise ValueError("C3 archived certificate replay action differs from its pinned source")
         return git_blob(FP2_NATIVE_SOURCE, path)
     return active

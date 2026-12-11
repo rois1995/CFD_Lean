@@ -23,12 +23,15 @@ Start with the [U4 disposition](../reviews/KERNEL-UNIFY/U4-Acceptance.md#ku4-c-d
 
 Prove the active uniform Burgers limiter check directly from the binary64
 word equality, the generic per-cell budget and a cast of the shared MUSCL
-trace and update. Keep the existing accepted checker statement and the
-operation order. The closure audit rejects a call to the superseded
-checker or its whole-step cast. The [E1M archive disposition](CONTRACTS-C3-e1m-archive-bindings.json)
-keeps both original types and executable controls at a pinned checkout.
-The paired native replay runs the original controls there and compares the
-live words, exact cells and decisions to the accepted record and oracle.
+trace and update. The active U3-E1M-B theorem retains its accepted statement
+and operation order. It decodes the admissible inputs, binds the observed
+binary64 words to the shared stage, and bounds the per-cell error against the
+shared exact-real update. The closure audit rejects a call to the superseded
+checker or its whole-step cast. The legacy cast in E1M-1 and checker soundness in
+E1M-2 retain their original statements and proofs at the pinned checkout in the
+[E1M archive disposition](CONTRACTS-C3-e1m-archive-bindings.json). The paired
+native replay runs the original controls there and compares the live words,
+exact cells and decisions to the accepted record and oracle.
 The report names the earlier qualification and hashes its original binaries.
 The archive rebuild has its own source revision and binary hashes. The live
 replay checks the whole candidate tree before comparing the observations.
