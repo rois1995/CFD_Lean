@@ -2512,7 +2512,7 @@ C3_BURGERS_COMMON_REFERENCE_SOURCES = {
 
 
 C3_BURGERS_SHADOW_SOURCES = {
-    "CFDLean/Exec/E1/RestartArithmetic.lean": "80b01b943a4901bdfc6237f9488df61d42acd28249c9268df770020eb46d4074",
+    "CFDLean/Exec/E1/RestartArithmetic.lean": "9f78890972126f800dfbd61a016dbcf358099962bcca3efff11b862452e37b93",
     "CFDLean/Exec/E1/RestartChecker.lean": "9b6e6ac68a5ae3187ca717a4549582337bdcfe90831b0eaf2f5b4e57ed552391",
     "CFDLean/Exec/E1/ShadowBurgers.lean": "f6c5f2f40bf650d483829bd6200ec2dd4d2df857546817e1f3814c2c7d02111f",
 }
@@ -2520,7 +2520,7 @@ C3_BURGERS_SHADOW_SOURCES = {
 
 C3_BURGERS_RESTART_TABLEAU_SOURCES = {
     "CFDLean/Exec/E1/RestartArithmetic.lean":
-        "489e9fa6d08f25450fe15de8c66b6a7aac9fa7dcad9051255ae8aaa588742349",
+        "efa94de771b6177e266c6af599683f2e7eadb362643fec721b1cfc7a6737110c",
     "CFDLean/Exec/E1/RestartChecker.lean":
         "d4fa6e1da5548283ea8ced274cbfea69563a297f95bdd3eccb81866bcd3fb662",
 }
@@ -3871,7 +3871,7 @@ def main(record_raw_types=False):
                     read_source(path)
             for path, digest in {**frozen["dependency_sha256"], scope: frozen["scope_sha256"],
                                  frozen["proposal_oracle"]: frozen["proposal_oracle_sha256"]}.items():
-                source = fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, read_source(path)))
+                source = fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, historical_fv_source(path)))
                 if hashlib.sha256(source).hexdigest() != digest:
                     raise ValueError(f"E1W-B source differs from its pin: {path}")
             if read_source(frozen["freeze_record"]) != git_blob(revision, frozen["freeze_record"]):
