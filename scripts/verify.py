@@ -2600,8 +2600,13 @@ def check_c3_burgers_checker_bindings(rows):
     if tree(intermediate) != record["intermediate_tree"]:
         raise ValueError("C3 Burgers comparison revision does not match the recorded tree")
     comparison = json.loads(git_blob(intermediate, "evidence/verification.json"))["declarations"]
-    if tree(archive) != record["archive_tree"]:
-        raise ValueError("C3 Burgers functional archive does not match the recorded tree")
+    if (archive != "443ac2714e60dd429c91709a23d1754fec04d539"
+            or record["archive_tree"] != "a824fb278156f9b202335a3a534f8f1440842bce"
+            or tree(archive) != record["archive_tree"]):
+        raise ValueError("C3 Burgers functional archive does not match the frozen revision and tree")
+    for path, digest_pin in record["archive_sha256"].items():
+        if hashlib.sha256(git_blob(archive, path)).hexdigest() != digest_pin:
+            raise ValueError(f"C3 Burgers historical source differs from its pin: {path}")
     historical = json.loads(git_blob(archive, "evidence/verification.json"))["declarations"]
     for claim in record["results"]:
         for name, type_pin in claim["intermediate_theorems"].items():
@@ -2615,7 +2620,8 @@ def check_c3_burgers_checker_bindings(rows):
     for name, binding in record["archive_dispositions"].items():
         row = historical[name]
         raw_type_pin = digest(row["raw_type"]) if row["raw_type"] else None
-        if (row["kind"] != binding["kind"] or row["unsafe"]
+        if (row["kind"] != binding["kind"] or not row["root"] or row["unsafe"]
+                or (row["kind"] == "theorem" and not trusted_theorem(row))
                 or row["module"].replace(".", "/") + ".lean" != binding["source"]
                 or digest(row["type"]) != binding["type_sha256"]
                 or raw_type_pin != binding.get("raw_type_sha256")):
