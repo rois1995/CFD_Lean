@@ -371,7 +371,7 @@ def read_source(path):
 C3_OBSOLETE_PROFILES_ARCHIVE = "d80361c809095542be5087878f9386144fc08729"
 C3_OBSOLETE_PROFILES_SOURCES = {
     "CFDLean/Exec/FV/Kernel.lean":
-        "a5fda40738986b69d8958fae9f06429ce72a997ca395e8907ee7e2ec53e095b6",
+        "b0c71b031e0820145903630aa5c1ea77f85562241e8335217842a3e434a9636c",
     "CFDLean/Exec/FV/Periodic1D.lean":
         "3b252f1a55f5845b93051dbe135fb25d30961be7a958408eacee7332d71b2cf9",
 }
@@ -392,6 +392,10 @@ def check_c3_obsolete_profile_sources():
 
 C3_SHARED_GATHER_BASE = "ca567ee51ac21f4a0eaf031ffea56595dc6b2f8e"
 C3_SHARED_GATHER_SOURCES = {
+    "CFDLean/Exec/FV1DControls.lean":
+        "d9e5c25acb929777b1814362e870699e30b6fa258b6cf31665870a552114386a",
+    "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean":
+        "73ca114245cf1c78014c79481d4e855fb8be9a0c4b63442641f2e61221c089f9",
     "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
         "9da6a73a1524335cd2aa999a603ca884da92fc1134c0999952438c4995a01e77",
     "CFDLean/Exec/FV/Periodic1D.lean":
@@ -4280,7 +4284,9 @@ open CFDLean.Exec.FV.Contracts.Certification
         "current_type": rows[name]["type"]
     } for name in promised}, indent=2) + "\n")
     (evidence / "bindings-diff.patch").write_bytes(subprocess.check_output(
-        ["git", "diff", ACCEPTED_BASELINE, "--", "specifications/M2-results.json", "specifications/M3-results.json", "specifications/M4-results.json", "specifications/M5-results.json"]))
+        ["git", "diff", "--full-index", ACCEPTED_BASELINE, "--",
+         "specifications/M2-results.json", "specifications/M3-results.json",
+         "specifications/M4-results.json", "specifications/M5-results.json"]))
     with (evidence / "statement-checks.log").open("w") as log:
         subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "StatementChecks.lean"],
                        env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
