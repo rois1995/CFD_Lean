@@ -1,4 +1,4 @@
-import CFDLean.Exec.E1.IntervalKernel
+import CFDLean.Exec.E1.IntervalScalar
 import CFDLean.Exec.E1.Propagation
 import CFDLean.Exec.E1.SSPRK3Checker
 
@@ -406,81 +406,5 @@ theorem check_sound {a : Adapter} {p count : Nat} {limits : Limits} {initial : A
 inductive Method where
   | forwardEuler | ssprk3
   deriving DecidableEq, Repr
-
-def Method.step {σ : Type} [Scalar σ] (method : Method) (dx dt : σ) (old : Array σ) : Array σ :=
-  match method with
-  | .forwardEuler => eulerStepArray dx dt old
-  | .ssprk3 => ssprk3StepArray dx dt old
-
-private def intervalStep (method : Method) (p : Nat) (dx dt : ℚ) (box : Array Dyadic) :
-    Except Failure (Array Dyadic) := do
-  let x ← singleton dx
-  let t ← singleton dt
-  collect (method.step (Eval.mk (p := p) (.ok x)) (Eval.mk (.ok t))
-    (box.map (fun i => Eval.mk (.ok i))))
-
-noncomputable def burgersExact (method : Method) (dx dt : ℚ) (state : Array ℝ) : Array ℝ :=
-  method.step (dx : ℝ) (dt : ℝ) state
-
-def burgersAdapter (method : Method) (p : Nat) (dx : Float) (x : ℚ) : Adapter where
-  native := method.step dx
-  enclose := intervalStep method p x
-
-theorem burgersAdapter_sound (method : Method) (p : Nat) (dx : Float) (x : ℚ) :
-    AdapterSound (burgersAdapter method p dx x) (burgersExact method x) := by
-    intro dt box state next contained success
-    change intervalStep method p x dt box = .ok next at success
-    unfold intervalStep at success
-    cases hdx : singleton x with
-    | error e => simp [hdx, bind, Except.bind] at success
-    | ok dxBox =>
-      cases hdt : singleton dt with
-      | error e => simp [hdx, hdt, bind, Except.bind] at success
-      | ok dtBox =>
-        simp only [hdx, hdt, bind, Except.bind] at success
-        have hx := singleton_encloses x
-        have ht := singleton_encloses dt
-        rw [hdx] at hx
-        rw [hdt] at ht
-        have hs : EvalArray (box.map (fun i => Eval.mk (p := p) (.ok i))) state :=
-          ⟨by simpa using contained.size_eq, fun i h₁ h₂ => by
-            simpa [Eval.Fits, Encloses] using contained.cell i (by simpa using h₁) h₂⟩
-        cases method
-        · exact euler_encloses hx ht hs success
-        · exact ssprk3_encloses hx ht hs success
-
-private def checkWidth (method : Method) (dx : Float) : Except Rejection ℚ :=
-  match decode dx with
-  | .error e => .error ⟨e, 0⟩
-  | .ok x =>
-    if x ≤ 0 then .error ⟨.invalidParameters, 0⟩
-    else if method = .ssprk3 ∧ E1.SSPRK3.kernelCoefficientWords ≠ E1.SSPRK3.coefficientWords then
-      .error ⟨.wordBinding, 0⟩
-    else .ok x
-
-def checkBurgers (method : Method) (p count : Nat) (limits : Limits) (dx : Float)
-    (initial : Array Float) (steps : Array Step) : Except Rejection (List Summary) := do
-  let x ← checkWidth method dx
-  check (burgersAdapter method p dx x) p count limits initial steps
-
-theorem checkBurgers_sound {method : Method} {p count : Nat} {limits : Limits} {dx : Float}
-    {initial : Array Float} {steps : Array Step} {reports : List Summary}
-    (accepted : checkBurgers method p count limits dx initial steps = .ok reports) :
-    ∃ x : ℚ, E1.value dx = some x ∧ 0 < x ∧
-      ∃ (exactInitial : Array ℝ) (box : Array Dyadic) (rest : List Summary),
-        ArrayRel (fun w r => ∃ q : ℚ, E1.value w = some q ∧ (q : ℝ) = r) initial exactInitial ∧
-        Enclosed box exactInitial ∧
-        (∀ i (hi : i < box.size), box[i].lo = box[i].hi) ∧ reports = ⟨0, 0⟩ :: rest ∧
-        TraceSound (burgersAdapter method p dx x) (burgersExact method x) limits initial exactInitial box steps.toList rest := by
-  unfold checkBurgers checkWidth at accepted
-  cases hdx : decode dx with
-  | error e => simp [hdx, bind, Except.bind] at accepted
-  | ok x =>
-    by_cases h : x ≤ 0
-    · simp [hdx, h, bind, Except.bind] at accepted
-    by_cases hc : method = .ssprk3 ∧ E1.SSPRK3.kernelCoefficientWords ≠ E1.SSPRK3.coefficientWords
-    · simp [hdx, h, hc, bind, Except.bind] at accepted
-    simp [hdx, h, hc, bind, Except.bind] at accepted
-    exact ⟨x, decode_sound hdx, lt_of_not_ge h, check_sound (burgersAdapter_sound method p dx x) accepted⟩
 
 end CFDLean.Exec.E1.Interval

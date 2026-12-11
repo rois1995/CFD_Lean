@@ -38,7 +38,6 @@ theorem weightedL1_of_componentwise {n : Nat} (dx e : ℝ) (a b : Fin n → ℝ)
 theorem firstOrder_step_dispatch {α : Type} [Scalar α] [ScalarSign α] [∀ n, OfNat α n]
     (m : Method) (dx dt : α) (u : Array α) :
     m.sharedStep dx dt u = burgersStep .firstOrder m.eulerIntegrator (.uniform dx) dt u := by
-  rw [Method.sharedStep_eq]
   cases m <;> rfl
 
 theorem muscl_native_dispatch (l : Limiter) (t : TimeIntegrator) (dx : Float) (x : ℚ)

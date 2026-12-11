@@ -10251,32 +10251,6 @@
       "source": "references/E1I-B.md"
     },
     {
-      "name": "CFDLean.Exec.E1.Interval.euler_encloses",
-      "id": "E1I-B-2",
-      "milestone": "E1I-B",
-      "module": "CFDLean.Exec.E1.IntervalKernel",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "A successful interval forward Euler evaluation encloses the pinned real array step.",
-      "source": "references/E1I-B.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.ssprk3_encloses",
-      "id": "E1I-B-2",
-      "milestone": "E1I-B",
-      "module": "CFDLean.Exec.E1.IntervalKernel",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "A successful interval SSPRK3 evaluation encloses the pinned real array step.",
-      "source": "references/E1I-B.md"
-    },
-    {
       "name": "CFDLean.Exec.E1.Interval.check_sound",
       "id": "E1I-B-3",
       "milestone": "E1I-B",
@@ -10287,19 +10261,6 @@
         "method-free"
       ],
       "summary": "The generic checker binds the observed words and encloses the exact trajectory at every prefix.",
-      "source": "references/E1I-B.md"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.checkBurgers_sound",
-      "id": "E1I-B-3",
-      "milestone": "E1I-B",
-      "module": "CFDLean.Exec.E1.IntervalTrajectory",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The executable Burgers trace checker satisfies the generic prefix enclosure and word binding.",
       "source": "references/E1I-B.md"
     },
     {
@@ -11653,32 +11614,6 @@
       ],
       "summary": "The direct Burgers checker certifies the initial enclosure and every observed prefix bound.",
       "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-D"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.directBurgersAdapter_eq",
-      "id": "KU5-P",
-      "milestone": "U5-E1I-B",
-      "module": "CFDLean.Exec.E1.SharedInterval",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The direct and legacy adapter results agree, including the full interval failure result.",
-      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-P"
-    },
-    {
-      "name": "CFDLean.Exec.E1.Interval.checkDirectBurgers_eq",
-      "id": "KU5-P",
-      "milestone": "U5-E1I-B",
-      "module": "CFDLean.Exec.E1.SharedInterval",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The direct checker returns the same ordered summaries or first rejection as the legacy checker.",
-      "source": "specifications/KERNEL-UNIFY-U5-E1I-B-results.json KU5-P"
     },
     {
       "name": "CFDLean.Exec.FV.evaluateTableau_except_related",

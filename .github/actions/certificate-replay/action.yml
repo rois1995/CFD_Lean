@@ -98,8 +98,17 @@ runs:
     shell: bash
     run: |
       set -euo pipefail
-      ~/.elan/bin/lake build --wfail e1IntervalReplay e1SharedIntervalReplay
-      PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared_interval.py "$CANDIDATE" > "$RUNNER_TEMP/u3-e1i-b-native-replay.json"
+      export PATH="$HOME/.elan/bin:$PATH"
+      archive="$RUNNER_TEMP/cfdlean-c3-e1ib-archive"
+      revision=$(PYTHONPATH=scripts python3 -c 'from replay_e1_shared_interval import ARCHIVE_REVISION; print(ARCHIVE_REVISION)')
+      git worktree add --detach "$archive" "$revision"
+      cmp lean-toolchain "$archive/lean-toolchain"
+      cmp lake-manifest.json "$archive/lake-manifest.json"
+      mkdir -p "$archive/.lake"
+      ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
+      (cd "$archive" && lake build --wfail e1IntervalReplay)
+      lake build --wfail e1SharedIntervalReplay
+      python3 scripts/replay_e1_shared_interval.py "$CANDIDATE" "$archive" > "$RUNNER_TEMP/u3-e1i-b-native-replay.json"
   - name: Upload the U3 E1I-B native replay report
     if: ${{ !cancelled() && steps.u3-e1i-b-replay.outcome == 'success' }}
     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -130,9 +139,9 @@ runs:
       ln -s "$GITHUB_WORKSPACE/.lake/packages" "$baseline/.lake/packages"
       cp benchmarks/E1DirectIntervalReplay.lean "$baseline/benchmarks/"
       PYTHONPATH=scripts python3 -c 'from replay_u5_e1ib import REGISTRATION; import sys; sys.stdout.buffer.write(REGISTRATION)' >> "$baseline/lakefile.toml"
-      lake build --wfail e1IntervalReplay e1SharedIntervalReplay e1DirectIntervalReplay
+      lake build --wfail e1SharedIntervalReplay e1DirectIntervalReplay
       (cd "$baseline" && lake build --wfail e1SharedIntervalReplay e1DirectIntervalReplay)
-      python3 scripts/replay_u5_e1ib.py "$CANDIDATE" "$baseline" > "$RUNNER_TEMP/u5-e1i-b-paired-replay.json"
+      python3 scripts/replay_u5_e1ib.py "$CANDIDATE" "$baseline" "$RUNNER_TEMP/cfdlean-c3-e1ib-archive" > "$RUNNER_TEMP/u5-e1i-b-paired-replay.json"
       echo "available=true" >> "$GITHUB_OUTPUT"
   - name: Upload the U5 E1I-B paired replay
     if: ${{ !cancelled() && steps.u5-e1i-b-replay.outputs.available == 'true' }}

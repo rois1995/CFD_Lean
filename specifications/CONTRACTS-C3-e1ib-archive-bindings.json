@@ -1,0 +1,57 @@
+{
+  "archive_revision": "64f0644ba243ec9686742d74b3de5110d697d9de",
+  "archive_tree": "f851f9fe2e273416a7479d3b8392de661c73c086",
+  "sources": {
+    ".github/actions/certificate-replay/action.yml": "841c08ca77db07b21633cfcdaacd2f8c4b2ccc607fe261e82048777cc49c2f36",
+    "CFDLean/Exec/E1/IntervalKernel.lean": "fbe0341461b46437c96af85f10931b81f7bb60102a54ffc65d31a4a8c2654248",
+    "CFDLean/Exec/E1/IntervalTrajectory.lean": "17628ce3138c64356fb389928177ad0b286b6dfe6e74bc859c3d475c591cadf4",
+    "CFDLean/Exec/E1/SharedInterval.lean": "b826c77bbcff52d91d081d83cab979a04a8f8ce173cc505832fe9da8a814fbf2",
+    "CFDLean/Exec/FV/Contracts/DyadicEvidence.lean": "b96d86712cfe1139601a9d245bff1f19189bcc5b47ca14b2a96ad1e8f8b358b5",
+    "benchmarks/E1IntervalReplay.lean": "90aad88aee51eef2c3abe7e0f094bd4544bf5db0790b6bc940c0a7ba6d64eb35",
+    "benchmarks/E1SharedIntervalReplay.lean": "1af9ebf3319a96c549eba0f211736971bae3ab6d1677016f8fe9d33260078236",
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean": "c6836a312622043e207671feedea6738fb3e35943d809c1d713ec8d7edf9a2e0",
+    "lakefile.toml": "ea982be2b67474c1e1bcccb0c5bda513337cb06ff0e2e40131f85bc2538b0832",
+    "scripts/replay_e1_shared_interval.py": "6a84dc3773425aeb90a9d27d7e3068755c6d22cb35e2b5687311a3050fc5557f",
+    "scripts/replay_u5_e1ib.py": "0c1592189bbb15cc9d0aa0b0f72d3b1502399ed356068516b83defdf6b1e53fa"
+  },
+  "qualification": "evidence/E1/u3-shared-interval-burgers-native-replay.json",
+  "qualification_sha256": "84cc24569e70ee9ed62b2fd0321548cc70c649d7035d842206a30cf44ae06abf",
+  "bindings": [
+    {
+      "milestone": "E1I-B",
+      "id": "E1I-B-2",
+      "archived_declaration": "CFDLean.Exec.E1.Interval.euler_encloses",
+      "raw_type_sha256": "6f36b32afb42afbc49ef04b2f27fc353be6ef0250390729a8ca970d7afe33d2a",
+      "shared_successor": "CFDLean.Exec.E1.Interval.uniformBurgersFirstOrder_related",
+      "successor_raw_type_sha256": "22a0e94100953fd65d52d96fde556cb5b5c9703ca7094e43c34e362bb338cbe3"
+    },
+    {
+      "milestone": "E1I-B",
+      "id": "E1I-B-2",
+      "archived_declaration": "CFDLean.Exec.E1.Interval.ssprk3_encloses",
+      "raw_type_sha256": "53e943768d6604153db9bca1b8a821fbc00352ab6870d4615ced9b1e8a7a28fb",
+      "shared_successor": "CFDLean.Exec.E1.Interval.uniformBurgersSSPRK3_related",
+      "successor_raw_type_sha256": "e8ce8ede56c849f3576226955efb1665e8250f76d809ba203dd7d1d4f46d778d"
+    },
+    {
+      "milestone": "E1I-B",
+      "id": "E1I-B-3",
+      "archived_declaration": "CFDLean.Exec.E1.Interval.checkBurgers_sound",
+      "raw_type_sha256": "6079beb323f6988be4cbbd8a9b40298f597cbd7a2f523d4ca93792f89ef5e772",
+      "shared_successor": "CFDLean.Exec.E1.Interval.checkSharedBurgers_sound",
+      "successor_raw_type_sha256": "4fda0eb63006bc8ad0cb720ebcdf6a88dea1c77c0f631152791f1c032524fdde"
+    },
+    {
+      "milestone": "U5-E1I-B",
+      "id": "KU5-P",
+      "archived_declaration": "CFDLean.Exec.E1.Interval.directBurgersAdapter_eq",
+      "raw_type_sha256": "84f3e4c2b4975155dfa45adf87e340e6bc4848144531e919fde793b994fcabe9"
+    },
+    {
+      "milestone": "U5-E1I-B",
+      "id": "KU5-P",
+      "archived_declaration": "CFDLean.Exec.E1.Interval.checkDirectBurgers_eq",
+      "raw_type_sha256": "e83c5cc6967edec68989e789727d47275da21b42a3c7369927ccbd14a985b686"
+    }
+  ]
+}

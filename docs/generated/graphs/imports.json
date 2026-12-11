@@ -302,13 +302,6 @@
       "path": "CFDLean/Exec/E1/ExactStep.lean"
     },
     {
-      "id": "CFDLean.Exec.E1.IntervalKernel",
-      "label": "CFDLean.Exec.E1.IntervalKernel",
-      "module": "CFDLean.Exec.E1.IntervalKernel",
-      "layer": "Exec",
-      "path": "CFDLean/Exec/E1/IntervalKernel.lean"
-    },
-    {
       "id": "CFDLean.Exec.E1.IntervalLimiter",
       "label": "CFDLean.Exec.E1.IntervalLimiter",
       "module": "CFDLean.Exec.E1.IntervalLimiter",
@@ -2738,13 +2731,6 @@
       "path": "benchmarks/E1IntervalLimiterReplay.lean"
     },
     {
-      "id": "benchmarks.E1IntervalReplay",
-      "label": "benchmarks.E1IntervalReplay",
-      "module": "benchmarks.E1IntervalReplay",
-      "layer": "Benchmarks",
-      "path": "benchmarks/E1IntervalReplay.lean"
-    },
-    {
       "id": "benchmarks.E1NativeReplay",
       "label": "benchmarks.E1NativeReplay",
       "module": "benchmarks.E1NativeReplay",
@@ -3524,13 +3510,6 @@
       "target_layer": "Exec"
     },
     {
-      "source": "CFDLean.Exec.E1.IntervalKernel",
-      "target": "CFDLean.Exec.E1.BurgersIntervalRelation",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
       "source": "CFDLean.Exec.E1.IntervalLimiter",
       "target": "CFDLean.Exec.E1.IntervalTrajectory",
       "kind": "import",
@@ -3602,7 +3581,7 @@
     },
     {
       "source": "CFDLean.Exec.E1.IntervalTrajectory",
-      "target": "CFDLean.Exec.E1.IntervalKernel",
+      "target": "CFDLean.Exec.E1.IntervalScalar",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -10449,20 +10428,6 @@
     {
       "source": "benchmarks.E1IntervalLimiterReplay",
       "target": "CFDLean.Exec.E1.Limiter",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "benchmarks.E1IntervalReplay",
-      "target": "CFDLean.Exec.E1.ExactStep",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "benchmarks.E1IntervalReplay",
-      "target": "CFDLean.Exec.E1.IntervalTrajectory",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

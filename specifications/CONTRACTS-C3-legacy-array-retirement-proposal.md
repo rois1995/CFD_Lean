@@ -28,6 +28,23 @@ adapter and their shared proof closures to exclude the signed legacy
 enclosures and array steps. The original checker, step equality and archived
 replay still compare the legacy and shared transitions on their existing scope.
 
+## Archived dyadic Burgers checker
+
+Retire the original non-indexed interval checker, its specialized enclosures
+and its whole-result comparison theorems after the live and historical
+transitions have been proved equal. The
+[dyadic archive map](CONTRACTS-C3-e1ib-archive-bindings.json) binds all five
+signed historical declarations and the three corresponding live proof
+statements. The two comparison theorems remain reproducible at the archive
+where both sides exist. The production checker uses the original shared
+checker interface and its accepted soundness statements.
+
+Build the superseded interval replay only from the clean pinned checkout.
+The shared controls retain the independent rational oracle, the exact
+words and bounds, and the coverage of each rejection from the accepted
+replay. CI also rebuilds the existing U5 control at its own pinned revision
+to compare the direct interval checker and its endpoints.
+
 ## Accepted statement dispositions
 
 - Preserve the original E0 contracts and human sign-off at their original statement and trusted challenge revisions. Record the archive revisions and original raw type digest per migrated declaration. Keep the existing signed references available from the active catalogue as historical evidence.

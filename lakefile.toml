@@ -84,11 +84,6 @@ srcDir = "benchmarks"
 root = "E1SSPRK3Replay"
 
 [[lean_exe]]
-name = "e1IntervalReplay"
-srcDir = "benchmarks"
-root = "E1IntervalReplay"
-
-[[lean_exe]]
 name = "e1IntervalLimiterReplay"
 srcDir = "benchmarks"
 root = "E1IntervalLimiterReplay"
