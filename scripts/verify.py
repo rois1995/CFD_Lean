@@ -368,6 +368,31 @@ def read_source(path):
     return (ROOT / path).read_bytes()
 
 
+C3_SHARED_FACE_BASE = "da73a44398897be6b138dae3f8dfa81745f4301d"
+C3_SHARED_FACE_SOURCES = {
+    "CFDLean/Exec/EulerReconstructionRefinement.lean":
+        "f7a44586b9380e3ef096c5ff3e3fb4e614e87196e72a4c4d42ec929571217887",
+    "CFDLean/Exec/FV1D.lean":
+        "162129205bb3a83ebfeb6a6330c6e29fea044b1c7d5cb8c4538b685e9247bc5c",
+    "CFDLean/Exec/FV1DRefinement.lean":
+        "f824e1c271dd2590cfef006c901255b5d17d4453ed1d37437e0283bfdafef0f7",
+    "CFDLean/Exec/NonuniformRefinement.lean":
+        "b30eac9a439ca320e439367171c5d62d0fad6d55f519a82b746022561bf2b722",
+}
+
+
+def check_c3_shared_face_sources():
+    for path, digest in C3_SHARED_FACE_SOURCES.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"C3 shared face differs from its fixed source: {path}")
+
+
+def c3_pre_shared_face(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_SHARED_FACE_SOURCES.get(path):
+        return git_blob(C3_SHARED_FACE_BASE, path)
+    return active
+
+
 C3_ARRAY_RETIREMENT_BASE = "ff92cd9e905451a08dec6e4baefcd24bdb298c78"
 C3_ARRAY_RETIREMENT_SOURCES = {
     "CFDLean/Exec/E1/ExactStep.lean":
@@ -395,11 +420,12 @@ C3_ARRAY_RETIREMENT_SOURCES = {
 
 def check_c3_array_retirement_sources():
     for path, digest in C3_ARRAY_RETIREMENT_SOURCES.items():
-        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_shared_face(path, read_source(path))).hexdigest() != digest:
             raise ValueError(f"C3 uniform array retirement differs from its fixed source: {path}")
 
 
 def c3_pre_array_retirement(path, active):
+    active = c3_pre_shared_face(path, active)
     if hashlib.sha256(active).hexdigest() == C3_ARRAY_RETIREMENT_SOURCES.get(path):
         return git_blob(C3_ARRAY_RETIREMENT_BASE, path)
     return active
@@ -3280,6 +3306,7 @@ def check_fp2_run_scope():
 
 
 def main(record_raw_types=False):
+    check_c3_shared_face_sources()
     check_c3_array_retirement_sources()
     check_c3_autonomous_sources()
     check_c3_arithmetic_split()

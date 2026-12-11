@@ -169,7 +169,7 @@ theorem nonuniformStepArray_compatible {S : Type} [AddCommGroup S] [Module ℝ S
   have hp : (zmodGrid n).prev i = i - 1 := by simp [zmodGrid, Grid.prev, sub_eq_add_neg]
   simp only [_root_.CFDLean.FV1D.Nonuniform.firstOrderStep, _root_.CFDLean.FV1D.Nonuniform.update, meshOf_grid,
     hp]
-  simp [FV1D.face, _root_.CFDLean.FV1D.face, zmodGrid, div_eq_mul_inv, meshOf]
+  simp [FV1D.face_eq_components, _root_.CFDLean.FV1D.face, zmodGrid, div_eq_mul_inv, meshOf]
 
 /-- FVNA-F (Burgers). The first-order array kernel with the real Burgers model stores the FVN first-order Burgers
 step on `meshOf widths`, in every cell. -/

@@ -44,7 +44,7 @@ private theorem exact_step [AddCommGroup S] [Module ℝ S] (F : S → S) (a : S 
   have hp : (Periodic.zmodGrid n).prev i = i-1 := by
     simp [Periodic.zmodGrid, Periodic.Grid.prev, sub_eq_add_neg]
   rw [hp]
-  simp [face, _root_.CFDLean.FV1D.face, Periodic.zmodGrid, div_eq_mul_inv]
+  simp [face_eq_components, _root_.CFDLean.FV1D.face, Periodic.zmodGrid, div_eq_mul_inv]
 
 private theorem burgers_model :
     burgers (α := ℝ) = ⟨(·+·), (·-·), (· • ·), Burgers.physicalFlux, Burgers.Rusanov.waveSpeed⟩ := by
@@ -77,7 +77,7 @@ theorem burgers_refines (dx dt : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt) (u : ZMod 
     have cell := Compatibility.uniformBurgersFirstOrder_apply dx dt old ⟨j, inRange⟩
     change (eulerStepArray dx dt old)[j]'he = _ at cell
     rw [cell]
-    simp only [stepArray, Array.getElem_ofFn, Fin.getElem_fin, face, burgers,
+    simp only [stepArray, Array.getElem_ofFn, Fin.getElem_fin, face_eq_components, burgers,
       nextIdx, prevIdx, Scalar.rusanov, real_two]
     ring
 
