@@ -2623,7 +2623,10 @@ def c3_pre_archive(path, active):
     if path == ".github/workflows/certificate-replay.yml":
         milestone = b"\n  euler-cost:\n"
         prefix, separator, job = active.partition(milestone)
-        if not separator or hashlib.sha256(job).hexdigest() != "f9dd471463dcb75872fadfb9376cf713f23f9f6a6409a0f7eeb94894c7d88d84":
+        # The second version also uploads the exact closure delta before applying the same gates.
+        if not separator or hashlib.sha256(job).hexdigest() not in {
+                "f9dd471463dcb75872fadfb9376cf713f23f9f6a6409a0f7eeb94894c7d88d84",
+                "014aad263a7284b52f364baa96e4e1d937db0a07c337636815a7b0aa9dbf7898"}:
             raise ValueError("C3 archived Euler workflow differs from its reviewed bytes")
         return prefix + separator + git_blob(FP2_NATIVE_SOURCE, path).partition(milestone)[2]
     if path == ".github/actions/certificate-replay/action.yml":
