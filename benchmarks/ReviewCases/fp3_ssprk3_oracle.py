@@ -87,6 +87,11 @@ def check(executable, revision):
     return check_observations(result)
 
 
+def hexadecimal_fraction(value):
+    """Emit the complete rational without decimal conversion of large integers."""
+    return {"numerator": hex(value.numerator), "denominator": hex(value.denominator)}
+
+
 def check_observations(result, *, issued=False, external=False):
     expected = observations("ssprk3", external)
     prior = result["results"]["a-priori"]
@@ -130,7 +135,7 @@ def check_observations(result, *, issued=False, external=False):
         prefixes = method["prefixes"]
         require(len(prefixes) == STEPS + 1 and prefixes[0]["prefix"] == 0
                 and Q(prefixes[0]["weighted_l1_upper_bound"]) == 0, "SSPRK3 zero prefix")
-    exact_errors = ["0"]
+    exact_errors = [hexadecimal_fraction(Q(0))]
     for k, (saved, words) in enumerate(zip(replay["steps"], expected["words"], strict=True), 1):
         require(saved["prefix"] == k and saved["input_words"] == old_words
                 and list(map(int, saved["output_words"])) == words[-1], "saved SSPRK3 callback binding")
@@ -150,7 +155,7 @@ def check_observations(result, *, issued=False, external=False):
         require(l1(out, exact_step("ssprk3", DX, DT, old)) <= len(old) * budget, "FP3 local weighted bound")
         exact = exact_step("ssprk3", DX, DT, exact)
         error = DX * l1(out, exact)
-        exact_errors.append(str(error))
+        exact_errors.append(hexadecimal_fraction(error))
         require(dyadic["prefixes"][k]["prefix"] == shadow["prefixes"][k]["prefix"] == k, "reported prefix")
         require(error <= k * len(old) * DX * budget
                 and error <= Q(dyadic["prefixes"][k]["weighted_l1_upper_bound"])

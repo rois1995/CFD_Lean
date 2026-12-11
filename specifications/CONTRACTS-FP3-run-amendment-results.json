@@ -145,6 +145,6 @@
     "fp/Challenges/FP3Run.lean": "d27ec60d6fd31605bcaac90a8cff2fd0f6edb03218233c1e0147d237f2d05839",
     "fp/comparator/FP3-run.json": "c5b71c0cb87ccaad671ba4f6b596763869a76ec168d315e9c2f14683b25f9fcb",
     "benchmarks/ReviewCases/fp3_run_native_replay.py": "28b5067a6a0deb941a7903103415e20300d57c0aef5531ec59bc77b7ca77c756",
-    "benchmarks/ReviewCases/fp3_ssprk3_oracle.py": "d50b2db55d5b6ce3a558d3890bef723d3dac7e386e0db7d24d54f84764fdd445"
+    "benchmarks/ReviewCases/fp3_ssprk3_oracle.py": "a8fa426fb0894ec5f2bae2b26e4a5c7b66244b13a296bc81b3e63421ada8cce3"
   }
 }
