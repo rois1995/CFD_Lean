@@ -2,6 +2,7 @@ import Lean
 import FV2Main
 import FV1DUnifiedDriver
 import CFDLean.Exec.FV.Contracts.IndexedBalance
+import CFDLean.Exec.FV.Indexed2DRefinement
 import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.E1.SharedStep
 import CFDLean.Exec.E1.SharedPropagation
@@ -163,3 +164,16 @@ run_cmd
     `CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_sum] [
     `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk2StepArray, `CFDLean.Exec.ssprk3StepArray,
     `CFDLean.Exec.FV1D.burgers, `CFDLean.Exec.FV1D.burgersStep, `CFDLean.Exec.FV1D.face]
+
+run_cmd
+  requireIndependent "Shared periodic 2D SSP refinement" [
+    `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,
+    `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines] [
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk2, `CFDLean.Exec.Mesh2D.PeriodicMUSCL.ssprk3,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk2, `CFDLean.Exec.Mesh2D.PeriodicBurgers.ssprk3]
+
+run_cmd
+  requireIndependent "Shared supplied-factor zero reduction" [
+    `CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero] [
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEulerWith,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.forwardEuler]
