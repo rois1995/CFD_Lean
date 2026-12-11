@@ -38,6 +38,12 @@ theorem cast_mix {n : ℕ} (a : ℚ) (u : Fin n → ℚ) (b : ℚ) (v : Fin n �
 def ratEuler {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=
   uniformBurgersFirstOrder dx dt (Array.ofFn u)
 
+def sharedRatEuler {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=
+  Method.sharedStep .forwardEuler dx dt (Array.ofFn u)
+
+/-- The rational restart also materializes the indexed transfer once per face. -/
+@[csimp] theorem ratEuler_compiled : @ratEuler = @sharedRatEuler := rfl
+
 theorem cast_euler {n : ℕ} [NeZero n] (dx dt : ℚ) (u : Fin n → ℚ) :
     real (view n (ratEuler dx dt u)) = eulerStep (finGrid n) (dx : ℝ) (dt : ℝ) (real u) := by
   have rep := uniformBurgersFirstOrder_refines (dx : ℝ) (dt : ℝ) (represents_ofFn (real u))
@@ -96,9 +102,6 @@ theorem halfCFL_mem {n : ℕ} [NeZero n] (method : Method) {dx dt A : ℚ}
   cases method
   · exact mem _ hu
   · exact SSP.ssprk3_mem _ _ (convex_Icc _ _) mem u hu
-
-def sharedRatEuler {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) : Array ℚ :=
-  Method.sharedStep .forwardEuler dx dt (Array.ofFn u)
 
 theorem eulerStepArray_rat_eqGeneric (dx dt : ℚ) (u : Array ℚ) :
     eulerStepArray dx dt u = FV1D.Compatibility.uniformBurgersFirstOrder dx dt u :=
