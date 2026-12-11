@@ -2573,7 +2573,10 @@ def c3_historical_types():
 
 
 def check_c3_burgers_checker_bindings(rows):
-    record = json.loads(read_source("specifications/CONTRACTS-C3-Burgers-checkers-results.json"))
+    source = read_source("specifications/CONTRACTS-C3-Burgers-checkers-results.json")
+    if hashlib.sha256(source).hexdigest() != "64146c3e9b73ea32e993c2be532db83280217a794ea6b4a396fc135778765f7e":
+        raise ValueError("C3 Burgers checker disposition differs from the frozen result map")
+    record = json.loads(source)
 
     def tree(revision):
         return subprocess.check_output(
@@ -2593,6 +2596,10 @@ def check_c3_burgers_checker_bindings(rows):
     if (intermediate != "464754f682c4c2929496ec954adfa60fb3df1b7b"
             or replay["integrated_revision"] != "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede"):
         raise ValueError("C3 Burgers comparison or integration revision differs from merged develop history")
+    if (archive != "443ac2714e60dd429c91709a23d1754fec04d539"
+            or record["archive_tree"] != "a824fb278156f9b202335a3a534f8f1440842bce"
+            or tree(archive) != record["archive_tree"]):
+        raise ValueError("C3 Burgers functional archive does not match the frozen revision and tree")
     for revision in (archive, intermediate):
         if subprocess.run(["git", "merge-base", "--is-ancestor", revision, replay["integrated_revision"]],
                           check=False).returncode:
@@ -2600,10 +2607,6 @@ def check_c3_burgers_checker_bindings(rows):
     if tree(intermediate) != record["intermediate_tree"]:
         raise ValueError("C3 Burgers comparison revision does not match the recorded tree")
     comparison = json.loads(git_blob(intermediate, "evidence/verification.json"))["declarations"]
-    if (archive != "443ac2714e60dd429c91709a23d1754fec04d539"
-            or record["archive_tree"] != "a824fb278156f9b202335a3a534f8f1440842bce"
-            or tree(archive) != record["archive_tree"]):
-        raise ValueError("C3 Burgers functional archive does not match the frozen revision and tree")
     for path, digest_pin in record["archive_sha256"].items():
         if hashlib.sha256(git_blob(archive, path)).hexdigest() != digest_pin:
             raise ValueError(f"C3 Burgers historical source differs from its pin: {path}")
@@ -2626,18 +2629,18 @@ def check_c3_burgers_checker_bindings(rows):
                 or digest(row["type"]) != binding["type_sha256"]
                 or raw_type_pin != binding.get("raw_type_sha256")):
             raise ValueError(f"C3 Burgers archive binding changed: {name}")
-    attested = json.dumps(replay, sort_keys=True, separators=(",", ":"))
-    if digest(attested) != "1c1a0df81d638ea5c214d99a4d14ac2b86633bbd2de3c730d1f0c469eff4470e":
-        raise ValueError("C3 Burgers FE and propagation replay metadata differs from the attested GitHub run")
     if tree(replay["integrated_revision"]) != replay["tested_tree"]:
         raise ValueError("C3 Burgers FE replay tree differs from the integrated tree")
 
     paired = record["uniform_array_archive_replay"]
-    if digest(json.dumps(paired, sort_keys=True, separators=(",", ":"))) != "4c608b3ce6b8c58f6a90f62f28ca21485bb209356d32d348a6e7b7cd92bde1f9":
-        raise ValueError("C3 Burgers paired replay metadata differs from the attested GitHub artifact")
-    if (tree(paired["head"]) != paired["tested_tree"]
-            or tree(paired["provenance"]["archive"]["revision"]) != paired["provenance"]["archive"]["tree"]):
+    archived = paired["provenance"]["archive"]
+    tested = paired["provenance"]["live"]
+    if (tree(paired["head"]) != paired["tested_tree"] or tested["tree"] != paired["tested_tree"]
+            or tested["revision"] != paired["tested_checkout"] or tree(archived["revision"]) != archived["tree"]):
         raise ValueError("C3 Burgers paired replay source trees differ from their attestations")
+    for revision in (archived["revision"], C3_INDEXED_UNIFORM_BASE):
+        if subprocess.run(["git", "merge-base", "--is-ancestor", revision, "HEAD"], check=False).returncode:
+            raise ValueError(f"C3 Burgers paired replay source is outside the candidate ancestry: {revision}")
 
 
 def check_c3_archive_bindings(indices, rows):
