@@ -1,5 +1,6 @@
 import CFDLean.Exec.FV.TimeCompatibility
 import CFDLean.Exec.Kernel
+import CFDLean.Exec.FV.Instances.BurgersPeriodic
 import CFDLean.Exec.UnifiedMUSCL
 
 /-! FV1D-U shared reconstruction, time integration and mesh selectors.
@@ -68,15 +69,14 @@ def eulerSsprk2Step (reconstruction : ReconstructionOption α) (mesh : MeshOptio
     (γ : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)
     (u : Array (EulerState α)) : Array (EulerState α) :=
   let E := eulerForwardEuler reconstruction mesh γ sqrt valid dt
-  eulerBlend half u half (E (E u))
+  Compatibility.runLegacySchedule .ssprk2 E eulerBlend u
 
 /-- The last Forward Euler evaluation uses the three-quarter, one-quarter blend. -/
 def eulerSsprk3Step (reconstruction : ReconstructionOption α) (mesh : MeshOption α)
     (γ : α) (sqrt : α → α) (valid : EulerState α → Bool) (dt : α)
     (u : Array (EulerState α)) : Array (EulerState α) :=
   let E := eulerForwardEuler reconstruction mesh γ sqrt valid dt
-  let y₂ := eulerBlend threeQuarters u quarter (E (E u))
-  eulerBlend third u twoThirds (E y₂)
+  Compatibility.runLegacySchedule .ssprk3 E eulerBlend u
 
 /-- Euler dispatch for the chosen reconstruction, time integrator and mesh. -/
 def eulerStep (reconstruction : ReconstructionOption α) (integrator : TimeIntegrator) (mesh : MeshOption α)
@@ -91,9 +91,9 @@ def eulerStep (reconstruction : ReconstructionOption α) (integrator : TimeInteg
 def burgersStep (reconstruction : ReconstructionOption α) (integrator : TimeIntegrator)
     (mesh : MeshOption α) (dt : α) (u : Array α) : Array α :=
   match reconstruction, integrator, mesh with
-  | .firstOrder, .forwardEuler, .uniform dx => eulerStepArray dx dt u
-  | .firstOrder, .ssprk2, .uniform dx => ssprk2StepArray dx dt u
-  | .firstOrder, .ssprk3, .uniform dx => ssprk3StepArray dx dt u
+  | .firstOrder, .forwardEuler, .uniform dx => Compatibility.uniformBurgersSchedule .forwardEuler dx dt u
+  | .firstOrder, .ssprk2, .uniform dx => Compatibility.uniformBurgersSchedule .ssprk2 dx dt u
+  | .firstOrder, .ssprk3, .uniform dx => Compatibility.uniformBurgersSchedule .ssprk3 dx dt u
   | .firstOrder, .forwardEuler, .explicit w => nonuniformStepArray burgers half dt w u
   | .firstOrder, .ssprk2, .explicit w => burgersNonuniformSsprk2 dt w u
   | .firstOrder, .ssprk3, .explicit w => burgersNonuniformSsprk3 dt w u

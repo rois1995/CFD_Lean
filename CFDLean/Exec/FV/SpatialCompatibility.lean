@@ -9,12 +9,6 @@ namespace CFDLean.Exec.FV1D.Compatibility
 
 variable {α S : Type}
 
-private def gatheredStep (sub : S → S → S) (flux : S → S → S) (u : Array S)
-    (traces : Fin u.size → S × S) (update : Fin u.size → S → S) : Array S :=
-  let pairs := Vector.ofFn traces
-  let residual := FV.Periodic1D.gather sub fun i => flux (pairs.get i).2 (pairs.get (nextIdx i)).1
-  Array.ofFn fun i => update i (residual i)
-
 private theorem gatherTracePairs {u : Array S} (sub : S → S → S) (flux : S → S → S)
     (traces : Fin u.size → S × S) (i : Fin u.size) :
     (FV.Periodic1D.gather sub
@@ -26,15 +20,17 @@ private theorem gatherTracePairs {u : Array S} (sub : S → S → S) (flux : S �
 /-- Use the legacy half convention and weighted update over the common periodic gather. -/
 def advanceGather [Mul α] [Div α] (model : FV1D.Model α S) (half dt : α)
     (u : Array S) (width : Fin u.size → α) (traces : Fin u.size → S × S) : Array S :=
-  gatheredStep model.sub (FV1D.face model half) u traces
-    (fun i residual => model.sub u[i] (model.scale (dt / width i) residual))
+  let pairs := Vector.ofFn traces
+  FV.Periodic1D.advanceArray model.sub model.scale dt width
+    (fun i => FV1D.face model half (pairs.get i).2 (pairs.get (nextIdx i)).1)
+    (fun i => u[i])
 
 theorem stepArray_eqGeneric [Mul α] [Div α] (model : FV1D.Model α S)
     (half dx dt : α) (u : Array S) :
     FV1D.stepArray model half dx dt u =
       advanceGather model half dt u (fun _ => dx) (fun i => (u[i], u[i])) := by
   rw [FV1D.stepArray_eq_components]
-  unfold advanceGather gatheredStep
+  unfold advanceGather FV.Periodic1D.advanceArray
   congr 1
   funext i
   rw [gatherTracePairs]
@@ -44,7 +40,8 @@ theorem nonuniformStepArray_eqGeneric [Mul α] [Div α] [Zero α] (model : FV1D.
     (half dt : α) (w : Array α) (u : Array S) :
     FV1D.nonuniformStepArray model half dt w u =
       advanceGather model half dt u (fun i => widthAt w i.val) (fun i => (u[i], u[i])) := by
-  unfold FV1D.nonuniformStepArray advanceGather gatheredStep
+  rw [FV1D.nonuniformStepArray_eq_components]
+  unfold advanceGather FV.Periodic1D.advanceArray
   congr 1
   funext i
   rw [gatherTracePairs]
@@ -80,7 +77,7 @@ theorem advanceGather_eq_profile (model : FV1D.Model α S) (zero : S) (valid : S
     advanceGather model half dt u width traces =
       Array.ofFn (Internal.periodicStep .fv1d width one (unitModel model zero valid) coordinates
         reconstruct stencil half 0 dt (fun j => u[j])) := by
-  unfold advanceGather gatheredStep
+  unfold advanceGather FV.Periodic1D.advanceArray
   apply congrArg (Array.ofFn (n := u.size))
   funext i
   rw [gatherTracePairs]
@@ -188,9 +185,9 @@ theorem burgersStep_eqGeneric [ScalarSign α] [∀ n, OfNat α n] (r : Reconstru
     (method : TimeIntegrator) (mesh : MeshOption α) (dt : α) (u : Array α) :
     burgersStep r method mesh dt u = burgersProfileStep r method mesh dt u := by
   cases r <;> cases mesh <;> cases method <;>
-    simp only [burgersStep, burgersProfileStep, runLegacySchedule, eulerStepArray_eqGeneric,
+    simp only [burgersStep, burgersProfileStep, runLegacySchedule, uniformBurgersSchedule,
       limiterEulerStepArray_eqGeneric, nuLimiterEulerStepArray_eqGeneric,
-      burgersWenoStep_eqGeneric, ssprk2StepArray_eqTableau, ssprk3StepArray_eqTableau,
+      burgersWenoStep_eqGeneric,
       burgersNonuniformSsprk2_eqTableau, burgersNonuniformSsprk3_eqTableau, limiterSsprk2StepArray_eqTableau,
       limiterSsprk3StepArray_eqTableau, nuLimiterSsprk2StepArray_eqTableau, nuLimiterSsprk3StepArray_eqTableau,
       burgersWenoSsprk2_eqTableau, burgersWenoSsprk3_eqTableau, runAutonomous_fe]

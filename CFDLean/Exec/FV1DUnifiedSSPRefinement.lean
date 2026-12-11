@@ -15,9 +15,9 @@ private theorem acceptedReconstruction_eq (r : EulerReconstruction) (ε : {x : �
       (eulerCell r ε.val (positiveState γ) w u) =
       Array.ofFn ((realEulerReconstruction r (unifiedArrayMesh w hw hp) ε γ).step
         (CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ)) dt (fun i => u[i])) := by
-  apply Array.ext (by simp [reconstructedStep])
+  apply Array.ext (by simp [reconstructedStep_eq_components])
   intro i hi _
-  have hn : i < u.size := by simpa [reconstructedStep] using hi
+  have hn : i < u.size := by simpa [reconstructedStep_eq_components] using hi
   have h := eulerReconstructedStep_refines r γ ε dt w u hw hp ⟨i, hn⟩
   let a := reconstructedStep (euler 1 2 γ abs Real.sqrt max) (1/2) dt w u
       (eulerCell r ε.val (positiveState γ) w u)
@@ -50,7 +50,8 @@ private theorem eulerForwardEuler_eq (r : ReconstructionOption ℝ) (mesh : Mesh
         unifiedArrayMesh, hw, Grid.next_prev]
       rfl
     | explicit w =>
-      unfold eulerForwardEuler nonuniformStepArray
+      unfold eulerForwardEuler
+      rw [nonuniformStepArray_eq_components]
       apply congrArg Array.ofFn
       funext i
       simp only [hf, CFDLean.FV1D.Nonuniform.firstOrderStep, CFDLean.FV1D.Nonuniform.update,
@@ -97,7 +98,8 @@ theorem eulerSsprk2Step_refines {n : Nat} (r : ReconstructionOption ℝ) (mesh :
     eulerSsprk2Step r mesh γ Real.sqrt (positiveState γ) dt (Array.ofFn U) =
       Array.ofFn (Time.SSP.ssprk2 (realEulerForwardEuler r hε
         (unifiedArrayMesh (mesh.toWidths n) hm.1 hm.2) γ dt) U) := by
-  simp only [eulerSsprk2Step, eulerForwardEuler_ofFn r mesh γ dt hg hε hm, blend_ofFn, Time.SSP.ssprk2]
+  simp only [eulerSsprk2Step, Compatibility.runLegacySchedule_ssprk2,
+    eulerForwardEuler_ofFn r mesh γ dt hg hε hm, blend_ofFn, Time.SSP.ssprk2]
   rfl
 
 /-- U-S1. The third native FE evaluation takes the SSPRK3 intermediate blend. -/
@@ -112,7 +114,8 @@ theorem eulerSsprk3Step_refines {n : Nat} (r : ReconstructionOption ℝ) (mesh :
     eulerSsprk3Step r mesh γ Real.sqrt (positiveState γ) dt (Array.ofFn U) =
       Array.ofFn (Time.SSP.ssprk3 (realEulerForwardEuler r hε
         (unifiedArrayMesh (mesh.toWidths n) hm.1 hm.2) γ dt) U) := by
-  simp only [eulerSsprk3Step, eulerForwardEuler_ofFn r mesh γ dt hg hε hm, blend_ofFn, Time.SSP.ssprk3]
+  simp only [eulerSsprk3Step, Compatibility.runLegacySchedule_ssprk3,
+    eulerForwardEuler_ofFn r mesh γ dt hg hε hm, blend_ofFn, Time.SSP.ssprk3]
   rfl
 
 open scoped BigOperators

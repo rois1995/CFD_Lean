@@ -109,7 +109,7 @@ theorem eulerReconstructedStep_refines (method : EulerReconstruction) (γ : ℝ)
       (realEulerReconstruction method m ε γ).step (CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ))
         dt (fun j => u[j]) i := by
   rw [← face_real_euler]
-  simp only [reconstructedStep, Array.getElem?_ofFn, i.isLt, dite_eq_left, Option.getD_some,
+  simp only [reconstructedStep_eq_components, Array.getElem?_ofFn, i.isLt, dite_eq_left, Option.getD_some,
     Vector.getElem_ofFn, Fin.getElem_fin, eulerCell_refines method γ ε w u hw hp,
     CFDLean.FV1D.Reconstruction.step, CFDLean.FV1D.Nonuniform.update, realEulerReconstruction]
   rfl

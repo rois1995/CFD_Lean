@@ -13,3 +13,18 @@ Verify the installed Lean modules, the full proof audit, native U2 and Burgers r
 ## Uniform array step
 
 Use the shared periodic gather to assemble the transferred residual in the historical uniform array step. Retain the supplied model operations and the same divide-before-scale update. Prove agreement with the old modulo-index expression for every state type, including singleton and empty storage. The existing real refinements use that equation, and native replay checks the binary64 observations.
+
+## Uniform, graded and reconstructed arrays
+
+Use one periodic residual update across all three representations. A
+uniform width is a constant field. A graded width is read at the cell.
+Reconstruction computes its selected face traces before the common residual
+and update. The component identities retain the original arithmetic
+expressions, including the wraparound face and the order of subtraction.
+
+Periodic SSPRK2 and SSPRK3 apply the same Forward Euler update through
+the shared autonomous tableau. For graded meshes the stage widths stay
+fixed, while the traces and transfers are recomputed from that stage's
+state. The compatibility statements preserve each existing coefficient
+and the order of the blends. Retiring the public historical entry points
+still requires the frozen statement and replay dispositions.

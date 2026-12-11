@@ -51,7 +51,7 @@ private theorem eulerMusclStep_real (L : Limiter) (γ dt : ℝ) (hg : 1 < γ) (w
   have hf : face (euler 1 Scalar.two γ Scalar.abs Real.sqrt Scalar.max) Scalar.half =
       CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ) := eulerFace_real γ
   rw [eulerMusclStep_eq_reconstructedStep]
-  unfold reconstructedStep
+  rw [reconstructedStep_eq_components]
   apply congrArg Array.ofFn
   funext i
   simp only [Vector.getElem_ofFn, Fin.getElem_fin, eulerMusclCell_refines L γ hg w u hw hp,
