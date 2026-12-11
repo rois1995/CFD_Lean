@@ -75,9 +75,12 @@ example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
 run_cmd do
   let env ← getEnv
   for profile in [`CFDLean.Exec.FV.Internal.ArithmeticProfile.fixedEuler2D,
-      `CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D] do
+      `CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicAdvection2D,
+      `CFDLean.Exec.FV.Internal.ArithmeticProfile.periodicBurgers2D,
+      `CFDLean.Exec.FV.Internal.rusanovScalar2DProfile,
+      `CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch] do
     if env.contains profile then
-      throwError "Retired arithmetic profile remains in the active package: {profile}"
+      throwError "Retired arithmetic profile or binding remains in the active package: {profile}"
 
 private def requireIndependent (label : String) (roots : List Name)
     (retired : List Name) : CommandElabM Unit := do

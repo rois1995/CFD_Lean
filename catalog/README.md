@@ -1164,7 +1164,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.generated_metric_closed` | C1g-PER | FVM | accepted | The signed sum of the actual generated indexed area vectors vanishes at each periodic cell. |
 | `CFDLean.Exec.FV.Contracts.periodic2d_advection_balance` | C1g-PER | FVM | accepted | Periodic advection conserves weighted amount for the selected real upwind and reconstruction paths. |
 | `CFDLean.Exec.FV.Contracts.periodic2d_burgers_balance` | C1g-PER | FVM | accepted | Periodic Burgers conserves weighted amount on the selected real Rusanov arithmetic profile. |
-| `CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch` | C1g-PER | FVM | accepted | The periodic Burgers transfer equals the arithmetic profile selected by the driver for every scalar backend. |
+| `CFDLean.Exec.FV.Instances.burgersDiagonalTransfer_apply` | C1g-PER | FVM | accepted | The periodic Burgers transfer uses the projected average physical flux minus the half-speed jump. |
 | `CFDLean.Exec.FV.Contracts.indexed_advection_boundary` | C1g-BC | FVM | accepted | The returned boundary transfer selects the owner or its own indexed exterior value according to the outward integrated speed. |
 | `CFDLean.Exec.FV.Contracts.indexed_advection_constant` | C1g-BC | FVM | accepted | Signed area closure at a cell preserves its constant mean on the full real indexed advection step with matching exterior states. |
 | `CFDLean.Exec.FV.Contracts.Certification.witness_mem` | C2m-PATH | FVM | accepted | Enumeration includes every typed witness for the selected binary64 FV1D path. |

@@ -1,0 +1,11 @@
+{
+  "status": "paired native replay pending",
+  "archived_revision": "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede",
+  "archived_tree": "f5dc27f62da5a9b16c0a51fc4d9ac08f530b975d",
+  "milestone": "C1g",
+  "result": "C1g-PER",
+  "archived_declaration": "CFDLean.Exec.FV.Contracts.burgersTransfer_eq_dispatch",
+  "archived_raw_type_sha256": "3bdabbb4e50a5e53ef64dea802a0e1df50be6dbf9164f32d427149711d81ae50",
+  "successor": "CFDLean.Exec.FV.Instances.burgersDiagonalTransfer_apply",
+  "successor_raw_type_sha256": "6fbed4f911a7b057522149277e1975e364663f3c604dcdece8d47f65daac79f5"
+}

@@ -273,7 +273,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "63688e82d3feed03448d0116a72a13600ac1365715ac5dc7fb9509c3a4820e9f"
+RAW_TYPES_SHA256 = "bca0a07f8493230c98a4f8fa11ed9d160072a96613fa8521c62dc8b4a876f140"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -371,9 +371,9 @@ def read_source(path):
 C3_OBSOLETE_PROFILES_ARCHIVE = "d80361c809095542be5087878f9386144fc08729"
 C3_OBSOLETE_PROFILES_SOURCES = {
     "CFDLean/Exec/FV/Kernel.lean":
-        "b502c8975cb324d2f32720c24b624d16c59779d19657b348fec89f1aabaad66d",
+        "a5fda40738986b69d8958fae9f06429ce72a997ca395e8907ee7e2ec53e095b6",
     "CFDLean/Exec/FV/Periodic1D.lean":
-        "adad9548287a0e460866b5000f2adb6b791f10e531b14240a2bb1cb233594275",
+        "3b252f1a55f5845b93051dbe135fb25d30961be7a958408eacee7332d71b2cf9",
 }
 
 
@@ -2644,6 +2644,26 @@ def c3_archive_results():
     return json.loads(read_source(C3_ARCHIVE_RESULTS))
 
 
+C3_PROJECTED_BURGERS_RESULTS = "specifications/CONTRACTS-C3-projected-burgers-disposition.json"
+C3_PROJECTED_BURGERS_RESULTS_SHA256 = "d03f82ebe82b256d24050825a693f58e93eed1bc911628da73c8a4edcb0fcac6"
+
+
+def c3_projected_burgers_archive():
+    content = read_source(C3_PROJECTED_BURGERS_RESULTS)
+    if hashlib.sha256(content).hexdigest() != C3_PROJECTED_BURGERS_RESULTS_SHA256:
+        raise ValueError("C3 periodic Burgers archive disposition differs from its fixed scope")
+    record = json.loads(content)
+    revision = record["archived_revision"]
+    tree = subprocess.check_output(["git", "rev-parse", f"{revision}^{{tree}}"], text=True).strip()
+    if tree != record["archived_tree"]:
+        raise ValueError("C3 periodic Burgers archive differs from the frozen tree")
+    types = json.loads(git_blob(revision, RAW_TYPES))["theorems"]
+    historical = types[record["archived_declaration"]]
+    if hashlib.sha256(historical["raw_type"].encode()).hexdigest() != record["archived_raw_type_sha256"]:
+        raise ValueError("C3 projected Burgers historical theorem type changed")
+    return record, historical
+
+
 def c3_historical_types():
     types = json.loads(read_source(RAW_TYPES))["theorems"]
     historical = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
@@ -2654,6 +2674,11 @@ def c3_historical_types():
                 or hashlib.sha256(recorded["raw_type"].encode()).hexdigest() != entry["raw_type_sha256"]):
             raise ValueError(f"C3 archived type differs from its pin: {name}")
         types[name] = recorded
+    projected, historical = c3_projected_burgers_archive()
+    retired = projected["archived_declaration"]
+    if retired in types:
+        raise ValueError("C3 projected Burgers historical theorem is still in the active raw type ledger")
+    types[retired] = historical
     return types
 
 
@@ -2673,6 +2698,20 @@ def check_c3_archive_bindings(indices, rows):
                 or hashlib.sha256(raw).hexdigest() != binding["raw_type_sha256"]):
             raise ValueError(f"C3 archived theorem differs from its accepted binding: {name}")
         del matches[0][name]
+    projected, _ = c3_projected_burgers_archive()
+    retired = projected["archived_declaration"]
+    successor = projected["successor"]
+    index = indices[projected["milestone"]]
+    claim = (projected["milestone"], projected["result"])
+    active = rows[successor]
+    if (retired in rows or index.get(retired) != claim or successor in index
+            or active["kind"] != "theorem" or not active["root"] or active["unsafe"]
+            or set(active["axioms"]) - ALLOWED
+            or hashlib.sha256(active["raw_type"].encode()).hexdigest() != projected["successor_raw_type_sha256"]):
+        raise ValueError("C3 projected Burgers successor does not preserve its signed disposition")
+    del index[retired]
+    index[successor] = claim
+
     for binding in archive["live_bindings"]:
         name = binding["declaration"]
         row = rows[name]
