@@ -187,8 +187,7 @@ theorem lift_scalar (model : Model α m.Area α) (reconstruct : ScalarReconstruc
 
 abbrev NumericalTransfer (Area S : Type) := Area → S → S → S
 
-/-- Combine an equation's centred face transfer and half-speed with the Rusanov jump. -/
-def rusanovFromCenter {Area : Type} (model : Model α Area S)
+private def rusanovFromCenter {Area : Type} (model : Model α Area S)
     (center : NumericalTransfer Area S) (halfSpeed : α → α) : NumericalTransfer Area S :=
   fun area left right =>
     model.sub (center area left right)
@@ -201,6 +200,12 @@ private def rusanovWith {Area : Type} [Mul α] (model : Model α Area S)
 
 def rusanov {Area : Type} [Mul α] (model : Model α Area S) (half : α) : NumericalTransfer Area S :=
   rusanovWith model (model.scale half) (· * half)
+
+/-- Average the two scalar fluxes before projecting to the oriented face. -/
+def projectedRusanov {Area : Type} [Scalar α] (model : Model α Area α)
+    (physical : α → α) (project : Area → α → α) : NumericalTransfer Area α :=
+  rusanovFromCenter model (fun area left right =>
+    project area ((physical left + physical right) / Scalar.two)) (· / Scalar.two)
 
 def Internal.rusanovProfile {Area : Type} [Scalar α] (profile : ArithmeticProfile)
     (model : Model α Area S) (coordinates : Components α S) (half : α) : NumericalTransfer Area S :=
