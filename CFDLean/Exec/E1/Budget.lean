@@ -1,5 +1,6 @@
 import CFDLean.Exec.E1.Binary64
 import CFDLean.Exec.E1.ExactStep
+import CFDLean.Exec.FV.SpatialCompatibility
 
 namespace CFDLean.Exec.E1
 
@@ -12,13 +13,29 @@ private def compareStep (budget : ℚ) (actual : Array Float) (ref : Array ℚ) 
   decide (actual.size = ref.size) &&
     decide (∀ i : Fin ref.size, within budget ref[i] actual[i.val]? = true)
 
-/-- Check the observed kernel result against a budget supplied independently of that result. -/
-def checkStep (dx dt : Float) (old : Array Float) (budget : ℚ) : Bool :=
+private def checkStepWith
+    (nativeStep : Float → Float → Array Float → Array Float)
+    (exactStep : ℚ → ℚ → Array ℚ → Array ℚ)
+    (dx dt : Float) (old : Array Float) (budget : ℚ) : Bool :=
   match value dx, value dt, old.mapM value with
   | some x, some t, some qs =>
     decide (0 < old.size ∧ 0 < x ∧ 0 ≤ t ∧ 0 ≤ budget) &&
-      compareStep budget (eulerStepArray dx dt old) (eulerStepArray x t qs)
+      compareStep budget (nativeStep dx dt old) (exactStep x t qs)
   | _, _, _ => false
+
+/-- Check the observed kernel result against a budget supplied independently of that result. -/
+def checkStep (dx dt : Float) (old : Array Float) (budget : ℚ) : Bool :=
+  checkStepWith eulerStepArray eulerStepArray dx dt old budget
+
+open FV1D.Compatibility in
+/-- Check a shared Forward Euler step against the independently evaluated rational result. -/
+def sharedCheckStep (dx dt : Float) (old : Array Float) (budget : ℚ) : Bool :=
+  checkStepWith uniformBurgersFirstOrder uniformBurgersFirstOrder dx dt old budget
+
+open FV1D.Compatibility in
+theorem sharedCheckStep_eq (dx dt : Float) (old : Array Float) (budget : ℚ) :
+    sharedCheckStep dx dt old budget = checkStep dx dt old budget := by
+  simp only [sharedCheckStep, checkStep, checkStepWith, eulerStepArray_eqGeneric]
 
 /-- Acceptance gives a finite observed value at every reference cell, within the requested real budget. -/
 theorem checkStep_sound {dx dt : Float} {old : Array Float} {budget : ℚ}
@@ -30,15 +47,15 @@ theorem checkStep_sound {dx dt : Float} {old : Array Float} {budget : ℚ}
         ((eulerStepArray dx dt old)[i.val]?.bind value) = some q ∧
         |(q : ℝ) - (((eulerStepArray x t qs)[i] : ℚ) : ℝ)| ≤ (budget : ℝ) := by
   cases hx : value dx with
-  | none => simp [checkStep, hx] at accepted
+  | none => simp [checkStep, checkStepWith, hx] at accepted
   | some x =>
     cases ht : value dt with
-    | none => simp [checkStep, hx, ht] at accepted
+    | none => simp [checkStep, checkStepWith, hx, ht] at accepted
     | some t =>
       cases hu : old.mapM value with
-      | none => simp [checkStep, hx, ht, hu] at accepted
+      | none => simp [checkStep, checkStepWith, hx, ht, hu] at accepted
       | some qs =>
-        simp only [checkStep, hx, ht, hu, compareStep, Bool.and_eq_true, decide_eq_true_eq] at accepted
+        simp only [checkStep, checkStepWith, hx, ht, hu, compareStep, Bool.and_eq_true, decide_eq_true_eq] at accepted
         refine ⟨x, t, qs, rfl, rfl, rfl, accepted.1, accepted.2.1, ?_⟩
         intro i
         have h := accepted.2.2 i

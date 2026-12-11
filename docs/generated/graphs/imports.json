@@ -3384,6 +3384,13 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.E1.Budget",
+      "target": "CFDLean.Exec.FV.SpatialCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.E1.BurgersIntervalRelation",
       "target": "CFDLean.Exec.E1.DyadicRelation",
       "kind": "import",
@@ -9895,14 +9902,14 @@
     },
     {
       "source": "FVMain",
-      "target": "CFDLean.Exec.E1.SSPRK3Checker",
+      "target": "CFDLean.Exec.E1.SharedIntervalLimiter",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"
     },
     {
       "source": "FVMain",
-      "target": "CFDLean.Exec.E1.SharedIntervalLimiter",
+      "target": "CFDLean.Exec.E1.SharedSSPRK3",
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Exec"

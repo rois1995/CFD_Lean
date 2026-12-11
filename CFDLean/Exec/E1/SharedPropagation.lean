@@ -33,11 +33,11 @@ theorem checkPropagation_shared_sound {dx dt A : Float} {states : Array (Array F
   refine ⟨x, t, a, hx, ht, ha, params, count, ?_, nz, U, ?_⟩
   · intro j hj
     have hc := accepted
-    simp only [checkPropagation, hx, ht, ha, Bool.and_eq_true, decide_eq_true_eq] at hc
+    simp only [checkPropagation, checkPropagationWith, hx, ht, ha, Bool.and_eq_true, decide_eq_true_eq] at hc
     split at hc
     next h =>
       have hs := h.2 ⟨j, hj⟩
-      simp only [Propagation.stepOK, Bool.and_eq_true, decide_eq_true_eq, Fin.getElem_fin] at hs
+      simp only [Propagation.stepOK, Propagation.stepOKWith, Bool.and_eq_true, decide_eq_true_eq, Fin.getElem_fin] at hs
       simpa only [eulerStepArray_eqGeneric] using hs.1
     next => simp at hc
   · intro k hk

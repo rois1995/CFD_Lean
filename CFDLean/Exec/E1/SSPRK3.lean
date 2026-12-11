@@ -153,7 +153,7 @@ private theorem stateFacts {A : ℚ} {n : ℕ} {state : Array Float}
 private theorem euler_words {dx dt : Float} {old next : Array Float} {b : ℚ}
     (h : Propagation.stepOK dx dt old next b = true) :
     next = eulerStepArray dx dt old := by
-  simp only [Propagation.stepOK, Bool.and_eq_true, decide_eq_true_eq] at h
+  simp only [Propagation.stepOK, Propagation.stepOKWith, Bool.and_eq_true, decide_eq_true_eq] at h
   exact (Array.map_inj_right (fun _ _ hw => toBits_injective hw)).mp h.1
 
 private theorem affine_words {n : ℕ} {a b : Float} {left right out : Array Float} {r : ℚ}
@@ -178,7 +178,7 @@ private theorem euler_error {n : ℕ} [NeZero n] {A x t b : ℚ} {dx dt : Float}
       some (eulerStep (finGrid n) (x : ℝ) (t : ℝ) (cells n old) i) :=
     getElem?_eq_some_iff.mpr ⟨hi, href.getElem_eq i.val hi i rfl⟩
   have ha : checkStep dx dt old b = true := by
-    simp only [Propagation.stepOK, Bool.and_eq_true] at h
+    simp only [Propagation.stepOK, Propagation.stepOKWith, Bool.and_eq_true] at h
     exact h.2
   obtain ⟨q, hq, herr⟩ := real_cell_bound ha hx ht oldFacts.values _ _ hget
   rw [← euler_words h, decoded_entry nextFacts.values] at hq
@@ -243,7 +243,7 @@ private theorem coeff₃ (h : kernelCoefficientWords = coefficientWords) :
 /-- The accepted stage words are precisely the five observations of the logical SSPRK3 step. -/
 theorem step_words {dx : Float} {x A : ℚ} {n : ℕ} {old : Array Float} {s : Step}
     (h : stepOK dx x A n old s = true) : s = observe dx s.dt old s.budget := by
-  simp only [stepOK, Bool.and_eq_true, and_assoc] at h
+  simp only [stepOK, stepOKWith, Bool.and_eq_true, and_assoc] at h
   obtain ⟨_, _, _, _, _, _, e₁, e₂, r₂, e₃, r₃⟩ := h
   have a := euler_words e₁
   have b := euler_words e₂
@@ -260,7 +260,7 @@ private theorem step_bound {n : ℕ} [NeZero n] {dx : Float} {x A : ℚ} {old : 
     ∃ t : ℚ, value s.dt = some t ∧ (0 ≤ t ∧ 4 * A * t ≤ x) ∧ StateFacts A n s.output ∧
       (x : ℝ) * l1Distance (cells n s.output) (ssprk3Step (finGrid n) (x : ℝ) (t : ℝ) (cells n old)) ≤
         (n : ℝ) * (x : ℝ) * (localBudget A s.budget : ℝ) := by
-  simp only [stepOK, Bool.and_eq_true, and_assoc] at h
+  simp only [stepOK, stepOKWith, Bool.and_eq_true, and_assoc] at h
   obtain ⟨hdt, h₁, h₂, hz, h₃, hw, e₁, e₂, r₂, e₃, r₃⟩ := h
   cases ht : value s.dt with
   | none => simp [ht] at hdt
@@ -307,12 +307,12 @@ theorem checkTrace_sound {dx radius : Float} {initial : Array Float} {count : �
             ∀ i : Fin initial.size,
               |U k i - exactTrajectory (x : ℝ) (fun j => (T j : ℝ)) (U 0) k i| ≤ (b : ℝ) / (x : ℝ) := by
   cases hx : value dx with
-  | none => simp [checkTrace, hx] at accepted
+  | none => simp [checkTrace, checkTraceWith, hx] at accepted
   | some x =>
     cases hA : value radius with
-    | none => simp [checkTrace, hx, hA] at accepted
+    | none => simp [checkTrace, checkTraceWith, hx, hA] at accepted
     | some A =>
-      simp only [checkTrace, hx, hA] at accepted
+      simp only [checkTrace, checkTraceWith, hx, hA] at accepted
       split at accepted
       next h =>
         simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc] at h
@@ -327,7 +327,7 @@ theorem checkTrace_sound {dx radius : Float} {initial : Array Float} {count : �
           | zero => exact stateFacts hinit
           | succ k =>
             have h := getStep k hk
-            simp only [stepOK, Bool.and_eq_true, and_assoc] at h
+            simp only [stepOK, stepOKWith, Bool.and_eq_true, and_assoc] at h
             exact stateFacts h.2.2.2.2.2.1
         let U (k : ℕ) := cells n (inputAt initial steps k)
         let T (k : ℕ) := (value steps[k]!.dt).getD 0
