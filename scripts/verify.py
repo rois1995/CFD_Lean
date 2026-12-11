@@ -390,12 +390,36 @@ C3_E1_LIVE_SOURCES = {
 }
 
 
+
+C3_BURGERS_CONSUMER_BASE = "52d0b9388c57db8d393b10aaf178cafb6bd621e9"
+C3_BURGERS_CONSUMER_SOURCES = {
+    "CFDLean/Exec/E1/IntervalLimiter.lean":
+        "7b9cedb3c2ba4d00f37b635dd5e0131d895ff33d3e49038333c948d625da2f75",
+    "CFDLean/Exec/E1/SharedIntervalLimiter.lean":
+        "32a45e59dd852cc8f5473a47543d8e2f942e74ff7b750afafac8520af7540367",
+    "CFDLean/Exec/FV/Contracts/Burgers.lean":
+        "02dc304a98f34c411231ab2ccc7f4f520525fdf30323354d62a9541ae35638dd",
+    "CFDLean/Exec/FV1DRefinement.lean":
+        "ad4675949328aa7ecf9665e5457f4b6d800e5755464be75c3c23f4617b983a82",
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean":
+        "68d58ff42c20bd9873604fc7bc0cb861b740c627b88345c8ce6446b5b293a08b",
+}
+
+
+def c3_pre_burgers_consumer_proofs(path, active):
+    if path not in C3_BURGERS_CONSUMER_SOURCES:
+        return active
+    if hashlib.sha256(active).hexdigest() != C3_BURGERS_CONSUMER_SOURCES[path]:
+        raise ValueError(f"Shared Burgers consumer differs from its fixed source: {path}")
+    return git_blob(C3_BURGERS_CONSUMER_BASE, path)
+
+
 def c3_pre_e1_retirement(path):
     if path == C3_E1_ARCHIVED_CONTROL:
         if (ROOT / path).exists():
             raise ValueError(f"Retired Burgers one-step control remains live: {path}")
     else:
-        active = read_source(path)
+        active = c3_pre_burgers_consumer_proofs(path, read_source(path))
         if path not in C3_E1_LIVE_SOURCES:
             return active
         if hashlib.sha256(active).hexdigest() != C3_E1_LIVE_SOURCES[path]:
@@ -559,7 +583,7 @@ def check_c3_shared_gather_sources():
     if result.returncode:
         raise ValueError("The exact C3 gather predecessor must remain in the candidate history")
     for path, digest in C3_SHARED_GATHER_SOURCES.items():
-        if hashlib.sha256(c3_pre_obsolete_profiles(path, read_source(path))).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_obsolete_profiles(path, c3_pre_burgers_consumer_proofs(path, read_source(path)))).hexdigest() != digest:
             raise ValueError(f"C3 shared gather differs from its fixed source: {path}")
 
 
@@ -591,7 +615,7 @@ def check_c3_shared_face_sources():
     if result.returncode:
         raise ValueError("The exact C3 face predecessor must remain in the candidate history")
     for path, digest in C3_SHARED_FACE_SOURCES.items():
-        if hashlib.sha256(c3_pre_shared_gather(path, read_source(path))).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_shared_gather(path, c3_pre_burgers_consumer_proofs(path, read_source(path)))).hexdigest() != digest:
             raise ValueError(f"C3 shared face differs from its fixed source: {path}")
 
 
@@ -656,7 +680,7 @@ def c3_pre_fp2_shared(path, active):
 
 def check_c3_array_retirement_sources():
     for path, digest in C3_INDEXED_UNIFORM_SOURCES.items():
-        if hashlib.sha256(c3_pre_shared_gather(path, read_source(path))).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_shared_gather(path, c3_pre_burgers_consumer_proofs(path, read_source(path)))).hexdigest() != digest:
             raise ValueError(f"C3 indexed uniform compilation source differs from its pin: {path}")
     for path, digest in (C3_FP2_SHARED_SOURCES | C3_FP2_SHARED_CHALLENGES).items():
         if hashlib.sha256(fp3_run_pre_candidate(path, read_source(path))).hexdigest() != digest:

@@ -63,23 +63,32 @@ private theorem euler_model (γ : ℝ) :
   · funext x y
     simp [pressure, Euler1D.speed, Euler1D.endpointSpeed, Euler1D.decode, Conservative.pressure, squareSum, pow_two]
 
+/-- The uniform array interface uses the same real Burgers cell update as the shared operator. -/
+theorem burgers_stepArray_eq_shared (dx dt : ℝ) (old : Array ℝ) :
+    stepArray burgers (1/2) dx dt old = Compatibility.uniformBurgersFirstOrder dx dt old := by
+  apply Array.ext (by simp [Compatibility.uniformBurgersFirstOrder])
+  intro j hj he
+  have inRange : j < old.size := by simpa [Compatibility.uniformBurgersFirstOrder] using he
+  have cell := Compatibility.uniformBurgersFirstOrder_apply dx dt old ⟨j, inRange⟩
+  change (Compatibility.uniformBurgersFirstOrder dx dt old)[j]'he = _ at cell
+  rw [cell]
+  simp only [stepArray_eq_components, Array.getElem_ofFn, Fin.getElem_fin, face_eq_components, burgers,
+    nextIdx, prevIdx, Scalar.rusanov, real_two]
+  ring
+
+/-- The real uniform array update samples the Rusanov Forward Euler map. -/
+theorem burgers_stepArray_refines (dx dt : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt)
+    (u : ZMod n → ℝ) (old : Array ℝ) (hu : old = samples u) :
+    stepArray burgers (1/2) dx dt old = samples (Burgers.Schemes.RusanovForwardEuler.step dx dt u) := by
+  rw [hu, burgers_model, exact_step]
+  exact congrArg samples (funext (Burgers.fv1d_step_eq dx dt hdx hdt u))
+
 /-- FVA-B. Both equalities use the real interpretation of the kernel arithmetic. -/
 theorem burgers_refines (dx dt : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt) (u : ZMod n → ℝ)
     (old : Array ℝ) (hu : old = samples u) :
     stepArray burgers (1/2) dx dt old = samples (Burgers.Schemes.RusanovForwardEuler.step dx dt u) ∧
-    stepArray burgers (1/2) dx dt old = eulerStepArray dx dt old := by
-  constructor
-  · rw [hu, burgers_model, exact_step]
-    exact congrArg samples (funext (Burgers.fv1d_step_eq dx dt hdx hdt u))
-  · apply Array.ext (by simp [eulerStepArray])
-    intro j hj he
-    have inRange : j < old.size := by simpa [eulerStepArray] using he
-    have cell := Compatibility.uniformBurgersFirstOrder_apply dx dt old ⟨j, inRange⟩
-    change (eulerStepArray dx dt old)[j]'he = _ at cell
-    rw [cell]
-    simp only [stepArray_eq_components, Array.getElem_ofFn, Fin.getElem_fin, face_eq_components, burgers,
-      nextIdx, prevIdx, Scalar.rusanov, real_two]
-    ring
+    stepArray burgers (1/2) dx dt old = eulerStepArray dx dt old :=
+  ⟨burgers_stepArray_refines dx dt hdx hdt u old hu, burgers_stepArray_eq_shared dx dt old⟩
 
 /-- FVA-E. Equality of the three stored coordinates to the assembled M1 Euler step. -/
 theorem euler_refines (γ dx dt : ℝ) (_hg : 1 < γ) (_hdx : 0 < dx) (_hdt : 0 ≤ dt)
