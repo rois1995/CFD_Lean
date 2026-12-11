@@ -22,7 +22,7 @@ private theorem checked_ssprk3_at {req : Request} {n : Nat} {width : Float} {ini
 
 /-- An issued SSPRK3 row is tied to the exact saved words and bounds the error at every prefix. -/
 theorem ssprk3_manifest_sound (req : Request) (n : Nat) (planned : Option Nat) (width : Float)
-    (initial : Array Float) (count : Nat) (saved : List Saved)
+    (initial : Array Float) (count : Nat) (saved : List (FV1DDriver.SavedStep Float))
     (params : PreparedSSPRK3 req n width initial) (qualification : String) {row : Lean.Json}
     (prepared : prepareSSPRK3 req n planned width initial = .ok params)
     (issued : issuePreparedSSPRK3 params count saved qualification = .ok row)
