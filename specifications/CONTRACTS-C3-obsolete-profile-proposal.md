@@ -1,0 +1,11 @@
+# C3 · Disposition of two unused arithmetic profiles
+
+The tags `fixedEuler2D` and `periodicAdvection2D` in the internal arithmetic profile type have no construction site in the active solver, checker or contributor interfaces. The indexed drivers select their model, transfer and residual components directly. The historical branches for the two tags choose the same operations as `canonical` in both the functional and indexed updates.
+
+## Principles compliance
+
+Apply principles 2, 7 through 12, 14 and 18. Check the exact kernel equations for arbitrary arithmetic and states. Preserve the active profile choices and their signed arithmetic order.
+
+## Qualification
+
+The Lean controls compare the two tags with `canonical` for reconstruction scaling, the Rusanov transfer, residual assembly and both update paths. Qualify removal after the current proof closure has passed and the archived Euler replay has recorded the effect of deleting the two unused constructor branches. Its original compiled replay remains at the pinned revision. Accept a revised live executable closure only with the checked operation equations and paired binary64 replay.
