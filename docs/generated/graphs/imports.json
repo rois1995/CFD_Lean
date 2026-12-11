@@ -3763,13 +3763,6 @@
     },
     {
       "source": "CFDLean.Exec.E1.SSPRK3Checker",
-      "target": "CFDLean.Exec.FV.IndexedPeriodicFE",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean.Exec.E1.SSPRK3Checker",
       "target": "CFDLean.Exec.FV.SSPRK3Slots",
       "kind": "import",
       "source_layer": "Exec",
@@ -4456,14 +4449,14 @@
     },
     {
       "source": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
-      "target": "CFDLean.Exec.FV.Instances.Burgers",
+      "target": "CFDLean.Exec.FV.IndexedPeriodicFE",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
-      "target": "CFDLean.Exec.FV.Periodic1D",
+      "target": "CFDLean.Exec.FV.Instances.Burgers",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

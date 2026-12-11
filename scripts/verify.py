@@ -379,6 +379,21 @@ C3_FP2_SHARED_SOURCES = {
 }
 
 
+C3_INDEXED_UNIFORM_BASE = "ffb13943666243cd5fad78f69c33296e07971534"
+C3_INDEXED_UNIFORM_SOURCES = {
+    "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
+        "8f41c726d1898b43574c4ab291ba8f93d8e9cb9c01b899718d6e200d52ed2fa5",
+    "CFDLean/Exec/E1/SSPRK3Checker.lean":
+        "9359e2f64ffc9af8dffe894e870d198c9de63201cef7874f7f87346d77c0acf4",
+}
+
+
+def c3_pre_indexed_uniform(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_INDEXED_UNIFORM_SOURCES.get(path):
+        return git_blob(C3_INDEXED_UNIFORM_BASE, path)
+    return active
+
+
 C3_ARRAY_RETIREMENT_BASE = "ff92cd9e905451a08dec6e4baefcd24bdb298c78"
 C3_ARRAY_RETIREMENT_SOURCES = {
     "CFDLean/Exec/E1/ExactStep.lean":
@@ -420,13 +435,18 @@ def check_c3_array_retirement_sources():
     for path, digest in (C3_FP2_SHARED_SOURCES | C3_FP2_SHARED_CHALLENGES).items():
         if hashlib.sha256(read_source(path)).hexdigest() != digest:
             raise ValueError(f"C3 shared FP2 proof differs from its fixed source: {path}")
+    for path, digest in C3_INDEXED_UNIFORM_SOURCES.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"C3 indexed uniform compilation source differs from its pin: {path}")
     for path, digest in C3_ARRAY_RETIREMENT_SOURCES.items():
-        if hashlib.sha256(c3_pre_fp2_shared(path, read_source(path))).hexdigest() != digest:
+        active = c3_pre_fp2_shared(path, c3_pre_indexed_uniform(path, read_source(path)))
+        if hashlib.sha256(active).hexdigest() != digest:
             raise ValueError(f"C3 uniform array retirement differs from its fixed source: {path}")
 
 
 def c3_pre_array_retirement(path, active):
     active = c3_pre_fp2_shared(path, active)
+    active = c3_pre_indexed_uniform(path, active)
     if hashlib.sha256(active).hexdigest() == C3_ARRAY_RETIREMENT_SOURCES.get(path):
         return git_blob(C3_ARRAY_RETIREMENT_BASE, path)
     return active
@@ -1255,6 +1275,12 @@ C3_PERIODIC_TRANSFER_SOURCES = {
     "FV2Burgers.lean": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397",
     "FV2Main.lean": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
 }
+C3_PERIODIC_FE_SOURCES = {
+    "CFDLean/Exec/FV/Periodic2DCompatibility.lean":
+        "467164505a8d7675cfa8c79a6dacfcec186e4c527c57b3b9f72314b57a91ada6",
+    "CFDLean/Exec/FV/Indexed2DRefinement.lean":
+        "f090dcc4abccaaee2f9a921402e886a1fabfd4ef64987da055ef02c0f3dd7686",
+}
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
     "CFDLean/Exec/FV/Fixed2DCompatibility.lean": "fbc7f5c6e48ba11233624a834a5b5cb176959baf97cbdb7c0e3d9fed7e71f16b",
@@ -1289,8 +1315,8 @@ def fv_materialize_live_match(path, expected, active):
 
 
 def c3_periodic_transfer_matches():
-    return all(hashlib.sha256(read_source(name)).hexdigest() == pin
-               for name, pin in C3_PERIODIC_TRANSFER_SOURCES.items())
+    pins = C3_PERIODIC_TRANSFER_SOURCES | C3_PERIODIC_FE_SOURCES
+    return all(hashlib.sha256(read_source(path)).hexdigest() == digest for path, digest in pins.items())
 
 
 def check_u2_driver_pins():
