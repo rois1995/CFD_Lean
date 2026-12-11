@@ -2595,6 +2595,7 @@ def c3_pre_archive(path, active):
             raise ValueError("Unexpected archived Euler replay registration")
         return active.replace(anchor, C3_EULER_REPLAY_TARGET + anchor, 1)
     if path == ".github/workflows/certificate-replay.yml":
+        historical = git_blob(FP2_NATIVE_SOURCE, path)
         milestone = b"\n  euler-cost:\n"
         prefix, separator, job = active.partition(milestone)
         # The second version also uploads the exact closure delta before applying the same gates.
@@ -2603,7 +2604,16 @@ def c3_pre_archive(path, active):
                 "014aad263a7284b52f364baa96e4e1d937db0a07c337636815a7b0aa9dbf7898",
                 "065244008f50c332e29b30a3198ae51ecf84399fc5885a66e397aef5f4860c94"}:
             raise ValueError("C3 archived Euler workflow differs from its reviewed bytes")
-        return prefix + separator + git_blob(FP2_NATIVE_SOURCE, path).partition(milestone)[2]
+        limiter = b"\n  limiter-cost:\n"
+        restart = b"\n  restart-paired:\n"
+        before_limiter, limiter_start, after_limiter_start = prefix.partition(limiter)
+        limiter_job, restart_start, after_limiter = after_limiter_start.partition(restart)
+        # The hosted build can use swap. The frozen measurement and the other jobs still have exact pins.
+        if (limiter_start and restart_start and hashlib.sha256(limiter_job).hexdigest() ==
+                "bb7f770d854c185656dda5ff9b89a8251f8907e1ab73e33ec7cde0731a4432d3"):
+            old_limiter_job = historical.partition(limiter)[2].partition(restart)[0]
+            prefix = before_limiter + limiter_start + old_limiter_job + restart_start + after_limiter
+        return prefix + separator + historical.partition(milestone)[2]
     if path == ".github/actions/certificate-replay/action.yml":
         if hashlib.sha256(active).hexdigest() != "50da7135ae3f49f87e783981f5561ee992927280abf4cc6c6fb959edd8917792":
             raise ValueError("C3 archived Euler Integration action differs from its pinned source")
