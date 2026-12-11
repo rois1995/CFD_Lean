@@ -376,11 +376,19 @@ jobs:
           )
           lake build --wfail e1SharedEulerIntervalReplay
           lake env lean "$audit" | sed -n '/^C3_EXPR /p' > "$RUNNER_TEMP/e1e-live-expressions"
+          {
+            printf 'candidate=%s\n' "$(git rev-parse HEAD)"
+            printf 'candidate_tree=%s\n' "$(git rev-parse 'HEAD^{tree}')"
+            printf 'functional_archive=%s\n' "$functional_revision"
+            sha256sum "$RUNNER_TEMP/e1e-archive-expressions" "$RUNNER_TEMP/e1e-live-expressions"
+          } > "$report/executable-closure.txt"
+          diff --unified=0 --label archive --label candidate \
+            "$RUNNER_TEMP/e1e-archive-expressions" "$RUNNER_TEMP/e1e-live-expressions" \
+            > "$report/executable-closure.diff" || test "$?" -eq 1
           check_sha256 "$(jq -er '.executable_closure.historical_sha256' "$map")" "$RUNNER_TEMP/e1e-archive-expressions"
           check_sha256 "$(jq -er '.executable_closure.expected_live_sha256' "$map")" "$RUNNER_TEMP/e1e-live-expressions"
           cmp "$RUNNER_TEMP/e1e-archive-expressions" "$RUNNER_TEMP/e1e-live-expressions"
           test "$(wc -l < "$RUNNER_TEMP/e1e-live-expressions")" = "$(jq -er '.executable_closure.constants' "$map")"
-          sha256sum "$RUNNER_TEMP/e1e-archive-expressions" "$RUNNER_TEMP/e1e-live-expressions" > "$report/executable-closure.txt"
           python3 scripts/replay_c3_archived_euler.py "$historical" > "$report/archived-verdicts.json"
           {
             printf 'candidate=%s\n' "$(git rev-parse HEAD)"
