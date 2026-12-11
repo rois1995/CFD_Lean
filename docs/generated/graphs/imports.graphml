@@ -3835,6 +3835,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
     </edge>
+    <edge source="CFDLean.Exec.FV1DUnifiedSSP" target="CFDLean.Exec.FV.Instances.BurgersPeriodic">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV1DUnifiedSSP" target="CFDLean.Exec.FV.TimeCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3949,6 +3954,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
+    </edge>
+    <edge source="CFDLean.Exec.NonuniformKernel" target="CFDLean.Exec.FV.TimeCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.NonuniformKernel" target="CFDLean.Exec.FV1D">
       <data key="edge_kind">import</data>

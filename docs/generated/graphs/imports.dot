@@ -676,6 +676,7 @@ digraph {
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Schemes.Burgers.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Schemes.Euler.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
+  "CFDLean.Exec.FV1DUnifiedSSP" -> "CFDLean.Exec.FV.Instances.BurgersPeriodic" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DUnifiedSSP" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DUnifiedSSP" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DUnifiedSSP" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -699,6 +700,7 @@ digraph {
   "CFDLean.Exec.NonuniformControls" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.NonuniformControls" -> "CFDLean.Schemes.Burgers.NonuniformControls" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.NonuniformControls" -> "CFDLean.Schemes.Euler.NonuniformControls" [kind="import", source_layer="Exec", target_layer="Schemes"];
+  "CFDLean.Exec.NonuniformKernel" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.NonuniformKernel" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.NonuniformKernel" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.NonuniformKernelSmoke" -> "CFDLean.Exec.NonuniformKernel" [kind="import", source_layer="Exec", target_layer="Exec"];

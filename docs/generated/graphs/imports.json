@@ -4743,6 +4743,13 @@
     },
     {
       "source": "CFDLean.Exec.FV1DUnifiedSSP",
+      "target": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV1DUnifiedSSP",
       "target": "CFDLean.Exec.FV.TimeCompatibility",
       "kind": "import",
       "source_layer": "Exec",
@@ -4901,6 +4908,13 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Schemes"
+    },
+    {
+      "source": "CFDLean.Exec.NonuniformKernel",
+      "target": "CFDLean.Exec.FV.TimeCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.NonuniformKernel",

@@ -299,7 +299,8 @@ SSPRK2 step on `meshOf widths`, in every cell. -/
 theorem nuLimiterSsprk2StepArray_refines (dt : ℝ) (old : Array ℝ) (hu : old = samples u) :
     nuLimiterSsprk2StepArray L dt widths old =
       samples (Burgers.Nonuniform.musclSsprk2Step (meshOf widths hw hpos) dt L.slopeFn u) := by
-  rw [nuLimiterSsprk2StepArray, nuLimiterEulerStepArray_refines L widths hw hpos u dt old hu,
+  rw [nuLimiterSsprk2StepArray, FV1D.Compatibility.runLegacySchedule_ssprk2,
+    nuLimiterEulerStepArray_refines L widths hw hpos u dt old hu,
     nuLimiterEulerStepArray_refines L widths hw hpos _ dt _ rfl, hu, axpby_samples]
   rfl
 
@@ -308,7 +309,8 @@ SSPRK3 step on `meshOf widths`, in every cell. -/
 theorem nuLimiterSsprk3StepArray_refines (dt : ℝ) (old : Array ℝ) (hu : old = samples u) :
     nuLimiterSsprk3StepArray L dt widths old =
       samples (Burgers.Nonuniform.musclSsprk3Step (meshOf widths hw hpos) dt L.slopeFn u) := by
-  rw [nuLimiterSsprk3StepArray, nuLimiterEulerStepArray_refines L widths hw hpos u dt old hu,
+  rw [nuLimiterSsprk3StepArray, FV1D.Compatibility.runLegacySchedule_ssprk3,
+    nuLimiterEulerStepArray_refines L widths hw hpos u dt old hu,
     nuLimiterEulerStepArray_refines L widths hw hpos _ dt _ rfl, hu, axpby_samples,
     nuLimiterEulerStepArray_refines L widths hw hpos _ dt _ rfl, axpby_samples]
   rfl
@@ -371,7 +373,8 @@ theorem nuLimiterSsprk2StepArray_uniform (L : Limiter) (hdx : 0 < dx) (u : Array
     (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
     nuLimiterSsprk2StepArray L dt widths u = limiterSsprk2StepArray L dx dt u := by
   have h1 : widths.size = (limiterEulerStepArray L dx dt u).size := by rw [limiterEulerStepArray_size, hs]
-  rw [nuLimiterSsprk2StepArray, limiterSsprk2StepArray, nuLimiterEulerStepArray_uniform dx dt widths L hdx u hs hw,
+  rw [nuLimiterSsprk2StepArray, FV1D.Compatibility.runLegacySchedule_ssprk2,
+    limiterSsprk2StepArray, nuLimiterEulerStepArray_uniform dx dt widths L hdx u hs hw,
     nuLimiterEulerStepArray_uniform dx dt widths L hdx _ h1 hw]
 
 /-- FVNA-U (MUSCL, SSPRK3). If every width equals `dx > 0`, the non-uniform MUSCL SSPRK3 kernel is the E0c
@@ -384,7 +387,8 @@ theorem nuLimiterSsprk3StepArray_uniform (L : Limiter) (hdx : 0 < dx) (u : Array
       (axpby Scalar.threeQuarters u Scalar.quarter
         (limiterEulerStepArray L dx dt (limiterEulerStepArray L dx dt u))).size := by
     rw [axpby_size, limiterEulerStepArray_size, limiterEulerStepArray_size, min_self, hs]
-  rw [nuLimiterSsprk3StepArray, limiterSsprk3StepArray, nuLimiterEulerStepArray_uniform dx dt widths L hdx u hs hw,
+  rw [nuLimiterSsprk3StepArray, FV1D.Compatibility.runLegacySchedule_ssprk3,
+    limiterSsprk3StepArray, nuLimiterEulerStepArray_uniform dx dt widths L hdx u hs hw,
     nuLimiterEulerStepArray_uniform dx dt widths L hdx _ h1 hw,
     nuLimiterEulerStepArray_uniform dx dt widths L hdx _ h2 hw]
 

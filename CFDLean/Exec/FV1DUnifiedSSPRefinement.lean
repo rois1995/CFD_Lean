@@ -98,7 +98,8 @@ theorem eulerSsprk2Step_refines {n : Nat} (r : ReconstructionOption ℝ) (mesh :
     eulerSsprk2Step r mesh γ Real.sqrt (positiveState γ) dt (Array.ofFn U) =
       Array.ofFn (Time.SSP.ssprk2 (realEulerForwardEuler r hε
         (unifiedArrayMesh (mesh.toWidths n) hm.1 hm.2) γ dt) U) := by
-  simp only [eulerSsprk2Step, eulerForwardEuler_ofFn r mesh γ dt hg hε hm, blend_ofFn, Time.SSP.ssprk2]
+  simp only [eulerSsprk2Step, Compatibility.runLegacySchedule_ssprk2,
+    eulerForwardEuler_ofFn r mesh γ dt hg hε hm, blend_ofFn, Time.SSP.ssprk2]
   rfl
 
 /-- U-S1. The third native FE evaluation takes the SSPRK3 intermediate blend. -/
@@ -113,7 +114,8 @@ theorem eulerSsprk3Step_refines {n : Nat} (r : ReconstructionOption ℝ) (mesh :
     eulerSsprk3Step r mesh γ Real.sqrt (positiveState γ) dt (Array.ofFn U) =
       Array.ofFn (Time.SSP.ssprk3 (realEulerForwardEuler r hε
         (unifiedArrayMesh (mesh.toWidths n) hm.1 hm.2) γ dt) U) := by
-  simp only [eulerSsprk3Step, eulerForwardEuler_ofFn r mesh γ dt hg hε hm, blend_ofFn, Time.SSP.ssprk3]
+  simp only [eulerSsprk3Step, Compatibility.runLegacySchedule_ssprk3,
+    eulerForwardEuler_ofFn r mesh γ dt hg hε hm, blend_ofFn, Time.SSP.ssprk3]
   rfl
 
 open scoped BigOperators

@@ -170,13 +170,15 @@ theorem nuLimiterEulerStepArray_dt_zero (L : Limiter) (widths u : Array ℝ) :
 /-- `dt = 0`, MUSCL SSPRK2: the identity, for every limiter, widths and state. -/
 theorem nuLimiterSsprk2StepArray_dt_zero (L : Limiter) (widths u : Array ℝ) :
     nuLimiterSsprk2StepArray L 0 widths u = u := by
-  rw [nuLimiterSsprk2StepArray, nuLimiterEulerStepArray_dt_zero, nuLimiterEulerStepArray_dt_zero]
+  rw [nuLimiterSsprk2StepArray, FV1D.Compatibility.runLegacySchedule_ssprk2,
+    nuLimiterEulerStepArray_dt_zero, nuLimiterEulerStepArray_dt_zero]
   exact axpby_self _ _ (by norm_num [Scalar.half]) u
 
 /-- `dt = 0`, MUSCL SSPRK3: the identity, for every limiter, widths and state. -/
 theorem nuLimiterSsprk3StepArray_dt_zero (L : Limiter) (widths u : Array ℝ) :
     nuLimiterSsprk3StepArray L 0 widths u = u := by
-  simp only [nuLimiterSsprk3StepArray, nuLimiterEulerStepArray_dt_zero]
+  simp only [nuLimiterSsprk3StepArray, FV1D.Compatibility.runLegacySchedule_ssprk3,
+    nuLimiterEulerStepArray_dt_zero]
   rw [axpby_self _ _ (by norm_num [Scalar.threeQuarters, Scalar.quarter]) u]
   exact axpby_self _ _ (by norm_num [Scalar.third, Scalar.twoThirds]) u
 
@@ -223,13 +225,15 @@ theorem nuLimiterEulerStepArray_one_cell (L : Limiter) (dt w a : ℝ) :
 /-- One cell, MUSCL SSPRK2: the identity, for every limiter, `dt`, width and value. -/
 theorem nuLimiterSsprk2StepArray_one_cell (L : Limiter) (dt w a : ℝ) :
     nuLimiterSsprk2StepArray L dt #[w] #[a] = #[a] := by
-  rw [nuLimiterSsprk2StepArray, nuLimiterEulerStepArray_one_cell, nuLimiterEulerStepArray_one_cell]
+  rw [nuLimiterSsprk2StepArray, FV1D.Compatibility.runLegacySchedule_ssprk2,
+    nuLimiterEulerStepArray_one_cell, nuLimiterEulerStepArray_one_cell]
   exact axpby_self _ _ (by norm_num [Scalar.half]) _
 
 /-- One cell, MUSCL SSPRK3: the identity, for every limiter, `dt`, width and value. -/
 theorem nuLimiterSsprk3StepArray_one_cell (L : Limiter) (dt w a : ℝ) :
     nuLimiterSsprk3StepArray L dt #[w] #[a] = #[a] := by
-  rw [nuLimiterSsprk3StepArray, nuLimiterEulerStepArray_one_cell, nuLimiterEulerStepArray_one_cell,
+  rw [nuLimiterSsprk3StepArray, FV1D.Compatibility.runLegacySchedule_ssprk3,
+    nuLimiterEulerStepArray_one_cell, nuLimiterEulerStepArray_one_cell,
     axpby_self _ _ (by norm_num [Scalar.threeQuarters, Scalar.quarter]) #[a], nuLimiterEulerStepArray_one_cell]
   exact axpby_self _ _ (by norm_num [Scalar.third, Scalar.twoThirds]) _
 

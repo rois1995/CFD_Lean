@@ -21,3 +21,10 @@ uniform width is a constant field. A graded width is read at the cell.
 Reconstruction computes its selected face traces before the common residual
 and update. The component identities retain the original arithmetic
 expressions, including the wraparound face and the order of subtraction.
+
+Periodic SSPRK2 and SSPRK3 apply the same Forward Euler update through
+the shared autonomous tableau. For graded meshes the stage widths stay
+fixed, while the traces and transfers are recomputed from that stage's
+state. The compatibility statements preserve each existing coefficient
+and the order of the blends. Retiring the public historical entry points
+still requires the frozen statement and replay dispositions.

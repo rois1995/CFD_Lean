@@ -185,9 +185,9 @@ theorem burgersStep_eqGeneric [ScalarSign α] [∀ n, OfNat α n] (r : Reconstru
     (method : TimeIntegrator) (mesh : MeshOption α) (dt : α) (u : Array α) :
     burgersStep r method mesh dt u = burgersProfileStep r method mesh dt u := by
   cases r <;> cases mesh <;> cases method <;>
-    simp only [burgersStep, burgersProfileStep, runLegacySchedule, eulerStepArray_eqGeneric,
+    simp only [burgersStep, burgersProfileStep, runLegacySchedule, uniformBurgersSchedule,
       limiterEulerStepArray_eqGeneric, nuLimiterEulerStepArray_eqGeneric,
-      burgersWenoStep_eqGeneric, ssprk2StepArray_eqTableau, ssprk3StepArray_eqTableau,
+      burgersWenoStep_eqGeneric,
       burgersNonuniformSsprk2_eqTableau, burgersNonuniformSsprk3_eqTableau, limiterSsprk2StepArray_eqTableau,
       limiterSsprk3StepArray_eqTableau, nuLimiterSsprk2StepArray_eqTableau, nuLimiterSsprk3StepArray_eqTableau,
       burgersWenoSsprk2_eqTableau, burgersWenoSsprk3_eqTableau, runAutonomous_fe]

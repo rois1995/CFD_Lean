@@ -30,5 +30,12 @@ def runLegacySchedule (method : TimeIntegrator) (step : X → X)
     | .ssprk2 => FV.ssprk2Tableau (@Zero.zero α Scalar.toZero)
     | .ssprk3 => FV.ssprk3Tableau (@Zero.zero α Scalar.toZero)) step blend u
 
+theorem runLegacySchedule_ssprk2 (step : X → X) (blend : α → X → α → X → X) (u : X) :
+    runLegacySchedule .ssprk2 step blend u = blend Scalar.half u Scalar.half (step (step u)) := rfl
+
+theorem runLegacySchedule_ssprk3 (step : X → X) (blend : α → X → α → X → X) (u : X) :
+    runLegacySchedule .ssprk3 step blend u = blend Scalar.third u Scalar.twoThirds
+      (step (blend Scalar.threeQuarters u Scalar.quarter (step (step u)))) := rfl
+
 end Compatibility
 end CFDLean.Exec.FV1D
