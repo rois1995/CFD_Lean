@@ -273,7 +273,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "fb711557525c4f1b9350a5afe1e617aab85896e508d547b03cfa4c49a9740ee5"
+RAW_TYPES_SHA256 = "7b4bef8166d037b5d1601c7490bf0d2556710144550b9ee3cde4c43fbb9ada44"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -2625,8 +2625,9 @@ def fp2_pre_activation(path, active):
 
 
 def c3_pre_archive(path, active):
-    if path == ".github/workflows/lean-verification.yml" and hashlib.sha256(active).hexdigest() == (
-            "65d1e3ecb2d751929131c9e69483f3b7aa9aa7efdfe56fe8e8d72e463a4bfd46"):
+    if path == ".github/workflows/lean-verification.yml" and hashlib.sha256(active).hexdigest() in {
+            "65d1e3ecb2d751929131c9e69483f3b7aa9aa7efdfe56fe8e8d72e463a4bfd46",
+            "fcaff73304032fb7b1f3eaf1252c388616b536e79d37b7c77029e59599322ba0"}:
         return git_blob(FP2_NATIVE_SOURCE, path)
     if path == "lakefile.toml":
         active = c3_pre_remaining_1d(path, active)
@@ -2973,21 +2974,6 @@ def check_c3_archive_bindings(indices, rows):
                 or hashlib.sha256(raw).hexdigest() != binding["raw_type_sha256"]):
             raise ValueError(f"C3 archived theorem differs from its accepted binding: {name}")
         del matches[0][name]
-    e1m = c3_e1m_archive_record()
-    e1m_archive = e1m["archive"]["revision"]
-    archived_e1m = json.loads(git_blob(e1m_archive, "evidence/verification.json"))["declarations"]
-    if read_source("specifications/E1M-results.json") != git_blob(e1m_archive, "specifications/E1M-results.json"):
-        raise ValueError("C3 E1M must preserve the accepted result map")
-    for binding in e1m["bindings"]:
-        name = binding["archived_declaration"]
-        original = archived_e1m[name]
-        live = rows[binding["shared_successor"]]
-        if (indices["E1M"].get(name) != ("E1M", binding["id"]) or name in rows
-                or not trusted_theorem(original) or not trusted_theorem(live)
-                or hashlib.sha256(original["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]
-                or hashlib.sha256(live["raw_type"].encode()).hexdigest() != binding["successor_raw_type_sha256"]):
-            raise ValueError(f"C3 E1M theorem no longer matches its frozen binding: {name}")
-        del indices["E1M"][name]
     projected, _ = c3_projected_burgers_archive()
     retired = projected["archived_declaration"]
     successor = projected["successor"]
@@ -3009,6 +2995,23 @@ def check_c3_archive_bindings(indices, rows):
         if (row["kind"] != "theorem" or not row["root"] or row["unsafe"]
                 or hashlib.sha256(row["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
             raise ValueError(f"C3 live theorem differs from its accepted statement: {name}")
+
+    e1m = c3_e1m_archive_record()
+    e1m_archive = e1m["archive"]["revision"]
+    archived_e1m = json.loads(git_blob(e1m_archive, "evidence/verification.json"))["declarations"]
+    if read_source("specifications/E1M-results.json") != git_blob(e1m_archive, "specifications/E1M-results.json"):
+        raise ValueError("C3 E1M must preserve the accepted result map")
+    for binding in e1m["bindings"]:
+        name = binding["archived_declaration"]
+        original = archived_e1m[name]
+        live = rows[binding["shared_successor"]]
+        matches = [index for index in indices.values() if name in index]
+        if (len(matches) != 1 or matches[0][name] != ("E1M", binding["id"]) or name in rows
+                or not trusted_theorem(original) or not trusted_theorem(live)
+                or hashlib.sha256(original["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]
+                or hashlib.sha256(live["raw_type"].encode()).hexdigest() != binding["successor_raw_type_sha256"]):
+            raise ValueError(f"C3 E1M theorem no longer matches its frozen binding: {name}")
+        del matches[0][name]
 
 
 U5_GENERIC_BASELINE = "934f0720330b9ca39f9e71e661bc92388184c8c9"

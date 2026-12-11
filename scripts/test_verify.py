@@ -645,6 +645,7 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "projected Burgers successor"):
             verify.check_c3_archive_bindings(duplicate, rows)
         verify.check_c3_archive_bindings({"combined": expected}, rows)
+        verify.retire_c3_periodic_catalog_entries({"combined": expected})
         expected.update(verify.c3_uniform_refinement_index(rows))
         self.assertEqual(verify.check_catalog(catalog, expected, rows), len(expected))
         verify.check_catalog_readme(catalog, (root / verify.CATALOG_README).read_text(encoding="utf-8"),
