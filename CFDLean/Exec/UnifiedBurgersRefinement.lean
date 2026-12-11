@@ -222,7 +222,7 @@ private theorem firstStep_constant (n : Nat) (c dt : ℝ) (w : Array ℝ) :
       Array.replicate n c := by
   apply Array.ext (by simp)
   intro i hi _
-  simp [FV1D.nonuniformStepArray, FV1D.burgers]
+  simp [FV1D.nonuniformStepArray_eq_components, FV1D.burgers]
 
 private theorem wenoStep_constant (w : Array ℝ) (hp : ∀ i : Fin w.size, 0 < w[i])
     (ε : {x : ℝ // 0 < x}) (dt c : ℝ) :

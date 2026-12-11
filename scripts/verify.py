@@ -368,6 +368,51 @@ def read_source(path):
     return (ROOT / path).read_bytes()
 
 
+C3_REMAINING_1D_GATHER_BASE = "1e747568d2bdfb17fcbe3aac855198ca0cac3529"
+C3_REMAINING_1D_GATHER_SOURCES = {
+    "CFDLean/Exec/EulerReconstructionRefinement.lean":
+        "4ed5c05ad5e321e09093aa11f310c5fd97e14ee30d02022c00493df15d40fd5c",
+    "CFDLean/Exec/FV/Contracts/EulerMinmodUpdate.lean":
+        "107cd5dc0de23218a58c5ac3df52080d5219f1062bce5e0e962004bac19b99e7",
+    "CFDLean/Exec/FV/Periodic1D.lean":
+        "1a158a1ee0c0cf4bff4d6b4124579d5814a94000ceb032b4d5ef976be47ea9e2",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean":
+        "66c02a524d48582a52efabf2c1e4fc904f34e86753f7d9aa05492a7fadcc7e1e",
+    "CFDLean/Exec/FV1D.lean":
+        "5546fc87e6fe86b7027f758d5f66fd3c35119e73c212a6fd5c73adfad2465cab",
+    "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean":
+        "c69ef43ef485b1a5abdd713a8b09722fd96fb4306ad9436ce62f32774d5a3091",
+    "CFDLean/Exec/NonuniformControls.lean":
+        "aa42ff315b9cc1ca21d2169f538c0383deb43a9cce65f0ebff50a9c96a561a18",
+    "CFDLean/Exec/NonuniformKernel.lean":
+        "291ea17722ff0b2b64d9815c530019543145fa5c1a708a4c419fd3443a2380b0",
+    "CFDLean/Exec/NonuniformRefinement.lean":
+        "07dccab02eda667e4bedd1045cfe76b6c11d8063e0bceb26e71d81bfa3dab25e",
+    "CFDLean/Exec/ReconstructedKernel.lean":
+        "d63e5240f24856677305a69ea9e11562d7871dccc98eecc4c1130f918c4a9533",
+    "CFDLean/Exec/UnifiedBurgersRefinement.lean":
+        "86819b5cc737377f2e858c69ee4da24446ba9173da040c691aaccf64265fe622",
+    "CFDLean/Exec/UnifiedMUSCL.lean":
+        "10f587b8248e634441ad5c138080cbfb54f1e084a1a18ce1a8e9c90b763968ff",
+    "CFDLean/Exec/UnifiedMUSCLRefinement.lean":
+        "d9c3c50f619d486641c987e7f6e3052df9949cceb32ff763fdbb0e9527af2cbb",
+    "CFDLean/Exec/WenoRefinement.lean":
+        "6f653e3fb109485ea4dbec73fef809a73a864802748aac4d31f3b5d8368198c1",
+}
+
+
+def c3_pre_remaining_1d_gather(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_REMAINING_1D_GATHER_SOURCES.get(path):
+        return git_blob(C3_REMAINING_1D_GATHER_BASE, path)
+    return active
+
+
+def check_c3_remaining_1d_gather_sources():
+    for path, digest in C3_REMAINING_1D_GATHER_SOURCES.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"C3 remaining 1D gather differs from its fixed source: {path}")
+
+
 C3_OBSOLETE_PROFILES_ARCHIVE = "d80361c809095542be5087878f9386144fc08729"
 C3_OBSOLETE_PROFILES_SOURCES = {
     "CFDLean/Exec/FV/Kernel.lean":
@@ -378,6 +423,7 @@ C3_OBSOLETE_PROFILES_SOURCES = {
 
 
 def c3_pre_obsolete_profiles(path, active):
+    active = c3_pre_remaining_1d_gather(path, active)
     if hashlib.sha256(active).hexdigest() == C3_OBSOLETE_PROFILES_SOURCES.get(path):
         return git_blob(C3_OBSOLETE_PROFILES_ARCHIVE, path)
     return active
@@ -386,7 +432,7 @@ def c3_pre_obsolete_profiles(path, active):
 def check_c3_obsolete_profile_sources():
     subprocess.run(["git", "merge-base", "--is-ancestor", C3_OBSOLETE_PROFILES_ARCHIVE, "HEAD"], check=True)
     for path, digest in C3_OBSOLETE_PROFILES_SOURCES.items():
-        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_remaining_1d_gather(path, read_source(path))).hexdigest() != digest:
             raise ValueError(f"C3 obsolete profile removal differs from its fixed source: {path}")
 
 
@@ -3518,6 +3564,7 @@ def check_fp2_run_scope():
 
 
 def main(record_raw_types=False):
+    check_c3_remaining_1d_gather_sources()
     check_c3_obsolete_profile_sources()
     check_c3_shared_gather_sources()
     check_c3_shared_face_sources()

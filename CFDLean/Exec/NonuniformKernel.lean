@@ -41,10 +41,16 @@ variable {α S : Type}
 with `dx` replaced by the width of cell `i`. Same size as `old`. -/
 def nonuniformStepArray [Mul α] [Div α] [Zero α] (M : Model α S) (half dt : α) (widths : Array α)
     (old : Array S) : Array S :=
-  Array.ofFn fun i : Fin old.size =>
-    let L := old[(i.val + old.size - 1) % old.size]'(pred_mod_lt i)
-    let R := old[(i.val + 1) % old.size]'(succ_mod_lt i)
-    M.sub old[i] (M.scale (dt / widthAt widths i.val) (M.sub (face M half old[i] R) (face M half L old[i])))
+  firstOrderArray M half dt old (fun i => widthAt widths i.val)
+
+theorem nonuniformStepArray_eq_components [Mul α] [Div α] [Zero α]
+    (M : Model α S) (half dt : α) (widths : Array α) (old : Array S) :
+    nonuniformStepArray M half dt widths old = Array.ofFn (fun i : Fin old.size =>
+      let left := old[(i.val + old.size - 1) % old.size]'(pred_mod_lt i)
+      let right := old[(i.val + 1) % old.size]'(succ_mod_lt i)
+      M.sub old[i] (M.scale (dt / widthAt widths i.val)
+        (M.sub (face M half old[i] right) (face M half left old[i])))) :=
+  firstOrderArray_eq_components M half dt old (fun i => widthAt widths i.val)
 
 @[simp] theorem size_nonuniformStepArray [Mul α] [Div α] [Zero α] (M : Model α S) (half dt : α)
     (widths : Array α) (old : Array S) :

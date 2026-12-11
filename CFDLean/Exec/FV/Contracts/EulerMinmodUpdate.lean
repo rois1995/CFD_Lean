@@ -34,7 +34,7 @@ theorem euler_minmod_step_profile (γ dx dt : ℝ) (hdx : 0 < dx) (u : Array (CF
       FV1D.eulerForwardEuler (.muscl .minmod) (.uniform dx) γ Real.sqrt (eulerModel γ).testAdmissible dt u := by
   change _ = reconstructedStep _ _ _ (Array.replicate u.size dx) u
     (FV1D.eulerCell .minmod 0 _ _ u)
-  unfold reconstructedStep
+  rw [reconstructedStep_eq_components]
   apply congrArg Array.ofFn
   funext c
   rw [eulerMinmodStep, advance_reconstructed_cell _ _ _ _ _ _ _ _ _ _ (eulerOps γ)]

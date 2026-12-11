@@ -18,7 +18,7 @@ theorem burgersWenoStep_refines (ε : {x : ℝ // 0 < x}) (dt : ℝ) (w u : Arra
     (burgersWenoStep ε.val dt w u)[i.val]?.getD 0 =
       (CFDLean.FV1D.Reconstruction.gradedWeno m ε).step
         (FV1D.face FV1D.burgers Scalar.half) dt (fun j => u[j]) i := by
-  simp [burgersWenoStep, reconstructedStep, wenoCell, CFDLean.FV1D.Reconstruction.step,
+  simp [burgersWenoStep, reconstructedStep_eq_components, wenoCell, CFDLean.FV1D.Reconstruction.step,
     CFDLean.FV1D.Reconstruction.gradedWeno, CFDLean.FV1D.Nonuniform.update, arrayGrid,
     Grid.prev, FV1D.burgers, smul_eq_mul, i.isLt]
 

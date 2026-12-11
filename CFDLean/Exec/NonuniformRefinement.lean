@@ -135,7 +135,7 @@ private theorem nu_stencil {S : Type} (M : FV1D.Model ℝ S) (dt : ℝ) (widths 
   intro j hj _
   have h : 1 ≤ j+n := by have := NeZero.pos n; omega
   have hjn : j < n := by simpa using hj
-  simp [FV1D.nonuniformStepArray, samples, ZMod.natCast_mod, Nat.cast_sub h, Nat.mod_eq_of_lt hjn]
+  simp [FV1D.nonuniformStepArray_eq_components, samples, ZMod.natCast_mod, Nat.cast_sub h, Nat.mod_eq_of_lt hjn]
 
 private theorem burgers_model :
     FV1D.burgers (α := ℝ) = ⟨(·+·), (·-·), (· • ·), Burgers.physicalFlux, Burgers.Rusanov.waveSpeed⟩ := by
@@ -329,7 +329,7 @@ theorem nonuniformStepArray_uniform {S : Type} (M : FV1D.Model ℝ S) (half : �
   apply Array.ext (by simp [FV1D.stepArray_eq_components])
   intro j hj _
   have hjw : j < widths.size := by rw [hs]; simpa using hj
-  simp only [FV1D.nonuniformStepArray, FV1D.stepArray_eq_components, Array.getElem_ofFn]
+  simp only [FV1D.nonuniformStepArray_eq_components, FV1D.stepArray_eq_components, Array.getElem_ofFn]
   rw [widthAt_of_lt widths hjw, hw j hjw]
 
 /-- FVNA-U (first order, Burgers). If every width equals `dx > 0`, the first-order non-uniform kernel with the real

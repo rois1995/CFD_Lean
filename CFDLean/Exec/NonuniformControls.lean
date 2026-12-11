@@ -149,14 +149,14 @@ theorem burgers_nonuniformStepArray_dt_zero (widths u : Array ℝ) :
     FV1D.nonuniformStepArray FV1D.burgers (1 / 2) 0 widths u = u := by
   apply Array.ext (by simp)
   intro j _ _
-  simp [FV1D.nonuniformStepArray, FV1D.burgers]
+  simp [FV1D.nonuniformStepArray_eq_components, FV1D.burgers]
 
 /-- `dt = 0`, first order, Euler: the identity, for every `γ`, widths and state. -/
 theorem euler_nonuniformStepArray_dt_zero (γ : ℝ) (widths : Array ℝ) (u : Array (FV1D.EulerState ℝ)) :
     FV1D.nonuniformStepArray (FV1D.euler 1 2 γ abs Real.sqrt max) (1 / 2) 0 widths u = u := by
   apply Array.ext (by simp)
   intro j _ _
-  simp only [FV1D.nonuniformStepArray, Array.getElem_ofFn]
+  simp only [FV1D.nonuniformStepArray_eq_components, Array.getElem_ofFn]
   funext k
   simp [FV1D.euler]
 
@@ -196,7 +196,7 @@ theorem burgers_nonuniformStepArray_one_cell (dt w a : ℝ) :
   intro j hj _
   have h : j = 0 := by simpa using hj
   subst h
-  simp [FV1D.nonuniformStepArray, FV1D.burgers]
+  simp [FV1D.nonuniformStepArray_eq_components, FV1D.burgers]
 
 /-- One cell, first order, Euler: the identity, for every `γ`, `dt`, width and state. -/
 theorem euler_nonuniformStepArray_one_cell (γ dt w : ℝ) (s : FV1D.EulerState ℝ) :
@@ -205,7 +205,7 @@ theorem euler_nonuniformStepArray_one_cell (γ dt w : ℝ) (s : FV1D.EulerState 
   intro j hj _
   have h : j = 0 := by simpa using hj
   subst h
-  simp only [FV1D.nonuniformStepArray, Array.getElem_ofFn]
+  simp only [FV1D.nonuniformStepArray_eq_components, Array.getElem_ofFn]
   funext k
   simp [FV1D.euler]
 

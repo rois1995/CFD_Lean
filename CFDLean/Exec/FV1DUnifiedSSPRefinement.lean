@@ -15,9 +15,9 @@ private theorem acceptedReconstruction_eq (r : EulerReconstruction) (ε : {x : �
       (eulerCell r ε.val (positiveState γ) w u) =
       Array.ofFn ((realEulerReconstruction r (unifiedArrayMesh w hw hp) ε γ).step
         (CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ)) dt (fun i => u[i])) := by
-  apply Array.ext (by simp [reconstructedStep])
+  apply Array.ext (by simp [reconstructedStep_eq_components])
   intro i hi _
-  have hn : i < u.size := by simpa [reconstructedStep] using hi
+  have hn : i < u.size := by simpa [reconstructedStep_eq_components] using hi
   have h := eulerReconstructedStep_refines r γ ε dt w u hw hp ⟨i, hn⟩
   let a := reconstructedStep (euler 1 2 γ abs Real.sqrt max) (1/2) dt w u
       (eulerCell r ε.val (positiveState γ) w u)
@@ -38,7 +38,8 @@ private theorem eulerForwardEuler_eq (r : ReconstructionOption ℝ) (mesh : Mesh
     dsimp only [realEulerForwardEuler]
     cases mesh with
     | uniform dx =>
-      unfold eulerForwardEuler stepArray
+      unfold eulerForwardEuler
+      rw [stepArray_eq_components]
       apply congrArg Array.ofFn
       funext i
       have hw : widthAt ((MeshOption.uniform dx).toWidths u.size) i.val = dx := by
@@ -49,7 +50,8 @@ private theorem eulerForwardEuler_eq (r : ReconstructionOption ℝ) (mesh : Mesh
         unifiedArrayMesh, hw, Grid.next_prev]
       rfl
     | explicit w =>
-      unfold eulerForwardEuler nonuniformStepArray
+      unfold eulerForwardEuler
+      rw [nonuniformStepArray_eq_components]
       apply congrArg Array.ofFn
       funext i
       simp only [hf, CFDLean.FV1D.Nonuniform.firstOrderStep, CFDLean.FV1D.Nonuniform.update,
