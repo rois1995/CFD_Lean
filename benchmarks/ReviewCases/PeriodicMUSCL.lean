@@ -1,4 +1,4 @@
-import CFDLean.Exec.PeriodicMUSCL
+import CFDLean.Exec.FV.Periodic2DCompatibility
 
 /-! Exact rational replay of the independent oracle through the indexed kernel. -/
 namespace ReviewCases.PeriodicMUSCL
@@ -6,6 +6,7 @@ namespace ReviewCases.PeriodicMUSCL
 open CFDLean.Exec
 open CFDLean.Exec.Mesh2D (Area Values)
 open CFDLean.Exec.Mesh2D.PeriodicMUSCL
+open CFDLean.Exec.FV (Periodic2D Reconstruction2D upwind)
 
 local instance : Scalar Rat where
   abs x := if x < 0 then -x else x
@@ -24,14 +25,20 @@ private def initial : Values Rat 4 := #v[1, 3, 2, 7]
 private def constant : Values Rat 4 := #v[9, 9, 9, 9]
 private def velocity : Area Rat := (1, -1)
 
+private def run (mode : Mode) (method : FV1D.TimeIntegrator) (u : Values Rat 4) : Values Rat 4 :=
+  let topology := Periodic2D.generatedTopology 2 (fun n => (n : Rat)) (1/2)
+  let reconstruction := Reconstruction2D.reconstruct mesh topology seam mode 1
+  Periodic2D.run mesh topology seam (Periodic2D.advectionModel velocity) reconstruction
+    (upwind (dotPair velocity)) method 1 (1/8) u
+
 private def step (mode : Mode) (u : Values Rat 4) :=
-  forwardEuler mode 1 mesh seam velocity (1/8) u
+  run mode .forwardEuler u
 
 private def second (mode : Mode) (u : Values Rat 4) :=
-  ssprk2 mode 1 mesh seam velocity (1/8) u
+  run mode .ssprk2 u
 
 private def third (mode : Mode) (u : Values Rat 4) :=
-  ssprk3 mode 1 mesh seam velocity (1/8) u
+  run mode .ssprk3 u
 
 private def amount (u : Values Rat 4) : Rat :=
   Fin.foldl 4 (fun sum i => sum + mesh.volume[i] * u[i]) 0
