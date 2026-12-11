@@ -10228,7 +10228,7 @@
       "name": "CFDLean.Exec.E1.Interval.scalar_min_encloses",
       "id": "E1I-B-1",
       "milestone": "E1I-B",
-      "module": "CFDLean.Exec.E1.IntervalKernel",
+      "module": "CFDLean.Exec.E1.IntervalScalar",
       "status": "accepted",
       "layer": "Execution",
       "methods": [
@@ -10241,7 +10241,7 @@
       "name": "CFDLean.Exec.E1.Interval.maxmodSame_encloses",
       "id": "E1I-B-1",
       "milestone": "E1I-B",
-      "module": "CFDLean.Exec.E1.IntervalKernel",
+      "module": "CFDLean.Exec.E1.IntervalScalar",
       "status": "accepted",
       "layer": "Execution",
       "methods": [

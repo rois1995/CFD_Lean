@@ -18,6 +18,16 @@ The uniform array API delegates Forward Euler to the shared periodic Burgers spa
 
 The remaining archival step needs live shared statements and independent comparisons before deleting the compatibility names. Until that disposition lands, the native replay and signed challenges continue to exercise them.
 
+## Live dyadic Burgers enclosure proofs
+
+The dyadic scalar layer supplies the interval arithmetic and collection proofs
+used by the shared Forward Euler and SSPRK3 enclosure relations. The signed
+legacy enclosure theorems retain their original types and derive their results
+from those shared relations. The dependency audit requires the direct checker,
+adapter and their shared proof closures to exclude the signed legacy
+enclosures and array steps. The original checker, step equality and archived
+replay still compare the legacy and shared transitions on their existing scope.
+
 ## Accepted statement dispositions
 
 - Preserve the original E0 contracts and human sign-off at their original statement and trusted challenge revisions. Record the archive revisions and original raw type digest per migrated declaration. Keep the existing signed references available from the active catalogue as historical evidence.

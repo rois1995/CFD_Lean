@@ -323,6 +323,13 @@
       "path": "CFDLean/Exec/E1/IntervalQualification.lean"
     },
     {
+      "id": "CFDLean.Exec.E1.IntervalScalar",
+      "label": "CFDLean.Exec.E1.IntervalScalar",
+      "module": "CFDLean.Exec.E1.IntervalScalar",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/E1/IntervalScalar.lean"
+    },
+    {
       "id": "CFDLean.Exec.E1.IntervalTrajectory",
       "label": "CFDLean.Exec.E1.IntervalTrajectory",
       "module": "CFDLean.Exec.E1.IntervalTrajectory",
@@ -3469,7 +3476,7 @@
     },
     {
       "source": "CFDLean.Exec.E1.DyadicRelation",
-      "target": "CFDLean.Exec.E1.IntervalKernel",
+      "target": "CFDLean.Exec.E1.IntervalScalar",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -3518,21 +3525,7 @@
     },
     {
       "source": "CFDLean.Exec.E1.IntervalKernel",
-      "target": "CFDLean.Exec.E1.DyadicInterval",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean.Exec.E1.IntervalKernel",
-      "target": "CFDLean.Exec.LimiterKernel",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean.Exec.E1.IntervalKernel",
-      "target": "CFDLean.Exec.RealScalar",
+      "target": "CFDLean.Exec.E1.BurgersIntervalRelation",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -3582,6 +3575,27 @@
     {
       "source": "CFDLean.Exec.E1.IntervalQualification",
       "target": "CFDLean.Exec.FV.TableauRelation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalScalar",
+      "target": "CFDLean.Exec.E1.DyadicInterval",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalScalar",
+      "target": "CFDLean.Exec.LimiterKernel",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.E1.IntervalScalar",
+      "target": "CFDLean.Exec.RealScalar",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
