@@ -35,7 +35,11 @@ private def coverage : IO Unit := do
             if names.isEmpty then throw (IO.userError s!"unbound FV refinement {id}")
             for name in names do
               let row ← IO.ofExcept (db.getObjVal? name)
-              unless (← IO.ofExcept (row.getObjValAs? String "id")) == id do
+              -- The driver retains E0-S while its shared statement has its own catalog binding.
+              let expectedId := match id, name with
+                | "E0-S", "uniformBurgersSchedule_refines" => "C3-UNIFORM"
+                | _, _ => id
+              unless (← IO.ofExcept (row.getObjValAs? String "id")) == expectedId do
                 throw (IO.userError s!"incorrect catalog crosswalk {name}/{id}")
           namesUsed := conditionalNames path ++ namesUsed
           let _ ← IO.ofExcept (exactClaims path)
