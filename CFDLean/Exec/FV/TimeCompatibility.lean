@@ -1,28 +1,11 @@
-import CFDLean.Exec.FV.Tableau
+import CFDLean.Exec.FV.Autonomous
 import CFDLean.Exec.FV1DUnifiedSSP
 
 /-! Composition equalities for legacy schedules, before choosing a common spatial FE realization. -/
 
 namespace CFDLean.Exec.FV1D.Compatibility
 
-variable {α X : Type}
-
-def runAutonomous (tab : FV.ShuOsherTableau α) (step : X → X)
-    (blend : α → X → α → X → X) (u : X) : X :=
-  FV.runTableau (M := Id) tab (T := Unit) (fun _ _ _ => ())
-    (fun _ _ _ => step) (fun _ => blend) () () u
-
-variable [Scalar α]
-
-@[simp] theorem runAutonomous_fe (step : X → X) (blend : α → X → α → X → X) (u : X) :
-    runAutonomous FV.feTableau step blend u = step u := rfl
-
-def runLegacySchedule (method : TimeIntegrator) (step : X → X)
-    (blend : α → X → α → X → X) (u : X) : X :=
-  runAutonomous (match method with
-    | .forwardEuler => FV.feTableau (α := α)
-    | .ssprk2 => FV.ssprk2Tableau (@Zero.zero α Scalar.toZero)
-    | .ssprk3 => FV.ssprk3Tableau (@Zero.zero α Scalar.toZero)) step blend u
+variable {α X : Type} [Scalar α]
 
 theorem ssprk2StepArray_eqTableau (dx dt : α) (u : Array α) :
     ssprk2StepArray dx dt u = runAutonomous (FV.ssprk2Tableau (@Zero.zero α Scalar.toZero)) (eulerStepArray dx dt) axpby u := rfl
