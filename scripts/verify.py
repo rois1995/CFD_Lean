@@ -368,10 +368,10 @@ def read_source(path):
     return (ROOT / path).read_bytes()
 
 
-C3_SHARED_GATHER_BASE = "ae807ccdb4337be6c3f83f1be50e3ab4152dc036"
+C3_SHARED_GATHER_BASE = "ca567ee51ac21f4a0eaf031ffea56595dc6b2f8e"
 C3_SHARED_GATHER_SOURCES = {
     "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
-        "4ff65d844b4507917ae94e77e75ff69948224b056696055bfd9f6406f81ffa5b",
+        "9da6a73a1524335cd2aa999a603ca884da92fc1134c0999952438c4995a01e77",
     "CFDLean/Exec/FV/Periodic1D.lean":
         "1cb1aea52e353297eb8c156480fb551dd61c46ca65240347aab4e43c0cf1e884",
     "CFDLean/Exec/FV/SpatialCompatibility.lean":
@@ -427,6 +427,21 @@ def c3_pre_shared_face(path, active):
     return active
 
 
+C3_INDEXED_UNIFORM_BASE = "2709040335ffa93e286acee74a0e1ef106aae302"
+C3_INDEXED_UNIFORM_SOURCES = {
+    "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
+        "8f41c726d1898b43574c4ab291ba8f93d8e9cb9c01b899718d6e200d52ed2fa5",
+    "CFDLean/Exec/E1/SSPRK3Checker.lean":
+        "9359e2f64ffc9af8dffe894e870d198c9de63201cef7874f7f87346d77c0acf4",
+}
+
+
+def c3_pre_indexed_uniform(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_INDEXED_UNIFORM_SOURCES.get(path):
+        return git_blob(C3_INDEXED_UNIFORM_BASE, path)
+    return active
+
+
 C3_ARRAY_RETIREMENT_BASE = "ff92cd9e905451a08dec6e4baefcd24bdb298c78"
 C3_ARRAY_RETIREMENT_SOURCES = {
     "CFDLean/Exec/E1/ExactStep.lean":
@@ -453,13 +468,18 @@ C3_ARRAY_RETIREMENT_SOURCES = {
 
 
 def check_c3_array_retirement_sources():
+    for path, digest in C3_INDEXED_UNIFORM_SOURCES.items():
+        if hashlib.sha256(c3_pre_shared_gather(path, read_source(path))).hexdigest() != digest:
+            raise ValueError(f"C3 indexed uniform compilation source differs from its pin: {path}")
     for path, digest in C3_ARRAY_RETIREMENT_SOURCES.items():
-        if hashlib.sha256(c3_pre_shared_face(path, read_source(path))).hexdigest() != digest:
+        active = c3_pre_indexed_uniform(path, c3_pre_shared_face(path, read_source(path)))
+        if hashlib.sha256(active).hexdigest() != digest:
             raise ValueError(f"C3 uniform array retirement differs from its fixed source: {path}")
 
 
 def c3_pre_array_retirement(path, active):
     active = c3_pre_shared_face(path, active)
+    active = c3_pre_indexed_uniform(path, active)
     if hashlib.sha256(active).hexdigest() == C3_ARRAY_RETIREMENT_SOURCES.get(path):
         return git_blob(C3_ARRAY_RETIREMENT_BASE, path)
     return active
