@@ -397,6 +397,14 @@ C3_E0_MOVED_DECLARATIONS = {
 }
 
 
+C3_E0_MOVED_THEOREM_TYPES = {
+    "CFDLean.Exec.pred_mod_lt":
+        "e7f65bee8b4e7fdad2994769ebe7d7d597ac69607dc20e23bc32485214787e0f",
+    "CFDLean.Exec.succ_mod_lt":
+        "418be92a0efafa1ef8a389961486f7b5fcee1b9329aa92cf9c5d118ca33641cc",
+}
+
+
 def check_c3_arithmetic_split():
     for path, digest in C3_ARITHMETIC_PINS.items():
         if hashlib.sha256(read_source(path)).hexdigest() != digest:
@@ -691,9 +699,10 @@ def check_burgers(milestone, rows, record, contract_text, read=historical_fv_sou
     modules = record["modules"]
     if milestone == "E0":
         check_c3_arithmetic_split()
-        if C3_E0_MOVED_DECLARATIONS != {name for name, module in modules.items()
-                                       if module == "CFDLean.Exec.Kernel" and name.rsplit(".", 1)[-1]
-                                       not in {"eulerStepArray", "ssprk2StepArray", "ssprk3StepArray"}}:
+        old_steps = {"CFDLean.Exec.eulerStepArray", "CFDLean.Exec.ssprk2StepArray",
+                     "CFDLean.Exec.ssprk3StepArray"}
+        if C3_E0_MOVED_DECLARATIONS != {
+                name for name, module in modules.items() if module == "CFDLean.Exec.Kernel"} - old_steps:
             raise ValueError("The E0 arithmetic move differs from its declared scope")
         modules = {name: "CFDLean.Exec.Arithmetic" if name in C3_E0_MOVED_DECLARATIONS else module
                    for name, module in modules.items()}
@@ -703,6 +712,9 @@ def check_burgers(milestone, rows, record, contract_text, read=historical_fv_sou
         if (row is None or row["kind"] != "theorem" or not row["root"] or row["unsafe"]
                 or set(row["axioms"]) - ALLOWED or row["module"] != module):
             raise ValueError(f"Missing {milestone} theorem: {name}")
+        if milestone == "E0" and name in C3_E0_MOVED_THEOREM_TYPES:
+            if hashlib.sha256(row["raw_type"].encode()).hexdigest() != C3_E0_MOVED_THEOREM_TYPES[name]:
+                raise ValueError(f"E0 moved theorem type differs from its predecessor: {name}")
         return row
 
     def definition(name, module):
