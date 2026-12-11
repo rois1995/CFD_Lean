@@ -3753,7 +3753,7 @@ def main(record_raw_types=False):
                     read_source(path)
             for path, digest in {**frozen["dependency_sha256"], scope: frozen["scope_sha256"],
                                  frozen["proposal_oracle"]: frozen["proposal_oracle_sha256"]}.items():
-                source = fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, read_source(path)))
+                source = fp2_pre_activation(path, c3_burgers_pre_crosswalk(path, historical_fv_source(path)))
                 if hashlib.sha256(source).hexdigest() != digest:
                     raise ValueError(f"E1W-B source differs from its pin: {path}")
             if read_source(frozen["freeze_record"]) != git_blob(revision, frozen["freeze_record"]):
