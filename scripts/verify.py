@@ -1377,7 +1377,7 @@ C3_PERIODIC_FE_SOURCES = {
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean":
         "467164505a8d7675cfa8c79a6dacfcec186e4c527c57b3b9f72314b57a91ada6",
     "CFDLean/Exec/FV/Indexed2DRefinement.lean":
-        "a05d425b16e62c31644ab39e63947013ba3592eefc3dcdf6b1cac9feb4301d25",
+        "8e50e0e02803765d9d7fc35eccca43d69d538a0e4107c4edaf4f8f76ed5cac8f",
 }
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
