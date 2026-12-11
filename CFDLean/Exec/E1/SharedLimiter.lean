@@ -63,7 +63,7 @@ theorem cast_sharedLimiterStep (L : Limiter) (dx dt : ℚ) (u : Array ℚ) :
   intro i hi hj
   simp [sharedLimiterStep, runLegacySchedule, uniformBurgersMUSCL, uniformBurgersCell_eq,
     cast_rusanov, cast_musclTrace, nextIdx, prevIdx]
-  exact Or.inl rfl
+  simp [FV.Internal.muscl1D, FV.Internal.ArithmeticProfile.unscaledDifferences, nextIdx, prevIdx]
 
 /-- Accepted shared observations meet the exact-real per-cell limiter budget. -/
 theorem checkSharedLimiterStep_sound {L : Limiter} {dx dt : Float} {old observed : Array Float}
