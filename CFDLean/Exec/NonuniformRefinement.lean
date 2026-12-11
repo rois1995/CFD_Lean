@@ -326,10 +326,10 @@ with `dx`, for every real model. -/
 theorem nonuniformStepArray_uniform {S : Type} (M : FV1D.Model ℝ S) (half : ℝ) (_hdx : 0 < dx) (old : Array S)
     (hs : widths.size = old.size) (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
     FV1D.nonuniformStepArray M half dt widths old = FV1D.stepArray M half dx dt old := by
-  apply Array.ext (by simp [FV1D.stepArray])
+  apply Array.ext (by simp [FV1D.stepArray_eq_components])
   intro j hj _
   have hjw : j < widths.size := by rw [hs]; simpa using hj
-  simp only [FV1D.nonuniformStepArray, FV1D.stepArray, Array.getElem_ofFn]
+  simp only [FV1D.nonuniformStepArray, FV1D.stepArray_eq_components, Array.getElem_ofFn]
   rw [widthAt_of_lt widths hjw, hw j hjw]
 
 /-- FVNA-U (first order, Burgers). If every width equals `dx > 0`, the first-order non-uniform kernel with the real

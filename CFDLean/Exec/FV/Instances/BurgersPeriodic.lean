@@ -23,12 +23,8 @@ def uniformBurgersFirstOrder (dx dt : α) (u : Array α) : Array α :=
   Array.ofFn (Internal.periodicStep .uniformBurgers (fun _ : Fin u.size => dx) 0 legacyBurgers
     (scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 dt (fun i => u[i]))
 
-theorem nextOfPrevious {n : Nat} (i : Fin n) : nextIdx (prevIdx i) = i := by
-  apply Fin.ext
-  have inRange := i.isLt
-  simp only [nextIdx, prevIdx]
-  rw [Nat.mod_add_mod, show i.val + n - 1 + 1 = i.val + n by omega,
-    Nat.add_mod_right, Nat.mod_eq_of_lt inRange]
+theorem nextOfPrevious {n : Nat} (i : Fin n) : nextIdx (prevIdx i) = i :=
+  Periodic1D.next_previous i
 
 theorem unitBurgersTransfer_eq (profile : Internal.ArithmeticProfile) (h : profile.divideCentral = true)
     (one half left right : α) :

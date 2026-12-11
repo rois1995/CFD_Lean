@@ -368,6 +368,35 @@ def read_source(path):
     return (ROOT / path).read_bytes()
 
 
+C3_SHARED_GATHER_BASE = "ae807ccdb4337be6c3f83f1be50e3ab4152dc036"
+C3_SHARED_GATHER_SOURCES = {
+    "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean":
+        "4ff65d844b4507917ae94e77e75ff69948224b056696055bfd9f6406f81ffa5b",
+    "CFDLean/Exec/FV/Periodic1D.lean":
+        "76d2f17966d3569fca077fdd2f34e3714fd5c9ea6b8b2c1dff50f1d7cb99e9de",
+    "CFDLean/Exec/FV/SpatialCompatibility.lean":
+        "e9aa966386cd1a07afe74751afd9fbfd5a99c84e560151fa1046bbe22f249a86",
+    "CFDLean/Exec/FV1D.lean":
+        "e3bce3860a895c5ec12bffe9528a79cc3604a956935fe695fd44e44ed49684ac",
+    "CFDLean/Exec/FV1DRefinement.lean":
+        "0c66c11401c7c37cd0be21f36a8ab961cfc087ff482c3ca4e6feee42b736e5ee",
+    "CFDLean/Exec/NonuniformRefinement.lean":
+        "0c6acb00cfae160d698f0083bac113bcf3c7e6f7a46da1eba393d3471a5560bd",
+}
+
+
+def check_c3_shared_gather_sources():
+    for path, digest in C3_SHARED_GATHER_SOURCES.items():
+        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+            raise ValueError(f"C3 shared gather differs from its fixed source: {path}")
+
+
+def c3_pre_shared_gather(path, active):
+    if hashlib.sha256(active).hexdigest() == C3_SHARED_GATHER_SOURCES.get(path):
+        return git_blob(C3_SHARED_GATHER_BASE, path)
+    return active
+
+
 C3_SHARED_FACE_BASE = "fd679acc9aae735808c2cf9bd4ba043dced0757b"
 C3_SHARED_FACE_SOURCES = {
     "CFDLean/Exec/EulerReconstructionRefinement.lean":
@@ -387,11 +416,12 @@ def check_c3_shared_face_sources():
     if result.returncode:
         raise ValueError("The exact C3 face predecessor must remain in the candidate history")
     for path, digest in C3_SHARED_FACE_SOURCES.items():
-        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_shared_gather(path, read_source(path))).hexdigest() != digest:
             raise ValueError(f"C3 shared face differs from its fixed source: {path}")
 
 
 def c3_pre_shared_face(path, active):
+    active = c3_pre_shared_gather(path, active)
     if hashlib.sha256(active).hexdigest() == C3_SHARED_FACE_SOURCES.get(path):
         return git_blob(C3_SHARED_FACE_BASE, path)
     return active
@@ -3310,6 +3340,7 @@ def check_fp2_run_scope():
 
 
 def main(record_raw_types=False):
+    check_c3_shared_gather_sources()
     check_c3_shared_face_sources()
     check_c3_array_retirement_sources()
     check_c3_autonomous_sources()

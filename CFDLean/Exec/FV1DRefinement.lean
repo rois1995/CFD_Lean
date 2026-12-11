@@ -31,7 +31,7 @@ private theorem stencil (M : Model ℝ S) (dx dt : ℝ) (u : ZMod n → S) :
   apply Array.ext (by simp [samples])
   intro j hj _
   have h : 1 ≤ j+n := by have := NeZero.pos n; omega
-  simp [stepArray, samples, ZMod.natCast_mod, Nat.cast_sub h]
+  simp [stepArray_eq_components, samples, ZMod.natCast_mod, Nat.cast_sub h]
 
 private theorem exact_step [AddCommGroup S] [Module ℝ S] (F : S → S) (a : S → S → ℝ)
     (dx dt : ℝ) (u : ZMod n → S) :
@@ -77,7 +77,7 @@ theorem burgers_refines (dx dt : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt) (u : ZMod 
     have cell := Compatibility.uniformBurgersFirstOrder_apply dx dt old ⟨j, inRange⟩
     change (eulerStepArray dx dt old)[j]'he = _ at cell
     rw [cell]
-    simp only [stepArray, Array.getElem_ofFn, Fin.getElem_fin, face_eq_components, burgers,
+    simp only [stepArray_eq_components, Array.getElem_ofFn, Fin.getElem_fin, face_eq_components, burgers,
       nextIdx, prevIdx, Scalar.rusanov, real_two]
     ring
 
