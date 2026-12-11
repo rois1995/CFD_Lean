@@ -35,3 +35,8 @@ Before deleting the old definitions, record every direct and transitive consumer
 ## FP2 successor claims
 
 Compare the legacy statements at the original pinned revision and their three shared successors with independent challenges. The new statements prove exact word projection for the instrumented shared kernel, finite operations feeding every output, and a bound on each native word relative to the real shared step. The independent challenge also binds the real shared operator to the mathematical Rusanov step, and the production trajectory proof uses that binding and the shared error claim. The original FP2 names and comparator remain until the successor claims and the replay against the archived build are accepted.
+
+The new shared FP2 statements supply the `Fin` index proof directly for
+each array read. Lean can then elaborate the original FP2 compatibility
+statements with their own archived proof declarations, as required by the
+exact statement comparator.

@@ -373,7 +373,7 @@ C3_FP2_SHARED_SOURCES = {
     "fp/CFDLeanFP/BurgersFE/Trace.lean":
         "8d23632d37888846d16aaa276e1c5e7ac05004b98565bdbee285cc91095a3f37",
     "fp/CFDLeanFP/BurgersFE/Local.lean":
-        "03be00313645ed39ee5edd544174934f3e8203641251404530b3a423ad89dde6",
+        "9357ca1feead1ac80fb5e4a2a03bab99507accfd3d94e179fe59d020e99d52d7",
     "fp/CFDLeanFP/BurgersFE/Trajectory.lean":
         "476fe0f3ef9a2d49658c8ba775915cd197f185694b87fd51cbaccd2e46c7608b",
 }
@@ -404,7 +404,7 @@ C3_ARRAY_RETIREMENT_SOURCES = {
 }
 C3_FP2_SHARED_CHALLENGES = {
     "fp/Challenges/FP2Shared.lean":
-        "38f40ca4a0ab54acbce601efd0f48c99f1d9cd76df0c0aeba563832b4e0e0d9a",
+        "1501dd5b99e53af5cb8b7ebd156d2d88901c308a60a506e05b1ae1b6f8e453da",
     "fp/comparator/FP2-shared.json":
         "cc8b28af2c2b9b896b4fb9a87a1adc0585fa971bcaa2f36bf255104340975960",
 }
