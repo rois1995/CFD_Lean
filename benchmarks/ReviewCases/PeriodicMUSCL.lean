@@ -6,7 +6,6 @@ namespace ReviewCases.PeriodicMUSCL
 open CFDLean.Exec
 open CFDLean.Exec.Mesh2D (Area Values)
 open CFDLean.Exec.Mesh2D.PeriodicMUSCL
-open CFDLean.Exec.FV (Periodic2D Reconstruction2D upwind)
 
 local instance : Scalar Rat where
   abs x := if x < 0 then -x else x
@@ -24,15 +23,15 @@ private def seam := Mesh2D.Periodic.generateSeam sizeTwo (fun n => (n : Rat)) (1
 private def initial : Values Rat 4 := #v[1, 3, 2, 7]
 private def constant : Values Rat 4 := #v[9, 9, 9, 9]
 private def velocity : Area Rat := (1, -1)
-private def topology := Periodic2D.generatedTopology 2 (fun n => (n : Rat)) (1/2)
+private def topology := FV.Periodic2D.generatedTopology 2 (fun n => (n : Rat)) (1/2)
 
 private def mix : Rat → Values Rat 4 → Rat → Values Rat 4 → Values Rat 4 :=
-  Periodic2D.blendVectors mesh topology (Periodic2D.advectionModel velocity)
+  FV.Periodic2D.blendVectors mesh topology (FV.Periodic2D.advectionModel velocity)
 
 private def run (mode : Mode) (method : FV1D.TimeIntegrator) (u : Values Rat 4) : Values Rat 4 :=
-  let reconstruction := Reconstruction2D.reconstruct mesh topology seam mode 1
-  Periodic2D.run mesh topology seam (Periodic2D.advectionModel velocity) reconstruction
-    (upwind (dotPair velocity)) method 1 (1/8) u
+  let reconstruction := FV.Reconstruction2D.reconstruct mesh topology seam mode 1
+  FV.Periodic2D.run mesh topology seam (FV.Periodic2D.advectionModel velocity) reconstruction
+    (FV.upwind (dotPair velocity)) method 1 (1/8) u
 
 private def step (mode : Mode) (u : Values Rat 4) :=
   run mode .forwardEuler u

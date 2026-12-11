@@ -6,7 +6,6 @@ namespace ReviewCases.PeriodicBurgers
 open CFDLean.Exec
 open CFDLean.Exec.Mesh2D (Area Values)
 open CFDLean.Exec.Mesh2D.PeriodicBurgers
-open CFDLean.Exec.FV (Indexed2D Periodic2D Reconstruction2D)
 
 local instance : Scalar Rat where
   abs x := if x < 0 then -x else x
@@ -20,7 +19,7 @@ local instance : Scalar Rat where
 
 private theorem sizeTwo : 2 ≤ 2 := le_rfl
 private def grid (shear : Rat) := Mesh2D.Periodic.generate sizeTwo (fun n => (n : Rat)) shear
-private def topology (shear : Rat) := Periodic2D.generatedTopology 2 (fun n => (n : Rat)) shear
+private def topology (shear : Rat) := FV.Periodic2D.generatedTopology 2 (fun n => (n : Rat)) shear
 private def mesh := (grid (1/2)).mesh
 private def seamAt (shear : Rat) := Mesh2D.Periodic.generateSeam sizeTwo (fun n => (n : Rat)) shear
 private def seam := seamAt (1/2)
@@ -41,21 +40,21 @@ private def checkSeams : IO Unit := do
 private def solverStep (mode : Mesh2D.PeriodicMUSCL.Mode) (method : FV1D.TimeIntegrator)
     (u : Values Rat 4) : Values Rat 4 :=
   let topology := topology (1/2)
-  let reconstruction := Reconstruction2D.reconstruct mesh topology seam mode 1
-  Periodic2D.run mesh topology seam Periodic2D.burgersModel reconstruction Periodic2D.burgersTransfer method 1 dt u
+  let reconstruction := FV.Reconstruction2D.reconstruct mesh topology seam mode 1
+  FV.Periodic2D.run mesh topology seam FV.Periodic2D.burgersModel reconstruction FV.Periodic2D.burgersTransfer method 1 dt u
 
-private def modeStep (grid : Mesh2D.PeriodicMUSCL.Grid Rat 2) (topology : Indexed2D.Topology Rat 4 8 0)
+private def modeStep (grid : Mesh2D.PeriodicMUSCL.Grid Rat 2) (topology : FV.Indexed2D.Topology Rat 4 8 0)
     (seam : Mesh2D.Periodic.SeamData Rat 2) (mode : Mesh2D.PeriodicMUSCL.Mode) : Values Rat 4 → Values Rat 4 :=
-  Periodic2D.step grid topology seam Periodic2D.burgersModel
-    (Reconstruction2D.reconstruct grid topology seam mode 1) Periodic2D.burgersTransfer 1 dt
+  FV.Periodic2D.step grid topology seam FV.Periodic2D.burgersModel
+    (FV.Reconstruction2D.reconstruct grid topology seam mode 1) FV.Periodic2D.burgersTransfer 1 dt
 
-private def suppliedStep (grid : Mesh2D.PeriodicMUSCL.Grid Rat 2) (topology : Indexed2D.Topology Rat 4 8 0)
+private def suppliedStep (grid : Mesh2D.PeriodicMUSCL.Grid Rat 2) (topology : FV.Indexed2D.Topology Rat 4 8 0)
     (seam : Mesh2D.Periodic.SeamData Rat 2) (factors : Values Rat 4) : Values Rat 4 → Values Rat 4 :=
-  Periodic2D.step grid topology seam Periodic2D.burgersModel
-    (Reconstruction2D.supplied grid topology seam factors.get) Periodic2D.burgersTransfer 1 dt
+  FV.Periodic2D.step grid topology seam FV.Periodic2D.burgersModel
+    (FV.Reconstruction2D.supplied grid topology seam factors.get) FV.Periodic2D.burgersTransfer 1 dt
 
 private def mix : Rat → Values Rat 4 → Rat → Values Rat 4 → Values Rat 4 :=
-  Periodic2D.blendVectors mesh (topology (1/2)) Periodic2D.burgersModel
+  FV.Periodic2D.blendVectors mesh (topology (1/2)) FV.Periodic2D.burgersModel
 
 private def schedule (method : FV1D.TimeIntegrator) (step : Values Rat 4 → Values Rat 4)
     (u : Values Rat 4) : Values Rat 4 :=
