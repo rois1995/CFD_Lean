@@ -3012,7 +3012,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.E1.IntervalTrajectory" target="CFDLean.Exec.E1.IntervalKernel">
+    <edge source="CFDLean.Exec.E1.IntervalTrajectory" target="CFDLean.Exec.E1.BurgersIntervalRelation">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>

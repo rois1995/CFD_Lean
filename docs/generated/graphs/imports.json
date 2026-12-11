@@ -3588,7 +3588,7 @@
     },
     {
       "source": "CFDLean.Exec.E1.IntervalTrajectory",
-      "target": "CFDLean.Exec.E1.IntervalKernel",
+      "target": "CFDLean.Exec.E1.BurgersIntervalRelation",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"

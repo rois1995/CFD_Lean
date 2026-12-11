@@ -373,6 +373,10 @@ C3_E1M_ARCHIVE_REVISION = "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede"
 C3_E1M_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-e1m-archive-bindings.json"
 C3_E1M_ARCHIVED_CONTROL = "benchmarks/E1LimiterReplay.lean"
 C3_REMAINING_1D_SOURCES = {
+    "CFDLean/Exec/E1/IntervalTrajectory.lean":
+        "86cb14c7a6988c65df6bba234837f802cb705fe2b351e686f0865142a60360f8",
+    "CFDLean/Exec/E1/SharedInterval.lean":
+        "2d3bd5ac2eaecae9639694df4b0f6324f1055d4a1527cdac189c2e884ad5decb",
     "CFDLean/Exec/E1/Limiter.lean":
         "57216d6748c4a626c00de80def5dfeaf38b8e234808ee3dd440864f07a69bf6b",
     "CFDLean/Exec/E1/LimiterChecker.lean":

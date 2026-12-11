@@ -1,4 +1,4 @@
-import CFDLean.Exec.E1.IntervalKernel
+import CFDLean.Exec.E1.BurgersIntervalRelation
 import CFDLean.Exec.E1.Propagation
 import CFDLean.Exec.E1.SSPRK3Checker
 
@@ -408,9 +408,9 @@ inductive Method where
   deriving DecidableEq, Repr
 
 def Method.step {σ : Type} [Scalar σ] (method : Method) (dx dt : σ) (old : Array σ) : Array σ :=
-  match method with
-  | .forwardEuler => eulerStepArray dx dt old
-  | .ssprk3 => ssprk3StepArray dx dt old
+  FV1D.Compatibility.uniformBurgersSchedule (match method with
+    | .forwardEuler => .forwardEuler
+    | .ssprk3 => .ssprk3) dx dt old
 
 private def intervalStep (method : Method) (p : Nat) (dx dt : ℚ) (box : Array Dyadic) :
     Except Failure (Array Dyadic) := do
@@ -446,8 +446,8 @@ theorem burgersAdapter_sound (method : Method) (p : Nat) (dx : Float) (x : ℚ) 
           ⟨by simpa using contained.size_eq, fun i h₁ h₂ => by
             simpa [Eval.Fits, Encloses] using contained.cell i (by simpa using h₁) h₂⟩
         cases method
-        · exact euler_encloses hx ht hs success
-        · exact ssprk3_encloses hx ht hs success
+        · exact collect_sound (uniformBurgersFirstOrder_related hx ht hs) success
+        · exact collect_sound (uniformBurgersSSPRK3_related hx ht hs) success
 
 private def checkWidth (method : Method) (dx : Float) : Except Rejection ℚ :=
   match decode dx with

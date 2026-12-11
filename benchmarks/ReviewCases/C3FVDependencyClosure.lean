@@ -240,6 +240,17 @@ run_cmd
     `CFDLean.Exec.FV.Internal.rusanovScalar2DProfile]
 
 run_cmd
+  requireIndependent "Dyadic Burgers checkers and shared enclosure proofs" [
+    `CFDLean.Exec.E1.Interval.Method.step,
+    `CFDLean.Exec.E1.Interval.Method.sharedStep,
+    `CFDLean.Exec.E1.Interval.burgersAdapter_sound,
+    `CFDLean.Exec.E1.Interval.checkDirectBurgers_sound,
+    `CFDLean.Exec.E1.Interval.uniformBurgersFirstOrder_related,
+    `CFDLean.Exec.E1.Interval.uniformBurgersSSPRK3_related] [
+    `CFDLean.Exec.eulerStepArray,
+    `CFDLean.Exec.ssprk3StepArray]
+
+run_cmd
   requireIndependent "Shared E1M limiter certificate and cast" [
     `CFDLean.Exec.E1.E1M.checkSharedLimiterStep,
     `CFDLean.Exec.E1.E1M.checkSharedLimiterStep_sound,

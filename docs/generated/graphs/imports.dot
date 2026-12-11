@@ -511,7 +511,7 @@ digraph {
   "CFDLean.Exec.E1.IntervalQualification" -> "CFDLean.Exec.E1.EulerInterval" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalQualification" -> "CFDLean.Exec.FV.KernelRelation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalQualification" -> "CFDLean.Exec.FV.TableauRelation" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.E1.IntervalTrajectory" -> "CFDLean.Exec.E1.IntervalKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.E1.IntervalTrajectory" -> "CFDLean.Exec.E1.BurgersIntervalRelation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalTrajectory" -> "CFDLean.Exec.E1.Propagation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.IntervalTrajectory" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.E1.Limiter" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Exec", target_layer="Exec"];

@@ -18,6 +18,18 @@ The uniform array API delegates Forward Euler to the shared periodic Burgers spa
 
 The remaining archival step needs live shared statements and independent comparisons before deleting the compatibility names. Until that disposition lands, the native replay and signed challenges continue to exercise them.
 
+## Live dyadic Burgers enclosure proofs
+
+Use the shared uniform Burgers schedule in both the direct checker and its
+exact-reference adapter. Prove the Forward Euler enclosure from the shared
+cell update, then compose it through the two SSPRK3 blends with the accepted
+coefficients. The old enclosure statements keep their signed types during
+this checkpoint as historical references. The
+dependency audit checks the active checkers, adapter soundness and shared
+enclosures for references to the original Forward Euler and SSPRK3 names.
+The existing replay compares the same native words, exact bounds and
+rejection indices against the archived checkers.
+
 ## Accepted statement dispositions
 
 - Preserve the original E0 contracts and human sign-off at their original statement and trusted challenge revisions. Record the archive revisions and original raw type digest per migrated declaration. Keep the existing signed references available from the active catalogue as historical evidence.
