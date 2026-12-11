@@ -2682,7 +2682,7 @@ def c3_uniform_refinement_index(rows):
             "f94880af2ab68676fb34ff3d9a0cc12688bdf36984a0785e51413ab203b402c9"):
         raise ValueError("The live uniform Burgers schedule does not match the reviewed E0-S type")
     source = read_source("specifications/CONTRACTS-C3-uniform-first-order-results.json")
-    if hashlib.sha256(source).hexdigest() != "9c27fdad2a6d42302e23c1bf8d1147778a1037440e185c07c76a0d150ddd08bf":
+    if hashlib.sha256(source).hexdigest() != "9ba935a318545073c9247e97532f18bc26a611a67026b0bb0bbed843bcb8576b":
         raise ValueError("The live uniform Burgers schedule differs from the frozen result binding")
     return catalog_index("C3", json.loads(source))
 

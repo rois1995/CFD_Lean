@@ -5,6 +5,12 @@
       "id": "C3-UNIFORM",
       "declarations": [
         "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        12
       ]
     }
   ]
