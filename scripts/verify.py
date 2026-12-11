@@ -379,10 +379,21 @@ C3_ARITHMETIC_PINS = {
         "223f4f707025432164db6770fe2a86d18101c93966a9c1bbc89e0969dc956f54",
     "CFDLean/Exec/FV1D.lean":
         "139ede09569cc03520bcc2e5661d29565a56dacfeefebee0549130741dac56c2",
+    "CFDLean/Exec/FV1DUnifiedSSP.lean":
+        "3802d1d56516414f2fc347f75589c6df5016fc1555ae8186e1218a1eb8382500",
     "CFDLean/Exec/Kernel.lean":
         "f3e97cf5a27e5a8f104035b3a602ab8f49a0377084625e18293e1a8ec200ebcd",
     "CFDLean/Exec/MusclKernel.lean":
         "8206db3b381877ff48cff4031d931481edb60bfb69532c9b9f14c4ba2b508c33",
+}
+
+
+C3_E0_MOVED_DECLARATIONS = {
+    "CFDLean.Exec.Scalar", "CFDLean.Exec.instScalarFloat",
+    "CFDLean.Exec.Scalar.burgersFlux", "CFDLean.Exec.Scalar.rusanov",
+    "CFDLean.Exec.succ_mod_lt", "CFDLean.Exec.pred_mod_lt",
+    "CFDLean.Exec.axpby", "CFDLean.Exec.run", "CFDLean.Exec.sumArray",
+    "CFDLean.Exec.maxArray", "CFDLean.Exec.minArray", "CFDLean.Exec.totalVariationArray",
 }
 
 
@@ -678,6 +689,14 @@ def check_burgers(milestone, rows, record, contract_text, read=historical_fv_sou
     if (record["independent_acceptance"] == "pending") != bool(pins.get("pending")):
         raise ValueError(f"{milestone} results file and pins disagree on pending acceptance")
     modules = record["modules"]
+    if milestone == "E0":
+        check_c3_arithmetic_split()
+        if C3_E0_MOVED_DECLARATIONS != {name for name, module in modules.items()
+                                       if module == "CFDLean.Exec.Kernel" and name.rsplit(".", 1)[-1]
+                                       not in {"eulerStepArray", "ssprk2StepArray", "ssprk3StepArray"}}:
+            raise ValueError("The E0 arithmetic move differs from its declared scope")
+        modules = {name: "CFDLean.Exec.Arithmetic" if name in C3_E0_MOVED_DECLARATIONS else module
+                   for name, module in modules.items()}
 
     def theorem(name, module):
         row = rows.get(name)
