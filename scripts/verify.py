@@ -4874,10 +4874,52 @@ def check_fp3_run_candidate():
         if (hashlib.sha256(git_blob(freeze["candidate"], path)).hexdigest() != digest
                 or hashlib.sha256(read_source(path)).hexdigest() != digest):
             raise ValueError(f"FP3-RUN source differs from its independent statement freeze: {path}")
-    if (ledger["status"] != "proposed" or
-            ledger["qualification"]["fp3_implementation_revision"] is not None or
-            any(r["declarations"] for r in ledger["results"])):
-        raise ValueError("FP3-RUN candidate cannot publish an accepted binding")
+    acceptance = ledger.get("implementation_acceptance")
+    if acceptance is None:
+        if (ledger["status"] != "proposed" or
+                ledger["qualification"]["fp3_implementation_revision"] is not None or
+                any(r["declarations"] for r in ledger["results"])):
+            raise ValueError("FP3-RUN candidate cannot publish an accepted binding")
+        return
+    check_fp3_run_acceptance(ledger, acceptance)
+    return acceptance
+
+
+def check_fp3_run_acceptance(ledger, acceptance):
+    reviewed = acceptance["reviewed_revision"]
+    qualification = ledger["qualification"]
+    reviewed_ledger = json.loads(git_blob(reviewed, "specifications/CONTRACTS-FP3-run-amendment-results.json"))
+    reviewed_results = [dict(row, declarations=row["planned_declarations"]) for row in reviewed_ledger["results"]]
+    if (ledger["status"] != "implementation accepted"
+            or qualification["fp3_implementation_revision"] != reviewed
+            or ledger["proof_evidence"]["accepted_develop_revision"] != FP3_RUN_SCIENTIFIC_REVISION
+            or ledger["results"] != reviewed_results):
+        raise ValueError("FP3-RUN accepted statements or revisions differ from the qualified scope")
+    tree = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", f"{reviewed}^{{tree}}"], text=True).strip()
+    if acceptance["reviewed_tree"] != tree:
+        raise ValueError("FP3-RUN implementation review names the wrong candidate tree")
+    record = read_source(acceptance["record"])
+    if not all(acceptance[field].encode() in record for field in (
+            "reviewed_revision", "reviewed_tree", "verdict_sha256", "dossier_sha256")):
+        raise ValueError("FP3-RUN implementation review does not match the acceptance record")
+    entry = acceptance["native_replay"]
+    report_bytes = read_source(entry["path"])
+    if hashlib.sha256(report_bytes).hexdigest() != entry["sha256"]:
+        raise ValueError("FP3-RUN native replay differs from the accepted report")
+    report = json.loads(report_bytes)
+    executable = report["fixture_qualification"]
+    if (report["head"] != reviewed or report["tree"] != tree
+            or report["scientific_revision"] != FP3_RUN_SCIENTIFIC_REVISION
+            or executable["scientific_revision"] != FP3_RUN_SCIENTIFIC_REVISION
+            or executable["checker_theorem"] != "CFDLeanFP.BurgersFE.ssprk3_manifest_sound"
+            or executable["method"] != "ssprk3"
+            or executable["executable_sha256"] != report["executable_sha256"]):
+        raise ValueError("FP3-RUN native report names a different executable, scheme or reviewed tree")
+    for path in (FP3_RUN_NATIVE_SELECTOR, ".github/workflows/fp-verification.yml",
+                 "benchmarks/ReviewCases/FP2FECallbackType.lean", "benchmarks/ReviewCases/fp3_arithmetic_controls.py"):
+        if read_source(path) != git_blob(reviewed, path):
+            raise ValueError(f"FP3-RUN native qualification source differs from the reviewed build: {path}")
 
 
 def main(record_raw_types=False):
@@ -4899,7 +4941,7 @@ def main(record_raw_types=False):
     check_c3_arithmetic_split()
     check_fp2_scope()
     check_fp2_run_scope()
-    check_fp3_run_candidate()
+    fp3_acceptance = check_fp3_run_candidate()
     os.chdir(ROOT)
     evidence = ROOT / "evidence"
     evidence.mkdir(exist_ok=True)
@@ -5734,6 +5776,8 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Run-Capture.md",
                                           "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md"))
+    if fp3_acceptance is not None:
+        files.extend(ROOT / path for path in (fp3_acceptance["record"], fp3_acceptance["native_replay"]["path"]))
     files.append(ROOT / "benchmarks/E1TrajectoryReplay.lean")
     files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
