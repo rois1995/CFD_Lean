@@ -98,7 +98,7 @@
       "archived_raw_type_sha256": "a474b30f997f1bfce98bc200a05c804992c5e60335eadf4113bec12de56be849",
       "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidualWithZero_proposition_eq",
       "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidualWithZero_transport",
-      "replacement_raw_type_sha256": null,
+      "replacement_raw_type_sha256": "6a1f8a224169b1502c4fa4b11265d77aa89c440ad1a2636314fe98ead5af00fc",
       "catalog_status": "accepted"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine": {
@@ -107,7 +107,7 @@
       "archived_raw_type_sha256": "22d934cc83205e5039817e48e82965be3ad3b2668b6854b30a183c28078aa1ba",
       "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidualRefine_proposition_eq",
       "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidualRefine_transport",
-      "replacement_raw_type_sha256": null,
+      "replacement_raw_type_sha256": "614dd14c93760bcefb4606d917ddae412268ad1ed094fa1a1fe283cd1884d2ab",
       "catalog_status": "accepted"
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine": {
@@ -116,7 +116,7 @@
       "archived_raw_type_sha256": "aa7c0fe41841e8bd48ce468de36b4fa6a30b49093472ad8b9510507b3dc380b1",
       "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionResidualRefine_proposition_eq",
       "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionResidualRefine_transport",
-      "replacement_raw_type_sha256": null,
+      "replacement_raw_type_sha256": "738741cf6b959dd9bfdcddb5395d315d4d4a8613dd154a0fe8cfe371823c46d2",
       "catalog_status": "accepted"
     },
     "CFDLean.Exec.FV.Periodic2D.advance_eqGeneric": {
@@ -125,7 +125,7 @@
       "archived_raw_type_sha256": "d34f9c3b4357ed40cecfa0d4795ead4497586380b7d9bda350fd923fa2eae5d9",
       "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advanceEqGeneric_proposition_eq",
       "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advanceEqGeneric_transport",
-      "replacement_raw_type_sha256": null,
+      "replacement_raw_type_sha256": "c5d305572b70eb868cdc34521b8d4cee2b170a9efccf0d1776ec38e7eaef258f",
       "catalog_status": "accepted"
     },
     "CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric": {
@@ -134,7 +134,7 @@
       "archived_raw_type_sha256": "54c17cd0a8c5a062fbce5f684c134eebb53502d73f0f6d317876557e72ba79eb",
       "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionAdvanceEqGeneric_proposition_eq",
       "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionAdvanceEqGeneric_transport",
-      "replacement_raw_type_sha256": null,
+      "replacement_raw_type_sha256": "ff7dfd1a69b21e1bdf6b4f7da4328fd2d2888ca31efd266cc47379962b75f372",
       "catalog_status": "not catalogued"
     },
     "CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric": {
@@ -143,7 +143,7 @@
       "archived_raw_type_sha256": "1d6be833f561caf04bdc957336ba9ab9938870fc3e49ce2e2ea29e47c7b46a0e",
       "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersAdvanceEqGeneric_proposition_eq",
       "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersAdvanceEqGeneric_transport",
-      "replacement_raw_type_sha256": null,
+      "replacement_raw_type_sha256": "6a5de31b338105cb4f99c93c4cebe96e1fa3b0fc2af6cd0b98bfbfcc25869d7d",
       "catalog_status": "not catalogued"
     },
     "CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric": {
@@ -152,7 +152,7 @@
       "archived_raw_type_sha256": "a1baff3341612ae9c48061c6b8484b1ce145b86a4b0f998809b610c53756531e",
       "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersAdvanceWithEqGeneric_proposition_eq",
       "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersAdvanceWithEqGeneric_transport",
-      "replacement_raw_type_sha256": null,
+      "replacement_raw_type_sha256": "e5de7c5a7c950da7aed1e152dd07da1f0e664982b8e97a733d4ddd1d10236bdb",
       "catalog_status": "not catalogued"
     }
   },

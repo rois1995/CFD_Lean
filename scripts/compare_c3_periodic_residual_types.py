@@ -45,6 +45,7 @@ def compare(ledger, archived, live):
                 or row["transport"] != binding["baseline_transport"]
                 or digest(row["raw_type"]) != binding["archived_raw_type_sha256"]
                 or row["replacement_raw_type"] != live[name]["raw_type"]
+                or row["replacement_instance_type"] != live[name]["instance_type"]
                 or binding["replacement_raw_type_sha256"] not in (None, replacement)):
             raise ValueError(f"Periodic residual archived or replacement binding differs: {name}")
         verified[name] = replacement

@@ -33,7 +33,8 @@ private def witnessName (suffix : String) : Name :=
 private def retired (name : Name) : Bool :=
   equations.any fun (old, _) => old.isPrefixOf ((privateToUserName? name).getD name)
 
-/-- Keep preexisting private references in the original statement intact. -/
+/-- Unfold the MUSCL empty boundary inside the residual expansions. Other private constants,
+including the stage comparison's original boundary argument, retain their names. -/
 private partial def substitute (env : Environment) (insideExpansion : Bool) (expr : Expr) : Expr :=
   expr.replace fun term =>
     match term.getAppFn with
@@ -50,9 +51,10 @@ private partial def substitute (env : Environment) (insideExpansion : Bool) (exp
       else none
     | _ => none
 
-private def rawType (expr : Expr) : CommandElabM String :=
+private def rawType (expr : Expr) (explicitArgs : Bool := false) : CommandElabM String :=
   liftTermElabM <| withOptions (fun opts =>
-    (opts.setBool `pp.notation false).setBool `pp.coercions false) do
+    let opts := (opts.setBool `pp.notation false).setBool `pp.coercions false
+    if explicitArgs then (opts.setBool `pp.explicit true).setBool `pp.fullNames true else opts) do
       return toString (← PrettyPrinter.ppExpr expr)
 
 private def expressionAxioms (expr : Expr) : CommandElabM (List Name) := do
@@ -100,7 +102,8 @@ run_cmd do
       | throwError "Missing periodic refinement {name}"
     let raw ← rawType info.type
     if !archived || label.isEmpty then
-      logRecord [("name", toJson name.toString), ("raw_type", toJson raw)]
+      logRecord [("name", toJson name.toString), ("raw_type", toJson raw),
+        ("instance_type", toJson (← rawType info.type true))]
     else
       let replacement := substitute env false info.type
       if replacement == info.type || replacement.getUsedConstants.toList.any retired then
@@ -128,6 +131,7 @@ run_cmd do
         ("name", toJson name.toString), ("raw_type", toJson raw),
         ("equality", toJson equality.toString), ("transport", toJson transport.toString),
         ("replacement_raw_type", toJson (← rawType checked.type)),
+        ("replacement_instance_type", toJson (← rawType checked.type true)),
         ("original_axioms", toJson (originalAxioms.map Name.toString)),
         ("replacement_axioms", toJson (replacementAxioms.map Name.toString)),
         ("equality_axioms", toJson (equalityAxioms.toList.mergeSort Name.lt |>.map Name.toString)),

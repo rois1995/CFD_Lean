@@ -132,6 +132,10 @@ private def retiredPeriodicResiduals : List Name :=
 
 run_cmd do
   let env ← getEnv
+  for name in [`CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior.eq_1,
+      `CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual.eq_1] do
+    if env.contains name then
+      throwError "Retired periodic residual equation {name} in the active package"
   let leftover := env.constants.fold (fun found name _ =>
     let userName := (privateToUserName? name).getD name
     if retiredPeriodicResiduals.any (·.isPrefixOf userName) then some name else found)

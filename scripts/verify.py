@@ -1576,7 +1576,8 @@ C3_PERIODIC_RESIDUAL_BASE = "1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9"
 C3_PERIODIC_RESIDUAL_FREEZE = "34fcf839a4e5e70018e0bdbba10406a0d55d8a1b"
 C3_PERIODIC_RESIDUAL_LEDGER = "specifications/CONTRACTS-C3-periodic-residual-retirement-results.json"
 C3_PERIODIC_RESIDUAL_CLOSURE = "benchmarks/ReviewCases/C3FVDependencyClosure.lean"
-C3_PERIODIC_RESIDUAL_CLOSURE_SHA256 = "fe2078ccf1f731d89749f006e9a5f482e8f49623fa284741d2e81ef0cfc3cf10"
+C3_PERIODIC_RESIDUAL_ARCHIVE_CLOSURE_SHA256 = "7ff03943abefebf4fdf1c72faf44336cc286153a4f54c4b673be856b4c49aefe"
+C3_PERIODIC_RESIDUAL_CLOSURE_SHA256 = "c3b70fcdf78f185f9b855852a4d6786537a3a9d23c01fc1aa942c46456ae454e"
 
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
@@ -1617,9 +1618,11 @@ def c3_periodic_residual_ledger():
 
 def c3_pre_periodic_residual_retirement(path, active, bindings):
     if path == C3_PERIODIC_RESIDUAL_CLOSURE:
-        if hashlib.sha256(active).hexdigest() != C3_PERIODIC_RESIDUAL_CLOSURE_SHA256:
+        archived = git_blob(C3_PERIODIC_RESIDUAL_BASE, path)
+        if (hashlib.sha256(active).hexdigest() != C3_PERIODIC_RESIDUAL_CLOSURE_SHA256
+                or hashlib.sha256(archived).hexdigest() != C3_PERIODIC_RESIDUAL_ARCHIVE_CLOSURE_SHA256):
             raise ValueError(f"Periodic residual dependency control differs from its fixed source: {path}")
-        return git_blob(C3_PERIODIC_RESIDUAL_BASE, path)
+        return archived
     if path not in bindings:
         return active
     binding = bindings[path]
@@ -3502,6 +3505,18 @@ def c3_historical_types():
     generic_types = json.loads(git_blob(generic["archive"]["revision"], RAW_TYPES))["theorems"]
     for name in generic["bindings"]:
         types[name] = generic_types[name]
+    residual = c3_periodic_residual_ledger()
+    original_residual = json.loads(git_blob(C3_PERIODIC_RESIDUAL_BASE, RAW_TYPES))["theorems"]
+    residual_catalog = {name for name, binding in residual["statement_bindings"].items()
+                        if binding["catalog_status"] == "accepted"}
+    if residual["statement_bindings"].keys() & original_residual.keys() != residual_catalog:
+        raise ValueError("Periodic residual archive differs from the frozen catalog scope")
+    for name in residual_catalog:
+        entry = original_residual[name]
+        if hashlib.sha256(entry["raw_type"].encode()).hexdigest() != (
+                residual["statement_bindings"][name]["archived_raw_type_sha256"]):
+            raise ValueError(f"Periodic residual raw type differs from its historical binding: {name}")
+        types[name] = entry
     historical = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
     for entry in c3_archive_results()["archived_bindings"]:
         name = entry["declaration"]
@@ -3696,6 +3711,33 @@ def retire_c3_periodic_catalog_entries(indices):
 def trusted_theorem(row):
     return (row["kind"] == "theorem" and row["root"] and not row["unsafe"]
             and row["raw_type"] is not None and set(row["axioms"]) <= ALLOWED)
+
+
+def check_c3_periodic_residual_types(rows):
+    ledger = c3_periodic_residual_ledger()
+    original = json.loads(git_blob(C3_PERIODIC_RESIDUAL_BASE, "evidence/verification.json"))["declarations"]
+    retired = tuple(ledger["retired"])
+    if remaining := set(retired) & rows.keys():
+        raise ValueError(f"Retired periodic residual declarations remain active: {sorted(remaining)}")
+    if any(name.startswith(tuple(old + "." for old in retired)) for name in rows):
+        raise ValueError("A generated periodic residual declaration remains active")
+    archived_rows = {}
+    for name, binding in ledger["statement_bindings"].items():
+        archived = original[name]
+        live = rows[name]
+        if (not trusted_theorem(archived)
+                or hashlib.sha256(archived["raw_type"].encode()).hexdigest() != binding["archived_raw_type_sha256"]
+                or not trusted_theorem(live)
+                or hashlib.sha256(live["raw_type"].encode()).hexdigest() != binding["replacement_raw_type_sha256"]):
+            raise ValueError(f"Periodic residual type differs from its archive binding: {name}")
+        archived_rows[name] = archived
+    unchanged = next(claim["statement_unchanged"] for claim in ledger["results"]
+                     if claim["id"] == "C3-PER-RESIDUAL-REFINE")
+    for name, digest in unchanged.items():
+        live = rows[name]
+        if not trusted_theorem(live) or hashlib.sha256(live["raw_type"].encode()).hexdigest() != digest:
+            raise ValueError(f"Periodic residual retirement changed an indexed FE type: {name}")
+    return archived_rows
 
 
 def check_c3_burgers_checker_bindings(rows):
@@ -4677,6 +4719,10 @@ def main(record_raw_types=False):
     rows = parse_axioms(result.stdout)
     check_c3_burgers_checker_bindings(rows)
     archived_periodic_rows = check_c3_periodic_stage_dispositions(rows)
+    archived_residual_rows = check_c3_periodic_residual_types(rows)
+    if archived_periodic_rows.keys() & archived_residual_rows.keys():
+        raise ValueError("Periodic stage and residual archive bindings overlap")
+    archived_periodic_rows.update(archived_residual_rows)
     c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
     c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"
     c4_acceptance = "reviews/CONTRACTS/C4-Acceptance.md"
@@ -5414,7 +5460,9 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
     files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
-    files.append(ROOT / ".github/workflows/c3-periodic-stage-archive.yml")
+    files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",
+        "benchmarks/C3PeriodicResidualArchive.lean", "reviews/CONTRACTS/C3-Periodic-Residual-Freeze.md",
+        "reviews/MD-BURGERS-2D/C3-Residual-Amendment.md"))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
