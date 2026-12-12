@@ -123,7 +123,7 @@ theorem burgersForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ)
   let grid := realMesh h s
   let topology := generatedTopology N (fun n => (n : ℝ)) s
   let seam := realSeam h s
-  let model := burgersModel
+  let model := burgersModel (α := ℝ)
   let reconstruction := reconstruct grid topology seam mode 1
   let faces := Fixed2D.faceArrays grid topology burgersTransfer
     (stageTraces grid topology seam model reconstruction u) (Vector.ofFn Fin.elim0)

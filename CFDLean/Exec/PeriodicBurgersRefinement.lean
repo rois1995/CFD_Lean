@@ -48,7 +48,7 @@ theorem traces_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N *
   let m := FV.Indexed2D.mesh g t
   let r := FV.Reconstruction2D.reconstruct g t z mode 1
   let M := FV.Periodic2D.burgersModel (α := ℝ)
-  let A := FV.Periodic2D.advectionModel (0, 0)
+  let A := FV.Periodic2D.advectionModel (α := ℝ) (0, 0)
   have readTrace (model : FV.Model ℝ (Area ℝ) ℝ) (hMap : model.variableMap = none)
       (hValid : model.testAdmissible = fun _ => true) (i : m.Incidence) :
       FV.Periodic2D.stageTraces g t z model r u i = r u.get (m.incidentCell i) i :=
@@ -117,7 +117,7 @@ theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ)
   let g := realMesh h s
   let t := FV.Periodic2D.generatedTopology N (fun n => (n : ℝ)) s
   let z := realSeam h s
-  let M := FV.Periodic2D.burgersModel
+  let M := FV.Periodic2D.burgersModel (α := ℝ)
   let fs := (FV.Fixed2D.faceArrays g t FV.Periodic2D.burgersTransfer
     (FV.Periodic2D.stageTraces g t z M (FV.Reconstruction2D.reconstruct g t z mode 1) u)
     (Vector.ofFn Fin.elim0)).1

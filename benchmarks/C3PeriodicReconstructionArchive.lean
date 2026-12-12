@@ -35,7 +35,6 @@ private theorem sharedScatter_eq_archive {N : Nat} (g : PeriodicMUSCL.Grid ℝ N
     | inl f => rfl
     | inr f => exact f.elim0
   change FV.scatter (m := m) model index flux cell = (Mesh2D.scatter g inside exterior)[cell]
-  set_option pp.all true in
   change (FV.scatterSlots (m := m) model index flux).toArray[cell.val]'(by simp [m]) = _
   exact getElem_congr_coll arrays
 
