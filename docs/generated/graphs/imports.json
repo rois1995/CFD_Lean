@@ -2234,6 +2234,20 @@
       "path": "CFDLean/Verification/BurgersE0Challenge.lean"
     },
     {
+      "id": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "label": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/BurgersE0SharedChallenge.lean"
+    },
+    {
+      "id": "CFDLean.Verification.BurgersE0SharedVerify",
+      "label": "CFDLean.Verification.BurgersE0SharedVerify",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "layer": "Verification",
+      "path": "CFDLean/Verification/BurgersE0SharedVerify.lean"
+    },
+    {
       "id": "CFDLean.Verification.BurgersE0Verify",
       "label": "CFDLean.Verification.BurgersE0Verify",
       "module": "CFDLean.Verification.BurgersE0Verify",
@@ -2589,6 +2603,13 @@
       "module": "Challenges.BurgersE0",
       "layer": "Verification",
       "path": "Challenges/BurgersE0.lean"
+    },
+    {
+      "id": "Challenges.BurgersE0Shared",
+      "label": "Challenges.BurgersE0Shared",
+      "module": "Challenges.BurgersE0Shared",
+      "layer": "Verification",
+      "path": "Challenges/BurgersE0Shared.lean"
     },
     {
       "id": "Challenges.BurgersE0b",
@@ -7633,6 +7654,48 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "target": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "target": "CFDLean.Verification.BurgersE0Challenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "CFDLean.Verification.BurgersE0SharedVerify",
+      "target": "CFDLean.Exec.FV1DUnifiedSSP",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Verification.BurgersE0SharedVerify",
+      "target": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "CFDLean.Verification.BurgersE0SharedVerify",
+      "target": "CFDLean.Verification.BurgersE0Verify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "CFDLean.Verification.BurgersE0SharedVerify",
+      "target": "CFDLean.Verification.ContractsBurgersUniform",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "CFDLean.Verification.BurgersE0Verify",
       "target": "CFDLean.Exec.Refinement",
       "kind": "import",
@@ -9740,6 +9803,13 @@
       "target_layer": "Verification"
     },
     {
+      "source": "Challenges.BurgersE0Shared",
+      "target": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
       "source": "Challenges.BurgersE0b",
       "target": "CFDLean.Verification.BurgersE0bChallenge",
       "kind": "import",
@@ -10162,6 +10232,13 @@
     {
       "source": "KernelAudit",
       "target": "CFDLean.Verification.BurgersB4Verify",
+      "kind": "import",
+      "source_layer": "Verification",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "KernelAudit",
+      "target": "CFDLean.Verification.BurgersE0SharedVerify",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"
@@ -10669,6 +10746,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "CFDLean.Verification.BurgersE0SharedVerify",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Verification"
     },
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",

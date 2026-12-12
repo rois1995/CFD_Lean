@@ -318,6 +318,8 @@ digraph {
   "CFDLean.Verification.BurgersB4Challenge" [label="CFDLean.Verification.BurgersB4Challenge", layer="Verification", module="CFDLean.Verification.BurgersB4Challenge", path="CFDLean/Verification/BurgersB4Challenge.lean"];
   "CFDLean.Verification.BurgersB4Verify" [label="CFDLean.Verification.BurgersB4Verify", layer="Verification", module="CFDLean.Verification.BurgersB4Verify", path="CFDLean/Verification/BurgersB4Verify.lean"];
   "CFDLean.Verification.BurgersE0Challenge" [label="CFDLean.Verification.BurgersE0Challenge", layer="Verification", module="CFDLean.Verification.BurgersE0Challenge", path="CFDLean/Verification/BurgersE0Challenge.lean"];
+  "CFDLean.Verification.BurgersE0SharedChallenge" [label="CFDLean.Verification.BurgersE0SharedChallenge", layer="Verification", module="CFDLean.Verification.BurgersE0SharedChallenge", path="CFDLean/Verification/BurgersE0SharedChallenge.lean"];
+  "CFDLean.Verification.BurgersE0SharedVerify" [label="CFDLean.Verification.BurgersE0SharedVerify", layer="Verification", module="CFDLean.Verification.BurgersE0SharedVerify", path="CFDLean/Verification/BurgersE0SharedVerify.lean"];
   "CFDLean.Verification.BurgersE0Verify" [label="CFDLean.Verification.BurgersE0Verify", layer="Verification", module="CFDLean.Verification.BurgersE0Verify", path="CFDLean/Verification/BurgersE0Verify.lean"];
   "CFDLean.Verification.BurgersE0bChallenge" [label="CFDLean.Verification.BurgersE0bChallenge", layer="Verification", module="CFDLean.Verification.BurgersE0bChallenge", path="CFDLean/Verification/BurgersE0bChallenge.lean"];
   "CFDLean.Verification.BurgersE0bVerify" [label="CFDLean.Verification.BurgersE0bVerify", layer="Verification", module="CFDLean.Verification.BurgersE0bVerify", path="CFDLean/Verification/BurgersE0bVerify.lean"];
@@ -369,6 +371,7 @@ digraph {
   "Challenges.BurgersB3b" [label="Challenges.BurgersB3b", layer="Verification", module="Challenges.BurgersB3b", path="Challenges/BurgersB3b.lean"];
   "Challenges.BurgersB4" [label="Challenges.BurgersB4", layer="Verification", module="Challenges.BurgersB4", path="Challenges/BurgersB4.lean"];
   "Challenges.BurgersE0" [label="Challenges.BurgersE0", layer="Verification", module="Challenges.BurgersE0", path="Challenges/BurgersE0.lean"];
+  "Challenges.BurgersE0Shared" [label="Challenges.BurgersE0Shared", layer="Verification", module="Challenges.BurgersE0Shared", path="Challenges/BurgersE0Shared.lean"];
   "Challenges.BurgersE0b" [label="Challenges.BurgersE0b", layer="Verification", module="Challenges.BurgersE0b", path="Challenges/BurgersE0b.lean"];
   "Challenges.BurgersE0c" [label="Challenges.BurgersE0c", layer="Verification", module="Challenges.BurgersE0c", path="Challenges/BurgersE0c.lean"];
   "Challenges.FV1DNonuniform" [label="Challenges.FV1DNonuniform", layer="Verification", module="Challenges.FV1DNonuniform", path="Challenges/FV1DNonuniform.lean"];
@@ -1089,6 +1092,12 @@ digraph {
   "CFDLean.Verification.BurgersB4Verify" -> "CFDLean.Verification.BurgersB4Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.BurgersE0Challenge" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0Challenge" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.BurgersE0SharedChallenge" -> "CFDLean.Exec.FV.Instances.BurgersPeriodic" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.BurgersE0SharedChallenge" -> "CFDLean.Verification.BurgersE0Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "CFDLean.Verification.BurgersE0SharedVerify" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.BurgersE0SharedVerify" -> "CFDLean.Verification.BurgersE0SharedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "CFDLean.Verification.BurgersE0SharedVerify" -> "CFDLean.Verification.BurgersE0Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "CFDLean.Verification.BurgersE0SharedVerify" -> "CFDLean.Verification.ContractsBurgersUniform" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.BurgersE0Verify" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0Verify" -> "CFDLean.Verification.BurgersE0Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.BurgersE0bChallenge" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Verification", target_layer="Exec"];
@@ -1390,6 +1399,7 @@ digraph {
   "Challenges.BurgersB3b" -> "CFDLean.Verification.BurgersB3bChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.BurgersB4" -> "CFDLean.Verification.BurgersB4Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.BurgersE0" -> "CFDLean.Verification.BurgersE0Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "Challenges.BurgersE0Shared" -> "CFDLean.Verification.BurgersE0SharedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.BurgersE0b" -> "CFDLean.Verification.BurgersE0bChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.BurgersE0c" -> "CFDLean.Verification.BurgersE0cChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.FV1DNonuniform" -> "CFDLean.Verification.FV1DNonuniformChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
@@ -1451,6 +1461,7 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.BurgersB3Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersB3bVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersB4Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "KernelAudit" -> "CFDLean.Verification.BurgersE0SharedVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersE0Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersE0bVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersE0cVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
@@ -1523,6 +1534,7 @@ digraph {
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.IndexedBalance" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.ShadowEvidence" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Verification.BurgersE0SharedVerify" [kind="import", source_layer="Benchmarks", target_layer="Verification"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Verification.ContractsBurgersUniform" [kind="import", source_layer="Benchmarks", target_layer="Verification"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "FV1DUnifiedDriver" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "FV2Main" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];

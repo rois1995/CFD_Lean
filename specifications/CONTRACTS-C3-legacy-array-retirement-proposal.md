@@ -69,6 +69,48 @@ proofs for references to the array aliases and dispatch lemma. The
 existing signed types and the original proof sources remain bound to their
 respective revisions.
 
+## Checker retirement review
+
+The independent cumulative review of [#302](https://github.com/rois1995/CFD_Lean/pull/302),
+[#303](https://github.com/rois1995/CFD_Lean/pull/303),
+[#304](https://github.com/rois1995/CFD_Lean/pull/304) and
+[#305](https://github.com/rois1995/CFD_Lean/pull/305) accepted the following
+at integrated revision `f6ca49a5f89c460f4650817542b814f0262d496c`.
+
+- The shared scalar extraction preserves the interval comparison before retirement.
+- Five original dyadic declarations remain reproducible in the pinned archive.
+  Three have live successors. Two comparison theorems remain in the archive
+  where both sides can be compiled. The Euler audit permits only the four
+  exactly pinned closure rows affected by relocating the scalar helpers.
+- The three original one-step E1 declarations and their compiled replay remain
+  reproducible in the pinned archive. The live checker and per-cell guarantee
+  preserve the hypotheses and pass the pinned word and rejection controls.
+- The three shared Burgers proof consumers are independent of the array aliases
+  and old dispatch lemma. Their signed types and the executable bodies are unchanged.
+
+The [final CI](https://github.com/rois1995/CFD_Lean/actions/runs/48889298716)
+qualifies the matching merge tree. Its linked
+[archive replay](https://github.com/rois1995/CFD_Lean/actions/runs/48889298615/artifacts/16579492179)
+matches all six groups of frozen observations. The live
+`eulerStepArray_eqGeneric` witness still supports remaining references to the
+old uniform array entry point until their own retirement.
+
+## Uniform independent verification and dispatch
+
+Verify the shared Burgers Forward Euler and SSPRK3 steps and the SSPRK3
+prefix results against the original independent E0 Rusanov map. Use the same
+decoded data, CFL, array representation and diagnostic definitions. The
+six new comparator goals match the six original E0 obligations by definitional
+equality while the original names are still present. The original signed
+challenge still runs under its accepted comparator. The active dependency
+audit checks the new bridge from the independent challenge through the shared
+schedule.
+
+The shared U-I dispatch proof covers every case of the original selector
+table. Its uniform first-order cases use the shared schedule. The graded,
+MUSCL and WENO cases retain their existing selectors and expressions. Qualify
+this proof before changing the displayed exact-real dispatch witness.
+
 ## Accepted statement dispositions
 
 - Preserve the original E0 contracts and human sign-off at their original statement and trusted challenge revisions. Record the archive revisions and original raw type digest per migrated declaration. Keep the existing signed references available from the active catalogue as historical evidence.
