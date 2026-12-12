@@ -151,9 +151,6 @@ run_cmd do
     `CFDLean.Exec.FV.Periodic2D.step,
     `CFDLean.Exec.FV.Periodic2D.burgersRadius,
     `CFDLean.Exec.FV.Periodic2D.advance_eqGeneric,
-    `CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric,
-    `CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric,
-    `CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric,
     `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines,
     `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines,
     `CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero,
@@ -187,6 +184,59 @@ run_cmd do
     `CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_cellRates,
     `CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric,
     `CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric] retiredPeriodicRates
+
+private def retiredPeriodicReconstruction : List Name :=
+  [`CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.noBoundary,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers,
+    `CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric,
+    `CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric,
+    `CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy,
+    `CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy,
+    `CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.flux_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.transfers_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric]
+
+run_cmd do
+  let env ← getEnv
+  let leftover := env.constants.fold (fun found name _ =>
+    let userName := (privateToUserName? name).getD name
+    if retiredPeriodicReconstruction.any (·.isPrefixOf userName) then some name else found)
+    (none : Option Name)
+  if let some name := leftover then
+    throwError "Retired periodic reconstruction or transfer declaration {name} in the active package"
+  requireIndependent "Periodic driver, shared reconstruction and real transfer refinements" [
+    `FV2Driver.burgersPhysics,
+    `FV2Driver.periodicPhysics,
+    mkPrivateNameCore `FV2Main `periodicRun,
+    `CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_cellRates,
+    `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines,
+    `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines,
+    `CFDLean.Exec.FV.Reconstruction2D.reconstruct_interior,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients_refine,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors_refine,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers_refine,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero] retiredPeriodicReconstruction
 
 private def retiredGenericFV1D : List Name :=
   [`CFDLean.Exec.FV1D.face, `CFDLean.Exec.FV1D.firstOrderArray, `CFDLean.Exec.FV1D.stepArray]
@@ -235,7 +285,7 @@ run_cmd
 
 run_cmd
   requireIndependent "Periodic Burgers transfer and driver" [
-    `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux, `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines,
+    `CFDLean.Exec.FV.Instances.burgersDiagonalTransfer, `CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines,
     `CFDLean.Exec.FV.Instances.burgersDiagonal_eq_model, `FV2Driver.burgersPhysics] [
     `CFDLean.Exec.FV1D.burgers]
 
@@ -420,10 +470,7 @@ run_cmd
 run_cmd
   requireIndependent "Shared periodic 2D FE refinements and SSP successors" [
     `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines,
-    `CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric,
     `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines,
-    `CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric,
-    `CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric,
     `CFDLean.Exec.FV.Periodic2D.blendVectors_get,
     `CFDLean.Exec.FV.Periodic2D.advectionSSP_refines,
     `CFDLean.Exec.FV.Periodic2D.burgersSSP_refines] [

@@ -25,7 +25,6 @@ def burgersModel : Model α (Area α) α := Instances.burgersDiagonal
 def burgersTransfer : NumericalTransfer (Area α) α :=
   Instances.burgersDiagonalTransfer
 
-theorem flux_eqGeneric : Mesh2D.PeriodicBurgers.flux = (burgersTransfer (α := α)) := rfl
 
 /-- The nonwrapped vertex coordinates of the indexed periodic cells and owner faces. -/
 def generatedTopology (N : Nat) (embed : Nat → α) (shear : α) :
@@ -146,57 +145,12 @@ def step (model : Model α (Area α) α)
     (fun traces => Fixed2D.faceArrays grid topology transfer traces noBoundary)
   Fixed2D.advanceFromTransfers grid topology model one dt u inside outside
 
-variable [LT α] [DecidableLT α]
-
-theorem transfers_eqGeneric (model : Model α (Area α) α) (hMap : model.variableMap = none)
-    (hValid : model.testAdmissible = fun _ => true) (transfer : NumericalTransfer (Area α) α)
-    (mode : Mode) (one : α) (u : Values α (N * N)) :
-    (Fixed2D.faceArrays grid topology transfer
-      (stageTraces grid topology seam model (reconstruct grid topology seam mode one) u) noBoundary).1 =
-      Vector.ofFn (fun f =>
-        let pair := (Mesh2D.PeriodicMUSCL.traces mode one grid seam u)[f]
-        transfer grid.interior[f].area pair.1 pair.2) := by
-  apply Vector.ext
-  intro i hi
-  let f : Fin (2 * (N * N)) := ⟨i, hi⟩
-  let m := Indexed2D.mesh grid topology
-  let traces := stageTraces grid topology seam model (reconstruct grid topology seam mode one) u
-  let pair := facePair (m := m) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) () traces (.inl f)
-  let legacy := (Mesh2D.PeriodicMUSCL.traces mode one grid seam u)[f]
-  simp only [Fixed2D.faceArrays, Vector.getElem_ofFn]
-  change transfer grid.interior[f].area pair.1 pair.2 = transfer grid.interior[f].area legacy.1 legacy.2
-  have same : pair = legacy := Reconstruction2D.traces_eqGeneric grid topology seam mode one
-    model hMap hValid u f
-  rw [same]
-
-omit [LT α] [DecidableLT α] in
-theorem tracesWith_eqGeneric (model : Model α (Area α) α) (hMap : model.variableMap = none)
-    (hValid : model.testAdmissible = fun _ => true) (factors u : Values α (N * N))
-    (f : Fin (2 * (N * N))) :
-    let m := Indexed2D.mesh grid topology
-    let traces := stageTraces grid topology seam model (supplied grid topology seam factors.get) u
-    facePair (m := m) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) () traces (.inl f) =
-      (Mesh2D.PeriodicBurgers.tracesWith grid seam factors u)[f] := by
-  let m := Indexed2D.mesh grid topology
-  let r := supplied grid topology seam factors.get
-  let traces := stageTraces grid topology seam model r u
-  let legacy := (Mesh2D.PeriodicBurgers.tracesWith grid seam factors u)[f]
-  have side (s : Bool) : traces (.inl (f, s)) = if s then legacy.2 else legacy.1 := by
-    exact (lift_scalar (m := m) model r (stencilCells seam) (Indexed2D.cellIndex grid topology)
-      (Indexed2D.incidenceIndex grid topology) u.get (.inl (f, s)) hMap hValid).trans
-      (Reconstruction2D.supplied_eq_legacy grid topology seam factors u f s)
-  change (traces (.inl (f, false)), traces (.inl (f, true))) = legacy
-  rw [side false, side true]
-  rfl
-
-
-omit [Scalar α] [LT α] [DecidableLT α] in
+omit [Scalar α] in
 private theorem emptyBoundary (u : Values α 0) : u = noBoundary := by
   apply Vector.ext
   intro i hi
   omega
 
-omit [LT α] [DecidableLT α] in
 theorem advance_eqGeneric (model : Model α (Area α) α)
     (hZero : model.zero = 0) (hAdd : model.add = (· + ·)) (hSub : model.sub = (· - ·))
     (reconstruction : ScalarReconstruction (Indexed2D.mesh grid topology))
@@ -216,75 +170,11 @@ theorem advance_eqGeneric (model : Model α (Area α) α)
     rw [Fixed2D.advance_eqGeneric grid topology model hZero hAdd hSub, emptyBoundary outside]
     rfl
 
-variable [LE α] [DecidableLE α]
-
-/-- The selected transfer assembly supplies the same ordered residual to the shared update. -/
-theorem advectionAdvance_eqGeneric (mode : Mode) (one : α) (velocity : Area α)
-    (dt : α) (u : Values α (N * N)) :
-    step grid topology seam (advectionModel velocity) (reconstruct grid topology seam mode one)
-      (upwind (Mesh2D.PeriodicMUSCL.dotPair velocity)) one dt u =
-      Mesh2D.advance grid (· * ·) dt u
-        (@Mesh2D.scatter α α _ _ 0 grid Scalar.toZero Scalar.toAdd Scalar.toSub
-          (Mesh2D.PeriodicMUSCL.transfers mode one grid seam velocity u) (Vector.ofFn Fin.elim0)) := by
-  rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
-    transfers_eqGeneric grid topology seam _ rfl rfl]
-  cases mode
-  case first =>
-    simp only [Mesh2D.PeriodicMUSCL.transfers, Mesh2D.transfers, Vector.eq_empty]
-    congr 2
-    apply Vector.ext
-    intro i hi
-    simp only [Vector.getElem_ofFn, Mesh2D.PeriodicMUSCL.traces, Fin.getElem_fin]
-    rfl
-  case musclNone => rfl
-  case musclBJ => rfl
-
-omit [LE α] [DecidableLE α] in
-theorem burgersAdvance_eqGeneric (mode : Mode) (one dt : α) (u : Values α (N * N)) :
-    step grid topology seam burgersModel (reconstruct grid topology seam mode one)
-      burgersTransfer one dt u =
-      Mesh2D.advance grid (· * ·) dt u
-        (@Mesh2D.scatter α α _ _ 0 grid Scalar.toZero Scalar.toAdd Scalar.toSub
-          (Mesh2D.PeriodicBurgers.transfers mode one grid seam u) (Vector.ofFn Fin.elim0)) := by
-  rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
-    transfers_eqGeneric grid topology seam _ rfl rfl]
-  rfl
-
-omit [LT α] [DecidableLT α] [LE α] [DecidableLE α] in
-theorem burgersTransfersWith_eqGeneric (factors u : Values α (N * N)) :
-    (Fixed2D.faceArrays grid topology burgersTransfer
-      (stageTraces grid topology seam burgersModel (supplied grid topology seam factors.get) u)
-      noBoundary).1 = Mesh2D.PeriodicBurgers.transfersWith grid seam factors u := by
-  apply Vector.ext
-  intro i hi
-  let f : Fin (2 * (N * N)) := ⟨i, hi⟩
-  let m := Indexed2D.mesh grid topology
-  let traces := stageTraces grid topology seam burgersModel (supplied grid topology seam factors.get) u
-  let pair := facePair (m := m) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) () traces (.inl f)
-  let legacy := (Mesh2D.PeriodicBurgers.tracesWith grid seam factors u)[f]
-  simp only [Fixed2D.faceArrays, Mesh2D.PeriodicBurgers.transfersWith,
-    Mesh2D.PeriodicBurgers.transfersFrom, Vector.getElem_ofFn]
-  change burgersTransfer grid.interior[f].area pair.1 pair.2 =
-    Mesh2D.PeriodicBurgers.flux grid.interior[f].area legacy.1 legacy.2
-  rw [show pair = legacy from tracesWith_eqGeneric grid topology seam burgersModel rfl rfl factors u f]
-  rfl
-
-omit [LT α] [DecidableLT α] [LE α] [DecidableLE α] in
-theorem burgersAdvanceWith_eqGeneric (one dt : α) (factors u : Values α (N * N)) :
-    step grid topology seam burgersModel (supplied grid topology seam factors.get) burgersTransfer one dt u =
-      Mesh2D.advance grid (· * ·) dt u
-        (@Mesh2D.scatter α α _ _ 0 grid Scalar.toZero Scalar.toAdd Scalar.toSub
-          (Mesh2D.PeriodicBurgers.transfersWith grid seam factors u) (Vector.ofFn Fin.elim0)) := by
-  rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
-    burgersTransfersWith_eqGeneric grid topology seam]
-  rfl
-
 /-- Materialize the shared linear combination at the indexed cells. -/
 def blendVectors (model : Model α (Area α) α) (a : α) (u : Values α (N * N))
     (b : α) (v : Values α (N * N)) : Values α (N * N) :=
   Vector.ofFn (FV.blend (m := Indexed2D.mesh grid topology) model a u.get b v.get)
 
-omit [LT α] [DecidableLT α] [LE α] [DecidableLE α] in
 theorem blendVectors_get (model : Model α (Area α) α)
     (hAdd : model.add = (· + ·)) (hScale : model.scale = (· * ·)) (a : α) (u : Values α (N * N))
     (b : α) (v : Values α (N * N)) (i : Fin (N * N)) :

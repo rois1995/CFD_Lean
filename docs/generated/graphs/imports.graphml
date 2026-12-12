@@ -2336,6 +2336,18 @@
       <data key="node_module">benchmarks.C3PeriodicRateTypes</data>
       <data key="node_path">benchmarks/C3PeriodicRateTypes.lean</data>
     </node>
+    <node id="benchmarks.C3PeriodicReconstructionArchive">
+      <data key="node_label">benchmarks.C3PeriodicReconstructionArchive</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.C3PeriodicReconstructionArchive</data>
+      <data key="node_path">benchmarks/C3PeriodicReconstructionArchive.lean</data>
+    </node>
+    <node id="benchmarks.C3PeriodicReconstructionTypes">
+      <data key="node_label">benchmarks.C3PeriodicReconstructionTypes</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.C3PeriodicReconstructionTypes</data>
+      <data key="node_path">benchmarks/C3PeriodicReconstructionTypes.lean</data>
+    </node>
     <node id="benchmarks.C3PeriodicResidualArchive">
       <data key="node_label">benchmarks.C3PeriodicResidualArchive</data>
       <data key="node_layer">Benchmarks</data>
@@ -4048,6 +4060,11 @@
       <data key="edge_target_layer">Physics</data>
     </edge>
     <edge source="CFDLean.Exec.PeriodicMUSCL" target="CFDLean.Exec.PeriodicMeshSeam">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.PeriodicMUSCLRefinement" target="CFDLean.Exec.FV.Periodic2DCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -7903,6 +7920,21 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.C3PeriodicRateTypes" target="CFDLean.Exec.FV.Periodic2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicReconstructionArchive" target="CFDLean.Exec.FV.Indexed2DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicReconstructionTypes" target="CFDLean.Exec.FV.Indexed2DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicReconstructionTypes" target="CFDLean.Exec.FV.Periodic2DAdvectionRate">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

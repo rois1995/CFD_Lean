@@ -5,7 +5,7 @@ namespace ReviewCases.PeriodicBurgers
 
 open CFDLean.Exec
 open CFDLean.Exec.Mesh2D (Area Values)
-open CFDLean.Exec.Mesh2D.PeriodicBurgers
+open CFDLean.Exec.Mesh2D.PeriodicBurgers (dissipation)
 
 local instance : Scalar Rat where
   abs x := if x < 0 then -x else x
@@ -32,6 +32,7 @@ private def checkSeams : IO Unit := do
   for (shear, expected) in cases do
     let mesh := (grid shear).mesh
     let (x, y) := mesh.interior[3].area
+    let flux := FV.Periodic2D.burgersTransfer (α := Rat)
     unless flux (x, y) 4 (-2) == expected &&
         flux (-x, -y) (-2) 4 == -expected &&
         flux mesh.interior[7].area 4 (-2) == 17/2 do
@@ -52,6 +53,19 @@ private def suppliedStep (grid : Mesh2D.PeriodicMUSCL.Grid Rat 2) (topology : FV
     (seam : Mesh2D.Periodic.SeamData Rat 2) (factors : Values Rat 4) : Values Rat 4 → Values Rat 4 :=
   FV.Periodic2D.step grid topology seam FV.Periodic2D.burgersModel
     (FV.Reconstruction2D.supplied grid topology seam factors.get) FV.Periodic2D.burgersTransfer 1 dt
+
+private def inside (grid : Mesh2D.PeriodicMUSCL.Grid Rat 2)
+    (topology : FV.Indexed2D.Topology Rat 4 8 0) (seam : Mesh2D.Periodic.SeamData Rat 2)
+    (reconstruction : FV.ScalarReconstruction (FV.Indexed2D.mesh grid topology)) (u : Values Rat 4) :
+    Values Rat 8 :=
+  (FV.Fixed2D.faceArrays grid topology FV.Periodic2D.burgersTransfer
+    (FV.Periodic2D.stageTraces grid topology seam FV.Periodic2D.burgersModel reconstruction u)
+    (Vector.ofFn Fin.elim0)).1
+
+private def limiterFactors (seam : Mesh2D.Periodic.SeamData Rat 2) (u : Values Rat 4) :
+    Values Rat 4 :=
+  Vector.ofFn fun i => FV.Reconstruction2D.barthJespersen 1 seam u.get i
+    (FV.Reconstruction2D.rawGradient seam u.get i)
 
 private def mix : Rat → Values Rat 4 → Rat → Values Rat 4 → Values Rat 4 :=
   FV.Periodic2D.blendVectors mesh (topology (1/2)) FV.Periodic2D.burgersModel
@@ -87,14 +101,15 @@ private def checkGrid (shear : Rat) : IO Unit := do
     unless (stages step constant).all (· == constant) do
       throw (IO.userError s!"periodic Burgers stage changed a constant field at shear {shear}")
   let zero := Vector.replicate 4 (0 : Rat)
-  unless transfersWith mesh seam zero initial == transfers .first 1 mesh seam initial &&
+  let supplied := FV.Reconstruction2D.supplied mesh topology seam zero.get
+  let first := FV.Reconstruction2D.reconstruct mesh topology seam .first 1
+  unless inside mesh topology seam supplied initial == inside mesh topology seam first initial &&
       stages (suppliedStep mesh topology seam zero) initial ==
         stages (modeStep mesh topology seam .first) initial do
     throw (IO.userError s!"zero Burgers factors did not give first order at shear {shear}")
 
 private def checkFreshFactors : IO Unit := do
-  let factors := Mesh2D.PeriodicMUSCL.factors 1 seam initial
-    (Mesh2D.PeriodicMUSCL.rawGradients seam initial)
+  let factors := limiterFactors seam initial
   unless factors == #v[0, 1, 2/5, 0] do
     throw (IO.userError "initial Burgers factors disagree with the rational oracle")
   let stale := suppliedStep mesh (topology (1/2)) seam factors
@@ -134,12 +149,14 @@ private def checkRelabel (shear : Rat) : IO Unit := do
     let factors (u : Values Rat 4) := match mode with
       | .first => Vector.replicate 4 0
       | .musclNone => Vector.replicate 4 1
-      | .musclBJ => Mesh2D.PeriodicMUSCL.factors 1 seam u (Mesh2D.PeriodicMUSCL.rawGradients seam u)
+      | .musclBJ => limiterFactors seam u
     let movedStep (u : Values Rat 4) :=
       let original := Vector.ofFn fun i => u[cell i]
       suppliedStep movedMesh movedTopology movedSeam (move (factors original)) u
-    let f := transfers mode 1 mesh seam initial
-    unless transfersWith movedMesh movedSeam (move (factors initial)) (move initial) ==
+    let f := inside mesh topology seam (FV.Reconstruction2D.reconstruct mesh topology seam mode 1) initial
+    let restored := move (factors initial)
+    let selected := FV.Reconstruction2D.supplied movedMesh movedTopology movedSeam restored.get
+    unless inside movedMesh movedTopology movedSeam selected (move initial) ==
         Vector.ofFn (fun j => f[faceInv j]) &&
         stages movedStep (move initial) ==
           (stages (modeStep mesh topology seam mode) initial).map move do

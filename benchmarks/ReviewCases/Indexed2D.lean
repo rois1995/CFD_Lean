@@ -131,21 +131,24 @@ private def periodicStepAgrees : Bool :=
   let u : Mesh2D.Values Rat 4 := #v[1, 2, -1, 3]
   let q : Rat := 1 / 2
   let stepSize : Rat := 1 / 16
-  let cases : List (Mesh2D.PeriodicMUSCL.Mode × (Rat × Nat)) :=
-    [(.first, (9 / 2, 3)), (.musclNone, (5, 3)), (.musclBJ, (9 / 2, 3))]
-  cases.all fun (mode, expectedRadius) =>
+  -- SSPRK3 values from the independent md_burgers_2d_oracle.py with this field and timestep.
+  let cases : List (Mesh2D.PeriodicMUSCL.Mode × (Rat × Nat) × Array Rat) :=
+    [(.first, (9 / 2, 3),
+        #[94631393 / 100663296, 416131193 / 201326592, -1116703 / 4194304, 151613575 / 67108864]),
+      (.musclNone, (5, 3),
+        #[39763218245 / 51539607552, 102772640591 / 51539607552, -6370940627 / 25769803776,
+          21317343363 / 8589934592]),
+      (.musclBJ, (9 / 2, 3),
+        #[2788481574034517063 / 3245969431427284992, 2247305778451948357 / 1081989810475761664,
+          -140237618655965145 / 540994905237880832, 29456538905007241 / 12679568091512832])]
+  cases.all fun (mode, expectedRadius, expectedState) =>
     let reconstruction := Reconstruction2D.reconstruct grid topology seam mode 1
     let next := Periodic2D.run grid topology seam Periodic2D.burgersModel reconstruction
       Periodic2D.burgersTransfer .ssprk3 1 stepSize u
-    let referenceFE field := Mesh2D.advance grid (· * ·) stepSize field
-      (@Mesh2D.scatter Rat Rat _ _ 0 grid Scalar.toZero Scalar.toAdd Scalar.toSub
-        (Mesh2D.PeriodicBurgers.transfers mode 1 grid seam field) (Vector.ofFn Fin.elim0))
-    let reference := FV1D.Compatibility.runLegacySchedule .ssprk3 referenceFE
-      (Periodic2D.blendVectors grid topology Periodic2D.burgersModel) u
     match Periodic2D.burgersRadius grid topology seam (fun _ => true) mode 1 q u with
     | .error _ => false
     | .ok radius =>
-      next.toArray == reference.toArray &&
+      next.toArray == expectedState &&
         radius == expectedRadius
 
 #guard periodicStepAgrees

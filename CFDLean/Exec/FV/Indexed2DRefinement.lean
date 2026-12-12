@@ -87,18 +87,29 @@ theorem advectionForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v :
     read (step grid topology seam (advectionModel v) (reconstruct grid topology seam mode 1)
       (upwind (Mesh2D.PeriodicMUSCL.dotPair v)) 1 dt u) k =
       Mesh2D.PeriodicMUSCL.refStep mode h s (areaVector v) dt (read u) k := by
-  dsimp only
-  rw [advectionAdvance_eqGeneric]
-  have volume : (realMesh h s).volume[cellIndex N k] = (PeriodicMesh2D.geometry h s).volume k := by
-    simpa [Mesh2D.geometry, FixedMesh.Geometry.reindex] using
+  let grid := realMesh h s
+  let topology := generatedTopology N (fun n => (n : ℝ)) s
+  let seam := realSeam h s
+  let model := advectionModel v
+  let reconstruction := reconstruct grid topology seam mode 1
+  let faces := Fixed2D.faceArrays grid topology (upwind (Mesh2D.PeriodicMUSCL.dotPair v))
+    (stageTraces grid topology seam model reconstruction u) (Vector.ofFn Fin.elim0)
+  let i := cellIndex N k
+  have volume : grid.volume[i] = (PeriodicMesh2D.geometry h s).volume k := by
+    simpa [Mesh2D.geometry, FixedMesh.Geometry.reindex, i] using
       (Mesh2D.Periodic.geometry_refines h s).1 (cellIndex N k)
-  simp only [Mesh2D.PeriodicMUSCL.read, Mesh2D.advance, Fin.getElem_fin, Vector.getElem_ofFn,
-    Mesh2D.PeriodicMUSCL.refStep, FixedMesh.step, smul_eq_mul]
-  change u[cellIndex N k] - (dt / (realMesh h s).volume[cellIndex N k]) *
-      read (@Mesh2D.scatter ℝ ℝ _ _ 0 (realMesh h s) Scalar.toZero Scalar.toAdd Scalar.toSub
-        (Mesh2D.PeriodicMUSCL.transfers mode 1 (realMesh h s) (realSeam h s) v u)
-        (Vector.ofFn Fin.elim0)) k = _
-  rw [volume, Mesh2D.PeriodicMUSCL.residual_refine]
+  have noExterior : faces.2.get = (Fin.elim0 : Fin 0 → ℝ) :=
+    funext fun f => f.elim0
+  have residual := Mesh2D.PeriodicMUSCL.residual_refine mode h s v u k
+  change FV.scatter (m := Indexed2D.mesh grid topology) model (Indexed2D.cellIndex grid topology)
+    (Indexed2D.faceValues faces.1.get (Fin.elim0 : Fin 0 → ℝ)) i = _ at residual
+  change (Fixed2D.advanceFromTransfers grid topology model 1 dt u faces.1 faces.2)[i] =
+    Mesh2D.PeriodicMUSCL.refStep mode h s (areaVector v) dt (read u) k
+  simp only [Fixed2D.advanceFromTransfers, Fin.getElem_fin, Vector.getElem_ofFn, advanceFV, fvOperator]
+  change u[i] - (dt / grid.volume[i]) *
+    FV.scatter (m := Indexed2D.mesh grid topology) model (Indexed2D.cellIndex grid topology)
+      (Indexed2D.faceValues faces.1.get faces.2.get) i = _
+  rw [noExterior, residual, volume]
   rfl
 
 theorem burgersForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ)
@@ -109,18 +120,29 @@ theorem burgersForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ)
     read (step grid topology seam burgersModel (reconstruct grid topology seam mode 1)
       burgersTransfer 1 dt u) k =
       Mesh2D.PeriodicBurgers.refStep mode h s dt (read u) k := by
-  dsimp only
-  rw [burgersAdvance_eqGeneric]
-  have volume : (realMesh h s).volume[cellIndex N k] = (PeriodicMesh2D.geometry h s).volume k := by
-    simpa [Mesh2D.geometry, FixedMesh.Geometry.reindex] using
+  let grid := realMesh h s
+  let topology := generatedTopology N (fun n => (n : ℝ)) s
+  let seam := realSeam h s
+  let model := burgersModel (α := ℝ)
+  let reconstruction := reconstruct grid topology seam mode 1
+  let faces := Fixed2D.faceArrays grid topology burgersTransfer
+    (stageTraces grid topology seam model reconstruction u) (Vector.ofFn Fin.elim0)
+  let i := cellIndex N k
+  have volume : grid.volume[i] = (PeriodicMesh2D.geometry h s).volume k := by
+    simpa [Mesh2D.geometry, FixedMesh.Geometry.reindex, i] using
       (Mesh2D.Periodic.geometry_refines h s).1 (cellIndex N k)
-  simp only [Mesh2D.PeriodicMUSCL.read, Mesh2D.advance, Fin.getElem_fin, Vector.getElem_ofFn,
-    Mesh2D.PeriodicBurgers.refStep, FixedMesh.step, smul_eq_mul]
-  change u[cellIndex N k] - (dt / (realMesh h s).volume[cellIndex N k]) *
-      read (@Mesh2D.scatter ℝ ℝ _ _ 0 (realMesh h s) Scalar.toZero Scalar.toAdd Scalar.toSub
-        (Mesh2D.PeriodicBurgers.transfers mode 1 (realMesh h s) (realSeam h s) u)
-        (Vector.ofFn Fin.elim0)) k = _
-  rw [volume, Mesh2D.PeriodicBurgers.residual_refine]
+  have noExterior : faces.2.get = (Fin.elim0 : Fin 0 → ℝ) :=
+    funext fun f => f.elim0
+  have residual := Mesh2D.PeriodicBurgers.residual_refine mode h s u k
+  change FV.scatter (m := Indexed2D.mesh grid topology) model (Indexed2D.cellIndex grid topology)
+    (Indexed2D.faceValues faces.1.get (Fin.elim0 : Fin 0 → ℝ)) i = _ at residual
+  change (Fixed2D.advanceFromTransfers grid topology model 1 dt u faces.1 faces.2)[i] =
+    Mesh2D.PeriodicBurgers.refStep mode h s dt (read u) k
+  simp only [Fixed2D.advanceFromTransfers, Fin.getElem_fin, Vector.getElem_ofFn, advanceFV, fvOperator]
+  change u[i] - (dt / grid.volume[i]) *
+    FV.scatter (m := Indexed2D.mesh grid topology) model (Indexed2D.cellIndex grid topology)
+      (Indexed2D.faceValues faces.1.get faces.2.get) i = _
+  rw [noExterior, residual, volume]
   rfl
 
 private theorem read_autonomous_ssp (grid : Mesh2D.PeriodicMUSCL.Grid ℝ N)

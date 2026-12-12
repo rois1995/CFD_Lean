@@ -613,6 +613,7 @@ class CatalogTests(unittest.TestCase):
                                                    for path, _ in verify.JST1_RESULTS]))
         u2 = verify.u2_catalog_index()
         periodic_rate = verify.c3_periodic_rate_catalog_index(u2)
+        verify.retire_c3_periodic_reconstruction_catalog_entries(u2)
         expected.update(u2)
         expected.update(verify.u3_e1_catalog_index())
         expected.update(verify.u3_e1p_catalog_index())
