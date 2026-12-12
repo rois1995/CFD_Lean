@@ -7669,10 +7669,10 @@
     },
     {
       "source": "CFDLean.Verification.BurgersE0SharedChallenge",
-      "target": "CFDLean.Verification.BurgersE0Challenge",
+      "target": "CFDLean.Exec.RealScalar",
       "kind": "import",
       "source_layer": "Verification",
-      "target_layer": "Verification"
+      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Verification.BurgersE0SharedVerify",
@@ -7684,13 +7684,6 @@
     {
       "source": "CFDLean.Verification.BurgersE0SharedVerify",
       "target": "CFDLean.Verification.BurgersE0SharedChallenge",
-      "kind": "import",
-      "source_layer": "Verification",
-      "target_layer": "Verification"
-    },
-    {
-      "source": "CFDLean.Verification.BurgersE0SharedVerify",
-      "target": "CFDLean.Verification.BurgersE0Verify",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Verification"

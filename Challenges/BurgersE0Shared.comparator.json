@@ -2,9 +2,13 @@
   "challenge_module": "Challenges.BurgersE0Shared",
   "solution_module": "CFDLean.Verification.BurgersE0SharedVerify",
   "theorem_names": [
+    "CFDLean.Verification.BurgersE0SharedVerify.real_scalar_is_standard",
+    "CFDLean.Verification.BurgersE0SharedVerify.kernel_flux_is_rusanov",
     "CFDLean.Verification.BurgersE0SharedVerify.euler_step_refines",
     "CFDLean.Verification.BurgersE0SharedVerify.ssprk3_step_refines",
     "CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_refines",
+    "CFDLean.Verification.BurgersE0SharedVerify.sum_diagnostic",
+    "CFDLean.Verification.BurgersE0SharedVerify.total_variation_diagnostic",
     "CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_bounds",
     "CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_sum",
     "CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_total_variation"

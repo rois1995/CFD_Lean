@@ -5929,10 +5929,10 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.BurgersE0SharedChallenge" target="CFDLean.Verification.BurgersE0Challenge">
+    <edge source="CFDLean.Verification.BurgersE0SharedChallenge" target="CFDLean.Exec.RealScalar">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
-      <data key="edge_target_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Verification.BurgersE0SharedVerify" target="CFDLean.Exec.FV1DUnifiedSSP">
       <data key="edge_kind">import</data>
@@ -5940,11 +5940,6 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Verification.BurgersE0SharedVerify" target="CFDLean.Verification.BurgersE0SharedChallenge">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Verification</data>
-      <data key="edge_target_layer">Verification</data>
-    </edge>
-    <edge source="CFDLean.Verification.BurgersE0SharedVerify" target="CFDLean.Verification.BurgersE0Verify">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>

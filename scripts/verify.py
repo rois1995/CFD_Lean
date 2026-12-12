@@ -397,11 +397,11 @@ C3_SHARED_E0_SUCCESSORS = {
 }
 C3_SHARED_E0_CHALLENGE = {
     "CFDLean/Verification/BurgersE0SharedChallenge.lean":
-        "9bc9a3287388cd59dbcfe6e6fab37f491b39d8c53a5f6cdeefc15f01dd7c48e9",
+        "aef3f7be686ae306485f93d312f10a86e7e0b3d72e7f3bd510ec480abd9c3280",
     "Challenges/BurgersE0Shared.lean":
-        "8a84db691e84d346c14409bd4acfa5fb14736c25bb459e590b3159df0e1720b8",
+        "e2099860cd94d291937ab49da3ce90720cabf3a869885062766cd50b16765c36",
     "Challenges/BurgersE0Shared.comparator.json":
-        "6309a062191ff6fa62d57c3139424331520dbcf10105515ef478b5119838c6b8",
+        "48b971289e3d7c0d505b7a1ffe549bc482cda5b720a9508f7ac0e76980e90ecf",
 }
 
 
@@ -2984,7 +2984,7 @@ def c3_projected_burgers_archive():
 
 C3_UNIFORM_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json"
 C3_UNIFORM_ARCHIVE_CROSSWALK = "benchmarks/C3UniformArrayArchiveCrosswalk.lean"
-C3_UNIFORM_ARCHIVE_BINDINGS_SHA256 = "b8247ac4dd386d1049006a7cbf9c63a175d8785cf2659017e503933abd815842"
+C3_UNIFORM_ARCHIVE_BINDINGS_SHA256 = "05fc0f4a839539b9ac17d41221f11961914eb96051c755b263a4fb183b20c252"
 
 
 def check_c3_uniform_archive_crosswalk():
@@ -3051,6 +3051,10 @@ def check_c3_uniform_archive_crosswalk():
             for successor in binding.get("successors") or [binding["successor"]]:
                 if successor["declaration"] in reached:
                     raise ValueError(f"Uniform Burgers successor reaches the aliases: {successor['declaration']}")
+    for entry in ledger["e0_comparator"]["restated_diagnostics"]:
+        row = rows[entry["original"]]
+        if hashlib.sha256(row["raw_type"].encode()).hexdigest() != entry["original_raw_type_sha256"]:
+            raise ValueError(f"Archived E0 diagnostic type differs from its fixed source: {entry['original']}")
 
 
 def c3_uniform_refinement_index(rows):
@@ -4211,7 +4215,8 @@ def main(record_raw_types=False):
                      for line in crosswalk.splitlines() if "C3_UNIFORM_CROSSWALK " in line]
         ledger = json.loads(read_source(C3_UNIFORM_ARCHIVE_BINDINGS))
         expected = [entry["crosswalk"] for entry in (
-            ledger["bindings"] + ledger["supporting"] + ledger["e0_comparator"]["rebound_bridges"])]
+            ledger["bindings"] + ledger["supporting"] + ledger["e0_comparator"]["rebound_bridges"] +
+            ledger["e0_comparator"]["restated_diagnostics"])]
         expected.extend(ledger["e0_comparator"]["proposition_crosswalk"].values())
         if sorted(observed) != sorted(expected):
             raise ValueError("The elaborated uniform Burgers crosswalk does not match the recorded declarations")

@@ -360,8 +360,38 @@
       "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunRefines": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_run",
       "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunBounds": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_bounds",
       "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunSum": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_sum",
-      "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunTotalVariation": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_total_variation"
-    }
+      "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunTotalVariation": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_total_variation",
+      "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_scalar_standard",
+      "CFDLean.Verification.BurgersE0Challenge.KernelFluxIsRusanov": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_rusanov_flux",
+      "CFDLean.Verification.BurgersE0Challenge.SumDiagnostic": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_sum_diagnostic",
+      "CFDLean.Verification.BurgersE0Challenge.TotalVariationDiagnostic": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_total_variation_diagnostic"
+    },
+    "restated_diagnostics": [
+      {
+        "original": "CFDLean.Verification.BurgersE0Verify.real_scalar_is_standard",
+        "original_raw_type_sha256": "e63ce293ebaf4ad3f904bf86d728f0e88f29c4cb6bb3913bac262e5597109972",
+        "active_successor": "CFDLean.Verification.BurgersE0SharedVerify.real_scalar_is_standard",
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_scalar_standard_bridge"
+      },
+      {
+        "original": "CFDLean.Verification.BurgersE0Verify.kernel_flux_is_rusanov",
+        "original_raw_type_sha256": "ceb286097bd35c03ab2dfc3154e749cd76808a6d2ce29c3f324ad7837157ff7d",
+        "active_successor": "CFDLean.Verification.BurgersE0SharedVerify.kernel_flux_is_rusanov",
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_rusanov_flux_bridge"
+      },
+      {
+        "original": "CFDLean.Verification.BurgersE0Verify.sum_diagnostic",
+        "original_raw_type_sha256": "806b5c624a6b8d9f356562ac760dc72d2c5aabc8df83c0c8ff8c5467b3608497",
+        "active_successor": "CFDLean.Verification.BurgersE0SharedVerify.sum_diagnostic",
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_sum_diagnostic_bridge"
+      },
+      {
+        "original": "CFDLean.Verification.BurgersE0Verify.total_variation_diagnostic",
+        "original_raw_type_sha256": "6e6f116a739818759ccbb548431a75e392bd35236f35acad0fe4d2512677fa3b",
+        "active_successor": "CFDLean.Verification.BurgersE0SharedVerify.total_variation_diagnostic",
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_total_variation_diagnostic_bridge"
+      }
+    ]
   },
   "fp2_comparator": {
     "archive_config": "fp/comparator/FP2-local.json",
@@ -619,6 +649,6 @@
   },
   "crosswalk": {
     "source": "benchmarks/C3UniformArrayArchiveCrosswalk.lean",
-    "sha256": "3f1cc88744382201cc88c7836dd2a676adfdf0587f462632241dc7237e7cf3f3"
+    "sha256": "2a3cd5b74d4119470a75a51ae267852f0272eaef1ccabaa97fa1f1c3d7ae1bd0"
   }
 }

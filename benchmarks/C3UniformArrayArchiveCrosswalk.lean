@@ -110,6 +110,30 @@ theorem e0_ssprk3_sum_bridge : type_of% @_root_.CFDLean.Verification.BurgersE0Ve
 theorem e0_ssprk3_total_variation_bridge : type_of% @_root_.CFDLean.Verification.BurgersE0Verify.ssprk3_run_total_variation :=
   BurgersE0SharedVerify.ssprk3_run_total_variation
 
+theorem e0_scalar_standard :
+    BurgersE0SharedChallenge.RealScalarIsStandard = BurgersE0Challenge.RealScalarIsStandard := rfl
+
+theorem e0_scalar_standard_bridge : type_of% @_root_.CFDLean.Verification.BurgersE0Verify.real_scalar_is_standard :=
+  BurgersE0SharedVerify.real_scalar_is_standard
+
+theorem e0_rusanov_flux :
+    BurgersE0SharedChallenge.KernelFluxIsRusanov = BurgersE0Challenge.KernelFluxIsRusanov := rfl
+
+theorem e0_rusanov_flux_bridge : type_of% @_root_.CFDLean.Verification.BurgersE0Verify.kernel_flux_is_rusanov :=
+  BurgersE0SharedVerify.kernel_flux_is_rusanov
+
+theorem e0_sum_diagnostic :
+    BurgersE0SharedChallenge.SumDiagnostic = BurgersE0Challenge.SumDiagnostic := rfl
+
+theorem e0_sum_diagnostic_bridge : type_of% @_root_.CFDLean.Verification.BurgersE0Verify.sum_diagnostic :=
+  BurgersE0SharedVerify.sum_diagnostic
+
+theorem e0_total_variation_diagnostic :
+    BurgersE0SharedChallenge.TotalVariationDiagnostic = BurgersE0Challenge.TotalVariationDiagnostic := rfl
+
+theorem e0_total_variation_diagnostic_bridge : type_of% @_root_.CFDLean.Verification.BurgersE0Verify.total_variation_diagnostic :=
+  BurgersE0SharedVerify.total_variation_diagnostic
+
 end CFDLean.Verification.UniformArrayArchiveCrosswalk
 
 open Lean Elab Command in
