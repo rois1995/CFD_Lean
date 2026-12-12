@@ -290,9 +290,15 @@ theorem indexedScatter_eq_scatter {N : Nat} (g : Grid ℝ N)
     | inl f => rfl
     | inr f => exact f.elim0
   rw [faces]
-  change (FV.scatterSlots (m := FV.Indexed2D.mesh g t) model (FV.Indexed2D.cellIndex g t)
-    (fun | Sum.inl f => inside[f] | Sum.inr f => exterior[f])).toArray[cell.val]'(
-      by simp [FV.Indexed2D.mesh]) = _
+  simp only [FV.scatter, FV.Indexed2D.cellIndex, Fin.getElem_fin]
+  let slots := FV.scatterSlots (m := FV.Indexed2D.mesh g t) model (FV.Indexed2D.cellIndex g t)
+    (fun | Sum.inl f => inside[f] | Sum.inr f => exterior[f])
+  have inSlots : cell.val < slots.toArray.size := by
+    simpa [slots, FV.Indexed2D.mesh] using cell.isLt
+  have inArchive : cell.val < (Mesh2D.scatter g inside exterior).toArray.size := by
+    simpa using cell.isLt
+  change slots.toArray[cell.val]'inSlots =
+    (Mesh2D.scatter g inside exterior).toArray[cell.val]'inArchive
   apply getElem_congr_coll
   exact FV.Indexed2D.scatter_eqGeneric g t model zero add sub inside exterior
 
