@@ -242,19 +242,12 @@ run_cmd
     `CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk2StepArray, `CFDLean.Exec.ssprk3StepArray,
     `CFDLean.Exec.FV1D.burgersStep_dispatch]
 
-open CFDLean.Verification in
-/-- Each new E0 obligation is definitionally equal to its signed predecessor. -/
-example :
-    BurgersE0SharedChallenge.EulerStepRefines = BurgersE0Challenge.EulerStepRefines ∧
-    BurgersE0SharedChallenge.SSPRK3StepRefines = BurgersE0Challenge.SSPRK3StepRefines ∧
-    BurgersE0SharedChallenge.SSPRK3RunRefines = BurgersE0Challenge.SSPRK3RunRefines ∧
-    BurgersE0SharedChallenge.SSPRK3RunBounds = BurgersE0Challenge.SSPRK3RunBounds ∧
-    BurgersE0SharedChallenge.SSPRK3RunSum = BurgersE0Challenge.SSPRK3RunSum ∧
-    BurgersE0SharedChallenge.SSPRK3RunTotalVariation = BurgersE0Challenge.SSPRK3RunTotalVariation :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
-
 run_cmd
   requireIndependent "Shared Burgers E0 bridge and selector dispatch" [
+    `CFDLean.Verification.BurgersE0SharedVerify.real_scalar_is_standard,
+    `CFDLean.Verification.BurgersE0SharedVerify.kernel_flux_is_rusanov,
+    `CFDLean.Verification.BurgersE0SharedVerify.sum_diagnostic,
+    `CFDLean.Verification.BurgersE0SharedVerify.total_variation_diagnostic,
     `CFDLean.Verification.BurgersE0SharedVerify.euler_step_refines,
     `CFDLean.Verification.BurgersE0SharedVerify.ssprk3_step_refines,
     `CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_refines,

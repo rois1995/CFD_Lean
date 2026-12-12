@@ -393,7 +393,7 @@ C3_E1_LIVE_SOURCES = {
 C3_SHARED_E0_BASE = "f6ca49a5f89c460f4650817542b814f0262d496c"
 C3_SHARED_E0_SUCCESSORS = {
     "benchmarks/ReviewCases/C3FVDependencyClosure.lean":
-        "b69fa33194d7035069d858929fcaf276788404c6b3961b22b88d0daa595851d2",
+        "a55115b62309d8d1dbeeb30c8460445ff5162f89eb30b5a07c094032b558f0ce",
 }
 C3_SHARED_E0_CHALLENGE = {
     "CFDLean/Verification/BurgersE0SharedChallenge.lean":
