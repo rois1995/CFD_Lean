@@ -22,5 +22,27 @@
       "declarations": [],
       "principles": [1, 11, 12, 14]
     }
-  ]
+  ],
+  "baseline_inventory": {
+    "revision": "d339a691d99601ec7dd67b565236a64deefa6f09",
+    "tree": "0c6a60485fb0a3aa9daf7904b443d99e9f159818",
+    "source": "evidence/kernel-inventory.log",
+    "sha256": "6bc81227bdc3778e4a70d302a77aed2d0277c3ecf085719bbbd58d3229e855e1",
+    "retired_candidates": [
+      "CFDLean.Exec.FV1D.face",
+      "CFDLean.Exec.FV1D.firstOrderArray",
+      "CFDLean.Exec.FV1D.stepArray"
+    ],
+    "raw_type_consumers": [
+      "CFDLean.Exec.FV1D.burgers_stepArray_eq_shared",
+      "CFDLean.Exec.FV1D.burgers_stepArray_refines",
+      "CFDLean.Exec.FV1D.eulerStep_dispatch",
+      "CFDLean.Exec.FV1D.euler_refines",
+      "CFDLean.Exec.burgersWenoSsprk2_refines",
+      "CFDLean.Exec.burgersWenoSsprk3_refines",
+      "CFDLean.Exec.burgersWenoStep_refines",
+      "CFDLean.Exec.burgers_nonuniformStepArray_uniform",
+      "CFDLean.Exec.euler_nonuniformStepArray_uniform"
+    ]
+  }
 }
