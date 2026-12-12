@@ -2988,7 +2988,7 @@ def fp2_pre_activation(path, active):
 PRE_CI_PROFILES = "0e72aed15663f3a4b610f1ebb31bd58fca9519f7"
 CI_PROFILE_WORKFLOWS = {
     ".github/actions/certificate-replay/action.yml": "e46bc36b93462750cf36bd65589b64b5ab114988dfcdcf1890c166a8a0299d81",
-    ".github/workflows/lean-verification.yml": "9953c9f6256f03fb9eec215dcbcaa9b6f6cce9fc4e083f6cd3c946d65d926d81",
+    ".github/workflows/lean-verification.yml": "52edafaaaa4a81805eba169dc72d9fc62da7f06110fb246372305516cd58d837",
     ".github/workflows/certificate-replay.yml": "b5ac9b35edc66ccebb2846d9821521e3bc8b3c133b2ae056c0456b17aa276b20",
     ".github/workflows/fv-state-materialization.yml": "02e9599a7c7a405a60215645031bdfac926fc3d4939ff68a33c5183e1ef63bb2",
 }

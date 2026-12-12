@@ -150,7 +150,7 @@ jobs:
           ~/.elan/bin/lean --version
           control="${UNIFORM_ARCHIVE:?missing uniform archive checkout}/.lake/build/bin/e1TrajectoryReplay"
           active=.lake/build/bin/e1TrajectoryReplay
-          sha256sum "$control" "$active"
+          sha256sum "$control" "$active" .lake/build/bin/e1SharedIntervalReplay
           archive_words="$RUNNER_TEMP/c3-archived-trajectory-words.txt"
           active_words="$RUNNER_TEMP/c3-active-trajectory-words.txt"
           "$control" > "$archive_words"
@@ -178,7 +178,7 @@ jobs:
           PATH="$HOME/.elan/bin:$PATH" python3 benchmarks/ReviewCases/fv1d_unified_physical_reference.py
           git rev-parse HEAD
           uname -sm
-          sha256sum .lake/build/bin/e1SharedIntervalReplay
+          sha256sum .lake/build/bin/fv1d
       - name: Build Burgers modules
         if: steps.docs.outputs.only != 'true'
         run: ~/.elan/bin/lake build --wfail CFDLean.Schemes.Burgers.Controls CFDLean.Schemes.Burgers.GridControls CFDLean.Schemes.Burgers.StabilityControls CFDLean.Schemes.Burgers.SSPControls CFDLean.Schemes.Burgers.MusclControls CFDLean.Schemes.Burgers.LimiterControls CFDLean.Entropy.Scalar.Controls CFDLean.Discrete.Periodic.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformControls CFDLean.Schemes.Euler.NonuniformControls CFDLean.Exec.NonuniformControls CFDLean.Exec.NonuniformKernelSmoke
