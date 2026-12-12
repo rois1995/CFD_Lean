@@ -251,11 +251,12 @@ private theorem realGeometry (h : 2 ≤ N) (s : ℝ) :
 
 theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (a : Area ℝ)
     (u : Values ℝ (N * N)) (k : PeriodicMesh2D.Cell N) :
-    read (residual mode 1 (realMesh h s) (realSeam h s) a u) k =
+    read (@Mesh2D.scatter ℝ ℝ _ _ 0 (realMesh h s) Scalar.toZero Scalar.toAdd Scalar.toSub
+      (transfers mode 1 (realMesh h s) (realSeam h s) a u) (Vector.ofFn Fin.elim0)) k =
       refResidual mode h s (areaVector a) (read u) k := by
   let c := PeriodicMesh2D.cellIndex N
   let e := PeriodicMesh2D.faceIndex N
-  unfold read residual
+  unfold read
   rw [scatter_refines, realGeometry]
   have hf : (fun j => (transfers mode 1 (realMesh h s) (realSeam h s) a u)[j]) =
       refFlux mode h s (areaVector a) (read u) ∘ e.symm := by

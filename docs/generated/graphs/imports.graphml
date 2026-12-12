@@ -2324,6 +2324,12 @@
       <data key="node_module">benchmarks.C3GenericFV1DArchiveIdentity</data>
       <data key="node_path">benchmarks/C3GenericFV1DArchiveIdentity.lean</data>
     </node>
+    <node id="benchmarks.C3PeriodicResidualArchive">
+      <data key="node_label">benchmarks.C3PeriodicResidualArchive</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.C3PeriodicResidualArchive</data>
+      <data key="node_path">benchmarks/C3PeriodicResidualArchive.lean</data>
+    </node>
     <node id="benchmarks.E1DirectIntervalLimiterReplay">
       <data key="node_label">benchmarks.E1DirectIntervalLimiterReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -7865,6 +7871,11 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.C3GenericFV1DArchiveIdentity" target="CFDLean.Exec.UnifiedBurgersRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicResidualArchive" target="CFDLean.Exec.FV.Indexed2DRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

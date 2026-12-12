@@ -70,9 +70,11 @@ private theorem interfaces_refine (h : 2 ≤ N) (s : ℝ) :
   simpa only [Assembly.Interfaces.mk.injEq] using And.intro tail (And.intro head owner)
 
 theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N * N)) (k : Cell N) :
-    PeriodicMUSCL.read (residual mode 1 (realMesh h s) (realSeam h s) u) k =
+    PeriodicMUSCL.read
+      (@Mesh2D.scatter ℝ ℝ _ _ 0 (realMesh h s) Scalar.toZero Scalar.toAdd Scalar.toSub
+        (transfers mode 1 (realMesh h s) (realSeam h s) u) (Vector.ofFn Fin.elim0)) k =
       refResidual mode h s (PeriodicMUSCL.read u) k := by
-  unfold PeriodicMUSCL.read residual scatterInterior
+  unfold PeriodicMUSCL.read
   rw [scatter_refines, interfaces_refine]
   have interior : (fun j => (transfers mode 1 (realMesh h s) (realSeam h s) u)[j]) =
       refTransfer mode h s (PeriodicMUSCL.read u) ∘ (faceIndex N).symm := by
@@ -147,9 +149,9 @@ theorem transfersWith_zero (mesh : PeriodicMUSCL.Grid ℝ N) (seam : Periodic.Se
 theorem residualWith_zero (mesh : PeriodicMUSCL.Grid ℝ N) (seam : Periodic.SeamData ℝ N)
     (u : Values ℝ (N * N)) :
     scatter mesh (transfersWith mesh seam (Vector.replicate (N * N) 0) u) (Vector.ofFn Fin.elim0) =
-      residual .first 1 mesh seam u := by
-  rw [transfersWith_zero]
-  rfl
+      @Mesh2D.scatter ℝ ℝ _ _ 0 mesh Scalar.toZero Scalar.toAdd Scalar.toSub
+        (transfers .first 1 mesh seam u) (Vector.ofFn Fin.elim0) := by
+  simp only [transfersWith_zero]
 
 section Relabel
 

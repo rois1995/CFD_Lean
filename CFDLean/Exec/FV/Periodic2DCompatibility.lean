@@ -240,9 +240,9 @@ theorem advance_eqGeneric (model : Model α (Area α) α)
     (transfer : NumericalTransfer (Area α) α) (one dt : α) (u : Values α (N * N)) :
     step grid topology seam model reconstruction transfer one dt u =
       Mesh2D.advance grid model.scale dt u
-        (Mesh2D.PeriodicBurgers.scatterInterior grid
+        (@Mesh2D.scatter α α _ _ 0 grid Scalar.toZero Scalar.toAdd Scalar.toSub
           (Fixed2D.faceArrays grid topology transfer
-            (stageTraces grid topology seam model reconstruction u) noBoundary).1) := by
+            (stageTraces grid topology seam model reconstruction u) noBoundary).1 (Vector.ofFn Fin.elim0)) := by
   change (let (inside, outside) :=
       Fixed2D.faceArrays grid topology transfer (stageTraces grid topology seam model reconstruction u) noBoundary
     Fixed2D.advanceFromTransfers grid topology model one dt u inside outside) = _
@@ -260,13 +260,14 @@ theorem advectionAdvance_eqGeneric (mode : Mode) (one : α) (velocity : Area α)
     (dt : α) (u : Values α (N * N)) :
     step grid topology seam (advectionModel velocity) (reconstruct grid topology seam mode one)
       (upwind (Mesh2D.PeriodicMUSCL.dotPair velocity)) one dt u =
-      Mesh2D.advance grid (· * ·) dt u (Mesh2D.PeriodicMUSCL.residual mode one grid seam velocity u) := by
+      Mesh2D.advance grid (· * ·) dt u
+        (@Mesh2D.scatter α α _ _ 0 grid Scalar.toZero Scalar.toAdd Scalar.toSub
+          (Mesh2D.PeriodicMUSCL.transfers mode one grid seam velocity u) (Vector.ofFn Fin.elim0)) := by
   rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
     transfers_eqGeneric grid topology seam _ rfl rfl]
   cases mode
   case first =>
-    simp only [Mesh2D.PeriodicMUSCL.residual, Mesh2D.PeriodicMUSCL.transfers, Mesh2D.transfers,
-      Mesh2D.PeriodicBurgers.scatterInterior, Vector.eq_empty]
+    simp only [Mesh2D.PeriodicMUSCL.transfers, Mesh2D.transfers, Vector.eq_empty]
     congr 2
     apply Vector.ext
     intro i hi
@@ -279,7 +280,9 @@ omit [LE α] [DecidableLE α] in
 theorem burgersAdvance_eqGeneric (mode : Mode) (one dt : α) (u : Values α (N * N)) :
     step grid topology seam burgersModel (reconstruct grid topology seam mode one)
       burgersTransfer one dt u =
-      Mesh2D.advance grid (· * ·) dt u (Mesh2D.PeriodicBurgers.residual mode one grid seam u) := by
+      Mesh2D.advance grid (· * ·) dt u
+        (@Mesh2D.scatter α α _ _ 0 grid Scalar.toZero Scalar.toAdd Scalar.toSub
+          (Mesh2D.PeriodicBurgers.transfers mode one grid seam u) (Vector.ofFn Fin.elim0)) := by
   rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
     transfers_eqGeneric grid topology seam _ rfl rfl]
   rfl
@@ -307,8 +310,10 @@ omit [LT α] [DecidableLT α] [LE α] [DecidableLE α] in
 theorem burgersAdvanceWith_eqGeneric (one dt : α) (factors u : Values α (N * N)) :
     step grid topology seam burgersModel (supplied grid topology seam factors.get) burgersTransfer one dt u =
       Mesh2D.advance grid (· * ·) dt u
-        (Mesh2D.PeriodicBurgers.scatterInterior grid (Mesh2D.PeriodicBurgers.transfersWith grid seam factors u)) := by
-  rw [advance_eqGeneric grid topology seam _ rfl rfl rfl, burgersTransfersWith_eqGeneric grid topology seam]
+        (@Mesh2D.scatter α α _ _ 0 grid Scalar.toZero Scalar.toAdd Scalar.toSub
+          (Mesh2D.PeriodicBurgers.transfersWith grid seam factors u) (Vector.ofFn Fin.elim0)) := by
+  rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
+    burgersTransfersWith_eqGeneric grid topology seam]
   rfl
 
 /-- Materialize the shared linear combination at the indexed cells. -/

@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/c3-periodic-stage-archive.yml'
       - 'scripts/compare_c3_periodic_stages.py'
+      - 'scripts/compare_c3_periodic_residual_types.py'
+      - 'benchmarks/C3PeriodicResidualArchive.lean'
+      - 'specifications/CONTRACTS-C3-periodic-residual-retirement-results.json'
       - 'benchmarks/FV2DDriverStageReplay.lean'
       - 'CFDLean/Exec/FV/**'
       - 'CFDLean/Exec/Periodic*.lean'
@@ -118,4 +121,60 @@ jobs:
         with:
           name: c3-periodic-stage-archive-replay
           path: ${{ runner.temp }}/c3-periodic-stage-results/
+          if-no-files-found: error
+
+  residual-types:
+    name: Verify the periodic residual archive transports
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Check both compiled sets of propositions
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          archive="$RUNNER_TEMP/c3-periodic-residual-archive"
+          report="$RUNNER_TEMP/c3-periodic-residual-types"
+          observer="$GITHUB_WORKSPACE/benchmarks/C3PeriodicResidualArchive.lean"
+          ledger=specifications/CONTRACTS-C3-periodic-residual-retirement-results.json
+          revision=1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9
+          tree=ba9e3649ab51a02cbd0a6461659f146e9f4261ac
+          test "$(git rev-parse "$revision^{tree}")" = "$tree"
+          git worktree add --detach "$archive" "$revision"
+          mkdir -p "$report" "$archive/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
+          for path in lean-toolchain lake-manifest.json; do
+            cmp "$path" "$archive/$path"
+          done
+          check_types() (
+            cd "$1"
+            local label=$2
+            git diff --quiet
+            {
+              git rev-parse HEAD 'HEAD^{tree}'
+              lean --version
+              sha256sum lean-toolchain lake-manifest.json lakefile.toml "$observer"
+            } > "$report/$label-provenance.txt"
+            lake build --wfail +CFDLean.Exec.FV.Indexed2DRefinement
+            lake env lean -DautoImplicit=false -DwarningAsError=true "$observer" | tee "$report/$label.log"
+          )
+          check_types "$archive" archive
+          check_types "$PWD" candidate
+          python3 scripts/compare_c3_periodic_residual_types.py "$ledger" \
+            "$report/archive.log" "$report/candidate.log" "$report/replacement-sha256.json"
+      - name: Upload the kernel replay and provenance
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c3-periodic-residual-kernel-replay
+          path: ${{ runner.temp }}/c3-periodic-residual-types/
           if-no-files-found: error

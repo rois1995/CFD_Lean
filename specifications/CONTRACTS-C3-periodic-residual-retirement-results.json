@@ -1,0 +1,200 @@
+{
+  "scope": "specifications/CONTRACTS-C3-periodic-residual-retirement-proposal.md",
+  "status": "proposed",
+  "baseline": "1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9",
+  "tree": "ba9e3649ab51a02cbd0a6461659f146e9f4261ac",
+  "results": [
+    {
+      "id": "C3-PER-RESIDUAL-SCATTER",
+      "declarations": [
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.scatterInterior_eq_scatter",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidual_eq_scatter",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionResidual_eq_scatter"
+      ],
+      "principles": [
+        1,
+        2,
+        8,
+        12,
+        18
+      ],
+      "location": "baseline-only Lean replay"
+    },
+    {
+      "id": "C3-PER-RESIDUAL-REFINE",
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine",
+        "CFDLean.Exec.FV.Periodic2D.advance_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines",
+        "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines",
+        "CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric"
+      ],
+      "principles": [
+        1,
+        2,
+        7,
+        9,
+        10,
+        11,
+        12
+      ],
+      "location": "active Lean library",
+      "statement_unchanged": {
+        "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines": "336105ec3ee6be9168f575f8230beacde9ce221d93547a36857cf64fe9dbdefe",
+        "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines": "0d0560280991137f28352f7982b1d8e189fbb511d9c7f3b4d510b958521c9971"
+      }
+    },
+    {
+      "id": "C3-PER-RESIDUAL-ARCHIVE",
+      "declarations": [
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidualWithZero_proposition_eq",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidualRefine_proposition_eq",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionResidualRefine_proposition_eq",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advanceEqGeneric_proposition_eq",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionAdvanceEqGeneric_proposition_eq",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersAdvanceEqGeneric_proposition_eq",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersAdvanceWithEqGeneric_proposition_eq",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidualWithZero_transport",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidualRefine_transport",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionResidualRefine_transport",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advanceEqGeneric_transport",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionAdvanceEqGeneric_transport",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersAdvanceEqGeneric_transport",
+        "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersAdvanceWithEqGeneric_transport"
+      ],
+      "principles": [
+        1,
+        11,
+        12,
+        14
+      ],
+      "location": "baseline Lean comparisons and candidate retirement controls",
+      "equality_proof_head": "Eq.refl",
+      "additional_axioms": [],
+      "controls": [
+        {
+          "file": "benchmarks/ReviewCases/Indexed2D.lean",
+          "control": "periodicStepAgrees"
+        },
+        {
+          "file": "benchmarks/ReviewCases/C3FVDependencyClosure.lean",
+          "control": "periodic driver and retired declarations"
+        },
+        {
+          "file": ".github/workflows/c3-periodic-stage-archive.yml",
+          "control": "periodic native stages"
+        }
+      ]
+    }
+  ],
+  "statement_bindings": {
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero": {
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero",
+      "archived_revision": "1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9",
+      "archived_raw_type_sha256": "a474b30f997f1bfce98bc200a05c804992c5e60335eadf4113bec12de56be849",
+      "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidualWithZero_proposition_eq",
+      "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidualWithZero_transport",
+      "replacement_raw_type_sha256": "6a1f8a224169b1502c4fa4b11265d77aa89c440ad1a2636314fe98ead5af00fc",
+      "catalog_status": "accepted"
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine": {
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine",
+      "archived_revision": "1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9",
+      "archived_raw_type_sha256": "22d934cc83205e5039817e48e82965be3ad3b2668b6854b30a183c28078aa1ba",
+      "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidualRefine_proposition_eq",
+      "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersResidualRefine_transport",
+      "replacement_raw_type_sha256": "614dd14c93760bcefb4606d917ddae412268ad1ed094fa1a1fe283cd1884d2ab",
+      "catalog_status": "accepted"
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine": {
+      "archived_declaration": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine",
+      "archived_revision": "1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9",
+      "archived_raw_type_sha256": "aa7c0fe41841e8bd48ce468de36b4fa6a30b49093472ad8b9510507b3dc380b1",
+      "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionResidualRefine_proposition_eq",
+      "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionResidualRefine_transport",
+      "replacement_raw_type_sha256": "738741cf6b959dd9bfdcddb5395d315d4d4a8613dd154a0fe8cfe371823c46d2",
+      "catalog_status": "accepted"
+    },
+    "CFDLean.Exec.FV.Periodic2D.advance_eqGeneric": {
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.advance_eqGeneric",
+      "archived_revision": "1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9",
+      "archived_raw_type_sha256": "d34f9c3b4357ed40cecfa0d4795ead4497586380b7d9bda350fd923fa2eae5d9",
+      "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advanceEqGeneric_proposition_eq",
+      "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advanceEqGeneric_transport",
+      "replacement_raw_type_sha256": "c5d305572b70eb868cdc34521b8d4cee2b170a9efccf0d1776ec38e7eaef258f",
+      "catalog_status": "accepted"
+    },
+    "CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric": {
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric",
+      "archived_revision": "1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9",
+      "archived_raw_type_sha256": "54c17cd0a8c5a062fbce5f684c134eebb53502d73f0f6d317876557e72ba79eb",
+      "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionAdvanceEqGeneric_proposition_eq",
+      "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.advectionAdvanceEqGeneric_transport",
+      "replacement_raw_type_sha256": "ff7dfd1a69b21e1bdf6b4f7da4328fd2d2888ca31efd266cc47379962b75f372",
+      "catalog_status": "not catalogued"
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric": {
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric",
+      "archived_revision": "1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9",
+      "archived_raw_type_sha256": "1d6be833f561caf04bdc957336ba9ab9938870fc3e49ce2e2ea29e47c7b46a0e",
+      "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersAdvanceEqGeneric_proposition_eq",
+      "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersAdvanceEqGeneric_transport",
+      "replacement_raw_type_sha256": "6a5de31b338105cb4f99c93c4cebe96e1fa3b0fc2af6cd0b98bfbfcc25869d7d",
+      "catalog_status": "not catalogued"
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric": {
+      "archived_declaration": "CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric",
+      "archived_revision": "1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9",
+      "archived_raw_type_sha256": "a1baff3341612ae9c48061c6b8484b1ce145b86a4b0f998809b610c53756531e",
+      "baseline_proposition_equality": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersAdvanceWithEqGeneric_proposition_eq",
+      "baseline_transport": "CFDLean.Verification.ContractsC3PeriodicResidualArchive.burgersAdvanceWithEqGeneric_transport",
+      "replacement_raw_type_sha256": "e5de7c5a7c950da7aed1e152dd07da1f0e664982b8e97a733d4ddd1d10236bdb",
+      "catalog_status": "not catalogued"
+    }
+  },
+  "source_bindings": {
+    "CFDLean/Exec/PeriodicBurgers.lean": {
+      "path": "CFDLean/Exec/PeriodicBurgers.lean",
+      "archived_sha256": "e606ddd124e1214321c1d89fea24b5f5ece7059e3ff5c02f610209c7328fb370",
+      "live_sha256": "714a14dc8837c2d0283af4b215ade01b1e4e4728687fd335fbe83ff91e3afe82"
+    },
+    "CFDLean/Exec/PeriodicMUSCL.lean": {
+      "path": "CFDLean/Exec/PeriodicMUSCL.lean",
+      "archived_sha256": "0947ed627f8f57d7bb609744f13dbbbed82bca6ec0952be21bd63d7b6eeb2689",
+      "live_sha256": "4ef0b0aa90f0b085e369e91dc494ec0f4ce546ee20750152a445a6b4a1aeae6a"
+    },
+    "CFDLean/Exec/PeriodicBurgersRefinement.lean": {
+      "path": "CFDLean/Exec/PeriodicBurgersRefinement.lean",
+      "archived_sha256": "18637618c0187d47c4cab6ab67e16247e1d218df6d13d773608986ccb4989230",
+      "live_sha256": "c45d3dc4e59512345b7efb6c926afb13ce90b4c2f860b8106cce182c157a81f5"
+    },
+    "CFDLean/Exec/PeriodicMUSCLRefinement.lean": {
+      "path": "CFDLean/Exec/PeriodicMUSCLRefinement.lean",
+      "archived_sha256": "44eca9c015f8141921e7bb1b92bc8256fe11b21f40bc4082c8683904ca7e0f5c",
+      "live_sha256": "fd0b0e529653cc365c01a5cc941442cfe87ca634b6576681e509098419ecc76c"
+    },
+    "CFDLean/Exec/FV/Periodic2DCompatibility.lean": {
+      "path": "CFDLean/Exec/FV/Periodic2DCompatibility.lean",
+      "archived_sha256": "d9439802b19d0cf795c4cdce5dc4979f43f91173c24d61037cef5d1dcf4bf804",
+      "live_sha256": "af0eecda5cc8b8ff015d87ac479b1b51418289bb6d698b8786913401da973bed"
+    },
+    "CFDLean/Exec/FV/Indexed2DRefinement.lean": {
+      "path": "CFDLean/Exec/FV/Indexed2DRefinement.lean",
+      "archived_sha256": "8e50e0e02803765d9d7fc35eccca43d69d538a0e4107c4edaf4f8f76ed5cac8f",
+      "live_sha256": "d2ac165861ede95041984158e8339ec65615eca330ef1362c7d8000abc0ce678"
+    }
+  },
+  "retired": [
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual"
+  ],
+  "retired_generated_controls": [
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior.eq_1",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual.eq_1"
+  ]
+}

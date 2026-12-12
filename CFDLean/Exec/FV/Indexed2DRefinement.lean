@@ -95,7 +95,9 @@ theorem advectionForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v :
   simp only [Mesh2D.PeriodicMUSCL.read, Mesh2D.advance, Fin.getElem_fin, Vector.getElem_ofFn,
     Mesh2D.PeriodicMUSCL.refStep, FixedMesh.step, smul_eq_mul]
   change u[cellIndex N k] - (dt / (realMesh h s).volume[cellIndex N k]) *
-      read (Mesh2D.PeriodicMUSCL.residual mode 1 (realMesh h s) (realSeam h s) v u) k = _
+      read (@Mesh2D.scatter ℝ ℝ _ _ 0 (realMesh h s) Scalar.toZero Scalar.toAdd Scalar.toSub
+        (Mesh2D.PeriodicMUSCL.transfers mode 1 (realMesh h s) (realSeam h s) v u)
+        (Vector.ofFn Fin.elim0)) k = _
   rw [volume, Mesh2D.PeriodicMUSCL.residual_refine]
   rfl
 
@@ -115,7 +117,9 @@ theorem burgersForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ)
   simp only [Mesh2D.PeriodicMUSCL.read, Mesh2D.advance, Fin.getElem_fin, Vector.getElem_ofFn,
     Mesh2D.PeriodicBurgers.refStep, FixedMesh.step, smul_eq_mul]
   change u[cellIndex N k] - (dt / (realMesh h s).volume[cellIndex N k]) *
-      read (Mesh2D.PeriodicBurgers.residual mode 1 (realMesh h s) (realSeam h s) u) k = _
+      read (@Mesh2D.scatter ℝ ℝ _ _ 0 (realMesh h s) Scalar.toZero Scalar.toAdd Scalar.toSub
+        (Mesh2D.PeriodicBurgers.transfers mode 1 (realMesh h s) (realSeam h s) u)
+        (Vector.ofFn Fin.elim0)) k = _
   rw [volume, Mesh2D.PeriodicBurgers.residual_refine]
   rfl
 
