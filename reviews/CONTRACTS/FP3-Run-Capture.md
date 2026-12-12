@@ -34,6 +34,12 @@ assumption. The replay checks this correspondence for its scoped case and contro
 changed words, premature refusal, both shadow producers, strict-prefix revalidation and the
 four observed blend words. The administrator-installed qualification applies to one exact executable.
 
+The [FP3 capture challenge](../../fp/Challenges/FP3Capture.lean) independently states the generic
+pure-output callback equation, the specialization to the uniform Burgers SSPRK3 observation and the
+stored-prefix capture relation. The [satellite bridges](../../fp/CFDLeanFP/BurgersFE/SSPRK3Capture.lean)
+use the corresponding driver and certification lemmas. The [comparator](../../fp/comparator/FP3-capture.json)
+checks those statements without definition holes.
+
 ## Tracked source
 
 | Source | SHA-256 |

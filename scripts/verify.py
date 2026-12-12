@@ -5699,8 +5699,6 @@ open CFDLean.Exec.FV.Contracts.Certification
                                           "benchmarks/ReviewCases/FP2FEFixture.lean",
                                           "benchmarks/ReviewCases/FP2FECallbackType.lean",
                                           "benchmarks/ReviewCases/fp2_fe_oracle.py", "benchmarks/ReviewCases/fp3_ssprk3_oracle.py",
-                                          "benchmarks/ReviewCases/fp3_run_native_replay.py",
-                                          ".github/workflows/fp-verification.yml",
                                           "evidence/CONTRACTS/fp3-native-fixture-131753f.json"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
     files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C4Fixture.lean",
@@ -5717,8 +5715,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
-    files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Contract-Freeze.md",
-                                          "reviews/CONTRACTS/FP3-Run-Capture.md"))
+    files.append(ROOT / "reviews/CONTRACTS/FP3-Run-Capture.md")
     files.append(ROOT / "benchmarks/E1TrajectoryReplay.lean")
     files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
@@ -5743,7 +5740,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/FP2-Acceptance.md", "reviews/CONTRACTS/FP2-Local-Statement-Review.md", "reviews/CONTRACTS/FP2-Trajectory-Statement-Review.md",
         "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json", "fp/comparator/FP2-trajectory.json", "fp/comparator/FP2-run.json",
         "fp/comparator/FP3-blend.json", "fp/comparator/FP3-step.json", "fp/comparator/FP3-trajectory.json",
-        "fp/comparator/FP3-run.json", "benchmarks/ReviewCases/fp3_run_native_replay.py",
+        "fp/comparator/FP3-run.json", "fp/comparator/FP3-capture.json", "benchmarks/ReviewCases/fp3_run_native_replay.py",
         "reviews/CONTRACTS/FP3-Contract-Freeze.md",
         ".github/workflows/fp-verification.yml"))
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)

@@ -28,7 +28,15 @@
         "CFDLean.Exec.FV.Contracts.APriori.burgers_ssprk3_saved_callback",
         "CFDLean.Exec.FV.Contracts.APriori.capturedSSPRK3Trace"
       ],
-      "declarations": []
+      "declarations": [],
+      "verification": {
+        "declarations": [
+          "CFDLeanFP.BurgersFE.scheduled_step_emits_pure_output",
+          "CFDLeanFP.BurgersFE.uniform_burgers_ssprk3_emits_observed_output",
+          "CFDLeanFP.BurgersFE.ssprk3_emitted_prefix_is_captured"
+        ],
+        "comparator": "fp/comparator/FP3-capture.json"
+      }
     },
     {
       "id": "FP3-RUN-CHECK",

@@ -11,9 +11,10 @@ run_cmd do
   let name := `FV1DDriver.evolveStep_fe_callback
   let some (.thmInfo info) := (← getEnv).find? name
     | throwError "Missing FP2 FE callback theorem"
-  let type ← liftTermElabM <| withOptions (fun opts =>
-    ((opts.setBool `pp.notation false).setBool `pp.coercions false).setBool `pp.explicit true
-      |>.setBool `pp.fullNames true) do
+  let printOptions (opts : Options) :=
+    (opts.setBool `pp.notation false |>.setBool `pp.coercions false
+      |>.setBool `pp.explicit true |>.setBool `pp.fullNames true)
+  let type ← liftTermElabM <| withOptions printOptions do
     return toString (← PrettyPrinter.ppExpr info.type)
   let axioms ← collectAxioms name
   let record := Json.mkObj [
