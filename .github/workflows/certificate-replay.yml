@@ -1,32 +1,7 @@
 name: Certificate replay
 
 on:
-  pull_request:
-    branches: [develop, 'feat/**', 'proposal/**']
-    paths:
-      - '.github/workflows/certificate-replay.yml'
-      - '.github/actions/certificate-replay/**'
-      - 'CFDLean/Exec/**'
-      - 'CFDLean/Time/**'
-      - 'CFDLean/Schemes/**'
-      - 'CFDLean.lean'
-      - 'FV*.lean'
-      - 'Driver.lean'
-      - 'RunOutput.lean'
-      - 'CaseFile.lean'
-      - 'CaseFile/**'
-      - 'cases/**'
-      - 'benchmarks/**'
-      - 'scripts/replay_e1*.py'
-      - 'scripts/replay_u5*.py'
-      - 'specifications/E1*-results.json'
-      - 'specifications/KERNEL-UNIFY-U5-*-bindings.json'
-      - 'references/E1*.md'
-      - 'lean-toolchain'
-      - 'lakefile.toml'
-      - 'lake-manifest.json'
-  push:
-    branches: [develop]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -38,8 +13,8 @@ concurrency:
 
 jobs:
   native:
-    # Integration runs the same action on PRs under its required check.
-    if: github.event_name != 'pull_request'
+    # Release verification invokes the same native replay under its required check.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -60,7 +35,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
@@ -100,7 +74,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Check paired replay scope
@@ -167,7 +140,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Check paired replay scope
@@ -228,7 +200,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
@@ -255,7 +226,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
@@ -282,7 +252,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Check paired replay scope

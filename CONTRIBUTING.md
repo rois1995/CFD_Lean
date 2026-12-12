@@ -10,7 +10,8 @@ For partial work, check off the completed deliverables and keep the overall item
 ## Branches and releases
 
 - Base task branches on `develop` and target `develop` with the PR. [Integration CI](.github/workflows/integration.yml)
-  builds the package and executable, runs the verifier and fixtures, and compares committed evidence.
+  builds the active package and drivers, runs the kernel audit, checks the current numerical fixtures and verifier,
+  and compares committed evidence. A focused FP workflow runs for direct changes to the certificate sources.
   To also run the trusted challenges with the paranoid comparator on a `develop` PR, add the `paranoid` label to the
   PR. You can also start [the paranoid workflow](.github/workflows/paranoid.yml) for a branch from the Actions tab.
   On a PR it skips the paper-1 challenge (JST1) unless the PR changes paper-1 files, and it builds only the modules
@@ -21,7 +22,10 @@ For partial work, check off the completed deliverables and keep the overall item
   changes invalidate affected modules transitively. Release verification never uses this cache and builds everything
   from scratch.
 - Promote `develop` to `main` through a release PR. [Release verification](.github/workflows/release.yml) runs the
-  integration checks and every trusted challenge with the paranoid comparator. Use a merge commit for the release.
+  complete native certificate replays, paired comparisons, and every trusted challenge with the paranoid comparator.
+  The required release check also enforces the FP and indexed materialization jobs. Use a merge commit for the release.
+- The C3 retirement workflows are available on demand for the archived Burgers, generic FV1D and periodic stage
+  comparisons. Routine PRs check the active dependency closure, driver fixtures and evidence pins through Integration CI.
 - For an emergency fix, branch `hotfix/<topic>` from `main` and open a PR into `main` through the same release gate.
   Bring `main` back into `develop` through an integration PR after a release or hotfix to keep the branches aligned.
 - Use PRs for all changes to `develop` and `main`. Update the PR branch against the target and resolve review
@@ -109,7 +113,7 @@ is covered by [evidence/SHA256SUMS](evidence/SHA256SUMS), regenerate the manifes
 
 For `develop` PRs that only add or edit ordinary Markdown in `docs/`, `roadmap/`, `AGENTS.md`, `ARCHITECTURE.md`,
 `CONTRIBUTING.md`, or `TODO.md`, Integration CI runs the link, anchor, whitespace, and checksum checks without building
-Lean. Other changes use full integration verification. Release PRs use the full release gate.
+Lean. Other changes use the active integration profile. Release PRs use the full release gate.
 
 ### CI first
 

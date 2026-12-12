@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   release:
-    name: Release checks
+    name: Lean release build
     uses: ./.github/workflows/lean-verification.yml
     with:
       release: true
@@ -23,3 +23,19 @@ jobs:
     uses: ./.github/workflows/fp-verification.yml
     with:
       release: true
+  certificates:
+    name: Active certificate replay and paired controls
+    uses: ./.github/workflows/certificate-replay.yml
+  materialization:
+    name: Indexed finite-volume native parity and cost
+    uses: ./.github/workflows/fv-state-materialization.yml
+  gate:
+    name: Release checks / Lean verification
+    needs: [release, fp, certificates, materialization]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all release jobs to pass
+        env:
+          ALL_PASSED: ${{ needs.release.result == 'success' && needs.fp.result == 'success' && needs.certificates.result == 'success' && needs.materialization.result == 'success' }}
+        run: test "$ALL_PASSED" = true

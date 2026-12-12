@@ -23,6 +23,22 @@ statement checked in the residual migration. The audit keeps the earlier residua
 earlier contract. The archived stage bindings have no such overlap. The `C3FVDependencyClosure` audit also checks
 private names, compiler implementations and simplification dependencies of the selected native and proof roots.
 
+## Qualified development tree and executable closure
+
+The [full integration job](https://github.com/rois1995/CFD_Lean/actions/runs/49025754481/job/150797821948) checked
+`0e72aed15663f3a4b610f1ebb31bd58fca9519f7`, tree `a8cdad9ddb6eea518301874d7b458cfa39f9e163`, after activation
+of the FP3 selector. Its [compiled evidence](https://github.com/rois1995/CFD_Lean/actions/runs/49025754481/artifacts/16639298443)
+records the original native periodic FV1D driver-and-stage closure of 5,841 declarations, the generic periodic FV1D
+array and refinement closure of 12,686 declarations, the native multi-block replay and the nine C4 comparisons.
+The two shared periodic SSP rows cover different roots. The first checks the two equation refinements, and the second
+also includes the advection SSP invariant proof.
+
+The active verifier also runs the [production entry point closure](../../benchmarks/ReviewCases/C3FV1DCertificateClosure.lean).
+It starts at the `fv1d` executable's Lean `main`, requires `collectGuarantees`, `collectPrior`, `prepareSSPRK3` and
+`issuePreparedSSPRK3` in its closure, and refuses the retired generic FV1D declarations. The
+[development build acceptance](FP3-RUN-Acceptance.md) records independent review of the FP3 route actually taken by
+`fv1d` and of the exact native replay and package.
+
 ## Extension matrix and release evidence
 
 The [composition matrix](../../docs/concepts/composable-guarantees.md#where-each-substitution-is-checked) links

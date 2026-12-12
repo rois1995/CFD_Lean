@@ -219,6 +219,7 @@ for the supported request, guard order and argument for the error bound.
 
 ```sh
 python3 tools/plot_run.py runs/wave --time 0 --time 0.125 --variable density
+python3 tools/plot_run.py runs/wave --step 0 --step 10 --variable density
 python3 tools/plot_run.py runs/wave --frames runs/wave-frames --variable pressure
 python3 tools/plot_run.py runs/wave --diagnostic drift_density
 lake exe fv1d --case cases/euler-density-wave.json --cells 160 --output runs/wave-fine --snapshot-every 10
@@ -227,8 +228,9 @@ python3 tools/export_vtk.py runs/triangles --save triangles.vtk
 ```
 
 The tools use only Python's standard library. Open the SVG files in a browser. Spatial plots show piecewise
-constant cell means. `--time` selects the nearest saved snapshot and the legend shows its actual time. With no
-time argument the plot uses the final snapshot. The frame sequence contains one SVG per saved step.
+constant cell means. `--time` selects the nearest saved snapshot, and `--step` selects an exact saved index.
+Both can be repeated to overlay profiles. The legend shows the actual time of each snapshot. With no selector,
+the plot uses the final snapshot. The frame sequence contains one SVG per saved step.
 Each frame labels physical time and uses its own axis range. Use the diagnostic column names from
 `diagnostics.csv` to plot the full time history.
 

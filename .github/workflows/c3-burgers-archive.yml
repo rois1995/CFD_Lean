@@ -1,27 +1,6 @@
 name: C3 Burgers archive replay
 
 on:
-  pull_request:
-    branches: [develop, 'feat/**']
-    paths:
-      - '.github/workflows/c3-burgers-archive.yml'
-      - 'scripts/replay_c3_archived_burgers.py'
-      - 'specifications/CONTRACTS-C3-legacy-array-retirement-proposal.md'
-      - 'CFDLean/Exec/FV/**'
-      - 'CFDLean/Exec/E1/**'
-      - 'CFDLean/Exec/FV1D*.lean'
-      - 'CFDLean/Exec/Arithmetic.lean'
-      - 'CFDLean/Exec/Kernel.lean'
-      - 'benchmarks/E1*Replay.lean'
-      - 'benchmarks/ReviewCases/e1i_burgers_oracle.py'
-      - 'benchmarks/ReviewCases/e1s_ssprk3_oracle.py'
-      - 'benchmarks/ReviewCases/u5_shadow_burgers_oracle.py'
-      - 'scripts/replay_e1_shared_interval.py'
-      - 'scripts/replay_e1_shared_ssprk3.py'
-      - 'scripts/replay_u5_shadow.py'
-      - 'lakefile.toml'
-      - 'lake-manifest.json'
-      - 'lean-toolchain'
   workflow_dispatch:
 
 permissions:

@@ -2985,7 +2985,22 @@ def fp2_pre_activation(path, active):
     return active
 
 
+PRE_CI_PROFILES = "0e72aed15663f3a4b610f1ebb31bd58fca9519f7"
+CI_PROFILE_WORKFLOWS = {
+    ".github/workflows/lean-verification.yml": "f37854fb8bb0f9304a7d6eb047a4e832251080753a1df2752ea2354759154245",
+    ".github/workflows/certificate-replay.yml": "74da23a1226488a029787a97552ed6550464ae183264a1371535a5563dac1de3",
+    ".github/workflows/fv-state-materialization.yml": "02e9599a7c7a405a60215645031bdfac926fc3d4939ff68a33c5183e1ef63bb2",
+}
+
+
+def ci_pre_profiles(path, active):
+    if path in CI_PROFILE_WORKFLOWS and hashlib.sha256(active).hexdigest() == CI_PROFILE_WORKFLOWS[path]:
+        return git_blob(PRE_CI_PROFILES, path)
+    return active
+
+
 def c3_pre_archive(path, active):
+    active = ci_pre_profiles(path, active)
     if path == ".github/workflows/lean-verification.yml" and hashlib.sha256(active).hexdigest() in {
             "65d1e3ecb2d751929131c9e69483f3b7aa9aa7efdfe56fe8e8d72e463a4bfd46",
             "fcaff73304032fb7b1f3eaf1252c388616b536e79d37b7c77029e59599322ba0"}:
@@ -3238,7 +3253,7 @@ def c3_generic_fv1d_archive_record():
 
 
 def c3_generic_fv1d_prior_source(path):
-    active = read_source(path)
+    active = ci_pre_profiles(path, read_source(path))
     if path == C3_PERIODIC_RESIDUAL_CLOSURE:
         active = c3_pre_periodic_residual_retirement(path, active, {})
     ledger = c3_generic_fv1d_archive_record()
@@ -4916,7 +4931,13 @@ def check_fp3_run_acceptance(ledger, acceptance):
             or executable["method"] != "ssprk3"
             or executable["executable_sha256"] != report["executable_sha256"]):
         raise ValueError("FP3-RUN native report names a different executable, scheme or reviewed tree")
-    for path in (FP3_RUN_NATIVE_SELECTOR, ".github/workflows/fp-verification.yml",
+    workflow = ".github/workflows/fp-verification.yml"
+    native_job = b"\n  fp3-native-replay:\n"
+    next_job = b"\n  fp-comparator:\n"
+    reviewed_native = git_blob(reviewed, workflow).split(native_job, 1)[1].split(next_job, 1)[0]
+    if read_source(workflow).split(native_job, 1)[1].split(next_job, 1)[0] != reviewed_native:
+        raise ValueError("FP3-RUN production job differs from the reviewed build")
+    for path in (FP3_RUN_NATIVE_SELECTOR, "benchmarks/ReviewCases/fp3_run_native_replay.py",
                  "benchmarks/ReviewCases/FP2FECallbackType.lean", "benchmarks/ReviewCases/fp3_arithmetic_controls.py"):
         if read_source(path) != git_blob(reviewed, path):
             raise ValueError(f"FP3-RUN native qualification source differs from the reviewed build: {path}")
@@ -5010,9 +5031,10 @@ def main(record_raw_types=False):
         if json.loads(c4_fixture) != json.loads(c4_expected):
             raise ValueError("C4 kernel fixtures differ from the independent rational oracle")
         log.write(c4_fixture.decode())
-        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true",
-                        "benchmarks/ReviewCases/C3FVDependencyClosure.lean"],
-                       cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+        for file in ("benchmarks/ReviewCases/C3FVDependencyClosure.lean",
+                     "benchmarks/ReviewCases/C3FV1DCertificateClosure.lean"):
+            subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", file],
+                           cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         subprocess.run([sys.executable, str(ROOT / "benchmarks/ReviewCases/contracts_manifest_replay.py"),
                         str(ROOT / ".lake/build/bin/fv1d"), "--fp2"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
@@ -5772,7 +5794,8 @@ open CFDLean.Exec.FV.Contracts.Certification
                  (U5_SHADOW_SOURCES | U5_GENERIC_SOURCES) - HISTORICAL_CERTIFICATE_WORKFLOWS
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
-    files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
+    files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C3FVDependencyClosure.lean",
+                                          "benchmarks/ReviewCases/C3FV1DCertificateClosure.lean"))
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Run-Capture.md",
                                           "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md"))

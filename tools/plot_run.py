@@ -71,7 +71,9 @@ def spatial(run, snapshot, variable):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    parser.add_argument("--time", type=finite, action="append", help="plot the snapshot nearest this time (repeatable)")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--time", type=finite, action="append", help="plot the snapshot nearest this time (repeatable)")
+    selection.add_argument("--step", type=int, action="append", help="plot this exact saved step (repeatable)")
     parser.add_argument("--variable", help="conservative column or Euler velocity, y_velocity, speed, pressure")
     parser.add_argument("--diagnostic", help="plot this column of diagnostics.csv against physical time")
     parser.add_argument("--compare", type=Path, help="overlay a second run")
@@ -79,9 +81,11 @@ def main():
     output.add_argument("--save", type=Path, help="output SVG path")
     output.add_argument("--frames", type=Path, help="write one SVG per snapshot to a new directory")
     args = parser.parse_args()
-    if args.frames and (args.time or args.diagnostic or args.compare):
+    if args.step and any(step < 0 for step in args.step):
+        parser.error("--step requires a nonnegative saved step")
+    if args.frames and (args.time or args.step or args.diagnostic or args.compare):
         parser.error("--frames writes the full spatial sequence for one run")
-    if args.diagnostic and (args.time or args.variable):
+    if args.diagnostic and (args.time or args.step or args.variable):
         parser.error("--diagnostic uses the full time series")
     try:
         run = Run(args.run)
@@ -103,8 +107,15 @@ def main():
                                    if row[args.diagnostic] != ""]) for r in [run, *other]]
             write_svg(args.save or run.path / "diagnostic.svg", series, "time", args.diagnostic)
         else:
-            times = args.time or [None]
-            series = [spatial(r, r.at_time(time), variable) for time in times for r in [run, *other]]
+            runs = [run, *other]
+            if args.step:
+                for r in runs:
+                    missing = [step for step in args.step if step not in r.paths]
+                    if missing:
+                        raise ValueError(f"{r.path}: missing saved step(s) {', '.join(map(str, missing))}")
+                series = [spatial(r, r.snapshot(step), variable) for step in args.step for r in runs]
+            else:
+                series = [spatial(r, r.at_time(time), variable) for time in (args.time or [None]) for r in runs]
             write_svg(args.save or run.path / "solution.svg", series, "x", variable)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(2, f"plot_run: {error}\n")

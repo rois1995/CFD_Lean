@@ -117,7 +117,7 @@ jobs:
           path: ${{ runner.temp }}/c3-periodic-stages/
           if-no-files-found: error
       - name: Replay native U2 baseline bytes
-        if: steps.docs.outputs.only != 'true'
+        if: inputs.release
         id: u2-native-replay
         run: |
           set -euo pipefail
@@ -138,12 +138,12 @@ jobs:
           path: ${{ runner.temp }}/u2-native-replay.jsonl
       - name: Replay accepted native certificates
         id: certificate-replay
-        if: steps.docs.outputs.only != 'true'
+        if: inputs.release
         uses: ./.github/actions/certificate-replay
         with:
           base: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Check proposed arithmetic and finite-volume controls
-        if: steps.docs.outputs.only != 'true'
+      - name: Compare the accepted trajectory with the archival replay
+        if: inputs.release
         env:
           UNIFORM_ARCHIVE: ${{ steps.certificate-replay.outputs.uniform-archive }}
         run: |
@@ -160,6 +160,10 @@ jobs:
           printf '%s  %s\n' e3ba5250fc422bbd38d93e5bbe4bff7cf1f1eeb665f92642c6ec60eb626970a3 "$archive_words" | sha256sum --check
           cmp "$archive_words" "$active_words"
           cat "$active_words"
+      - name: Check arithmetic and finite-volume controls
+        if: steps.docs.outputs.only != 'true'
+        run: |
+          set -euo pipefail
           python3 benchmarks/ReviewCases/fixed_mesh_linear_oracle.py
           python3 benchmarks/ReviewCases/periodic_mesh_oracle.py
           python3 benchmarks/ReviewCases/lr_periodic_seam_oracle.py
@@ -276,13 +280,13 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
       - name: Install bubblewrap sandbox
-        if: inputs.release || (steps.docs.outputs.only != 'true' && hashFiles('benchmarks/ReviewCases/fp2_run_native_replay.py') != '')
+        if: inputs.release
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq bubblewrap
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: Replay FP2-RUN with a sandboxed fixture qualification
-        if: steps.docs.outputs.only != 'true' && hashFiles('benchmarks/ReviewCases/fp2_run_native_replay.py') != ''
+        if: inputs.release && hashFiles('benchmarks/ReviewCases/fp2_run_native_replay.py') != ''
         run: |
           set -euo pipefail
           python3 benchmarks/ReviewCases/fp2_run_native_replay.py .lake/build/bin/fv1d "$GITHUB_SHA" "$("$HOME/.elan/bin/lean" --print-prefix)" \
