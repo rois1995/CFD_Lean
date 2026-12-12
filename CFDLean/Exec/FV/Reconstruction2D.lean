@@ -52,6 +52,21 @@ def reconstruct (grid : Grid α N) (topology : Indexed2D.Topology α (N * N) (2 
   | .musclNone => reconstructWith grid topology seam (fun _ _ _ => one)
   | .musclBJ => reconstructWith grid topology seam (barthJespersen one seam)
 
+/-- Evaluate the selected reconstruction at one oriented interior incidence. -/
+theorem reconstruct_interior (g : Grid α N)
+    (t : Indexed2D.Topology α (N * N) (2 * (N * N)) 0)
+    (z : Mesh2D.Periodic.SeamData α N) (mode : Mode) (one : α)
+    (u : Fin (N * N) → α) (f : Fin (2 * (N * N))) (side : Bool) :
+    let i : Indexed2D.Incidence (2 * (N * N)) 0 := .inl (f, side)
+    let k := Indexed2D.incidentCell g i
+    let grad := rawGradient z u k
+    let o := if side then z.offsets[f].2 else z.offsets[f].1
+    reconstruct g t z mode one u k i = match mode with
+      | .first => u k
+      | .musclNone => u k + dotPair (scalePair one grad) o
+      | .musclBJ => u k + dotPair (scalePair (barthJespersen one z u k grad) grad) o := by
+  cases mode <;> cases side <;> rfl
+
 def supplied (grid : Grid α N) (topology : Indexed2D.Topology α (N * N) (2 * (N * N)) 0)
     (seam : Mesh2D.Periodic.SeamData α N) (factor : Fin (N * N) → α) :
     ScalarReconstruction (Indexed2D.mesh grid topology) :=

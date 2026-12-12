@@ -1581,6 +1581,10 @@ C3_PERIODIC_RESIDUAL_ARCHIVE_CLOSURE_SHA256 = "7ff03943abefebf4fdf1c72faf44336cc
 C3_PERIODIC_RESIDUAL_CLOSURE_SHA256 = "c3b70fcdf78f185f9b855852a4d6786537a3a9d23c01fc1aa942c46456ae454e"
 C3_PERIODIC_RATE_FREEZE = "48099b888c593fd202e8ad1f2bc741f34988bd84"
 C3_PERIODIC_RATE_LEDGER = "specifications/CONTRACTS-C3-periodic-rate-retirement-results.json"
+C3_PERIODIC_RECONSTRUCTION_FREEZE = "eb24e5c15de23080a78052bc8ca1331682d8c682"
+C3_PERIODIC_RECONSTRUCTION_LEDGER = (
+    "specifications/CONTRACTS-C3-periodic-reconstruction-retirement-results.json"
+)
 
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
@@ -1623,7 +1627,54 @@ def c3_periodic_rate_ledger():
     return json.loads(read_source(C3_PERIODIC_RATE_LEDGER))
 
 
+def c3_periodic_reconstruction_ledger():
+    return json.loads(read_source(C3_PERIODIC_RECONSTRUCTION_LEDGER))
+
+
+def c3_pre_periodic_reconstruction_retirement(path, active, ledger):
+    binding = ledger["source_bindings"].get(path) or ledger["fixture_bindings"].get(path)
+    if binding is None:
+        return active
+    archived = git_blob(ledger["baseline"], path)
+    if hashlib.sha256(archived).hexdigest() != binding["archived_sha256"]:
+        raise ValueError(f"Periodic reconstruction baseline source differs from its fixed archive: {path}")
+    if binding["live_sha256"] is None:
+        if active != archived:
+            raise ValueError(f"Periodic reconstruction successor has no fixed source: {path}")
+        return active
+    if hashlib.sha256(active).hexdigest() != binding["live_sha256"]:
+        raise ValueError(f"Periodic reconstruction successor differs from its fixed source: {path}")
+    if binding["state"] == "unchanged" and active != archived:
+        raise ValueError(f"A retained periodic reconstruction input changed: {path}")
+    return archived
+
+
+def check_c3_periodic_reconstruction_sources():
+    ledger = c3_periodic_reconstruction_ledger()
+    frozen = json.loads(git_blob(C3_PERIODIC_RECONSTRUCTION_FREEZE, C3_PERIODIC_RECONSTRUCTION_LEDGER))
+    baseline = ledger["baseline"]
+    if (baseline != frozen["baseline"]
+            or subprocess.check_output(
+                ["git", "-C", str(ROOT), "rev-parse", baseline + "^{tree}"],
+                text=True).strip() != frozen["tree"]):
+        raise ValueError("Periodic reconstruction archive differs from the frozen baseline tree")
+    if read_source(frozen["scope"]) != git_blob(C3_PERIODIC_RECONSTRUCTION_FREEZE, frozen["scope"]):
+        raise ValueError("Periodic reconstruction proposal differs from its freeze")
+    for group in ("source_bindings", "fixture_bindings"):
+        for path, binding in ledger[group].items():
+            c3_pre_periodic_reconstruction_retirement(path, read_source(path), ledger)
+            if binding["state"] == "successor":
+                binding["live_sha256"] = None
+    for binding in ledger["transported_statements"].values():
+        binding["live_raw_type_sha256"] = binding["crosswalk_raw_type_sha256"] = None
+    for binding in ledger["new_statements"].values():
+        binding["live_raw_type_sha256"] = binding["axioms"] = None
+    if ledger != frozen:
+        raise ValueError("Periodic reconstruction inventory differs from its freeze")
+
+
 def c3_pre_periodic_rate_retirement(path, active, ledger):
+    active = c3_pre_periodic_reconstruction_retirement(path, active, c3_periodic_reconstruction_ledger())
     binding = ledger["source_bindings"].get(path)
     if binding is None:
         return active
@@ -1647,7 +1698,10 @@ def check_c3_periodic_rate_sources():
     proposal = read_source(frozen["scope"])
     if proposal != git_blob(C3_PERIODIC_RATE_FREEZE, frozen["scope"]):
         raise ValueError("Periodic rate proposal differs from its freeze")
-    check_periodic_rate_statement(ledger, proposal, read_source("CFDLean/Exec/FV/Periodic2DCompatibility.lean"))
+    reconstruction = c3_periodic_reconstruction_ledger()
+    compatibility = "CFDLean/Exec/FV/Periodic2DCompatibility.lean"
+    source = c3_pre_periodic_reconstruction_retirement(compatibility, read_source(compatibility), reconstruction)
+    check_periodic_rate_statement(ledger, proposal, source)
     for path, binding in ledger["source_bindings"].items():
         c3_pre_periodic_rate_retirement(path, read_source(path), ledger)
         if binding["state"] == "successor":
@@ -1658,8 +1712,9 @@ def check_c3_periodic_rate_sources():
         raise ValueError("Periodic rate fixture evidence differs from the preserved control set")
     for path, binding in fixtures.items():
         historical = git_blob(ledger["baseline"], path)
+        active = c3_pre_periodic_reconstruction_retirement(path, read_source(path), reconstruction)
         if (hashlib.sha256(historical).hexdigest() != binding["archived_sha256"]
-                or hashlib.sha256(read_source(path)).hexdigest() != binding["live_sha256"]):
+                or hashlib.sha256(active).hexdigest() != binding["live_sha256"]):
             raise ValueError(f"Periodic rate fixture differs from its fixed source: {path}")
     ledger["active_burgers_type_sha256"] = None
     ledger.pop("active_burgers_catalog_binding", None)
@@ -4729,6 +4784,7 @@ def check_fp3_run_candidate():
 
 
 def main(record_raw_types=False):
+    check_c3_periodic_reconstruction_sources()
     check_c3_periodic_rate_sources()
     check_c3_periodic_residual_sources()
     generic_fv1d, prior_fv1d_types = check_c3_generic_fv1d_archive()
