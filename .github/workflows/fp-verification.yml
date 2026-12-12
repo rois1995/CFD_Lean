@@ -337,10 +337,8 @@ jobs:
           CONFIG: ${{ matrix.config }}
         run: |
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          if [[ "$CONFIG" == FP2-local ]]; then
-            ~/.elan/bin/lake build Challenges.FP2
-          fi
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run Challenges.FP3Blend Challenges.FP3Step Challenges.FP3Trajectory Challenges.FP3Run Challenges.FP3Capture
+          challenge=$(jq -er '.challenge_module' "comparator/$CONFIG.json")
+          ~/.elan/bin/lake build "$challenge"
       - name: Install bubblewrap sandbox
         run: |
           sudo apt-get update -qq
