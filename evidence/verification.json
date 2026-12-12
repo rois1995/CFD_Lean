@@ -343,7 +343,6 @@
     "CFDLean.Exec.FixedMesh",
     "CFDLean.Exec.FixedMeshFixtures",
     "CFDLean.Exec.FixedMeshRefinement",
-    "CFDLean.Exec.Kernel",
     "CFDLean.Exec.LimiterKernel",
     "CFDLean.Exec.LimiterRefinement",
     "CFDLean.Exec.MusclKernel",
@@ -525,10 +524,8 @@
     "CFDLean.Verification.BurgersB3bVerify",
     "CFDLean.Verification.BurgersB4Challenge",
     "CFDLean.Verification.BurgersB4Verify",
-    "CFDLean.Verification.BurgersE0Challenge",
     "CFDLean.Verification.BurgersE0SharedChallenge",
     "CFDLean.Verification.BurgersE0SharedVerify",
-    "CFDLean.Verification.BurgersE0Verify",
     "CFDLean.Verification.BurgersE0bChallenge",
     "CFDLean.Verification.BurgersE0bVerify",
     "CFDLean.Verification.BurgersE0cChallenge",
@@ -569,14 +566,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 11423,
+    "roots": 11385,
     "unsafe_reached": [],
-    "visited": 75230
+    "visited": 75192
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "d1b4b48fd8d30937454b17f1a5b1d54ab4f6dce67b4c9b9a29a8452f942e4214"
+      "sha256": "997ffb7187a7cc4c8a7b063d428b416a43b61a39597fe6a9dc227ba24d85f854"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -784,7 +781,7 @@
     },
     "CFDLean.Exec.E1.RestartArithmetic": {
       "path": "CFDLean/Exec/E1/RestartArithmetic.lean",
-      "sha256": "efa94de771b6177e266c6af599683f2e7eadb362643fec721b1cfc7a6737110c"
+      "sha256": "82810cb8e5f9881f71c7799b9c20f83cfc5a69243a69fb8564c20c122babfccd"
     },
     "CFDLean.Exec.E1.RestartChecker": {
       "path": "CFDLean/Exec/E1/RestartChecker.lean",
@@ -808,7 +805,7 @@
     },
     "CFDLean.Exec.E1.SSPRK3Checker": {
       "path": "CFDLean/Exec/E1/SSPRK3Checker.lean",
-      "sha256": "9359e2f64ffc9af8dffe894e870d198c9de63201cef7874f7f87346d77c0acf4"
+      "sha256": "eb9f660b4bd26d8db89fb9003f7fdcda7462ab6d4e83df09d07028dae991c82b"
     },
     "CFDLean.Exec.E1.ShadowBurgers": {
       "path": "CFDLean/Exec/E1/ShadowBurgers.lean",
@@ -944,7 +941,7 @@
     },
     "CFDLean.Exec.FV.Contracts.ManifestClaims": {
       "path": "CFDLean/Exec/FV/Contracts/ManifestClaims.lean",
-      "sha256": "07ca0e95f5145da8187678380d2f64a786885405ffeaef0fe284a8a7d343fb97"
+      "sha256": "50da91cd6abe4ec5d24ddc166b9cbd8234e1f718dee3217dbd5d49938c833060"
     },
     "CFDLean.Exec.FV.Contracts.ManifestEvidence": {
       "path": "CFDLean/Exec/FV/Contracts/ManifestEvidence.lean",
@@ -1068,7 +1065,7 @@
     },
     "CFDLean.Exec.FV.SpatialCompatibility": {
       "path": "CFDLean/Exec/FV/SpatialCompatibility.lean",
-      "sha256": "5b686dad8acac3dfbe9b8b448ff2b6ad781e6649d7ccc600dc7801123ce74806"
+      "sha256": "a385d043600dad8f25f70423a10e6f3ddc95b416f47e5be91f2f46b1568ac436"
     },
     "CFDLean.Exec.FV.Tableau": {
       "path": "CFDLean/Exec/FV/Tableau.lean",
@@ -1084,7 +1081,7 @@
     },
     "CFDLean.Exec.FV.TimeLegacyProofs": {
       "path": "CFDLean/Exec/FV/TimeLegacyProofs.lean",
-      "sha256": "073d3538b439337e9ddcb35fcdd048ed17f58b229bdcd598aa59631f772b8ccc"
+      "sha256": "bd50eb4223479d850160898494885420ff42748f700c3659486747709ee36149"
     },
     "CFDLean.Exec.FV1D": {
       "path": "CFDLean/Exec/FV1D.lean",
@@ -1092,15 +1089,15 @@
     },
     "CFDLean.Exec.FV1DControls": {
       "path": "CFDLean/Exec/FV1DControls.lean",
-      "sha256": "a690c54c772206f6da110b963ac8ca3689520bd46873e1abf235aaf4fe9e92d7"
+      "sha256": "d53ade7b447e09afacc79a9392231bd3afbad49e3c15513d32000e91e651747e"
     },
     "CFDLean.Exec.FV1DRefinement": {
       "path": "CFDLean/Exec/FV1DRefinement.lean",
-      "sha256": "560c5814ed9d44bac42757a73aaf6a893759c7316a0b5ed98439f638b0f31cf5"
+      "sha256": "31ad4820a77fbad7a5add8273be262b47991acaf432f5d1914f986099e1df754"
     },
     "CFDLean.Exec.FV1DUnifiedSSP": {
       "path": "CFDLean/Exec/FV1DUnifiedSSP.lean",
-      "sha256": "1a767df499f2eddda08cbb9c8293230e0ca259af414485df9b02b449c06552a4"
+      "sha256": "378f5d75282fe23edf62b0fa7f7dac04c8f12ce2320ca51479e55d9534f9aac4"
     },
     "CFDLean.Exec.FV1DUnifiedSSPRefinement": {
       "path": "CFDLean/Exec/FV1DUnifiedSSPRefinement.lean",
@@ -1121,10 +1118,6 @@
     "CFDLean.Exec.FixedMeshRefinement": {
       "path": "CFDLean/Exec/FixedMeshRefinement.lean",
       "sha256": "89be80ee3744bf27d6a1482239b0f71fa43351ae3adbb752aee38dbc0227bb01"
-    },
-    "CFDLean.Exec.Kernel": {
-      "path": "CFDLean/Exec/Kernel.lean",
-      "sha256": "3312edf0d819586e907e23a1303f37366bf073798a1dc0b07dc8dfbc1c075a78"
     },
     "CFDLean.Exec.LimiterKernel": {
       "path": "CFDLean/Exec/LimiterKernel.lean",
@@ -1188,7 +1181,7 @@
     },
     "CFDLean.Exec.RealScalar": {
       "path": "CFDLean/Exec/RealScalar.lean",
-      "sha256": "1ffa874a796385474f160a5508233bf91d48a356d655477beacb78e9ca5ad17c"
+      "sha256": "a4160912491c06159548fa90c7cae9a15fc1b71a2ab67c2d7641084672d872da"
     },
     "CFDLean.Exec.RealScalarSign": {
       "path": "CFDLean/Exec/RealScalarSign.lean",
@@ -1200,7 +1193,7 @@
     },
     "CFDLean.Exec.Refinement": {
       "path": "CFDLean/Exec/Refinement.lean",
-      "sha256": "26b060263dbfe8a24634be79cebfd87e6300bbddc200ab9f64f11cc87767138f"
+      "sha256": "1373e78eb110d6d24eee8d07c1a6e5e071d2872060435588a66938db15875590"
     },
     "CFDLean.Exec.RestartRadius": {
       "path": "CFDLean/Exec/RestartRadius.lean",
@@ -1850,25 +1843,17 @@
       "path": "CFDLean/Verification/BurgersB4Verify.lean",
       "sha256": "8ac18861aee992d35f10a63dd3cca2396678b180addcb483e44ee28f14374211"
     },
-    "CFDLean.Verification.BurgersE0Challenge": {
-      "path": "CFDLean/Verification/BurgersE0Challenge.lean",
-      "sha256": "f8af584400869ce8cb8a3261f0f2c7b5dfd8ba3bcb79396d3c75c5028578153c"
-    },
     "CFDLean.Verification.BurgersE0SharedChallenge": {
       "path": "CFDLean/Verification/BurgersE0SharedChallenge.lean",
-      "sha256": "9bc9a3287388cd59dbcfe6e6fab37f491b39d8c53a5f6cdeefc15f01dd7c48e9"
+      "sha256": "aef3f7be686ae306485f93d312f10a86e7e0b3d72e7f3bd510ec480abd9c3280"
     },
     "CFDLean.Verification.BurgersE0SharedVerify": {
       "path": "CFDLean/Verification/BurgersE0SharedVerify.lean",
-      "sha256": "ba8b7bb4362efb398d2713d2ae497e3edc4630e8d8838cc5a699c2bbba7c957a"
-    },
-    "CFDLean.Verification.BurgersE0Verify": {
-      "path": "CFDLean/Verification/BurgersE0Verify.lean",
-      "sha256": "b323056a3f1a8fe6aed634b0f504a7dea3584724350b83697970d2908911739c"
+      "sha256": "047aad6b8c30839179ab6edd01b8962984b56672fed3a3995c10f8fbf96a0a1d"
     },
     "CFDLean.Verification.BurgersE0bChallenge": {
       "path": "CFDLean/Verification/BurgersE0bChallenge.lean",
-      "sha256": "ef7da3d912c415d2af27405a5b3172f8eb8a133eaaabb680435f88411813b5af"
+      "sha256": "3d567c89e6d24781a003bf40cd2942e257ce9388b7c0dcf74d282f59f165cbf5"
     },
     "CFDLean.Verification.BurgersE0bVerify": {
       "path": "CFDLean/Verification/BurgersE0bVerify.lean",
@@ -1876,7 +1861,7 @@
     },
     "CFDLean.Verification.BurgersE0cChallenge": {
       "path": "CFDLean/Verification/BurgersE0cChallenge.lean",
-      "sha256": "ef191f896ce59f9b26aa20ab06c3e12d791d8efd179cee4456cd40ce1193cdb4"
+      "sha256": "86d5028c22a51d73faffbfd6bb20e944f4e593831ec4d6f4bd1f25396d876601"
     },
     "CFDLean.Verification.BurgersE0cVerify": {
       "path": "CFDLean/Verification/BurgersE0cVerify.lean",
@@ -1884,7 +1869,7 @@
     },
     "CFDLean.Verification.ContractsAPriori": {
       "path": "CFDLean/Verification/ContractsAPriori.lean",
-      "sha256": "319258c620359d1f0d0256f241d697d3a2ce9a49b7bf8429133a0186590af76c"
+      "sha256": "d5797249ba88ad64ba04500d0c04220105ffdb1e607b222b26d4c07f5c376c25"
     },
     "CFDLean.Verification.ContractsAPrioriCapture": {
       "path": "CFDLean/Verification/ContractsAPrioriCapture.lean",
@@ -1968,7 +1953,7 @@
     },
     "CFDLean.Verification.FV1DNonuniformArrayChallenge": {
       "path": "CFDLean/Verification/FV1DNonuniformArrayChallenge.lean",
-      "sha256": "309726e83eafae4da3d60603009cd7cbfd1b1fcd6908e340e6a6e83388be7181"
+      "sha256": "33dfdff951a9f14d50599e0ebd80863052f653f5a0de7d1b26d434848ba656d5"
     },
     "CFDLean.Verification.FV1DNonuniformArrayVerify": {
       "path": "CFDLean/Verification/FV1DNonuniformArrayVerify.lean",
@@ -40872,26 +40857,6 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.E1.Restart.eulerStepArray_rat_eqGeneric": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Exec.E1.ratScalar"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.E1.RestartArithmetic",
-      "name": "CFDLean.Exec.E1.Restart.eulerStepArray_rat_eqGeneric",
-      "raw_type": "\u2200 (dx dt : Rat) (u : Array Rat),\n  Eq (CFDLean.Exec.eulerStepArray dx dt u) (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt u)",
-      "root": true,
-      "type": "\u2200 (dx dt : \u211a) (u : Array \u211a),\n  CFDLean.Exec.eulerStepArray dx dt u = CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt u",
-      "unsafe": false
-    },
     "CFDLean.Exec.E1.Restart.exact_local_defect": {
       "axioms": [
         "propext",
@@ -46662,29 +46627,19 @@
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Exec.E1.SSPRK3.Step.mk",
-        "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric",
         "CFDLean.Exec.E1.SSPRK3.Step.output",
         "CFDLean.Exec.E1.SSPRK3.observe",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Exec.axpby",
-        "CFDLean.Exec.E1.SSPRK3.observe._proof_8",
-        "CFDLean.Exec.FV.ssprk3Slots",
-        "CFDLean.Exec.E1.SSPRK3.observe._proof_9",
-        "CFDLean.Exec.E1.SSPRK3.observe._proof_10",
-        "CFDLean.Exec.E1.SSPRK3.observe._proof_7",
+        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule",
         "CFDLean.Exec.instScalarFloat",
-        "CFDLean.Exec.E1.SSPRK3.Budgets",
-        "CFDLean.Exec.E1.SSPRK3.observe._proof_6"
+        "CFDLean.Exec.E1.SSPRK3.Budgets"
       ],
       "kind": "theorem",
       "module": "CFDLean.Exec.E1.SSPRK3Checker",
       "name": "CFDLean.Exec.E1.SSPRK3.observe_output",
-      "raw_type": "\u2200 (dx dt : Float) (old : Array Float) (b : CFDLean.Exec.E1.SSPRK3.Budgets),\n  Eq (CFDLean.Exec.E1.SSPRK3.observe dx dt old b).output (CFDLean.Exec.ssprk3StepArray dx dt old)",
+      "raw_type": "\u2200 (dx dt : Float) (old : Array Float) (b : CFDLean.Exec.E1.SSPRK3.Budgets),\n  Eq (CFDLean.Exec.E1.SSPRK3.observe dx dt old b).output\n    (CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 dx dt old)",
       "root": true,
-      "type": "\u2200 (dx dt : Float) (old : Array Float) (b : CFDLean.Exec.E1.SSPRK3.Budgets),\n  (CFDLean.Exec.E1.SSPRK3.observe dx dt old b).output = CFDLean.Exec.ssprk3StepArray dx dt old",
+      "type": "\u2200 (dx dt : Float) (old : Array Float) (b : CFDLean.Exec.E1.SSPRK3.Budgets),\n  (CFDLean.Exec.E1.SSPRK3.observe dx dt old b).output =\n    CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 dx dt old",
       "unsafe": false
     },
     "CFDLean.Exec.E1.SSPRK3.propagation_bound": {
@@ -79708,6 +79663,28 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
       "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames._closed_53",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.refinementNames._closed_54": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames._closed_54",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.refinementNames._closed_55": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.ManifestClaims",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.refinementNames._closed_55",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -124671,25 +124648,6 @@
       "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] [inst_2 : (n : \u2115) \u2192 OfNat \u03b1 n]\n  (r : CFDLean.Exec.FV1D.ReconstructionOption \u03b1) (mesh : CFDLean.Exec.FV1D.MeshOption \u03b1) (gamma : \u03b1) (sqrt : \u03b1 \u2192 \u03b1)\n  (valid : CFDLean.Exec.FV1D.EulerState \u03b1 \u2192 Bool) (dt : \u03b1) (u : Array (CFDLean.Exec.FV1D.EulerState \u03b1)),\n  CFDLean.Exec.FV1D.eulerSsprk3Step r mesh gamma sqrt valid dt u =\n    CFDLean.Exec.FV1D.Compatibility.runAutonomous (CFDLean.Exec.FV.ssprk3Tableau Zero.zero)\n      (CFDLean.Exec.FV1D.eulerForwardEuler r mesh gamma sqrt valid dt) CFDLean.Exec.FV1D.eulerBlend u",
       "unsafe": false
     },
-    "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.eulerStepArray"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.SpatialCompatibility",
-      "name": "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric",
-      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (dx dt : \u03b1) (u : Array \u03b1),\n  Eq (CFDLean.Exec.eulerStepArray dx dt u) (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt u)",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (dx dt : \u03b1) (u : Array \u03b1),\n  CFDLean.Exec.eulerStepArray dx dt u = CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt u",
-      "unsafe": false
-    },
     "CFDLean.Exec.FV1D.Compatibility.eulerStep_eqGeneric": {
       "axioms": [
         "propext",
@@ -126403,52 +126361,6 @@
       "raw_type": "\u2200 {\u03b1 X : Type} [inst : CFDLean.Exec.Scalar \u03b1] (step : X \u2192 X) (blend : \u03b1 \u2192 X \u2192 \u03b1 \u2192 X \u2192 X) (u : X),\n  Eq (CFDLean.Exec.FV1D.Compatibility.runLegacySchedule CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 step blend u)\n    (blend CFDLean.Exec.Scalar.third u CFDLean.Exec.Scalar.twoThirds\n      (step (blend CFDLean.Exec.Scalar.threeQuarters u CFDLean.Exec.Scalar.quarter (step (step u)))))",
       "root": true,
       "type": "\u2200 {\u03b1 X : Type} [inst : CFDLean.Exec.Scalar \u03b1] (step : X \u2192 X) (blend : \u03b1 \u2192 X \u2192 \u03b1 \u2192 X \u2192 X) (u : X),\n  CFDLean.Exec.FV1D.Compatibility.runLegacySchedule CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 step blend u =\n    blend CFDLean.Exec.Scalar.third u CFDLean.Exec.Scalar.twoThirds\n      (step (blend CFDLean.Exec.Scalar.threeQuarters u CFDLean.Exec.Scalar.quarter (step (step u))))",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV1D.Compatibility.ssprk2StepArray_eqTableau": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.FV.ssprk2Tableau",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Exec.axpby",
-        "CFDLean.Exec.ssprk2StepArray",
-        "CFDLean.Exec.Scalar.toZero",
-        "CFDLean.Exec.FV1D.Compatibility.runAutonomous"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.TimeLegacyProofs",
-      "name": "CFDLean.Exec.FV1D.Compatibility.ssprk2StepArray_eqTableau",
-      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (dx dt : \u03b1) (u : Array \u03b1),\n  Eq (CFDLean.Exec.ssprk2StepArray dx dt u)\n    (CFDLean.Exec.FV1D.Compatibility.runAutonomous (CFDLean.Exec.FV.ssprk2Tableau Zero.zero)\n      (CFDLean.Exec.eulerStepArray dx dt) CFDLean.Exec.axpby u)",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (dx dt : \u03b1) (u : Array \u03b1),\n  CFDLean.Exec.ssprk2StepArray dx dt u =\n    CFDLean.Exec.FV1D.Compatibility.runAutonomous (CFDLean.Exec.FV.ssprk2Tableau Zero.zero)\n      (CFDLean.Exec.eulerStepArray dx dt) CFDLean.Exec.axpby u",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV1D.Compatibility.ssprk3StepArray_eqTableau": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.FV.ssprk3Tableau",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Exec.axpby",
-        "CFDLean.Exec.Scalar.toZero",
-        "CFDLean.Exec.FV1D.Compatibility.runAutonomous"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV.TimeLegacyProofs",
-      "name": "CFDLean.Exec.FV1D.Compatibility.ssprk3StepArray_eqTableau",
-      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (dx dt : \u03b1) (u : Array \u03b1),\n  Eq (CFDLean.Exec.ssprk3StepArray dx dt u)\n    (CFDLean.Exec.FV1D.Compatibility.runAutonomous (CFDLean.Exec.FV.ssprk3Tableau Zero.zero)\n      (CFDLean.Exec.eulerStepArray dx dt) CFDLean.Exec.axpby u)",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (dx dt : \u03b1) (u : Array \u03b1),\n  CFDLean.Exec.ssprk3StepArray dx dt u =\n    CFDLean.Exec.FV1D.Compatibility.runAutonomous (CFDLean.Exec.FV.ssprk3Tableau Zero.zero)\n      (CFDLean.Exec.eulerStepArray dx dt) CFDLean.Exec.axpby u",
       "unsafe": false
     },
     "CFDLean.Exec.FV1D.Compatibility.stepArray_eqGeneric": {
@@ -130858,102 +130770,6 @@
       "type": "{\u03b1 : Type} \u2192\n  (motive :\n      CFDLean.Exec.FV1D.ReconstructionOption \u03b1 \u2192\n        CFDLean.Exec.FV1D.TimeIntegrator \u2192 CFDLean.Exec.FV1D.MeshOption \u03b1 \u2192 Sort u_1) \u2192\n    (reconstruction : CFDLean.Exec.FV1D.ReconstructionOption \u03b1) \u2192\n      (integrator : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n        (mesh : CFDLean.Exec.FV1D.MeshOption \u03b1) \u2192\n          ((dx : \u03b1) \u2192\n              motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler\n                (CFDLean.Exec.FV1D.MeshOption.uniform dx)) \u2192\n            ((dx : \u03b1) \u2192\n                motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder CFDLean.Exec.FV1D.TimeIntegrator.ssprk2\n                  (CFDLean.Exec.FV1D.MeshOption.uniform dx)) \u2192\n              ((dx : \u03b1) \u2192\n                  motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder CFDLean.Exec.FV1D.TimeIntegrator.ssprk3\n                    (CFDLean.Exec.FV1D.MeshOption.uniform dx)) \u2192\n                ((w : Array \u03b1) \u2192\n                    motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder\n                      CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler (CFDLean.Exec.FV1D.MeshOption.explicit w)) \u2192\n                  ((w : Array \u03b1) \u2192\n                      motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder CFDLean.Exec.FV1D.TimeIntegrator.ssprk2\n                        (CFDLean.Exec.FV1D.MeshOption.explicit w)) \u2192\n                    ((w : Array \u03b1) \u2192\n                        motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder CFDLean.Exec.FV1D.TimeIntegrator.ssprk3\n                          (CFDLean.Exec.FV1D.MeshOption.explicit w)) \u2192\n                      ((L : CFDLean.Exec.Limiter) \u2192\n                          (dx : \u03b1) \u2192\n                            motive (CFDLean.Exec.FV1D.ReconstructionOption.muscl L)\n                              CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler (CFDLean.Exec.FV1D.MeshOption.uniform dx)) \u2192\n                        ((L : CFDLean.Exec.Limiter) \u2192\n                            (dx : \u03b1) \u2192\n                              motive (CFDLean.Exec.FV1D.ReconstructionOption.muscl L)\n                                CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 (CFDLean.Exec.FV1D.MeshOption.uniform dx)) \u2192\n                          ((L : CFDLean.Exec.Limiter) \u2192\n                              (dx : \u03b1) \u2192\n                                motive (CFDLean.Exec.FV1D.ReconstructionOption.muscl L)\n                                  CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 (CFDLean.Exec.FV1D.MeshOption.uniform dx)) \u2192\n                            ((L : CFDLean.Exec.Limiter) \u2192\n                                (w : Array \u03b1) \u2192\n                                  motive (CFDLean.Exec.FV1D.ReconstructionOption.muscl L)\n                                    CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler\n                                    (CFDLean.Exec.FV1D.MeshOption.explicit w)) \u2192\n                              ((L : CFDLean.Exec.Limiter) \u2192\n                                  (w : Array \u03b1) \u2192\n                                    motive (CFDLean.Exec.FV1D.ReconstructionOption.muscl L)\n                                      CFDLean.Exec.FV1D.TimeIntegrator.ssprk2\n                                      (CFDLean.Exec.FV1D.MeshOption.explicit w)) \u2192\n                                ((L : CFDLean.Exec.Limiter) \u2192\n                                    (w : Array \u03b1) \u2192\n                                      motive (CFDLean.Exec.FV1D.ReconstructionOption.muscl L)\n                                        CFDLean.Exec.FV1D.TimeIntegrator.ssprk3\n                                        (CFDLean.Exec.FV1D.MeshOption.explicit w)) \u2192\n                                  ((\u03b5 : \u03b1) \u2192\n                                      (mesh : CFDLean.Exec.FV1D.MeshOption \u03b1) \u2192\n                                        motive (CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5 \u03b5)\n                                          CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler mesh) \u2192\n                                    ((\u03b5 : \u03b1) \u2192\n                                        (mesh : CFDLean.Exec.FV1D.MeshOption \u03b1) \u2192\n                                          motive (CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5 \u03b5)\n                                            CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 mesh) \u2192\n                                      ((\u03b5 : \u03b1) \u2192\n                                          (mesh : CFDLean.Exec.FV1D.MeshOption \u03b1) \u2192\n                                            motive (CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5 \u03b5)\n                                              CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 mesh) \u2192\n                                        motive reconstruction integrator mesh",
       "unsafe": false
     },
-    "CFDLean.Exec.FV1D.burgersStep_dispatch": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Exec.FV1D.ReconstructionOption.casesOn",
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler",
-        "CFDLean.Exec.limiterSsprk3StepArray",
-        "CFDLean.Exec.FV1D.MeshOption.toWidths",
-        "CFDLean.Exec.FV1D.MeshOption.casesOn",
-        "CFDLean.Exec.Scalar.toMul",
-        "CFDLean.Exec.burgersNonuniformSsprk2",
-        "CFDLean.Exec.FV1D.eulerStep.match_1",
-        "CFDLean.Exec.Scalar.half",
-        "CFDLean.Exec.FV1D.ReconstructionOption",
-        "CFDLean.Exec.burgersWenoSsprk2",
-        "CFDLean.Exec.FV1D.MeshOption.explicit",
-        "CFDLean.Exec.nuLimiterSsprk3StepArray",
-        "CFDLean.Exec.FV1D.burgers",
-        "CFDLean.Exec.limiterEulerStepArray",
-        "CFDLean.Exec.nuLimiterEulerStepArray",
-        "CFDLean.Exec.FV1D.burgersStep",
-        "CFDLean.Exec.ScalarSign",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
-        "CFDLean.Exec.Scalar.toDiv",
-        "CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5",
-        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
-        "CFDLean.Exec.FV1D.MeshOption",
-        "CFDLean.Exec.FV1D.burgersStep_dispatch.match_1",
-        "CFDLean.Exec.ssprk2StepArray",
-        "CFDLean.Exec.FV1D.nonuniformStepArray",
-        "CFDLean.Exec.burgersWenoStep",
-        "CFDLean.Exec.burgersWenoSsprk3",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
-        "CFDLean.Exec.FV1D.ReconstructionOption.muscl",
-        "CFDLean.Exec.burgersNonuniformSsprk3",
-        "CFDLean.Exec.Limiter",
-        "CFDLean.Exec.limiterSsprk2StepArray",
-        "CFDLean.Exec.FV1D.TimeIntegrator",
-        "CFDLean.Exec.FV1D.MeshOption.uniform",
-        "CFDLean.Exec.FV1D.burgersStep_dispatch.match_3",
-        "CFDLean.Exec.nuLimiterSsprk2StepArray",
-        "CFDLean.Exec.FV1D.TimeIntegrator.casesOn"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV1DUnifiedSSP",
-      "name": "CFDLean.Exec.FV1D.burgersStep_dispatch",
-      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] [inst_2 : (n : Nat) \u2192 OfNat \u03b1 n]\n  (reconstruction : CFDLean.Exec.FV1D.ReconstructionOption \u03b1) (integrator : CFDLean.Exec.FV1D.TimeIntegrator)\n  (mesh : CFDLean.Exec.FV1D.MeshOption \u03b1) (dt : \u03b1) (u : Array \u03b1),\n  Eq (CFDLean.Exec.FV1D.burgersStep reconstruction integrator mesh dt u)\n    (CFDLean.Exec.FV1D.burgersStep_dispatch.match_3 (fun reconstruction => Array \u03b1) reconstruction\n      (fun _ =>\n        CFDLean.Exec.FV1D.burgersStep_dispatch.match_1 (fun mesh integrator => Array \u03b1) mesh integrator\n          (fun dx => CFDLean.Exec.eulerStepArray dx dt u) (fun dx => CFDLean.Exec.ssprk2StepArray dx dt u)\n          (fun dx => CFDLean.Exec.ssprk3StepArray dx dt u)\n          (fun w => CFDLean.Exec.FV1D.nonuniformStepArray CFDLean.Exec.FV1D.burgers CFDLean.Exec.Scalar.half dt w u)\n          (fun w => CFDLean.Exec.burgersNonuniformSsprk2 dt w u) fun w => CFDLean.Exec.burgersNonuniformSsprk3 dt w u)\n      (fun L =>\n        CFDLean.Exec.FV1D.burgersStep_dispatch.match_1 (fun mesh integrator => Array \u03b1) mesh integrator\n          (fun dx => CFDLean.Exec.limiterEulerStepArray L dx dt u)\n          (fun dx => CFDLean.Exec.limiterSsprk2StepArray L dx dt u)\n          (fun dx => CFDLean.Exec.limiterSsprk3StepArray L dx dt u)\n          (fun w => CFDLean.Exec.nuLimiterEulerStepArray L dt w u)\n          (fun w => CFDLean.Exec.nuLimiterSsprk2StepArray L dt w u) fun w =>\n          CFDLean.Exec.nuLimiterSsprk3StepArray L dt w u)\n      fun \u03b5 =>\n      have w := mesh.toWidths u.size;\n      CFDLean.Exec.FV1D.eulerStep.match_1 (fun integrator => Array \u03b1) integrator\n        (fun _ => CFDLean.Exec.burgersWenoStep \u03b5 dt w u) (fun _ => CFDLean.Exec.burgersWenoSsprk2 \u03b5 dt w u) fun _ =>\n        CFDLean.Exec.burgersWenoSsprk3 \u03b5 dt w u)",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : CFDLean.Exec.ScalarSign \u03b1] [inst_2 : (n : \u2115) \u2192 OfNat \u03b1 n]\n  (reconstruction : CFDLean.Exec.FV1D.ReconstructionOption \u03b1) (integrator : CFDLean.Exec.FV1D.TimeIntegrator)\n  (mesh : CFDLean.Exec.FV1D.MeshOption \u03b1) (dt : \u03b1) (u : Array \u03b1),\n  CFDLean.Exec.FV1D.burgersStep reconstruction integrator mesh dt u =\n    match reconstruction with\n    | CFDLean.Exec.FV1D.ReconstructionOption.firstOrder =>\n      match mesh, integrator with\n      | CFDLean.Exec.FV1D.MeshOption.uniform dx, CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler =>\n        CFDLean.Exec.eulerStepArray dx dt u\n      | CFDLean.Exec.FV1D.MeshOption.uniform dx, CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 =>\n        CFDLean.Exec.ssprk2StepArray dx dt u\n      | CFDLean.Exec.FV1D.MeshOption.uniform dx, CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 =>\n        CFDLean.Exec.ssprk3StepArray dx dt u\n      | CFDLean.Exec.FV1D.MeshOption.explicit w, CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler =>\n        CFDLean.Exec.FV1D.nonuniformStepArray CFDLean.Exec.FV1D.burgers CFDLean.Exec.Scalar.half dt w u\n      | CFDLean.Exec.FV1D.MeshOption.explicit w, CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 =>\n        CFDLean.Exec.burgersNonuniformSsprk2 dt w u\n      | CFDLean.Exec.FV1D.MeshOption.explicit w, CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 =>\n        CFDLean.Exec.burgersNonuniformSsprk3 dt w u\n    | CFDLean.Exec.FV1D.ReconstructionOption.muscl L =>\n      match mesh, integrator with\n      | CFDLean.Exec.FV1D.MeshOption.uniform dx, CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler =>\n        CFDLean.Exec.limiterEulerStepArray L dx dt u\n      | CFDLean.Exec.FV1D.MeshOption.uniform dx, CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 =>\n        CFDLean.Exec.limiterSsprk2StepArray L dx dt u\n      | CFDLean.Exec.FV1D.MeshOption.uniform dx, CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 =>\n        CFDLean.Exec.limiterSsprk3StepArray L dx dt u\n      | CFDLean.Exec.FV1D.MeshOption.explicit w, CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler =>\n        CFDLean.Exec.nuLimiterEulerStepArray L dt w u\n      | CFDLean.Exec.FV1D.MeshOption.explicit w, CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 =>\n        CFDLean.Exec.nuLimiterSsprk2StepArray L dt w u\n      | CFDLean.Exec.FV1D.MeshOption.explicit w, CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 =>\n        CFDLean.Exec.nuLimiterSsprk3StepArray L dt w u\n    | CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5 \u03b5 =>\n      have w := mesh.toWidths u.size;\n      match integrator with\n      | CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler => CFDLean.Exec.burgersWenoStep \u03b5 dt w u\n      | CFDLean.Exec.FV1D.TimeIntegrator.ssprk2 => CFDLean.Exec.burgersWenoSsprk2 \u03b5 dt w u\n      | CFDLean.Exec.FV1D.TimeIntegrator.ssprk3 => CFDLean.Exec.burgersWenoSsprk3 \u03b5 dt w u",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV1D.burgersStep_dispatch.match_1": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler",
-        "CFDLean.Exec.FV1D.MeshOption.casesOn",
-        "CFDLean.Exec.FV1D.MeshOption.explicit",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
-        "CFDLean.Exec.FV1D.MeshOption",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
-        "CFDLean.Exec.FV1D.TimeIntegrator",
-        "CFDLean.Exec.FV1D.MeshOption.uniform",
-        "CFDLean.Exec.FV1D.TimeIntegrator.casesOn"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV1DUnifiedSSP",
-      "name": "CFDLean.Exec.FV1D.burgersStep_dispatch.match_1",
-      "raw_type": null,
-      "root": true,
-      "type": "{\u03b1 : Type} \u2192\n  (motive : CFDLean.Exec.FV1D.MeshOption \u03b1 \u2192 CFDLean.Exec.FV1D.TimeIntegrator \u2192 Sort u_1) \u2192\n    (mesh : CFDLean.Exec.FV1D.MeshOption \u03b1) \u2192\n      (integrator : CFDLean.Exec.FV1D.TimeIntegrator) \u2192\n        ((dx : \u03b1) \u2192 motive (CFDLean.Exec.FV1D.MeshOption.uniform dx) CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler) \u2192\n          ((dx : \u03b1) \u2192 motive (CFDLean.Exec.FV1D.MeshOption.uniform dx) CFDLean.Exec.FV1D.TimeIntegrator.ssprk2) \u2192\n            ((dx : \u03b1) \u2192 motive (CFDLean.Exec.FV1D.MeshOption.uniform dx) CFDLean.Exec.FV1D.TimeIntegrator.ssprk3) \u2192\n              ((w : Array \u03b1) \u2192\n                  motive (CFDLean.Exec.FV1D.MeshOption.explicit w) CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler) \u2192\n                ((w : Array \u03b1) \u2192\n                    motive (CFDLean.Exec.FV1D.MeshOption.explicit w) CFDLean.Exec.FV1D.TimeIntegrator.ssprk2) \u2192\n                  ((w : Array \u03b1) \u2192\n                      motive (CFDLean.Exec.FV1D.MeshOption.explicit w) CFDLean.Exec.FV1D.TimeIntegrator.ssprk3) \u2192\n                    motive mesh integrator",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV1D.burgersStep_dispatch.match_3": {
-      "axioms": [],
-      "direct": [
-        "CFDLean.Exec.FV1D.ReconstructionOption.casesOn",
-        "CFDLean.Exec.FV1D.ReconstructionOption",
-        "CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5",
-        "CFDLean.Exec.FV1D.ReconstructionOption.firstOrder",
-        "CFDLean.Exec.FV1D.ReconstructionOption.muscl",
-        "CFDLean.Exec.Limiter"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.FV1DUnifiedSSP",
-      "name": "CFDLean.Exec.FV1D.burgersStep_dispatch.match_3",
-      "raw_type": null,
-      "root": true,
-      "type": "{\u03b1 : Type} \u2192\n  (motive : CFDLean.Exec.FV1D.ReconstructionOption \u03b1 \u2192 Sort u_1) \u2192\n    (reconstruction : CFDLean.Exec.FV1D.ReconstructionOption \u03b1) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder) \u2192\n        ((L : CFDLean.Exec.Limiter) \u2192 motive (CFDLean.Exec.FV1D.ReconstructionOption.muscl L)) \u2192\n          ((\u03b5 : \u03b1) \u2192 motive (CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5 \u03b5)) \u2192 motive reconstruction",
-      "unsafe": false
-    },
     "CFDLean.Exec.FV1D.burgersStep_shared_dispatch": {
       "axioms": [
         "propext",
@@ -131085,30 +130901,6 @@
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 : Type} \u2192\n  (motive : CFDLean.Exec.FV1D.ReconstructionOption \u03b1 \u2192 Sort u_1) \u2192\n    (reconstruction : CFDLean.Exec.FV1D.ReconstructionOption \u03b1) \u2192\n      (Unit \u2192 motive CFDLean.Exec.FV1D.ReconstructionOption.firstOrder) \u2192\n        ((L : CFDLean.Exec.Limiter) \u2192 motive (CFDLean.Exec.FV1D.ReconstructionOption.muscl L)) \u2192\n          ((\u03b5 : \u03b1) \u2192 motive (CFDLean.Exec.FV1D.ReconstructionOption.wenoJS5 \u03b5)) \u2192 motive reconstruction",
-      "unsafe": false
-    },
-    "CFDLean.Exec.FV1D.burgers_refines": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV1D.burgers_stepArray_refines",
-        "CFDLean.Exec.FV1D.burgers",
-        "CFDLean.Burgers.Schemes.RusanovForwardEuler.step",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.FV1D.samples",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Exec.FV1D.burgers_stepArray_eq_shared",
-        "CFDLean.Exec.FV1D.stepArray"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.FV1DRefinement",
-      "name": "CFDLean.Exec.FV1D.burgers_refines",
-      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (dx dt : Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      \u2200 (u : ZMod n \u2192 Real) (old : Array Real),\n        Eq old (CFDLean.Exec.FV1D.samples u) \u2192\n          And\n            (Eq\n              (CFDLean.Exec.FV1D.stepArray CFDLean.Exec.FV1D.burgers (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) dx dt\n                old)\n              (CFDLean.Exec.FV1D.samples (CFDLean.Burgers.Schemes.RusanovForwardEuler.step dx dt u)))\n            (Eq\n              (CFDLean.Exec.FV1D.stepArray CFDLean.Exec.FV1D.burgers (HDiv.hDiv (OfNat.ofNat 1) (OfNat.ofNat 2)) dx dt\n                old)\n              (CFDLean.Exec.eulerStepArray dx dt old))",
-      "root": true,
-      "type": "\u2200 {n : \u2115} [inst : NeZero n] (dx dt : \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      \u2200 (u : ZMod n \u2192 \u211d) (old : Array \u211d),\n        old = CFDLean.Exec.FV1D.samples u \u2192\n          CFDLean.Exec.FV1D.stepArray CFDLean.Exec.FV1D.burgers (1 / 2) dx dt old =\n              CFDLean.Exec.FV1D.samples (CFDLean.Burgers.Schemes.RusanovForwardEuler.step dx dt u) \u2227\n            CFDLean.Exec.FV1D.stepArray CFDLean.Exec.FV1D.burgers (1 / 2) dx dt old =\n              CFDLean.Exec.eulerStepArray dx dt old",
       "unsafe": false
     },
     "CFDLean.Exec.FV1D.burgers_stepArray_eq_shared": {
@@ -152463,7 +152255,7 @@
         "CFDLean.Exec.axpby"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
+      "module": "CFDLean.Exec.NonuniformKernel",
       "name": "CFDLean.Exec.axpby.eq_1",
       "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (a : \u03b1) (x : Array \u03b1) (b : \u03b1) (y : Array \u03b1),\n  Eq (CFDLean.Exec.axpby a x b y) (Array.zipWith (fun p q => HAdd.hAdd (HMul.hMul a p) (HMul.hMul b q)) x y)",
       "root": true,
@@ -153928,120 +153720,6 @@
       "raw_type": "\u2200 {n : Nat} [NeZero n] (m M : Real) (U : ZMod n \u2192 Real),\n  Iff (CFDLean.Exec.EntriesBetween m M (CFDLean.Exec.FV1D.samples U))\n    (Membership.mem (CFDLean.Scalar.FiniteVolume.boundedStates m M) U)",
       "root": true,
       "type": "\u2200 {n : \u2115} [NeZero n] (m M : \u211d) (U : ZMod n \u2192 \u211d),\n  CFDLean.Exec.EntriesBetween m M (CFDLean.Exec.FV1D.samples U) \u2194 U \u2208 CFDLean.Scalar.FiniteVolume.boundedStates m M",
-      "unsafe": false
-    },
-    "CFDLean.Exec.eulerStepArray": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.Scalar"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.Kernel",
-      "name": "CFDLean.Exec.eulerStepArray",
-      "raw_type": null,
-      "root": true,
-      "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 \u03b1 \u2192 Array \u03b1 \u2192 Array \u03b1",
-      "unsafe": false
-    },
-    "CFDLean.Exec.eulerStepArray._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.Kernel",
-      "name": "CFDLean.Exec.eulerStepArray._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.eulerStepArray.eq_1": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.eulerStepArray"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.eulerStepArray.eq_1",
-      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (dx dt : \u03b1) (u : Array \u03b1),\n  Eq (CFDLean.Exec.eulerStepArray dx dt u) (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt u)",
-      "root": true,
-      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] (dx dt : \u03b1) (u : Array \u03b1),\n  CFDLean.Exec.eulerStepArray dx dt u = CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder dx dt u",
-      "unsafe": false
-    },
-    "CFDLean.Exec.eulerStepArray_refinedBy": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.eulerStepArray_refines",
-        "CFDLean.Burgers.Rusanov.eulerStep",
-        "CFDLean.Exec.RefinedBy",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.Represents",
-        "CFDLean.Exec.eulerStepArray"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.eulerStepArray_refinedBy",
-      "raw_type": "\u2200 (dx dt : Real),\n  CFDLean.Exec.RefinedBy (CFDLean.Exec.eulerStepArray dx dt) fun n x =>\n    CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt",
-      "root": true,
-      "type": "\u2200 (dx dt : \u211d),\n  CFDLean.Exec.RefinedBy (CFDLean.Exec.eulerStepArray dx dt) fun n x =>\n    CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt",
-      "unsafe": false
-    },
-    "CFDLean.Exec.eulerStepArray_refines": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric",
-        "CFDLean.Burgers.Rusanov.eulerStep",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.Represents",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Exec.uniformBurgersFirstOrder_refines"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.eulerStepArray_refines",
-      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (dx dt : Real) {a : Array Real} {u : Fin n \u2192 Real},\n  CFDLean.Exec.Represents a u \u2192\n    CFDLean.Exec.Represents (CFDLean.Exec.eulerStepArray dx dt a)\n      (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt u)",
-      "root": true,
-      "type": "\u2200 {n : \u2115} [inst : NeZero n] (dx dt : \u211d) {a : Array \u211d} {u : Fin n \u2192 \u211d},\n  CFDLean.Exec.Represents a u \u2192\n    CFDLean.Exec.Represents (CFDLean.Exec.eulerStepArray dx dt a)\n      (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt u)",
-      "unsafe": false
-    },
-    "CFDLean.Exec.eulerStepArray_size": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder_size",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.eulerStepArray"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.eulerStepArray_size",
-      "raw_type": "\u2200 (dx dt : Real) (a : Array Real), Eq (CFDLean.Exec.eulerStepArray dx dt a).size a.size",
-      "root": true,
-      "type": "\u2200 (dx dt : \u211d) (a : Array \u211d), (CFDLean.Exec.eulerStepArray dx dt a).size = a.size",
       "unsafe": false
     },
     "CFDLean.Exec.euler_nonuniformStepArray_uniform": {
@@ -160698,89 +160376,6 @@
       "type": "\u2200 {step : Array \u211d \u2192 Array \u211d} {a : Array \u211d} (k i : \u2115),\n  i < (CFDLean.Exec.run step k a).size \u2192 (CFDLean.Exec.run step k a).size = a.size \u2192 \u00aci < a.size \u2192 False",
       "unsafe": false
     },
-    "CFDLean.Exec.run_eulerStepArray_bounds": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Scalar.FiniteVolume.totalVariation",
-        "CFDLean.Scalar.FiniteVolume.boundedStates",
-        "CFDLean.Exec.eulerStepArray_refinedBy",
-        "CFDLean.Burgers.Rusanov.eulerStep",
-        "CFDLean.Exec.run",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Exec.EntriesBetween",
-        "CFDLean.Exec.eulerStepArray_size",
-        "CFDLean.Exec.run_entriesBetween",
-        "CFDLean.Burgers.Rusanov.eulerStep_iterate_stable"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.run_eulerStepArray_bounds",
-      "raw_type": "\u2200 (dx dt m M : Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      LE.le (HMul.hMul (OfNat.ofNat 2) (HMul.hMul dt (max (abs m) (abs M)))) dx \u2192\n        \u2200 (a : Array Real),\n          CFDLean.Exec.EntriesBetween m M a \u2192\n            \u2200 (k : Nat), CFDLean.Exec.EntriesBetween m M (CFDLean.Exec.run (CFDLean.Exec.eulerStepArray dx dt) k a)",
-      "root": true,
-      "type": "\u2200 (dx dt m M : \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      2 * (dt * max |m| |M|) \u2264 dx \u2192\n        \u2200 (a : Array \u211d),\n          CFDLean.Exec.EntriesBetween m M a \u2192\n            \u2200 (k : \u2115), CFDLean.Exec.EntriesBetween m M (CFDLean.Exec.run (CFDLean.Exec.eulerStepArray dx dt) k a)",
-      "unsafe": false
-    },
-    "CFDLean.Exec.run_eulerStepArray_sum": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.sumArray",
-        "CFDLean.Exec.eulerStepArray_refinedBy",
-        "CFDLean.Burgers.Rusanov.eulerStep",
-        "CFDLean.Exec.run_sumArray",
-        "CFDLean.Exec.run",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Exec.eulerStepArray_size",
-        "CFDLean.Burgers.Rusanov.eulerStep_sum"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.run_eulerStepArray_sum",
-      "raw_type": "\u2200 (dx dt : Real),\n  Ne dx (OfNat.ofNat 0) \u2192\n    \u2200 (a : Array Real) (k : Nat),\n      Eq (CFDLean.Exec.sumArray (CFDLean.Exec.run (CFDLean.Exec.eulerStepArray dx dt) k a)) (CFDLean.Exec.sumArray a)",
-      "root": true,
-      "type": "\u2200 (dx dt : \u211d),\n  dx \u2260 0 \u2192\n    \u2200 (a : Array \u211d) (k : \u2115),\n      CFDLean.Exec.sumArray (CFDLean.Exec.run (CFDLean.Exec.eulerStepArray dx dt) k a) = CFDLean.Exec.sumArray a",
-      "unsafe": false
-    },
-    "CFDLean.Exec.run_eulerStepArray_totalVariation_le": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Scalar.FiniteVolume.totalVariation",
-        "CFDLean.Scalar.FiniteVolume.boundedStates",
-        "CFDLean.Exec.eulerStepArray_refinedBy",
-        "CFDLean.Burgers.Rusanov.eulerStep",
-        "CFDLean.Exec.run",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.totalVariationArray",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Exec.run_totalVariationArray_le",
-        "CFDLean.Exec.EntriesBetween",
-        "CFDLean.Exec.eulerStepArray_size",
-        "CFDLean.Burgers.Rusanov.eulerStep_iterate_stable"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.run_eulerStepArray_totalVariation_le",
-      "raw_type": "\u2200 (dx dt m M : Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      LE.le (HMul.hMul (OfNat.ofNat 2) (HMul.hMul dt (max (abs m) (abs M)))) dx \u2192\n        \u2200 (a : Array Real),\n          CFDLean.Exec.EntriesBetween m M a \u2192\n            \u2200 (k : Nat),\n              LE.le (CFDLean.Exec.totalVariationArray (CFDLean.Exec.run (CFDLean.Exec.eulerStepArray dx dt) k a))\n                (CFDLean.Exec.totalVariationArray a)",
-      "root": true,
-      "type": "\u2200 (dx dt m M : \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      2 * (dt * max |m| |M|) \u2264 dx \u2192\n        \u2200 (a : Array \u211d),\n          CFDLean.Exec.EntriesBetween m M a \u2192\n            \u2200 (k : \u2115),\n              CFDLean.Exec.totalVariationArray (CFDLean.Exec.run (CFDLean.Exec.eulerStepArray dx dt) k a) \u2264\n                CFDLean.Exec.totalVariationArray a",
-      "unsafe": false
-    },
     "CFDLean.Exec.run_limiterEulerStepArray_bounds": {
       "axioms": [
         "propext",
@@ -161300,89 +160895,6 @@
       "type": "\u2200 {step : Array \u211d \u2192 Array \u211d},\n  (\u2200 (a : Array \u211d), (step a).size = a.size) \u2192 \u2200 (k : \u2115) (a : Array \u211d), (CFDLean.Exec.run step k a).size = a.size",
       "unsafe": false
     },
-    "CFDLean.Exec.run_ssprk3StepArray_bounds": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Scalar.FiniteVolume.totalVariation",
-        "CFDLean.Scalar.FiniteVolume.boundedStates",
-        "CFDLean.Burgers.Rusanov.ssprk3Step_iterate_stable",
-        "CFDLean.Exec.ssprk3StepArray_size",
-        "CFDLean.Exec.run",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Burgers.Rusanov.ssprk3Step",
-        "CFDLean.Exec.EntriesBetween",
-        "CFDLean.Exec.run_entriesBetween",
-        "CFDLean.Exec.ssprk3StepArray_refinedBy"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.run_ssprk3StepArray_bounds",
-      "raw_type": "\u2200 (dx dt m M : Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      LE.le (HMul.hMul (OfNat.ofNat 2) (HMul.hMul dt (max (abs m) (abs M)))) dx \u2192\n        \u2200 (a : Array Real),\n          CFDLean.Exec.EntriesBetween m M a \u2192\n            \u2200 (k : Nat), CFDLean.Exec.EntriesBetween m M (CFDLean.Exec.run (CFDLean.Exec.ssprk3StepArray dx dt) k a)",
-      "root": true,
-      "type": "\u2200 (dx dt m M : \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      2 * (dt * max |m| |M|) \u2264 dx \u2192\n        \u2200 (a : Array \u211d),\n          CFDLean.Exec.EntriesBetween m M a \u2192\n            \u2200 (k : \u2115), CFDLean.Exec.EntriesBetween m M (CFDLean.Exec.run (CFDLean.Exec.ssprk3StepArray dx dt) k a)",
-      "unsafe": false
-    },
-    "CFDLean.Exec.run_ssprk3StepArray_sum": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Burgers.Rusanov.ssprk3Step_sum",
-        "CFDLean.Exec.sumArray",
-        "CFDLean.Exec.ssprk3StepArray_size",
-        "CFDLean.Exec.run_sumArray",
-        "CFDLean.Exec.run",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Burgers.Rusanov.ssprk3Step",
-        "CFDLean.Exec.ssprk3StepArray_refinedBy"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.run_ssprk3StepArray_sum",
-      "raw_type": "\u2200 (dx dt : Real),\n  Ne dx (OfNat.ofNat 0) \u2192\n    \u2200 (a : Array Real) (k : Nat),\n      Eq (CFDLean.Exec.sumArray (CFDLean.Exec.run (CFDLean.Exec.ssprk3StepArray dx dt) k a)) (CFDLean.Exec.sumArray a)",
-      "root": true,
-      "type": "\u2200 (dx dt : \u211d),\n  dx \u2260 0 \u2192\n    \u2200 (a : Array \u211d) (k : \u2115),\n      CFDLean.Exec.sumArray (CFDLean.Exec.run (CFDLean.Exec.ssprk3StepArray dx dt) k a) = CFDLean.Exec.sumArray a",
-      "unsafe": false
-    },
-    "CFDLean.Exec.run_ssprk3StepArray_totalVariation_le": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Scalar.FiniteVolume.totalVariation",
-        "CFDLean.Scalar.FiniteVolume.boundedStates",
-        "CFDLean.Burgers.Rusanov.ssprk3Step_iterate_stable",
-        "CFDLean.Exec.ssprk3StepArray_size",
-        "CFDLean.Exec.run",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.totalVariationArray",
-        "CFDLean.Exec.run_totalVariationArray_le",
-        "CFDLean.Burgers.Rusanov.ssprk3Step",
-        "CFDLean.Exec.EntriesBetween",
-        "CFDLean.Exec.ssprk3StepArray_refinedBy"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.run_ssprk3StepArray_totalVariation_le",
-      "raw_type": "\u2200 (dx dt m M : Real),\n  LT.lt (OfNat.ofNat 0) dx \u2192\n    LE.le (OfNat.ofNat 0) dt \u2192\n      LE.le (HMul.hMul (OfNat.ofNat 2) (HMul.hMul dt (max (abs m) (abs M)))) dx \u2192\n        \u2200 (a : Array Real),\n          CFDLean.Exec.EntriesBetween m M a \u2192\n            \u2200 (k : Nat),\n              LE.le (CFDLean.Exec.totalVariationArray (CFDLean.Exec.run (CFDLean.Exec.ssprk3StepArray dx dt) k a))\n                (CFDLean.Exec.totalVariationArray a)",
-      "root": true,
-      "type": "\u2200 (dx dt m M : \u211d),\n  0 < dx \u2192\n    0 \u2264 dt \u2192\n      2 * (dt * max |m| |M|) \u2264 dx \u2192\n        \u2200 (a : Array \u211d),\n          CFDLean.Exec.EntriesBetween m M a \u2192\n            \u2200 (k : \u2115),\n              CFDLean.Exec.totalVariationArray (CFDLean.Exec.run (CFDLean.Exec.ssprk3StepArray dx dt) k a) \u2264\n                CFDLean.Exec.totalVariationArray a",
-      "unsafe": false
-    },
     "CFDLean.Exec.run_sumArray": {
       "axioms": [
         "propext",
@@ -161805,210 +161317,6 @@
       "raw_type": "\u2200 {n : Nat} [inst : NeZero n] {a : Array Real} {u : Fin n \u2192 Real} (h : CFDLean.Exec.Represents a u) (j : Fin a.size),\n  Eq (CFDLean.Exec.slopeAt a j)\n    (CFDLean.Scalar.FiniteVolume.slope (CFDLean.Exec.finGrid n) CFDLean.Scalar.FiniteVolume.minmod u (Fin.cast \u22ef j))",
       "root": true,
       "type": "\u2200 {n : \u2115} [inst : NeZero n] {a : Array \u211d} {u : Fin n \u2192 \u211d} (h : CFDLean.Exec.Represents a u) (j : Fin a.size),\n  CFDLean.Exec.slopeAt a j =\n    CFDLean.Scalar.FiniteVolume.slope (CFDLean.Exec.finGrid n) CFDLean.Scalar.FiniteVolume.minmod u (Fin.cast \u22ef j)",
-      "unsafe": false
-    },
-    "CFDLean.Exec.ssprk2StepArray": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.Kernel",
-      "name": "CFDLean.Exec.ssprk2StepArray",
-      "raw_type": null,
-      "root": true,
-      "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 \u03b1 \u2192 Array \u03b1 \u2192 Array \u03b1",
-      "unsafe": false
-    },
-    "CFDLean.Exec.ssprk2StepArray._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.Kernel",
-      "name": "CFDLean.Exec.ssprk2StepArray._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.ssprk2StepArray_refines": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.FV.ssprk2Tableau._proof_1",
-        "CFDLean.Exec.FV.runTableau.evaluate._proof_2",
-        "CFDLean.Exec.eulerStepArray_refines",
-        "CFDLean.Exec.Scalar.half",
-        "CFDLean.Burgers.Rusanov.eulerStep",
-        "CFDLean.Exec.FV.ssprk2Tableau",
-        "CFDLean.Exec.FV1D.Compatibility.runLegacySchedule.match_1",
-        "CFDLean.Exec.FV.ssprk3Tableau",
-        "CFDLean.Exec.FV.ssprk2Tableau._proof_2",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.Represents",
-        "CFDLean.Exec.FV.feTableau",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk2",
-        "CFDLean.Exec.axpby",
-        "CFDLean.Exec.ssprk2StepArray",
-        "CFDLean.Burgers.Rusanov.ssprk2Step",
-        "CFDLean.Exec.FV.ShuOsherTableau.count",
-        "CFDLean.Exec.FV.feTableau._proof_3",
-        "CFDLean.Exec.Scalar.toZero",
-        "CFDLean.Exec.FV1D.TimeIntegrator",
-        "CFDLean.Exec.FV.ssprk2Tableau._proof_4",
-        "CFDLean.Exec.axpby_refines",
-        "CFDLean.Exec.FV.runTableau.evaluate._proof_3",
-        "CFDLean.Exec.FV.ssprk2Tableau._proof_3",
-        "CFDLean.Exec.FV.ShuOsherTableau",
-        "CFDLean.Exec.FV.feTableau._proof_1",
-        "CFDLean.Exec.FV.runTableau._proof_3",
-        "CFDLean.Exec.FV.runTableau.evaluate"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.ssprk2StepArray_refines",
-      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (dx dt : Real) {a : Array Real} {u : Fin n \u2192 Real},\n  CFDLean.Exec.Represents a u \u2192\n    CFDLean.Exec.Represents (CFDLean.Exec.ssprk2StepArray dx dt a)\n      (CFDLean.Burgers.Rusanov.ssprk2Step (CFDLean.Exec.finGrid n) dx dt u)",
-      "root": true,
-      "type": "\u2200 {n : \u2115} [inst : NeZero n] (dx dt : \u211d) {a : Array \u211d} {u : Fin n \u2192 \u211d},\n  CFDLean.Exec.Represents a u \u2192\n    CFDLean.Exec.Represents (CFDLean.Exec.ssprk2StepArray dx dt a)\n      (CFDLean.Burgers.Rusanov.ssprk2Step (CFDLean.Exec.finGrid n) dx dt u)",
-      "unsafe": false
-    },
-    "CFDLean.Exec.ssprk3StepArray": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Exec.Kernel",
-      "name": "CFDLean.Exec.ssprk3StepArray",
-      "raw_type": null,
-      "root": true,
-      "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 \u03b1 \u2192 Array \u03b1 \u2192 Array \u03b1",
-      "unsafe": false
-    },
-    "CFDLean.Exec.ssprk3StepArray._redArg": {
-      "axioms": [],
-      "direct": [],
-      "kind": "compiler_metadata_only",
-      "module": "CFDLean.Exec.Kernel",
-      "name": "CFDLean.Exec.ssprk3StepArray._redArg",
-      "raw_type": null,
-      "root": false,
-      "type": null,
-      "unsafe": null
-    },
-    "CFDLean.Exec.ssprk3StepArray_refinedBy": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Exec.ssprk3StepArray_refines",
-        "CFDLean.Exec.RefinedBy",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.Represents",
-        "CFDLean.Burgers.Rusanov.ssprk3Step"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.ssprk3StepArray_refinedBy",
-      "raw_type": "\u2200 (dx dt : Real),\n  CFDLean.Exec.RefinedBy (CFDLean.Exec.ssprk3StepArray dx dt) fun n x =>\n    CFDLean.Burgers.Rusanov.ssprk3Step (CFDLean.Exec.finGrid n) dx dt",
-      "root": true,
-      "type": "\u2200 (dx dt : \u211d),\n  CFDLean.Exec.RefinedBy (CFDLean.Exec.ssprk3StepArray dx dt) fun n x =>\n    CFDLean.Burgers.Rusanov.ssprk3Step (CFDLean.Exec.finGrid n) dx dt",
-      "unsafe": false
-    },
-    "CFDLean.Exec.ssprk3StepArray_refines": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.FV.ssprk3Tableau._proof_1",
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Exec.FV.ssprk2Tableau._proof_1",
-        "CFDLean.Exec.Scalar.third",
-        "CFDLean.Exec.FV.runTableau.evaluate._proof_2",
-        "CFDLean.Exec.eulerStepArray_refines",
-        "CFDLean.Exec.Scalar.twoThirds",
-        "CFDLean.Exec.FV.ssprk3Tableau._proof_5",
-        "CFDLean.Exec.FV.ssprk3Tableau._proof_6",
-        "CFDLean.Exec.FV.ssprk3Tableau._proof_4",
-        "CFDLean.Time.SSP.ssprk3._proof_1",
-        "CFDLean.Burgers.Rusanov.eulerStep",
-        "CFDLean.Exec.FV.ssprk2Tableau",
-        "CFDLean.Exec.FV1D.Compatibility.runLegacySchedule.match_1",
-        "CFDLean.Exec.FV.ssprk3Tableau._proof_3",
-        "CFDLean.Exec.FV.ssprk3Tableau",
-        "CFDLean.Exec.Scalar.quarter",
-        "CFDLean.Exec.FV.ssprk3Tableau._proof_2",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.Represents",
-        "CFDLean.Exec.FV.feTableau",
-        "CFDLean.Exec.axpby",
-        "CFDLean.Exec.Scalar.threeQuarters",
-        "CFDLean.Burgers.Rusanov.ssprk3Step",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
-        "CFDLean.Exec.FV.ShuOsherTableau.count",
-        "CFDLean.Exec.FV.feTableau._proof_3",
-        "CFDLean.Time.SSP.ssprk3._proof_2",
-        "CFDLean.Exec.Scalar.toZero",
-        "CFDLean.Exec.FV1D.TimeIntegrator",
-        "CFDLean.Exec.axpby_refines",
-        "CFDLean.Exec.FV.runTableau.evaluate._proof_3",
-        "CFDLean.Exec.FV.ShuOsherTableau",
-        "CFDLean.Exec.FV.feTableau._proof_1",
-        "CFDLean.Exec.FV.runTableau._proof_3",
-        "CFDLean.Exec.FV.ssprk2Tableau._proof_5",
-        "CFDLean.Exec.FV.runTableau.evaluate"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.ssprk3StepArray_refines",
-      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (dx dt : Real) {a : Array Real} {u : Fin n \u2192 Real},\n  CFDLean.Exec.Represents a u \u2192\n    CFDLean.Exec.Represents (CFDLean.Exec.ssprk3StepArray dx dt a)\n      (CFDLean.Burgers.Rusanov.ssprk3Step (CFDLean.Exec.finGrid n) dx dt u)",
-      "root": true,
-      "type": "\u2200 {n : \u2115} [inst : NeZero n] (dx dt : \u211d) {a : Array \u211d} {u : Fin n \u2192 \u211d},\n  CFDLean.Exec.Represents a u \u2192\n    CFDLean.Exec.Represents (CFDLean.Exec.ssprk3StepArray dx dt a)\n      (CFDLean.Burgers.Rusanov.ssprk3Step (CFDLean.Exec.finGrid n) dx dt u)",
-      "unsafe": false
-    },
-    "CFDLean.Exec.ssprk3StepArray_size": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule_size"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Exec.Refinement",
-      "name": "CFDLean.Exec.ssprk3StepArray_size",
-      "raw_type": "\u2200 (dx dt : Real) (a : Array Real), Eq (CFDLean.Exec.ssprk3StepArray dx dt a).size a.size",
-      "root": true,
-      "type": "\u2200 (dx dt : \u211d) (a : Array \u211d), (CFDLean.Exec.ssprk3StepArray dx dt a).size = a.size",
       "unsafe": false
     },
     "CFDLean.Exec.succ_mod_lt": {
@@ -275704,7 +275012,7 @@
       "type": "CFDLean.Verification.BurgersB4Challenge.rusanov = CFDLean.Burgers.Rusanov.numericalFlux.eval",
       "unsafe": false
     },
-    "CFDLean.Verification.BurgersE0Challenge.EntriesBetween": {
+    "CFDLean.Verification.BurgersE0SharedChallenge.EntriesBetween": {
       "axioms": [
         "propext",
         "Classical.choice",
@@ -275712,34 +275020,34 @@
       ],
       "direct": [],
       "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.EntriesBetween",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.EntriesBetween",
       "raw_type": null,
       "root": true,
       "type": "\u211d \u2192 \u211d \u2192 Array \u211d \u2192 Prop",
       "unsafe": false
     },
-    "CFDLean.Verification.BurgersE0Challenge.EulerStepRefines": {
+    "CFDLean.Verification.BurgersE0SharedChallenge.EulerStepRefines": {
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Verification.BurgersE0SharedChallenge.eulerStep",
         "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Verification.BurgersE0Challenge.Represents",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep"
+        "CFDLean.Verification.BurgersE0SharedChallenge.Represents"
       ],
       "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.EulerStepRefines",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.EulerStepRefines",
       "raw_type": null,
       "root": true,
       "type": "Prop",
       "unsafe": false
     },
-    "CFDLean.Verification.BurgersE0Challenge.KernelFluxIsRusanov": {
+    "CFDLean.Verification.BurgersE0SharedChallenge.KernelFluxIsRusanov": {
       "axioms": [
         "propext",
         "Classical.choice",
@@ -275748,17 +275056,17 @@
       "direct": [
         "CFDLean.Exec.Scalar.rusanov",
         "CFDLean.Exec.instScalarReal",
-        "CFDLean.Verification.BurgersE0Challenge.rusanov"
+        "CFDLean.Verification.BurgersE0SharedChallenge.rusanov"
       ],
       "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.KernelFluxIsRusanov",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.KernelFluxIsRusanov",
       "raw_type": null,
       "root": true,
       "type": "Prop",
       "unsafe": false
     },
-    "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard": {
+    "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard": {
       "axioms": [
         "propext",
         "Classical.choice",
@@ -275771,67 +275079,67 @@
         "CFDLean.Exec.Scalar.two",
         "CFDLean.Exec.Scalar.twoThirds",
         "CFDLean.Exec.Scalar.half",
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1",
         "CFDLean.Exec.Scalar.quarter",
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.Scalar.toNeg",
         "CFDLean.Exec.Scalar.toDiv",
         "CFDLean.Exec.Scalar.threeQuarters",
         "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_2",
         "CFDLean.Exec.Scalar.max",
         "CFDLean.Exec.Scalar.toZero",
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_3",
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_2",
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1",
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_3",
         "CFDLean.Exec.Scalar.abs"
       ],
       "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard",
       "raw_type": null,
       "root": true,
       "type": "Prop",
       "unsafe": false
     },
-    "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1": {
+    "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1": {
       "axioms": [
         "propext"
       ],
       "direct": [],
       "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1",
       "raw_type": "(HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1)).AtLeastTwo",
       "root": true,
       "type": "(1 + 1).AtLeastTwo",
       "unsafe": false
     },
-    "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_2": {
+    "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_2": {
       "axioms": [
         "propext"
       ],
       "direct": [],
       "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_2",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_2",
       "raw_type": "(HAdd.hAdd (OfNat.ofNat 2) (OfNat.ofNat 1)).AtLeastTwo",
       "root": true,
       "type": "(2 + 1).AtLeastTwo",
       "unsafe": false
     },
-    "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_3": {
+    "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_3": {
       "axioms": [
         "propext"
       ],
       "direct": [],
       "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_3",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_3",
       "raw_type": "(HAdd.hAdd (OfNat.ofNat 3) (OfNat.ofNat 1)).AtLeastTwo",
       "root": true,
       "type": "(3 + 1).AtLeastTwo",
       "unsafe": false
     },
-    "CFDLean.Verification.BurgersE0Challenge.Represents": {
+    "CFDLean.Verification.BurgersE0SharedChallenge.Represents": {
       "axioms": [
         "propext",
         "Classical.choice",
@@ -275839,335 +275147,11 @@
       ],
       "direct": [],
       "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.Represents",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.Represents",
       "raw_type": null,
       "root": true,
       "type": "{n : \u2115} \u2192 Array \u211d \u2192 (Fin n \u2192 \u211d) \u2192 Prop",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunBounds": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1",
-        "CFDLean.Exec.run",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Verification.BurgersE0Challenge.EntriesBetween"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunBounds",
-      "raw_type": null,
-      "root": true,
-      "type": "Prop",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunRefines": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Verification.BurgersE0Challenge.ssprk3",
-        "CFDLean.Exec.run",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Verification.BurgersE0Challenge.Represents",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunRefines",
-      "raw_type": null,
-      "root": true,
-      "type": "Prop",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunSum": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Exec.sumArray",
-        "CFDLean.Exec.run",
-        "CFDLean.Exec.instScalarReal"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunSum",
-      "raw_type": null,
-      "root": true,
-      "type": "Prop",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunTotalVariation": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1",
-        "CFDLean.Exec.run",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.totalVariationArray",
-        "CFDLean.Verification.BurgersE0Challenge.EntriesBetween"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunTotalVariation",
-      "raw_type": null,
-      "root": true,
-      "type": "Prop",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.SSPRK3StepRefines": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Verification.BurgersE0Challenge.ssprk3",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Verification.BurgersE0Challenge.Represents",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.SSPRK3StepRefines",
-      "raw_type": null,
-      "root": true,
-      "type": "Prop",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.SumDiagnostic": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.sumArray",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Verification.BurgersE0Challenge.Represents"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.SumDiagnostic",
-      "raw_type": null,
-      "root": true,
-      "type": "Prop",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.TotalVariationDiagnostic": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.totalVariationArray",
-        "CFDLean.Verification.BurgersE0Challenge.Represents"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.TotalVariationDiagnostic",
-      "raw_type": null,
-      "root": true,
-      "type": "Prop",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.burgersFlux": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.burgersFlux",
-      "raw_type": null,
-      "root": true,
-      "type": "\u211d \u2192 \u211d",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.burgersFlux.eq_1": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1",
-        "CFDLean.Verification.BurgersE0Challenge.burgersFlux"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Challenge.burgersFlux.eq_1",
-      "raw_type": "\u2200 (u : Real),\n  Eq (CFDLean.Verification.BurgersE0Challenge.burgersFlux u) (HDiv.hDiv (HPow.hPow u (OfNat.ofNat 2)) (OfNat.ofNat 2))",
-      "root": true,
-      "type": "\u2200 (u : \u211d), CFDLean.Verification.BurgersE0Challenge.burgersFlux u = u ^ 2 / 2",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.eulerStep": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.rusanov"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.eulerStep",
-      "raw_type": null,
-      "root": true,
-      "type": "{n : \u2115} \u2192 [NeZero n] \u2192 \u211d \u2192 \u211d \u2192 (Fin n \u2192 \u211d) \u2192 Fin n \u2192 \u211d",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.eulerStep.eq_1": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.rusanov",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Challenge.eulerStep.eq_1",
-      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (dx dt : Real) (u : Fin n \u2192 Real) (i : Fin n),\n  Eq (CFDLean.Verification.BurgersE0Challenge.eulerStep dx dt u i)\n    (HAdd.hAdd (u i)\n      (HMul.hMul dt\n        (HDiv.hDiv\n          (Neg.neg\n            (HSub.hSub (CFDLean.Verification.BurgersE0Challenge.rusanov (u i) (u (HAdd.hAdd i (OfNat.ofNat 1))))\n              (CFDLean.Verification.BurgersE0Challenge.rusanov (u (HSub.hSub i (OfNat.ofNat 1))) (u i))))\n          dx)))",
-      "root": true,
-      "type": "\u2200 {n : \u2115} [inst : NeZero n] (dx dt : \u211d) (u : Fin n \u2192 \u211d) (i : Fin n),\n  CFDLean.Verification.BurgersE0Challenge.eulerStep dx dt u i =\n    u i +\n      dt *\n        (-(CFDLean.Verification.BurgersE0Challenge.rusanov (u i) (u (i + 1)) -\n              CFDLean.Verification.BurgersE0Challenge.rusanov (u (i - 1)) (u i)) /\n          dx)",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.rusanov": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1",
-        "CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed",
-        "CFDLean.Verification.BurgersE0Challenge.burgersFlux"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.rusanov",
-      "raw_type": null,
-      "root": true,
-      "type": "\u211d \u2192 \u211d \u2192 \u211d",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.rusanov.eq_1": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1",
-        "CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed",
-        "CFDLean.Verification.BurgersE0Challenge.rusanov",
-        "CFDLean.Verification.BurgersE0Challenge.burgersFlux"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Challenge.rusanov.eq_1",
-      "raw_type": "\u2200 (uL uR : Real),\n  Eq (CFDLean.Verification.BurgersE0Challenge.rusanov uL uR)\n    (HSub.hSub\n      (HDiv.hDiv\n        (HAdd.hAdd (CFDLean.Verification.BurgersE0Challenge.burgersFlux uL)\n          (CFDLean.Verification.BurgersE0Challenge.burgersFlux uR))\n        (OfNat.ofNat 2))\n      (HMul.hMul (HDiv.hDiv (CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed uL uR) (OfNat.ofNat 2))\n        (HSub.hSub uR uL)))",
-      "root": true,
-      "type": "\u2200 (uL uR : \u211d),\n  CFDLean.Verification.BurgersE0Challenge.rusanov uL uR =\n    (CFDLean.Verification.BurgersE0Challenge.burgersFlux uL + CFDLean.Verification.BurgersE0Challenge.burgersFlux uR) /\n        2 -\n      CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed uL uR / 2 * (uR - uL)",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed",
-      "raw_type": null,
-      "root": true,
-      "type": "\u211d \u2192 \u211d \u2192 \u211d",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed.eq_1": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed.eq_1",
-      "raw_type": "\u2200 (uL uR : Real), Eq (CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed uL uR) (max (abs uL) (abs uR))",
-      "root": true,
-      "type": "\u2200 (uL uR : \u211d), CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed uL uR = max |uL| |uR|",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Challenge.ssprk3": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1",
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_3",
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_2"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "CFDLean.Verification.BurgersE0Challenge.ssprk3",
-      "raw_type": null,
-      "root": true,
-      "type": "{V : Type u_1} \u2192 [inst : AddCommGroup V] \u2192 [_root_.Module \u211d V] \u2192 (V \u2192 V) \u2192 V \u2192 V",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0SharedChallenge.EulerStepRefines": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Verification.BurgersE0Challenge.Represents",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
-      "name": "CFDLean.Verification.BurgersE0SharedChallenge.EulerStepRefines",
-      "raw_type": null,
-      "root": true,
-      "type": "Prop",
       "unsafe": false
     },
     "CFDLean.Verification.BurgersE0SharedChallenge.SSPRK3RunBounds": {
@@ -276179,10 +275163,10 @@
       "direct": [
         "CFDLean.Exec.run",
         "CFDLean.Exec.instScalarReal",
-        "CFDLean.Verification.BurgersE0Challenge.EntriesBetween",
-        "CFDLean.Verification.BurgersE0SharedChallenge.SSPRK3RunBounds._proof_1",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule"
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule",
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1",
+        "CFDLean.Verification.BurgersE0SharedChallenge.EntriesBetween"
       ],
       "kind": "definition",
       "module": "CFDLean.Verification.BurgersE0SharedChallenge",
@@ -276192,19 +275176,6 @@
       "type": "Prop",
       "unsafe": false
     },
-    "CFDLean.Verification.BurgersE0SharedChallenge.SSPRK3RunBounds._proof_1": {
-      "axioms": [
-        "propext"
-      ],
-      "direct": [],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
-      "name": "CFDLean.Verification.BurgersE0SharedChallenge.SSPRK3RunBounds._proof_1",
-      "raw_type": "(HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1)).AtLeastTwo",
-      "root": true,
-      "type": "(1 + 1).AtLeastTwo",
-      "unsafe": false
-    },
     "CFDLean.Verification.BurgersE0SharedChallenge.SSPRK3RunRefines": {
       "axioms": [
         "propext",
@@ -276212,13 +275183,13 @@
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.ssprk3",
+        "CFDLean.Verification.BurgersE0SharedChallenge.eulerStep",
         "CFDLean.Exec.run",
         "CFDLean.Exec.instScalarReal",
+        "CFDLean.Verification.BurgersE0SharedChallenge.ssprk3",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
         "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule",
-        "CFDLean.Verification.BurgersE0Challenge.Represents",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep"
+        "CFDLean.Verification.BurgersE0SharedChallenge.Represents"
       ],
       "kind": "definition",
       "module": "CFDLean.Verification.BurgersE0SharedChallenge",
@@ -276259,10 +275230,10 @@
         "CFDLean.Exec.run",
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.totalVariationArray",
-        "CFDLean.Verification.BurgersE0Challenge.EntriesBetween",
-        "CFDLean.Verification.BurgersE0SharedChallenge.SSPRK3RunBounds._proof_1",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
-        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule"
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule",
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1",
+        "CFDLean.Verification.BurgersE0SharedChallenge.EntriesBetween"
       ],
       "kind": "definition",
       "module": "CFDLean.Verification.BurgersE0SharedChallenge",
@@ -276279,12 +275250,12 @@
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.ssprk3",
+        "CFDLean.Verification.BurgersE0SharedChallenge.eulerStep",
         "CFDLean.Exec.instScalarReal",
+        "CFDLean.Verification.BurgersE0SharedChallenge.ssprk3",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
         "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule",
-        "CFDLean.Verification.BurgersE0Challenge.Represents",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep"
+        "CFDLean.Verification.BurgersE0SharedChallenge.Represents"
       ],
       "kind": "definition",
       "module": "CFDLean.Verification.BurgersE0SharedChallenge",
@@ -276292,6 +275263,204 @@
       "raw_type": null,
       "root": true,
       "type": "Prop",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedChallenge.SumDiagnostic": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.sumArray",
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Verification.BurgersE0SharedChallenge.Represents"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.SumDiagnostic",
+      "raw_type": null,
+      "root": true,
+      "type": "Prop",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedChallenge.TotalVariationDiagnostic": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.instScalarReal",
+        "CFDLean.Exec.totalVariationArray",
+        "CFDLean.Verification.BurgersE0SharedChallenge.Represents"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.TotalVariationDiagnostic",
+      "raw_type": null,
+      "root": true,
+      "type": "Prop",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux",
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux.eq_1",
+      "raw_type": "\u2200 (u : Real),\n  Eq (CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux u)\n    (HDiv.hDiv (HPow.hPow u (OfNat.ofNat 2)) (OfNat.ofNat 2))",
+      "root": true,
+      "type": "\u2200 (u : \u211d), CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux u = u ^ 2 / 2",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedChallenge.eulerStep": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.BurgersE0SharedChallenge.rusanov"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.eulerStep",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192 [NeZero n] \u2192 \u211d \u2192 \u211d \u2192 (Fin n \u2192 \u211d) \u2192 Fin n \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedChallenge.eulerStep.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.BurgersE0SharedChallenge.eulerStep",
+        "CFDLean.Verification.BurgersE0SharedChallenge.rusanov"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.eulerStep.eq_1",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (dx dt : Real) (u : Fin n \u2192 Real) (i : Fin n),\n  Eq (CFDLean.Verification.BurgersE0SharedChallenge.eulerStep dx dt u i)\n    (HAdd.hAdd (u i)\n      (HMul.hMul dt\n        (HDiv.hDiv\n          (Neg.neg\n            (HSub.hSub (CFDLean.Verification.BurgersE0SharedChallenge.rusanov (u i) (u (HAdd.hAdd i (OfNat.ofNat 1))))\n              (CFDLean.Verification.BurgersE0SharedChallenge.rusanov (u (HSub.hSub i (OfNat.ofNat 1))) (u i))))\n          dx)))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] (dx dt : \u211d) (u : Fin n \u2192 \u211d) (i : Fin n),\n  CFDLean.Verification.BurgersE0SharedChallenge.eulerStep dx dt u i =\n    u i +\n      dt *\n        (-(CFDLean.Verification.BurgersE0SharedChallenge.rusanov (u i) (u (i + 1)) -\n              CFDLean.Verification.BurgersE0SharedChallenge.rusanov (u (i - 1)) (u i)) /\n          dx)",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedChallenge.rusanov": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed",
+        "CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux",
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.rusanov",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 \u211d \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedChallenge.rusanov.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed",
+        "CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux",
+        "CFDLean.Verification.BurgersE0SharedChallenge.rusanov",
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.rusanov.eq_1",
+      "raw_type": "\u2200 (uL uR : Real),\n  Eq (CFDLean.Verification.BurgersE0SharedChallenge.rusanov uL uR)\n    (HSub.hSub\n      (HDiv.hDiv\n        (HAdd.hAdd (CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux uL)\n          (CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux uR))\n        (OfNat.ofNat 2))\n      (HMul.hMul (HDiv.hDiv (CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed uL uR) (OfNat.ofNat 2))\n        (HSub.hSub uR uL)))",
+      "root": true,
+      "type": "\u2200 (uL uR : \u211d),\n  CFDLean.Verification.BurgersE0SharedChallenge.rusanov uL uR =\n    (CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux uL +\n          CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux uR) /\n        2 -\n      CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed uL uR / 2 * (uR - uL)",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed",
+      "raw_type": null,
+      "root": true,
+      "type": "\u211d \u2192 \u211d \u2192 \u211d",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed.eq_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed.eq_1",
+      "raw_type": "\u2200 (uL uR : Real), Eq (CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed uL uR) (max (abs uL) (abs uR))",
+      "root": true,
+      "type": "\u2200 (uL uR : \u211d), CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed uL uR = max |uL| |uR|",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedChallenge.ssprk3": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_2",
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1",
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_3"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "CFDLean.Verification.BurgersE0SharedChallenge.ssprk3",
+      "raw_type": null,
+      "root": true,
+      "type": "{V : Type u_1} \u2192 [inst : AddCommGroup V] \u2192 [_root_.Module \u211d V] \u2192 (V \u2192 V) \u2192 V \u2192 V",
       "unsafe": false
     },
     "CFDLean.Verification.BurgersE0SharedVerify.euler_step_refines": {
@@ -276303,15 +275472,15 @@
       "direct": [
         "CFDLean.Exec.finGrid",
         "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
+        "CFDLean.Verification.BurgersE0SharedChallenge.eulerStep",
         "CFDLean.Burgers.Rusanov.eulerStep",
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.Represents",
+        "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.represents_iff",
         "CFDLean.Exec.uniformBurgersFirstOrder_refines",
-        "CFDLean.Verification.BurgersE0Verify.eulerStep_eq",
-        "CFDLean.Verification.BurgersE0Verify.represents_iff",
+        "CFDLean.Verification.BurgersE0SharedChallenge.Represents",
         "CFDLean.Verification.BurgersE0SharedChallenge.EulerStepRefines",
-        "CFDLean.Verification.BurgersE0Challenge.Represents",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep"
+        "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.eulerStep_eq"
       ],
       "kind": "theorem",
       "module": "CFDLean.Verification.BurgersE0SharedVerify",
@@ -276319,6 +275488,42 @@
       "raw_type": "CFDLean.Verification.BurgersE0SharedChallenge.EulerStepRefines",
       "root": true,
       "type": "CFDLean.Verification.BurgersE0SharedChallenge.EulerStepRefines",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedVerify.kernel_flux_is_rusanov": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.rusanov_eq",
+        "CFDLean.Verification.BurgersE0SharedChallenge.KernelFluxIsRusanov"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "name": "CFDLean.Verification.BurgersE0SharedVerify.kernel_flux_is_rusanov",
+      "raw_type": "CFDLean.Verification.BurgersE0SharedChallenge.KernelFluxIsRusanov",
+      "root": true,
+      "type": "CFDLean.Verification.BurgersE0SharedChallenge.KernelFluxIsRusanov",
+      "unsafe": false
+    },
+    "CFDLean.Verification.BurgersE0SharedVerify.real_scalar_is_standard": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.instScalarReal_standard",
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "name": "CFDLean.Verification.BurgersE0SharedVerify.real_scalar_is_standard",
+      "raw_type": "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard",
+      "root": true,
+      "type": "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard",
       "unsafe": false
     },
     "CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_bounds": {
@@ -276332,12 +275537,12 @@
         "CFDLean.Exec.run",
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.totalVariationArray",
-        "CFDLean.Verification.BurgersE0Challenge.EntriesBetween",
-        "CFDLean.Verification.BurgersE0SharedChallenge.SSPRK3RunBounds._proof_1",
         "CFDLean.Exec.EntriesBetween",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
         "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule",
-        "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable"
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1",
+        "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable",
+        "CFDLean.Verification.BurgersE0SharedChallenge.EntriesBetween"
       ],
       "kind": "theorem",
       "module": "CFDLean.Verification.BurgersE0SharedVerify",
@@ -276356,22 +275561,22 @@
       "direct": [
         "CFDLean.Exec.finGrid",
         "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
-        "CFDLean.Verification.BurgersE0Challenge.ssprk3",
+        "CFDLean.Verification.BurgersE0SharedChallenge.eulerStep",
         "CFDLean.Burgers.Rusanov.eulerStep",
         "CFDLean.Exec.run",
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.run_refines",
         "CFDLean.Exec.Represents",
         "CFDLean.Exec.FV1D.Compatibility.runLegacySchedule",
+        "CFDLean.Verification.BurgersE0SharedChallenge.ssprk3",
         "CFDLean.Exec.axpby",
+        "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.represents_iff",
         "CFDLean.Verification.BurgersE0SharedChallenge.SSPRK3RunRefines",
         "CFDLean.Burgers.Rusanov.ssprk3Step",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
         "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule",
-        "CFDLean.Verification.BurgersE0Verify.eulerStep_eq",
-        "CFDLean.Verification.BurgersE0Verify.represents_iff",
-        "CFDLean.Verification.BurgersE0Challenge.Represents",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep",
+        "CFDLean.Verification.BurgersE0SharedChallenge.Represents",
+        "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.eulerStep_eq",
         "CFDLean.Exec.uniformBurgersSSPRK3_refines"
       ],
       "kind": "theorem",
@@ -276412,12 +275617,12 @@
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.totalVariationArray",
         "CFDLean.Verification.BurgersE0SharedChallenge.SSPRK3RunTotalVariation",
-        "CFDLean.Verification.BurgersE0Challenge.EntriesBetween",
-        "CFDLean.Verification.BurgersE0SharedChallenge.SSPRK3RunBounds._proof_1",
         "CFDLean.Exec.EntriesBetween",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
         "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule",
-        "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable"
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1",
+        "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable",
+        "CFDLean.Verification.BurgersE0SharedChallenge.EntriesBetween"
       ],
       "kind": "theorem",
       "module": "CFDLean.Verification.BurgersE0SharedVerify",
@@ -276435,17 +275640,17 @@
       ],
       "direct": [
         "CFDLean.Exec.finGrid",
-        "CFDLean.Verification.BurgersE0Challenge.ssprk3",
+        "CFDLean.Verification.BurgersE0SharedChallenge.eulerStep",
         "CFDLean.Burgers.Rusanov.eulerStep",
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.Represents",
+        "CFDLean.Verification.BurgersE0SharedChallenge.ssprk3",
+        "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.represents_iff",
         "CFDLean.Verification.BurgersE0SharedChallenge.SSPRK3StepRefines",
         "CFDLean.Exec.FV1D.TimeIntegrator.ssprk3",
         "CFDLean.Exec.FV1D.Compatibility.uniformBurgersSchedule",
-        "CFDLean.Verification.BurgersE0Verify.eulerStep_eq",
-        "CFDLean.Verification.BurgersE0Verify.represents_iff",
-        "CFDLean.Verification.BurgersE0Challenge.Represents",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep",
+        "CFDLean.Verification.BurgersE0SharedChallenge.Represents",
+        "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.eulerStep_eq",
         "CFDLean.Exec.uniformBurgersSSPRK3_refines"
       ],
       "kind": "theorem",
@@ -276456,280 +275661,28 @@
       "type": "CFDLean.Verification.BurgersE0SharedChallenge.SSPRK3StepRefines",
       "unsafe": false
     },
-    "CFDLean.Verification.BurgersE0Verify.eulerStep_eq": {
+    "CFDLean.Verification.BurgersE0SharedVerify.sum_diagnostic": {
       "axioms": [
         "propext",
         "Classical.choice",
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Burgers.physicalFlux._proof_1",
-        "CFDLean.Periodic.Grid.prev",
-        "CFDLean.Scalar.NumericalFlux.mk",
-        "CFDLean.Burgers.Rusanov.eulerStep",
-        "CFDLean.Scalar.NumericalFlux.eval",
-        "CFDLean.Burgers.Rusanov.numericalFlux",
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1",
-        "CFDLean.Burgers.Rusanov.waveSpeed",
-        "CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed",
-        "CFDLean.Scalar.FiniteVolume.rhs",
-        "CFDLean.Burgers.Rusanov.eval",
-        "CFDLean.Verification.BurgersE0Challenge.rusanov",
-        "CFDLean.Verification.BurgersE0Challenge.burgersFlux",
-        "CFDLean.Periodic.Grid.next",
-        "CFDLean.Burgers.Rusanov.eval._proof_1",
-        "CFDLean.Scalar.FiniteVolume.interfaceFlux",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.eulerStep_eq",
-      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (dx dt : Real),\n  Eq (CFDLean.Verification.BurgersE0Challenge.eulerStep dx dt)\n    (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt)",
-      "root": true,
-      "type": "\u2200 {n : \u2115} [inst : NeZero n] (dx dt : \u211d),\n  CFDLean.Verification.BurgersE0Challenge.eulerStep dx dt =\n    CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Verify.euler_step_refines": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.eulerStepArray_refines",
-        "CFDLean.Burgers.Rusanov.eulerStep",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.Represents",
-        "CFDLean.Exec.eulerStepArray",
-        "CFDLean.Verification.BurgersE0Challenge.EulerStepRefines",
-        "CFDLean.Verification.BurgersE0Verify.eulerStep_eq",
-        "CFDLean.Verification.BurgersE0Verify.represents_iff",
-        "CFDLean.Verification.BurgersE0Challenge.Represents",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.euler_step_refines",
-      "raw_type": "CFDLean.Verification.BurgersE0Challenge.EulerStepRefines",
-      "root": true,
-      "type": "CFDLean.Verification.BurgersE0Challenge.EulerStepRefines",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Verify.kernel_flux_is_rusanov": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.KernelFluxIsRusanov",
-        "CFDLean.Exec.rusanov_eq"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.kernel_flux_is_rusanov",
-      "raw_type": "CFDLean.Verification.BurgersE0Challenge.KernelFluxIsRusanov",
-      "root": true,
-      "type": "CFDLean.Verification.BurgersE0Challenge.KernelFluxIsRusanov",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Verify.real_scalar_is_standard": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.instScalarReal_standard",
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.real_scalar_is_standard",
-      "raw_type": "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard",
-      "root": true,
-      "type": "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Verify.represents_iff": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Verify.represents_iff.match_1_1",
-        "CFDLean.Exec.Represents",
-        "CFDLean.Exec.Represents._proof_1",
-        "CFDLean.Verification.BurgersE0Challenge.Represents"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.represents_iff",
-      "raw_type": "\u2200 {n : Nat} (a : Array Real) (u : Fin n \u2192 Real),\n  Iff (CFDLean.Verification.BurgersE0Challenge.Represents a u) (CFDLean.Exec.Represents a u)",
-      "root": true,
-      "type": "\u2200 {n : \u2115} (a : Array \u211d) (u : Fin n \u2192 \u211d),\n  CFDLean.Verification.BurgersE0Challenge.Represents a u \u2194 CFDLean.Exec.Represents a u",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Verify.represents_iff.match_1_1": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.Represents",
-        "CFDLean.Exec.Represents._proof_1"
-      ],
-      "kind": "definition",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.represents_iff.match_1_1",
-      "raw_type": null,
-      "root": true,
-      "type": "\u2200 {n : \u2115} (a : Array \u211d) (u : Fin n \u2192 \u211d) (motive : CFDLean.Exec.Represents a u \u2192 Prop) (x : CFDLean.Exec.Represents a u),\n  (\u2200 (hs : a.size = n) (h : \u2200 (i : Fin n), a[\u2191i] = u i), motive \u22ef) \u2192 motive x",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Verify.ssprk3_run_bounds": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1",
-        "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunBounds",
-        "CFDLean.Exec.run_ssprk3StepArray_bounds",
-        "CFDLean.Verification.BurgersE0Challenge.EntriesBetween"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.ssprk3_run_bounds",
-      "raw_type": "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunBounds",
-      "root": true,
-      "type": "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunBounds",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Verify.ssprk3_run_refines": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Verification.BurgersE0Challenge.ssprk3",
-        "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunRefines",
-        "CFDLean.Exec.ssprk3StepArray_refines",
-        "CFDLean.Burgers.Rusanov.eulerStep",
-        "CFDLean.Exec.run",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.run_refines",
-        "CFDLean.Exec.Represents",
-        "CFDLean.Burgers.Rusanov.ssprk3Step",
-        "CFDLean.Verification.BurgersE0Verify.eulerStep_eq",
-        "CFDLean.Verification.BurgersE0Verify.represents_iff",
-        "CFDLean.Verification.BurgersE0Challenge.Represents",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.ssprk3_run_refines",
-      "raw_type": "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunRefines",
-      "root": true,
-      "type": "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunRefines",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Verify.ssprk3_run_sum": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunSum",
-        "CFDLean.Exec.run_ssprk3StepArray_sum"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.ssprk3_run_sum",
-      "raw_type": "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunSum",
-      "root": true,
-      "type": "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunSum",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Verify.ssprk3_run_total_variation": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunTotalVariation",
-        "CFDLean.Verification.BurgersE0Challenge.RealScalarIsStandard._proof_1",
-        "CFDLean.Verification.BurgersE0Challenge.EntriesBetween",
-        "CFDLean.Exec.run_ssprk3StepArray_totalVariation_le"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.ssprk3_run_total_variation",
-      "raw_type": "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunTotalVariation",
-      "root": true,
-      "type": "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunTotalVariation",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Verify.ssprk3_step_refines": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
-        "CFDLean.Exec.finGrid",
-        "CFDLean.Exec.ssprk3StepArray",
-        "CFDLean.Verification.BurgersE0Challenge.ssprk3",
-        "CFDLean.Exec.ssprk3StepArray_refines",
-        "CFDLean.Burgers.Rusanov.eulerStep",
-        "CFDLean.Exec.instScalarReal",
-        "CFDLean.Exec.Represents",
-        "CFDLean.Verification.BurgersE0Verify.eulerStep_eq",
-        "CFDLean.Verification.BurgersE0Verify.represents_iff",
-        "CFDLean.Verification.BurgersE0Challenge.SSPRK3StepRefines",
-        "CFDLean.Verification.BurgersE0Challenge.Represents",
-        "CFDLean.Verification.BurgersE0Challenge.eulerStep"
-      ],
-      "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.ssprk3_step_refines",
-      "raw_type": "CFDLean.Verification.BurgersE0Challenge.SSPRK3StepRefines",
-      "root": true,
-      "type": "CFDLean.Verification.BurgersE0Challenge.SSPRK3StepRefines",
-      "unsafe": false
-    },
-    "CFDLean.Verification.BurgersE0Verify.sum_diagnostic": {
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
-      "direct": [
+        "CFDLean.Verification.BurgersE0SharedChallenge.SumDiagnostic",
         "CFDLean.Exec.sumArray_eq",
         "CFDLean.Exec.Represents",
-        "CFDLean.Verification.BurgersE0Verify.represents_iff",
-        "CFDLean.Verification.BurgersE0Challenge.SumDiagnostic",
-        "CFDLean.Verification.BurgersE0Challenge.Represents"
+        "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.represents_iff",
+        "CFDLean.Verification.BurgersE0SharedChallenge.Represents"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.sum_diagnostic",
-      "raw_type": "CFDLean.Verification.BurgersE0Challenge.SumDiagnostic",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "name": "CFDLean.Verification.BurgersE0SharedVerify.sum_diagnostic",
+      "raw_type": "CFDLean.Verification.BurgersE0SharedChallenge.SumDiagnostic",
       "root": true,
-      "type": "CFDLean.Verification.BurgersE0Challenge.SumDiagnostic",
+      "type": "CFDLean.Verification.BurgersE0SharedChallenge.SumDiagnostic",
       "unsafe": false
     },
-    "CFDLean.Verification.BurgersE0Verify.total_variation_diagnostic": {
+    "CFDLean.Verification.BurgersE0SharedVerify.total_variation_diagnostic": {
       "axioms": [
         "propext",
         "Classical.choice",
@@ -276738,20 +275691,20 @@
       "direct": [
         "CFDLean.Exec.finGrid",
         "CFDLean.Scalar.FiniteVolume.totalVariation",
-        "CFDLean.Verification.BurgersE0Challenge.TotalVariationDiagnostic",
         "CFDLean.Exec.instScalarReal",
         "CFDLean.Exec.Represents",
         "CFDLean.Exec.totalVariationArray",
-        "CFDLean.Verification.BurgersE0Verify.represents_iff",
+        "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.represents_iff",
+        "CFDLean.Verification.BurgersE0SharedChallenge.Represents",
         "CFDLean.Exec.totalVariationArray_eq",
-        "CFDLean.Verification.BurgersE0Challenge.Represents"
+        "CFDLean.Verification.BurgersE0SharedChallenge.TotalVariationDiagnostic"
       ],
       "kind": "theorem",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "name": "CFDLean.Verification.BurgersE0Verify.total_variation_diagnostic",
-      "raw_type": "CFDLean.Verification.BurgersE0Challenge.TotalVariationDiagnostic",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "name": "CFDLean.Verification.BurgersE0SharedVerify.total_variation_diagnostic",
+      "raw_type": "CFDLean.Verification.BurgersE0SharedChallenge.TotalVariationDiagnostic",
       "root": true,
-      "type": "CFDLean.Verification.BurgersE0Challenge.TotalVariationDiagnostic",
+      "type": "CFDLean.Verification.BurgersE0SharedChallenge.TotalVariationDiagnostic",
       "unsafe": false
     },
     "CFDLean.Verification.BurgersE0bChallenge.EntriesBetween": {
@@ -278616,9 +277569,9 @@
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
         "CFDLean.Verification.ContractsAPriori.tiny_width._proof_1_1",
         "CFDLean.Exec.FV.Contracts.APriori.maxFinite",
-        "CFDLean.Exec.eulerStepArray",
         "CFDLean.Exec.FV.Contracts.APriori.forwardEuler",
         "CFDLean.Exec.FV.Contracts.APriori.Bound.peak",
         "CFDLean.Exec.instScalarFloat"
@@ -278626,9 +277579,9 @@
       "kind": "theorem",
       "module": "CFDLean.Verification.ContractsAPriori",
       "name": "CFDLean.Verification.ContractsAPriori.tiny_width",
-      "raw_type": "have d := HDiv.hDiv (OfNat.ofNat 16) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 1074));\nhave t := HDiv.hDiv (OfNat.ofNat 1) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 1074));\nAnd (LE.le (HMul.hMul (OfNat.ofNat 4) t) d)\n  (And\n    (LT.lt CFDLean.Exec.FV.Contracts.APriori.maxFinite\n      (CFDLean.Exec.FV.Contracts.APriori.forwardEuler (OfNat.ofNat 1) d t).peak)\n    (Eq\n      (Array.map Float.isFinite\n        (CFDLean.Exec.eulerStepArray (Float.ofBits (OfNat.ofNat 16)) (Float.ofBits (OfNat.ofNat 1))\n          (List.cons (Neg.neg (OfNat.ofNat 1))\n              (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 1) List.nil))).toArray))\n      (List.cons false (List.cons false (List.cons false List.nil))).toArray))",
+      "raw_type": "have d := HDiv.hDiv (OfNat.ofNat 16) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 1074));\nhave t := HDiv.hDiv (OfNat.ofNat 1) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 1074));\nAnd (LE.le (HMul.hMul (OfNat.ofNat 4) t) d)\n  (And\n    (LT.lt CFDLean.Exec.FV.Contracts.APriori.maxFinite\n      (CFDLean.Exec.FV.Contracts.APriori.forwardEuler (OfNat.ofNat 1) d t).peak)\n    (Eq\n      (Array.map Float.isFinite\n        (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder (Float.ofBits (OfNat.ofNat 16))\n          (Float.ofBits (OfNat.ofNat 1))\n          (List.cons (Neg.neg (OfNat.ofNat 1))\n              (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 1) List.nil))).toArray))\n      (List.cons false (List.cons false (List.cons false List.nil))).toArray))",
       "root": true,
-      "type": "have d := 16 / 2 ^ 1074;\nhave t := 1 / 2 ^ 1074;\n4 * t \u2264 d \u2227\n  CFDLean.Exec.FV.Contracts.APriori.maxFinite < (CFDLean.Exec.FV.Contracts.APriori.forwardEuler 1 d t).peak \u2227\n    Array.map Float.isFinite (CFDLean.Exec.eulerStepArray (Float.ofBits 16) (Float.ofBits 1) #[-1, 1, 1]) =\n      #[false, false, false]",
+      "type": "have d := 16 / 2 ^ 1074;\nhave t := 1 / 2 ^ 1074;\n4 * t \u2264 d \u2227\n  CFDLean.Exec.FV.Contracts.APriori.maxFinite < (CFDLean.Exec.FV.Contracts.APriori.forwardEuler 1 d t).peak \u2227\n    Array.map Float.isFinite\n        (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder (Float.ofBits 16) (Float.ofBits 1) #[-1, 1, 1]) =\n      #[false, false, false]",
       "unsafe": false
     },
     "CFDLean.Verification.ContractsAPriori.tiny_width._proof_1_1": {
@@ -278638,8 +277591,8 @@
         "Quot.sound"
       ],
       "direct": [
+        "CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder",
         "CFDLean.Exec.FV.Contracts.APriori.maxFinite",
-        "CFDLean.Exec.eulerStepArray",
         "CFDLean.Exec.FV.Contracts.APriori.forwardEuler",
         "CFDLean.Exec.FV.Contracts.APriori.Bound.peak",
         "CFDLean.Exec.instScalarFloat"
@@ -278647,9 +277600,9 @@
       "kind": "theorem",
       "module": "CFDLean.Verification.ContractsAPriori",
       "name": "CFDLean.Verification.ContractsAPriori.tiny_width._proof_1_1",
-      "raw_type": "let d := HDiv.hDiv (OfNat.ofNat 16) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 1074));\nlet t := HDiv.hDiv (OfNat.ofNat 1) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 1074));\nAnd (LE.le (HMul.hMul (OfNat.ofNat 4) t) d)\n  (And\n    (LT.lt CFDLean.Exec.FV.Contracts.APriori.maxFinite\n      (CFDLean.Exec.FV.Contracts.APriori.forwardEuler (OfNat.ofNat 1) d t).peak)\n    (Eq\n      (Array.map Float.isFinite\n        (CFDLean.Exec.eulerStepArray (Float.ofBits (OfNat.ofNat 16)) (Float.ofBits (OfNat.ofNat 1))\n          (List.cons (Neg.neg (OfNat.ofNat 1))\n              (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 1) List.nil))).toArray))\n      (List.cons false (List.cons false (List.cons false List.nil))).toArray))",
+      "raw_type": "let d := HDiv.hDiv (OfNat.ofNat 16) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 1074));\nlet t := HDiv.hDiv (OfNat.ofNat 1) (HPow.hPow (OfNat.ofNat 2) (OfNat.ofNat 1074));\nAnd (LE.le (HMul.hMul (OfNat.ofNat 4) t) d)\n  (And\n    (LT.lt CFDLean.Exec.FV.Contracts.APriori.maxFinite\n      (CFDLean.Exec.FV.Contracts.APriori.forwardEuler (OfNat.ofNat 1) d t).peak)\n    (Eq\n      (Array.map Float.isFinite\n        (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder (Float.ofBits (OfNat.ofNat 16))\n          (Float.ofBits (OfNat.ofNat 1))\n          (List.cons (Neg.neg (OfNat.ofNat 1))\n              (List.cons (OfNat.ofNat 1) (List.cons (OfNat.ofNat 1) List.nil))).toArray))\n      (List.cons false (List.cons false (List.cons false List.nil))).toArray))",
       "root": true,
-      "type": "let d := 16 / 2 ^ 1074;\nlet t := 1 / 2 ^ 1074;\n4 * t \u2264 d \u2227\n  CFDLean.Exec.FV.Contracts.APriori.maxFinite < (CFDLean.Exec.FV.Contracts.APriori.forwardEuler 1 d t).peak \u2227\n    Array.map Float.isFinite (CFDLean.Exec.eulerStepArray (Float.ofBits 16) (Float.ofBits 1) #[-1, 1, 1]) =\n      #[false, false, false]",
+      "type": "let d := 16 / 2 ^ 1074;\nlet t := 1 / 2 ^ 1074;\n4 * t \u2264 d \u2227\n  CFDLean.Exec.FV.Contracts.APriori.maxFinite < (CFDLean.Exec.FV.Contracts.APriori.forwardEuler 1 d t).peak \u2227\n    Array.map Float.isFinite\n        (CFDLean.Exec.FV1D.Compatibility.uniformBurgersFirstOrder (Float.ofBits 16) (Float.ofBits 1) #[-1, 1, 1]) =\n      #[false, false, false]",
       "unsafe": false
     },
     "CFDLean.Verification.FV1DNonuniformArrayChallenge.EntriesBetween": {
@@ -332836,6 +331789,78 @@
       "type": "\u2200 {\u03b1 : Type u_1} [inst : LinearOrder \u03b1] {a b c : \u03b1}, (min a b \u2264 c) = (a \u2264 c \u2228 b \u2264 c)",
       "unsafe": false
     },
+    "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.eulerStep_eq": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.finGrid",
+        "CFDLean.Burgers.physicalFlux._proof_1",
+        "CFDLean.Verification.BurgersE0SharedChallenge.eulerStep",
+        "CFDLean.Periodic.Grid.prev",
+        "CFDLean.Scalar.NumericalFlux.mk",
+        "CFDLean.Burgers.Rusanov.eulerStep",
+        "CFDLean.Scalar.NumericalFlux.eval",
+        "CFDLean.Burgers.Rusanov.numericalFlux",
+        "CFDLean.Burgers.Rusanov.waveSpeed",
+        "CFDLean.Scalar.FiniteVolume.rhs",
+        "CFDLean.Burgers.Rusanov.eval",
+        "CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed",
+        "CFDLean.Verification.BurgersE0SharedChallenge.burgersFlux",
+        "CFDLean.Verification.BurgersE0SharedChallenge.rusanov",
+        "CFDLean.Periodic.Grid.next",
+        "CFDLean.Burgers.Rusanov.eval._proof_1",
+        "CFDLean.Verification.BurgersE0SharedChallenge.RealScalarIsStandard._proof_1",
+        "CFDLean.Scalar.FiniteVolume.interfaceFlux"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "name": "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.eulerStep_eq",
+      "raw_type": "\u2200 {n : Nat} [inst : NeZero n] (dx dt : Real),\n  Eq (CFDLean.Verification.BurgersE0SharedChallenge.eulerStep dx dt)\n    (CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} [inst : NeZero n] (dx dt : \u211d),\n  CFDLean.Verification.BurgersE0SharedChallenge.eulerStep dx dt =\n    CFDLean.Burgers.Rusanov.eulerStep (CFDLean.Exec.finGrid n) dx dt",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.represents_iff": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.represents_iff.match_1_1",
+        "CFDLean.Exec.Represents",
+        "CFDLean.Exec.Represents._proof_1",
+        "CFDLean.Verification.BurgersE0SharedChallenge.Represents"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "name": "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.represents_iff",
+      "raw_type": "\u2200 {n : Nat} (a : Array Real) (u : Fin n \u2192 Real),\n  Iff (CFDLean.Verification.BurgersE0SharedChallenge.Represents a u) (CFDLean.Exec.Represents a u)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (a : Array \u211d) (u : Fin n \u2192 \u211d),\n  CFDLean.Verification.BurgersE0SharedChallenge.Represents a u \u2194 CFDLean.Exec.Represents a u",
+      "unsafe": false
+    },
+    "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.represents_iff.match_1_1": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Represents",
+        "CFDLean.Exec.Represents._proof_1"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "name": "_private.CFDLean.Verification.BurgersE0SharedVerify.0.CFDLean.Verification.BurgersE0SharedVerify.represents_iff.match_1_1",
+      "raw_type": null,
+      "root": true,
+      "type": "\u2200 {n : \u2115} (a : Array \u211d) (u : Fin n \u2192 \u211d) (motive : CFDLean.Exec.Represents a u \u2192 Prop) (x : CFDLean.Exec.Represents a u),\n  (\u2200 (hs : a.size = n) (h : \u2200 (i : Fin n), a[\u2191i] = u i), motive \u22ef) \u2192 motive x",
+      "unsafe": false
+    },
     "_private.CFDLean.Verification.ContractsAPrioriRun.0.CFDLean.Verification.ContractsAPrioriRun.check": {
       "axioms": [
         "propext",
@@ -344270,12 +343295,12 @@
       "type": null,
       "unsafe": null
     },
-    "abs._at_.CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed.spec_0": {
+    "abs._at_.CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed.spec_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "name": "abs._at_.CFDLean.Verification.BurgersE0Challenge.rusanovWaveSpeed.spec_0",
+      "module": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "name": "abs._at_.CFDLean.Verification.BurgersE0SharedChallenge.rusanovWaveSpeed.spec_0",
       "raw_type": null,
       "root": false,
       "type": null,
@@ -344627,9 +343652,10 @@
   "e1_independent_acceptance": "accepted at 2a9fd68045d61b387dee853a3077cc56662ff6ea",
   "e1_acceptance_record": "reviews/E1/Acceptance.md",
   "catalog": "catalog/theorems.json",
-  "catalog_entries": 1004,
+  "catalog_entries": 997,
   "fva_promised_theorems": [
-    "CFDLean.Exec.FV1D.burgers_refines",
+    "CFDLean.Exec.FV1D.burgers_stepArray_eq_shared",
+    "CFDLean.Exec.FV1D.burgers_stepArray_refines",
     "CFDLean.Exec.FV1D.euler_refines"
   ],
   "fvp_promised_theorems": [
@@ -344809,22 +343835,11 @@
       "promised_theorems": [
         "CFDLean.Exec.axpby_refines",
         "CFDLean.Exec.axpby_size",
-        "CFDLean.Exec.eulerStepArray_refines",
-        "CFDLean.Exec.eulerStepArray_size",
         "CFDLean.Exec.instScalarReal_standard",
         "CFDLean.Exec.represents_iff_eq_ofFn",
-        "CFDLean.Exec.run_eulerStepArray_bounds",
-        "CFDLean.Exec.run_eulerStepArray_sum",
-        "CFDLean.Exec.run_eulerStepArray_totalVariation_le",
         "CFDLean.Exec.run_refines",
         "CFDLean.Exec.run_size",
-        "CFDLean.Exec.run_ssprk3StepArray_bounds",
-        "CFDLean.Exec.run_ssprk3StepArray_sum",
-        "CFDLean.Exec.run_ssprk3StepArray_totalVariation_le",
         "CFDLean.Exec.rusanov_eq",
-        "CFDLean.Exec.ssprk2StepArray_refines",
-        "CFDLean.Exec.ssprk3StepArray_refines",
-        "CFDLean.Exec.ssprk3StepArray_size",
         "CFDLean.Exec.sumArray_eq",
         "CFDLean.Exec.totalVariationArray_eq"
       ],
@@ -345231,5 +344246,5 @@
   "jst1_comparator": "Challenges/JST1.comparator.json",
   "jst1_comparator_theorems": 121,
   "raw_types": "evidence/raw-types.json",
-  "raw_types_checked": 1004
+  "raw_types_checked": 997
 }
