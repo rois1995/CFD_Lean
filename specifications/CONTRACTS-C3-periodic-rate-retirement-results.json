@@ -1,0 +1,243 @@
+{
+  "scope": "specifications/CONTRACTS-C3-periodic-rate-retirement-proposal.md",
+  "status": "proposed",
+  "baseline": "cd54b225c11cd9a422bdb587e847c76f85da99f0",
+  "tree": "6b3b4c953aaca780d10b25366e7a365688fb097c",
+  "results": [
+    {
+      "id": "C3-PER-RATE-ARCHIVE",
+      "principles": [
+        1,
+        2,
+        11,
+        12,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_legacy",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations"
+      ],
+      "location": "baseline archive"
+    },
+    {
+      "id": "C3-PER-RATE-ADVECTION",
+      "principles": [
+        1,
+        2,
+        7,
+        9,
+        10,
+        12
+      ],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric"
+      ],
+      "location": "active shared proofs"
+    },
+    {
+      "id": "C3-PER-RATE-BURGERS",
+      "principles": [
+        1,
+        2,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_cellRates"
+      ],
+      "location": "active shared proof"
+    }
+  ],
+  "retired": [
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed"
+  ],
+  "retired_generated_controls": [
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._boxed",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._boxed",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._lam_0",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._lam_0._boxed",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._lam_1",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates._redArg._lam_1._boxed",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates.eq_1",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._boxed",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._redArg",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._redArg._boxed",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._redArg._lam_0",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed._redArg._lam_0._boxed",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed.match_1",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._boxed",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._redArg",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._redArg._boxed",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._redArg._lam_0",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations._redArg._lam_0._boxed",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations.eq_1",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations.match_1"
+  ],
+  "archived_statements": {
+    "CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric": {
+      "raw_type_sha256": "8deecfc27a57c9806c36eeb20e36a2c97095e64f4c99fd165b24531c4929d3e1",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Reconstruction2D",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "The face-rate capability reads the legacy Burgers dissipation on the shared traces.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_legacy": {
+      "raw_type_sha256": "5461272841bbe0efbd3014e3673e00b5ac4ab4ce7bcebaa32339257b92013e94",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_legacy",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "Valid face and cell data give the legacy Burgers speed and first maximizing slot.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric": {
+      "raw_type_sha256": "57734625564970cb6cf97ec391dbd9699b26a255dc53cba81dcc1b35e52a426b",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Periodic2DRates",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "The shared fold gives the legacy cellwise normalized Burgers rates.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric": {
+      "raw_type_sha256": "9297333bde2a31a151a1f2986a819be3e041d5481cec1394482418bb7afc115e",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Periodic2DRates",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "The legacy speed uses the shared first-on-tie maximum followed by the same scaling.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations": {
+      "raw_type_sha256": "c5cab746ee57f7e30d9a3b0eefe6af1eb64c675ee2dee2eb76e9ca1867c2c512",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": null
+    }
+  },
+  "statement_unchanged": {
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric": {
+      "raw_type_sha256": "afbf78e901c1dd847193e42115f7d595c3d8fe9ed0b4e665cd7ea0e3efeffa76",
+      "catalog_binding": {
+        "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "Over the reals the oriented cell rate gives the legacy logical speed on sheared periodic cells.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric": {
+      "raw_type_sha256": "47acf8b3faf3c0f096c9b40687c38956817100c4c881f9022d87c8500132d993",
+      "catalog_binding": {
+        "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "The exact-real periodic advection reduction returns the logical speed and first slot.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    }
+  },
+  "source_bindings": {
+    "CFDLean/Exec/PeriodicBurgers.lean": {
+      "archived_sha256": "714a14dc8837c2d0283af4b215ade01b1e4e4728687fd335fbe83ff91e3afe82",
+      "live_sha256": null
+    },
+    "CFDLean/Exec/FV/Periodic2DRates.lean": {
+      "archived_sha256": "0561dfc3d6881cdf1a66b6f97ace249408a242de19b948f4f5ee59bb3f0d1124",
+      "live_sha256": null
+    },
+    "CFDLean/Exec/FV/Reconstruction2D.lean": {
+      "archived_sha256": "24b32d00ddec956868147171bfe736f874ac6069465689e5d628a6c2f4402ffb",
+      "live_sha256": null
+    },
+    "CFDLean/Exec/FV/Periodic2DCompatibility.lean": {
+      "archived_sha256": "af0eecda5cc8b8ff015d87ac479b1b51418289bb6d698b8786913401da973bed",
+      "live_sha256": null
+    },
+    "CFDLean/Exec/FV/Periodic2DAdvectionRate.lean": {
+      "archived_sha256": "2e55dbc8c18b4a6511a6a123780e9890ed5f2be3024a513ca9c17add9a700b81",
+      "live_sha256": null
+    },
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean": {
+      "archived_sha256": "c3b70fcdf78f185f9b855852a4d6786537a3a9d23c01fc1aa942c46456ae454e",
+      "live_sha256": null
+    }
+  },
+  "active_burgers_type_sha256": null
+}
