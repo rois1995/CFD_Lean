@@ -58,7 +58,6 @@ private theorem sharedInside_eq_archive (g : Grid ℝ N)
   cases mode
   case first =>
     simp only [transfers, Mesh2D.transfers, Vector.eq_empty]
-    congr 2
     apply Vector.ext
     intro i hi
     simp only [Vector.getElem_ofFn, traces, Fin.getElem_fin]
