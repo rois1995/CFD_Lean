@@ -95,8 +95,4 @@ def transfers (mode : Mode) (one : α) (m : Grid α N) (seam : Periodic.SeamData
     let t := traces mode one m seam u
     Vector.ofFn fun j => upwind a m.interior[j].area t[j].1 t[j].2
 
-def residual (mode : Mode) (one : α) (m : Grid α N) (seam : Periodic.SeamData α N)
-    (a : Area α) (u : Values α (N * N)) : Values α (N * N) :=
-  scatter m (transfers mode one m seam a u) noBoundary
-
 end CFDLean.Exec.Mesh2D.PeriodicMUSCL

@@ -134,7 +134,8 @@ private def periodicStepAgrees : Bool :=
     let next := Periodic2D.run grid topology seam Periodic2D.burgersModel reconstruction
       Periodic2D.burgersTransfer .ssprk3 1 stepSize u
     let referenceFE field := Mesh2D.advance grid (· * ·) stepSize field
-      (Mesh2D.PeriodicBurgers.residual mode 1 grid seam field)
+      (@Mesh2D.scatter Rat Rat _ _ 0 grid Scalar.toZero Scalar.toAdd Scalar.toSub
+        (Mesh2D.PeriodicBurgers.transfers mode 1 grid seam field) (Vector.ofFn Fin.elim0))
     let reference := FV1D.Compatibility.runLegacySchedule .ssprk3 referenceFE
       (Periodic2D.blendVectors grid topology Periodic2D.burgersModel) u
     let rates := Mesh2D.PeriodicBurgers.localRates grid

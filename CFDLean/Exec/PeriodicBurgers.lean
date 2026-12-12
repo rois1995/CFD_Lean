@@ -37,9 +37,6 @@ def transfersWith (mesh : Grid α N) (seam : Periodic.SeamData α N) (φ u : Val
     Values α (2 * (N * N)) :=
   transfersFrom mesh (tracesWith mesh seam φ u)
 
-def scatterInterior (mesh : Grid α N) (fs : Values α (2 * (N * N))) : Values α (N * N) :=
-  scatter mesh fs (Vector.ofFn Fin.elim0)
-
 variable [LT α] [DecidableLT α]
 
 def stageDissipations (mode : Mode) (one : α) (mesh : Grid α N)
@@ -69,9 +66,5 @@ def speed (q : α) (rates : Values α (N * N)) : α × Nat :=
 def transfers (mode : Mode) (one : α) (mesh : Grid α N) (seam : Periodic.SeamData α N)
     (u : Values α (N * N)) : Values α (2 * (N * N)) :=
   transfersFrom mesh (traces mode one mesh seam u)
-
-def residual (mode : Mode) (one : α) (mesh : Grid α N) (seam : Periodic.SeamData α N)
-    (u : Values α (N * N)) : Values α (N * N) :=
-  scatterInterior mesh (transfers mode one mesh seam u)
 
 end CFDLean.Exec.Mesh2D.PeriodicBurgers
