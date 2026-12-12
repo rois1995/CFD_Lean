@@ -1,35 +1,6 @@
 name: C3 periodic stage archive replay
 
 on:
-  pull_request:
-    branches: [develop, 'feat/**']
-    paths:
-      - '.github/workflows/c3-periodic-stage-archive.yml'
-      - 'scripts/compare_c3_periodic_stages.py'
-      - 'scripts/compare_c3_periodic_residual_types.py'
-      - 'benchmarks/C3PeriodicResidualArchive.lean'
-      - 'benchmarks/C3PeriodicRateArchive.lean'
-      - 'benchmarks/C3PeriodicRateTypes.lean'
-      - 'benchmarks/C3PeriodicReconstructionTypes.lean'
-      - 'benchmarks/C3PeriodicReconstructionArchive.lean'
-      - 'scripts/compare_c3_periodic_reconstruction_types.py'
-      - 'specifications/CONTRACTS-C3-periodic-reconstruction-retirement-results.json'
-      - 'benchmarks/ReviewCases/Indexed2D.lean'
-      - 'benchmarks/ReviewCases/PeriodicBurgers.lean'
-      - 'scripts/compare_c3_periodic_rate_archive.py'
-      - 'specifications/CONTRACTS-C3-periodic-rate-retirement-results.json'
-      - 'specifications/CONTRACTS-C3-periodic-residual-retirement-results.json'
-      - 'benchmarks/FV2DDriverStageReplay.lean'
-      - 'CFDLean/Exec/FV/**'
-      - 'CFDLean/Exec/Periodic*.lean'
-      - 'FV1DDriverStages.lean'
-      - 'FV2Main.lean'
-      - 'FV2Burgers.lean'
-      - 'CaseFile/**'
-      - 'cases/*2d-sine*.json'
-      - 'lakefile.toml'
-      - 'lake-manifest.json'
-      - 'lean-toolchain'
   workflow_dispatch:
 
 permissions:

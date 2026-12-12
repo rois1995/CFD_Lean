@@ -1,0 +1,145 @@
+{
+  "head": "0e72aed15663f3a4b610f1ebb31bd58fca9519f7",
+  "tested_merge": "59f3a75e2df7f9a1f11ee2bfde2bc028abb509e9",
+  "tree": "a8cdad9ddb6eea518301874d7b458cfa39f9e163",
+  "scientific_revision": "4db9bb6f594b1ecadd8029caeb97aa899fb1ecd2",
+  "source_sha256": {
+    "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "lakefile.toml": "aa80e373897611b5550ac6dbb1dd9d3dfa43417069184651a613dc4b2e2a6e28",
+    "lake-manifest.json": "08dde1bf0521d4b49e686c20f1310f113b231ff26b985c60a0b52c9a4f645a3a",
+    "CFDLean/Exec/FV/Contracts/APrioriNative.lean": "aa2da7b5165c6866caa5e2930308d80626efa41b817b45ec0622cbdb900b7c98",
+    "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean": "f71141eeccdf51764b676e7bc536f3436366c5591b491a9138832734d53de765",
+    "fp/Challenges/FP3Run.lean": "d27ec60d6fd31605bcaac90a8cff2fd0f6edb03218233c1e0147d237f2d05839",
+    "fp/comparator/FP3-run.json": "c5b71c0cb87ccaad671ba4f6b596763869a76ec168d315e9c2f14683b25f9fcb"
+  },
+  "executable_sha256": "bd099bacea5d7b7823fd59bcf1cc442c33c92a31726dc3ef2e21da12f9c9e09e",
+  "replay_sha256": "4b80d7afb0ad023e06ff44eea4337df9e5e59421c44555672d037affd6e549c1",
+  "qualification_sha256": "3d6a6aa657d337d0125ffee3669d016d98817c66fb895fa3ab83414e583f9f82",
+  "fixture_qualification": {
+    "checker_theorem": "CFDLeanFP.BurgersFE.ssprk3_manifest_sound",
+    "compiler_flags": [
+      "-ffp-contract=off",
+      "-fno-fast-math"
+    ],
+    "compiler_sha256": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2",
+    "executable_sha256": "bd099bacea5d7b7823fd59bcf1cc442c33c92a31726dc3ef2e21da12f9c9e09e",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "method": "ssprk3",
+    "runtime_sha256": "935ae4d9fb1186821124f9d36f1ccb66ef9c6bb035096394edcdd46d59575b04",
+    "schema_version": 1,
+    "scientific_revision": "4db9bb6f594b1ecadd8029caeb97aa899fb1ecd2",
+    "target": "linux-x86_64-sse2-le"
+  },
+  "controls": [
+    "missing SSPRK3 qualification",
+    "FE record cannot authorize SSPRK3",
+    "SSPRK3 record cannot authorize FE",
+    "SSPRK2 path unavailable",
+    "wrong integrator",
+    "wrong theorem",
+    "wrong scientific revision",
+    "other executable",
+    "malformed SSPRK3 record",
+    "common fixture with external=False",
+    "common fixture with external=True",
+    "changed initial word outside the envelope",
+    "FE peak over the binary64 limit",
+    "requested timestep cap violates CFL",
+    "envelope has no retention margin",
+    "last prefix over budget",
+    "cap below first saved timestep",
+    "fixed plan above cap",
+    "independently revalidated strict prefix",
+    "later stage CFL rejection issues no manifest"
+  ],
+  "certified_prefixes": 5,
+  "compiled_coefficient_words": [
+    "3fe8000000000000",
+    "3fd0000000000000",
+    "3fd5555555555555",
+    "3fe5555555555555"
+  ],
+  "artifact": {
+    "run": 49025754499,
+    "id": 16638729292,
+    "sha256": "a6149c9f4c1b72b1c4501e3df989fd6f72129114aa722bccd72617c2e71e4f4b"
+  },
+  "arithmetic_controls": {
+    "fe_peak_pass_implies_both_blend_peaks_pass": true,
+    "final_coefficient_defect": "17/288230376151711744",
+    "half_subnormal_product_rounded_to_zero": true,
+    "isolated_final_peak_rejects_max_finite": true,
+    "isolated_middle_peak_rejects_max_finite": true,
+    "one_word_timestep_rejection": {
+      "cap_word": "4584664420663164927",
+      "step": 1,
+      "timestep_word": "4584664420663164928"
+    },
+    "stage_majorant_peak_controls": {
+      "2^512 product overflow": {
+        "both_blends_pass": true,
+        "fe_passes": false
+      },
+      "common run": {
+        "both_blends_pass": true,
+        "fe_passes": true
+      },
+      "large finite FE stage": {
+        "both_blends_pass": true,
+        "fe_passes": true
+      },
+      "largest binary64 word below 2^512": {
+        "both_blends_pass": true,
+        "fe_passes": false
+      },
+      "oversized timestep despite finite initial product": {
+        "both_blends_pass": true,
+        "fe_passes": false
+      },
+      "single subnormal width": {
+        "both_blends_pass": true,
+        "fe_passes": false
+      }
+    }
+  },
+  "disassembly": "GNU objdump (GNU Binutils for Ubuntu) 2.46\nDisassembled instructions: 22512678\nFused arithmetic or direct fma calls: 0\nImported fma symbols: 0\n",
+  "fe_callback_type_sha256": "aa77930c897fca0fb5bb8d08da97ba46eedde6369c66ae5e8fecbc832f7dee5b",
+  "fe_callback_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "environment_samples": [
+    {
+      "mxcsr": "0x1fa0",
+      "phase": "creation",
+      "x87_control": "0x37f"
+    },
+    {
+      "mxcsr": "0x1fa0",
+      "phase": "observation-1",
+      "x87_control": "0x37f"
+    },
+    {
+      "mxcsr": "0x1fa0",
+      "phase": "observation-2",
+      "x87_control": "0x37f"
+    },
+    {
+      "mxcsr": "0x1fa0",
+      "phase": "observation-3",
+      "x87_control": "0x37f"
+    },
+    {
+      "mxcsr": "0x1fa0",
+      "phase": "observation-4",
+      "x87_control": "0x37f"
+    },
+    {
+      "mxcsr": "0x1fa0",
+      "phase": "finish",
+      "x87_control": "0x37f"
+    }
+  ],
+  "package_verification": "trigger=pull_request\nexecutable_sha256=bd099bacea5d7b7823fd59bcf1cc442c33c92a31726dc3ef2e21da12f9c9e09e\nqualification_sha256=3d6a6aa657d337d0125ffee3669d016d98817c66fb895fa3ab83414e583f9f82\n"
+}

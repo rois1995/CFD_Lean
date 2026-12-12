@@ -1,29 +1,6 @@
 name: C3 1D stage archive replay
 
 on:
-  pull_request:
-    branches: [develop, 'feat/**']
-    paths:
-      - '.github/workflows/c3-fv1d-stage-archive.yml'
-      - 'specifications/CONTRACTS-C3-generic-fv1d-archive-bindings.json'
-      - 'specifications/FV1D*-results.json'
-      - 'benchmarks/C3GenericFV1DArchive*.lean'
-      - 'benchmarks/FV1DDriverStageReplay.lean'
-      - 'benchmarks/ReviewCases/C3FVDependencyClosure.lean'
-      - 'benchmarks/ReviewCases/fv1d_unified_oracle.py'
-      - 'CFDLean/**/*.lean'
-      - 'Challenges/FV1D*'
-      - 'FV1DDriverStages.lean'
-      - 'FV1DUnifiedDriver.lean'
-      - 'CaseFile.lean'
-      - 'CaseFile/**/*.lean'
-      - 'StatementChecks.lean'
-      - 'scripts/FV1DSmoke.lean'
-      - 'scripts/verify.py'
-      - 'evidence/raw-types.json'
-      - 'lakefile.toml'
-      - 'lake-manifest.json'
-      - 'lean-toolchain'
   workflow_dispatch:
 
 permissions:

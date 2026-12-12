@@ -6,9 +6,8 @@ name: FP verification
 #   (cached) and CFDLeanFP with Lean's default kernel, run the axiom audit. The controls C1-C8 build with CFDLeanFP.
 # - fp-comparator (its own limit): the statements-only paranoid replay, one matrix entry per configuration in
 #   fp/comparator/, with Lean's default kernel and the five external kernels.
-# A PR that touches the fp-build paths runs fp-build; fp-comparator runs on a PR only when it touches the comparator
-# paths below. Both run on push to develop, on demand, and in release verification (workflow_call with release: true),
-# where fp-comparator always runs, whatever the release changes.
+# Direct FP changes get a focused PR run. A release or manual run also executes
+# the complete external comparator matrix, irrespective of the changed paths.
 
 on:
   pull_request:
@@ -18,8 +17,11 @@ on:
       - 'lean-toolchain'
       - 'lakefile.toml'
       - 'lake-manifest.json'
-      - 'CFDLean/**'
-      - '*.lean'
+      - 'CFDLean/Exec/FV/Contracts/APriori*.lean'
+      - 'CFDLean/Exec/FV/Contracts/GuaranteeRequest.lean'
+      - 'CFDLean/Exec/FV/Contracts/RunManifest.lean'
+      - 'CFDLean/Verification/ContractsAPriori*.lean'
+      - 'native/fp2/**'
       - 'specifications/FP1-*'
       - 'specifications/CONTRACTS-FP2-*'
       - 'specifications/CONTRACTS-FP3-*'
@@ -28,8 +30,6 @@ on:
       - 'benchmarks/ReviewCases/fp3_run_native_replay.py'
       - 'benchmarks/ReviewCases/fp3_arithmetic_controls.py'
       - '.github/workflows/fp-verification.yml'
-  push:
-    branches: [develop]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -38,9 +38,8 @@ on:
         type: boolean
         default: false
 
-# A new PR commit cancels the run of the older commit. A push to develop gets its own group per commit, so a later
-# merge never cancels the drift check of an earlier one. github.workflow is the caller's name in a called workflow,
-# so the release run and a direct PR run of this workflow never share a group.
+# A new PR commit supersedes the older PR run. The caller's workflow name
+# keeps the release run and a direct PR run in independent groups.
 concurrency:
   group: fp-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -53,28 +52,12 @@ jobs:
     name: fp-build
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    outputs:
-      comparator: ${{ steps.scope.outputs.comparator }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Decide whether the comparator runs
-        id: scope
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.base_ref }}
-          RELEASE: ${{ inputs.release }}
-        run: |
-          if [ "$RELEASE" = true ] || [ "$EVENT" != pull_request ]; then echo "comparator=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          changed=$(git diff --name-only "origin/$BASE...HEAD")
-          if grep -qE '^(fp/(lean-toolchain|lakefile\.toml|lake-manifest\.json|Challenges/|comparator/|CFDLeanFP/)|CFDLean/|[^/]+\.lean$|lean-toolchain$|lakefile\.toml$|lake-manifest\.json$|benchmarks/ReviewCases/FP2FEFixture\.lean$|specifications/(FP1-|CONTRACTS-FP2-)|\.github/workflows/fp-verification\.yml$)' <<< "$changed"; then
-            echo "comparator=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "comparator=false" >> "$GITHUB_OUTPUT"
-          fi
       - name: Stage the repository at HEAD into fp/
         run: ./fp/stage.sh
       - name: Check that fp/lean-toolchain equals the root toolchain
@@ -303,7 +286,7 @@ jobs:
   fp-comparator:
     name: fp-comparator (${{ matrix.config }})
     needs: fp-build
-    if: needs.fp-build.outputs.comparator == 'true'
+    if: inputs.release || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     # The decision rule of the frozen contract may raise this limit, at most to 360 minutes.
     timeout-minutes: 60

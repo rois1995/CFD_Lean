@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-FP3-run-amendment-proposal.md",
-  "status": "proposed",
+  "status": "implementation accepted",
   "fp3_proof_candidate": "97e404869a34b5b03fdd540b0079c552e40f4816",
   "source": {
     "path": "FV1DUnifiedDriver.lean",
@@ -28,7 +28,13 @@
         "CFDLean.Exec.FV.Contracts.APriori.burgers_ssprk3_saved_callback",
         "CFDLean.Exec.FV.Contracts.APriori.capturedSSPRK3Trace"
       ],
-      "declarations": [],
+      "declarations": [
+        "FV1DDriver.observedStep_success_output",
+        "FV1DDriver.evolveStep_pure_callback",
+        "CFDLean.Exec.FV.Contracts.APriori.burgers_ssprk3_observation_output",
+        "CFDLean.Exec.FV.Contracts.APriori.burgers_ssprk3_saved_callback",
+        "CFDLean.Exec.FV.Contracts.APriori.capturedSSPRK3Trace"
+      ],
       "verification": {
         "declarations": [
           "CFDLeanFP.BurgersFE.scheduled_step_emits_pure_output",
@@ -53,7 +59,9 @@
       "planned_declarations": [
         "CFDLeanFP.BurgersFE.ssprk3_manifest_sound"
       ],
-      "declarations": [],
+      "declarations": [
+        "CFDLeanFP.BurgersFE.ssprk3_manifest_sound"
+      ],
       "verification": {
         "declaration": "CFDLeanFP.BurgersFE.ssprk3_manifest_sound",
         "comparator": "fp/comparator/FP3-run.json"
@@ -104,7 +112,7 @@
       }
     },
     "corrected_evidence_commit": "97e404869a34b5b03fdd540b0079c552e40f4816",
-    "accepted_develop_revision": null,
+    "accepted_develop_revision": "4db9bb6f594b1ecadd8029caeb97aa899fb1ecd2",
     "run_comparison": {
       "workflow": 48688540026,
       "head": "131753f8068597880ddd4bc3b939f006be1045da",
@@ -149,7 +157,7 @@
       "native/fp2/fpenv.c": "2ad910d9862f59f02b3a1822a1758fbe31cde8b8a1d726b8849a72980e110483",
       "native/fp2/Fp2Native.lean": "bce1e508a434ad85e86588651845ed8ef9470aee90776437ccc65e4b3aec157d"
     },
-    "fp3_implementation_revision": null,
+    "fp3_implementation_revision": "0e72aed15663f3a4b610f1ebb31bd58fca9519f7",
     "scientific_revision": "4db9bb6f594b1ecadd8029caeb97aa899fb1ecd2",
     "experimental_native_replay": {
       "path": "evidence/CONTRACTS/fp3-native-fixture-131753f.json",
@@ -167,5 +175,16 @@
     "fp/comparator/FP3-run.json": "c5b71c0cb87ccaad671ba4f6b596763869a76ec168d315e9c2f14683b25f9fcb",
     "benchmarks/ReviewCases/fp3_run_native_replay.py": "21e4e79d741a0f9c9584d1ad4064455f74a06055068ec9a5095096eb4ed1c7e3",
     "benchmarks/ReviewCases/fp3_ssprk3_oracle.py": "a8fa426fb0894ec5f2bae2b26e4a5c7b66244b13a296bc81b3e63421ada8cce3"
+  },
+  "implementation_acceptance": {
+    "record": "reviews/CONTRACTS/FP3-RUN-Acceptance.md",
+    "reviewed_revision": "0e72aed15663f3a4b610f1ebb31bd58fca9519f7",
+    "reviewed_tree": "a8cdad9ddb6eea518301874d7b458cfa39f9e163",
+    "verdict_sha256": "d88dc350985d9f1f2fdd46f95dca9faa6de95961703a722ee47dc2074989ec6e",
+    "dossier_sha256": "d1856b953069c113112fb1184a69d7a1befbc87bca9f7bae18f1049a84d742fd",
+    "native_replay": {
+      "path": "evidence/CONTRACTS/fp3-native-production-0e72aed1.json",
+      "sha256": "f40d806af04f83b47f4f78d3796c0b11ab5986f04736193fcc21b5c8de395e88"
+    }
   }
 }
