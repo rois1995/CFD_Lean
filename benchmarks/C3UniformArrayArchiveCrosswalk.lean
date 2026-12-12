@@ -1,5 +1,11 @@
-import CFDLean.Verification.BurgersE0SharedVerify
 import CFDLean.Exec.FV1DRefinement
+import CFDLean.Exec.FV1DUnifiedSSP
+import CFDLean.Exec.Refinement
+import CFDLean.Verification.BurgersE0Challenge
+import CFDLean.Verification.BurgersE0SharedChallenge
+import CFDLean.Verification.BurgersE0SharedVerify
+import CFDLean.Verification.BurgersE0Verify
+import CFDLean.Verification.ContractsBurgersUniform
 
 /-! Reproduce each original uniform-array obligation from the shared proof on a
 checkout containing both interfaces. Read the original type from the signed
@@ -83,5 +89,23 @@ theorem e0_ssprk3_sum :
 theorem e0_ssprk3_total_variation :
     BurgersE0SharedChallenge.SSPRK3RunTotalVariation =
       BurgersE0Challenge.SSPRK3RunTotalVariation := rfl
+
+theorem e0_fe_step_bridge : type_of% @_root_.CFDLean.Verification.BurgersE0Verify.euler_step_refines :=
+  BurgersE0SharedVerify.euler_step_refines
+
+theorem e0_ssprk3_step_bridge : type_of% @_root_.CFDLean.Verification.BurgersE0Verify.ssprk3_step_refines :=
+  BurgersE0SharedVerify.ssprk3_step_refines
+
+theorem e0_ssprk3_run_bridge : type_of% @_root_.CFDLean.Verification.BurgersE0Verify.ssprk3_run_refines :=
+  BurgersE0SharedVerify.ssprk3_run_refines
+
+theorem e0_ssprk3_bounds_bridge : type_of% @_root_.CFDLean.Verification.BurgersE0Verify.ssprk3_run_bounds :=
+  BurgersE0SharedVerify.ssprk3_run_bounds
+
+theorem e0_ssprk3_sum_bridge : type_of% @_root_.CFDLean.Verification.BurgersE0Verify.ssprk3_run_sum :=
+  BurgersE0SharedVerify.ssprk3_run_sum
+
+theorem e0_ssprk3_total_variation_bridge : type_of% @_root_.CFDLean.Verification.BurgersE0Verify.ssprk3_run_total_variation :=
+  BurgersE0SharedVerify.ssprk3_run_total_variation
 
 end CFDLean.Verification.UniformArrayArchiveCrosswalk

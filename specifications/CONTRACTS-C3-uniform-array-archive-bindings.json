@@ -276,7 +276,7 @@
           "module": "CFDLean.Verification.BurgersE0SharedVerify",
           "raw_type_sha256": "2d263bb8116dea764f84bfe22cd9c4e39b2c4dcfecea16a377278233ca6cf068"
         },
-        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_fe_step"
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_fe_step_bridge"
       },
       {
         "id": "E0-S",
@@ -290,7 +290,7 @@
           "module": "CFDLean.Verification.BurgersE0SharedVerify",
           "raw_type_sha256": "38243eb4023538e8d36460304be2996b6b08c7e3e7f23484681645cacd223510"
         },
-        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_step"
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_step_bridge"
       },
       {
         "id": "E0-N",
@@ -304,7 +304,7 @@
           "module": "CFDLean.Verification.BurgersE0SharedVerify",
           "raw_type_sha256": "c9052cbee02606aa1ec3b38120954afc0443bf0b4ff69249c0373eeba37fe4a1"
         },
-        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_run"
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_run_bridge"
       },
       {
         "id": "E0-T",
@@ -318,7 +318,7 @@
           "module": "CFDLean.Verification.BurgersE0SharedVerify",
           "raw_type_sha256": "07912c53436d14ce163747150397bc52237f5559510d96f06d8cd73181d41d97"
         },
-        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_bounds"
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_bounds_bridge"
       },
       {
         "id": "E0-T",
@@ -332,7 +332,7 @@
           "module": "CFDLean.Verification.BurgersE0SharedVerify",
           "raw_type_sha256": "2a673e511e0741b9064a8bf9ea366448053142558963c9e4043977622f663067"
         },
-        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_sum"
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_sum_bridge"
       },
       {
         "id": "E0-T",
@@ -346,18 +346,21 @@
           "module": "CFDLean.Verification.BurgersE0SharedVerify",
           "raw_type_sha256": "017bd6aba88acf7d9c2df0089670db631119c0da6dc2fa74503209e6534c678f"
         },
-        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_total_variation"
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_total_variation_bridge"
       }
     ],
     "archive_config": "Challenges/BurgersE0.comparator.json",
     "shared_config": "Challenges/BurgersE0Shared.comparator.json",
     "qualification_run": 48906602630,
     "signed_statement_revision": "859f849e92b6be05b20d4a9d582712f6e9b82087",
-    "active_shared_restated_bridges": {
-      "CFDLean.Verification.BurgersE0Verify.real_scalar_is_standard": "CFDLean.Verification.BurgersE0SharedVerify.real_scalar_is_standard",
-      "CFDLean.Verification.BurgersE0Verify.kernel_flux_is_rusanov": "CFDLean.Verification.BurgersE0SharedVerify.kernel_flux_is_rusanov",
-      "CFDLean.Verification.BurgersE0Verify.sum_diagnostic": "CFDLean.Verification.BurgersE0SharedVerify.sum_diagnostic",
-      "CFDLean.Verification.BurgersE0Verify.total_variation_diagnostic": "CFDLean.Verification.BurgersE0SharedVerify.total_variation_diagnostic"
+    "qualification_head": "a222b6163c5e7e744f6efaa991cb08d7ce842ddf",
+    "proposition_crosswalk": {
+      "CFDLean.Verification.BurgersE0Challenge.EulerStepRefines": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_fe_step",
+      "CFDLean.Verification.BurgersE0Challenge.SSPRK3StepRefines": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_step",
+      "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunRefines": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_run",
+      "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunBounds": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_bounds",
+      "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunSum": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_sum",
+      "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunTotalVariation": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_total_variation"
     }
   },
   "fp2_comparator": {
@@ -371,12 +374,14 @@
     "qualification_run": 48906551322,
     "archive_job": 150412919318,
     "shared_job": 150412919447,
-    "reference_binding": "CFDLeanFP.BurgersFE.shared_fe_reference"
+    "reference_binding": "CFDLeanFP.BurgersFE.shared_fe_reference",
+    "qualification_head": "a222b6163c5e7e744f6efaa991cb08d7ce842ddf"
   },
   "baseline_replay": {
     "run": 48906551426,
     "artifact": 16588130429,
-    "sha256": "sha256:a6b9c6db2d99f79e0cd99bf8b39bfc7d1e6440590c6a6c1b26df8617372be9fe"
+    "sha256": "sha256:a6b9c6db2d99f79e0cd99bf8b39bfc7d1e6440590c6a6c1b26df8617372be9fe",
+    "head": "a222b6163c5e7e744f6efaa991cb08d7ce842ddf"
   },
   "sources": {
     "CFDLean/Exec/Kernel.lean": "3312edf0d819586e907e23a1303f37366bf073798a1dc0b07dc8dfbc1c075a78",
@@ -589,7 +594,8 @@
         "CFDLean.Verification.BurgersE0bVerify.muscl_ssprk3_run_sum",
         "CFDLean.Verification.BurgersE0bVerify.muscl_ssprk3_run_total_variation"
       ],
-      "archive_qualification_run": 48911330669
+      "archive_qualification_run": 48911330669,
+      "archive_qualification_head": "c1ac5946fb8c6375c4b06544773041fea6405f64"
     },
     "E0c": {
       "trusted_statement_module": "CFDLean.Verification.BurgersE0cChallenge",
@@ -605,11 +611,12 @@
         "CFDLean.Verification.BurgersE0cVerify.limiter_ssprk3_run_bounds",
         "CFDLean.Verification.BurgersE0cVerify.limiter_ssprk3_run_total_variation"
       ],
-      "archive_qualification_run": 48911330669
+      "archive_qualification_run": 48911330669,
+      "archive_qualification_head": "c1ac5946fb8c6375c4b06544773041fea6405f64"
     }
   },
   "crosswalk": {
     "source": "benchmarks/C3UniformArrayArchiveCrosswalk.lean",
-    "sha256": "80b711309e0c901173db7875e314e43a7c79bd23ad5e79fa1ecb1d008b0c00db"
+    "sha256": "a687921c491973aa9503e33cb63a768ab41da179137d75d2c5b07609151f356f"
   }
 }

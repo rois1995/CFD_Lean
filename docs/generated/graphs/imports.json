@@ -10476,7 +10476,49 @@
     },
     {
       "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
+      "target": "CFDLean.Exec.FV1DUnifiedSSP",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
+      "target": "CFDLean.Exec.Refinement",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
+      "target": "CFDLean.Verification.BurgersE0Challenge",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
+      "target": "CFDLean.Verification.BurgersE0SharedChallenge",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
       "target": "CFDLean.Verification.BurgersE0SharedVerify",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
+      "target": "CFDLean.Verification.BurgersE0Verify",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Verification"
+    },
+    {
+      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
+      "target": "CFDLean.Verification.ContractsBurgersUniform",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Verification"

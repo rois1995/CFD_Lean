@@ -7934,7 +7934,37 @@
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="benchmarks.C3UniformArrayArchiveCrosswalk" target="CFDLean.Exec.FV1DUnifiedSSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3UniformArrayArchiveCrosswalk" target="CFDLean.Exec.Refinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3UniformArrayArchiveCrosswalk" target="CFDLean.Verification.BurgersE0Challenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="benchmarks.C3UniformArrayArchiveCrosswalk" target="CFDLean.Verification.BurgersE0SharedChallenge">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
     <edge source="benchmarks.C3UniformArrayArchiveCrosswalk" target="CFDLean.Verification.BurgersE0SharedVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="benchmarks.C3UniformArrayArchiveCrosswalk" target="CFDLean.Verification.BurgersE0Verify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Verification</data>
+    </edge>
+    <edge source="benchmarks.C3UniformArrayArchiveCrosswalk" target="CFDLean.Verification.ContractsBurgersUniform">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Verification</data>

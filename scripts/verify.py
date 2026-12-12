@@ -2995,6 +2995,13 @@ def check_c3_uniform_archive_crosswalk():
     tree = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", revision + "^{tree}"], text=True).strip()
     if ledger["archive_tree"] != tree:
         raise ValueError("The uniform Burgers archive differs from its fixed tree")
+    tested_heads = {ledger["source_gate"]["tested_head"], ledger["baseline_replay"]["head"],
+                    ledger["e0_comparator"]["qualification_head"], ledger["fp2_comparator"]["qualification_head"]}
+    tested_heads.update(record["archive_qualification_head"] for record in ledger["unchanged_comparators"].values())
+    for head in tested_heads:
+        tested_tree = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", head + "^{tree}"], text=True).strip()
+        if tested_tree != tree:
+            raise ValueError(f"Uniform Burgers qualification used a different tree: {head}")
     for path, digest in ledger["sources"].items():
         if hashlib.sha256(git_blob(revision, path)).hexdigest() != digest:
             raise ValueError(f"The uniform Burgers archive source differs from its pin: {path}")
