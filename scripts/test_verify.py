@@ -15,6 +15,20 @@ def log(*rows):
 
 
 class AuditChecks(unittest.TestCase):
+    def test_fp3_run_requires_the_exact_merged_scientific_revision_selector(self):
+        from unittest.mock import patch
+
+        path = verify.FP3_RUN_NATIVE_SELECTOR
+        read = verify.read_source
+        active = read(path)
+        predecessor = verify.git_blob(verify.FP3_RUN_SCIENTIFIC_REVISION, path)
+        self.assertEqual(verify.fp3_run_pre_activation(path, active), predecessor)
+        for changed in (predecessor, active.replace(verify.FP3_RUN_SCIENTIFIC_REVISION.encode(), b"0" * 40), active + b"\n"):
+            self.assertNotEqual(changed, active)
+            with patch.object(verify, "read_source", side_effect=lambda f: changed if f == path else read(f)):
+                with self.assertRaisesRegex(ValueError, "fixed SSPRK3 revision selector"):
+                    verify.check_fp3_run_candidate()
+
     def test_fp2_rejects_a_permanently_true_finite_flag(self):
         from unittest.mock import patch
         read = verify.read_source

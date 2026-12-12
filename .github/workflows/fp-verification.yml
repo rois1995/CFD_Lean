@@ -22,7 +22,11 @@ on:
       - '*.lean'
       - 'specifications/FP1-*'
       - 'specifications/CONTRACTS-FP2-*'
+      - 'specifications/CONTRACTS-FP3-*'
       - 'benchmarks/ReviewCases/FP2FEFixture.lean'
+      - 'benchmarks/ReviewCases/FP2FECallbackType.lean'
+      - 'benchmarks/ReviewCases/fp3_run_native_replay.py'
+      - 'benchmarks/ReviewCases/fp3_arithmetic_controls.py'
       - '.github/workflows/fp-verification.yml'
   push:
     branches: [develop]
@@ -110,7 +114,7 @@ jobs:
         run: |
           start=$(date +%s)
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run Challenges.FP3Blend Challenges.FP3Step Challenges.FP3Trajectory Challenges.FP3Run
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run Challenges.FP3Blend Challenges.FP3Step Challenges.FP3Trajectory Challenges.FP3Run Challenges.FP3Capture
           end=$(date +%s)
           kind=cold; [ "$CACHE_HIT" = true ] && kind=warm
           echo "fp-build $kind build (FloatLib cache hit: ${CACHE_HIT:-false}): $((end - start)) s" | tee build-time.txt
@@ -133,7 +137,6 @@ jobs:
 
   fp3-native-replay:
     name: FP3 native replay
-    needs: fp-build
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -141,6 +144,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Set up the lean toolchain and Mathlib cache
         uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
@@ -157,44 +161,144 @@ jobs:
           sudo mkswap /swapfile
           sudo swapon /swapfile
           sudo apt-get update -qq
-          sudo apt-get install -y -qq bubblewrap
+          sudo apt-get install -y -qq bubblewrap gdb
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - name: Build fv1d with the candidate revision enabled only in the fixture
+      - name: Build and verify the tracked production fv1d selector
         shell: bash
         run: |
           set -euo pipefail
           export LEAN_NUM_THREADS=2
-          mkdir -p "$RUNNER_TEMP/fp3-native"
+          report="$RUNNER_TEMP/fp3-native"
+          mkdir -p "$report"
           revision=$(git rev-parse HEAD)
+          proof_revision=$(jq -er '.qualification.scientific_revision | select(test("^[0-9a-f]{40}$"))' \
+            specifications/CONTRACTS-FP3-run-amendment-results.json)
+          git merge-base --is-ancestor "$proof_revision" "$revision"
           source=CFDLean/Exec/FV/Contracts/APrioriNative.lean
-          test "$(grep -Fc '  collectPriorWithFP3 none p selection cells planned initial' "$source")" = 1
-          sed -i "s/  collectPriorWithFP3 none p selection cells planned initial/  collectPriorWithFP3 (some \"$revision\") p selection cells planned initial/" "$source"
-          test "$(git diff --name-only)" = "$source"
-          git diff -- "$source" > "$RUNNER_TEMP/fp3-native/fixture-activation.patch"
+          grep -Fx "  collectPriorWithFP3 (some \"$proof_revision\") p selection cells planned initial" "$source"
+          git diff --quiet HEAD --
+          toolchain=$(lean --print-prefix)
           {
             git log -1 --format=%H
             git rev-parse 'HEAD^{tree}'
+            printf 'scientific_revision=%s\n' "$proof_revision"
             lean --version
-            sha256sum lean-toolchain lake-manifest.json
-          } > "$RUNNER_TEMP/fp3-native/source.txt"
+            sha256sum lean-toolchain lakefile.toml lake-manifest.json "$source" \
+              fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean fp/Challenges/FP3Run.lean fp/comparator/FP3-run.json
+          } > "$report/source.txt"
           {
             uname -sm
-            "$(lean --print-prefix)/bin/clang" --version
-          } > "$RUNNER_TEMP/fp3-native/compiler.txt"
+            "$toolchain/bin/clang" --version
+            sha256sum "$toolchain/bin/clang" "$toolchain/lib/lean/libleanrt.a"
+          } > "$report/compiler.txt"
           lake -v build --wfail fv1d 2>&1 | tee "$RUNNER_TEMP/fp3-native-build.log"
           grep -F -- '-ffp-contract=off' "$RUNNER_TEMP/fp3-native-build.log" | grep -F -- '-fno-fast-math' \
-            > "$RUNNER_TEMP/fp3-native/compiler-commands.txt"
+            > "$report/compiler-commands.txt"
+          grep -F -- '/bin/clang -o ' "$RUNNER_TEMP/fp3-native-build.log" | grep -F -- '/bin/fv1d ' \
+            > "$report/linker-command.txt"
+          cp .lake/build/bin/fv1d.rsp "$report/linker-arguments.rsp"
+          sha256sum .lake/build/bin/fv1d > "$report/executable.sha256"
           python3 benchmarks/ReviewCases/fp3_run_native_replay.py \
-            .lake/build/bin/fv1d "$revision" "$revision" "$(lean --print-prefix)" \
-            > "$RUNNER_TEMP/fp3-native/replay.json"
-          cat "$RUNNER_TEMP/fp3-native/replay.json"
+            .lake/build/bin/fv1d "$revision" "$proof_revision" "$toolchain" > "$report/replay.json"
+          python3 benchmarks/ReviewCases/fp3_arithmetic_controls.py "$report/replay.json" > "$report/arithmetic-controls.json"
+          {
+            objdump --version | sed -n '1p'
+            LC_ALL=C objdump -d --no-show-raw-insn .lake/build/bin/fv1d | awk '
+              /^[[:space:]]*[0-9a-f]+:[[:space:]]+[[:alpha:]]/ {
+                instructions++
+                if ($2 ~ /^v?f(n?madd|n?msub)/ || $0 ~ /<(__)?fma(f|l)?(@plt)?>/) {
+                  print
+                  fused++
+                }
+              }
+              END {
+                printf "Disassembled instructions: %d\nFused arithmetic or direct fma calls: %d\n", instructions, fused
+                exit (instructions == 0 || fused != 0)
+              }'
+            LC_ALL=C nm -D --undefined-only .lake/build/bin/fv1d | awk '
+              $NF ~ /^(__)?fma(f|l)?(@.*)?$/ { print; fused++ }
+              END { printf "Imported fma symbols: %d\n", fused; exit (fused != 0) }'
+          } > "$report/disassembly.txt"
+          sha256sum --check "$report/executable.sha256"
+          test "$(jq -er '.scientific_revision' "$report/replay.json")" = "$proof_revision"
+          test "$(jq -er '.executable_sha256' "$report/replay.json")" = "$(cut -d' ' -f1 "$report/executable.sha256")"
+          git diff --quiet HEAD --
+      - name: Compare the preserved FE callback type and axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          report="$RUNNER_TEMP/fp3-native"
+          baseline=5ee4b66094dcc10b5c5025dcc8a33a9b48f02ccb
+          archived="$RUNNER_TEMP/fp2-fe-callback-archive"
+          observer="$PWD/benchmarks/ReviewCases/FP2FECallbackType.lean"
+          git worktree add --detach "$archived" "$baseline"
+          cmp lean-toolchain "$archived/lean-toolchain"
+          cmp lake-manifest.json "$archived/lake-manifest.json"
+          printf '%s  %s\n' e459759ffc1d9e0b03e9c14b04a2f7d571b3408575101a8a13dd9063ed46f19a \
+            "$archived/FV1DUnifiedDriver.lean" | sha256sum --check
+          mkdir -p "$archived/.lake"
+          ln -s "$PWD/.lake/packages" "$archived/.lake/packages"
+          (
+            cd "$archived"
+            lake build --wfail +FV1DUnifiedDriver
+            lake env lean -DautoImplicit=false -DwarningAsError=true "$observer"
+          ) | sed -n 's/^.*FP2_FE_CALLBACK //p' > "$report/fe-callback-archived.json"
+          lake env lean -DautoImplicit=false -DwarningAsError=true "$observer" \
+            | sed -n 's/^.*FP2_FE_CALLBACK //p' > "$report/fe-callback-active.json"
+          jq -e '.name == "FV1DDriver.evolveStep_fe_callback" and (.type | length > 0) and
+                 (.axioms - ["propext", "Classical.choice", "Quot.sound"] == [])' "$report/fe-callback-active.json"
+          cmp "$report/fe-callback-archived.json" "$report/fe-callback-active.json"
+          {
+            git -C "$archived" rev-parse HEAD 'HEAD^{tree}'
+            git rev-parse HEAD 'HEAD^{tree}'
+            sha256sum "$observer" FV1DUnifiedDriver.lean
+          } > "$report/fe-callback-provenance.txt"
+      - name: Verify the exact executable and record package for release review
+        if: inputs.release || github.event_name == 'pull_request'
+        env:
+          RELEASE: ${{ inputs.release }}
+        run: |
+          set -euo pipefail
+          if [ "$RELEASE" != true ]; then
+            changed=$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD")
+            if ! grep -qE '^(specifications/CONTRACTS-FP3-|CFDLean/Exec/FV/Contracts/APrioriNative\.lean$|\.github/workflows/fp-verification\.yml$)' <<< "$changed"; then
+              exit 0
+            fi
+          fi
+          report="$RUNNER_TEMP/fp3-native"
+          tar -czf "$report/fv1d.tar.gz" -C .lake/build/bin fv1d
+          python3 - "$report" <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import sys
+
+          report = Path(sys.argv[1])
+          replay = json.loads((report / "replay.json").read_bytes())
+          record = replay["fixture_qualification"]
+          payload = (json.dumps(record, sort_keys=True) + "\n").encode()
+          if hashlib.sha256(payload).hexdigest() != replay["qualification_sha256"]:
+              raise ValueError("record does not match the record used by the replay")
+          directory = report / "fp3-qualification-for-review"
+          directory.mkdir()
+          (directory / (record["executable_sha256"] + ".json")).write_bytes(payload)
+          PY
+          executable=$(jq -er '.executable_sha256' "$report/replay.json")
+          qualified=$(jq -er '.qualification_sha256' "$report/replay.json")
+          packaged=$(tar -xOf "$report/fv1d.tar.gz" fv1d | sha256sum | cut -d' ' -f1)
+          record=$(sha256sum "$report/fp3-qualification-for-review/$executable.json" | cut -d' ' -f1)
+          test "$packaged" = "$executable"
+          test "$record" = "$qualified"
+          printf 'trigger=%s\nexecutable_sha256=%s\nqualification_sha256=%s\n' \
+            "$GITHUB_EVENT_NAME" "$packaged" "$record" > "$report/package-verification.txt"
       - name: Upload compiled SSPRK3 controls
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: fp3-native-replay
           path: ${{ runner.temp }}/fp3-native/
-          if-no-files-found: warn
+          if-no-files-found: error
 
   fp-comparator:
     name: fp-comparator (${{ matrix.config }})
@@ -206,7 +310,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local, FP2-shared, FP2-trajectory, FP2-run, FP3-blend, FP3-step, FP3-trajectory, FP3-run]
+        config: [FP1a, FP1b-add, FP1b-sub, FP1b-mul, FP1b-div, FP1c-add, FP1c-sub, FP1c-mul, FP1c-div, FP1d, controls, FP2-local, FP2-shared, FP2-trajectory, FP2-run, FP3-blend, FP3-step, FP3-trajectory, FP3-run, FP3-capture]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -249,10 +353,8 @@ jobs:
           CONFIG: ${{ matrix.config }}
         run: |
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          if [[ "$CONFIG" == FP2-local ]]; then
-            ~/.elan/bin/lake build Challenges.FP2
-          fi
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run Challenges.FP3Blend Challenges.FP3Step Challenges.FP3Trajectory Challenges.FP3Run
+          challenge=$(jq -er '.challenge_module' "comparator/$CONFIG.json")
+          ~/.elan/bin/lake build "$challenge"
       - name: Install bubblewrap sandbox
         run: |
           sudo apt-get update -qq

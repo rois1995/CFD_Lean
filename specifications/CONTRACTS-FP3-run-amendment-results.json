@@ -28,7 +28,15 @@
         "CFDLean.Exec.FV.Contracts.APriori.burgers_ssprk3_saved_callback",
         "CFDLean.Exec.FV.Contracts.APriori.capturedSSPRK3Trace"
       ],
-      "declarations": []
+      "declarations": [],
+      "verification": {
+        "declarations": [
+          "CFDLeanFP.BurgersFE.scheduled_step_emits_pure_output",
+          "CFDLeanFP.BurgersFE.uniform_burgers_ssprk3_emits_observed_output",
+          "CFDLeanFP.BurgersFE.ssprk3_emitted_prefix_is_captured"
+        ],
+        "comparator": "fp/comparator/FP3-capture.json"
+      }
     },
     {
       "id": "FP3-RUN-CHECK",
@@ -120,6 +128,18 @@
         "fp/comparator/FP3-run.json": "c5b71c0cb87ccaad671ba4f6b596763869a76ec168d315e9c2f14683b25f9fcb",
         "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean": "f71141eeccdf51764b676e7bc536f3436366c5591b491a9138832734d53de765"
       }
+    },
+    "statement_freeze": {
+      "record": "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md",
+      "candidate": "c85bac24fda2f94543f846af404cbe4edb909320",
+      "tree": "5f2da3aeaab03f8ec3cd63f12a7f7a6a8a82c41a",
+      "verdict_sha256": "8a694f7a706d6d333cd82b6a1d2f2139605f1d56151bc905a59475b051bb75fe",
+      "source_sha256": {
+        "fp/Challenges/FP3Run.lean": "d27ec60d6fd31605bcaac90a8cff2fd0f6edb03218233c1e0147d237f2d05839",
+        "fp/Challenges/FP3Capture.lean": "190c7270649468d4a9607e1842766076995925af2e547ad4395069b1e46ecb01",
+        "fp/comparator/FP3-run.json": "c5b71c0cb87ccaad671ba4f6b596763869a76ec168d315e9c2f14683b25f9fcb",
+        "fp/comparator/FP3-capture.json": "528c9ee50d6960863cbffeb5192d45e1409d01cf4c755bc1631b0b9568b81ed2"
+      }
     }
   },
   "qualification": {
@@ -130,6 +150,7 @@
       "native/fp2/Fp2Native.lean": "bce1e508a434ad85e86588651845ed8ef9470aee90776437ccc65e4b3aec157d"
     },
     "fp3_implementation_revision": null,
+    "scientific_revision": "4db9bb6f594b1ecadd8029caeb97aa899fb1ecd2",
     "experimental_native_replay": {
       "path": "evidence/CONTRACTS/fp3-native-fixture-131753f.json",
       "sha256": "6f100d501bd398becac63baebd6b3387bf3a3ec61836d28793ac64bfe72b12fb"
@@ -144,7 +165,7 @@
     "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean": "f71141eeccdf51764b676e7bc536f3436366c5591b491a9138832734d53de765",
     "fp/Challenges/FP3Run.lean": "d27ec60d6fd31605bcaac90a8cff2fd0f6edb03218233c1e0147d237f2d05839",
     "fp/comparator/FP3-run.json": "c5b71c0cb87ccaad671ba4f6b596763869a76ec168d315e9c2f14683b25f9fcb",
-    "benchmarks/ReviewCases/fp3_run_native_replay.py": "28b5067a6a0deb941a7903103415e20300d57c0aef5531ec59bc77b7ca77c756",
+    "benchmarks/ReviewCases/fp3_run_native_replay.py": "21e4e79d741a0f9c9584d1ad4064455f74a06055068ec9a5095096eb4ed1c7e3",
     "benchmarks/ReviewCases/fp3_ssprk3_oracle.py": "a8fa426fb0894ec5f2bae2b26e4a5c7b66244b13a296bc81b3e63421ada8cce3"
   }
 }

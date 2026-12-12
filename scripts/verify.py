@@ -2921,12 +2921,19 @@ C3_BURGERS_OBSERVATION_DRIVER_PROOF = "ff93f192c4f83c797cacd4a45abace695a6488125
 
 
 FP3_RUN_PREDECESSOR = "146f2d2ae09607e0f9e1fd5805ca17a7d2e25052"
+FP3_RUN_SCIENTIFIC_REVISION = "4db9bb6f594b1ecadd8029caeb97aa899fb1ecd2"
+FP3_RUN_NATIVE_SELECTOR = "CFDLean/Exec/FV/Contracts/APrioriNative.lean"
+FP3_RUN_CAPTURE_BASE = "9b32816f14b8ed3b628e162d1d52e4207ee8beb2"
+FP3_RUN_CAPTURE_SOURCES = (
+    "FVMain.lean", "FV1DUnifiedDriver.lean", "CFDLean/Exec/FV/Contracts/RunManifest.lean",
+    "CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean",
+)
 FP3_RUN_CANDIDATE_SOURCES = {
     "FV1DUnifiedDriver.lean":
         "e1c7b9186dafe88136cbbdae69d81ae08a2821066037ed124c87de6ed3cd1aad",
     "CFDLean/Exec/FV/Contracts/APrioriRun.lean":
         "8811d1911a748dbd07a7d01708268c4b7f9e58b6963fe343608509f71df1afe5",
-    "CFDLean/Exec/FV/Contracts/APrioriNative.lean":
+    FP3_RUN_NATIVE_SELECTOR:
         "df374ed510e4f51faf84d85d83fdd4b1cc9b20345f8eb0cf1bdcc0705bc08c9e",
 }
 
@@ -2940,9 +2947,21 @@ FP3_RUN_FP2_SHARED_SOURCES = {
 }
 
 
+def fp3_run_pre_activation(path, active):
+    if path != FP3_RUN_NATIVE_SELECTOR:
+        return active
+    predecessor = git_blob(FP3_RUN_SCIENTIFIC_REVISION, path)
+    disabled = b"  collectPriorWithFP3 none p selection cells planned initial\n"
+    enabled = (f'  collectPriorWithFP3 (some "{FP3_RUN_SCIENTIFIC_REVISION}") '
+               'p selection cells planned initial\n').encode()
+    if predecessor.count(disabled) == 1 and active == predecessor.replace(disabled, enabled, 1):
+        return predecessor
+    return active
+
+
 def fp3_run_pre_candidate(path, active):
     # The FP2 certificate is checked against its exact archived definitions for candidate source changes.
-    digest = hashlib.sha256(active).hexdigest()
+    digest = hashlib.sha256(fp3_run_pre_activation(path, active)).hexdigest()
     if digest == FP3_RUN_FP2_SHARED_SOURCES.get(path):
         return git_blob(FP3_RUN_FP2_SHARED_BASE, path)
     if digest == FP3_RUN_CANDIDATE_SOURCES.get(path):
@@ -4793,7 +4812,7 @@ def check_fp3_run_candidate():
     sources = {
         "CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean",
         "CFDLean/Exec/FV/Contracts/APrioriRun.lean",
-        "CFDLean/Exec/FV/Contracts/APrioriNative.lean",
+        FP3_RUN_NATIVE_SELECTOR,
         "CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean",
         "FV1DUnifiedDriver.lean",
         "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean",
@@ -4806,8 +4825,17 @@ def check_fp3_run_candidate():
     if set(candidate) != sources:
         raise ValueError("FP3-RUN candidate source scope changed")
     for path, digest in candidate.items():
-        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+        active = read_source(path)
+        historical_source = fp3_run_pre_activation(path, active)
+        if path == FP3_RUN_NATIVE_SELECTOR and historical_source == active:
+            raise ValueError("FP3-RUN activation must change only the fixed SSPRK3 revision selector")
+        if hashlib.sha256(historical_source).hexdigest() != digest:
             raise ValueError(f"FP3-RUN source differs from its candidate binding: {path}")
+    for path in FP3_RUN_CAPTURE_SOURCES:
+        if read_source(path) != git_blob(FP3_RUN_CAPTURE_BASE, path):
+            raise ValueError(f"FP3-RUN source differs from the native capture data flow: {path}")
+    if ledger["qualification"]["scientific_revision"] != FP3_RUN_SCIENTIFIC_REVISION:
+        raise ValueError("FP3-RUN runtime and qualification ledger name different scientific revisions")
     fixture_entry = ledger["qualification"]["experimental_native_replay"]
     fixture = read_source(fixture_entry["path"])
     if hashlib.sha256(fixture).hexdigest() != fixture_entry["sha256"]:
@@ -4826,12 +4854,72 @@ def check_fp3_run_candidate():
         raise ValueError("FP3-RUN theorem comparison and experimental replay differ in tested tree")
     for path, digest in comparison["sources"].items():
         if (hashlib.sha256(git_blob(comparison["head"], path)).hexdigest() != digest
+                or hashlib.sha256(git_blob(FP3_RUN_SCIENTIFIC_REVISION, path)).hexdigest() != digest
                 or hashlib.sha256(read_source(path)).hexdigest() != digest):
             raise ValueError(f"FP3-RUN independent comparison source has changed: {path}")
-    if (ledger["status"] != "proposed" or
-            ledger["qualification"]["fp3_implementation_revision"] is not None or
-            any(r["declarations"] for r in ledger["results"])):
-        raise ValueError("FP3-RUN candidate cannot publish an accepted binding")
+    freeze = ledger["proof_evidence"]["statement_freeze"]
+    freeze_paths = {
+        "fp/Challenges/FP3Run.lean", "fp/Challenges/FP3Capture.lean",
+        "fp/comparator/FP3-run.json", "fp/comparator/FP3-capture.json",
+    }
+    if freeze["source_sha256"].keys() != freeze_paths:
+        raise ValueError("FP3-RUN statement freeze does not bind exactly the two comparator challenges")
+    if freeze["tree"] != subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", f"{freeze['candidate']}^{{tree}}"], text=True).strip():
+        raise ValueError("FP3-RUN statement freeze differs from the reviewed tree")
+    if not all(freeze[field].encode() in read_source(freeze["record"])
+               for field in ("candidate", "tree", "verdict_sha256")):
+        raise ValueError("FP3-RUN statement freeze does not match the review record")
+    for path, digest in freeze["source_sha256"].items():
+        if (hashlib.sha256(git_blob(freeze["candidate"], path)).hexdigest() != digest
+                or hashlib.sha256(read_source(path)).hexdigest() != digest):
+            raise ValueError(f"FP3-RUN source differs from its independent statement freeze: {path}")
+    acceptance = ledger.get("implementation_acceptance")
+    if acceptance is None:
+        if (ledger["status"] != "proposed" or
+                ledger["qualification"]["fp3_implementation_revision"] is not None or
+                any(r["declarations"] for r in ledger["results"])):
+            raise ValueError("FP3-RUN candidate cannot publish an accepted binding")
+        return
+    check_fp3_run_acceptance(ledger, acceptance)
+    return acceptance
+
+
+def check_fp3_run_acceptance(ledger, acceptance):
+    reviewed = acceptance["reviewed_revision"]
+    qualification = ledger["qualification"]
+    reviewed_ledger = json.loads(git_blob(reviewed, "specifications/CONTRACTS-FP3-run-amendment-results.json"))
+    reviewed_results = [dict(row, declarations=row["planned_declarations"]) for row in reviewed_ledger["results"]]
+    if (ledger["status"] != "implementation accepted"
+            or qualification["fp3_implementation_revision"] != reviewed
+            or ledger["proof_evidence"]["accepted_develop_revision"] != FP3_RUN_SCIENTIFIC_REVISION
+            or ledger["results"] != reviewed_results):
+        raise ValueError("FP3-RUN accepted statements or revisions differ from the qualified scope")
+    tree = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", f"{reviewed}^{{tree}}"], text=True).strip()
+    if acceptance["reviewed_tree"] != tree:
+        raise ValueError("FP3-RUN implementation review names the wrong candidate tree")
+    record = read_source(acceptance["record"])
+    if not all(acceptance[field].encode() in record for field in (
+            "reviewed_revision", "reviewed_tree", "verdict_sha256", "dossier_sha256")):
+        raise ValueError("FP3-RUN implementation review does not match the acceptance record")
+    entry = acceptance["native_replay"]
+    report_bytes = read_source(entry["path"])
+    if hashlib.sha256(report_bytes).hexdigest() != entry["sha256"]:
+        raise ValueError("FP3-RUN native replay differs from the accepted report")
+    report = json.loads(report_bytes)
+    executable = report["fixture_qualification"]
+    if (report["head"] != reviewed or report["tree"] != tree
+            or report["scientific_revision"] != FP3_RUN_SCIENTIFIC_REVISION
+            or executable["scientific_revision"] != FP3_RUN_SCIENTIFIC_REVISION
+            or executable["checker_theorem"] != "CFDLeanFP.BurgersFE.ssprk3_manifest_sound"
+            or executable["method"] != "ssprk3"
+            or executable["executable_sha256"] != report["executable_sha256"]):
+        raise ValueError("FP3-RUN native report names a different executable, scheme or reviewed tree")
+    for path in (FP3_RUN_NATIVE_SELECTOR, ".github/workflows/fp-verification.yml",
+                 "benchmarks/ReviewCases/FP2FECallbackType.lean", "benchmarks/ReviewCases/fp3_arithmetic_controls.py"):
+        if read_source(path) != git_blob(reviewed, path):
+            raise ValueError(f"FP3-RUN native qualification source differs from the reviewed build: {path}")
 
 
 def main(record_raw_types=False):
@@ -4853,7 +4941,7 @@ def main(record_raw_types=False):
     check_c3_arithmetic_split()
     check_fp2_scope()
     check_fp2_run_scope()
-    check_fp3_run_candidate()
+    fp3_acceptance = check_fp3_run_candidate()
     os.chdir(ROOT)
     evidence = ROOT / "evidence"
     evidence.mkdir(exist_ok=True)
@@ -4945,8 +5033,10 @@ def main(record_raw_types=False):
     archived_periodic_rows = check_c3_periodic_stage_dispositions(rows, archived_reconstruction_rows)
     archived_residual_rows = check_c3_periodic_residual_types(rows | archived_reconstruction_rows)
     check_c3_periodic_rate_types(rows)
-    if archived_periodic_rows.keys() & archived_residual_rows.keys():
-        raise ValueError("Periodic stage and residual archive bindings overlap")
+    if overlap := archived_periodic_rows.keys() & (archived_reconstruction_rows.keys() | archived_residual_rows.keys()):
+        raise ValueError(f"Periodic stage archive bindings overlap with later migrations: {sorted(overlap)}")
+    # The residual verifier already checked the intermediate replacement types in the
+    # reconstruction archive. For shared names, keep the older residual rows for the original claim.
     archived_periodic_rows = archived_reconstruction_rows | archived_periodic_rows | archived_residual_rows
     c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
     c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"
@@ -5666,6 +5756,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / item for item in (C2M_DRIVER_PATCH, C2M_CLAIMS, "evidence/CONTRACTS/c2m-legacy-replay.json",
                                           "benchmarks/ReviewCases/contracts_manifest_replay.py",
                                           "benchmarks/ReviewCases/FP2FEFixture.lean",
+                                          "benchmarks/ReviewCases/FP2FECallbackType.lean",
                                           "benchmarks/ReviewCases/fp2_fe_oracle.py", "benchmarks/ReviewCases/fp3_ssprk3_oracle.py",
                                           "evidence/CONTRACTS/fp3-native-fixture-131753f.json"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
@@ -5682,6 +5773,11 @@ open CFDLean.Exec.FV.Contracts.Certification
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
+    files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
+    files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Run-Capture.md",
+                                          "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md"))
+    if fp3_acceptance is not None:
+        files.extend(ROOT / path for path in (fp3_acceptance["record"], fp3_acceptance["native_replay"]["path"]))
     files.append(ROOT / "benchmarks/E1TrajectoryReplay.lean")
     files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
@@ -5706,7 +5802,8 @@ open CFDLean.Exec.FV.Contracts.Certification
         "reviews/CONTRACTS/FP2-Acceptance.md", "reviews/CONTRACTS/FP2-Local-Statement-Review.md", "reviews/CONTRACTS/FP2-Trajectory-Statement-Review.md",
         "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json", "fp/comparator/FP2-trajectory.json", "fp/comparator/FP2-run.json",
         "fp/comparator/FP3-blend.json", "fp/comparator/FP3-step.json", "fp/comparator/FP3-trajectory.json",
-        "fp/comparator/FP3-run.json", "benchmarks/ReviewCases/fp3_run_native_replay.py",
+        "fp/comparator/FP3-run.json", "fp/comparator/FP3-capture.json", "benchmarks/ReviewCases/fp3_run_native_replay.py",
+        "benchmarks/ReviewCases/fp3_arithmetic_controls.py",
         "reviews/CONTRACTS/FP3-Contract-Freeze.md",
         ".github/workflows/fp-verification.yml"))
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)

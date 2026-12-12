@@ -7,3 +7,8 @@
 5. Record results in the result map and theorem catalog. Add or update the model capability and cite the accepted or pending evidence for its exact scope. Run the [local validation commands](../getting-started.md).
 
 See [composable guarantees](../concepts/composable-guarantees.md) for the witnesses that the assembled path and machine manifest consume.
+
+The [model and flux control](../../CFDLean/Verification/ContractsMultiBlock.lean)
+checks that Lean rejects a scalar advection transfer attached to the Euler
+model. The [Euler step fixture](../../CFDLean/Verification/ContractsC1Euler.lean)
+uses the three-component Euler state through the same shared assembly.

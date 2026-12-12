@@ -109,6 +109,19 @@ def check_bindings(audited):
                 or target["solution_module"] != "CFDLeanFP" or target["theorem_names"] != [declaration]):
             sys.exit(f"{result} requires its independent challenge with no definition holes")
         groups.append((result, [declaration], [comparator]))
+    if amendment.is_file():
+        capture, = [r for r in run["results"] if r["id"] == "FP3-RUN-CAPTURE"]
+        config = "fp/comparator/FP3-capture.json"
+        declarations = ["CFDLeanFP.BurgersFE." + name for name in (
+            "scheduled_step_emits_pure_output", "uniform_burgers_ssprk3_emits_observed_output",
+            "ssprk3_emitted_prefix_is_captured")]
+        if capture.get("verification") != {"declarations": declarations, "comparator": config}:
+            sys.exit("Missing or unexpected FP3 driver capture bindings")
+        target = json.loads((root / config).read_text())
+        if (target["definition_names"] or target["challenge_module"] != "Challenges.FP3Capture"
+                or target["solution_module"] != "CFDLeanFP" or target["theorem_names"] != declarations):
+            sys.exit("FP3-RUN capture requires its independent challenge with no definition holes")
+        groups.append((capture["id"], declarations, [config]))
     successors = ["CFDLeanFP.BurgersFE." + name for name in
                   ("shared_fe_reference", "shared_local_words", "shared_local_finite", "shared_local_defect")]
     shared_config = "fp/comparator/FP2-shared.json"

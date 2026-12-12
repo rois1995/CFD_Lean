@@ -174,3 +174,7 @@ axiom outside `propext`, `Classical.choice` and `Quot.sound` (`check_audit.py`).
 -- FP3-RUN, serialized prefix bounds with the explicit driver capture premise
 #check @CFDLeanFP.BurgersFE.ssprk3_manifest_sound
 #print axioms CFDLeanFP.BurgersFE.ssprk3_manifest_sound
+
+#print axioms CFDLeanFP.BurgersFE.scheduled_step_emits_pure_output
+#print axioms CFDLeanFP.BurgersFE.uniform_burgers_ssprk3_emits_observed_output
+#print axioms CFDLeanFP.BurgersFE.ssprk3_emitted_prefix_is_captured

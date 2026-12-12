@@ -18,6 +18,12 @@ A periodic uniform first-order Burgers path can use a qualified [shadow checker]
 
 The three certification methods use different evidence. A priori analysis applies a bound once its premises are checked. Dyadic interval checking encloses operations and checks the applicable branch or domain conditions. Shadow checking propagates verified local defects around supplied centres and accounts for the distance from the saved machine values to those centres. See the [common reference and method contracts](../../specifications/CONTRACTS-proposal.md#52-three-methods-one-exact-reference) and [run output guide](../guides/run-output.md).
 
+For implicit uniform first-order Burgers, the a priori path selects a
+method-specific checker and executable qualification for Forward Euler or
+SSPRK3. The SSP composition theorem connects the exact-real stages, and the
+SSPRK3 machine certificate additionally accounts for the compiled blend
+coefficients and rounding at each stage. See the [native eligibility and run evidence](../guides/run-output.md#a-priori-evidence-for-first-order-burgers).
+
 ## Where each substitution is checked
 
 The [extension criteria](../../specifications/CONTRACTS-proposal.md#53-extension-acceptance-across-block-types) pair a compatible substitution with a control. The rational fixtures exercise the assembled polynomial, rational and branch operations. The linked real theorems state the premises under which their properties hold for an arbitrary state.
@@ -33,6 +39,8 @@ The [extension criteria](../../specifications/CONTRACTS-proposal.md#53-extension
 | Residual terms | Add diffusion and a source to periodic advection. The rational oracle checks the residual and amount, including a timestep that passes the separate restrictions and fails the joint restriction. [C4 fixture](../../benchmarks/ReviewCases/C4Fixture.lean) · [Independent oracle](../../benchmarks/ReviewCases/c4_periodic_transport_oracle.py) | Diffusion enters the oriented face transfer and the source enters the cell term. The joint interval theorem uses the combined CFL and a source-compatible domain. [Residual and balance](../../CFDLean/Exec/FV/Contracts/C4Residual.lean) · [Joint CFL](../../CFDLean/Exec/FV/Contracts/C4CFL.lean) |
 
 The combined replay switches periodic Burgers to MUSCL, van Leer and SSPRK3. An independent rational oracle checks weighted conservation and the binary64 componentwise error at the saved prefix. The MUSCL dyadic checker supplies the bound. The manifest reports first-order dyadic and shadow methods as unavailable for this reconstruction and reports that the a priori trajectory bound is unavailable for this path. [Lean fixture](../../CFDLean/Verification/ContractsMultiBlock.lean) · [Manifest replay](../../benchmarks/ReviewCases/contracts_multi_block_replay.py)
+
+The [retirement audit](../../reviews/CONTRACTS/C3-Closure-Audit.md) traces the old finite-volume inventory to its shared successors, pinned archives and compiled checks.
 
 ## Contributor guides by block
 
