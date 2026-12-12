@@ -2885,6 +2885,13 @@
       "path": "benchmarks/ReviewCases/C3EulerFV1DOperations.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.C3FV1DCertificateClosure",
+      "label": "benchmarks.ReviewCases.C3FV1DCertificateClosure",
+      "module": "benchmarks.ReviewCases.C3FV1DCertificateClosure",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/C3FV1DCertificateClosure.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "label": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "module": "benchmarks.ReviewCases.C3FVDependencyClosure",
@@ -10683,6 +10690,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FV1DCertificateClosure",
+      "target": "FVMain",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Entry points"
     },
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
