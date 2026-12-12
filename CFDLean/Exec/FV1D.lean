@@ -31,69 +31,6 @@ theorem Model.rusanov_toShared_eq_components {Area : Type} [Mul α]
       model.sub (model.scale half (model.add (model.flux L) (model.flux R)))
         (model.scale (model.speed L R * half) (model.sub R L)) := rfl
 
-/-- Use the shared transfer with one unit face and the same scalar operations. -/
-def face [Mul α] (M : Model α S) (half : α) (L R : S) : S :=
-  let model : FV.Model α Unit S := {
-    zero := L
-    add := M.add
-    sub := M.sub
-    scale := M.scale
-    flux := fun _ => M.flux
-    speed := fun _ => M.speed
-    admissible := fun _ => True
-    testAdmissible := fun _ => true }
-  -- Rusanov uses the flux, speed and state operations of this model.
-  FV.rusanov model half () L R
-
-theorem face_eq_components [Mul α] (M : Model α S) (half : α) (L R : S) :
-    face M half L R =
-      M.sub (M.scale half (M.add (M.flux L) (M.flux R)))
-        (M.scale (M.speed L R * half) (M.sub R L)) := rfl
-
-/-- Use one indexed face per cell with the historical one-dimensional model arithmetic. -/
-def firstOrderArray [Mul α] [Div α] (M : Model α S) (half dt : α) (old : Array S)
-    (width : Fin old.size → α) : Array S :=
-  FV.Periodic1D.advanceArray M.sub M.scale dt width
-    (fun i => face M half old[i] old[nextIdx i]) (fun i => old[i])
-
-theorem firstOrderArray_eq_components [Mul α] [Div α] (M : Model α S)
-    (half dt : α) (old : Array S) (width : Fin old.size → α) :
-    firstOrderArray M half dt old width = Array.ofFn (fun i : Fin old.size =>
-      let left := old[(i.val + old.size - 1) % old.size]'(pred_mod_lt i)
-      let right := old[(i.val + 1) % old.size]'(succ_mod_lt i)
-      M.sub old[i] (M.scale (dt / width i) (M.sub (face M half old[i] right) (face M half left old[i])))) := by
-  unfold firstOrderArray
-  rw [FV.Periodic1D.advanceArray_eq]
-  apply congrArg (Array.ofFn (n := old.size))
-  funext i
-  rw [FV.Periodic1D.gather_apply]
-  have previousRight : old[nextIdx (prevIdx i)] = old[i] :=
-    congrArg (fun j : Fin old.size => old[j]) (FV.Periodic1D.next_previous i)
-  change M.sub old[i] (M.scale (dt / width i)
-    (M.sub (face M half old[i] old[nextIdx i])
-      (face M half old[prevIdx i] old[nextIdx (prevIdx i)]))) = _
-  rw [previousRight] <;> rfl
-
-def stepArray [Mul α] [Div α] (M : Model α S) (half dx dt : α) (old : Array S) : Array S :=
-  firstOrderArray M half dt old (fun _ => dx)
-
-theorem firstOrderArray_eq_shared [Mul α] [Div α] (M : Model α S) (half dt : α)
-    (old : Array S) (width : Fin old.size → α) :
-    firstOrderArray M half dt old width =
-      FV.Periodic1D.advanceFirstOrderArray M.sub M.scale
-        (fun L R => FV.rusanov (M.toShared L (fun _ => true)) half () L R) dt old width := rfl
-
-theorem stepArray_eq_components [Mul α] [Div α] (M : Model α S)
-    (half dx dt : α) (old : Array S) :
-    stepArray M half dx dt old = Array.ofFn (fun i : Fin old.size =>
-      let left := old[(i.val + old.size - 1) % old.size]'(pred_mod_lt i)
-      let right := old[(i.val + 1) % old.size]'(succ_mod_lt i)
-      M.sub old[i] (M.scale (dt / dx) (M.sub (face M half old[i] right) (face M half left old[i])))) :=
-  firstOrderArray_eq_components M half dt old (fun _ => dx)
-
-@[simp] theorem size_stepArray [Mul α] [Div α] (M : Model α S) (half dx dt : α) (old : Array S) :
-    (stepArray M half dx dt old).size = old.size := Array.size_ofFn
-
 def burgers [Scalar α] : Model α α where
   add := (· + ·)
   sub := (· - ·)

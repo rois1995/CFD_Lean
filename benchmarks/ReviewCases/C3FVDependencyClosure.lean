@@ -11,6 +11,7 @@ import CFDLean.Exec.E1.SharedLimiter
 import CFDLean.Exec.E1.SharedIntervalLimiter
 import CFDLean.Exec.E1.RestartSoundness
 import CFDLean.Exec.E1.ShadowBurgers
+import CFDLean.Exec.UnifiedBurgersRefinement
 import CFDLean.Exec.FV.Contracts.Burgers
 import CFDLean.Exec.FV.Contracts.DyadicEvidence
 import CFDLean.Verification.ContractsBurgersUniform
@@ -123,6 +124,35 @@ private def requireIndependent (label : String) (roots : List Name)
       (mkConst name (info.levelParams.map Level.param))
     pending := (csimp.map Expr.constName!).toList ++ pending
   logInfo m!"{label} closure passed for {seen.toList.length} declarations"
+
+private def retiredGenericFV1D : List Name :=
+  [`CFDLean.Exec.FV1D.face, `CFDLean.Exec.FV1D.firstOrderArray, `CFDLean.Exec.FV1D.stepArray]
+
+run_cmd do
+  let env ← getEnv
+  for name in retiredGenericFV1D do
+    if env.contains name then
+      throwError "Retired generic FV1D entry point remains in the active package: {name}"
+
+run_cmd
+  requireIndependent "Generic periodic FV1D arrays and exact refinements" [
+    `CFDLean.Exec.FV1D.eulerStep_dispatch,
+    `CFDLean.Exec.FV1D.burgers_stepArray_eq_shared,
+    `CFDLean.Exec.FV1D.burgers_stepArray_refines,
+    `CFDLean.Exec.FV1D.euler_refines,
+    `CFDLean.Exec.burgers_nonuniformStepArray_uniform,
+    `CFDLean.Exec.euler_nonuniformStepArray_uniform,
+    `CFDLean.Exec.burgersWenoStep_refines,
+    `CFDLean.Exec.burgersWenoSsprk2_refines,
+    `CFDLean.Exec.burgersWenoSsprk3_refines] retiredGenericFV1D
+
+run_cmd
+  requireIndependent "Native periodic FV1D driver and selected stages" [
+    `FV1DDriver.burgersPhysics,
+    `FV1DDriver.eulerPhysics,
+    `FV1DDriver.evolveStep,
+    `CFDLean.Exec.FV1D.eulerForwardEuler,
+    `CFDLean.Exec.FV1D.burgersStep] retiredGenericFV1D
 
 run_cmd
   requireIndependent "Indexed Euler driver, transfer, refinements and balance" [
