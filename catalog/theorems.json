@@ -10680,71 +10680,6 @@
       "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-L"
     },
     {
-      "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Reconstruction2D",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared reconstruction uses the legacy indexed raw gradients.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Reconstruction2D",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared Barth–Jespersen factors agree with the indexed factors.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Reconstruction2D",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The per-incidence reconstruction agrees with the legacy scalar trace.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Reconstruction2D",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Supplied factors give the legacy trace on each incidence.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Reconstruction2D",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "On the scalar instance, the shared lift gives the ordered legacy face pair.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
       "name": "CFDLean.Exec.FV.Fixed2D.transfers_eqGeneric",
       "id": "KU2-E",
       "milestone": "KU2",
@@ -10810,45 +10745,6 @@
       "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
     },
     {
-      "name": "CFDLean.Exec.FV.Periodic2D.flux_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The periodic Burgers profile preserves the legacy flux operation order.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.transfers_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared lifted transfer array agrees with the array assembled from the legacy traces.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Supplied factors give the legacy pair through the shared positioned lift.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
       "name": "CFDLean.Exec.FV.Periodic2D.advance_eqGeneric",
       "id": "KU2-E",
       "milestone": "KU2",
@@ -10859,19 +10755,6 @@
         "FVM"
       ],
       "summary": "The periodic indexed update preserves the legacy scatter and advance.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared Burgers transfer array agrees with the supplied-factor legacy array.",
       "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
     },
     {

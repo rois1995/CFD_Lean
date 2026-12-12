@@ -2717,6 +2717,20 @@
       "path": "benchmarks/C3PeriodicRateTypes.lean"
     },
     {
+      "id": "benchmarks.C3PeriodicReconstructionArchive",
+      "label": "benchmarks.C3PeriodicReconstructionArchive",
+      "module": "benchmarks.C3PeriodicReconstructionArchive",
+      "layer": "Benchmarks",
+      "path": "benchmarks/C3PeriodicReconstructionArchive.lean"
+    },
+    {
+      "id": "benchmarks.C3PeriodicReconstructionTypes",
+      "label": "benchmarks.C3PeriodicReconstructionTypes",
+      "module": "benchmarks.C3PeriodicReconstructionTypes",
+      "layer": "Benchmarks",
+      "path": "benchmarks/C3PeriodicReconstructionTypes.lean"
+    },
+    {
       "id": "benchmarks.C3PeriodicResidualArchive",
       "label": "benchmarks.C3PeriodicResidualArchive",
       "module": "benchmarks.C3PeriodicResidualArchive",
@@ -5038,6 +5052,13 @@
     {
       "source": "CFDLean.Exec.PeriodicMUSCL",
       "target": "CFDLean.Exec.PeriodicMeshSeam",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -10435,6 +10456,27 @@
     {
       "source": "benchmarks.C3PeriodicRateTypes",
       "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.C3PeriodicReconstructionArchive",
+      "target": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.C3PeriodicReconstructionTypes",
+      "target": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.C3PeriodicReconstructionTypes",
+      "target": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

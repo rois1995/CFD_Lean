@@ -275,7 +275,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "61fd18839692d997b3bd1ce78be65b3fffbf7da3552f4c715d510682aa6c1eed"
+RAW_TYPES_SHA256 = "be7177d34bebf8d559a6fecc9ae9a3b08307fb957f89f22fc30fcd8799332b81"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -1581,6 +1581,10 @@ C3_PERIODIC_RESIDUAL_ARCHIVE_CLOSURE_SHA256 = "7ff03943abefebf4fdf1c72faf44336cc
 C3_PERIODIC_RESIDUAL_CLOSURE_SHA256 = "c3b70fcdf78f185f9b855852a4d6786537a3a9d23c01fc1aa942c46456ae454e"
 C3_PERIODIC_RATE_FREEZE = "48099b888c593fd202e8ad1f2bc741f34988bd84"
 C3_PERIODIC_RATE_LEDGER = "specifications/CONTRACTS-C3-periodic-rate-retirement-results.json"
+C3_PERIODIC_RECONSTRUCTION_FREEZE = "eb24e5c15de23080a78052bc8ca1331682d8c682"
+C3_PERIODIC_RECONSTRUCTION_LEDGER = (
+    "specifications/CONTRACTS-C3-periodic-reconstruction-retirement-results.json"
+)
 
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
@@ -1623,7 +1627,54 @@ def c3_periodic_rate_ledger():
     return json.loads(read_source(C3_PERIODIC_RATE_LEDGER))
 
 
+def c3_periodic_reconstruction_ledger():
+    return json.loads(read_source(C3_PERIODIC_RECONSTRUCTION_LEDGER))
+
+
+def c3_pre_periodic_reconstruction_retirement(path, active, ledger):
+    binding = ledger["source_bindings"].get(path) or ledger["fixture_bindings"].get(path)
+    if binding is None:
+        return active
+    archived = git_blob(ledger["baseline"], path)
+    if hashlib.sha256(archived).hexdigest() != binding["archived_sha256"]:
+        raise ValueError(f"Periodic reconstruction baseline source differs from its fixed archive: {path}")
+    if binding["live_sha256"] is None:
+        if active != archived:
+            raise ValueError(f"Periodic reconstruction successor has no fixed source: {path}")
+        return active
+    if hashlib.sha256(active).hexdigest() != binding["live_sha256"]:
+        raise ValueError(f"Periodic reconstruction successor differs from its fixed source: {path}")
+    if binding["state"] == "unchanged" and active != archived:
+        raise ValueError(f"A retained periodic reconstruction input changed: {path}")
+    return archived
+
+
+def check_c3_periodic_reconstruction_sources():
+    ledger = c3_periodic_reconstruction_ledger()
+    frozen = json.loads(git_blob(C3_PERIODIC_RECONSTRUCTION_FREEZE, C3_PERIODIC_RECONSTRUCTION_LEDGER))
+    baseline = ledger["baseline"]
+    if (baseline != frozen["baseline"]
+            or subprocess.check_output(
+                ["git", "-C", str(ROOT), "rev-parse", baseline + "^{tree}"],
+                text=True).strip() != frozen["tree"]):
+        raise ValueError("Periodic reconstruction archive differs from the frozen baseline tree")
+    if read_source(frozen["scope"]) != git_blob(C3_PERIODIC_RECONSTRUCTION_FREEZE, frozen["scope"]):
+        raise ValueError("Periodic reconstruction proposal differs from its freeze")
+    for group in ("source_bindings", "fixture_bindings"):
+        for path, binding in ledger[group].items():
+            c3_pre_periodic_reconstruction_retirement(path, read_source(path), ledger)
+            if binding["state"] == "successor":
+                binding["live_sha256"] = None
+    for binding in ledger["transported_statements"].values():
+        binding["live_raw_type_sha256"] = binding["crosswalk_raw_type_sha256"] = None
+    for binding in ledger["new_statements"].values():
+        binding["live_raw_type_sha256"] = binding["axioms"] = None
+    if ledger != frozen:
+        raise ValueError("Periodic reconstruction inventory differs from its freeze")
+
+
 def c3_pre_periodic_rate_retirement(path, active, ledger):
+    active = c3_pre_periodic_reconstruction_retirement(path, active, c3_periodic_reconstruction_ledger())
     binding = ledger["source_bindings"].get(path)
     if binding is None:
         return active
@@ -1647,7 +1698,10 @@ def check_c3_periodic_rate_sources():
     proposal = read_source(frozen["scope"])
     if proposal != git_blob(C3_PERIODIC_RATE_FREEZE, frozen["scope"]):
         raise ValueError("Periodic rate proposal differs from its freeze")
-    check_periodic_rate_statement(ledger, proposal, read_source("CFDLean/Exec/FV/Periodic2DCompatibility.lean"))
+    reconstruction = c3_periodic_reconstruction_ledger()
+    compatibility = "CFDLean/Exec/FV/Periodic2DCompatibility.lean"
+    source = c3_pre_periodic_reconstruction_retirement(compatibility, read_source(compatibility), reconstruction)
+    check_periodic_rate_statement(ledger, proposal, source)
     for path, binding in ledger["source_bindings"].items():
         c3_pre_periodic_rate_retirement(path, read_source(path), ledger)
         if binding["state"] == "successor":
@@ -1658,8 +1712,9 @@ def check_c3_periodic_rate_sources():
         raise ValueError("Periodic rate fixture evidence differs from the preserved control set")
     for path, binding in fixtures.items():
         historical = git_blob(ledger["baseline"], path)
+        active = c3_pre_periodic_reconstruction_retirement(path, read_source(path), reconstruction)
         if (hashlib.sha256(historical).hexdigest() != binding["archived_sha256"]
-                or hashlib.sha256(read_source(path)).hexdigest() != binding["live_sha256"]):
+                or hashlib.sha256(active).hexdigest() != binding["live_sha256"]):
             raise ValueError(f"Periodic rate fixture differs from its fixed source: {path}")
     ledger["active_burgers_type_sha256"] = None
     ledger.pop("active_burgers_catalog_binding", None)
@@ -3557,6 +3612,17 @@ def c3_uniform_refinement_index(rows):
 
 def c3_historical_types():
     types = json.loads(read_source(RAW_TYPES))["theorems"]
+    reconstruction = c3_periodic_reconstruction_ledger()
+    prior = json.loads(git_blob(reconstruction["baseline"], RAW_TYPES))["theorems"]
+    reconstructed = reconstruction["archived_statements"] | {
+        name: binding["archived"] for name, binding in reconstruction["transported_statements"].items()
+    }
+    for name, binding in reconstructed.items():
+        if binding["catalog_binding"] is not None:
+            entry = prior[name]
+            if hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
+                raise ValueError(f"Periodic reconstruction historical type differs from its fixed archive: {name}")
+            types[name] = entry
     generic = c3_generic_fv1d_archive_record()
     generic_types = json.loads(git_blob(generic["archive"]["revision"], RAW_TYPES))["theorems"]
     for name in generic["bindings"]:
@@ -3733,7 +3799,8 @@ def c3_periodic_stage_record():
     return json.loads(source)
 
 
-def check_c3_periodic_stage_dispositions(rows):
+def check_c3_periodic_stage_dispositions(rows, archived_successors):
+    successors = archived_successors | rows
     record = c3_periodic_stage_record()
     revision = record["archive_revision"]
     tree = subprocess.check_output(["git", "rev-parse", f"{revision}^{{tree}}"], text=True).strip()
@@ -3751,14 +3818,13 @@ def check_c3_periodic_stage_dispositions(rows):
             if name in rows or name in archived_rows:
                 raise ValueError(f"Retired periodic stage theorem is live or archived twice: {name}")
             archived_rows[name] = archived
-        live = rows[binding["shared_successor"]]
+        successor = successors.get(binding["shared_successor"])
         if (name not in result_maps[binding["result_map"]][binding["id"]]
                 or archived["kind"] != "theorem" or not archived["root"] or archived["unsafe"]
                 or not set(archived["axioms"]) <= ALLOWED
                 or hashlib.sha256(archived["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
             raise ValueError(f"C3 periodic stage archive binding changed: {name}")
-        if (live["kind"] != "theorem" or not live["root"] or live["unsafe"]
-                or live["raw_type"] is None or not set(live["axioms"]) <= ALLOWED):
+        if successor is None or not trusted_theorem(successor):
             raise ValueError(f"C3 periodic stage successor failed the trust check: {binding['shared_successor']}")
     return archived_rows
 
@@ -3804,6 +3870,46 @@ def check_c3_periodic_residual_types(rows):
         if not trusted_theorem(live) or hashlib.sha256(live["raw_type"].encode()).hexdigest() != digest:
             raise ValueError(f"Periodic residual retirement changed an indexed FE type: {name}")
     return archived_rows
+
+
+def check_c3_periodic_reconstruction_types(rows):
+    ledger = c3_periodic_reconstruction_ledger()
+    original = json.loads(git_blob(ledger["baseline"], "evidence/verification.json"))["declarations"]
+    removed = set(ledger["retired_definitions"]) | ledger["archived_statements"].keys()
+    prefixes = tuple(name + "." for name in removed)
+    if remaining := sorted(name for name in rows if name in removed or name.startswith(prefixes)):
+        raise ValueError(f"Retired periodic reconstruction declarations remain active: {remaining}")
+    archived = ledger["archived_statements"] | {
+        name: binding["archived"] for name, binding in ledger["transported_statements"].items()
+    }
+    for name, binding in (archived | ledger["statement_unchanged"]).items():
+        row = rows[name] if name in ledger["statement_unchanged"] else original[name]
+        if (not trusted_theorem(row) or hashlib.sha256(row["raw_type"].encode()).hexdigest()
+                != binding["raw_type_sha256"] or set(row["axioms"]) != set(binding["axioms"])):
+            raise ValueError(f"Periodic reconstruction theorem differs from its pinned type or axioms: {name}")
+    new = ledger["new_statements"]
+    for name, binding in (ledger["transported_statements"] | new).items():
+        row = rows[name]
+        if not trusted_theorem(row) or row["module"] != binding.get("live_module", binding.get("module")):
+            raise ValueError(f"Periodic reconstruction successor failed the trust check: {name}")
+        digest = binding["live_raw_type_sha256"]
+        if digest is not None and hashlib.sha256(row["raw_type"].encode()).hexdigest() != digest:
+            raise ValueError(f"Periodic reconstruction successor differs from its compiled type pin: {name}")
+        if name in new and binding["axioms"] is not None and set(row["axioms"]) != set(binding["axioms"]):
+            raise ValueError(f"Periodic reconstruction helper differs from its compiled axiom pin: {name}")
+    return {name: original[name] for name in archived}
+
+
+def retire_c3_periodic_reconstruction_catalog_entries(u2):
+    ledger = c3_periodic_reconstruction_ledger()
+    original = {entry["name"]: entry for entry in json.loads(git_blob(ledger["baseline"], CATALOG))["theorems"]}
+    for name, row in ledger["archived_statements"].items():
+        binding = row["catalog_binding"]
+        if binding is None:
+            if name in original or name in u2:
+                raise ValueError(f"Unexpected U2 catalog binding for archived reconstruction witness: {name}")
+        elif original.get(name) != binding or u2.pop(name, None) != (binding["milestone"], binding["id"]):
+            raise ValueError(f"Archived periodic reconstruction binding differs from the signed U2 catalog: {name}")
 
 
 def check_c3_periodic_rate_types(rows):
@@ -4729,6 +4835,7 @@ def check_fp3_run_candidate():
 
 
 def main(record_raw_types=False):
+    check_c3_periodic_reconstruction_sources()
     check_c3_periodic_rate_sources()
     check_c3_periodic_residual_sources()
     generic_fv1d, prior_fv1d_types = check_c3_generic_fv1d_archive()
@@ -4834,12 +4941,13 @@ def main(record_raw_types=False):
     result.check_returncode()
     rows = parse_axioms(result.stdout)
     check_c3_burgers_checker_bindings(rows)
-    archived_periodic_rows = check_c3_periodic_stage_dispositions(rows)
-    archived_residual_rows = check_c3_periodic_residual_types(rows)
+    archived_reconstruction_rows = check_c3_periodic_reconstruction_types(rows)
+    archived_periodic_rows = check_c3_periodic_stage_dispositions(rows, archived_reconstruction_rows)
+    archived_residual_rows = check_c3_periodic_residual_types(rows | archived_reconstruction_rows)
     check_c3_periodic_rate_types(rows)
     if archived_periodic_rows.keys() & archived_residual_rows.keys():
         raise ValueError("Periodic stage and residual archive bindings overlap")
-    archived_periodic_rows.update(archived_residual_rows)
+    archived_periodic_rows = archived_reconstruction_rows | archived_periodic_rows | archived_residual_rows
     c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
     c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"
     c4_acceptance = "reviews/CONTRACTS/C4-Acceptance.md"
@@ -5413,6 +5521,7 @@ def main(record_raw_types=False):
     check_c1_independence(fv_indices["C1"], rows)
     fv_indices["KU2"] = u2_catalog_index()
     fv_indices["C3-periodic-rate"] = c3_periodic_rate_catalog_index(fv_indices["KU2"])
+    retire_c3_periodic_reconstruction_catalog_entries(fv_indices["KU2"])
     fv_indices["U3-E1"] = u3_e1_catalog_index()
     fv_indices["U3-E1P"] = u3_e1p_catalog_index()
     fv_indices["U3-E1S"] = u3_e1s_catalog_index()
@@ -5581,7 +5690,9 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",
         "benchmarks/C3PeriodicResidualArchive.lean", "reviews/CONTRACTS/C3-Periodic-Residual-Freeze.md",
         "benchmarks/C3PeriodicRateArchive.lean", "benchmarks/C3PeriodicRateTypes.lean",
-        "reviews/CONTRACTS/C3-Periodic-Rate-Freeze.md",
+        "reviews/CONTRACTS/C3-Periodic-Rate-Freeze.md", "reviews/CONTRACTS/C3-Periodic-Rate-Acceptance.md",
+        "benchmarks/C3PeriodicReconstructionArchive.lean", "benchmarks/C3PeriodicReconstructionTypes.lean",
+        "reviews/CONTRACTS/C3-Periodic-Reconstruction-Freeze.md",
         "reviews/MD-BURGERS-2D/C3-Residual-Amendment.md"))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:

@@ -10,6 +10,10 @@ on:
       - 'benchmarks/C3PeriodicResidualArchive.lean'
       - 'benchmarks/C3PeriodicRateArchive.lean'
       - 'benchmarks/C3PeriodicRateTypes.lean'
+      - 'benchmarks/C3PeriodicReconstructionTypes.lean'
+      - 'benchmarks/C3PeriodicReconstructionArchive.lean'
+      - 'scripts/compare_c3_periodic_reconstruction_types.py'
+      - 'specifications/CONTRACTS-C3-periodic-reconstruction-retirement-results.json'
       - 'benchmarks/ReviewCases/Indexed2D.lean'
       - 'benchmarks/ReviewCases/PeriodicBurgers.lean'
       - 'scripts/compare_c3_periodic_rate_archive.py'
@@ -149,17 +153,27 @@ jobs:
           set -euo pipefail
           export LEAN_NUM_THREADS=2
           archive="$RUNNER_TEMP/c3-periodic-residual-archive"
+          intermediate="$RUNNER_TEMP/c3-periodic-reconstruction-baseline"
           report="$RUNNER_TEMP/c3-periodic-residual-types"
           observer="$GITHUB_WORKSPACE/benchmarks/C3PeriodicResidualArchive.lean"
           ledger=specifications/CONTRACTS-C3-periodic-residual-retirement-results.json
           revision=1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9
           tree=ba9e3649ab51a02cbd0a6461659f146e9f4261ac
+          reconstruction=specifications/CONTRACTS-C3-periodic-reconstruction-retirement-results.json
+          intermediate_revision=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["baseline"])' "$reconstruction")
+          intermediate_tree=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["tree"])' "$reconstruction")
           test "$(git rev-parse "$revision^{tree}")" = "$tree"
+          test "$(git rev-parse "$intermediate_revision^{tree}")" = "$intermediate_tree"
+          git merge-base --is-ancestor "$intermediate_revision" HEAD
           git worktree add --detach "$archive" "$revision"
-          mkdir -p "$report" "$archive/.lake"
-          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
-          for path in lean-toolchain lake-manifest.json; do
-            cmp "$path" "$archive/$path"
+          git worktree add --detach "$intermediate" "$intermediate_revision"
+          mkdir -p "$report"
+          for checkout in "$archive" "$intermediate"; do
+            mkdir -p "$checkout/.lake"
+            ln -s "$GITHUB_WORKSPACE/.lake/packages" "$checkout/.lake/packages"
+            for path in lean-toolchain lake-manifest.json; do
+              cmp "$path" "$checkout/$path"
+            done
           done
           check_types() (
             cd "$1"
@@ -173,10 +187,37 @@ jobs:
             lake build --wfail +CFDLean.Exec.FV.Indexed2DRefinement
             lake env lean -DautoImplicit=false -DwarningAsError=true "$observer" | tee "$report/$label.log"
           )
+          reconstruction_observer="$GITHUB_WORKSPACE/benchmarks/C3PeriodicReconstructionTypes.lean"
+          check_reconstruction_types() (
+            cd "$1"
+            local label=$2
+            git diff --quiet
+            {
+              git rev-parse HEAD 'HEAD^{tree}'
+              lean --version
+              sha256sum lean-toolchain lake-manifest.json lakefile.toml "$reconstruction_observer"
+            } > "$report/reconstruction-$label-provenance.txt"
+            lake build --wfail +CFDLean.Exec.FV.Indexed2DRefinement +CFDLean.Exec.FV.Periodic2DAdvectionRate
+            lake env lean -DautoImplicit=false -DwarningAsError=true "$reconstruction_observer" |
+              tee "$report/reconstruction-$label.log"
+          )
+          check_reconstruction_types "$GITHUB_WORKSPACE" candidate
           check_types "$archive" archive
-          check_types "$PWD" candidate
+          check_types "$intermediate" intermediate
           python3 scripts/compare_c3_periodic_residual_types.py "$ledger" \
-            "$report/archive.log" "$report/candidate.log" "$report/replacement-sha256.json"
+            "$report/archive.log" "$report/intermediate.log" "$report/replacement-sha256.json"
+          check_reconstruction_types "$intermediate" intermediate
+          transport="$GITHUB_WORKSPACE/benchmarks/C3PeriodicReconstructionArchive.lean"
+          (
+            cd "$intermediate"
+            sha256sum "$transport" >> "$report/reconstruction-intermediate-provenance.txt"
+            git diff --quiet
+            lake env lean -DautoImplicit=false -DwarningAsError=true "$transport" |
+              tee "$report/reconstruction-transport.log"
+          )
+          python3 scripts/compare_c3_periodic_reconstruction_types.py "$reconstruction" \
+            "$report/reconstruction-intermediate.log" "$report/reconstruction-candidate.log" \
+            "$report/reconstruction-transport.log" "$report/reconstruction-sha256.json"
       - name: Upload the kernel replay and provenance
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
