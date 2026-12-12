@@ -5,6 +5,7 @@ from fractions import Fraction as Q
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -63,7 +64,7 @@ def replay(executable, revision, scientific_revision, toolchain, work):
     outcomes = {}
     common_reports = {}
 
-    def invoke(case, methods, installed=(), stage_stop=None):
+    def invoke(case, methods, installed=(), stage_stop=None, sample_environment=False):
         case_dir = Path(tempfile.mkdtemp(prefix="case-", dir=work))
         (case_dir / "case.json").write_text(json.dumps(case) + "\n")
         source = (json.dumps({"schema_version": 1, "methods": methods}) + "\n").encode()
@@ -72,6 +73,21 @@ def replay(executable, revision, scientific_revision, toolchain, work):
                "--dir", "/usr/share/cfdlean", "--bind", str(case_dir), str(case_dir)]
         for directory in installed:
             cmd.extend(["--ro-bind", str(directory), "/usr/share/cfdlean/" + directory.name])
+        if sample_environment:
+            debugger = case_dir / "environment.gdb"
+            debugger.write_text("""set disable-randomization off
+set startup-with-shell off
+set debuginfod enabled off
+break cfdlean_fp2_environment_ok
+commands
+  silent
+  printf "CFDLEAN_FP3_ENV %u %u\\n", $mxcsr, $fctrl
+  continue
+end
+run
+""")
+            cmd.extend(["--ro-bind", "/usr/share/gdb", "/usr/share/gdb", "gdb", "-nx", "-batch",
+                        "--return-child-result", "-x", str(debugger), "--args"])
         cmd.extend([str(executable), "--case", "case.json", "--output", "output", "--guarantees", "request.json",
                     "--e1i-budget", "1/262144", "--e1i-width", "1/262144"])
         finished = subprocess.run(cmd, cwd=case_dir, capture_output=True, timeout=90,
@@ -85,6 +101,15 @@ def replay(executable, revision, scientific_revision, toolchain, work):
         require(output["request_sha256"] == hashlib.sha256(source).hexdigest(), "request SHA-256")
         require(output["claimed_build_revision"] == revision and output["executable_sha256"] == executable_hash,
                 "claim belongs to a different executable")
+        if sample_environment:
+            samples = re.findall(rb"^CFDLEAN_FP3_ENV ([0-9]+) ([0-9]+)$", finished.stdout, re.M)
+            phases = ["creation", *(f"observation-{step}" for step in range(1, STEPS + 1)), "finish"]
+            require(len(samples) == len(phases), "expected a native environment guard at creation, observations and finish")
+            output["environment_samples"] = []
+            for phase, (sse, x87) in zip(phases, samples, strict=True):
+                mxcsr, control = int(sse), int(x87)
+                require(mxcsr & 0xE040 == 0 and control & 0x0C00 == 0, f"incompatible rounding at {phase}")
+                output["environment_samples"].append(dict(phase=phase, mxcsr=hex(mxcsr), x87_control=hex(control)))
         return output
 
     def verdict(name, report, status, reason=None, prefix=None):
@@ -138,6 +163,11 @@ def replay(executable, revision, scientific_revision, toolchain, work):
             "results": report["results"], "oracle": checked,
         }
 
+    observed_environment = invoke(case, only_prior, (ssprk3_dir,), sample_environment=True)
+    observed_row = observed_environment["results"]["a-priori"]
+    require(observed_row == common_reports["internal"]["results"]["a-priori"],
+            "observing guard samples changed the certified result")
+
     changed = fixture("ssprk3")
     initial_expression = changed["initial_condition"]["u"]
     require("then -1 else" in initial_expression, "unexpected initial fixture")
@@ -173,7 +203,7 @@ def replay(executable, revision, scientific_revision, toolchain, work):
     return {"executable_sha256": executable_hash, "scientific_revision": scientific_revision,
             "qualification_sha256": qualification, "compiled_coefficient_words": list(COEFF_WORDS),
             "fixture_qualification": fp3_record, "controls": cases, "outcomes": outcomes,
-            "common_ssprk3": common_reports}
+            "common_ssprk3": common_reports, "environment_samples": observed_environment["environment_samples"]}
 
 
 if __name__ == "__main__":

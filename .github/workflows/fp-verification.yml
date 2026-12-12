@@ -161,7 +161,7 @@ jobs:
           sudo mkswap /swapfile
           sudo swapon /swapfile
           sudo apt-get update -qq
-          sudo apt-get install -y -qq bubblewrap
+          sudo apt-get install -y -qq bubblewrap gdb
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: Build and verify the tracked production fv1d selector
         shell: bash
@@ -254,10 +254,18 @@ jobs:
             git rev-parse HEAD 'HEAD^{tree}'
             sha256sum "$observer" FV1DUnifiedDriver.lean
           } > "$report/fe-callback-provenance.txt"
-      - name: Save the exact executable for release review
-        if: inputs.release
+      - name: Verify the exact executable and record package for release review
+        if: inputs.release || github.event_name == 'pull_request'
+        env:
+          RELEASE: ${{ inputs.release }}
         run: |
           set -euo pipefail
+          if [ "$RELEASE" != true ]; then
+            changed=$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD")
+            if ! grep -qE '^(specifications/CONTRACTS-FP3-|CFDLean/Exec/FV/Contracts/APrioriNative\.lean$|\.github/workflows/fp-verification\.yml$)' <<< "$changed"; then
+              exit 0
+            fi
+          fi
           report="$RUNNER_TEMP/fp3-native"
           tar -czf "$report/fv1d.tar.gz" -C .lake/build/bin fv1d
           python3 - "$report" <<'PY'
@@ -276,6 +284,14 @@ jobs:
           directory.mkdir()
           (directory / (record["executable_sha256"] + ".json")).write_bytes(payload)
           PY
+          executable=$(jq -er '.executable_sha256' "$report/replay.json")
+          qualified=$(jq -er '.qualification_sha256' "$report/replay.json")
+          packaged=$(tar -xOf "$report/fv1d.tar.gz" fv1d | sha256sum | cut -d' ' -f1)
+          record=$(sha256sum "$report/fp3-qualification-for-review/$executable.json" | cut -d' ' -f1)
+          test "$packaged" = "$executable"
+          test "$record" = "$qualified"
+          printf 'trigger=%s\nexecutable_sha256=%s\nqualification_sha256=%s\n' \
+            "$GITHUB_EVENT_NAME" "$packaged" "$record" > "$report/package-verification.txt"
       - name: Upload compiled SSPRK3 controls
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

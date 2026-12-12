@@ -36,13 +36,34 @@ def controls(replay):
 
     if not all(blend_majorant(MAX_FINITE, *weights)[1] > MAX_FINITE for weights in ((a, b), (c, d))):
         raise ValueError("the isolated middle and final blend guards must both reject MAX_FINITE")
-    # The FE majorant includes the unperturbed Burgers product B*B, and propagates
-    # its peak. Thus a passing FE guard implies B < 2**512. Both sums of weights
-    # are <= 1, giving this conservative upper bound for both blend peaks.
-    maximum_after_fe = (1 + UNIT) * 2**512 + 2 * HALF_SUBNORMAL
-    if not (MAX_FINITE < 2**1024 and a + b <= 1 and c + d <= 1
+    # Every constructor passes max(inherited, pre_rounding) to its result. The
+    # first cell product therefore supplies a lower bound B² for the final FE
+    # peak, regardless of T/d. Both blend operands are bounded by B through the
+    # trajectory retention premise. For |a| + |b| <= 1 their pre-addition peak
+    # is at most (1 + u) B + 2η and each product peak is at most max(1, B).
+    threshold = Q(2**512)
+    maximum_after_fe = (1 + UNIT) * threshold + 2 * HALF_SUBNORMAL
+    if not (MAX_FINITE < threshold**2 and a + b <= 1 and c + d <= 1
             and all(0 <= weight <= 1 for weight in (a, b, c, d)) and maximum_after_fe < MAX_FINITE):
         raise ValueError("failed to establish the ordered-guard dominance")
+    controls_at_peak = (
+        ("common run", amplitude, width, time, True),
+        ("large finite FE stage", threshold / 4, MAX_FINITE, Q(0), True),
+        ("largest binary64 word below 2^512", threshold - 2**459, MAX_FINITE, Q(0), False),
+        ("2^512 product overflow", threshold, MAX_FINITE, Q(0), False),
+        ("single subnormal width", Q(1), 2 * HALF_SUBNORMAL, Q(0), False),
+        ("oversized timestep despite finite initial product", Q(1), Q(1), Q(MAX_FINITE), False),
+    )
+    peak_controls = {}
+    for label, envelope, dx, cap, expected in controls_at_peak:
+        peaks = stage_majorants(envelope, dx, cap)["operation_peaks"]
+        passes = peaks["euler"] <= MAX_FINITE
+        if passes != expected or peaks["euler"] < envelope**2:
+            raise ValueError(f"incorrect independent FE peak for {label}")
+        if passes and not all(peaks[key] <= maximum_after_fe for key in ("middle_blend", "final_blend")):
+            raise ValueError(f"a blend exceeded the FE-implied peak for {label}")
+        peak_controls[label] = dict(fe_passes=passes, both_blends_pass=all(
+            peaks[key] <= MAX_FINITE for key in ("middle_blend", "final_blend")))
 
     cap_word = first_dt_word - 1
     cap = decoded(cap_word)
@@ -58,6 +79,7 @@ def controls(replay):
         "isolated_middle_peak_rejects_max_finite": True,
         "isolated_final_peak_rejects_max_finite": True,
         "fe_peak_pass_implies_both_blend_peaks_pass": True,
+        "stage_majorant_peak_controls": peak_controls,
         "one_word_timestep_rejection": {"cap_word": str(cap_word), "timestep_word": str(first_dt_word), "step": 1},
     }
 
