@@ -563,8 +563,8 @@
           "source": "references/MD-burgers-2d.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "0c51f3894366d6bf01f1a723601dd1664647cdcec4d0ad9202adb0f8b449340c",
+      "crosswalk_raw_type_sha256": "0c51f3894366d6bf01f1a723601dd1664647cdcec4d0ad9202adb0f8b449340c",
       "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero": {
@@ -641,8 +641,8 @@
           "source": "references/MD-burgers-2d.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "b92a79e6a9322d0d50b0b5cba679a8b882f904ba3f92340e1aad96e9d40bc041",
+      "crosswalk_raw_type_sha256": "b92a79e6a9322d0d50b0b5cba679a8b882f904ba3f92340e1aad96e9d40bc041",
       "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     }
   },
