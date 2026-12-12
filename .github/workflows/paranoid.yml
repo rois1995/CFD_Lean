@@ -91,6 +91,7 @@ jobs:
              ! grep -Fxq Challenges/BurgersE0Shared.comparator.json "$configs"; then
             exit 0
           fi
+          ~/.elan/bin/lake build --wfail CFDLean.Exec.FV1DRefinement
           ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/C3UniformArrayArchiveCrosswalk.lean
       - name: Install bubblewrap sandbox
         run: |

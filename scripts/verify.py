@@ -4205,7 +4205,7 @@ def main(record_raw_types=False):
         bridges = [burgers_bridge(m) for m in BURGERS] + [JST1_SOLUTION]
         subprocess.run(["lake", "build"] + bridges, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         subprocess.run(["lake", "build", "fv1d", "+FV2Main:olean", "CFDLean.Exec.FV.Contracts.APriori",
-                        "CFDLean.Exec.FV.Contracts.C4CFL"], cwd=ROOT, env=env,
+                        "CFDLean.Exec.FV.Contracts.C4CFL", "CFDLean.Exec.FV1DRefinement"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
         crosswalk_result = subprocess.run(
             ["lake", "env", "lean", "-DwarningAsError=true", C3_UNIFORM_ARCHIVE_CROSSWALK],
