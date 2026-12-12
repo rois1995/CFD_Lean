@@ -209,7 +209,7 @@ theorem traces_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
       FV.Reconstruction2D.barthJespersen 1 seam u.get (PeriodicMesh2D.cellIndex N k)
         (FV.Reconstruction2D.rawGradient seam u.get (PeriodicMesh2D.cellIndex N k)) =
         PeriodicScalarMUSCL.factor h s (read u) k := factors_refine h s u k
-  simp only [FV.Indexed2D.incidentCell, Bool.false_eq_true, if_false, if_true, own, nbr]
+  simp only [FV.Indexed2D.incidentCell, Bool.false_eq_true, ite_false, ite_true, own, nbr]
   cases mode with
   | first => exact (refTraces_first h s (read u) f).symm
   | musclNone =>
@@ -244,7 +244,8 @@ theorem transfers_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
       ((Periodic.geometry_refines h s).2 j).2.2
   simp only [FV.Fixed2D.faceArrays, Fin.getElem_fin, Vector.getElem_ofFn]
   change upwind v g.interior[j].area pair.1 pair.2 = _
-  rw [both, upwind_refines, areaEq] <;> rfl
+  rw [both, upwind_refines, areaEq]
+  rfl
 
 private theorem geometry_eq_zeroBoundary
     {C I : Type*} (G G' : FixedMesh.Geometry 2 C I (Fin 0))
@@ -272,6 +273,29 @@ private theorem realGeometry (h : 2 ≤ N) (s : ℝ) :
   exact geometry_eq_zeroBoundary _ _ (funext g.1) (funext fun f => (g.2 f).1)
     (funext fun f => (g.2 f).2.1) (funext fun f => (g.2 f).2.2)
 
+theorem indexedScatter_eq_scatter {N : Nat} (g : Grid ℝ N)
+    (t : FV.Indexed2D.Topology ℝ (N * N) (2 * (N * N)) 0)
+    (model : FV.Model ℝ (Area ℝ) ℝ)
+    (zero : model.zero = 0) (add : model.add = (· + ·)) (sub : model.sub = (· - ·))
+    (inside : Values ℝ (2 * (N * N))) (cell : Fin (N * N)) :
+    FV.scatter (m := FV.Indexed2D.mesh g t) model (FV.Indexed2D.cellIndex g t)
+      (FV.Indexed2D.faceValues inside.get (Fin.elim0 : Fin 0 → ℝ)) cell =
+        (Mesh2D.scatter g inside (Vector.ofFn Fin.elim0))[cell] := by
+  let exterior : Values ℝ 0 := Vector.ofFn Fin.elim0
+  have faces :
+      FV.Indexed2D.faceValues inside.get (Fin.elim0 : Fin 0 → ℝ) =
+        (fun | Sum.inl f => inside[f] | Sum.inr f => exterior[f]) := by
+    funext f
+    cases f with
+    | inl f => rfl
+    | inr f => exact f.elim0
+  rw [faces]
+  change (FV.scatterSlots (m := FV.Indexed2D.mesh g t) model (FV.Indexed2D.cellIndex g t)
+    (fun | Sum.inl f => inside[f] | Sum.inr f => exterior[f])).toArray[cell.val]'(
+      by simp [FV.Indexed2D.mesh]) = _
+  apply getElem_congr_coll
+  exact FV.Indexed2D.scatter_eqGeneric g t model zero add sub inside exterior
+
 theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
     (u : Values ℝ (N * N)) (k : PeriodicMesh2D.Cell N) :
     let g := realMesh h s
@@ -296,21 +320,8 @@ theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
   let e := PeriodicMesh2D.faceIndex N
   let i := c k
   let value := FV.Indexed2D.faceValues fs.get (Fin.elim0 : Fin 0 → ℝ)
-  have byFace : value = (fun | Sum.inl f => fs[f] | Sum.inr f => boundary[f]) := by
-    funext f
-    cases f with
-    | inl f => rfl
-    | inr f => exact f.elim0
-  have indexed :
-      FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t) value i =
-        (Mesh2D.scatter g fs boundary)[i] := by
-    rw [byFace]
-    change (FV.scatterSlots (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t)
-      (fun | Sum.inl f => fs[f] | Sum.inr f => boundary[f])).toArray[i.val]'(by simp [FV.Indexed2D.mesh]) = _
-    apply getElem_congr_coll
-    exact FV.Indexed2D.scatter_eqGeneric g t M rfl rfl rfl fs boundary
   change FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t) value i = _
-  rw [indexed, Mesh2D.scatter_refines, realGeometry h s]
+  rw [indexedScatter_eq_scatter g t M rfl rfl rfl fs i, Mesh2D.scatter_refines, realGeometry h s]
   have interior : (fun j => fs[j]) = refFlux mode h s (areaVector v) (read u) ∘ e.symm := by
     funext j
     obtain ⟨f, rfl⟩ := e.surjective j

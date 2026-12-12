@@ -84,7 +84,8 @@ theorem transfers_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ)
       ((Periodic.geometry_refines h s).2 j).2.2
   simp only [FV.Fixed2D.faceArrays, Fin.getElem_fin, Vector.getElem_ofFn]
   change FV.Instances.burgersDiagonalTransfer g.interior[j].area pair.1 pair.2 = _
-  rw [both, flux_refines, areaEq] <;> rfl
+  rw [both, flux_refines, areaEq]
+  rfl
 
 private theorem interfaces_refine (h : 2 ≤ N) (s : ℝ) :
     (Mesh2D.geometry (realMesh h s)).interfaces =
@@ -125,21 +126,8 @@ theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ)
   let e := faceIndex N
   let i := c k
   let value := FV.Indexed2D.faceValues fs.get (Fin.elim0 : Fin 0 → ℝ)
-  have byFace : value = (fun | Sum.inl f => fs[f] | Sum.inr f => boundary[f]) := by
-    funext f
-    cases f with
-    | inl f => rfl
-    | inr f => exact f.elim0
-  have indexed :
-      FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t) value i =
-        (Mesh2D.scatter g fs boundary)[i] := by
-    rw [byFace]
-    change (FV.scatterSlots (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t)
-      (fun | Sum.inl f => fs[f] | Sum.inr f => boundary[f])).toArray[i.val]'(by simp [FV.Indexed2D.mesh]) = _
-    apply getElem_congr_coll
-    exact FV.Indexed2D.scatter_eqGeneric g t M rfl rfl rfl fs boundary
   change FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t) value i = _
-  rw [indexed, Mesh2D.scatter_refines, interfaces_refine h s]
+  rw [PeriodicMUSCL.indexedScatter_eq_scatter g t M rfl rfl rfl fs i, Mesh2D.scatter_refines, interfaces_refine h s]
   have interior : (fun j => fs[j]) = refTransfer mode h s (PeriodicMUSCL.read u) ∘ e.symm := by
     funext j
     obtain ⟨f, rfl⟩ := e.surjective j

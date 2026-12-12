@@ -109,7 +109,8 @@ theorem advectionForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v :
   change u[i] - (dt / grid.volume[i]) *
     FV.scatter (m := Indexed2D.mesh grid topology) model (Indexed2D.cellIndex grid topology)
       (Indexed2D.faceValues faces.1.get faces.2.get) i = _
-  rw [noExterior, residual, volume] <;> rfl
+  rw [noExterior, residual, volume]
+  rfl
 
 theorem burgersForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ)
     (u : Values ℝ (N * N)) (k : Cell N) :
@@ -141,7 +142,8 @@ theorem burgersForwardEuler_refines (mode : Mode) (h : 2 ≤ N) (s dt : ℝ)
   change u[i] - (dt / grid.volume[i]) *
     FV.scatter (m := Indexed2D.mesh grid topology) model (Indexed2D.cellIndex grid topology)
       (Indexed2D.faceValues faces.1.get faces.2.get) i = _
-  rw [noExterior, residual, volume] <;> rfl
+  rw [noExterior, residual, volume]
+  rfl
 
 private theorem read_autonomous_ssp (grid : Mesh2D.PeriodicMUSCL.Grid ℝ N)
     (topology : Indexed2D.Topology ℝ (N * N) (2 * (N * N)) 0)

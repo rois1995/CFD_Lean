@@ -878,12 +878,12 @@
     "CFDLean/Exec/PeriodicMUSCLRefinement.lean": {
       "state": "successor",
       "archived_sha256": "fd0b0e529653cc365c01a5cc941442cfe87ca634b6576681e509098419ecc76c",
-      "live_sha256": "a61cb58211adf6a6300f1e57130b389111ebd72daae55dbe1f4bdb448bbddc77"
+      "live_sha256": "4cee36222e21f4d10c70eb795486e0678fd269065e7984ea5d3e684b1e63adbd"
     },
     "CFDLean/Exec/PeriodicBurgersRefinement.lean": {
       "state": "successor",
       "archived_sha256": "c45d3dc4e59512345b7efb6c926afb13ce90b4c2f860b8106cce182c157a81f5",
-      "live_sha256": "78e5c3621e05caab7ebddffb23adde9a00f7a01547723e6d8bc3780e06dc3786"
+      "live_sha256": "cd7a4d6470af18bed5a3a216850786ddd10fa37da2d1e1d4d3496a8fcd9202c2"
     },
     "CFDLean/Exec/FV/Reconstruction2D.lean": {
       "state": "successor",
@@ -898,7 +898,7 @@
     "CFDLean/Exec/FV/Indexed2DRefinement.lean": {
       "state": "successor",
       "archived_sha256": "d2ac165861ede95041984158e8339ec65615eca330ef1362c7d8000abc0ce678",
-      "live_sha256": "3d410949212217f5a848651d7258be0770f65083933a63beb25063339b0b337f"
+      "live_sha256": "8cbce593bc60e2e9832f69895f39d3a456f943305d67ec966f5108826e6b3e10"
     },
     "benchmarks/ReviewCases/C3FVDependencyClosure.lean": {
       "state": "successor",
