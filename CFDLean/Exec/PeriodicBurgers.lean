@@ -39,30 +39,6 @@ def transfersWith (mesh : Grid α N) (seam : Periodic.SeamData α N) (φ u : Val
 
 variable [LT α] [DecidableLT α]
 
-def stageDissipations (mode : Mode) (one : α) (mesh : Grid α N)
-    (seam : Periodic.SeamData α N) (u : Values α (N * N)) :
-    Values (α × α × α) (2 * (N * N)) :=
-  let pairs := traces mode one mesh seam u
-  Vector.ofFn fun f =>
-    let (left, right) := pairs[f]
-    (left, right, dissipation mesh.interior[f].area left right)
-
-def localRates (mesh : Grid α N) (coefficients : Values α (2 * (N * N))) :
-    Values α (N * N) :=
-  let sums := Fin.foldl (2 * (N * N)) (fun (acc : Values α (N * N)) f =>
-      let face := mesh.interior[f]
-      let a := coefficients[f]
-      let owner := acc[face.owner] + a
-      let neighbor := acc[face.neighbor] + a
-      (acc.set face.owner owner).set face.neighbor neighbor)
-    (Vector.replicate (N * N) 0)
-  Vector.ofFn fun i => sums[i] / (Scalar.two * mesh.volume[i])
-
-def speed (q : α) (rates : Values α (N * N)) : α × Nat :=
-  let (maximum, cell) := Fin.foldl (N * N) (fun (best, cell) i =>
-    if best < rates[i] then (rates[i], i.val) else (best, cell)) (0, 0)
-  (q * maximum, cell)
-
 def transfers (mode : Mode) (one : α) (mesh : Grid α N) (seam : Periodic.SeamData α N)
     (u : Values α (N * N)) : Values α (2 * (N * N)) :=
   transfersFrom mesh (traces mode one mesh seam u)

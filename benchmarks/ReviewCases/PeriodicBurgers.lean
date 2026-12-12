@@ -150,10 +150,19 @@ private def checkRates {n : Nat} (h : 2 ≤ n) (shear : Rat) (mode : Mesh2D.Peri
   let mesh := (Mesh2D.Periodic.generate h (fun k => (k : Rat)) shear).mesh
   let seam := Mesh2D.Periodic.generateSeam h (fun k => (k : Rat)) shear
   let q := 1 / (n : Rat)
-  let data := stageDissipations mode 1 mesh seam u
-  let rates := localRates mesh (Vector.ofFn fun j => data[j].2.2)
-  let actualSpeed := (speed q rates).1
-  unless rates == expected && actualSpeed == expectedSpeed && dt * actualSpeed / q == expectedCfl do
+  let topology := FV.Periodic2D.generatedTopology n (fun k => (k : Rat)) shear
+  let indexed := FV.Indexed2D.mesh mesh topology
+  let indices := FV.Indexed2D.cellIndex mesh topology
+  let reconstruction := FV.Reconstruction2D.reconstruct mesh topology seam mode 1
+  let traces := FV.Periodic2D.stageTraces mesh topology seam FV.Periodic2D.burgersModel reconstruction u
+  let pair := FV.facePair (m := indexed) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) () traces
+  let coefficient (face : indexed.Face) :=
+    let (left, right) := pair face
+    dissipation (indexed.area face) left right
+  let rates := FV.cellRates (m := indexed) indices 2 coefficient
+  let actualSpeed := q * (FV.maximumCellRate rates).1
+  unless rates.toArray == expected.toArray && actualSpeed == expectedSpeed &&
+      dt * actualSpeed / q == expectedCfl do
     throw (IO.userError s!"periodic Burgers speed control failed at N={n}, shear={shear}")
 
 #eval checkRates sizeTwo 0 .first constant (#v[12, 12, 12, 12]) 6 (3/8)

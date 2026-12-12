@@ -2703,6 +2703,20 @@
       "path": "benchmarks/C3GenericFV1DArchiveIdentity.lean"
     },
     {
+      "id": "benchmarks.C3PeriodicRateArchive",
+      "label": "benchmarks.C3PeriodicRateArchive",
+      "module": "benchmarks.C3PeriodicRateArchive",
+      "layer": "Benchmarks",
+      "path": "benchmarks/C3PeriodicRateArchive.lean"
+    },
+    {
+      "id": "benchmarks.C3PeriodicRateTypes",
+      "label": "benchmarks.C3PeriodicRateTypes",
+      "module": "benchmarks.C3PeriodicRateTypes",
+      "layer": "Benchmarks",
+      "path": "benchmarks/C3PeriodicRateTypes.lean"
+    },
+    {
       "id": "benchmarks.C3PeriodicResidualArchive",
       "label": "benchmarks.C3PeriodicResidualArchive",
       "module": "benchmarks.C3PeriodicResidualArchive",
@@ -10398,6 +10412,34 @@
       "target_layer": "Exec"
     },
     {
+      "source": "benchmarks.C3PeriodicRateArchive",
+      "target": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.C3PeriodicRateArchive",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.C3PeriodicRateTypes",
+      "target": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.C3PeriodicRateTypes",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
       "source": "benchmarks.C3PeriodicResidualArchive",
       "target": "CFDLean.Exec.FV.Indexed2DRefinement",
       "kind": "import",
@@ -10680,6 +10722,13 @@
     {
       "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
       "target": "CFDLean.Exec.FV.Indexed2DRefinement",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.ReviewCases.C3FVDependencyClosure",
+      "target": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

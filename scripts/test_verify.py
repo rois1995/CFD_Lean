@@ -611,7 +611,9 @@ class CatalogTests(unittest.TestCase):
             expected.update(index)
         expected.update(verify.jst1_catalog_index([json.loads((root / path).read_text())
                                                    for path, _ in verify.JST1_RESULTS]))
-        expected.update(verify.u2_catalog_index())
+        u2 = verify.u2_catalog_index()
+        periodic_rate = verify.c3_periodic_rate_catalog_index(u2)
+        expected.update(u2)
         expected.update(verify.u3_e1_catalog_index())
         expected.update(verify.u3_e1p_catalog_index())
         expected.update(verify.u3_e1s_catalog_index())
@@ -651,6 +653,7 @@ class CatalogTests(unittest.TestCase):
         verify.retire_c3_uniform_catalog_entries(
             {"combined": expected, "C3-uniform": c3_uniform}, verify.read_c3_uniform_archive_bindings())
         expected.update(c3_uniform)
+        expected.update(periodic_rate)
         self.assertEqual(verify.check_catalog(catalog, expected, rows), len(expected))
         verify.check_catalog_readme(catalog, (root / verify.CATALOG_README).read_text(encoding="utf-8"),
                                     verify.load_catalog_renderer())

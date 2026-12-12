@@ -78,7 +78,8 @@ def certification_bytes(output, digest, label):
     return output | {manifest_path: normalized}
 
 
-def replay_pair(binaries, digests, arguments, label, directory, env, exit_status=0, certified=False):
+def replay_pair(binaries, digests, arguments, label, directory, env,
+                exit_status=0, certified=False, *, cfl_stop=None):
     output = directory / "output"
     outcomes = []
     commands = []
@@ -100,8 +101,18 @@ def replay_pair(binaries, digests, arguments, label, directory, env, exit_status
     if expected != actual:
         changed = sorted(name for name in expected.keys() | actual.keys() if expected.get(name) != actual.get(name))
         raise ValueError(f"{label}: saved bytes differ in {changed}")
-    print(json.dumps({"case": label, "commands": commands, "exit": exit_status, "files": len(actual),
-                      "checked_executable_identity": certified}), flush=True)
+    report = {"case": label, "commands": commands, "exit": exit_status, "files": len(actual),
+              "checked_executable_identity": certified}
+    if cfl_stop is not None:
+        match = re.search(rb"step (\d+) stage (\d+) cell (\d+): CFL stop", stderr)
+        if match is None:
+            raise ValueError(f"{label}: expected a CFL stop diagnostic")
+        step, stage, slot = map(int, match.groups())
+        if (step, stage) != cfl_stop:
+            raise ValueError(f"{label}: CFL stop at step {step}, stage {stage}, expected {cfl_stop}")
+        report["cfl_stop"] = {"step": step, "stage": stage, "cell": slot}
+        report["stderr_sha256"] = hashlib.sha256(stderr).hexdigest()
+    print(json.dumps(report), flush=True)
 
     return actual
 

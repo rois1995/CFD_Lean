@@ -8,6 +8,12 @@ on:
       - 'scripts/compare_c3_periodic_stages.py'
       - 'scripts/compare_c3_periodic_residual_types.py'
       - 'benchmarks/C3PeriodicResidualArchive.lean'
+      - 'benchmarks/C3PeriodicRateArchive.lean'
+      - 'benchmarks/C3PeriodicRateTypes.lean'
+      - 'benchmarks/ReviewCases/Indexed2D.lean'
+      - 'benchmarks/ReviewCases/PeriodicBurgers.lean'
+      - 'scripts/compare_c3_periodic_rate_archive.py'
+      - 'specifications/CONTRACTS-C3-periodic-rate-retirement-results.json'
       - 'specifications/CONTRACTS-C3-periodic-residual-retirement-results.json'
       - 'benchmarks/FV2DDriverStageReplay.lean'
       - 'CFDLean/Exec/FV/**'
@@ -178,3 +184,80 @@ jobs:
           name: c3-periodic-residual-kernel-replay
           path: ${{ runner.temp }}/c3-periodic-residual-types/
           if-no-files-found: error
+
+  rate-archive:
+    name: Verify the periodic CFL archive crosswalk
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check frozen source
+        if: hashFiles('benchmarks/C3PeriodicRateArchive.lean') != ''
+        run: >-
+          python3 scripts/compare_c3_periodic_rate_archive.py
+          specifications/CONTRACTS-C3-periodic-rate-retirement-results.json
+          CFDLean/Exec/FV/Periodic2DCompatibility.lean
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        if: hashFiles('benchmarks/C3PeriodicRateArchive.lean') != ''
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Compile the active advection and Burgers rate proofs
+        if: hashFiles('benchmarks/C3PeriodicRateArchive.lean') != ''
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          report="$RUNNER_TEMP/c3-periodic-rate-evidence"
+          mkdir -p "$report"
+          lake build --wfail +CFDLean.Exec.FV.Periodic2DAdvectionRate +CFDLean.Exec.FV.Periodic2DCompatibility
+          lake env lean -DautoImplicit=false -DwarningAsError=true \
+            benchmarks/C3PeriodicRateTypes.lean | tee "$report/active.log"
+          python3 scripts/compare_c3_periodic_rate_archive.py \
+            specifications/CONTRACTS-C3-periodic-rate-retirement-results.json \
+            CFDLean/Exec/FV/Periodic2DCompatibility.lean \
+            --active-log "$report/active.log" | tee "$report/active-types.txt"
+          lake build --wfail +ReviewCases.Indexed2D +ReviewCases.PeriodicBurgers
+      - name: Compile and compare the archived CFL statements
+        if: hashFiles('benchmarks/C3PeriodicRateArchive.lean') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          baseline=cd54b225c11cd9a422bdb587e847c76f85da99f0
+          archived_tree=6b3b4c953aaca780d10b25366e7a365688fb097c
+          archive="$RUNNER_TEMP/c3-periodic-rate-archive"
+          report="$RUNNER_TEMP/c3-periodic-rate-evidence"
+          fixture="$PWD/benchmarks/C3PeriodicRateArchive.lean"
+          test "$(git rev-parse "$baseline^{tree}")" = "$archived_tree"
+          git worktree add --detach "$archive" "$baseline"
+          mkdir -p "$report" "$archive/.lake"
+          ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
+          cmp lean-toolchain "$archive/lean-toolchain"
+          cmp lake-manifest.json "$archive/lake-manifest.json"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            git -C "$archive" rev-parse HEAD 'HEAD^{tree}'
+            lean --version
+            sha256sum lean-toolchain lake-manifest.json "$fixture"
+          } > "$report/provenance.txt"
+          (
+            cd "$archive"
+            lake build --wfail +CFDLean.Exec.FV.Periodic2DAdvectionRate +CFDLean.Exec.FV.Periodic2DCompatibility
+            lake env lean -DautoImplicit=false -DwarningAsError=true "$fixture"
+            lake build --wfail +ReviewCases.Indexed2D +ReviewCases.PeriodicBurgers
+          ) | tee "$report/archive.log"
+          python3 scripts/compare_c3_periodic_rate_archive.py \
+            specifications/CONTRACTS-C3-periodic-rate-retirement-results.json \
+            CFDLean/Exec/FV/Periodic2DCompatibility.lean \
+            --archive-log "$report/archive.log" | tee "$report/crosswalk.txt"
+      - name: Upload the compiled historical crosswalk
+        if: always() && hashFiles('benchmarks/C3PeriodicRateArchive.lean') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c3-periodic-rate-archive
+          path: ${{ runner.temp }}/c3-periodic-rate-evidence/
+          if-no-files-found: warn

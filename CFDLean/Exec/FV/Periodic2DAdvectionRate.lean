@@ -72,46 +72,6 @@ noncomputable section
 def projectedAdvectionRate (ax ay : ℝ) (area : ℝ × ℝ) : ℝ :=
   |ax * area.1 + ay * area.2|
 
-private theorem localAdvectionRate {N : ℕ} (h : 2 ≤ N) (shear ax ay : ℝ)
-    (i : Cell N) :
-    let grid := Periodic.generate h (fun n => (n : ℝ)) shear
-    let coefficient := _root_.Vector.ofFn fun f => projectedAdvectionRate ax ay grid.mesh.interior[f].area
-    let q := PeriodicMesh2D.spacing N
-    q * (PeriodicBurgers.localRates grid.mesh coefficient)[cellIndex N i] =
-      |ax - shear * ay| + |ay| := by
-  let grid := Periodic.generate h (fun n => (n : ℝ)) shear
-  let coefficient (f : Fin (2 * (N * N))) := projectedAdvectionRate ax ay grid.mesh.interior[f].area
-  let q := PeriodicMesh2D.spacing N
-  let directional (d : Fin 2) := projectedAdvectionRate ax ay (if d = 0 then (q, -(shear * q)) else (0, q))
-  have areaEq (f : Face N) : coefficient (faceIndex N f) = directional f.1 := by
-    obtain ⟨d,k⟩ := f
-    simp [coefficient, grid, Periodic.generate, directional, q, PeriodicMesh2D.spacing]
-  have volumeEq : grid.mesh.volume[cellIndex N i] = q * q := by
-    simp [grid, Periodic.generate, q, PeriodicMesh2D.spacing]
-  have ownerEq (f : Face N) : grid.mesh.interior[faceIndex N f].owner = cellIndex N f.2 := by
-    obtain ⟨d,k⟩ := f
-    simp [grid, Periodic.generate]
-  have neighborEq (f : Face N) :
-      grid.mesh.interior[faceIndex N f].neighbor = cellIndex N (neighbor f.1 f.2) := by
-    obtain ⟨d,k⟩ := f
-    simp [grid, Periodic.generate]
-  have normalized : (PeriodicBurgers.localRates grid.mesh (_root_.Vector.ofFn coefficient))[cellIndex N i] =
-       (directional 0 + directional 0 + directional 1 + directional 1) / (2 * (q * q)) := by
-    have readFn {n : Nat} (field : Fin n → ℝ) (j : Fin n) : (_root_.Vector.ofFn field)[j] = field j := by
-      change (_root_.Vector.ofFn field)[j.val] = field j
-      rw [Vector.getElem_ofFn]
-    simp only [PeriodicBurgers.localRates, readFn, volumeEq]
-    rw [localRateIncidenceSum]
-    congr 1
-    rw [← (faceIndex N).sum_comp]
-    simp only [ownerEq, neighborEq, (cellIndex N).injective.eq_iff, areaEq]
-    exact directionalIncidenceSum directional i
-  change q * (PeriodicBurgers.localRates grid.mesh (_root_.Vector.ofFn coefficient))[cellIndex N i] = _
-  rw [normalized]
-  have posN : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
-  have hq : 0 < q := by simpa [q, PeriodicMesh2D.spacing] using posN
-  simpa [directional, projectedAdvectionRate] using shearedRateArithmetic q shear ax ay hq
-
 /-- On the sheared lattice the shared normalized rate is constant, and scaling by the
 logical spacing recovers the advection driver's logical speed over the reals. -/
 theorem advectionRate_eqGeneric {N : ℕ} (h : 2 ≤ N) (shear ax ay : ℝ)
@@ -129,24 +89,52 @@ theorem advectionRate_eqGeneric {N : ℕ} (h : 2 ≤ N) (shear ax ay : ℝ)
   let m := Indexed2D.mesh grid.mesh topology
   let indices := Indexed2D.cellIndex grid.mesh topology
   let i := cellIndex N cell
+  let slot := indices.slot i
   let coefficient (f : Fin (2 * (N * N))) := projectedAdvectionRate ax ay grid.mesh.interior[f].area
   let faces := Indexed2D.faceValues coefficient Fin.elim0
-  let columns := _root_.Vector.ofFn coefficient
-  have column (f : Fin (2 * (N * N))) : columns[f] = coefficient f := by
-    change (_root_.Vector.ofFn coefficient)[f.val] = coefficient f
-    rw [Vector.getElem_ofFn]
-  have outputs : (cellRates (m := m) indices Scalar.two faces).toArray =
-      (PeriodicBurgers.localRates grid.mesh columns).toArray := by
-    simpa only [column] using PeriodicBurgers.localRates_eqGeneric grid.mesh topology columns
-  have readSlot : (cellRates (m := m) indices Scalar.two faces)[indices.slot i] =
-      (PeriodicBurgers.localRates grid.mesh columns)[i] := by
-    change (cellRates (m := m) indices Scalar.two faces).toArray[i.val]'(
-      (by rw [Vector.size_toArray]; exact (indices.slot i).isLt)) =
-      (PeriodicBurgers.localRates grid.mesh columns).toArray[i.val]'(by simp)
-    exact getElem_congr_coll outputs
-  change PeriodicMesh2D.spacing N * (cellRates (m := m) indices Scalar.two faces)[indices.slot i] = _
-  rw [readSlot]
-  exact localAdvectionRate h shear ax ay cell
+  let q := PeriodicMesh2D.spacing N
+  let directional (d : Fin 2) := projectedAdvectionRate ax ay (if d = 0 then (q, -(shear * q)) else (0, q))
+  have areaEq (f : Face N) : coefficient (faceIndex N f) = directional f.1 := by
+    obtain ⟨axis, k⟩ := f
+    simp [coefficient, grid, Periodic.generate, directional, q, PeriodicMesh2D.spacing]
+  have volumeEq : m.measure m.cells[slot] = q * q := by
+    rw [indices.cell_at_slot]
+    change grid.mesh.volume[cellIndex N cell] = _
+    simp [grid, Periodic.generate, q, PeriodicMesh2D.spacing]
+  have ownerEq (f : Face N) : grid.mesh.interior[faceIndex N f].owner = cellIndex N f.2 := by
+    obtain ⟨axis, k⟩ := f
+    simp [grid, Periodic.generate]
+  have neighborEq (f : Face N) :
+      grid.mesh.interior[faceIndex N f].neighbor = cellIndex N (neighbor f.1 f.2) := by
+    obtain ⟨axis, k⟩ := f
+    simp [grid, Periodic.generate]
+  have sumAt : (cellRateSums (m := m) indices faces)[slot] =
+      ∑ f : Fin (2 * (N * N)),
+        ((if grid.mesh.interior[f].owner = i then coefficient f else 0) +
+          (if grid.mesh.interior[f].neighbor = i then coefficient f else 0)) := by
+    have fold := Indexed2D.incidenceFold_eq grid.mesh topology (· + ·) (· + ·) (0 : ℝ)
+      coefficient Fin.elim0
+    simp only [Fin.foldl_zero] at fold
+    have arrays := (congrArg Vector.toArray (cellRateSums_eq_fold (m := m) indices faces)).trans fold
+    have incidence := localRateIncidenceSum grid.mesh coefficient i
+    dsimp only at incidence
+    rw [← incidence]
+    change (cellRateSums (m := m) indices faces).toArray[slot.val]'(
+      by rw [Vector.size_toArray]; exact slot.isLt) = _
+    exact getElem_congr_coll arrays
+  have directions :
+      (∑ f : Fin (2 * (N * N)),
+        ((if grid.mesh.interior[f].owner = i then coefficient f else 0) +
+          (if grid.mesh.interior[f].neighbor = i then coefficient f else 0))) =
+      directional 0 + directional 0 + directional 1 + directional 1 := by
+    rw [← (faceIndex N).sum_comp]
+    simp only [i, ownerEq, neighborEq, (cellIndex N).injective.eq_iff, areaEq]
+    exact directionalIncidenceSum directional cell
+  change q * (cellRates (m := m) indices Scalar.two faces)[slot] = _
+  rw [cellRates_get, sumAt, directions, volumeEq, show (Scalar.two : ℝ) = 2 from rfl]
+  have posN : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  have hq : 0 < q := by simpa [q, PeriodicMesh2D.spacing] using posN
+  simpa [directional, projectedAdvectionRate] using shearedRateArithmetic q shear ax ay hq
 
 private theorem constantFold (rate : ℝ) (n : Nat) (slot : Fin n → Nat) :
     Fin.foldl n (fun (best : ℝ × Nat) j => if best.1 < rate then (rate, slot j) else best)

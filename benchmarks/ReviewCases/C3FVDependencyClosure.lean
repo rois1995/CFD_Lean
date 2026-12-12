@@ -3,6 +3,7 @@ import FV2Main
 import FV1DUnifiedDriver
 import CFDLean.Exec.FV.Contracts.IndexedBalance
 import CFDLean.Exec.FV.Indexed2DRefinement
+import CFDLean.Exec.FV.Periodic2DAdvectionRate
 import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.E1.SharedStep
 import CFDLean.Exec.E1.SharedPropagation
@@ -158,6 +159,34 @@ run_cmd do
     `CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero,
     `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine,
     `CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine] retiredPeriodicResiduals
+
+private def retiredPeriodicRates : List Name :=
+  [`CFDLean.Exec.Mesh2D.PeriodicBurgers.stageDissipations,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.speed,
+    `CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_legacy,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations]
+
+run_cmd do
+  let env ← getEnv
+  let leftover := env.constants.fold (fun found name _ =>
+    let userName := (privateToUserName? name).getD name
+    if retiredPeriodicRates.any (·.isPrefixOf userName) then some name else found)
+    (none : Option Name)
+  if let some name := leftover then
+    throwError "Retired periodic CFL declaration {name} in the active package"
+  requireIndependent "Periodic driver, shared CFL rate and advection refinements" [
+    `FV2Driver.burgersPhysics,
+    `FV2Driver.physics,
+    `FV2Driver.periodicPhysics,
+    mkPrivateNameCore `FV2Main `periodicRun,
+    `CFDLean.Exec.FV.Periodic2D.burgersRadius,
+    `CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_cellRates,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric] retiredPeriodicRates
 
 private def retiredGenericFV1D : List Name :=
   [`CFDLean.Exec.FV1D.face, `CFDLean.Exec.FV1D.firstOrderArray, `CFDLean.Exec.FV1D.stepArray]

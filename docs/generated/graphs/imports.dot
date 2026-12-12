@@ -385,6 +385,8 @@ digraph {
   "RunOutput" [label="RunOutput", layer="Entry points", module="RunOutput", path="RunOutput.lean"];
   "StatementChecks" [label="StatementChecks", layer="Verification", module="StatementChecks", path="StatementChecks.lean"];
   "benchmarks.C3GenericFV1DArchiveIdentity" [label="benchmarks.C3GenericFV1DArchiveIdentity", layer="Benchmarks", module="benchmarks.C3GenericFV1DArchiveIdentity", path="benchmarks/C3GenericFV1DArchiveIdentity.lean"];
+  "benchmarks.C3PeriodicRateArchive" [label="benchmarks.C3PeriodicRateArchive", layer="Benchmarks", module="benchmarks.C3PeriodicRateArchive", path="benchmarks/C3PeriodicRateArchive.lean"];
+  "benchmarks.C3PeriodicRateTypes" [label="benchmarks.C3PeriodicRateTypes", layer="Benchmarks", module="benchmarks.C3PeriodicRateTypes", path="benchmarks/C3PeriodicRateTypes.lean"];
   "benchmarks.C3PeriodicResidualArchive" [label="benchmarks.C3PeriodicResidualArchive", layer="Benchmarks", module="benchmarks.C3PeriodicResidualArchive", path="benchmarks/C3PeriodicResidualArchive.lean"];
   "benchmarks.E1DirectIntervalLimiterReplay" [label="benchmarks.E1DirectIntervalLimiterReplay", layer="Benchmarks", module="benchmarks.E1DirectIntervalLimiterReplay", path="benchmarks/E1DirectIntervalLimiterReplay.lean"];
   "benchmarks.E1DirectIntervalReplay" [label="benchmarks.E1DirectIntervalReplay", layer="Benchmarks", module="benchmarks.E1DirectIntervalReplay", path="benchmarks/E1DirectIntervalReplay.lean"];
@@ -1484,6 +1486,10 @@ digraph {
   "benchmarks.C3GenericFV1DArchiveIdentity" -> "CFDLean.Exec.FV1DRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.C3GenericFV1DArchiveIdentity" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.C3GenericFV1DArchiveIdentity" -> "CFDLean.Exec.UnifiedBurgersRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.C3PeriodicRateArchive" -> "CFDLean.Exec.FV.Periodic2DAdvectionRate" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.C3PeriodicRateArchive" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.C3PeriodicRateTypes" -> "CFDLean.Exec.FV.Periodic2DAdvectionRate" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.C3PeriodicRateTypes" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.C3PeriodicResidualArchive" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1DirectIntervalLimiterReplay" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1DirectIntervalReplay" -> "CFDLean.Exec.E1.SharedInterval" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
@@ -1525,6 +1531,7 @@ digraph {
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.IndexedBalance" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.ShadowEvidence" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Periodic2DAdvectionRate" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.UnifiedBurgersRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Verification.BurgersE0SharedVerify" [kind="import", source_layer="Benchmarks", target_layer="Verification"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Verification.ContractsBurgersUniform" [kind="import", source_layer="Benchmarks", target_layer="Verification"];

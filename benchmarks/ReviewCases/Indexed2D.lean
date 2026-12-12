@@ -101,21 +101,23 @@ private def coincidentSeams : Bool :=
 private def burgersRatesAgree : Bool :=
   let grid := (Mesh2D.Periodic.generate (N := 2) (by decide)
     (fun i => (i : Rat)) (1 / 2)).mesh
-  let m := Indexed2D.mesh grid (periodicTopology (1 / 2))
-  let indices := Indexed2D.cellIndex grid (periodicTopology (1 / 2))
+  let topology := periodicTopology (1 / 2)
+  let m := Indexed2D.mesh grid topology
+  let indices := Indexed2D.cellIndex grid topology
   let seam := Mesh2D.Periodic.generateSeam (N := 2) (by decide)
     (fun i => (i : Rat)) (1 / 2)
   let means : Mesh2D.Values Rat 4 := #v[1, 2, -1, 3]
-  let pairs := Mesh2D.PeriodicMUSCL.traces .musclBJ 1 grid seam means
-  let saved := Mesh2D.PeriodicBurgers.stageDissipations .musclBJ 1 grid seam means
-  let coefficients : Mesh2D.Values Rat 8 := _root_.Vector.ofFn fun f => saved[f].2.2
-  let legacy := Mesh2D.PeriodicBurgers.localRates grid coefficients
-  let shared := cellRates (m := m) indices 2 (Indexed2D.faceValues coefficients.get Fin.elim0)
-  let expected := Mesh2D.PeriodicBurgers.speed (1 / 2) legacy
-  shared.toArray == legacy.toArray &&
+  let reconstruction := Reconstruction2D.reconstruct grid topology seam .musclBJ 1
+  let traces := Periodic2D.stageTraces grid topology seam Periodic2D.burgersModel reconstruction means
+  let pairs := facePair (m := m) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) () traces
+  let coefficient (face : m.Face) :=
+    let (left, right) := pairs face
+    Mesh2D.PeriodicBurgers.dissipation (m.area face) left right
+  let shared := cellRates (m := m) indices 2 coefficient
+  shared.toArray == #[5, 8, 6, 9] &&
     (match cellRateMaximum (m := m) indices 2 (fun _ => true)
-      (Mesh2D.PeriodicBurgers.faceRate (fun _ => true)) (Indexed2D.faceValues pairs.get Fin.elim0) with
-    | .ok (maximum, slot) => ((1 / 2) * maximum, slot) == expected
+      (Mesh2D.PeriodicBurgers.faceRate (fun _ => true)) pairs with
+    | .ok (maximum, slot) => ((1 / 2) * maximum, slot) == (9 / 2, 3)
     | .error _ => false)
 
 #guard burgersRatesAgree
@@ -129,7 +131,9 @@ private def periodicStepAgrees : Bool :=
   let u : Mesh2D.Values Rat 4 := #v[1, 2, -1, 3]
   let q : Rat := 1 / 2
   let stepSize : Rat := 1 / 16
-  [Mesh2D.PeriodicMUSCL.Mode.first, .musclNone, .musclBJ].all fun mode =>
+  let cases : List (Mesh2D.PeriodicMUSCL.Mode × (Rat × Nat)) :=
+    [(.first, (9 / 2, 3)), (.musclNone, (5, 3)), (.musclBJ, (9 / 2, 3))]
+  cases.all fun (mode, expectedRadius) =>
     let reconstruction := Reconstruction2D.reconstruct grid topology seam mode 1
     let next := Periodic2D.run grid topology seam Periodic2D.burgersModel reconstruction
       Periodic2D.burgersTransfer .ssprk3 1 stepSize u
@@ -138,13 +142,11 @@ private def periodicStepAgrees : Bool :=
         (Mesh2D.PeriodicBurgers.transfers mode 1 grid seam field) (Vector.ofFn Fin.elim0))
     let reference := FV1D.Compatibility.runLegacySchedule .ssprk3 referenceFE
       (Periodic2D.blendVectors grid topology Periodic2D.burgersModel) u
-    let rates := Mesh2D.PeriodicBurgers.localRates grid
-      ((Mesh2D.PeriodicBurgers.stageDissipations mode 1 grid seam u).map (fun v => v.2.2))
     match Periodic2D.burgersRadius grid topology seam (fun _ => true) mode 1 q u with
     | .error _ => false
     | .ok radius =>
       next.toArray == reference.toArray &&
-        radius == Mesh2D.PeriodicBurgers.speed q rates
+        radius == expectedRadius
 
 #guard periodicStepAgrees
 

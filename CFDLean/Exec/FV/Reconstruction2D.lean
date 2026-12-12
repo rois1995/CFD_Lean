@@ -147,22 +147,4 @@ theorem traces_eqGeneric (grid : Grid α N)
   rw [sideEq false, sideEq true]
   rfl
 
-/-- The rate observer reads the same ordered lifted traces as the legacy stage dissipation. -/
-theorem stageDissipations_eqGeneric (grid : Grid α N)
-    (topology : Indexed2D.Topology α (N * N) (2 * (N * N)) 0)
-    (seam : Mesh2D.Periodic.SeamData α N) (mode : Mode) (one : α)
-    (model : Model α (Area α) α) (hMap : model.variableMap = none)
-    (hValid : model.testAdmissible = fun _ => true) (valid : α → Bool)
-    (u : Values α (N * N)) (face : Fin (2 * (N * N))) :
-    let m := Indexed2D.mesh grid topology
-    let traces := lift (m := m) model (scalarComponents α) (reconstruct grid topology seam mode one)
-      (stencilCells seam) (Indexed2D.cellIndex grid topology) (Indexed2D.incidenceIndex grid topology)
-      (fun j => u[j])
-    let pair := facePair (m := m) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) () traces (.inl face)
-    let saved := (Mesh2D.PeriodicBurgers.stageDissipations mode one grid seam u)[face]
-    Mesh2D.PeriodicBurgers.faceRate valid grid.interior[face].area pair.1 pair.2 =
-      if valid saved.1 && valid saved.2.1 && valid saved.2.2 then some saved.2.2 else none := by
-  apply Mesh2D.PeriodicBurgers.faceRate_eqStageDissipations
-  exact traces_eqGeneric grid topology seam mode one model hMap hValid u
-
 end CFDLean.Exec.FV.Reconstruction2D
