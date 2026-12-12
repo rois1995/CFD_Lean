@@ -289,18 +289,19 @@ theorem indexedScatter_eq_scatter {N : Nat} (g : Grid ℝ N)
     cases f with
     | inl f => rfl
     | inr f => exact f.elim0
-  rw [faces]
-  simp only [FV.scatter, FV.Indexed2D.cellIndex, Fin.getElem_fin]
   let slots := FV.scatterSlots (m := FV.Indexed2D.mesh g t) model (FV.Indexed2D.cellIndex g t)
     (fun | Sum.inl f => inside[f] | Sum.inr f => exterior[f])
-  have inSlots : cell.val < slots.toArray.size := by
-    simpa [slots, FV.Indexed2D.mesh] using cell.isLt
-  have inArchive : cell.val < (Mesh2D.scatter g inside exterior).toArray.size := by
-    simpa using cell.isLt
-  change slots.toArray[cell.val]'inSlots =
-    (Mesh2D.scatter g inside exterior).toArray[cell.val]'inArchive
-  apply getElem_congr_coll
-  exact FV.Indexed2D.scatter_eqGeneric g t model zero add sub inside exterior
+  let archived := Mesh2D.scatter g inside exterior
+  have arrays : slots.toArray = archived.toArray :=
+    FV.Indexed2D.scatter_eqGeneric g t model zero add sub inside exterior
+  have inSlots : cell.val < slots.toArray.size := by simp [slots, FV.Indexed2D.mesh]
+  have inArchive : cell.val < archived.toArray.size := by simp [archived]
+  have access := congrArg (fun entries : Array ℝ => entries[cell.val]?) arrays
+  change slots.toArray[cell.val]? = archived.toArray[cell.val]? at access
+  rw [Array.getElem?_eq_getElem inSlots, Array.getElem?_eq_getElem inArchive,
+    Vector.getElem_toArray, Vector.getElem_toArray] at access
+  simpa only [FV.scatter, FV.Indexed2D.cellIndex, Fin.getElem_fin, faces, slots, archived]
+    using Option.some.inj access
 
 theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
     (u : Values ℝ (N * N)) (k : PeriodicMesh2D.Cell N) :
