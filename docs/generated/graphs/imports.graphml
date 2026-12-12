@@ -2330,6 +2330,12 @@
       <data key="node_module">benchmarks.C3PeriodicRateArchive</data>
       <data key="node_path">benchmarks/C3PeriodicRateArchive.lean</data>
     </node>
+    <node id="benchmarks.C3PeriodicRateTypes">
+      <data key="node_label">benchmarks.C3PeriodicRateTypes</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.C3PeriodicRateTypes</data>
+      <data key="node_path">benchmarks/C3PeriodicRateTypes.lean</data>
+    </node>
     <node id="benchmarks.C3PeriodicResidualArchive">
       <data key="node_label">benchmarks.C3PeriodicResidualArchive</data>
       <data key="node_layer">Benchmarks</data>
@@ -7887,6 +7893,16 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.C3PeriodicRateArchive" target="CFDLean.Exec.FV.Periodic2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicRateTypes" target="CFDLean.Exec.FV.Periodic2DAdvectionRate">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3PeriodicRateTypes" target="CFDLean.Exec.FV.Periodic2DCompatibility">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

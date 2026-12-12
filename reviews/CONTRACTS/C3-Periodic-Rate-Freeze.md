@@ -16,3 +16,15 @@ correspondence. U2 replay records the numeric rejection slot from the
 archived compiled diagnostic and checks identical candidate output.
 The active closure checks the retired parent names and descendants by
 name components, including private names.
+
+## Continuity of the rational controls
+
+The archived and active jobs both compile the Indexed2D and PeriodicBurgers
+control modules. Their file hashes are mapped in the implementation ledger.
+The active Indexed2D control compares the four exact rational rates
+`(5, 8, 6, 9)` for the two-by-two limited fixture. Its radii and maximizing
+slots are `(9/2, 3)`, `(5, 3)` and `(9/2, 3)` for first order,
+unlimited MUSCL and Barth–Jespersen respectively. These expectations
+come from the independent rational periodic geometry and trace oracle
+applied to the existing initial field. The PeriodicBurgers fixture retains
+all its numerical expectations and computes rates through the shared path.

@@ -9,6 +9,9 @@ on:
       - 'scripts/compare_c3_periodic_residual_types.py'
       - 'benchmarks/C3PeriodicResidualArchive.lean'
       - 'benchmarks/C3PeriodicRateArchive.lean'
+      - 'benchmarks/C3PeriodicRateTypes.lean'
+      - 'benchmarks/ReviewCases/Indexed2D.lean'
+      - 'benchmarks/ReviewCases/PeriodicBurgers.lean'
       - 'scripts/compare_c3_periodic_rate_archive.py'
       - 'specifications/CONTRACTS-C3-periodic-rate-retirement-results.json'
       - 'specifications/CONTRACTS-C3-periodic-residual-retirement-results.json'
@@ -206,8 +209,18 @@ jobs:
       - name: Compile the active advection and Burgers rate proofs
         if: hashFiles('benchmarks/C3PeriodicRateArchive.lean') != ''
         run: |
+          set -euo pipefail
           export LEAN_NUM_THREADS=2
+          report="$RUNNER_TEMP/c3-periodic-rate-evidence"
+          mkdir -p "$report"
           lake build --wfail +CFDLean.Exec.FV.Periodic2DAdvectionRate +CFDLean.Exec.FV.Periodic2DCompatibility
+          lake env lean -DautoImplicit=false -DwarningAsError=true \
+            benchmarks/C3PeriodicRateTypes.lean | tee "$report/active.log"
+          python3 scripts/compare_c3_periodic_rate_archive.py \
+            specifications/CONTRACTS-C3-periodic-rate-retirement-results.json \
+            CFDLean/Exec/FV/Periodic2DCompatibility.lean \
+            --active-log "$report/active.log" | tee "$report/active-types.txt"
+          lake build --wfail +ReviewCases.Indexed2D +ReviewCases.PeriodicBurgers
       - name: Compile and compare the archived CFL statements
         if: hashFiles('benchmarks/C3PeriodicRateArchive.lean') != ''
         shell: bash
@@ -235,6 +248,7 @@ jobs:
             cd "$archive"
             lake build --wfail +CFDLean.Exec.FV.Periodic2DAdvectionRate +CFDLean.Exec.FV.Periodic2DCompatibility
             lake env lean -DautoImplicit=false -DwarningAsError=true "$fixture"
+            lake build --wfail +ReviewCases.Indexed2D +ReviewCases.PeriodicBurgers
           ) | tee "$report/archive.log"
           python3 scripts/compare_c3_periodic_rate_archive.py \
             specifications/CONTRACTS-C3-periodic-rate-retirement-results.json \

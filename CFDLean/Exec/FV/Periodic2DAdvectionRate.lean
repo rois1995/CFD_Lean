@@ -109,22 +109,28 @@ theorem advectionRate_eqGeneric {N : ℕ} (h : 2 ≤ N) (shear ax ay : ℝ)
     obtain ⟨axis, k⟩ := f
     simp [grid, Periodic.generate]
   have sumAt : (cellRateSums (m := m) indices faces)[slot] =
-      directional 0 + directional 0 + directional 1 + directional 1 := by
+      ∑ f : Fin (2 * (N * N)),
+        ((if grid.mesh.interior[f].owner = i then coefficient f else 0) +
+          (if grid.mesh.interior[f].neighbor = i then coefficient f else 0)) := by
     have fold := Indexed2D.incidenceFold_eq grid.mesh topology (· + ·) (· + ·) (0 : ℝ)
       coefficient Fin.elim0
-    dsimp only at fold
-    simp only [← cellRateSums_eq_fold, Fin.foldl_zero] at fold
+    simp only [Fin.foldl_zero] at fold
+    have arrays := (congrArg Vector.toArray (cellRateSums_eq_fold (m := m) indices faces)).trans fold
     have incidence := localRateIncidenceSum grid.mesh coefficient i
     dsimp only at incidence
-    calc
-      _ = _ := getElem_congr_coll fold
-      _ = _ := incidence
-      _ = _ := by
-        rw [← (faceIndex N).sum_comp]
-        simp only [i, ownerEq, neighborEq, (cellIndex N).injective.eq_iff, areaEq]
-        exact directionalIncidenceSum directional cell
+    rw [← incidence]
+    change (cellRateSums (m := m) indices faces).toArray[slot.val]'(by simpa using slot.isLt) = _
+    exact getElem_congr_coll arrays
+  have directions :
+      (∑ f : Fin (2 * (N * N)),
+        ((if grid.mesh.interior[f].owner = i then coefficient f else 0) +
+          (if grid.mesh.interior[f].neighbor = i then coefficient f else 0))) =
+      directional 0 + directional 0 + directional 1 + directional 1 := by
+    rw [← (faceIndex N).sum_comp]
+    simp only [i, ownerEq, neighborEq, (cellIndex N).injective.eq_iff, areaEq]
+    exact directionalIncidenceSum directional cell
   change q * (cellRates (m := m) indices Scalar.two faces)[slot] = _
-  rw [cellRates_get, sumAt, volumeEq]
+  rw [cellRates_get, sumAt, directions, volumeEq, show (Scalar.two : ℝ) = 2 from rfl]
   have posN : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
   have hq : 0 < q := by simpa [q, PeriodicMesh2D.spacing] using posN
   simpa [directional, projectedAdvectionRate] using shearedRateArithmetic q shear ax ay hq

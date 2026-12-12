@@ -1652,7 +1652,17 @@ def check_c3_periodic_rate_sources():
         c3_pre_periodic_rate_retirement(path, read_source(path), ledger)
         if binding["state"] == "successor":
             binding["live_sha256"] = None
+    fixtures = ledger.pop("fixture_bindings", None)
+    if fixtures is None or set(fixtures) != {"benchmarks/ReviewCases/Indexed2D.lean",
+                                             "benchmarks/ReviewCases/PeriodicBurgers.lean"}:
+        raise ValueError("Periodic rate fixture evidence differs from the preserved control set")
+    for path, binding in fixtures.items():
+        historical = git_blob(ledger["baseline"], path)
+        if (hashlib.sha256(historical).hexdigest() != binding["archived_sha256"]
+                or hashlib.sha256(read_source(path)).hexdigest() != binding["live_sha256"]):
+            raise ValueError(f"Periodic rate fixture differs from its fixed source: {path}")
     ledger["active_burgers_type_sha256"] = None
+    ledger.pop("active_burgers_catalog_binding", None)
     if ledger != frozen:
         raise ValueError("Periodic rate source or theorem inventory differs from its freeze")
 
@@ -3559,6 +3569,14 @@ def c3_historical_types():
                 residual["statement_bindings"][name]["archived_raw_type_sha256"]):
             raise ValueError(f"Periodic residual raw type differs from its historical binding: {name}")
         types[name] = entry
+    rate = c3_periodic_rate_ledger()
+    original_rate = json.loads(git_blob(rate["baseline"], RAW_TYPES))["theorems"]
+    for name, binding in rate["archived_statements"].items():
+        if binding["catalog_binding"] is not None:
+            entry = original_rate[name]
+            if name in types or hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
+                raise ValueError(f"Periodic rate theorem differs from its historical binding: {name}")
+            types[name] = entry
     historical = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
     for entry in c3_archive_results()["archived_bindings"]:
         name = entry["declaration"]
@@ -3780,6 +3798,55 @@ def check_c3_periodic_residual_types(rows):
         if not trusted_theorem(live) or hashlib.sha256(live["raw_type"].encode()).hexdigest() != digest:
             raise ValueError(f"Periodic residual retirement changed an indexed FE type: {name}")
     return archived_rows
+
+
+def check_c3_periodic_rate_types(rows, *, record_raw_types=False):
+    ledger = c3_periodic_rate_ledger()
+    original = json.loads(git_blob(ledger["baseline"], "evidence/verification.json"))["declarations"]
+    removed = set(ledger["retired"]) | ledger["archived_statements"].keys()
+    prefixes = tuple(name + "." for name in removed)
+    if remaining := sorted(name for name in rows if name in removed or name.startswith(prefixes)):
+        raise ValueError(f"Retired periodic CFL declarations remain active: {remaining}")
+    for name, binding in ledger["archived_statements"].items():
+        row = original[name]
+        if (not trusted_theorem(row) or hashlib.sha256(row["raw_type"].encode()).hexdigest()
+                != binding["raw_type_sha256"] or set(row["axioms"]) != set(binding["axioms"])):
+            raise ValueError(f"Periodic rate theorem differs from its archived type or axioms: {name}")
+    for name, binding in ledger["statement_unchanged"].items():
+        row = rows[name]
+        if not trusted_theorem(row) or hashlib.sha256(row["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
+            raise ValueError(f"The shared advection result changed type: {name}")
+    name, = next(result["declarations"] for result in ledger["results"] if result["id"] == "C3-PER-RATE-BURGERS")
+    row = rows[name]
+    if not trusted_theorem(row):
+        raise ValueError(f"The shared periodic Burgers result is not a trusted theorem: {name}")
+    if not record_raw_types and hashlib.sha256(row["raw_type"].encode()).hexdigest() != ledger["active_burgers_type_sha256"]:
+        raise ValueError(f"The shared periodic Burgers theorem differs from its compiled raw type pin: {name}")
+
+
+def c3_periodic_rate_catalog_index(u2):
+    ledger = c3_periodic_rate_ledger()
+    baseline = json.loads(git_blob(ledger["baseline"], CATALOG))
+    original = {entry["name"]: entry for entry in baseline["theorems"]}
+    for name, row in ledger["archived_statements"].items():
+        binding = row["catalog_binding"]
+        if binding is None:
+            if name in original or name in u2:
+                raise ValueError(f"Unexpected U2 catalog binding for archived rate witness: {name}")
+        elif original.get(name) != binding or u2.pop(name, None) != (binding["milestone"], binding["id"]):
+            raise ValueError(f"Archived periodic rate catalog binding differs from U2: {name}")
+    for name, row in ledger["statement_unchanged"].items():
+        binding = row["catalog_binding"]
+        if original.get(name) != binding or u2.get(name) != (binding["milestone"], binding["id"]):
+            raise ValueError(f"Shared advection catalog binding differs from U2: {name}")
+    result = next(result for result in ledger["results"] if result["id"] == "C3-PER-RATE-BURGERS")
+    name, = result["declarations"]
+    binding = ledger["active_burgers_catalog_binding"]
+    current = json.loads(read_source(CATALOG))
+    if (binding["name"], binding["milestone"], binding["id"]) != (name, "C3", result["id"]) or not any(
+            row == binding for row in current["theorems"]):
+        raise ValueError("Shared Burgers rate catalog binding differs from the rate ledger")
+    return catalog_index("C3", {"results": [result]})
 
 
 def check_c3_burgers_checker_bindings(rows):
@@ -4763,6 +4830,7 @@ def main(record_raw_types=False):
     check_c3_burgers_checker_bindings(rows)
     archived_periodic_rows = check_c3_periodic_stage_dispositions(rows)
     archived_residual_rows = check_c3_periodic_residual_types(rows)
+    check_c3_periodic_rate_types(rows, record_raw_types=record_raw_types)
     if archived_periodic_rows.keys() & archived_residual_rows.keys():
         raise ValueError("Periodic stage and residual archive bindings overlap")
     archived_periodic_rows.update(archived_residual_rows)
@@ -5338,6 +5406,7 @@ def main(record_raw_types=False):
         fv_indices[milestone] = catalog_index(milestone, current)
     check_c1_independence(fv_indices["C1"], rows)
     fv_indices["KU2"] = u2_catalog_index()
+    fv_indices["C3-periodic-rate"] = c3_periodic_rate_catalog_index(fv_indices["KU2"])
     fv_indices["U3-E1"] = u3_e1_catalog_index()
     fv_indices["U3-E1P"] = u3_e1p_catalog_index()
     fv_indices["U3-E1S"] = u3_e1s_catalog_index()
@@ -5505,7 +5574,8 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",
         "benchmarks/C3PeriodicResidualArchive.lean", "reviews/CONTRACTS/C3-Periodic-Residual-Freeze.md",
-        "benchmarks/C3PeriodicRateArchive.lean", "reviews/CONTRACTS/C3-Periodic-Rate-Freeze.md",
+        "benchmarks/C3PeriodicRateArchive.lean", "benchmarks/C3PeriodicRateTypes.lean",
+        "reviews/CONTRACTS/C3-Periodic-Rate-Freeze.md",
         "reviews/MD-BURGERS-2D/C3-Residual-Amendment.md"))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:

@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-997 promised theorems, grouped by layer.
+994 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 368 | 0 | 346 | 0 | 22 |
-| **Total** | 997 | 17 | 757 | 30 | 193 |
+| Execution | 365 | 0 | 343 | 0 | 22 |
+| **Total** | 994 | 17 | 754 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 787 |
+| FVM | 784 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -115,7 +115,7 @@ that this file equals the generated text. Do not edit by hand.
 | FGA | accepted | 4 |
 | E2 | accepted | 6 |
 | FV1D-U | accepted | 27 |
-| KU2 | accepted | 38 |
+| KU2 | accepted | 34 |
 | U3-E1 | accepted | 1 |
 | U3-E1P | accepted | 1 |
 | U3-E1S | accepted | 1 |
@@ -790,7 +790,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (368)
+## Execution (365)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -989,7 +989,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy` | KU2-E | FVM | accepted | The per-incidence reconstruction agrees with the legacy scalar trace. |
 | `CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy` | KU2-E | FVM | accepted | Supplied factors give the legacy trace on each incidence. |
 | `CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric` | KU2-E | FVM | accepted | On the scalar instance, the shared lift gives the ordered legacy face pair. |
-| `CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric` | KU2-E | FVM | accepted | The face-rate capability reads the legacy Burgers dissipation on the shared traces. |
 | `CFDLean.Exec.FV.Fixed2D.transfers_eqGeneric` | KU2-E | FVM | accepted | The first-order shared lift gives the legacy interior and exterior transfer arrays. |
 | `CFDLean.Exec.FV.Fixed2D.advance_eqGeneric` | KU2-E | FVM | accepted | The shared update with supplied transfers agrees with the indexed legacy advance. |
 | `CFDLean.Exec.FV.Fixed2D.step_eqGeneric` | KU2-E | FVM | accepted | The shared first-order step agrees on cell values and both diagnostic transfer arrays. |
@@ -1000,9 +999,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric` | KU2-E | FVM | accepted | Supplied factors give the legacy pair through the shared positioned lift. |
 | `CFDLean.Exec.FV.Periodic2D.advance_eqGeneric` | KU2-E | FVM | accepted | The periodic indexed update preserves the legacy scatter and advance. |
 | `CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric` | KU2-E | FVM | accepted | The shared Burgers transfer array agrees with the supplied-factor legacy array. |
-| `CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_legacy` | KU2-E | FVM | accepted | Valid face and cell data give the legacy Burgers speed and first maximizing slot. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric` | KU2-E | FVM | accepted | The shared fold gives the legacy cellwise normalized Burgers rates. |
-| `CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric` | KU2-E | FVM | accepted | The legacy speed uses the shared first-on-tie maximum followed by the same scaling. |
+| `CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_cellRates` | C3-PER-RATE-BURGERS | FVM | candidate | Valid periodic Burgers face and cell data give the shared cell-rate maximum and its slot. |
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric` | KU2-E | FVM | accepted | Over the reals the oriented cell rate gives the legacy logical speed on sheared periodic cells. |
 | `CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric` | KU2-E | FVM | accepted | The exact-real periodic advection reduction returns the logical speed and first slot. |
 | `CFDLean.Exec.FV.lift_scalar` | KU2-R | FVM | accepted | With the scalar coordinate view and accepted traces, lifting preserves scalar reconstruction. |

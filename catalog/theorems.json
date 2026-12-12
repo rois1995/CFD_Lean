@@ -10745,19 +10745,6 @@
       "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
     },
     {
-      "name": "CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Reconstruction2D",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The face-rate capability reads the legacy Burgers dissipation on the shared traces.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
       "name": "CFDLean.Exec.FV.Fixed2D.transfers_eqGeneric",
       "id": "KU2-E",
       "milestone": "KU2",
@@ -10888,43 +10875,17 @@
       "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
     },
     {
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_legacy",
-      "id": "KU2-E",
-      "milestone": "KU2",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_cellRates",
+      "id": "C3-PER-RATE-BURGERS",
+      "milestone": "C3",
       "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "status": "accepted",
+      "status": "candidate",
       "layer": "Execution",
       "methods": [
         "FVM"
       ],
-      "summary": "Valid face and cell data give the legacy Burgers speed and first maximizing slot.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.localRates_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DRates",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared fold gives the legacy cellwise normalized Burgers rates.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
-    },
-    {
-      "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.speed_eqGeneric",
-      "id": "KU2-E",
-      "milestone": "KU2",
-      "module": "CFDLean.Exec.FV.Periodic2DRates",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The legacy speed uses the shared first-on-tie maximum followed by the same scaling.",
-      "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      "summary": "Valid periodic Burgers face and cell data give the shared cell-rate maximum and its slot.",
+      "source": "specifications/CONTRACTS-C3-periodic-rate-retirement-results.json C3-PER-RATE-BURGERS"
     },
     {
       "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric",
