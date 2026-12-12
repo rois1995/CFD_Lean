@@ -3374,6 +3374,10 @@ def c3_uniform_historical_source(path):
             raise ValueError(f"Retired uniform Burgers source remains live: {path}")
         return git_blob(C3_UNIFORM_PROOF_REVISION, path)
     active = c3_generic_fv1d_prior_source(path)
+    # PR #311 added only license metadata to Lake's configuration. Match the
+    # exact integrated blob before projecting it to the historical build input.
+    if path == "lakefile.toml" and active == git_blob("cc83ce7610faa71b6eeff12a45f70483ccb0e747", path):
+        active = git_blob("cd54b225c11cd9a422bdb587e847c76f85da99f0", path)
     digest = C3_UNIFORM_LIVE_PROJECTIONS.get(path)
     if digest is None:
         return active
