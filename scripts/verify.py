@@ -3799,7 +3799,8 @@ def c3_periodic_stage_record():
     return json.loads(source)
 
 
-def check_c3_periodic_stage_dispositions(rows):
+def check_c3_periodic_stage_dispositions(rows, archived_successors):
+    successors = archived_successors | rows
     record = c3_periodic_stage_record()
     revision = record["archive_revision"]
     tree = subprocess.check_output(["git", "rev-parse", f"{revision}^{{tree}}"], text=True).strip()
@@ -3817,14 +3818,13 @@ def check_c3_periodic_stage_dispositions(rows):
             if name in rows or name in archived_rows:
                 raise ValueError(f"Retired periodic stage theorem is live or archived twice: {name}")
             archived_rows[name] = archived
-        live = rows[binding["shared_successor"]]
+        successor = successors.get(binding["shared_successor"])
         if (name not in result_maps[binding["result_map"]][binding["id"]]
                 or archived["kind"] != "theorem" or not archived["root"] or archived["unsafe"]
                 or not set(archived["axioms"]) <= ALLOWED
                 or hashlib.sha256(archived["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
             raise ValueError(f"C3 periodic stage archive binding changed: {name}")
-        if (live["kind"] != "theorem" or not live["root"] or live["unsafe"]
-                or live["raw_type"] is None or not set(live["axioms"]) <= ALLOWED):
+        if successor is None or not trusted_theorem(successor):
             raise ValueError(f"C3 periodic stage successor failed the trust check: {binding['shared_successor']}")
     return archived_rows
 
@@ -4941,8 +4941,8 @@ def main(record_raw_types=False):
     result.check_returncode()
     rows = parse_axioms(result.stdout)
     check_c3_burgers_checker_bindings(rows)
-    archived_periodic_rows = check_c3_periodic_stage_dispositions(rows)
     archived_reconstruction_rows = check_c3_periodic_reconstruction_types(rows)
+    archived_periodic_rows = check_c3_periodic_stage_dispositions(rows, archived_reconstruction_rows)
     archived_residual_rows = check_c3_periodic_residual_types(rows | archived_reconstruction_rows)
     check_c3_periodic_rate_types(rows)
     if archived_periodic_rows.keys() & archived_residual_rows.keys():
