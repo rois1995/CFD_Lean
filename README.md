@@ -50,3 +50,8 @@ Run periodic 2D advection with `lake exe fv2d --case cases/advection2d-sine-cosi
 Run the fixed-mesh Euler fixture with `lake exe fv2d --case cases/fixed-euler-triangles.json --dump`.
 The [indexed 2D case guide](docs/guides/case-files.md#indexed-2d-schema-version-2) lists all four scalar and Euler
 fixtures. The [exact-real fixed-mesh stack](references/MD-euler-fv2d.md) has independent acceptance.
+
+## License
+
+CFD_Lean is licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for the copyright notice.
+Contributions are accepted under the same license (Apache-2.0, section 5).

@@ -1,5 +1,6 @@
 name = "cfdlean"
 version = "0.1.0"
+license = "Apache-2.0"
 defaultTargets = ["CFDLean", "Integrity"]
 allowNonModules = true
 moreLeancArgs = ["-ffp-contract=off", "-fno-fast-math"]
