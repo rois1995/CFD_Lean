@@ -5690,6 +5690,8 @@ open CFDLean.Exec.FV.Contracts.Certification
                                           "benchmarks/ReviewCases/contracts_manifest_replay.py",
                                           "benchmarks/ReviewCases/FP2FEFixture.lean",
                                           "benchmarks/ReviewCases/fp2_fe_oracle.py", "benchmarks/ReviewCases/fp3_ssprk3_oracle.py",
+                                          "benchmarks/ReviewCases/fp3_run_native_replay.py",
+                                          ".github/workflows/fp-verification.yml",
                                           "evidence/CONTRACTS/fp3-native-fixture-131753f.json"))
     files.extend(ROOT / f"reviews/CONTRACTS/{m}-Acceptance.md" for m in implementation_acceptance)
     files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C4Fixture.lean",
@@ -5705,6 +5707,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
+    files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
     files.append(ROOT / "benchmarks/E1TrajectoryReplay.lean")
     files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)

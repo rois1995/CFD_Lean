@@ -7,3 +7,9 @@
 5. Bind the proofs in a result map, update the theorem catalog and capability evidence, and run the [local validation commands](../getting-started.md).
 
 See [composable guarantees](../concepts/composable-guarantees.md) for the witnesses that the assembled path and machine manifest consume.
+
+In the [advection flux control](../../CFDLean/Verification/ContractsFluxControl.lean),
+upwind and Rusanov give the same physical flux for equal traces. At a timestep
+that exceeds the selected Rusanov CFL, the Rusanov step produces a negative
+component. The weighted balance still holds, so a bound claim needs the
+stability witness for the selected transfer.

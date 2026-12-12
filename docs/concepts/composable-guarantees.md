@@ -40,6 +40,8 @@ The [extension criteria](../../specifications/CONTRACTS-proposal.md#53-extension
 
 The combined replay switches periodic Burgers to MUSCL, van Leer and SSPRK3. An independent rational oracle checks weighted conservation and the binary64 componentwise error at the saved prefix. The MUSCL dyadic checker supplies the bound. The manifest reports first-order dyadic and shadow methods as unavailable for this reconstruction and reports that the a priori trajectory bound is unavailable for this path. [Lean fixture](../../CFDLean/Verification/ContractsMultiBlock.lean) · [Manifest replay](../../benchmarks/ReviewCases/contracts_multi_block_replay.py)
 
+The [retirement audit](../../reviews/CONTRACTS/C3-Closure-Audit.md) traces the old finite-volume inventory to its shared successors, pinned archives and compiled checks.
+
 ## Contributor guides by block
 
 | To add | Guide |
