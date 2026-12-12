@@ -2984,10 +2984,14 @@ def c3_projected_burgers_archive():
 
 C3_UNIFORM_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json"
 C3_UNIFORM_ARCHIVE_CROSSWALK = "benchmarks/C3UniformArrayArchiveCrosswalk.lean"
+C3_UNIFORM_ARCHIVE_BINDINGS_SHA256 = "b8247ac4dd386d1049006a7cbf9c63a175d8785cf2659017e503933abd815842"
 
 
 def check_c3_uniform_archive_crosswalk():
-    ledger = json.loads(read_source(C3_UNIFORM_ARCHIVE_BINDINGS))
+    payload = read_source(C3_UNIFORM_ARCHIVE_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != C3_UNIFORM_ARCHIVE_BINDINGS_SHA256:
+        raise ValueError("The uniform Burgers archive ledger differs from its fixed scope")
+    ledger = json.loads(payload)
     revision = ledger["archive_revision"]
     if revision != "c1ac5946fb8c6375c4b06544773041fea6405f64":
         raise ValueError("The uniform Burgers archive differs from the qualified predecessor")
@@ -3009,6 +3013,44 @@ def check_c3_uniform_archive_crosswalk():
             "source": C3_UNIFORM_ARCHIVE_CROSSWALK,
             "sha256": hashlib.sha256(read_source(C3_UNIFORM_ARCHIVE_CROSSWALK)).hexdigest()}:
         raise ValueError("The uniform Burgers archive crosswalk differs from its fixed source")
+
+
+    rows = parse_axioms(git_blob(revision, "evidence/kernel-inventory.log").decode())
+    raw_types = json.loads(git_blob(revision, RAW_TYPES))["theorems"]
+    groups = (ledger["bindings"], ledger["supporting"], ledger["e0_comparator"]["rebound_bridges"])
+    for group in groups:
+        for binding in group:
+            for entry in [binding["original"], *(binding.get("successors") or [binding["successor"]])]:
+                name = entry["declaration"]
+                row = rows[name]
+                if (row["kind"] != "theorem" or row["unsafe"] or row["module"] != entry["module"]
+                        or set(row["axioms"]) - ALLOWED
+                        or hashlib.sha256(row["raw_type"].encode()).hexdigest() != entry["raw_type_sha256"]):
+                    raise ValueError(f"Uniform Burgers archive theorem differs from its fixed type: {name}")
+    aliases = set(ledger["archived_definitions"])
+    expected = {"CFDLean.Exec." + name for name in ("eulerStepArray", "ssprk2StepArray", "ssprk3StepArray")}
+    if aliases != expected or any(rows[name]["kind"] != "definition" for name in aliases):
+        raise ValueError("The uniform Burgers archive lists unexpected alias definitions")
+    pinned = {name for name, row in raw_types.items() if any(alias in row["raw_type"] for alias in aliases)}
+    if pinned != {entry["original"]["declaration"] for entry in ledger["bindings"]}:
+        raise ValueError("The uniform Burgers archive does not cover every catalog binding that uses the aliases")
+    reached = set(aliases)
+    while True:
+        dependents = {name for name, row in rows.items() if reached.intersection(row["direct"])} - reached
+        if not dependents:
+            break
+        reached.update(dependents)
+    dispositions = ledger["dependent_declarations"]
+    if set(dispositions) != reached - aliases:
+        raise ValueError("The uniform Burgers archive does not cover every audited alias dependency")
+    for name, disposition in dispositions.items():
+        if rows[name]["module"] != disposition["module"]:
+            raise ValueError(f"Uniform Burgers alias consumer differs from its audited module: {name}")
+    for group in groups:
+        for binding in group:
+            for successor in binding.get("successors") or [binding["successor"]]:
+                if successor["declaration"] in reached:
+                    raise ValueError(f"Uniform Burgers successor reaches the aliases: {successor['declaration']}")
 
 
 def c3_uniform_refinement_index(rows):
@@ -4161,8 +4203,18 @@ def main(record_raw_types=False):
         subprocess.run(["lake", "build", "fv1d", "+FV2Main:olean", "CFDLean.Exec.FV.Contracts.APriori",
                         "CFDLean.Exec.FV.Contracts.C4CFL"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
-        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", C3_UNIFORM_ARCHIVE_CROSSWALK],
-                       cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+        crosswalk = subprocess.check_output(
+            ["lake", "env", "lean", "-DwarningAsError=true", C3_UNIFORM_ARCHIVE_CROSSWALK],
+            cwd=ROOT, env=env, stderr=log, text=True)
+        log.write(crosswalk)
+        observed, = [json.loads(line.split("C3_UNIFORM_CROSSWALK ", 1)[1])
+                     for line in crosswalk.splitlines() if "C3_UNIFORM_CROSSWALK " in line]
+        ledger = json.loads(read_source(C3_UNIFORM_ARCHIVE_BINDINGS))
+        expected = [entry["crosswalk"] for entry in (
+            ledger["bindings"] + ledger["supporting"] + ledger["e0_comparator"]["rebound_bridges"])]
+        expected.extend(ledger["e0_comparator"]["proposition_crosswalk"].values())
+        if sorted(observed) != sorted(expected):
+            raise ValueError("The elaborated uniform Burgers crosswalk does not match the recorded declarations")
         c4_fixture = subprocess.check_output(
             ["lake", "env", "lean", "-DwarningAsError=true", "--run", "benchmarks/ReviewCases/C4Fixture.lean"],
             cwd=ROOT, env=env, stderr=log)

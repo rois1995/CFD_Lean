@@ -1,3 +1,5 @@
+import Lean.Elab.Command
+import Lean.Data.Json
 import CFDLean.Exec.FV1DRefinement
 import CFDLean.Exec.FV1DUnifiedSSP
 import CFDLean.Exec.Refinement
@@ -109,3 +111,11 @@ theorem e0_ssprk3_total_variation_bridge : type_of% @_root_.CFDLean.Verification
   BurgersE0SharedVerify.ssprk3_run_total_variation
 
 end CFDLean.Verification.UniformArrayArchiveCrosswalk
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let scopePrefix := `CFDLean.Verification.UniformArrayArchiveCrosswalk
+  let names := env.constants.toList.filterMap fun (name, info) =>
+    if scopePrefix.isPrefixOf name && (info matches .thmInfo _) then some name.toString else none
+  logInfo ("C3_UNIFORM_CROSSWALK " ++ (toJson names).compress)

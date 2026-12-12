@@ -595,7 +595,8 @@
         "CFDLean.Verification.BurgersE0bVerify.muscl_ssprk3_run_total_variation"
       ],
       "archive_qualification_run": 48911330669,
-      "archive_qualification_head": "c1ac5946fb8c6375c4b06544773041fea6405f64"
+      "archive_qualification_head": "c1ac5946fb8c6375c4b06544773041fea6405f64",
+      "archive_qualification_job": 150427186633
     },
     "E0c": {
       "trusted_statement_module": "CFDLean.Verification.BurgersE0cChallenge",
@@ -612,11 +613,12 @@
         "CFDLean.Verification.BurgersE0cVerify.limiter_ssprk3_run_total_variation"
       ],
       "archive_qualification_run": 48911330669,
-      "archive_qualification_head": "c1ac5946fb8c6375c4b06544773041fea6405f64"
+      "archive_qualification_head": "c1ac5946fb8c6375c4b06544773041fea6405f64",
+      "archive_qualification_job": 150427186633
     }
   },
   "crosswalk": {
     "source": "benchmarks/C3UniformArrayArchiveCrosswalk.lean",
-    "sha256": "a687921c491973aa9503e33cb63a768ab41da179137d75d2c5b07609151f356f"
+    "sha256": "3f1cc88744382201cc88c7836dd2a676adfdf0587f462632241dc7237e7cf3f3"
   }
 }
