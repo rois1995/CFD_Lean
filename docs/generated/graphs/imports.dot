@@ -1518,6 +1518,7 @@ digraph {
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.IndexedBalance" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.ShadowEvidence" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.UnifiedBurgersRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Verification.BurgersE0SharedVerify" [kind="import", source_layer="Benchmarks", target_layer="Verification"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Verification.ContractsBurgersUniform" [kind="import", source_layer="Benchmarks", target_layer="Verification"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "FV1DUnifiedDriver" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
@@ -1567,7 +1568,7 @@ digraph {
   "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.UnifiedFV" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.U4EulerCost" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
-  "scripts.FV1DSmoke" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Tooling", target_layer="Exec"];
+  "scripts.FV1DSmoke" -> "CFDLean.Exec.NonuniformKernel" [kind="import", source_layer="Tooling", target_layer="Exec"];
   "scripts.JST1Dump" -> "CFDLean" [kind="import", source_layer="Tooling", target_layer="Library"];
   "scripts.MCNStatementDump" -> "CFDLean" [kind="import", source_layer="Tooling", target_layer="Library"];
   "scripts.PortTypesRawDump" -> "Integrity" [kind="import", source_layer="Tooling", target_layer="Verification"];

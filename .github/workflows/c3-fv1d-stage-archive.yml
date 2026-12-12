@@ -5,6 +5,7 @@ on:
     branches: [develop, 'feat/**']
     paths:
       - '.github/workflows/c3-fv1d-stage-archive.yml'
+      - 'specifications/CONTRACTS-C3-generic-fv1d-archive-bindings.json'
       - 'benchmarks/FV1DDriverStageReplay.lean'
       - 'CFDLean/Exec/FV/**'
       - 'CFDLean/Exec/FV1D*.lean'
@@ -89,3 +90,104 @@ jobs:
           name: c3-fv1d-stage-archive-replay
           path: ${{ runner.temp }}/c3-fv1d-stage-results/
           if-no-files-found: warn
+
+  generic-fv1d:
+    name: Verify the generic FV1D proof and native archives
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Install bubblewrap sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Check both comparator revisions and replay the compiled 1D stages
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          ulimit -v 16777216
+          export PYTHONPATH="$GITHUB_WORKSPACE/scripts"
+          ledger=specifications/CONTRACTS-C3-generic-fv1d-archive-bindings.json
+          archive="$RUNNER_TEMP/c3-generic-fv1d-baseline"
+          crosswalk="$RUNNER_TEMP/c3-generic-fv1d-crosswalk"
+          report="$RUNNER_TEMP/c3-generic-fv1d-results"
+          fixture=benchmarks/FV1DDriverStageReplay.lean
+          executable=.lake/build/bin/fv1dStageReplay
+          mkdir -p "$report"
+          python3 -c 'import verify; verify.check_c3_generic_fv1d_archive()'
+          cp "$ledger" "$report/bindings.json"
+
+          checkout_pinned() {
+            local label=$1 path=$2 revision
+            revision=$(jq -er --arg label "$label" '.[$label].revision' "$ledger")
+            git worktree add --detach "$path" "$revision"
+            mkdir -p "$path/.lake"
+            ln -s "$GITHUB_WORKSPACE/.lake/packages" "$path/.lake/packages"
+            cmp lean-toolchain "$path/lean-toolchain"
+            cmp lake-manifest.json "$path/lake-manifest.json"
+          }
+          checkout_pinned archive "$archive"
+          checkout_pinned crosswalk "$crosswalk"
+          cmp "$fixture" "$archive/$fixture"
+
+          compare() (
+            cd "$1"
+            local label=$2 config
+            lake build Challenges.FV1DUnified CFDLean.Verification.FV1DUnifiedVerify \
+              Challenges.FV1DNonuniformArray CFDLean.Verification.FV1DNonuniformArrayVerify
+            for config in FV1DUnified FV1DNonuniformArray; do
+              lake comparator --paranoid --config "Challenges/$config.comparator.json" 2>&1 \
+                | tee "$report/$label-$config.log"
+            done
+            grep -Fx 'moreLeancArgs = ["-ffp-contract=off", "-fno-fast-math"]' lakefile.toml
+            lake build --wfail fv1dStageReplay
+            CFDLEAN_FV1D_STAGE_REPORT="$report/$label-stages.json" timeout 180 "$executable"
+            {
+              git rev-parse HEAD 'HEAD^{tree}'
+              git rev-list --parents -n 1 HEAD
+              lean --version
+              cc --version
+              sha256sum lean-toolchain lake-manifest.json lakefile.toml "$fixture" "$executable" \
+                "$report/$label-stages.json" Challenges/FV1DUnified.comparator.json \
+                Challenges/FV1DNonuniformArray.comparator.json
+            } > "$report/$label-provenance.txt"
+          )
+          compare "$archive" archive
+          compare "$GITHUB_WORKSPACE" candidate
+          cmp "$report/archive-stages.json" "$report/candidate-stages.json"
+
+          crosswalk_source=$(jq -er '.crosswalk.source' "$ledger")
+          (
+            cd "$crosswalk"
+            lake build --wfail CFDLean.Exec.FV1DUnifiedSSP CFDLean.Exec.UnifiedBurgersRefinement \
+              CFDLean.Exec.FV1DRefinement
+            lake env lean -DautoImplicit=false -DwarningAsError=true "$crosswalk_source" \
+              | tee "$report/crosswalk.log"
+            git rev-parse HEAD 'HEAD^{tree}' > "$report/crosswalk-provenance.txt"
+            sha256sum "$crosswalk_source" "$report/crosswalk.log" >> "$report/crosswalk-provenance.txt"
+          )
+          python3 - "$report/crosswalk.log" <<'PY'
+          from pathlib import Path
+          import sys
+          import verify
+
+          verify.check_c3_generic_fv1d_crosswalk_output(
+              Path(sys.argv[1]).read_text(), verify.c3_generic_fv1d_archive_record())
+          PY
+      - name: Upload generic FV1D comparators, compiled stages and crosswalk
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: c3-generic-fv1d-archive-replay
+          path: ${{ runner.temp }}/c3-generic-fv1d-results/
+          if-no-files-found: error
