@@ -256,7 +256,26 @@ jobs:
           } > "$report/fe-callback-provenance.txt"
       - name: Save the exact executable for release review
         if: inputs.release
-        run: tar -czf "$RUNNER_TEMP/fp3-native/fv1d.tar.gz" -C .lake/build/bin fv1d
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/fp3-native"
+          tar -czf "$report/fv1d.tar.gz" -C .lake/build/bin fv1d
+          python3 - "$report" <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import sys
+
+          report = Path(sys.argv[1])
+          replay = json.loads((report / "replay.json").read_bytes())
+          record = replay["fixture_qualification"]
+          payload = (json.dumps(record, sort_keys=True) + "\n").encode()
+          if hashlib.sha256(payload).hexdigest() != replay["qualification_sha256"]:
+              raise ValueError("record does not match the record used by the replay")
+          directory = report / "fp3-qualification-for-review"
+          directory.mkdir()
+          (directory / (record["executable_sha256"] + ".json")).write_bytes(payload)
+          PY
       - name: Upload compiled SSPRK3 controls
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

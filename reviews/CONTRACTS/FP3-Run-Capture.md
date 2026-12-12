@@ -50,6 +50,9 @@ checks those statements without definition holes.
 | [`ContractsAPrioriSSPRK3Capture.lean`](../../CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean) | `cf951488a54a04403dbd277c90c6a11359e876c7a64e2bd2574424b601fe939e` |
 
 The original driver patch remains pinned as proposal evidence. The later integrated driver bytes
-include the generalized callback proof and the then-current shared FV refinement changes. The
-FP3 production selector changes no bytes in the above four files. The hosted FE callback
-comparison checks the current elaborated statement and axioms against the pinned FP2 driver.
+include the generalized callback proof and the then-current shared FV refinement changes. Applying
+the archived patch and comparing the resulting `43eb54e6…` bytes with the tracked `e1c7b918…`
+driver shows changes in the Burgers and Euler refinement proofs. `Schedule`, `planRun`,
+`prepareSavedStep`, `evolveStep` and `evolve` are unchanged in that diff. The FP3 production
+selector changes no bytes in the above four files. The hosted FE callback comparison checks the
+current elaborated statement and axioms against the pinned FP2 driver.

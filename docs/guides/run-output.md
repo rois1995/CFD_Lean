@@ -203,9 +203,12 @@ executable. The installer uses `/usr/share/cfdlean/fp3-qualified/<sha256>.json`
 for the reviewed record tied to that executable, the scientific revision and
 the SSPRK3 checker theorem. An unqualified binary can still run the solver and
 reports `native-qualification-unavailable` for this method. The build fixture
-replays the native path in an isolated namespace. Release review checks the
-binary and record against the captured build and replay evidence before the
-distribution authority installs them together.
+replays the native path in an isolated namespace. The release workflow packages
+the tested binary and its matching record for review alongside the source,
+compiler, linker, disassembly and replay evidence. The distribution authority
+installs the authenticated record only alongside the matching binary after that
+review. The [capture record](../../reviews/CONTRACTS/FP3-Run-Capture.md) explains
+the trust assumptions for the shared mesh width, callback and stored trace.
 
 See the [SSPRK3 run contract](../../specifications/CONTRACTS-FP3-run-amendment-proposal.md)
 for the supported request, guard order and argument for the error bound.
