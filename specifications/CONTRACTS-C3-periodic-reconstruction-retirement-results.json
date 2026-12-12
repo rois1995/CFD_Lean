@@ -1,5 +1,5 @@
 {
-  "scope": "specifications/CONTRACTS-C3-periodic-reconstruction-retirement.md",
+  "scope": "specifications/CONTRACTS-C3-periodic-reconstruction-retirement-proposal.md",
   "status": "proposed",
   "baseline": "a20f06dc47d1d1bd0be7712f0c67102abd590864",
   "tree": "07c293c96f2030319d5947e240716332fcd1bd55",
@@ -65,7 +65,8 @@
         "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines",
         "CFDLean.Exec.FV.Periodic2D.advectionSSP_invariants",
         "CFDLean.Exec.FV.Periodic2D.burgersSSP_refines",
-        "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_refines"
+        "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_refines",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct_interior"
       ],
       "location": "active Lean library and baseline proposition transports"
     },
@@ -355,7 +356,8 @@
         }
       },
       "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null
+      "crosswalk_raw_type_sha256": null,
+      "live_module": "CFDLean.Exec.PeriodicMUSCLRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors_refine": {
       "archived": {
@@ -380,7 +382,8 @@
         }
       },
       "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null
+      "crosswalk_raw_type_sha256": null,
+      "live_module": "CFDLean.Exec.PeriodicMUSCLRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine": {
       "archived": {
@@ -405,7 +408,8 @@
         }
       },
       "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null
+      "crosswalk_raw_type_sha256": null,
+      "live_module": "CFDLean.Exec.PeriodicMUSCLRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers_refine": {
       "archived": {
@@ -430,7 +434,8 @@
         }
       },
       "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null
+      "crosswalk_raw_type_sha256": null,
+      "live_module": "CFDLean.Exec.PeriodicMUSCLRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine": {
       "archived": {
@@ -455,7 +460,8 @@
         }
       },
       "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null
+      "crosswalk_raw_type_sha256": null,
+      "live_module": "CFDLean.Exec.PeriodicMUSCLRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines": {
       "archived": {
@@ -480,7 +486,8 @@
         }
       },
       "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null
+      "crosswalk_raw_type_sha256": null,
+      "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine": {
       "archived": {
@@ -505,7 +512,8 @@
         }
       },
       "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null
+      "crosswalk_raw_type_sha256": null,
+      "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine": {
       "archived": {
@@ -530,7 +538,8 @@
         }
       },
       "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null
+      "crosswalk_raw_type_sha256": null,
+      "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine": {
       "archived": {
@@ -555,7 +564,8 @@
         }
       },
       "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null
+      "crosswalk_raw_type_sha256": null,
+      "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero": {
       "archived": {
@@ -580,7 +590,8 @@
         }
       },
       "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null
+      "crosswalk_raw_type_sha256": null,
+      "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero": {
       "archived": {
@@ -605,7 +616,8 @@
         }
       },
       "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null
+      "crosswalk_raw_type_sha256": null,
+      "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero": {
       "archived": {
@@ -630,7 +642,8 @@
         }
       },
       "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null
+      "crosswalk_raw_type_sha256": null,
+      "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     }
   },
   "statement_unchanged": {
@@ -892,21 +905,6 @@
       "archived_sha256": "a4118c9eea7ff34a368daab493c183a6bb3e2f5478f150010b26a6ace7ce65dc",
       "live_sha256": null
     },
-    "benchmarks/ReviewCases/PeriodicMUSCL.lean": {
-      "state": "successor",
-      "archived_sha256": "d4c4b919353b970ad5540af288911c58a009f0dee869a47ef52bf310fc0561c5",
-      "live_sha256": null
-    },
-    "benchmarks/ReviewCases/PeriodicBurgers.lean": {
-      "state": "successor",
-      "archived_sha256": "654310ae2a359cf2c15312a683c7eb6dbba154e33c9878d575b9d13c9e2ad3eb",
-      "live_sha256": null
-    },
-    "benchmarks/ReviewCases/Indexed2D.lean": {
-      "state": "successor",
-      "archived_sha256": "4e01005e0e36fe8d4062e6a04b575f6d4e0f370f636f15d4c021b066fe1ce724",
-      "live_sha256": null
-    },
     "FV2Main.lean": {
       "state": "unchanged",
       "archived_sha256": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
@@ -978,5 +976,178 @@
       "completion_manifest": false
     },
     "maximum_indexed_timing_ratio": 1.5
-  }
+  },
+  "compiled_consumer_dispositions": {
+    "CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric": "archive",
+    "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines": "unchanged-type re-proof",
+    "CFDLean.Exec.FV.Periodic2D.advectionSSP_invariants": "unchanged-type re-proof",
+    "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines": "unchanged-type re-proof",
+    "CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric": "archive",
+    "CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric": "archive",
+    "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines": "unchanged-type re-proof",
+    "CFDLean.Exec.FV.Periodic2D.burgersSSP_refines": "unchanged-type re-proof",
+    "CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric": "archive",
+    "CFDLean.Exec.FV.Periodic2D.flux_eqGeneric": "archive",
+    "CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric": "archive",
+    "CFDLean.Exec.FV.Periodic2D.transfers_eqGeneric": "archive",
+    "CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric": "archive",
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric": "archive",
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy": "archive",
+    "CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy": "archive",
+    "CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric": "archive",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux": "archive",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux._redArg": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux.eq_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines": "transport",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero": "transport",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine": "transport",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith": "archive",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_2": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_3": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_4": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_5": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._proof_6": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._redArg": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._redArg._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._redArg._lam_0": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._redArg._lam_0._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._redArg._lam_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith._redArg._lam_1._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith.eq_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero": "transport",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine": "transport",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers": "archive",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers._redArg": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers._redArg._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers.eq_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom": "archive",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._proof_2": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._lam_0": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom._redArg._lam_0._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom.eq_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith": "archive",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith._redArg": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith._redArg._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith.eq_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero": "transport",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine": "transport",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors": "archive",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors._proof_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors._proof_2": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors._redArg": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors._redArg._lam_0": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors._redArg._lam_0._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors._redArg._lam_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors._redArg._lam_1._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors._redArg._lam_2": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors.eq_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors_refine": "transport",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients": "archive",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients._proof_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients._proof_2": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients._proof_3": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients._proof_4": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients._redArg": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients._redArg._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients._redArg._lam_0": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients._redArg._lam_0._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients.eq_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients_refine": "transport",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine": "transport",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces": "archive",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._proof_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._proof_2": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._proof_3": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._proof_6": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._proof_7": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._proof_8": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._redArg": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._redArg._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._redArg._lam_0": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._redArg._lam_0._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._redArg._lam_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._redArg._lam_1._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._redArg._lam_2": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._redArg._lam_2._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._redArg._lam_3": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._redArg._lam_3._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces._sparseCasesOn_3": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces.eq_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces.eq_2": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces.eq_3": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces.match_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces.match_3": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine": "transport",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers": "archive",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers._redArg": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers._redArg._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers._redArg._lam_0": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers._redArg._lam_0._boxed": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers.eq_1": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers.eq_2": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers.eq_3": "remove original generated descendant",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers_refine": "transport",
+    "_private.CFDLean.Exec.PeriodicMUSCL.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.noBoundary": "archive",
+    "_private.CFDLean.Exec.PeriodicMUSCL.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.noBoundary._closed_0": "remove original generated descendant",
+    "_private.CFDLean.Exec.PeriodicMUSCL.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.noBoundary._redArg": "remove original generated descendant",
+    "_private.CFDLean.Exec.PeriodicMUSCL.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.noBoundary._redArg._boxed": "remove original generated descendant",
+    "_private.CFDLean.Exec.PeriodicMUSCL.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.noBoundary._redArg._closed_0": "remove original generated descendant",
+    "_private.CFDLean.Exec.PeriodicMUSCL.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.noBoundary._redArg._closed_1": "remove original generated descendant",
+    "_private.CFDLean.Exec.PeriodicMUSCL.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.noBoundary._redArg._lam_0": "remove original generated descendant",
+    "_private.CFDLean.Exec.PeriodicMUSCL.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.noBoundary._redArg._lam_0._boxed": "remove original generated descendant"
+  },
+  "earlier_projections": {
+    "rate": [
+      "CFDLean/Exec/FV/Periodic2DCompatibility.lean",
+      "CFDLean/Exec/FV/Reconstruction2D.lean",
+      "CFDLean/Exec/PeriodicBurgers.lean",
+      "CFDLean/Exec/PeriodicMUSCL.lean",
+      "benchmarks/ReviewCases/C3FVDependencyClosure.lean"
+    ],
+    "residual": [
+      "CFDLean/Exec/FV/Indexed2DRefinement.lean",
+      "CFDLean/Exec/FV/Periodic2DCompatibility.lean",
+      "CFDLean/Exec/PeriodicBurgers.lean",
+      "CFDLean/Exec/PeriodicBurgersRefinement.lean",
+      "CFDLean/Exec/PeriodicMUSCL.lean",
+      "CFDLean/Exec/PeriodicMUSCLRefinement.lean"
+    ]
+  },
+  "fixture_bindings": {
+    "benchmarks/ReviewCases/Indexed2D.lean": {
+      "state": "successor",
+      "archived_sha256": "4e01005e0e36fe8d4062e6a04b575f6d4e0f370f636f15d4c021b066fe1ce724",
+      "live_sha256": null
+    },
+    "benchmarks/ReviewCases/PeriodicBurgers.lean": {
+      "state": "successor",
+      "archived_sha256": "654310ae2a359cf2c15312a683c7eb6dbba154e33c9878d575b9d13c9e2ad3eb",
+      "live_sha256": null
+    },
+    "benchmarks/ReviewCases/PeriodicMUSCL.lean": {
+      "state": "successor",
+      "archived_sha256": "d4c4b919353b970ad5540af288911c58a009f0dee869a47ef52bf310fc0561c5",
+      "live_sha256": null
+    }
+  },
+  "source_fixture_dispositions": {
+    "benchmarks/ReviewCases/Indexed2D.lean": "archive old expected-value computation and check the same three stage outputs against independent rational oracle values in the live test",
+    "benchmarks/ReviewCases/PeriodicBurgers.lean": "migrate exact trace, transfer, factor and relabel controls to the shared endpoints",
+    "benchmarks/ReviewCases/PeriodicMUSCL.lean": "migrate factor reads, preserve the independent rational expected values and stage controls",
+    "benchmarks/C3PeriodicRateArchive.lean": "replay historical fixture on the older revision alone and retain its exact source",
+    "FV2Main.lean": "active driver already uses shared operations and keeps exact source",
+    "FV2Burgers.lean": "active driver already uses shared operations and keeps exact source"
+  },
+  "frozen_signatures_sha256": "08d4eb161a443af13ad2ab75e276983935855b8906561b668fa3d95b0095988b"
 }

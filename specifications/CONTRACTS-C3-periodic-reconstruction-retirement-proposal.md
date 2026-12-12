@@ -45,6 +45,175 @@ is part of the accepted CFL theorem type. It stays in use. The common
 incident geometry, low-level arithmetic helpers, and model, driver and
 checker dispatch functions remain active.
 
+### Frozen shared theorem signatures
+
+These signatures use the same namespaces as the old names.
+`FV` is `CFDLean.Exec.FV`. Open the existing `Mesh2D` and
+`PeriodicMesh2D` names as needed. In the generated-mesh signatures,
+`grid h s`, `seam h s` and `topology s` below stand for
+`PeriodicMUSCL.realMesh h s`, `PeriodicMUSCL.realSeam h s` and
+`FV.Periodic2D.generatedTopology N (fun n => (n : ℝ)) s`.
+The following are exact local abbreviations for the common expressions
+in the signatures. They do not add executable definitions or new
+library API.
+
+```lean
+-- g and t are the records and their indexed topology, z is their seam,
+-- r is the selected reconstruction, M is the selected model, F its transfer.
+pair g t z M r u f :=
+  FV.facePair (m := FV.Indexed2D.mesh g t)
+    (fun (_ : Unit) _ tag _ => Fin.elim0 tag) ()
+    (FV.Periodic2D.stageTraces g t z M r u) (.inl f)
+inside g t z M r F u :=
+  (FV.Fixed2D.faceArrays g t F
+    (FV.Periodic2D.stageTraces g t z M r u) (Vector.ofFn Fin.elim0)).1
+residual g t M fs k :=
+  FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t)
+    (FV.Indexed2D.faceValues fs.get (Fin.elim0 : Fin 0 → ℝ)) k
+selected g t z mode := FV.Reconstruction2D.reconstruct g t z mode 1
+withZero g t z := FV.Reconstruction2D.supplied g t z (fun _ => 0)
+```
+
+The phase before the transfer uses the same stage trace and orientation
+as the driver. Empty exterior data is spelled out at the call to
+`Fixed2D.faceArrays`. The two sides of each `pair` are ordered owner
+then neighbor. No public type names `Periodic2D.noBoundary`.
+
+#### Advection and model-independent reconstruction
+
+In these statements the velocity is arbitrary. The legacy traces
+comparison did not mention velocity. The archive transport shows the
+new trace equality for every velocity using the absence of a variable
+map and the always-valid trace test of the fixed advection model.
+
+```lean
+theorem rawGradients_refine (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N * N)) (k : Cell N) :
+    areaVector (FV.Reconstruction2D.rawGradient (seam h s) u.get (cellIndex N k)) =
+      PeriodicScalarMUSCL.rawGradient h s (read u) k
+
+theorem factors_refine (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N * N)) (k : Cell N) :
+    let i := cellIndex N k
+    FV.Reconstruction2D.barthJespersen 1 (seam h s) u.get i
+      (FV.Reconstruction2D.rawGradient (seam h s) u.get i) =
+      PeriodicScalarMUSCL.factor h s (read u) k
+
+theorem traces_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
+    (u : Values ℝ (N * N)) (f : Face N) :
+    let g := grid h s
+    let t := topology s
+    let z := seam h s
+    pair g t z (FV.Periodic2D.advectionModel v) (selected g t z mode) u (faceIndex N f) =
+      refTraces mode h s (read u) f
+
+theorem transfers_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
+    (u : Values ℝ (N * N)) (f : Face N) :
+    let g := grid h s
+    let t := topology s
+    let z := seam h s
+    let fs := inside g t z (FV.Periodic2D.advectionModel v) (selected g t z mode)
+      (FV.upwind (dotPair v)) u
+    fs[faceIndex N f] = refFlux mode h s (areaVector v) (read u) f
+
+theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
+    (u : Values ℝ (N * N)) (k : Cell N) :
+    let g := grid h s
+    let t := topology s
+    let z := seam h s
+    let M := FV.Periodic2D.advectionModel v
+    let fs := inside g t z M (selected g t z mode) (FV.upwind (dotPair v)) u
+    residual g t M fs (cellIndex N k) = refResidual mode h s (areaVector v) (read u) k
+```
+
+#### Burgers
+
+Here `M` and `F` in the signature are
+`FV.Periodic2D.burgersModel (α := ℝ)` and
+`FV.Periodic2D.burgersTransfer (α := ℝ)`.
+The zero comparisons retain arbitrary records and seam and quantify
+over every indexed topology of the same dimensions. The archive
+transport compares propositions pointwise in this additional parameter
+using the old comparisons at the same records and seam. Both
+reconstruction paths select the same traces for any such topology.
+
+```lean
+theorem flux_refines (a : Area ℝ) (l r : ℝ) :
+    FV.Instances.burgersDiagonalTransfer a l r = realFlux (areaVector a) l r
+
+theorem traces_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ)
+    (u : Values ℝ (N * N)) (f : Face N) :
+    let g := grid h s
+    let t := topology s
+    let z := seam h s
+    pair g t z M (selected g t z mode) u (faceIndex N f) =
+      refTraces mode h s (PeriodicMUSCL.read u) f
+
+theorem transfers_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ)
+    (u : Values ℝ (N * N)) (f : Face N) :
+    let g := grid h s
+    let t := topology s
+    let z := seam h s
+    let fs := inside g t z M (selected g t z mode) F u
+    fs[faceIndex N f] = refTransfer mode h s (PeriodicMUSCL.read u) f
+
+theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ)
+    (u : Values ℝ (N * N)) (k : Cell N) :
+    let g := grid h s
+    let t := topology s
+    let z := seam h s
+    let fs := inside g t z M (selected g t z mode) F u
+    residual g t M fs (cellIndex N k) = refResidual mode h s (PeriodicMUSCL.read u) k
+
+theorem tracesWith_zero (g : PeriodicMUSCL.Grid ℝ N)
+    (t : FV.Indexed2D.Topology ℝ (N * N) (2 * (N * N)) 0)
+    (z : Periodic.SeamData ℝ N) (u : Values ℝ (N * N)) :
+    (Vector.ofFn fun f => pair g t z M (withZero g t z) u f) =
+      Vector.ofFn fun f => pair g t z M (selected g t z .first) u f
+
+theorem transfersWith_zero (g : PeriodicMUSCL.Grid ℝ N)
+    (t : FV.Indexed2D.Topology ℝ (N * N) (2 * (N * N)) 0)
+    (z : Periodic.SeamData ℝ N) (u : Values ℝ (N * N)) :
+    inside g t z M (withZero g t z) F u = inside g t z M (selected g t z .first) F u
+
+theorem residualWith_zero (g : PeriodicMUSCL.Grid ℝ N)
+    (t : FV.Indexed2D.Topology ℝ (N * N) (2 * (N * N)) 0)
+    (z : Periodic.SeamData ℝ N) (u : Values ℝ (N * N)) :
+    residual g t M (inside g t z M (withZero g t z) F u) =
+      residual g t M (inside g t z M (selected g t z .first) F u)
+```
+
+#### Shared interior evaluation
+
+Add a single evaluation lemma in `Reconstruction2D`. This expresses
+what the existing shared reconstruction returns on each incidence.
+Its proof can unfold that module's private offset and reconstruction
+helper. The signed real proofs can use the lemma and `lift_scalar`
+without referencing private names.
+
+```lean
+theorem reconstruct_interior (g : Grid α N)
+    (t : Indexed2D.Topology α (N * N) (2 * (N * N)) 0)
+    (z : Mesh2D.Periodic.SeamData α N) (mode : Mode) (one : α)
+    (u : Fin (N * N) → α) (f : Fin (2 * (N * N))) (side : Bool) :
+    let i : Indexed2D.Incidence (2 * (N * N)) 0 := .inl (f, side)
+    let k := Indexed2D.incidentCell g i
+    let grad := rawGradient z u k
+    let o := if side then z.offsets[f].2 else z.offsets[f].1
+    reconstruct g t z mode one u k i = match mode with
+      | .first => u k
+      | .musclNone => u k + dotPair (scalePair one grad) o
+      | .musclBJ => u k + dotPair (scalePair (barthJespersen one z u k grad) grad) o
+```
+
+The transported names retain their modules
+`CFDLean.Exec.PeriodicMUSCLRefinement` and
+`CFDLean.Exec.PeriodicBurgersRefinement`. The MUSCL refinement adds an
+import of `CFDLean.Exec.FV.Periodic2DCompatibility` and can reuse its
+transitive `Reconstruction2D`, `Fixed2DCompatibility` and `Indexed2D`
+imports. The Burgers refinement already imports the MUSCL refinement.
+The compatibility and reconstruction modules depend on the periodic
+geometry, rates and model modules and have no imports from either
+refinement module. `Indexed2DRefinement` remains downstream of both.
+
 ## Executable crosswalk and pins
 
 - The retired definitions and the historical theorem types belong to the
@@ -84,11 +253,29 @@ checker dispatch functions remain active.
   and new conclusions under the same parameters and hypotheses.
 - For each ledger source, hash the full active successor and the full
   archived blob before projecting an older source pin, then apply the
-  existing rate and residual projections in chronological order from the
+  existing rate and residual projections in order from the
   latest migration to the earliest. Keep #309, #310, the signed U2 and
   MD ledgers and their archived controls reproducible. Restrict changes
   to projection and source pins affected by this tranche. An unset
   successor digest cannot authorize a substituted input.
+- Apply the new projection before `c3_pre_periodic_rate_retirement`
+  checks any #310 digest. In `check_c3_periodic_rate_sources`, pass the
+  projected compatibility source to `check_periodic_rate_statement`
+  and project the current bytes of both #310 fixtures before comparing
+  their digests. Continue with the #310 then #309 projections inside
+  `c3_pre_periodic_residual_retirement`. The result map lists the
+  overlapping files and pins the changed fixtures separately.
+  Verify the intermediate #309 live types against the compiled
+  `a20f06dc` archive for affected endpoint names. Keep the oldest
+  raw type for previous signed-ledger checks, and keep the live
+  compiled type separately for the new active catalog binding.
+- The map disposes of all 128 names reached by the exact baseline
+  declaration inventory. When the source parent stays with a
+  transported type or reworked proof, its generated descendants are
+  invalidated and may be regenerated as part of the new proof.
+  The absence rule applies to retired parents and all their
+  descendants. Resolve the legacy private `PeriodicMUSCL.noBoundary`
+  by user name and retain the separate private compatibility boundary.
 - Rational fixtures must evaluate the shared helpers and the existing
   kernel. Retain the expected rational literals and oracle outputs,
   including zero factors, fresh versus stale factors, constants, balance
