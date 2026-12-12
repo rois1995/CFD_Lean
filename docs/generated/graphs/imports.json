@@ -10364,6 +10364,13 @@
     },
     {
       "source": "benchmarks.C3GenericFV1DArchiveIdentity",
+      "target": "CFDLean.Exec.FV.SpatialCompatibility",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.C3GenericFV1DArchiveIdentity",
       "target": "CFDLean.Exec.FV1DRefinement",
       "kind": "import",
       "source_layer": "Benchmarks",
@@ -10372,6 +10379,13 @@
     {
       "source": "benchmarks.C3GenericFV1DArchiveIdentity",
       "target": "CFDLean.Exec.FV1DUnifiedSSP",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.C3GenericFV1DArchiveIdentity",
+      "target": "CFDLean.Exec.UnifiedBurgersRefinement",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

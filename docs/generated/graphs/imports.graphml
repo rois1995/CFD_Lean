@@ -7849,12 +7849,22 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Library</data>
     </edge>
+    <edge source="benchmarks.C3GenericFV1DArchiveIdentity" target="CFDLean.Exec.FV.SpatialCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="benchmarks.C3GenericFV1DArchiveIdentity" target="CFDLean.Exec.FV1DRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.C3GenericFV1DArchiveIdentity" target="CFDLean.Exec.FV1DUnifiedSSP">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3GenericFV1DArchiveIdentity" target="CFDLean.Exec.UnifiedBurgersRefinement">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>
