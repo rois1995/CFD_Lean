@@ -5554,19 +5554,6 @@
       "source": "specifications/Burgers-B4-results.json B4-S; references/Burgers-B4.md"
     },
     {
-      "name": "CFDLean.Exec.eulerStepArray_size",
-      "id": "E0-K",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The kernel Euler step returns an array of the same size.",
-      "source": "specifications/Burgers-E0-results.json E0-K; references/Burgers-E0.md"
-    },
-    {
       "name": "CFDLean.Exec.axpby_size",
       "id": "E0-K",
       "milestone": "E0",
@@ -5577,19 +5564,6 @@
         "FVM"
       ],
       "summary": "The kernel linear combination returns an array of the smaller of the two sizes.",
-      "source": "specifications/Burgers-E0-results.json E0-K; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.ssprk3StepArray_size",
-      "id": "E0-K",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The kernel SSPRK3 step returns an array of the same size.",
       "source": "specifications/Burgers-E0-results.json E0-K; references/Burgers-E0.md"
     },
     {
@@ -5632,19 +5606,6 @@
       "source": "specifications/Burgers-E0-results.json E0-R; references/Burgers-E0.md"
     },
     {
-      "name": "CFDLean.Exec.eulerStepArray_refines",
-      "id": "E0-S",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "If an array represents u, the kernel Euler step of the array represents the Rusanov Forward Euler step of u on the periodic grid Fin n.",
-      "source": "specifications/Burgers-E0-results.json E0-S; references/Burgers-E0.md"
-    },
-    {
       "name": "CFDLean.Exec.axpby_refines",
       "id": "E0-S",
       "milestone": "E0",
@@ -5655,32 +5616,6 @@
         "FVM"
       ],
       "summary": "The kernel linear combination of two arrays represents the pointwise linear combination of the two cell functions.",
-      "source": "specifications/Burgers-E0-results.json E0-S; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.ssprk2StepArray_refines",
-      "id": "E0-S",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The kernel SSPRK2 step represents the Rusanov SSPRK2 step.",
-      "source": "specifications/Burgers-E0-results.json E0-S; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.ssprk3StepArray_refines",
-      "id": "E0-S",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The kernel SSPRK3 step represents the Rusanov SSPRK3 step.",
       "source": "specifications/Burgers-E0-results.json E0-S; references/Burgers-E0.md"
     },
     {
@@ -5721,84 +5656,6 @@
       ],
       "summary": "The kernel total-variation diagnostic of an array that represents u is the periodic total variation of u.",
       "source": "specifications/Burgers-E0-results.json E0-D; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.run_eulerStepArray_bounds",
-      "id": "E0-T",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "With real arithmetic, dx > 0, dt ≥ 0 and 2 · dt · max(|m|, |M|) ≤ dx, every entry stays in [m, M] after k kernel Euler steps.",
-      "source": "specifications/Burgers-E0-results.json E0-T; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.run_ssprk3StepArray_bounds",
-      "id": "E0-T",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The same bounds result after k kernel SSPRK3 steps.",
-      "source": "specifications/Burgers-E0-results.json E0-T; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.run_eulerStepArray_sum",
-      "id": "E0-T",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "With real arithmetic and dx ≠ 0, k kernel Euler steps keep the sum of the entries.",
-      "source": "specifications/Burgers-E0-results.json E0-T; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.run_ssprk3StepArray_sum",
-      "id": "E0-T",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "With real arithmetic and dx ≠ 0, k kernel SSPRK3 steps keep the sum of the entries.",
-      "source": "specifications/Burgers-E0-results.json E0-T; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.run_eulerStepArray_totalVariation_le",
-      "id": "E0-T",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Under the hypotheses of the bounds result, k kernel Euler steps do not increase the total variation of the entries.",
-      "source": "specifications/Burgers-E0-results.json E0-T; references/Burgers-E0.md"
-    },
-    {
-      "name": "CFDLean.Exec.run_ssprk3StepArray_totalVariation_le",
-      "id": "E0-T",
-      "milestone": "E0",
-      "module": "CFDLean.Exec.Refinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "Under the hypotheses of the bounds result, k kernel SSPRK3 steps do not increase the total variation of the entries.",
-      "source": "specifications/Burgers-E0-results.json E0-T; references/Burgers-E0.md"
     },
     {
       "name": "CFDLean.Exec.instScalarReal_standard",
@@ -7206,19 +7063,6 @@
       ],
       "summary": "The local old-state CFL bound preserves strict M1 admissibility for one periodic Euler update.",
       "source": "references/FVP.md"
-    },
-    {
-      "name": "CFDLean.Exec.FV1D.burgers_refines",
-      "id": "FVA-B",
-      "milestone": "FVA",
-      "module": "CFDLean.Exec.FV1DRefinement",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared real Burgers array step equals the assembled B0 and existing E0 updates.",
-      "source": "references/FVA.md"
     },
     {
       "name": "CFDLean.Exec.FV1D.euler_refines",
@@ -9975,19 +9819,6 @@
         "FVM"
       ],
       "summary": "The selected faces are admissible at an admissible Euler SSPRK3 FE input.",
-      "source": "specifications/FV1D-unified-results.json"
-    },
-    {
-      "name": "CFDLean.Exec.FV1D.burgersStep_dispatch",
-      "id": "U-I",
-      "milestone": "FV1D-U",
-      "module": "CFDLean.Exec.FV1DUnifiedSSP",
-      "status": "accepted",
-      "layer": "Execution",
-      "methods": [
-        "FVM"
-      ],
-      "summary": "The shared selectors dispatch Burgers to the frozen array kernels.",
       "source": "specifications/FV1D-unified-results.json"
     },
     {
@@ -13083,6 +12914,84 @@
       ],
       "summary": "Every supported time schedule for uniform first-order Burgers refines its exact-real periodic Rusanov evolution.",
       "source": "specifications/CONTRACTS-C3-uniform-first-order-results.json C3-UNIFORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable",
+      "id": "C3-UNIFORM",
+      "milestone": "C3",
+      "module": "CFDLean.Verification.ContractsBurgersUniform",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "At each prefix, the shared Burgers schedule preserves the initial cell bounds and does not increase total variation under the proved CFL restriction.",
+      "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json C3-UNIFORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_sum",
+      "id": "C3-UNIFORM",
+      "milestone": "C3",
+      "module": "CFDLean.Verification.ContractsBurgersUniform",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Repeated shared uniform Burgers steps preserve the cell sum with a nonzero cell width.",
+      "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json C3-UNIFORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_size",
+      "id": "C3-UNIFORM",
+      "milestone": "C3",
+      "module": "CFDLean.Verification.ContractsBurgersUniform",
+      "status": "candidate",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The shared uniform Burgers schedule preserves the number of cells.",
+      "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json C3-UNIFORM"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.burgersStep_shared_dispatch",
+      "id": "U-I",
+      "milestone": "FV1D-U",
+      "module": "CFDLean.Verification.BurgersE0SharedVerify",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Uniform Burgers selectors dispatch exactly to the selected shared schedule.",
+      "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json U-I"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.burgers_stepArray_eq_shared",
+      "id": "FVA-B",
+      "milestone": "FVA",
+      "module": "CFDLean.Exec.FV1DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real one-dimensional Burgers array step equals the shared uniform Burgers schedule step.",
+      "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json FVA-B"
+    },
+    {
+      "name": "CFDLean.Exec.FV1D.burgers_stepArray_refines",
+      "id": "FVA-B",
+      "milestone": "FVA",
+      "module": "CFDLean.Exec.FV1DRefinement",
+      "status": "accepted",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The real one-dimensional Burgers array step returns the samples of the periodic Rusanov step.",
+      "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json FVA-B"
     }
   ]
 }

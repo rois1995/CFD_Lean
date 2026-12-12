@@ -141,10 +141,6 @@ theorem halfCFL_mem {n : ℕ} [NeZero n] (method : Method) {dx dt A : ℚ}
   · exact mem _ hu
   · exact SSP.ssprk3_mem _ _ (convex_Icc _ _) mem u hu
 
-theorem eulerStepArray_rat_eqGeneric (dx dt : ℚ) (u : Array ℚ) :
-    eulerStepArray dx dt u = FV1D.Compatibility.uniformBurgersFirstOrder dx dt u :=
-  FV1D.Compatibility.eulerStepArray_eqGeneric dx dt u
-
 theorem sharedRatEuler_eq {n : ℕ} (dx dt : ℚ) (u : Fin n → ℚ) :
     sharedRatEuler dx dt u = ratEuler dx dt u :=
   rfl

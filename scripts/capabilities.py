@@ -7,7 +7,8 @@ from pathlib import Path
 
 from verify import (
     CATALOG, CATALOG_STATUS, C3_ARCHIVE_RESULTS, C3_E1_ARCHIVE_BINDINGS, C3_E1IB_ARCHIVE_BINDINGS, C3_E1M_ARCHIVE_BINDINGS,
-    C3_PERIODIC_STAGE_DISPOSITIONS, catalog_index, m1_accepted_theorems,
+    C3_PERIODIC_STAGE_DISPOSITIONS, C3_UNIFORM_ARCHIVE_BINDINGS, c3_uniform_successor_result,
+    catalog_index, m1_accepted_theorems,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -122,6 +123,17 @@ def load(root=ROOT):
                 raise ValueError(f"Unknown or duplicate archived theorem: {result_id} / {name}")
             del result_maps[result_id][name]
             archived.add(name)
+    uniform_archive = root / C3_UNIFORM_ARCHIVE_BINDINGS
+    if uniform_archive.is_file():
+        for binding in read_json(uniform_archive)["bindings"]:
+            result_id, name = binding["id"], binding["original"]["declaration"]
+            if name in archived or name not in result_maps[result_id]:
+                raise ValueError(f"Unknown or duplicate archived theorem: {result_id} / {name}")
+            del result_maps[result_id][name]
+            archived.add(name)
+            _, successor_result = c3_uniform_successor_result(binding)
+            for successor in binding["successors"]:
+                result_maps[successor_result].setdefault(successor["declaration"], C3_UNIFORM_ARCHIVE_BINDINGS)
     m1 = m1_accepted_theorems((root / "Integrity.lean").read_text(encoding="utf-8"))
     by_milestone, by_result = defaultdict(list), defaultdict(list)
     seen = set()

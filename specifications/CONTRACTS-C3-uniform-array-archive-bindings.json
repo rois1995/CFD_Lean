@@ -649,6 +649,15 @@
   },
   "crosswalk": {
     "source": "benchmarks/C3UniformArrayArchiveCrosswalk.lean",
-    "sha256": "7b2949f0678c226bc27ae919533c2f2ebb4a650ca38e91ffe7623c0fa9ff227f"
+    "sha256": "7b2949f0678c226bc27ae919533c2f2ebb4a650ca38e91ffe7623c0fa9ff227f",
+    "qualification": {
+      "head": "44fe4e34607a40cb789405d46810f27e969dded6",
+      "tree": "4b5856781d431446cb3110b4c1e7304050909e54",
+      "run_id": 48918861855,
+      "run_attempt": 1,
+      "job_id": 150452687897,
+      "job_log_sha256": "bb575c1f603343e09f329199df42d1be7a957fc161e3dc17bb30c4a8639972b0",
+      "declarations_sha256": "168dd80f59cc156fb9f3891e5ded3ff353fa131dff5dcfc80ee655c227177215"
+    }
   }
 }

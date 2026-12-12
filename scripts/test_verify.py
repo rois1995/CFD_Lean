@@ -647,7 +647,10 @@ class CatalogTests(unittest.TestCase):
         verify.check_c3_archive_bindings({"combined": expected}, rows)
         verify.retire_c3_periodic_catalog_entries({"combined": expected})
         verify.check_c3_burgers_e1_archive_bindings({"combined": expected}, rows)
-        expected.update(verify.c3_uniform_refinement_index(rows))
+        c3_uniform = verify.c3_uniform_refinement_index(rows)
+        verify.retire_c3_uniform_catalog_entries(
+            {"combined": expected, "C3-uniform": c3_uniform}, verify.read_c3_uniform_archive_bindings())
+        expected.update(c3_uniform)
         self.assertEqual(verify.check_catalog(catalog, expected, rows), len(expected))
         verify.check_catalog_readme(catalog, (root / verify.CATALOG_README).read_text(encoding="utf-8"),
                                     verify.load_catalog_renderer())

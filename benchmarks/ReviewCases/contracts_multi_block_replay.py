@@ -21,7 +21,7 @@ def check(executable, revision):
     saved = result["replay"]
     reports = result["results"]
     require(result["exact_real"]["disposition"] == "conditional", "combined exact-real dispatch")
-    require("CFDLean.Exec.FV1D.burgersStep_dispatch"
+    require("CFDLean.Exec.FV1D.burgersStep_shared_dispatch"
             in {claim["declaration"] for claim in result["exact_real"]["statements"]},
             "combined exact-real witness")
     require(saved["reconstruction"] == "muscl" and saved["selected_limiter"] == "vanleer"

@@ -148,12 +148,6 @@ axiom outside `propext`, `Classical.choice` and `Quot.sound` (`check_audit.py`).
 #print axioms Float.Model.UnpackedFloat.unpackMantissa_packComponents
 
 -- FP2-LOCAL theorem types and transitive axiom dependencies
-#check @CFDLeanFP.BurgersFE.local_words
-#print axioms CFDLeanFP.BurgersFE.local_words
-#check @CFDLeanFP.BurgersFE.local_finite
-#print axioms CFDLeanFP.BurgersFE.local_finite
-#check @CFDLeanFP.BurgersFE.local_defect
-#print axioms CFDLeanFP.BurgersFE.local_defect
 
 -- C3 replacement statements over the shared kernel
 #check @CFDLeanFP.BurgersFE.shared_fe_reference

@@ -953,13 +953,6 @@
       "path": "CFDLean/Exec/FixedMeshRefinement.lean"
     },
     {
-      "id": "CFDLean.Exec.Kernel",
-      "label": "CFDLean.Exec.Kernel",
-      "module": "CFDLean.Exec.Kernel",
-      "layer": "Exec",
-      "path": "CFDLean/Exec/Kernel.lean"
-    },
-    {
       "id": "CFDLean.Exec.LimiterKernel",
       "label": "CFDLean.Exec.LimiterKernel",
       "module": "CFDLean.Exec.LimiterKernel",
@@ -2227,13 +2220,6 @@
       "path": "CFDLean/Verification/BurgersB4Verify.lean"
     },
     {
-      "id": "CFDLean.Verification.BurgersE0Challenge",
-      "label": "CFDLean.Verification.BurgersE0Challenge",
-      "module": "CFDLean.Verification.BurgersE0Challenge",
-      "layer": "Verification",
-      "path": "CFDLean/Verification/BurgersE0Challenge.lean"
-    },
-    {
       "id": "CFDLean.Verification.BurgersE0SharedChallenge",
       "label": "CFDLean.Verification.BurgersE0SharedChallenge",
       "module": "CFDLean.Verification.BurgersE0SharedChallenge",
@@ -2246,13 +2232,6 @@
       "module": "CFDLean.Verification.BurgersE0SharedVerify",
       "layer": "Verification",
       "path": "CFDLean/Verification/BurgersE0SharedVerify.lean"
-    },
-    {
-      "id": "CFDLean.Verification.BurgersE0Verify",
-      "label": "CFDLean.Verification.BurgersE0Verify",
-      "module": "CFDLean.Verification.BurgersE0Verify",
-      "layer": "Verification",
-      "path": "CFDLean/Verification/BurgersE0Verify.lean"
     },
     {
       "id": "CFDLean.Verification.BurgersE0bChallenge",
@@ -2598,13 +2577,6 @@
       "path": "Challenges/BurgersB4.lean"
     },
     {
-      "id": "Challenges.BurgersE0",
-      "label": "Challenges.BurgersE0",
-      "module": "Challenges.BurgersE0",
-      "layer": "Verification",
-      "path": "Challenges/BurgersE0.lean"
-    },
-    {
       "id": "Challenges.BurgersE0Shared",
       "label": "Challenges.BurgersE0Shared",
       "module": "Challenges.BurgersE0Shared",
@@ -2724,13 +2696,6 @@
       "path": "StatementChecks.lean"
     },
     {
-      "id": "benchmarks.C3UniformArrayArchiveCrosswalk",
-      "label": "benchmarks.C3UniformArrayArchiveCrosswalk",
-      "module": "benchmarks.C3UniformArrayArchiveCrosswalk",
-      "layer": "Benchmarks",
-      "path": "benchmarks/C3UniformArrayArchiveCrosswalk.lean"
-    },
-    {
       "id": "benchmarks.E1DirectIntervalLimiterReplay",
       "label": "benchmarks.E1DirectIntervalLimiterReplay",
       "module": "benchmarks.E1DirectIntervalLimiterReplay",
@@ -2757,13 +2722,6 @@
       "module": "benchmarks.E1IntervalLimiterReplay",
       "layer": "Benchmarks",
       "path": "benchmarks/E1IntervalLimiterReplay.lean"
-    },
-    {
-      "id": "benchmarks.E1PropagationReplay",
-      "label": "benchmarks.E1PropagationReplay",
-      "module": "benchmarks.E1PropagationReplay",
-      "layer": "Benchmarks",
-      "path": "benchmarks/E1PropagationReplay.lean"
     },
     {
       "id": "benchmarks.E1SSPRK3Replay",
@@ -2834,13 +2792,6 @@
       "module": "benchmarks.E1SharedWBReplay",
       "layer": "Benchmarks",
       "path": "benchmarks/E1SharedWBReplay.lean"
-    },
-    {
-      "id": "benchmarks.E1TrajectoryReplay",
-      "label": "benchmarks.E1TrajectoryReplay",
-      "module": "benchmarks.E1TrajectoryReplay",
-      "layer": "Benchmarks",
-      "path": "benchmarks/E1TrajectoryReplay.lean"
     },
     {
       "id": "benchmarks.E1WBReplay",
@@ -4799,13 +4750,6 @@
     },
     {
       "source": "CFDLean.Exec.FV1DUnifiedSSP",
-      "target": "CFDLean.Exec.Kernel",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean.Exec.FV1DUnifiedSSP",
       "target": "CFDLean.Exec.UnifiedMUSCL",
       "kind": "import",
       "source_layer": "Exec",
@@ -4859,13 +4803,6 @@
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Schemes"
-    },
-    {
-      "source": "CFDLean.Exec.Kernel",
-      "target": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
-      "kind": "import",
-      "source_layer": "Exec",
-      "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Exec.LimiterKernel",
@@ -5128,7 +5065,7 @@
     },
     {
       "source": "CFDLean.Exec.RealScalar",
-      "target": "CFDLean.Exec.Kernel",
+      "target": "CFDLean.Exec.Arithmetic",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -7647,20 +7584,6 @@
       "target_layer": "Verification"
     },
     {
-      "source": "CFDLean.Verification.BurgersE0Challenge",
-      "target": "CFDLean.Exec.Kernel",
-      "kind": "import",
-      "source_layer": "Verification",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean.Verification.BurgersE0Challenge",
-      "target": "CFDLean.Exec.RealScalar",
-      "kind": "import",
-      "source_layer": "Verification",
-      "target_layer": "Exec"
-    },
-    {
       "source": "CFDLean.Verification.BurgersE0SharedChallenge",
       "target": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
       "kind": "import",
@@ -7696,22 +7619,8 @@
       "target_layer": "Verification"
     },
     {
-      "source": "CFDLean.Verification.BurgersE0Verify",
-      "target": "CFDLean.Exec.Refinement",
-      "kind": "import",
-      "source_layer": "Verification",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean.Verification.BurgersE0Verify",
-      "target": "CFDLean.Verification.BurgersE0Challenge",
-      "kind": "import",
-      "source_layer": "Verification",
-      "target_layer": "Verification"
-    },
-    {
       "source": "CFDLean.Verification.BurgersE0bChallenge",
-      "target": "CFDLean.Exec.Kernel",
+      "target": "CFDLean.Exec.Arithmetic",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
@@ -7746,7 +7655,7 @@
     },
     {
       "source": "CFDLean.Verification.BurgersE0cChallenge",
-      "target": "CFDLean.Exec.Kernel",
+      "target": "CFDLean.Exec.Arithmetic",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
@@ -7802,7 +7711,7 @@
     },
     {
       "source": "CFDLean.Verification.ContractsAPriori",
-      "target": "CFDLean.Exec.Kernel",
+      "target": "CFDLean.Exec.FV.Instances.BurgersPeriodic",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
@@ -8026,14 +7935,14 @@
     },
     {
       "source": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
-      "target": "CFDLean.Exec.FV1D",
+      "target": "CFDLean.Exec.Arithmetic",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
     },
     {
       "source": "CFDLean.Verification.FV1DNonuniformArrayChallenge",
-      "target": "CFDLean.Exec.Kernel",
+      "target": "CFDLean.Exec.FV1D",
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Exec"
@@ -9076,13 +8985,6 @@
     },
     {
       "source": "CFDLean",
-      "target": "CFDLean.Exec.Kernel",
-      "kind": "import",
-      "source_layer": "Library",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean",
       "target": "CFDLean.Exec.LimiterKernel",
       "kind": "import",
       "source_layer": "Library",
@@ -9796,13 +9698,6 @@
       "target_layer": "Verification"
     },
     {
-      "source": "Challenges.BurgersE0",
-      "target": "CFDLean.Verification.BurgersE0Challenge",
-      "kind": "import",
-      "source_layer": "Verification",
-      "target_layer": "Verification"
-    },
-    {
       "source": "Challenges.BurgersE0Shared",
       "target": "CFDLean.Verification.BurgersE0SharedChallenge",
       "kind": "import",
@@ -10245,13 +10140,6 @@
     },
     {
       "source": "KernelAudit",
-      "target": "CFDLean.Verification.BurgersE0Verify",
-      "kind": "import",
-      "source_layer": "Verification",
-      "target_layer": "Verification"
-    },
-    {
-      "source": "KernelAudit",
       "target": "CFDLean.Verification.BurgersE0bVerify",
       "kind": "import",
       "source_layer": "Verification",
@@ -10461,62 +10349,6 @@
       "target_layer": "Library"
     },
     {
-      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
-      "target": "CFDLean.Exec.FV1DRefinement",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
-      "target": "CFDLean.Exec.FV1DUnifiedSSP",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
-      "target": "CFDLean.Exec.Refinement",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
-      "target": "CFDLean.Verification.BurgersE0Challenge",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Verification"
-    },
-    {
-      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
-      "target": "CFDLean.Verification.BurgersE0SharedChallenge",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Verification"
-    },
-    {
-      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
-      "target": "CFDLean.Verification.BurgersE0SharedVerify",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Verification"
-    },
-    {
-      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
-      "target": "CFDLean.Verification.BurgersE0Verify",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Verification"
-    },
-    {
-      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
-      "target": "CFDLean.Verification.ContractsBurgersUniform",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Verification"
-    },
-    {
       "source": "benchmarks.E1DirectIntervalLimiterReplay",
       "target": "CFDLean.Exec.E1.SharedIntervalLimiter",
       "kind": "import",
@@ -10554,13 +10386,6 @@
     {
       "source": "benchmarks.E1IntervalLimiterReplay",
       "target": "CFDLean.Exec.E1.Limiter",
-      "kind": "import",
-      "source_layer": "Benchmarks",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "benchmarks.E1PropagationReplay",
-      "target": "CFDLean.Exec.E1.PropagationChecker",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

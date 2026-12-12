@@ -132,8 +132,27 @@ obligations using the same operations and mathematical expressions. The
 six step and prefix obligations stay in that comparator. Run the signed
 ten-obligation comparator from the archived checkout. The named archive
 crosswalk retrieves each original type from its declaration and derives it
-from the shared successor. Its six proposition equalities also preserve
-the independent E0 challenge boundary.
+from the shared successor. Its ten proposition equalities preserve the
+independent E0 challenge boundary.
+
+Use the `archive_revision` in the ledger for the signed E0 and original FP2
+comparators and the native E1 trajectory and propagation controls. Use the
+separate proof revision for the crosswalk. That commit contains the original
+declarations and their replacements, so Lean can check the original types
+directly. Both checkouts use their own pinned Lean and dependency manifests.
+
+To reproduce the crosswalk, check out
+`44fe4e34607a40cb789405d46810f27e969dded6` and run
+
+```sh
+lake build --wfail CFDLean.Exec.FV1DRefinement CFDLean.Verification.BurgersE0Verify CFDLean.Verification.BurgersE0SharedVerify
+lake env lean -DwarningAsError=true benchmarks/C3UniformArrayArchiveCrosswalk.lean
+```
+
+On the signed archive checkout, build the original E0 bridge and run
+`lake comparator --paranoid --config Challenges/BurgersE0.comparator.json`
+with the sandbox configuration from its pinned comparator workflow.
+The active tree runs the shared E0 comparator under the same kernel policy. [Hosted crosswalk and comparator run](https://github.com/rois1995/CFD_Lean/actions/runs/48918861855).
 
 Keep the E0b and E0c comparator obligations and rerun both comparators on
 the active tree. Their archived baseline is recorded in the ledger. The

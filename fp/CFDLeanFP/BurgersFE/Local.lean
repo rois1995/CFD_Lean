@@ -1,6 +1,6 @@
 import CFDLean.Exec.FV.Contracts.APriori
 import CFDLean.Exec.FV.Contracts.DyadicEvidence
-import CFDLean.Exec.Kernel
+import CFDLean.Exec.Arithmetic
 import CFDLeanFP.BurgersFE.Trace
 import CFDLeanFP.Binary64.Overflow
 import CFDLeanFP.Binary64.StandardModel
@@ -360,51 +360,6 @@ theorem shared_local_defect {n : Nat} {initial : Fin n → Float} {q : Fin n →
   rw [dispatch, Array.getElem?_eq_getElem (by simp [old, i.isLt]),
     Array.getElem?_eq_getElem (by simp [exactState, i.isLt])]
   exact ⟨v, _, h, rfl, err⟩
-
-/-- Compatibility statement for the archived FP2 local word comparison. -/
-theorem local_words {n : Nat} (width dt : Float) (initial : Fin n → Float) :
-    let old := Array.ofFn initial
-    let tracked := Array.ofFn fun i => Seen.input (initial i)
-    let indexed {α : Type} [Scalar α] (dx t : α) (a : Array α) :=
-      FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin a.size => dx) 0 legacyBurgers
-        (FV.scalarComponents α) FV.firstOrder (fun i => #[i]) Scalar.half 0 t (fun i => a[i])
-    (eulerStepArray (Seen.input width) (Seen.input dt) tracked).map Seen.word = eulerStepArray width dt old ∧
-      (indexed (Seen.input width) (Seen.input dt) tracked).map Seen.word = indexed width dt old := by
-  exact shared_local_words width dt initial
-
-/-- Compatibility statement for the archived FP2 finite-flag comparison. -/
-theorem local_finite {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}
-    {width dt : Float} {d t B T : ℚ} (decoded : ∀ i, E1.value (initial i) = some (q i))
-    (bounds : ∀ i, |q i| ≤ B) (w : E1.value width = some d) (time : E1.value dt = some t)
-    (mt : |t| ≤ T) (positive : 0 < d) (safe : (forwardEuler B d T).peak ≤ maxFinite) :
-    let old := Array.ofFn fun i => Seen.input (initial i)
-    let fe := eulerStepArray (Seen.input width) (Seen.input dt) old
-    let indexed := FV.Periodic1D.advanceIndexedArray .uniformBurgers (fun _ : Fin old.size => Seen.input width)
-      0 legacyBurgers (FV.scalarComponents Seen) FV.firstOrder (fun i => #[i]) Scalar.half 0 (Seen.input dt)
-      (fun i => old[i])
-    ∀ i : Fin n, (fe[i.val]?.map Seen.finite) = some true ∧ (indexed[i.val]?.map Seen.finite) = some true := by
-  exact shared_local_finite decoded bounds w time mt positive safe
-
-/-- Compatibility statement for the archived FP2 exact reference. -/
-theorem local_defect {n : Nat} {initial : Fin n → Float} {q : Fin n → ℚ}
-    {width dt : Float} {d t B T : ℚ} (decoded : ∀ i, E1.value (initial i) = some (q i))
-    (bounds : ∀ i, |q i| ≤ B) (w : E1.value width = some d) (time : E1.value dt = some t)
-    (mt : |t| ≤ T) (positive : 0 < d) (safe : (forwardEuler B d T).peak ≤ maxFinite) :
-    let old := Array.ofFn initial
-    let physics := FV1DDriver.burgersPhysics .firstOrder (.uniform width) old.size
-    let observed : Array Float := FV1DDriver.observedStep (M := Id) FV1D.TimeIntegrator.forwardEuler (fun _ _ => ())
-      (physics.fe dt) physics.blend old
-    let exactState := FV1D.burgersStep .firstOrder .forwardEuler (.uniform (d : ℝ)) (t : ℝ)
-      (Array.ofFn fun i => (q i : ℝ))
-    ∀ i : Fin n, ∃ word : ℚ, ∃ ideal : ℝ, observed[i.val]?.bind E1.value = some word ∧
-      exactState[i.val]? = some ideal ∧ |(word : ℝ) - ideal| ≤ ((forwardEuler B d T).error : ℝ) := by
-  intro old physics observed exactState i
-  have reference : exactState = uniformBurgersFirstOrder (d : ℝ) (t : ℝ)
-      (Array.ofFn fun i => (q i : ℝ)) :=
-    (firstOrder_real_dispatch .forwardEuler d t _).symm
-  rw [reference]
-  exact shared_local_defect decoded bounds w time mt positive safe i
-
 
 /-- A priori rounding bound for two binary64 products followed by their sum. -/
 def blendBound (amplitude a b : ℚ) : Bound :=

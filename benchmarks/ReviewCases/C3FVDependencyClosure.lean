@@ -43,15 +43,13 @@ example {α : Type} [Scalar α] :
     (FV1D.Compatibility.legacyBurgers : FV.Model α α α) =
       FV1D.Compatibility.unitModel FV1D.burgers 0 (fun _ => true) := rfl
 
-open CFDLean.Exec in
--- Keep the compiled-model equality available here until the legacy array bodies are archived.
+open CFDLean.Exec FV1D.Compatibility in
+/-- Each observed stage uses the public shared spatial operator. -/
 example (m : E1.Interval.Method) (dx dt : Float) (u : Array Float) :
     E1.Restart.nativeStages m dx dt u = match m with
-      | .forwardEuler => #[eulerStepArray dx dt u]
-      | .ssprk3 => (FV.ssprk3Slots (0 : Float) (eulerStepArray dx dt) axpby u).toArray := by
-  have step_eq : E1.Interval.Method.sharedStep .forwardEuler dx dt = eulerStepArray dx dt :=
-    funext (fun u => (FV1D.Compatibility.eulerStepArray_eqGeneric dx dt u).symm)
-  cases m <;> simp only [E1.Restart.nativeStages, step_eq]
+      | .forwardEuler => #[uniformBurgersFirstOrder dx dt u]
+      | .ssprk3 => (FV.ssprk3Slots (0 : Float) (uniformBurgersFirstOrder dx dt) axpby u).toArray := by
+  cases m <;> rfl
 
 open CFDLean.Exec FV1D.Compatibility in
 /-- The shared FE update agrees with the exact archived modulo-index expression for every scalar. -/
@@ -75,16 +73,6 @@ example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
     uniformBurgersSchedule .ssprk3 dx dt u =
       axpby Scalar.third u Scalar.twoThirds (fe (axpby Scalar.threeQuarters u Scalar.quarter (fe (fe u)))) :=
   ⟨rfl, rfl⟩
-
-open CFDLean.Exec FV1D.Compatibility in
-/-- The public uniform dispatch preserves all three previous dimension-one step formulas. -/
-example {α : Type} [Scalar α] (dx dt : α) (u : Array α) :
-    uniformBurgersSchedule .forwardEuler dx dt u = eulerStepArray dx dt u ∧
-      uniformBurgersSchedule .ssprk2 dx dt u = ssprk2StepArray dx dt u ∧
-      uniformBurgersSchedule .ssprk3 dx dt u = ssprk3StepArray dx dt u := by
-  have sameFE := funext (eulerStepArray_eqGeneric dx dt)
-  simp only [uniformBurgersSchedule, runLegacySchedule_ssprk2, runLegacySchedule_ssprk3, ← sameFE]
-  exact ⟨rfl, rfl, rfl⟩
 
 run_cmd do
   let env ← getEnv
@@ -277,7 +265,9 @@ run_cmd
 
 run_cmd do
   let env ← getEnv
-  for name in [`CFDLean.Exec.E1.Interval.Method.step,
+  for name in [`CFDLean.Exec.eulerStepArray, `CFDLean.Exec.ssprk2StepArray,
+      `CFDLean.Exec.ssprk3StepArray, `CFDLean.Exec.FV1D.burgersStep_dispatch,
+      `CFDLean.Exec.FV1D.burgers_refines, `CFDLean.Exec.E1.Interval.Method.step,
       `CFDLean.Exec.E1.Interval.euler_encloses,
       `CFDLean.Exec.E1.Interval.ssprk3_encloses,
       `CFDLean.Exec.E1.Interval.checkBurgers,
