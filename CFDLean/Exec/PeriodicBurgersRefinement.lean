@@ -151,7 +151,7 @@ theorem residualWith_zero (mesh : PeriodicMUSCL.Grid ℝ N) (seam : Periodic.Sea
     scatter mesh (transfersWith mesh seam (Vector.replicate (N * N) 0) u) (Vector.ofFn Fin.elim0) =
       @Mesh2D.scatter ℝ ℝ _ _ 0 mesh Scalar.toZero Scalar.toAdd Scalar.toSub
         (transfers .first 1 mesh seam u) (Vector.ofFn Fin.elim0) := by
-  rw [transfersWith_zero] <;> rfl
+  simp only [transfersWith_zero]
 
 section Relabel
 

@@ -250,7 +250,8 @@ theorem advance_eqGeneric (model : Model α (Area α) α)
     (stageTraces grid topology seam model reconstruction u) noBoundary with
   | mk inside outside =>
     change Fixed2D.advanceFromTransfers grid topology model one dt u inside outside = _
-    rw [Fixed2D.advance_eqGeneric grid topology model hZero hAdd hSub, emptyBoundary outside] <;> rfl
+    rw [Fixed2D.advance_eqGeneric grid topology model hZero hAdd hSub, emptyBoundary outside]
+    rfl
 
 variable [LE α] [DecidableLE α]
 
@@ -283,7 +284,8 @@ theorem burgersAdvance_eqGeneric (mode : Mode) (one dt : α) (u : Values α (N *
         (@Mesh2D.scatter α α _ _ 0 grid Scalar.toZero Scalar.toAdd Scalar.toSub
           (Mesh2D.PeriodicBurgers.transfers mode one grid seam u) (Vector.ofFn Fin.elim0)) := by
   rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
-    transfers_eqGeneric grid topology seam _ rfl rfl] <;> rfl
+    transfers_eqGeneric grid topology seam _ rfl rfl]
+  rfl
 
 omit [LT α] [DecidableLT α] [LE α] [DecidableLE α] in
 theorem burgersTransfersWith_eqGeneric (factors u : Values α (N * N)) :
@@ -311,7 +313,8 @@ theorem burgersAdvanceWith_eqGeneric (one dt : α) (factors u : Values α (N * N
         (@Mesh2D.scatter α α _ _ 0 grid Scalar.toZero Scalar.toAdd Scalar.toSub
           (Mesh2D.PeriodicBurgers.transfersWith grid seam factors u) (Vector.ofFn Fin.elim0)) := by
   rw [advance_eqGeneric grid topology seam _ rfl rfl rfl,
-    burgersTransfersWith_eqGeneric grid topology seam] <;> rfl
+    burgersTransfersWith_eqGeneric grid topology seam]
+  rfl
 
 /-- Materialize the shared linear combination at the indexed cells. -/
 def blendVectors (model : Model α (Area α) α) (a : α) (u : Values α (N * N))

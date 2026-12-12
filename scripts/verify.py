@@ -1572,6 +1572,12 @@ C3_PERIODIC_FE_SOURCES = {
     "CFDLean/Exec/PeriodicMUSCL.lean":
         "0947ed627f8f57d7bb609744f13dbbbed82bca6ec0952be21bd63d7b6eeb2689",
 }
+C3_PERIODIC_RESIDUAL_BASE = "1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9"
+C3_PERIODIC_RESIDUAL_FREEZE = "34fcf839a4e5e70018e0bdbba10406a0d55d8a1b"
+C3_PERIODIC_RESIDUAL_LEDGER = "specifications/CONTRACTS-C3-periodic-residual-retirement-results.json"
+C3_PERIODIC_RESIDUAL_CLOSURE = "benchmarks/ReviewCases/C3FVDependencyClosure.lean"
+C3_PERIODIC_RESIDUAL_CLOSURE_SHA256 = "fe2078ccf1f731d89749f006e9a5f482e8f49623fa284741d2e81ef0cfc3cf10"
+
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
     "CFDLean/Exec/FV/Fixed2DCompatibility.lean": "fbc7f5c6e48ba11233624a834a5b5cb176959baf97cbdb7c0e3d9fed7e71f16b",
@@ -1605,12 +1611,54 @@ def fv_materialize_live_match(path, expected, active):
     return digest == FV_MATERIALIZE_PINS[path]
 
 
+def c3_periodic_residual_ledger():
+    return json.loads(read_source(C3_PERIODIC_RESIDUAL_LEDGER))
+
+
+def c3_pre_periodic_residual_retirement(path, active, bindings):
+    if path == C3_PERIODIC_RESIDUAL_CLOSURE:
+        if hashlib.sha256(active).hexdigest() != C3_PERIODIC_RESIDUAL_CLOSURE_SHA256:
+            raise ValueError(f"Periodic residual dependency control differs from its fixed source: {path}")
+        return git_blob(C3_PERIODIC_RESIDUAL_BASE, path)
+    if path not in bindings:
+        return active
+    binding = bindings[path]
+    archived = git_blob(C3_PERIODIC_RESIDUAL_BASE, path)
+    if (hashlib.sha256(active).hexdigest() != binding["live_sha256"]
+            or hashlib.sha256(archived).hexdigest() != C3_PERIODIC_FE_SOURCES[path]):
+        raise ValueError(f"Periodic residual source differs from its archive binding: {path}")
+    return archived
+
+
+def check_c3_periodic_residual_sources():
+    ledger = c3_periodic_residual_ledger()
+    frozen = json.loads(git_blob(C3_PERIODIC_RESIDUAL_FREEZE, C3_PERIODIC_RESIDUAL_LEDGER))
+    if (ledger["baseline"] != C3_PERIODIC_RESIDUAL_BASE
+            or ledger["baseline"] != frozen["baseline"]
+            or set(ledger["source_bindings"]) != C3_PERIODIC_FE_SOURCES.keys()
+            or read_source(ledger["scope"]) != git_blob(C3_PERIODIC_RESIDUAL_FREEZE, frozen["scope"])):
+        raise ValueError("Periodic residual source scope differs from its review freeze")
+    projection = json.loads(read_source(C3_PERIODIC_RESIDUAL_LEDGER))
+    for path, binding in projection["source_bindings"].items():
+        if binding["archived_sha256"] != C3_PERIODIC_FE_SOURCES[path]:
+            raise ValueError(f"Periodic residual archive pin differs from the original source: {path}")
+        c3_pre_periodic_residual_retirement(path, read_source(path), ledger["source_bindings"])
+        binding["live_sha256"] = None
+    for binding in projection["statement_bindings"].values():
+        binding["replacement_raw_type_sha256"] = None
+    if projection != frozen:
+        raise ValueError("Periodic residual retirement differs from its frozen binding scope")
+
+
 def c3_periodic_transfer_matches():
     pins = C3_PERIODIC_TRANSFER_SOURCES | C3_PERIODIC_FE_SOURCES
-    return all(hashlib.sha256(read_source(path)).hexdigest() == digest for path, digest in pins.items())
+    bindings = c3_periodic_residual_ledger()["source_bindings"]
+    return all(hashlib.sha256(c3_pre_periodic_residual_retirement(path, read_source(path), bindings))
+               .hexdigest() == digest for path, digest in pins.items())
 
 
 def c3_pre_periodic_stage_successors(path, active):
+    active = c3_pre_periodic_residual_retirement(path, active, c3_periodic_residual_ledger()["source_bindings"])
     if (path in {"CFDLean/Exec/PeriodicMUSCL.lean", "CFDLean/Exec/PeriodicMUSCLRefinement.lean"}
             and hashlib.sha256(active).hexdigest() == C3_PERIODIC_FE_SOURCES[path]):
         return git_blob(C3_PERIODIC_STAGE_BASE, path)
@@ -3062,6 +3110,8 @@ def c3_generic_fv1d_archive_record():
 
 def c3_generic_fv1d_prior_source(path):
     active = read_source(path)
+    if path == C3_PERIODIC_RESIDUAL_CLOSURE:
+        active = c3_pre_periodic_residual_retirement(path, active, {})
     ledger = c3_generic_fv1d_archive_record()
     digest = ledger["shared_sources"].get(path)
     if digest is None:
@@ -4522,6 +4572,7 @@ def check_fp3_run_candidate():
 
 
 def main(record_raw_types=False):
+    check_c3_periodic_residual_sources()
     generic_fv1d, prior_fv1d_types = check_c3_generic_fv1d_archive()
     check_c3_uniform_archive_sources()
     check_c3_uniform_archive_crosswalk()

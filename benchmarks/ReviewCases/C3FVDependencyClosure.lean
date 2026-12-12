@@ -125,6 +125,36 @@ private def requireIndependent (label : String) (roots : List Name)
     pending := (csimp.map Expr.constName!).toList ++ pending
   logInfo m!"{label} closure passed for {seen.toList.length} declarations"
 
+private def retiredPeriodicResiduals : List Name :=
+  [`CFDLean.Exec.Mesh2D.PeriodicBurgers.scatterInterior,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual]
+
+run_cmd do
+  let env ← getEnv
+  let leftover := env.constants.fold (fun found name _ =>
+    let userName := (privateToUserName? name).getD name
+    if retiredPeriodicResiduals.any (·.isPrefixOf userName) then some name else found)
+    (none : Option Name)
+  if let some name := leftover then
+    throwError "Retired periodic residual declaration {name} in the active package"
+  requireIndependent "Periodic driver, shared residual and real refinements" [
+    `FV2Driver.burgersPhysics,
+    `FV2Driver.physics,
+    `FV2Driver.periodicPhysics,
+    mkPrivateNameCore `FV2Main `periodicRun,
+    `CFDLean.Exec.FV.Periodic2D.step,
+    `CFDLean.Exec.FV.Periodic2D.burgersRadius,
+    `CFDLean.Exec.FV.Periodic2D.advance_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric,
+    `CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines,
+    `CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero,
+    `CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine,
+    `CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine] retiredPeriodicResiduals
+
 private def retiredGenericFV1D : List Name :=
   [`CFDLean.Exec.FV1D.face, `CFDLean.Exec.FV1D.firstOrderArray, `CFDLean.Exec.FV1D.stepArray]
 

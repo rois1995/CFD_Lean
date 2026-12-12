@@ -2703,6 +2703,13 @@
       "path": "benchmarks/C3GenericFV1DArchiveIdentity.lean"
     },
     {
+      "id": "benchmarks.C3PeriodicResidualArchive",
+      "label": "benchmarks.C3PeriodicResidualArchive",
+      "module": "benchmarks.C3PeriodicResidualArchive",
+      "layer": "Benchmarks",
+      "path": "benchmarks/C3PeriodicResidualArchive.lean"
+    },
+    {
       "id": "benchmarks.E1DirectIntervalLimiterReplay",
       "label": "benchmarks.E1DirectIntervalLimiterReplay",
       "module": "benchmarks.E1DirectIntervalLimiterReplay",
@@ -10386,6 +10393,13 @@
     {
       "source": "benchmarks.C3GenericFV1DArchiveIdentity",
       "target": "CFDLean.Exec.UnifiedBurgersRefinement",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.C3PeriodicResidualArchive",
+      "target": "CFDLean.Exec.FV.Indexed2DRefinement",
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Exec"

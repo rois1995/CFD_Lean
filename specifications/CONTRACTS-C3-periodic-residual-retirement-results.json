@@ -160,32 +160,32 @@
     "CFDLean/Exec/PeriodicBurgers.lean": {
       "path": "CFDLean/Exec/PeriodicBurgers.lean",
       "archived_sha256": "e606ddd124e1214321c1d89fea24b5f5ece7059e3ff5c02f610209c7328fb370",
-      "live_sha256": null
+      "live_sha256": "714a14dc8837c2d0283af4b215ade01b1e4e4728687fd335fbe83ff91e3afe82"
     },
     "CFDLean/Exec/PeriodicMUSCL.lean": {
       "path": "CFDLean/Exec/PeriodicMUSCL.lean",
       "archived_sha256": "0947ed627f8f57d7bb609744f13dbbbed82bca6ec0952be21bd63d7b6eeb2689",
-      "live_sha256": null
+      "live_sha256": "4ef0b0aa90f0b085e369e91dc494ec0f4ce546ee20750152a445a6b4a1aeae6a"
     },
     "CFDLean/Exec/PeriodicBurgersRefinement.lean": {
       "path": "CFDLean/Exec/PeriodicBurgersRefinement.lean",
       "archived_sha256": "18637618c0187d47c4cab6ab67e16247e1d218df6d13d773608986ccb4989230",
-      "live_sha256": null
+      "live_sha256": "c45d3dc4e59512345b7efb6c926afb13ce90b4c2f860b8106cce182c157a81f5"
     },
     "CFDLean/Exec/PeriodicMUSCLRefinement.lean": {
       "path": "CFDLean/Exec/PeriodicMUSCLRefinement.lean",
       "archived_sha256": "44eca9c015f8141921e7bb1b92bc8256fe11b21f40bc4082c8683904ca7e0f5c",
-      "live_sha256": null
+      "live_sha256": "fd0b0e529653cc365c01a5cc941442cfe87ca634b6576681e509098419ecc76c"
     },
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean": {
       "path": "CFDLean/Exec/FV/Periodic2DCompatibility.lean",
       "archived_sha256": "d9439802b19d0cf795c4cdce5dc4979f43f91173c24d61037cef5d1dcf4bf804",
-      "live_sha256": null
+      "live_sha256": "af0eecda5cc8b8ff015d87ac479b1b51418289bb6d698b8786913401da973bed"
     },
     "CFDLean/Exec/FV/Indexed2DRefinement.lean": {
       "path": "CFDLean/Exec/FV/Indexed2DRefinement.lean",
       "archived_sha256": "8e50e0e02803765d9d7fc35eccca43d69d538a0e4107c4edaf4f8f76ed5cac8f",
-      "live_sha256": null
+      "live_sha256": "d2ac165861ede95041984158e8339ec65615eca330ef1362c7d8000abc0ce678"
     }
   },
   "retired": [
