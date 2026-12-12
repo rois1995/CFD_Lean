@@ -119,7 +119,8 @@ theorem advectionRate_eqGeneric {N : ℕ} (h : 2 ≤ N) (shear ax ay : ℝ)
     have incidence := localRateIncidenceSum grid.mesh coefficient i
     dsimp only at incidence
     rw [← incidence]
-    change (cellRateSums (m := m) indices faces).toArray[slot.val]'(by simpa using slot.isLt) = _
+    change (cellRateSums (m := m) indices faces).toArray[slot.val]'(
+      by rw [Vector.size_toArray]; exact slot.isLt) = _
     exact getElem_congr_coll arrays
   have directions :
       (∑ f : Fin (2 * (N * N)),

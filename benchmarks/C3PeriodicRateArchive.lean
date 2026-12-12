@@ -72,8 +72,8 @@ theorem sharedRatePremises [LT α] [DecidableLT α]
     refine ⟨j, rfl, same, ?_, ?_⟩
     · rw [same]
       rfl
-    · change rates.toArray[i.val]'(by simpa using i.isLt) =
-        oldRates.toArray[i.val]'(by simpa using j.isLt)
+    · change rates.toArray[i.val]'(by rw [Vector.size_toArray]; exact i.isLt) =
+        oldRates.toArray[i.val]'(by rw [Vector.size_toArray]; exact j.isLt)
       exact getElem_congr_coll ratesEq
   · have sizeEq : m.cells.size = N * N := by simp [m]
     have sameRates : rates.cast sizeEq = oldRates := Vector.toArray_inj.mp ratesEq
