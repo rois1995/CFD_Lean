@@ -44,7 +44,7 @@ end CFDLean.Verification.BurgersE0SharedVerify
 
 namespace CFDLean.Exec.FV1D
 
-open Scalar
+open _root_.CFDLean.Exec.Scalar
 
 variable {α : Type} [Scalar α] [ScalarSign α] [∀ n, OfNat α n]
 
