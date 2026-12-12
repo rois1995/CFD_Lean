@@ -84,9 +84,23 @@ def main():
     parser.add_argument("transports_log", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    checked = compare(json.loads(args.ledger.read_text()), records(args.archive_log),
-                      records(args.candidate_log), records(args.transports_log))
+    ledger = json.loads(args.ledger.read_text())
+    checked = compare(ledger, records(args.archive_log), records(args.candidate_log), records(args.transports_log))
     args.output.write_text(json.dumps(checked, indent=2, sort_keys=True) + "\n")
+    missing = [
+        f"{name}: {field}"
+        for group, fields in (
+            ("new_statements", ("live_raw_type_sha256", "axioms")),
+            ("transported_statements", ("live_raw_type_sha256", "crosswalk_raw_type_sha256")),
+            ("source_bindings", ("live_sha256",)),
+            ("fixture_bindings", ("live_sha256",)),
+        )
+        for name, binding in ledger[group].items()
+        for field in fields
+        if binding[field] is None
+    ]
+    if missing:
+        raise ValueError(f"Periodic reconstruction qualification pins are missing: {', '.join(missing)}")
     print(f"Checked compiled periodic reconstruction type and axiom records for {len(checked)} shared bindings")
 
 
