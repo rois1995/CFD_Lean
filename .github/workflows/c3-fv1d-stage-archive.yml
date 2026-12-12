@@ -171,8 +171,37 @@ jobs:
             cd "$crosswalk"
             lake build --wfail CFDLean.Exec.FV1DUnifiedSSP CFDLean.Exec.UnifiedBurgersRefinement \
               CFDLean.Exec.FV1DRefinement
-            lake env lean -DautoImplicit=false -DwarningAsError=true "$crosswalk_source" \
-              | tee "$report/crosswalk.log"
+            proof_module=".lake/build/lib/lean/${crosswalk_source%.lean}"
+            mkdir -p "$(dirname "$proof_module")"
+            lake env lean -DautoImplicit=false -DwarningAsError=true -o "$proof_module.olean" \
+              "$crosswalk_source" | tee "$report/crosswalk.log"
+            lake env lean -DautoImplicit=false -DwarningAsError=true --stdin <<'LEAN' \
+              | tee -a "$report/crosswalk.log"
+          import Lean.Elab.Command
+          import benchmarks.C3GenericFV1DArchiveCrosswalk
+
+          open Lean
+
+          run_cmd do
+            let env ← getEnv
+            let pairs := [
+              (`CFDLean.Verification.GenericFV1DArchiveCrosswalk.eulerStep_dispatch.match_6,
+                `CFDLean.Exec.FV1D.eulerStep_dispatch.match_1),
+              (`CFDLean.Verification.GenericFV1DArchiveCrosswalk.eulerStep_dispatch.match_3,
+                `CFDLean.Exec.FV1D.eulerSelectedPair.match_1),
+              (`CFDLean.Verification.GenericFV1DArchiveCrosswalk.eulerStep_dispatch.match_1,
+                `CFDLean.Exec.FV1D.MeshOption.toWidths.match_1)]
+            for (left, right) in pairs do
+              let some (.defnInfo a) := env.find? left | throwError "Missing matcher {left}"
+              let some (.defnInfo b) := env.find? right | throwError "Missing matcher {right}"
+              let agrees ← Lean.Elab.Command.liftTermElabM do
+                Meta.withTransparency .all do
+                  let leftExpr := Expr.const left (a.levelParams.map Level.param)
+                  let rightExpr := Expr.const right (b.levelParams.map Level.param)
+                  return (← Meta.isDefEq a.type b.type) && (← Meta.isDefEq leftExpr rightExpr)
+              unless agrees do throwError "Matcher correspondence fails for {left} and {right}"
+              logInfo ("FV1D_MATCHER " ++ (toJson [left.toString, right.toString]).compress)
+          LEAN
             git rev-parse HEAD 'HEAD^{tree}' > "$report/crosswalk-provenance.txt"
             sha256sum "$crosswalk_source" "$report/crosswalk.log" >> "$report/crosswalk-provenance.txt"
           )

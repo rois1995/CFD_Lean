@@ -3049,7 +3049,7 @@ C3_UNIFORM_LIVE_PROJECTIONS = {
 
 
 C3_GENERIC_FV1D_BINDINGS = "specifications/CONTRACTS-C3-generic-fv1d-archive-bindings.json"
-C3_GENERIC_FV1D_BINDINGS_SHA256 = "af23467a34feee59c8400cc3c5ac9d719e10696aa7107e2d34093ebf94e33844"
+C3_GENERIC_FV1D_BINDINGS_SHA256 = "1705cebcce4cf4162930ea4469a6a5dcb49d4e0446e1a4b3a466cebb33297fb6"
 
 
 def c3_generic_fv1d_archive_record():
@@ -3115,12 +3115,22 @@ def check_c3_generic_fv1d_live(rows, ledger):
 
 
 def check_c3_generic_fv1d_crosswalk_output(stdout, ledger):
+    baseline = json.loads(git_blob(ledger["archive"]["revision"], RAW_TYPES))["theorems"]
     expected = {}
+    matchers = set()
     for name, binding in ledger["bindings"].items():
         expected[name] = (name, binding["live_raw_type_sha256"])
         expected[binding["crosswalk"]] = (name, binding["crosswalk_raw_type_sha256"])
+        matchers.update(binding.get("generated_matcher_correspondence", {}).items())
     seen = set()
+    seen_matchers = set()
     for line in stdout.splitlines():
+        if "FV1D_MATCHER " in line:
+            generated, historical = json.loads(line.split("FV1D_MATCHER ", 1)[1])
+            pair = (generated, historical)
+            if pair not in matchers or pair in seen_matchers:
+                raise ValueError(f"Unexpected generic FV1D matcher equivalence: {pair}")
+            seen_matchers.add(pair)
         if "FV1D_TYPE " not in line:
             continue
         row = json.loads(line.split("FV1D_TYPE ", 1)[1])
@@ -3128,9 +3138,22 @@ def check_c3_generic_fv1d_crosswalk_output(stdout, ledger):
         binding = (row["original"], hashlib.sha256(row["raw_type"].encode()).hexdigest())
         if (target in seen or expected.get(target) != binding or not set(row["axioms"]) <= ALLOWED):
             raise ValueError(f"Generic FV1D crosswalk evidence differs from its pin: {target}")
+        if target != row["original"]:
+            original = baseline[row["original"]]["raw_type"]
+            matching = ledger["bindings"][row["original"]].get("generated_matcher_correspondence")
+            if matching:
+                renamed = row["raw_type"]
+                for generated, historical in matching.items():
+                    if renamed.count(generated) != 1:
+                        raise ValueError(f"Missing unique archived matcher {generated}")
+                    renamed = renamed.replace(generated, historical)
+                if renamed.split() != original.split():
+                    raise ValueError(f"Matcher renaming changed the historical proposition: {target}")
+            elif row["raw_type"] != original:
+                raise ValueError(f"Generic FV1D crosswalk differs from its historical type: {target}")
         seen.add(target)
-    if seen != set(expected):
-        raise ValueError("Generic FV1D crosswalk evidence does not cover every original and successor")
+    if seen != set(expected) or seen_matchers != matchers:
+        raise ValueError("Generic FV1D crosswalk evidence does not cover every original, successor and matcher")
 
 
 def c3_uniform_historical_source(path):
@@ -3318,6 +3341,10 @@ def c3_uniform_refinement_index(rows):
 
 def c3_historical_types():
     types = json.loads(read_source(RAW_TYPES))["theorems"]
+    generic = c3_generic_fv1d_archive_record()
+    generic_types = json.loads(git_blob(generic["archive"]["revision"], RAW_TYPES))["theorems"]
+    for name in generic["bindings"]:
+        types[name] = generic_types[name]
     historical = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
     for entry in c3_archive_results()["archived_bindings"]:
         name = entry["declaration"]
