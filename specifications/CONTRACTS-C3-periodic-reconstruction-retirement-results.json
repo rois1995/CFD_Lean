@@ -878,7 +878,7 @@
     "CFDLean/Exec/PeriodicMUSCLRefinement.lean": {
       "state": "successor",
       "archived_sha256": "fd0b0e529653cc365c01a5cc941442cfe87ca634b6576681e509098419ecc76c",
-      "live_sha256": "5964bc8e653c4808e694595c092b18341330e2576db868d45f5e803c3dfdf2be"
+      "live_sha256": "94c8ddbb065f367d4548bcf19095c3dc0140ac17f4bdec7eaf4d03c29668e558"
     },
     "CFDLean/Exec/PeriodicBurgersRefinement.lean": {
       "state": "successor",

@@ -187,26 +187,26 @@ jobs:
             lake build --wfail +CFDLean.Exec.FV.Indexed2DRefinement
             lake env lean -DautoImplicit=false -DwarningAsError=true "$observer" | tee "$report/$label.log"
           )
+          reconstruction_observer="$GITHUB_WORKSPACE/benchmarks/C3PeriodicReconstructionTypes.lean"
+          check_reconstruction_types() (
+            cd "$1"
+            local label=$2
+            git diff --quiet
+            {
+              git rev-parse HEAD 'HEAD^{tree}'
+              lean --version
+              sha256sum lean-toolchain lake-manifest.json lakefile.toml "$reconstruction_observer"
+            } > "$report/reconstruction-$label-provenance.txt"
+            lake build --wfail +CFDLean.Exec.FV.Indexed2DRefinement +CFDLean.Exec.FV.Periodic2DAdvectionRate
+            lake env lean -DautoImplicit=false -DwarningAsError=true "$reconstruction_observer" |
+              tee "$report/reconstruction-$label.log"
+          )
+          check_reconstruction_types "$GITHUB_WORKSPACE" candidate
           check_types "$archive" archive
           check_types "$intermediate" intermediate
           python3 scripts/compare_c3_periodic_residual_types.py "$ledger" \
             "$report/archive.log" "$report/intermediate.log" "$report/replacement-sha256.json"
-          reconstruction_observer="$GITHUB_WORKSPACE/benchmarks/C3PeriodicReconstructionTypes.lean"
-          for label in intermediate candidate; do
-            (
-              if [[ "$label" == intermediate ]]; then
-                cd "$intermediate"
-              fi
-              {
-                git rev-parse HEAD 'HEAD^{tree}'
-                lean --version
-                sha256sum lean-toolchain lake-manifest.json lakefile.toml "$reconstruction_observer"
-              } > "$report/reconstruction-$label-provenance.txt"
-              lake build --wfail +CFDLean.Exec.FV.Indexed2DRefinement +CFDLean.Exec.FV.Periodic2DAdvectionRate
-              lake env lean -DautoImplicit=false -DwarningAsError=true "$reconstruction_observer" |
-                tee "$report/reconstruction-$label.log"
-            )
-          done
+          check_reconstruction_types "$intermediate" intermediate
           transport="$GITHUB_WORKSPACE/benchmarks/C3PeriodicReconstructionArchive.lean"
           (
             cd "$intermediate"

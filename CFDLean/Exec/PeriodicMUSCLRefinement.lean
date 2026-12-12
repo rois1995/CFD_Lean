@@ -281,21 +281,23 @@ theorem indexedScatter_eq_scatter {N : Nat} (g : Grid ℝ N)
     FV.scatter (m := FV.Indexed2D.mesh g t) model (FV.Indexed2D.cellIndex g t)
       (FV.Indexed2D.faceValues inside.get (Fin.elim0 : Fin 0 → ℝ)) cell =
         (Mesh2D.scatter g inside (Vector.ofFn Fin.elim0))[cell] := by
-  have faces :
-      FV.Indexed2D.faceValues inside.get (Fin.elim0 : Fin 0 → ℝ) =
-        (fun | Sum.inl f => inside[f] | Sum.inr f => (Vector.ofFn Fin.elim0 : Values ℝ 0)[f]) := by
-    funext f
-    cases f with
+  let m := FV.Indexed2D.mesh g t
+  let index := FV.Indexed2D.cellIndex g t
+  let exterior : Values ℝ 0 := Vector.ofFn Fin.elim0
+  let flux := FV.Indexed2D.faceValues inside.get (Fin.elim0 : Fin 0 → ℝ)
+  have arrays :
+      (FV.scatterSlots (m := m) model index flux).toArray =
+        (Mesh2D.scatter g inside exterior).toArray := by
+    refine Eq.trans ?_ (FV.Indexed2D.scatter_eqGeneric g t model zero add sub inside exterior)
+    congr 2
+    funext face
+    cases face with
     | inl f => rfl
     | inr f => exact f.elim0
-  have arrays := FV.Indexed2D.scatter_eqGeneric g t model zero add sub inside
-    (Vector.ofFn Fin.elim0 : Values ℝ 0)
-  have access := congrArg (fun entries : Array ℝ => entries[cell.val]?) arrays
-  have inSlots : cell.val < (FV.Indexed2D.mesh g t).cells.size := by simp [FV.Indexed2D.mesh]
-  simp only [Vector.getElem?_toArray, Vector.getElem?_eq_getElem inSlots,
-    Vector.getElem?_eq_getElem cell.isLt] at access
-  simpa only [FV.scatter, FV.Indexed2D.cellIndex, Fin.getElem_fin, faces]
-    using Option.some.inj access
+  change FV.scatter (m := m) model index flux cell = (Mesh2D.scatter g inside exterior)[cell]
+  set_option pp.all true in
+  change (FV.scatterSlots (m := m) model index flux).toArray[cell.val]'(by simp [m]) = _
+  exact getElem_congr_coll arrays
 
 theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
     (u : Values ℝ (N * N)) (k : PeriodicMesh2D.Cell N) :
