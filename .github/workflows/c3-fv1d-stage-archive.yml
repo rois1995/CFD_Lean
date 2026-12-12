@@ -6,13 +6,30 @@ on:
     paths:
       - '.github/workflows/c3-fv1d-stage-archive.yml'
       - 'specifications/CONTRACTS-C3-generic-fv1d-archive-bindings.json'
+      - 'specifications/FV1D*-results.json'
+      - 'benchmarks/C3GenericFV1DArchive*.lean'
       - 'benchmarks/FV1DDriverStageReplay.lean'
+      - 'benchmarks/ReviewCases/C3FVDependencyClosure.lean'
+      - 'benchmarks/ReviewCases/fv1d_unified_oracle.py'
       - 'CFDLean/Exec/FV/**'
       - 'CFDLean/Exec/FV1D*.lean'
       - 'CFDLean/Exec/Nonuniform*.lean'
       - 'CFDLean/Exec/ReconstructedKernel.lean'
+      - 'CFDLean/Exec/EulerReconstructionRefinement.lean'
+      - 'CFDLean/Exec/UnifiedBurgersRefinement.lean'
+      - 'CFDLean/Exec/UnifiedMUSCLRefinement.lean'
+      - 'CFDLean/Exec/WenoRefinement.lean'
+      - 'CFDLean/Verification/FV1D*.lean'
+      - 'Challenges/FV1D*'
       - 'FV1DDriverStages.lean'
       - 'FV1DUnifiedDriver.lean'
+      - 'StatementChecks.lean'
+      - 'scripts/FV1DSmoke.lean'
+      - 'scripts/verify.py'
+      - 'evidence/raw-types.json'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
   workflow_dispatch:
 
 permissions:
@@ -100,6 +117,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
           auto-config: false
@@ -112,6 +130,9 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: Check both comparator revisions and replay the compiled 1D stages
         shell: bash
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
           export LEAN_NUM_THREADS=2
@@ -123,6 +144,11 @@ jobs:
           report="$RUNNER_TEMP/c3-generic-fv1d-results"
           fixture=benchmarks/FV1DDriverStageReplay.lean
           executable=.lake/build/bin/fv1dStageReplay
+          identity="$GITHUB_WORKSPACE/benchmarks/C3GenericFV1DArchiveIdentity.lean"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          if [[ -n "$BASE_SHA" ]]; then
+            test "$(git merge-tree --write-tree "$BASE_SHA" "$CANDIDATE_SHA")" = "$(git rev-parse HEAD^{tree})"
+          fi
           mkdir -p "$report"
           python3 -c 'import verify; verify.check_c3_generic_fv1d_archive()'
           cp "$ledger" "$report/bindings.json"
@@ -132,7 +158,11 @@ jobs:
             revision=$(jq -er --arg label "$label" '.[$label].revision' "$ledger")
             git worktree add --detach "$path" "$revision"
             mkdir -p "$path/.lake"
-            ln -s "$GITHUB_WORKSPACE/.lake/packages" "$path/.lake/packages"
+            if [[ "$label" == archive ]]; then
+              cp -a --reflink=auto "$GITHUB_WORKSPACE/.lake/packages" "$path/.lake/packages"
+            else
+              ln -s "$GITHUB_WORKSPACE/.lake/packages" "$path/.lake/packages"
+            fi
             cmp lean-toolchain "$path/lean-toolchain"
             cmp lake-manifest.json "$path/lake-manifest.json"
           }
@@ -143,8 +173,9 @@ jobs:
           compare() (
             cd "$1"
             local label=$2 config
-            lake build Challenges.FV1DUnified CFDLean.Verification.FV1DUnifiedVerify \
-              Challenges.FV1DNonuniformArray CFDLean.Verification.FV1DNonuniformArrayVerify
+            lake build --wfail CFDLean.Verification.FV1DUnifiedVerify CFDLean.Verification.FV1DNonuniformArrayVerify
+            # The independent challenge declarations intentionally contain sorry placeholders.
+            lake build Challenges.FV1DUnified Challenges.FV1DNonuniformArray
             for config in FV1DUnified FV1DNonuniformArray; do
               lake comparator --paranoid --config "Challenges/$config.comparator.json" 2>&1 \
                 | tee "$report/$label-$config.log"
@@ -175,43 +206,33 @@ jobs:
             mkdir -p "$(dirname "$proof_module")"
             lake env lean -DautoImplicit=false -DwarningAsError=true -o "$proof_module.olean" \
               "$crosswalk_source" | tee "$report/crosswalk.log"
-            lake env lean -DautoImplicit=false -DwarningAsError=true --stdin <<'LEAN' \
-              | tee -a "$report/crosswalk.log"
-          import Lean.Elab.Command
-          import benchmarks.C3GenericFV1DArchiveCrosswalk
-
-          open Lean
-
-          run_cmd do
-            let env ← getEnv
-            let pairs := [
-              (`CFDLean.Verification.GenericFV1DArchiveCrosswalk.eulerStep_dispatch.match_6,
-                `CFDLean.Exec.FV1D.eulerStep_dispatch.match_1),
-              (`CFDLean.Verification.GenericFV1DArchiveCrosswalk.eulerStep_dispatch.match_3,
-                `CFDLean.Exec.FV1D.eulerSelectedPair.match_1),
-              (`CFDLean.Verification.GenericFV1DArchiveCrosswalk.eulerStep_dispatch.match_1,
-                `CFDLean.Exec.FV1D.MeshOption.toWidths.match_1)]
-            for (left, right) in pairs do
-              let some (.defnInfo a) := env.find? left | throwError "Missing matcher {left}"
-              let some (.defnInfo b) := env.find? right | throwError "Missing matcher {right}"
-              let agrees ← Lean.Elab.Command.liftTermElabM do
-                Meta.withTransparency .all do
-                  let leftExpr := Expr.const left (a.levelParams.map Level.param)
-                  let rightExpr := Expr.const right (b.levelParams.map Level.param)
-                  return (← Meta.isDefEq a.type b.type) && (← Meta.isDefEq leftExpr rightExpr)
-              unless agrees do throwError "Matcher correspondence fails for {left} and {right}"
-              logInfo ("FV1D_MATCHER " ++ (toJson [left.toString, right.toString]).compress)
-          LEAN
+            {
+              printf '%s\n' 'import benchmarks.C3GenericFV1DArchiveCrosswalk'
+              cat "$identity"
+            } | lake env lean -DautoImplicit=false -DwarningAsError=true --stdin \
+              > "$report/crosswalk-identities.log"
             git rev-parse HEAD 'HEAD^{tree}' > "$report/crosswalk-provenance.txt"
-            sha256sum "$crosswalk_source" "$report/crosswalk.log" >> "$report/crosswalk-provenance.txt"
+            sha256sum "$identity" "$crosswalk_source" "$report/crosswalk.log" \
+              "$report/crosswalk-identities.log" >> "$report/crosswalk-provenance.txt"
           )
-          python3 - "$report/crosswalk.log" <<'PY'
+          (
+            cd "$archive"
+            lake env lean -DautoImplicit=false -DwarningAsError=true --stdin < "$identity" \
+              > "$report/archive-identities.log"
+          )
+          sha256sum "$identity" "$report/archive-identities.log" >> "$report/archive-provenance.txt"
+          python3 - "$report" <<'PY'
           from pathlib import Path
           import sys
           import verify
 
+          report = Path(sys.argv[1])
+          ledger = verify.c3_generic_fv1d_archive_record()
+          identities = (report / "crosswalk-identities.log").read_text()
+          verify.check_c3_generic_fv1d_definition_identity(
+              (report / "archive-identities.log").read_text(), identities, ledger)
           verify.check_c3_generic_fv1d_crosswalk_output(
-              Path(sys.argv[1]).read_text(), verify.c3_generic_fv1d_archive_record())
+              (report / "crosswalk.log").read_text() + identities, ledger)
           PY
       - name: Upload generic FV1D comparators, compiled stages and crosswalk
         if: always()

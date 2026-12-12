@@ -3049,7 +3049,7 @@ C3_UNIFORM_LIVE_PROJECTIONS = {
 
 
 C3_GENERIC_FV1D_BINDINGS = "specifications/CONTRACTS-C3-generic-fv1d-archive-bindings.json"
-C3_GENERIC_FV1D_BINDINGS_SHA256 = "1705cebcce4cf4162930ea4469a6a5dcb49d4e0446e1a4b3a466cebb33297fb6"
+C3_GENERIC_FV1D_BINDINGS_SHA256 = "2937d38d94413753fbbfabdff838df65400a0a371d91a9002673c5209463fe30"
 
 
 def c3_generic_fv1d_archive_record():
@@ -3084,6 +3084,9 @@ def check_c3_generic_fv1d_archive():
             or hashlib.sha256(git_blob(crosswalk["revision"], crosswalk["source"])).hexdigest()
             != crosswalk["sha256"]):
         raise ValueError("Generic FV1D archival proof source differs from its fixed revision")
+    identity = crosswalk["identity"]
+    if hashlib.sha256(read_source(identity["source"])).hexdigest() != identity["sha256"]:
+        raise ValueError("Generic FV1D identity check differs from its fixed source")
     for path, digest in archive["sources"].items():
         if hashlib.sha256(git_blob(archive["revision"], path)).hexdigest() != digest:
             raise ValueError(f"Generic FV1D historical source differs from its pin: {path}")
@@ -3154,6 +3157,23 @@ def check_c3_generic_fv1d_crosswalk_output(stdout, ledger):
         seen.add(target)
     if seen != set(expected) or seen_matchers != matchers:
         raise ValueError("Generic FV1D crosswalk evidence does not cover every original, successor and matcher")
+
+
+def check_c3_generic_fv1d_definition_identity(baseline, crosswalk, ledger):
+    expected = ledger["crosswalk"]["identity"]["definitions"]
+    for label, output in (("baseline", baseline), ("crosswalk", crosswalk)):
+        seen = set()
+        for line in output.splitlines():
+            if "FV1D_DEFINITION " not in line:
+                continue
+            row = json.loads(line.split("FV1D_DEFINITION ", 1)[1])
+            name = row["name"]
+            canonical = json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+            if name in seen or expected.get(name) != hashlib.sha256(canonical).hexdigest():
+                raise ValueError(f"Generic FV1D {label} definition differs from its archived identity: {name}")
+            seen.add(name)
+        if seen != set(expected):
+            raise ValueError(f"Generic FV1D {label} identity check is missing archived definitions")
 
 
 def c3_uniform_historical_source(path):
