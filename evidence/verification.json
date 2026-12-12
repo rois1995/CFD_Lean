@@ -873,7 +873,7 @@
     },
     "CFDLean.Exec.FV.Contracts.APrioriNative": {
       "path": "CFDLean/Exec/FV/Contracts/APrioriNative.lean",
-      "sha256": "df374ed510e4f51faf84d85d83fdd4b1cc9b20345f8eb0cf1bdcc0705bc08c9e"
+      "sha256": "aa2da7b5165c6866caa5e2930308d80626efa41b817b45ec0622cbdb900b7c98"
     },
     "CFDLean.Exec.FV.Contracts.APrioriRequest": {
       "path": "CFDLean/Exec/FV/Contracts/APrioriRequest.lean",
@@ -75534,6 +75534,28 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Contracts.APrioriNative",
       "name": "CFDLean.Exec.FV.Contracts.Certification.collectPrior._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.collectPrior._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APrioriNative",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.collectPrior._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Contracts.Certification.collectPrior._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Contracts.APrioriNative",
+      "name": "CFDLean.Exec.FV.Contracts.Certification.collectPrior._closed_1",
       "raw_type": null,
       "root": false,
       "type": null,
