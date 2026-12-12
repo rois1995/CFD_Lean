@@ -2724,6 +2724,13 @@
       "path": "StatementChecks.lean"
     },
     {
+      "id": "benchmarks.C3UniformArrayArchiveCrosswalk",
+      "label": "benchmarks.C3UniformArrayArchiveCrosswalk",
+      "module": "benchmarks.C3UniformArrayArchiveCrosswalk",
+      "layer": "Benchmarks",
+      "path": "benchmarks/C3UniformArrayArchiveCrosswalk.lean"
+    },
+    {
       "id": "benchmarks.E1DirectIntervalLimiterReplay",
       "label": "benchmarks.E1DirectIntervalLimiterReplay",
       "module": "benchmarks.E1DirectIntervalLimiterReplay",
@@ -10459,6 +10466,20 @@
       "kind": "import",
       "source_layer": "Verification",
       "target_layer": "Library"
+    },
+    {
+      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
+      "target": "CFDLean.Exec.FV1DRefinement",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "benchmarks.C3UniformArrayArchiveCrosswalk",
+      "target": "CFDLean.Verification.BurgersE0SharedVerify",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Verification"
     },
     {
       "source": "benchmarks.E1DirectIntervalLimiterReplay",

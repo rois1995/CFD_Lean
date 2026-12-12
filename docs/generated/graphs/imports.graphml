@@ -2342,6 +2342,12 @@
       <data key="node_module">StatementChecks</data>
       <data key="node_path">StatementChecks.lean</data>
     </node>
+    <node id="benchmarks.C3UniformArrayArchiveCrosswalk">
+      <data key="node_label">benchmarks.C3UniformArrayArchiveCrosswalk</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.C3UniformArrayArchiveCrosswalk</data>
+      <data key="node_path">benchmarks/C3UniformArrayArchiveCrosswalk.lean</data>
+    </node>
     <node id="benchmarks.E1DirectIntervalLimiterReplay">
       <data key="node_label">benchmarks.E1DirectIntervalLimiterReplay</data>
       <data key="node_layer">Benchmarks</data>
@@ -7922,6 +7928,16 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Library</data>
+    </edge>
+    <edge source="benchmarks.C3UniformArrayArchiveCrosswalk" target="CFDLean.Exec.FV1DRefinement">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="benchmarks.C3UniformArrayArchiveCrosswalk" target="CFDLean.Verification.BurgersE0SharedVerify">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Benchmarks</data>
+      <data key="edge_target_layer">Verification</data>
     </edge>
     <edge source="benchmarks.E1DirectIntervalLimiterReplay" target="CFDLean.Exec.E1.SharedIntervalLimiter">
       <data key="edge_kind">import</data>

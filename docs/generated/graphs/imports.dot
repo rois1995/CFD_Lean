@@ -388,6 +388,7 @@ digraph {
   "KernelAudit" [label="KernelAudit", layer="Verification", module="KernelAudit", path="KernelAudit.lean"];
   "RunOutput" [label="RunOutput", layer="Entry points", module="RunOutput", path="RunOutput.lean"];
   "StatementChecks" [label="StatementChecks", layer="Verification", module="StatementChecks", path="StatementChecks.lean"];
+  "benchmarks.C3UniformArrayArchiveCrosswalk" [label="benchmarks.C3UniformArrayArchiveCrosswalk", layer="Benchmarks", module="benchmarks.C3UniformArrayArchiveCrosswalk", path="benchmarks/C3UniformArrayArchiveCrosswalk.lean"];
   "benchmarks.E1DirectIntervalLimiterReplay" [label="benchmarks.E1DirectIntervalLimiterReplay", layer="Benchmarks", module="benchmarks.E1DirectIntervalLimiterReplay", path="benchmarks/E1DirectIntervalLimiterReplay.lean"];
   "benchmarks.E1DirectIntervalReplay" [label="benchmarks.E1DirectIntervalReplay", layer="Benchmarks", module="benchmarks.E1DirectIntervalReplay", path="benchmarks/E1DirectIntervalReplay.lean"];
   "benchmarks.E1GenericIntervalQualification" [label="benchmarks.E1GenericIntervalQualification", layer="Benchmarks", module="benchmarks.E1GenericIntervalQualification", path="benchmarks/E1GenericIntervalQualification.lean"];
@@ -1493,6 +1494,8 @@ digraph {
   "KernelAudit" -> "Integrity" [kind="import", source_layer="Verification", target_layer="Verification"];
   "RunOutput" -> "Driver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "StatementChecks" -> "CFDLean" [kind="import", source_layer="Verification", target_layer="Library"];
+  "benchmarks.C3UniformArrayArchiveCrosswalk" -> "CFDLean.Exec.FV1DRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.C3UniformArrayArchiveCrosswalk" -> "CFDLean.Verification.BurgersE0SharedVerify" [kind="import", source_layer="Benchmarks", target_layer="Verification"];
   "benchmarks.E1DirectIntervalLimiterReplay" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1DirectIntervalReplay" -> "CFDLean.Exec.E1.SharedInterval" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1GenericIntervalQualification" -> "CFDLean.Exec.E1.ExactStep" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

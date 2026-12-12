@@ -1,0 +1,615 @@
+{
+  "archive_revision": "c1ac5946fb8c6375c4b06544773041fea6405f64",
+  "archive_tree": "5a1b30f749403ca587b02eb203779675dc9bb5c5",
+  "archived_definitions": [
+    "CFDLean.Exec.eulerStepArray",
+    "CFDLean.Exec.ssprk2StepArray",
+    "CFDLean.Exec.ssprk3StepArray"
+  ],
+  "bindings": [
+    {
+      "milestone": "FV1D-U",
+      "id": "U-I",
+      "original": {
+        "declaration": "CFDLean.Exec.FV1D.burgersStep_dispatch",
+        "module": "CFDLean.Exec.FV1DUnifiedSSP",
+        "raw_type_sha256": "ffaf035eb3e61a5ad92fddf54d4d30e7fad82cfa168e700716fa3e215dcd318d"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV1D.burgersStep_shared_dispatch",
+          "module": "CFDLean.Verification.BurgersE0SharedVerify",
+          "raw_type_sha256": "ba13df3a87566ea44b5c0d8c3b40a715ab44cef3f2686ce64f3b2da293ed3a95"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.dispatch"
+    },
+    {
+      "milestone": "FVA",
+      "id": "FVA-B",
+      "original": {
+        "declaration": "CFDLean.Exec.FV1D.burgers_refines",
+        "module": "CFDLean.Exec.FV1DRefinement",
+        "raw_type_sha256": "e534f56057df0e3a46f94b3810a16c9edc682f871539902f186d8ddd6e7b05f4"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV1D.burgers_stepArray_eq_shared",
+          "module": "CFDLean.Exec.FV1DRefinement",
+          "raw_type_sha256": "56b0329de877395b722161da52586e3113bb111709a855a999241ea53a2c2dab"
+        },
+        {
+          "declaration": "CFDLean.Exec.FV1D.burgers_stepArray_refines",
+          "module": "CFDLean.Exec.FV1DRefinement",
+          "raw_type_sha256": "3c4dd33ce28a5abe5216012a945f865d309d3d77d811b176be34fec368c24cfa"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.fv1d_refines"
+    },
+    {
+      "milestone": "E0",
+      "id": "E0-S",
+      "original": {
+        "declaration": "CFDLean.Exec.eulerStepArray_refines",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "e856a82ea2a97e54c171cca238ffb8d1485a5ff0a0954c464af46a3c50f28092"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines",
+          "module": "CFDLean.Verification.ContractsBurgersUniform",
+          "raw_type_sha256": "f94880af2ab68676fb34ff3d9a0cc12688bdf36984a0785e51413ab203b402c9"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.fe_refines"
+    },
+    {
+      "milestone": "E0",
+      "id": "E0-K",
+      "original": {
+        "declaration": "CFDLean.Exec.eulerStepArray_size",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "fa4a01c2642e4f549ed850973919aa88fe18cfb3c49161e3487b1cd97d61135e"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_size",
+          "module": "CFDLean.Verification.ContractsBurgersUniform",
+          "raw_type_sha256": "2b4c4ca9a3dd0952c9fc37cfaf97c472a3a0f77fc584073ea4439def598208e7"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.fe_size"
+    },
+    {
+      "milestone": "E0",
+      "id": "E0-T",
+      "original": {
+        "declaration": "CFDLean.Exec.run_eulerStepArray_bounds",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "42a32e9f8de6a52a50d94552bfcdde474fe59f3c66d382ab4ad426abc3f22ad8"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable",
+          "module": "CFDLean.Verification.ContractsBurgersUniform",
+          "raw_type_sha256": "4308a6ab7d515c0d3f2e9534883d76130180ad778daa09b492fa10534cebd064"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.fe_bounds"
+    },
+    {
+      "milestone": "E0",
+      "id": "E0-T",
+      "original": {
+        "declaration": "CFDLean.Exec.run_eulerStepArray_sum",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "fbceff17f21eef4c8db3fe4c8c5565a13b2157d0bd224acd049cc6a0500c93ae"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_sum",
+          "module": "CFDLean.Verification.ContractsBurgersUniform",
+          "raw_type_sha256": "2a533bfc784a125357ffd2edd881fcf85fd4f43cc91d1a4272ea1abc31dc550d"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.fe_sum"
+    },
+    {
+      "milestone": "E0",
+      "id": "E0-T",
+      "original": {
+        "declaration": "CFDLean.Exec.run_eulerStepArray_totalVariation_le",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "086f36d803e2f5c4f7c838efe23f0fc2f6f3250a1856fffe87dae259b81e788d"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable",
+          "module": "CFDLean.Verification.ContractsBurgersUniform",
+          "raw_type_sha256": "4308a6ab7d515c0d3f2e9534883d76130180ad778daa09b492fa10534cebd064"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.fe_total_variation"
+    },
+    {
+      "milestone": "E0",
+      "id": "E0-T",
+      "original": {
+        "declaration": "CFDLean.Exec.run_ssprk3StepArray_bounds",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "5ddac987decb2c18557cf88053800d2e141f7087178d0c917f16013d898efc0a"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable",
+          "module": "CFDLean.Verification.ContractsBurgersUniform",
+          "raw_type_sha256": "4308a6ab7d515c0d3f2e9534883d76130180ad778daa09b492fa10534cebd064"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.ssprk3_bounds"
+    },
+    {
+      "milestone": "E0",
+      "id": "E0-T",
+      "original": {
+        "declaration": "CFDLean.Exec.run_ssprk3StepArray_sum",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "5507668851522444bd17ea01c3e326b22125fa613824786d3d4e19ef1577d18a"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_sum",
+          "module": "CFDLean.Verification.ContractsBurgersUniform",
+          "raw_type_sha256": "2a533bfc784a125357ffd2edd881fcf85fd4f43cc91d1a4272ea1abc31dc550d"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.ssprk3_sum"
+    },
+    {
+      "milestone": "E0",
+      "id": "E0-T",
+      "original": {
+        "declaration": "CFDLean.Exec.run_ssprk3StepArray_totalVariation_le",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "e6cf838f8cbf700516fea8cdd3fe630263b545eecae4e74842d2ec17a60e3966"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable",
+          "module": "CFDLean.Verification.ContractsBurgersUniform",
+          "raw_type_sha256": "4308a6ab7d515c0d3f2e9534883d76130180ad778daa09b492fa10534cebd064"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.ssprk3_total_variation"
+    },
+    {
+      "milestone": "E0",
+      "id": "E0-S",
+      "original": {
+        "declaration": "CFDLean.Exec.ssprk2StepArray_refines",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "7066e73a28636ff4e2c1c2a24fbbd5acff7d661c9d1774d02cf19e13151b5b5d"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines",
+          "module": "CFDLean.Verification.ContractsBurgersUniform",
+          "raw_type_sha256": "f94880af2ab68676fb34ff3d9a0cc12688bdf36984a0785e51413ab203b402c9"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.ssprk2_refines"
+    },
+    {
+      "milestone": "E0",
+      "id": "E0-S",
+      "original": {
+        "declaration": "CFDLean.Exec.ssprk3StepArray_refines",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "bf160640ed03ae46dafe7418a0f3c1d93439ba489ca841a0b14402b44d62c4eb"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines",
+          "module": "CFDLean.Verification.ContractsBurgersUniform",
+          "raw_type_sha256": "f94880af2ab68676fb34ff3d9a0cc12688bdf36984a0785e51413ab203b402c9"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.ssprk3_refines"
+    },
+    {
+      "milestone": "E0",
+      "id": "E0-K",
+      "original": {
+        "declaration": "CFDLean.Exec.ssprk3StepArray_size",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "62efc30bacd5750b7af6c49492b87cd9547ba5ccbe2363bd592566874eed088b"
+      },
+      "successors": [
+        {
+          "declaration": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_size",
+          "module": "CFDLean.Verification.ContractsBurgersUniform",
+          "raw_type_sha256": "2b4c4ca9a3dd0952c9fc37cfaf97c472a3a0f77fc584073ea4439def598208e7"
+        }
+      ],
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.ssprk3_size"
+    }
+  ],
+  "supporting": [
+    {
+      "original": {
+        "declaration": "CFDLean.Exec.eulerStepArray_refinedBy",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "402596c6c2a36262295483124a27938c03e10a3a5c4e862972926bec82ce9584"
+      },
+      "successor": {
+        "declaration": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines",
+        "module": "CFDLean.Verification.ContractsBurgersUniform",
+        "raw_type_sha256": "f94880af2ab68676fb34ff3d9a0cc12688bdf36984a0785e51413ab203b402c9"
+      },
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.fe_refined_by"
+    },
+    {
+      "original": {
+        "declaration": "CFDLean.Exec.ssprk3StepArray_refinedBy",
+        "module": "CFDLean.Exec.Refinement",
+        "raw_type_sha256": "5906369581c9d53e87d8f8fe9088c938dbc25eb1655e3890d23fedd3d0003521"
+      },
+      "successor": {
+        "declaration": "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines",
+        "module": "CFDLean.Verification.ContractsBurgersUniform",
+        "raw_type_sha256": "f94880af2ab68676fb34ff3d9a0cc12688bdf36984a0785e51413ab203b402c9"
+      },
+      "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.ssprk3_refined_by"
+    }
+  ],
+  "e0_comparator": {
+    "rebound_bridges": [
+      {
+        "id": "E0-S",
+        "original": {
+          "declaration": "CFDLean.Verification.BurgersE0Verify.euler_step_refines",
+          "module": "CFDLean.Verification.BurgersE0Verify",
+          "raw_type_sha256": "120eb8a8516b5f168eb63e60c30af442a6ea99b61cc9344842c663a680c539f7"
+        },
+        "successor": {
+          "declaration": "CFDLean.Verification.BurgersE0SharedVerify.euler_step_refines",
+          "module": "CFDLean.Verification.BurgersE0SharedVerify",
+          "raw_type_sha256": "2d263bb8116dea764f84bfe22cd9c4e39b2c4dcfecea16a377278233ca6cf068"
+        },
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_fe_step"
+      },
+      {
+        "id": "E0-S",
+        "original": {
+          "declaration": "CFDLean.Verification.BurgersE0Verify.ssprk3_step_refines",
+          "module": "CFDLean.Verification.BurgersE0Verify",
+          "raw_type_sha256": "87210e572d9638c1f5cacd711cbd822026a453ea208a97f294b9cfa43085c701"
+        },
+        "successor": {
+          "declaration": "CFDLean.Verification.BurgersE0SharedVerify.ssprk3_step_refines",
+          "module": "CFDLean.Verification.BurgersE0SharedVerify",
+          "raw_type_sha256": "38243eb4023538e8d36460304be2996b6b08c7e3e7f23484681645cacd223510"
+        },
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_step"
+      },
+      {
+        "id": "E0-N",
+        "original": {
+          "declaration": "CFDLean.Verification.BurgersE0Verify.ssprk3_run_refines",
+          "module": "CFDLean.Verification.BurgersE0Verify",
+          "raw_type_sha256": "d3134a51345eb10ad03ef8aab2899516069a76101f863ad1e585d98e099c536f"
+        },
+        "successor": {
+          "declaration": "CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_refines",
+          "module": "CFDLean.Verification.BurgersE0SharedVerify",
+          "raw_type_sha256": "c9052cbee02606aa1ec3b38120954afc0443bf0b4ff69249c0373eeba37fe4a1"
+        },
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_run"
+      },
+      {
+        "id": "E0-T",
+        "original": {
+          "declaration": "CFDLean.Verification.BurgersE0Verify.ssprk3_run_bounds",
+          "module": "CFDLean.Verification.BurgersE0Verify",
+          "raw_type_sha256": "f3aa7cc6ce9748870e8d389ad1452d7e0f6190482a93c58eb5d24ee45ea76332"
+        },
+        "successor": {
+          "declaration": "CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_bounds",
+          "module": "CFDLean.Verification.BurgersE0SharedVerify",
+          "raw_type_sha256": "07912c53436d14ce163747150397bc52237f5559510d96f06d8cd73181d41d97"
+        },
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_bounds"
+      },
+      {
+        "id": "E0-T",
+        "original": {
+          "declaration": "CFDLean.Verification.BurgersE0Verify.ssprk3_run_sum",
+          "module": "CFDLean.Verification.BurgersE0Verify",
+          "raw_type_sha256": "e67afb44d9b5cf596b0ee43070667a5fffa8b7d0400864d8e80437f8b9d2d738"
+        },
+        "successor": {
+          "declaration": "CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_sum",
+          "module": "CFDLean.Verification.BurgersE0SharedVerify",
+          "raw_type_sha256": "2a673e511e0741b9064a8bf9ea366448053142558963c9e4043977622f663067"
+        },
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_sum"
+      },
+      {
+        "id": "E0-T",
+        "original": {
+          "declaration": "CFDLean.Verification.BurgersE0Verify.ssprk3_run_total_variation",
+          "module": "CFDLean.Verification.BurgersE0Verify",
+          "raw_type_sha256": "5087a82f7ef7526be382221d7a3bc6c6e22abd30d1c40d24ffdff9a368a505ee"
+        },
+        "successor": {
+          "declaration": "CFDLean.Verification.BurgersE0SharedVerify.ssprk3_run_total_variation",
+          "module": "CFDLean.Verification.BurgersE0SharedVerify",
+          "raw_type_sha256": "017bd6aba88acf7d9c2df0089670db631119c0da6dc2fa74503209e6534c678f"
+        },
+        "crosswalk": "CFDLean.Verification.UniformArrayArchiveCrosswalk.e0_ssprk3_total_variation"
+      }
+    ],
+    "archive_config": "Challenges/BurgersE0.comparator.json",
+    "shared_config": "Challenges/BurgersE0Shared.comparator.json",
+    "qualification_run": 48906602630,
+    "signed_statement_revision": "859f849e92b6be05b20d4a9d582712f6e9b82087",
+    "active_shared_restated_bridges": {
+      "CFDLean.Verification.BurgersE0Verify.real_scalar_is_standard": "CFDLean.Verification.BurgersE0SharedVerify.real_scalar_is_standard",
+      "CFDLean.Verification.BurgersE0Verify.kernel_flux_is_rusanov": "CFDLean.Verification.BurgersE0SharedVerify.kernel_flux_is_rusanov",
+      "CFDLean.Verification.BurgersE0Verify.sum_diagnostic": "CFDLean.Verification.BurgersE0SharedVerify.sum_diagnostic",
+      "CFDLean.Verification.BurgersE0Verify.total_variation_diagnostic": "CFDLean.Verification.BurgersE0SharedVerify.total_variation_diagnostic"
+    }
+  },
+  "fp2_comparator": {
+    "archive_config": "fp/comparator/FP2-local.json",
+    "shared_config": "fp/comparator/FP2-shared.json",
+    "bindings": {
+      "CFDLeanFP.BurgersFE.local_words": "CFDLeanFP.BurgersFE.shared_local_words",
+      "CFDLeanFP.BurgersFE.local_finite": "CFDLeanFP.BurgersFE.shared_local_finite",
+      "CFDLeanFP.BurgersFE.local_defect": "CFDLeanFP.BurgersFE.shared_local_defect"
+    },
+    "qualification_run": 48906551322,
+    "archive_job": 150412919318,
+    "shared_job": 150412919447,
+    "reference_binding": "CFDLeanFP.BurgersFE.shared_fe_reference"
+  },
+  "baseline_replay": {
+    "run": 48906551426,
+    "artifact": 16588130429,
+    "sha256": "sha256:a6b9c6db2d99f79e0cd99bf8b39bfc7d1e6440590c6a6c1b26df8617372be9fe"
+  },
+  "sources": {
+    "CFDLean/Exec/Kernel.lean": "3312edf0d819586e907e23a1303f37366bf073798a1dc0b07dc8dfbc1c075a78",
+    "CFDLean/Verification/BurgersE0Challenge.lean": "f8af584400869ce8cb8a3261f0f2c7b5dfd8ba3bcb79396d3c75c5028578153c",
+    "CFDLean/Verification/BurgersE0Verify.lean": "b323056a3f1a8fe6aed634b0f504a7dea3584724350b83697970d2908911739c",
+    "CFDLean/Verification/BurgersE0SharedChallenge.lean": "9bc9a3287388cd59dbcfe6e6fab37f491b39d8c53a5f6cdeefc15f01dd7c48e9",
+    "CFDLean/Verification/BurgersE0SharedVerify.lean": "ba8b7bb4362efb398d2713d2ae497e3edc4630e8d8838cc5a699c2bbba7c957a",
+    "Challenges/BurgersE0.lean": "60fa18aabbd3a6816a351534f1ed77d8db48a34a66357a53d037158bbd4cbef5",
+    "Challenges/BurgersE0.comparator.json": "e5293853967ffa41f0baa38e88596eecbf8ae73fcbb60dedc190cee488f26db0",
+    "Challenges/BurgersE0Shared.lean": "8a84db691e84d346c14409bd4acfa5fb14736c25bb459e590b3159df0e1720b8",
+    "Challenges/BurgersE0Shared.comparator.json": "6309a062191ff6fa62d57c3139424331520dbcf10105515ef478b5119838c6b8",
+    "specifications/Burgers-E0-results.json": "f9f84f20e1487b880811a90f9f375bd4dd00d4fec794f28c58b55ae24db56276",
+    "fp/CFDLeanFP/BurgersFE/Local.lean": "341d7d35f21a2859ebd7d681418b9cf22bb761036505261935b2c5b946402396",
+    "fp/Challenges/FP2.lean": "d2ba0cbfca1da1b5a6e82143a18083b66d2083dce74b2590b0086e4bf891a283",
+    "fp/Challenges/FP2Shared.lean": "1501dd5b99e53af5cb8b7ebd156d2d88901c308a60a506e05b1ae1b6f8e453da",
+    "fp/comparator/FP2-local.json": "558744ada2e439d2ef31f196aca0bb5fe1406a880c49881a48c55a1472d7f5a7",
+    "fp/comparator/FP2-shared.json": "cc8b28af2c2b9b896b4fb9a87a1adc0585fa971bcaa2f36bf255104340975960",
+    "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "lake-manifest.json": "08dde1bf0521d4b49e686c20f1310f113b231ff26b985c60a0b52c9a4f645a3a",
+    "fp/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "fp/lake-manifest.json": "842385b6f8b3c6759ae6018add54759ae73698a3f0eb1ea378f352e4cc4c4ccb",
+    "fp/stage.sh": "2e36f56504af73a7f0689da1d2beb480d4818a7c94b1f0b96d8247ff7dcfa652",
+    ".github/workflows/paranoid.yml": "a95e8c2b6ae37d298fc8f3d5417e10ab4ad61d7e03e091e6ea5e4f7b6daa9cd8",
+    ".github/workflows/fp-verification.yml": "f479f5031dc2f49b60cc4d406d2ae219fa9a3060cd13d07fee30505be61c8f0a",
+    "specifications/Burgers-E0b-results.json": "71d84ecf8cd26d51c14c773701b0a8e4bbc826903472c341871a7b3b564bffea",
+    "CFDLean/Verification/BurgersE0bChallenge.lean": "ef7da3d912c415d2af27405a5b3172f8eb8a133eaaabb680435f88411813b5af",
+    "Challenges/BurgersE0b.lean": "b5a67382b676fcd75ed2e29dbc1b8d4c99674820c727426aef7fa70d5ad79ba7",
+    "Challenges/BurgersE0b.comparator.json": "ab47bb151a51796d7bef82b200f143948f70fddabc030915dda160a3e1716a25",
+    "specifications/Burgers-E0c-results.json": "81670d6dc664727ed0c2823845d53379eb5fd5bee5607e5cf4ae0848638b87ef",
+    "CFDLean/Verification/BurgersE0cChallenge.lean": "ef191f896ce59f9b26aa20ab06c3e12d791d8efd179cee4456cd40ce1193cdb4",
+    "Challenges/BurgersE0c.lean": "1b03e40d241e2a6435b7d713a3b9ab62ba86c1cd54c8191477ce40363ef12f91",
+    "Challenges/BurgersE0c.comparator.json": "db9a75f3615e884f9f9e087c66b6017dd6c1a65f21b16d58bbc4d29ae5bfe980"
+  },
+  "dependent_declarations": {
+    "CFDLean.Exec.E1.Restart.eulerStepArray_rat_eqGeneric": {
+      "module": "CFDLean.Exec.E1.RestartArithmetic",
+      "disposition": "archive-alias-equality"
+    },
+    "CFDLean.Exec.E1.SSPRK3.observe_output": {
+      "module": "CFDLean.Exec.E1.SSPRK3Checker",
+      "disposition": "archive-and-prove-shared-output"
+    },
+    "CFDLean.Exec.FV1D.Compatibility.eulerStepArray_eqGeneric": {
+      "module": "CFDLean.Exec.FV.SpatialCompatibility",
+      "disposition": "archive-alias-equality"
+    },
+    "CFDLean.Exec.FV1D.Compatibility.ssprk2StepArray_eqTableau": {
+      "module": "CFDLean.Exec.FV.TimeLegacyProofs",
+      "disposition": "archive-alias-equality"
+    },
+    "CFDLean.Exec.FV1D.Compatibility.ssprk3StepArray_eqTableau": {
+      "module": "CFDLean.Exec.FV.TimeLegacyProofs",
+      "disposition": "archive-alias-equality"
+    },
+    "CFDLean.Exec.FV1D.burgersStep_dispatch": {
+      "module": "CFDLean.Exec.FV1DUnifiedSSP",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.FV1D.burgers_refines": {
+      "module": "CFDLean.Exec.FV1DRefinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.eulerStepArray.eq_1": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-generated-alias-equation"
+    },
+    "CFDLean.Exec.eulerStepArray_refinedBy": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.eulerStepArray_refines": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.eulerStepArray_size": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.run_eulerStepArray_bounds": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.run_eulerStepArray_sum": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.run_eulerStepArray_totalVariation_le": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.run_ssprk3StepArray_bounds": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.run_ssprk3StepArray_sum": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.run_ssprk3StepArray_totalVariation_le": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.ssprk2StepArray_refines": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.ssprk3StepArray_refinedBy": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.ssprk3StepArray_refines": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Exec.ssprk3StepArray_size": {
+      "module": "CFDLean.Exec.Refinement",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.BurgersE0Challenge.EulerStepRefines": {
+      "module": "CFDLean.Verification.BurgersE0Challenge",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunBounds": {
+      "module": "CFDLean.Verification.BurgersE0Challenge",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunRefines": {
+      "module": "CFDLean.Verification.BurgersE0Challenge",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunSum": {
+      "module": "CFDLean.Verification.BurgersE0Challenge",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.BurgersE0Challenge.SSPRK3RunTotalVariation": {
+      "module": "CFDLean.Verification.BurgersE0Challenge",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.BurgersE0Challenge.SSPRK3StepRefines": {
+      "module": "CFDLean.Verification.BurgersE0Challenge",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.BurgersE0Verify.euler_step_refines": {
+      "module": "CFDLean.Verification.BurgersE0Verify",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.BurgersE0Verify.ssprk3_run_bounds": {
+      "module": "CFDLean.Verification.BurgersE0Verify",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.BurgersE0Verify.ssprk3_run_refines": {
+      "module": "CFDLean.Verification.BurgersE0Verify",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.BurgersE0Verify.ssprk3_run_sum": {
+      "module": "CFDLean.Verification.BurgersE0Verify",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.BurgersE0Verify.ssprk3_run_total_variation": {
+      "module": "CFDLean.Verification.BurgersE0Verify",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.BurgersE0Verify.ssprk3_step_refines": {
+      "module": "CFDLean.Verification.BurgersE0Verify",
+      "disposition": "archive-and-rebind"
+    },
+    "CFDLean.Verification.ContractsAPriori.tiny_width": {
+      "module": "CFDLean.Verification.ContractsAPriori",
+      "disposition": "migrate-live-control"
+    },
+    "CFDLean.Verification.ContractsAPriori.tiny_width._proof_1_1": {
+      "module": "CFDLean.Verification.ContractsAPriori",
+      "disposition": "migrate-live-control"
+    }
+  },
+  "external_consumers": {
+    "benchmarks/E1TrajectoryReplay.lean": "archive-original-executable",
+    "benchmarks/E1PropagationReplay.lean": "archive-original-executable",
+    "benchmarks/E1SharedReplay.lean": "compare-shared-output-to-pinned-archive",
+    "benchmarks/E1SharedPropagationReplay.lean": "compare-shared-output-to-pinned-archive",
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean": "move-crosswalk-to-archive-and-enforce-retirement-live",
+    "benchmarks/ReviewCases/contracts_multi_block_replay.py": "migrate-manifest-claim",
+    "CFDLean/Exec/FV1DControls.lean": "migrate-live-control",
+    "CFDLean/Exec/FV/Contracts/ManifestClaims.lean": "migrate-manifest-claims",
+    "fp/CFDLeanFP/BurgersFE/Local.lean": "archive-original-local-obligations",
+    "fp/Challenges/FP2.lean": "run-original-local-comparator-in-archive"
+  },
+  "source_gate": {
+    "run": 48906551450,
+    "build_log_artifact": 16587657404,
+    "tested_head": "a222b6163c5e7e744f6efaa991cb08d7ce842ddf",
+    "proof_closure": "Shared Burgers E0 bridge and selector dispatch closure passed for 9642 declarations"
+  },
+  "signoff": {
+    "path": "reviews/Burgers-Implementation/Human_Signoff_2026-11-30.md",
+    "revision": "b12d301484d1e3d5d36f7a8c23ac6b3019fb2e68",
+    "sha256": "0e2640f6f94944640df4a1823205b57a72dc3f860fb2f52313c33d0007547346"
+  },
+  "unchanged_comparators": {
+    "E0b": {
+      "trusted_statement_module": "CFDLean.Verification.BurgersE0bChallenge",
+      "solution_module": "CFDLean.Verification.BurgersE0bVerify",
+      "config": "Challenges/BurgersE0b.comparator.json",
+      "theorems": [
+        "CFDLean.Verification.BurgersE0bVerify.kernel_minmod_is_minmod",
+        "CFDLean.Verification.BurgersE0bVerify.muscl_euler_step_refines",
+        "CFDLean.Verification.BurgersE0bVerify.muscl_ssprk3_step_refines",
+        "CFDLean.Verification.BurgersE0bVerify.muscl_ssprk3_run_refines",
+        "CFDLean.Verification.BurgersE0bVerify.muscl_ssprk3_run_bounds",
+        "CFDLean.Verification.BurgersE0bVerify.muscl_ssprk3_run_sum",
+        "CFDLean.Verification.BurgersE0bVerify.muscl_ssprk3_run_total_variation"
+      ],
+      "archive_qualification_run": 48911330669
+    },
+    "E0c": {
+      "trusted_statement_module": "CFDLean.Verification.BurgersE0cChallenge",
+      "solution_module": "CFDLean.Verification.BurgersE0cVerify",
+      "config": "Challenges/BurgersE0c.comparator.json",
+      "theorems": [
+        "CFDLean.Verification.BurgersE0cVerify.real_sign_is_standard",
+        "CFDLean.Verification.BurgersE0cVerify.kernel_slope_is_limiter",
+        "CFDLean.Verification.BurgersE0cVerify.limiter_euler_step_refines",
+        "CFDLean.Verification.BurgersE0cVerify.limiter_ssprk3_step_refines",
+        "CFDLean.Verification.BurgersE0cVerify.limiter_ssprk3_run_refines",
+        "CFDLean.Verification.BurgersE0cVerify.limiter_ssprk3_run_sum",
+        "CFDLean.Verification.BurgersE0cVerify.limiter_ssprk3_run_bounds",
+        "CFDLean.Verification.BurgersE0cVerify.limiter_ssprk3_run_total_variation"
+      ],
+      "archive_qualification_run": 48911330669
+    }
+  },
+  "crosswalk": {
+    "source": "benchmarks/C3UniformArrayArchiveCrosswalk.lean",
+    "sha256": "80b711309e0c901173db7875e314e43a7c79bd23ad5e79fa1ecb1d008b0c00db"
+  }
+}

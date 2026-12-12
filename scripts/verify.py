@@ -2982,6 +2982,28 @@ def c3_projected_burgers_archive():
     return record, historical
 
 
+C3_UNIFORM_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json"
+C3_UNIFORM_ARCHIVE_CROSSWALK = "benchmarks/C3UniformArrayArchiveCrosswalk.lean"
+
+
+def check_c3_uniform_archive_crosswalk():
+    ledger = json.loads(read_source(C3_UNIFORM_ARCHIVE_BINDINGS))
+    revision = ledger["archive_revision"]
+    if revision != "c1ac5946fb8c6375c4b06544773041fea6405f64":
+        raise ValueError("The uniform Burgers archive differs from the qualified predecessor")
+    subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+    tree = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", revision + "^{tree}"], text=True).strip()
+    if ledger["archive_tree"] != tree:
+        raise ValueError("The uniform Burgers archive differs from its fixed tree")
+    for path, digest in ledger["sources"].items():
+        if hashlib.sha256(git_blob(revision, path)).hexdigest() != digest:
+            raise ValueError(f"The uniform Burgers archive source differs from its pin: {path}")
+    if ledger["crosswalk"] != {
+            "source": C3_UNIFORM_ARCHIVE_CROSSWALK,
+            "sha256": hashlib.sha256(read_source(C3_UNIFORM_ARCHIVE_CROSSWALK)).hexdigest()}:
+        raise ValueError("The uniform Burgers archive crosswalk differs from its fixed source")
+
+
 def c3_uniform_refinement_index(rows):
     name = "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines"
     row = rows.get(name)
@@ -4059,6 +4081,7 @@ def check_fp3_run_candidate():
 
 
 def main(record_raw_types=False):
+    check_c3_uniform_archive_crosswalk()
     check_c3_shared_e0_challenge()
     subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
                     C3_BURGERS_CONSUMER_BASE, "HEAD"], check=True)
@@ -4131,6 +4154,8 @@ def main(record_raw_types=False):
         subprocess.run(["lake", "build", "fv1d", "+FV2Main:olean", "CFDLean.Exec.FV.Contracts.APriori",
                         "CFDLean.Exec.FV.Contracts.C4CFL"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
+        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", C3_UNIFORM_ARCHIVE_CROSSWALK],
+                       cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         c4_fixture = subprocess.check_output(
             ["lake", "env", "lean", "-DwarningAsError=true", "--run", "benchmarks/ReviewCases/C4Fixture.lean"],
             cwd=ROOT, env=env, stderr=log)
@@ -4881,7 +4906,8 @@ open CFDLean.Exec.FV.Contracts.Certification
                  (U5_SHADOW_SOURCES | U5_GENERIC_SOURCES) - HISTORICAL_CERTIFICATE_WORKFLOWS
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
-    files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
+    files.extend(ROOT / path for path in (C3_UNIFORM_ARCHIVE_CROSSWALK,
+                                         "benchmarks/ReviewCases/C3FVDependencyClosure.lean"))
     files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
     files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")
