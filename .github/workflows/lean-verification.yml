@@ -140,8 +140,6 @@ jobs:
         id: certificate-replay
         if: inputs.release
         uses: ./.github/actions/certificate-replay
-        with:
-          base: ${{ github.event.pull_request.base.sha || github.event.before }}
       - name: Compare the accepted trajectory with the archival replay
         if: inputs.release
         env:

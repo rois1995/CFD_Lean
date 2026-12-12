@@ -1,9 +1,5 @@
 name: Accepted native certificate replays
 description: Compiled and oracle comparisons for E1, E1P, E1S, E1M, E1I-B, E1I-M and E1E.
-inputs:
-  base:
-    description: Base revision for the historical E1I-B paired qualification trigger.
-    required: false
 outputs:
   uniform-archive:
     description: Pinned checkout of the original uniform Burgers array controls.
@@ -14,7 +10,7 @@ runs:
   - name: Replay the shared E1 native binding
     id: u3-e1-replay
     env:
-      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+      CANDIDATE: ${{ github.sha }}
     shell: bash
     run: |
       set -euo pipefail
@@ -39,7 +35,7 @@ runs:
   - name: Replay the shared E1P native binding
     id: u3-e1p-replay
     env:
-      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+      CANDIDATE: ${{ github.sha }}
     shell: bash
     run: |
       set -euo pipefail
@@ -68,7 +64,7 @@ runs:
   - name: Replay the shared E1S native binding
     id: u3-e1s-replay
     env:
-      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+      CANDIDATE: ${{ github.sha }}
     shell: bash
     run: |
       set -euo pipefail
@@ -83,7 +79,7 @@ runs:
   - name: Replay the shared E1M native binding
     id: u3-e1m-replay
     env:
-      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+      CANDIDATE: ${{ github.sha }}
     shell: bash
     run: |
       set -euo pipefail
@@ -124,7 +120,7 @@ runs:
   - name: Replay the shared E1I-B native binding
     id: u3-e1i-b-replay
     env:
-      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+      CANDIDATE: ${{ github.sha }}
       E1_ARCHIVE: ${{ steps.u3-e1-replay.outputs.archive }}
     shell: bash
     run: |
@@ -144,18 +140,11 @@ runs:
   - name: Compare the U5 direct E1I-B checker with its pinned U4 control
     id: u5-e1i-b-replay
     env:
-      BASE_SHA: ${{ inputs.base }}
-      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+      CANDIDATE: ${{ github.sha }}
       ARCHIVE: ${{ steps.u3-e1i-b-replay.outputs.archive }}
     shell: bash
     run: |
       set -euo pipefail
-      if [[ -n "$BASE_SHA" ]] && git diff --quiet "$BASE_SHA" HEAD -- \
-        CFDLean/Exec/E1/SharedInterval.lean CFDLean/Exec/E1/BurgersIntervalRelation.lean \
-        CFDLean/Exec/E1/DyadicRelation.lean CFDLean/Exec/FV/KernelRelation.lean \
-        CFDLean/Exec/FV/TableauRelation.lean benchmarks/E1DirectIntervalReplay.lean scripts/replay_u5_e1ib.py; then
-        exit 0
-      fi
       export PATH="$HOME/.elan/bin:$PATH"
       revision=$(PYTHONPATH=scripts python3 -c 'from replay_u5_e1ib import BASELINE; print(BASELINE)')
       baseline="$RUNNER_TEMP/cfdlean-u5-e1ib-baseline"
@@ -191,7 +180,7 @@ runs:
   - name: Replay the shared E1I-M native and case-only driver binding
     id: u3-e1i-m-replay
     env:
-      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+      CANDIDATE: ${{ github.sha }}
     shell: bash
     run: |
       set -euo pipefail
@@ -214,7 +203,7 @@ runs:
   - name: Replay the shared E1E native and case-only driver binding
     id: u3-e1e-replay
     env:
-      CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+      CANDIDATE: ${{ github.sha }}
     shell: bash
     run: |
       set -euo pipefail
