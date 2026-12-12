@@ -34,13 +34,6 @@ def solve (d e : Area α) (r t : α) : Area α :=
   let det := d.1 * e.2 - d.2 * e.1
   ((e.2 * r - d.2 * t) / det, (d.1 * t - e.1 * r) / det)
 
-def rawGradients (seam : Periodic.SeamData α N) (u : Values α (N * N)) :
-    Values (Area α) (N * N) :=
-  Vector.ofFn fun i =>
-    let labels := seam.samples[i]
-    let rows := seam.displacements[i]
-    solve rows.1 rows.2 (u[labels.1] - u[i]) (u[labels.2] - u[i])
-
 def minScalar (a b : α) : α := -Scalar.max (-a) (-b)
 
 def minFour (v : Fin 4 → α) : α := minScalar (minScalar (v 0) (v 1)) (minScalar (v 2) (v 3))
@@ -54,45 +47,5 @@ def candidate (one lo u hi δ : α) : α :=
   if 0 < δ then minScalar one ((hi - u) / δ)
   else if δ < 0 then minScalar one ((lo - u) / δ)
   else one
-
-def factors (one : α) (seam : Periodic.SeamData α N) (u : Values α (N * N))
-    (grad : Values (Area α) (N * N)) : Values α (N * N) :=
-  Vector.ofFn fun i =>
-    let inc := incidences seam i
-    let vals := fun j => u[(inc j).1]
-    let lo := minScalar u[i] (minFour vals)
-    let hi := Scalar.max u[i] (maxFour vals)
-    minFour fun j => candidate one lo u[i] hi (dotPair grad[i] (inc j).2)
-
-def traces (mode : Mode) (one : α) (m : Grid α N) (seam : Periodic.SeamData α N)
-    (u : Values α (N * N)) : Values (α × α) (2 * (N * N)) :=
-  match mode with
-  | .first => Vector.ofFn fun j =>
-      let f := m.interior[j]
-      (u[f.owner], u[f.neighbor])
-  | .musclNone | .musclBJ =>
-    let grad := rawGradients seam u
-    let limited := match mode with
-      | .musclBJ =>
-        let phi := factors one seam u grad
-        Vector.ofFn fun i => scalePair phi[i] grad[i]
-      | _ => Vector.ofFn fun i => scalePair one grad[i]
-    Vector.ofFn fun j =>
-      let f := m.interior[j]
-      let offset := seam.offsets[j]
-      (u[f.owner] + dotPair limited[f.owner] offset.1,
-       u[f.neighbor] + dotPair limited[f.neighbor] offset.2)
-
-variable [LE α] [DecidableLE α]
-
-private def noBoundary : Values α 0 := Vector.ofFn Fin.elim0
-
-def transfers (mode : Mode) (one : α) (m : Grid α N) (seam : Periodic.SeamData α N)
-    (a : Area α) (u : Values α (N * N)) : Values α (2 * (N * N)) :=
-  match mode with
-  | .first => (Mesh2D.transfers m (upwind a) u noBoundary).1
-  | .musclNone | .musclBJ =>
-    let t := traces mode one m seam u
-    Vector.ofFn fun j => upwind a m.interior[j].area t[j].1 t[j].2
 
 end CFDLean.Exec.Mesh2D.PeriodicMUSCL

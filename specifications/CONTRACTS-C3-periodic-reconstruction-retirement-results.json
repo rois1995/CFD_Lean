@@ -868,42 +868,42 @@
     "CFDLean/Exec/PeriodicMUSCL.lean": {
       "state": "successor",
       "archived_sha256": "4ef0b0aa90f0b085e369e91dc494ec0f4ce546ee20750152a445a6b4a1aeae6a",
-      "live_sha256": null
+      "live_sha256": "51f9c3b8469447a27ec7b9bc3d74e78d80ac101575739c057cbe5b38ed0ce70f"
     },
     "CFDLean/Exec/PeriodicBurgers.lean": {
       "state": "successor",
       "archived_sha256": "826ed5be51eff79df84fb658ab23743b9b7b6ef2fc3e86d6f5acbbcd16abebba",
-      "live_sha256": null
+      "live_sha256": "e290532376c9d94017f3121415c64818263d0715b0b4ecfa71f63ce946ef5dbd"
     },
     "CFDLean/Exec/PeriodicMUSCLRefinement.lean": {
       "state": "successor",
       "archived_sha256": "fd0b0e529653cc365c01a5cc941442cfe87ca634b6576681e509098419ecc76c",
-      "live_sha256": null
+      "live_sha256": "a61cb58211adf6a6300f1e57130b389111ebd72daae55dbe1f4bdb448bbddc77"
     },
     "CFDLean/Exec/PeriodicBurgersRefinement.lean": {
       "state": "successor",
       "archived_sha256": "c45d3dc4e59512345b7efb6c926afb13ce90b4c2f860b8106cce182c157a81f5",
-      "live_sha256": null
+      "live_sha256": "78e5c3621e05caab7ebddffb23adde9a00f7a01547723e6d8bc3780e06dc3786"
     },
     "CFDLean/Exec/FV/Reconstruction2D.lean": {
       "state": "successor",
       "archived_sha256": "95fd233b0bc21557e3414059630aa271e7f377543637f986e2ba686519cd7979",
-      "live_sha256": "41a161ed2030de6eef636a677a932b83a22f5de4e158ee5395a7fd6ba1f08c8c"
+      "live_sha256": "8480c2de13ccf72706198f9293ba163aba0d19af42d719161fb13774ad400f1e"
     },
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean": {
       "state": "successor",
       "archived_sha256": "18d279eae3c1298fc7fe9ef51311ba511db8dc452bdc7a397c0a92241953caff",
-      "live_sha256": null
+      "live_sha256": "79ac9ddf299b8576619cc0e09cc3ee54e49faf30616b41e3661632fcf7241ac1"
     },
     "CFDLean/Exec/FV/Indexed2DRefinement.lean": {
       "state": "successor",
       "archived_sha256": "d2ac165861ede95041984158e8339ec65615eca330ef1362c7d8000abc0ce678",
-      "live_sha256": null
+      "live_sha256": "3d410949212217f5a848651d7258be0770f65083933a63beb25063339b0b337f"
     },
     "benchmarks/ReviewCases/C3FVDependencyClosure.lean": {
       "state": "successor",
       "archived_sha256": "a4118c9eea7ff34a368daab493c183a6bb3e2f5478f150010b26a6ace7ce65dc",
-      "live_sha256": null
+      "live_sha256": "c07e5a2a05c6f86ea862cfee060cb90d9b7ee49dd7ef3de887b31ba0609bc202"
     },
     "FV2Main.lean": {
       "state": "unchanged",
@@ -1128,17 +1128,17 @@
     "benchmarks/ReviewCases/Indexed2D.lean": {
       "state": "successor",
       "archived_sha256": "4e01005e0e36fe8d4062e6a04b575f6d4e0f370f636f15d4c021b066fe1ce724",
-      "live_sha256": null
+      "live_sha256": "e68e40302d10a017374ee71868fb603a181c115eab390795ba6be41effa5cc1a"
     },
     "benchmarks/ReviewCases/PeriodicBurgers.lean": {
       "state": "successor",
       "archived_sha256": "654310ae2a359cf2c15312a683c7eb6dbba154e33c9878d575b9d13c9e2ad3eb",
-      "live_sha256": null
+      "live_sha256": "2a4a5f90f6dd8c868b20d3640dfb9cacf7e81fbde59996d7d669d6e4d972b1e8"
     },
     "benchmarks/ReviewCases/PeriodicMUSCL.lean": {
       "state": "successor",
       "archived_sha256": "d4c4b919353b970ad5540af288911c58a009f0dee869a47ef52bf310fc0561c5",
-      "live_sha256": null
+      "live_sha256": "b9955566c740adeb3f1a9ab687118e91f302c2b48fa16366a5a83aaebd2070bc"
     }
   },
   "source_fixture_dispositions": {

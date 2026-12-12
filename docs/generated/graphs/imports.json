@@ -5044,6 +5044,13 @@
     },
     {
       "source": "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "target": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.PeriodicMUSCLRefinement",
       "target": "CFDLean.Exec.PeriodicMUSCL",
       "kind": "import",
       "source_layer": "Exec",

@@ -719,6 +719,7 @@ digraph {
   "CFDLean.Exec.PeriodicBurgersRefinement" -> "CFDLean.Exec.PeriodicMUSCLRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicBurgersRefinement" -> "CFDLean.Physics.Burgers.Flux" [kind="import", source_layer="Exec", target_layer="Physics"];
   "CFDLean.Exec.PeriodicMUSCL" -> "CFDLean.Exec.PeriodicMeshSeam" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.PeriodicMUSCLRefinement" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicMUSCLRefinement" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicMUSCLRefinement" -> "CFDLean.Schemes.PeriodicScalarMUSCL" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.PeriodicMUSCLRefinement" -> "CFDLean.Time.SSP" [kind="import", source_layer="Exec", target_layer="Time"];

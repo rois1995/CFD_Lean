@@ -81,7 +81,8 @@ private def checkLimitedStages : IO Unit := do
   let u1 := step .musclBJ initial
   let u2 := step .musclBJ u1
   let w := mix (3/4) initial (1/4) u2
-  let readFactors := fun u => (factors 1 seam u (rawGradients seam u)).toArray
+  let readFactors (u : Values Rat 4) := Array.ofFn fun i : Fin 4 =>
+    FV.Reconstruction2D.barthJespersen 1 seam u.get i (FV.Reconstruction2D.rawGradient seam u.get i)
   unless u2.toArray == #[1013/320, 16231/5120, 437/160, 20137/5120] &&
       w.toArray == #[1973/1280, 62311/20480, 1397/640, 127657/20480] do
     throw (IO.userError "periodic MUSCL U2 or W disagrees with the rational oracle")

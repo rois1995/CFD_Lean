@@ -28,31 +28,63 @@ def refResidual (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Cell N → ℝ) : Cel
 def refStep (mode : Mode) (h : 2 ≤ N) (s dt : ℝ) (u : Cell N → ℝ) : Cell N → ℝ :=
   FixedMesh.step (PeriodicMesh2D.geometry h s).volume dt u (refResidual mode h s u)
 
-theorem flux_refines (a : Area ℝ) (l r : ℝ) : flux a l r = realFlux (areaVector a) l r := by
-  rw [flux, FV.Instances.burgersDiagonalTransfer_apply]
+theorem flux_refines (a : Area ℝ) (l r : ℝ) :
+    FV.Instances.burgersDiagonalTransfer a l r = realFlux (areaVector a) l r := by
+  rw [FV.Instances.burgersDiagonalTransfer_apply]
   simp [realFlux, Scalar.burgersFlux, Scalar.two, Scalar.abs, Scalar.max,
     Burgers.physicalFlux, areaVector, pow_two]
 
 theorem traces_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N * N)) (f : Face N) :
-    (PeriodicMUSCL.traces mode 1 (realMesh h s) (realSeam h s) u)[faceIndex N f] =
-      refTraces mode h s (PeriodicMUSCL.read u) f :=
-  PeriodicMUSCL.traces_refine mode h s u f
+    let g := realMesh h s
+    let t := FV.Periodic2D.generatedTopology N (fun n => (n : ℝ)) s
+    let z := realSeam h s
+    FV.facePair (m := FV.Indexed2D.mesh g t) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) ()
+      (FV.Periodic2D.stageTraces g t z FV.Periodic2D.burgersModel
+        (FV.Reconstruction2D.reconstruct g t z mode 1) u) (.inl (faceIndex N f)) =
+      refTraces mode h s (PeriodicMUSCL.read u) f := by
+  let g := realMesh h s
+  let t := FV.Periodic2D.generatedTopology N (fun n => (n : ℝ)) s
+  let z := realSeam h s
+  let m := FV.Indexed2D.mesh g t
+  let r := FV.Reconstruction2D.reconstruct g t z mode 1
+  let M := FV.Periodic2D.burgersModel (α := ℝ)
+  let A := FV.Periodic2D.advectionModel (0, 0)
+  have readTrace (model : FV.Model ℝ (Area ℝ) ℝ) (hMap : model.variableMap = none)
+      (hValid : model.testAdmissible = fun _ => true) (i : m.Incidence) :
+      FV.Periodic2D.stageTraces g t z model r u i = r u.get (m.incidentCell i) i :=
+    FV.lift_scalar (m := m) model r (FV.Reconstruction2D.stencilCells z)
+      (FV.Indexed2D.cellIndex g t) (FV.Indexed2D.incidenceIndex g t) u.get i hMap hValid
+  have traces :
+      FV.Periodic2D.stageTraces g t z M r u = FV.Periodic2D.stageTraces g t z A r u :=
+    funext fun i => (readTrace M rfl rfl i).trans (readTrace A rfl rfl i).symm
+  dsimp only
+  rw [traces]
+  exact PeriodicMUSCL.traces_refine mode h s (0, 0) u f
 
-theorem transfers_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N * N)) (f : Face N) :
-    (transfers mode 1 (realMesh h s) (realSeam h s) u)[faceIndex N f] =
-      refTransfer mode h s (PeriodicMUSCL.read u) f := by
-  have ha : areaVector (realMesh h s).interior[faceIndex N f].area =
-      (PeriodicMesh2D.geometry h s).interiorArea f := by
-    simpa [Mesh2D.geometry, FixedMesh.Geometry.reindex] using
-      ((Periodic.geometry_refines h s).2 (faceIndex N f)).2.2
-  let pairs := PeriodicMUSCL.traces mode 1 (realMesh h s) (realSeam h s) u
-  have entry : (transfers mode 1 (realMesh h s) (realSeam h s) u)[faceIndex N f] =
-      flux (realMesh h s).interior[faceIndex N f].area pairs[faceIndex N f].1 pairs[faceIndex N f].2 := by
-    simp [transfers, transfersFrom, pairs]
-  rw [entry, flux_refines, ha]
-  dsimp only [pairs]
-  rw [traces_refine]
-  rfl
+theorem transfers_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ)
+    (u : Values ℝ (N * N)) (f : Face N) :
+    let g := realMesh h s
+    let t := FV.Periodic2D.generatedTopology N (fun n => (n : ℝ)) s
+    let z := realSeam h s
+    let fs := (FV.Fixed2D.faceArrays g t FV.Periodic2D.burgersTransfer
+      (FV.Periodic2D.stageTraces g t z FV.Periodic2D.burgersModel
+        (FV.Reconstruction2D.reconstruct g t z mode 1) u) (Vector.ofFn Fin.elim0)).1
+    fs[faceIndex N f] = refTransfer mode h s (PeriodicMUSCL.read u) f := by
+  let g := realMesh h s
+  let t := FV.Periodic2D.generatedTopology N (fun n => (n : ℝ)) s
+  let z := realSeam h s
+  let j := faceIndex N f
+  let selected := FV.Periodic2D.stageTraces g t z FV.Periodic2D.burgersModel
+    (FV.Reconstruction2D.reconstruct g t z mode 1) u
+  let pair := FV.facePair (m := FV.Indexed2D.mesh g t) (fun (_ : Unit) _ tag _ => Fin.elim0 tag)
+    () selected (.inl j)
+  have both : pair = _ := traces_refine mode h s u f
+  have areaEq : areaVector g.interior[j].area = (PeriodicMesh2D.geometry h s).interiorArea f := by
+    simpa [Mesh2D.geometry, FixedMesh.Geometry.reindex, j] using
+      ((Periodic.geometry_refines h s).2 j).2.2
+  simp only [FV.Fixed2D.faceArrays, Fin.getElem_fin, Vector.getElem_ofFn]
+  change FV.Instances.burgersDiagonalTransfer g.interior[j].area pair.1 pair.2 = _
+  rw [both, flux_refines, areaEq] <;> rfl
 
 private theorem interfaces_refine (h : 2 ≤ N) (s : ℝ) :
     (Mesh2D.geometry (realMesh h s)).interfaces =
@@ -69,24 +101,56 @@ private theorem interfaces_refine (h : 2 ≤ N) (s : ℝ) :
   rw [hg, hh] at tail head owner
   simpa only [Assembly.Interfaces.mk.injEq] using And.intro tail (And.intro head owner)
 
-theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N * N)) (k : Cell N) :
-    PeriodicMUSCL.read
-      (@Mesh2D.scatter ℝ ℝ _ _ 0 (realMesh h s) Scalar.toZero Scalar.toAdd Scalar.toSub
-        (transfers mode 1 (realMesh h s) (realSeam h s) u) (Vector.ofFn Fin.elim0)) k =
-      refResidual mode h s (PeriodicMUSCL.read u) k := by
-  unfold PeriodicMUSCL.read
-  rw [scatter_refines, interfaces_refine]
-  have interior : (fun j => (transfers mode 1 (realMesh h s) (realSeam h s) u)[j]) =
-      refTransfer mode h s (PeriodicMUSCL.read u) ∘ (faceIndex N).symm := by
+theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ)
+    (u : Values ℝ (N * N)) (k : Cell N) :
+    let g := realMesh h s
+    let t := FV.Periodic2D.generatedTopology N (fun n => (n : ℝ)) s
+    let z := realSeam h s
+    let M := FV.Periodic2D.burgersModel
+    let fs := (FV.Fixed2D.faceArrays g t FV.Periodic2D.burgersTransfer
+      (FV.Periodic2D.stageTraces g t z M (FV.Reconstruction2D.reconstruct g t z mode 1) u)
+      (Vector.ofFn Fin.elim0)).1
+    FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t)
+      (FV.Indexed2D.faceValues fs.get (Fin.elim0 : Fin 0 → ℝ)) (cellIndex N k) =
+        refResidual mode h s (PeriodicMUSCL.read u) k := by
+  let g := realMesh h s
+  let t := FV.Periodic2D.generatedTopology N (fun n => (n : ℝ)) s
+  let z := realSeam h s
+  let M := FV.Periodic2D.burgersModel
+  let fs := (FV.Fixed2D.faceArrays g t FV.Periodic2D.burgersTransfer
+    (FV.Periodic2D.stageTraces g t z M (FV.Reconstruction2D.reconstruct g t z mode 1) u)
+    (Vector.ofFn Fin.elim0)).1
+  let boundary : Values ℝ 0 := Vector.ofFn Fin.elim0
+  let c := cellIndex N
+  let e := faceIndex N
+  let i := c k
+  let value := FV.Indexed2D.faceValues fs.get (Fin.elim0 : Fin 0 → ℝ)
+  have byFace : value = (fun | Sum.inl f => fs[f] | Sum.inr f => boundary[f]) := by
+    funext f
+    cases f with
+    | inl f => rfl
+    | inr f => exact f.elim0
+  have indexed :
+      FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t) value i =
+        (Mesh2D.scatter g fs boundary)[i] := by
+    rw [byFace]
+    change (FV.scatterSlots (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t)
+      (fun | Sum.inl f => fs[f] | Sum.inr f => boundary[f])).toArray[i.val]'(by simp [FV.Indexed2D.mesh]) = _
+    apply getElem_congr_coll
+    exact FV.Indexed2D.scatter_eqGeneric g t M rfl rfl rfl fs boundary
+  change FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t) value i = _
+  rw [indexed, Mesh2D.scatter_refines, interfaces_refine h s]
+  have interior : (fun j => fs[j]) = refTransfer mode h s (PeriodicMUSCL.read u) ∘ e.symm := by
     funext j
-    obtain ⟨f, rfl⟩ := (faceIndex N).surjective j
-    simpa only [Function.comp_apply, Equiv.symm_apply_apply] using transfers_refine mode h s u f
+    obtain ⟨f, rfl⟩ := e.surjective j
+    simpa only [Function.comp_apply, Equiv.symm_apply_apply] using
+      transfers_refine mode h s u f
   rw [interior]
-  have boundary (v : Values ℝ 0) : (fun j => v[j]) =
+  have empty : (fun j => boundary[j]) =
       (Fin.elim0 : Fin 0 → ℝ) ∘ (Equiv.refl (Fin 0)).symm := funext fun j => j.elim0
-  rw [boundary]
-  exact FixedMesh.residual_reindex (cellIndex N) (faceIndex N) (Equiv.refl _)
-    (PeriodicMesh2D.geometry h s).interfaces (refTransfer mode h s (PeriodicMUSCL.read u)) Fin.elim0 k
+  rw [empty]
+  exact FixedMesh.residual_reindex c e (Equiv.refl _) (PeriodicMesh2D.geometry h s).interfaces
+    (refTransfer mode h s (PeriodicMUSCL.read u)) Fin.elim0 k
 
 theorem residual_balance (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u : Cell N → ℝ) :
     ∑ k, refResidual mode h s u k = 0 :=
@@ -134,24 +198,47 @@ theorem ssp_constant (mode : Mode) (h : 2 ≤ N) (s dt K : ℝ) :
   ⟨Time.SSP.ssprk2_fixed _ _ (step_constant mode h s dt K),
    Time.SSP.ssprk3_fixed _ _ (step_constant mode h s dt K)⟩
 
-theorem tracesWith_zero (mesh : PeriodicMUSCL.Grid ℝ N) (seam : Periodic.SeamData ℝ N)
-    (u : Values ℝ (N * N)) :
-    tracesWith mesh seam (Vector.replicate (N * N) 0) u = PeriodicMUSCL.traces .first 1 mesh seam u := by
-  apply Vector.ext
-  intro i hi
-  simp [tracesWith, PeriodicMUSCL.traces, PeriodicMUSCL.dotPair, PeriodicMUSCL.scalePair]
+theorem tracesWith_zero (g : PeriodicMUSCL.Grid ℝ N)
+    (t : FV.Indexed2D.Topology ℝ (N * N) (2 * (N * N)) 0)
+    (z : Periodic.SeamData ℝ N) (u : Values ℝ (N * N)) :
+    (Vector.ofFn fun f =>
+      FV.facePair (m := FV.Indexed2D.mesh g t) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) ()
+        (FV.Periodic2D.stageTraces g t z FV.Periodic2D.burgersModel
+          (FV.Reconstruction2D.supplied g t z (fun _ => 0)) u) (.inl f)) =
+      Vector.ofFn fun f =>
+        FV.facePair (m := FV.Indexed2D.mesh g t) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) ()
+          (FV.Periodic2D.stageTraces g t z FV.Periodic2D.burgersModel
+            (FV.Reconstruction2D.reconstruct g t z .first 1) u) (.inl f) := by
+  rw [FV.Reconstruction2D.supplied_zero g t z 1 zero_mul add_zero]
 
-theorem transfersWith_zero (mesh : PeriodicMUSCL.Grid ℝ N) (seam : Periodic.SeamData ℝ N)
-    (u : Values ℝ (N * N)) :
-    transfersWith mesh seam (Vector.replicate (N * N) 0) u = transfers .first 1 mesh seam u := by
-  simp only [transfersWith, tracesWith_zero, transfers]
+theorem transfersWith_zero (g : PeriodicMUSCL.Grid ℝ N)
+    (t : FV.Indexed2D.Topology ℝ (N * N) (2 * (N * N)) 0)
+    (z : Periodic.SeamData ℝ N) (u : Values ℝ (N * N)) :
+    (FV.Fixed2D.faceArrays g t FV.Periodic2D.burgersTransfer
+      (FV.Periodic2D.stageTraces g t z FV.Periodic2D.burgersModel
+        (FV.Reconstruction2D.supplied g t z (fun _ => 0)) u) (Vector.ofFn Fin.elim0)).1 =
+      (FV.Fixed2D.faceArrays g t FV.Periodic2D.burgersTransfer
+        (FV.Periodic2D.stageTraces g t z FV.Periodic2D.burgersModel
+          (FV.Reconstruction2D.reconstruct g t z .first 1) u) (Vector.ofFn Fin.elim0)).1 := by
+  rw [FV.Reconstruction2D.supplied_zero g t z 1 zero_mul add_zero]
 
-theorem residualWith_zero (mesh : PeriodicMUSCL.Grid ℝ N) (seam : Periodic.SeamData ℝ N)
-    (u : Values ℝ (N * N)) :
-    scatter mesh (transfersWith mesh seam (Vector.replicate (N * N) 0) u) (Vector.ofFn Fin.elim0) =
-      @Mesh2D.scatter ℝ ℝ _ _ 0 mesh Scalar.toZero Scalar.toAdd Scalar.toSub
-        (transfers .first 1 mesh seam u) (Vector.ofFn Fin.elim0) := by
-  simp only [transfersWith_zero]
+theorem residualWith_zero (g : PeriodicMUSCL.Grid ℝ N)
+    (t : FV.Indexed2D.Topology ℝ (N * N) (2 * (N * N)) 0)
+    (z : Periodic.SeamData ℝ N) (u : Values ℝ (N * N)) :
+    let M := FV.Periodic2D.burgersModel
+    let F := FV.Periodic2D.burgersTransfer
+    let before := (FV.Fixed2D.faceArrays g t F
+      (FV.Periodic2D.stageTraces g t z M (FV.Reconstruction2D.supplied g t z (fun _ => 0)) u)
+      (Vector.ofFn Fin.elim0)).1
+    let first := (FV.Fixed2D.faceArrays g t F
+      (FV.Periodic2D.stageTraces g t z M (FV.Reconstruction2D.reconstruct g t z .first 1) u)
+      (Vector.ofFn Fin.elim0)).1
+    FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t)
+      (FV.Indexed2D.faceValues before.get (Fin.elim0 : Fin 0 → ℝ)) =
+    FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t)
+      (FV.Indexed2D.faceValues first.get (Fin.elim0 : Fin 0 → ℝ)) := by
+  dsimp only
+  rw [FV.Reconstruction2D.supplied_zero g t z 1 zero_mul add_zero]
 
 section Relabel
 
