@@ -1149,5 +1149,13 @@
     "FV2Main.lean": "active driver already uses shared operations and keeps exact source",
     "FV2Burgers.lean": "active driver already uses shared operations and keeps exact source"
   },
-  "frozen_signatures_sha256": "08d4eb161a443af13ad2ab75e276983935855b8906561b668fa3d95b0095988b"
+  "frozen_signatures_sha256": "0097d24ed0ceee9acc557d3790ec8702ffa52cadac39b4cdd22b9fe78461d03c",
+  "new_statements": {
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct_interior": {
+      "live_raw_type_sha256": null,
+      "axioms": null,
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "catalog_binding": null
+    }
+  }
 }

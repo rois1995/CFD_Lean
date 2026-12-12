@@ -129,6 +129,8 @@ theorem residual_refine (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
 Here `M` and `F` in the signature are
 `FV.Periodic2D.burgersModel (α := ℝ)` and
 `FV.Periodic2D.burgersTransfer (α := ℝ)`.
+The Burgers model has no variable map and always accepts the scalar
+traces, so the shared lift adds no hypothesis.
 The zero comparisons retain arbitrary records and seam and quantify
 over every indexed topology of the same dimensions. The archive
 transport compares propositions pointwise in this additional parameter
@@ -303,3 +305,9 @@ refinement module. `Indexed2DRefinement` remains downstream of both.
    Review the exact integrated candidate, including the old-to-live type
    transports, pin projection, closure, native and rational evidence,
    as one reconstruction-and-transfer batch.
+   Before that review, fill every compiled live type, axiom set,
+   archive crosswalk type and successor source or fixture hash field
+   reserved for qualification. An unset qualification field or an
+   elaborated live type that differs from the frozen signature block
+   rejects the candidate. The reviewer checks each compiled statement
+   against the signature block pinned by `frozen_signatures_sha256`.
