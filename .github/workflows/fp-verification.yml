@@ -182,7 +182,7 @@ jobs:
             printf 'scientific_revision=%s\n' "$proof_revision"
             lean --version
             sha256sum lean-toolchain lakefile.toml lake-manifest.json "$source" \
-              fp/Challenges/FP3Run.lean fp/comparator/FP3-run.json
+              fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean fp/Challenges/FP3Run.lean fp/comparator/FP3-run.json
           } > "$report/source.txt"
           {
             uname -sm
@@ -194,6 +194,7 @@ jobs:
             > "$report/compiler-commands.txt"
           grep -F -- '/bin/clang -o ' "$RUNNER_TEMP/fp3-native-build.log" | grep -F -- '/bin/fv1d ' \
             > "$report/linker-command.txt"
+          cp .lake/build/bin/fv1d.rsp "$report/linker-arguments.rsp"
           sha256sum .lake/build/bin/fv1d > "$report/executable.sha256"
           python3 benchmarks/ReviewCases/fp3_run_native_replay.py \
             .lake/build/bin/fv1d "$revision" "$proof_revision" "$toolchain" > "$report/replay.json"
