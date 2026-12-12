@@ -1,0 +1,23 @@
+{
+  "scope": "specifications/CONTRACTS-C3-periodic-residual-retirement-proposal.md",
+  "status": "proposed",
+  "baseline": "1a63cc6bad4003c5041dcc3c31ee0698eaf5b5d9",
+  "tree": "ba9e3649ab51a02cbd0a6461659f146e9f4261ac",
+  "results": [
+    {
+      "id": "C3-PER-RESIDUAL-SCATTER",
+      "declarations": [],
+      "principles": [1, 2, 8, 12, 18]
+    },
+    {
+      "id": "C3-PER-RESIDUAL-REFINE",
+      "declarations": [],
+      "principles": [1, 2, 7, 9, 10, 11, 12]
+    },
+    {
+      "id": "C3-PER-RESIDUAL-ARCHIVE",
+      "declarations": [],
+      "principles": [1, 11, 12, 14]
+    }
+  ]
+}
