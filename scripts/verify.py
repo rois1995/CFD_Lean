@@ -4857,6 +4857,23 @@ def check_fp3_run_candidate():
                 or hashlib.sha256(git_blob(FP3_RUN_SCIENTIFIC_REVISION, path)).hexdigest() != digest
                 or hashlib.sha256(read_source(path)).hexdigest() != digest):
             raise ValueError(f"FP3-RUN independent comparison source has changed: {path}")
+    freeze = ledger["proof_evidence"]["statement_freeze"]
+    freeze_paths = {
+        "fp/Challenges/FP3Run.lean", "fp/Challenges/FP3Capture.lean",
+        "fp/comparator/FP3-run.json", "fp/comparator/FP3-capture.json",
+    }
+    if freeze["source_sha256"].keys() != freeze_paths:
+        raise ValueError("FP3-RUN statement freeze does not bind exactly the two comparator challenges")
+    if freeze["tree"] != subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", f"{freeze['candidate']}^{{tree}}"], text=True).strip():
+        raise ValueError("FP3-RUN statement freeze differs from the reviewed tree")
+    if not all(freeze[field].encode() in read_source(freeze["record"])
+               for field in ("candidate", "tree", "verdict_sha256")):
+        raise ValueError("FP3-RUN statement freeze does not match the review record")
+    for path, digest in freeze["source_sha256"].items():
+        if (hashlib.sha256(git_blob(freeze["candidate"], path)).hexdigest() != digest
+                or hashlib.sha256(read_source(path)).hexdigest() != digest):
+            raise ValueError(f"FP3-RUN source differs from its independent statement freeze: {path}")
     if (ledger["status"] != "proposed" or
             ledger["qualification"]["fp3_implementation_revision"] is not None or
             any(r["declarations"] for r in ledger["results"])):
@@ -5715,7 +5732,8 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
-    files.append(ROOT / "reviews/CONTRACTS/FP3-Run-Capture.md")
+    files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Run-Capture.md",
+                                          "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md"))
     files.append(ROOT / "benchmarks/E1TrajectoryReplay.lean")
     files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
@@ -5741,6 +5759,7 @@ open CFDLean.Exec.FV.Contracts.Certification
         "fp/check_manifest.py", "fp/check_audit.py", "fp/comparator/FP2-local.json", "fp/comparator/FP2-trajectory.json", "fp/comparator/FP2-run.json",
         "fp/comparator/FP3-blend.json", "fp/comparator/FP3-step.json", "fp/comparator/FP3-trajectory.json",
         "fp/comparator/FP3-run.json", "fp/comparator/FP3-capture.json", "benchmarks/ReviewCases/fp3_run_native_replay.py",
+        "benchmarks/ReviewCases/fp3_arithmetic_controls.py",
         "reviews/CONTRACTS/FP3-Contract-Freeze.md",
         ".github/workflows/fp-verification.yml"))
     files.extend(path for path in (ROOT / "fp").rglob("*.lean") if ".lake" not in path.relative_to(ROOT).parts)

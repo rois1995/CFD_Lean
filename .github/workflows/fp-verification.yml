@@ -26,6 +26,7 @@ on:
       - 'benchmarks/ReviewCases/FP2FEFixture.lean'
       - 'benchmarks/ReviewCases/FP2FECallbackType.lean'
       - 'benchmarks/ReviewCases/fp3_run_native_replay.py'
+      - 'benchmarks/ReviewCases/fp3_arithmetic_controls.py'
       - '.github/workflows/fp-verification.yml'
   push:
     branches: [develop]
@@ -199,6 +200,25 @@ jobs:
           sha256sum .lake/build/bin/fv1d > "$report/executable.sha256"
           python3 benchmarks/ReviewCases/fp3_run_native_replay.py \
             .lake/build/bin/fv1d "$revision" "$proof_revision" "$toolchain" > "$report/replay.json"
+          python3 benchmarks/ReviewCases/fp3_arithmetic_controls.py "$report/replay.json" > "$report/arithmetic-controls.json"
+          {
+            objdump --version | sed -n '1p'
+            LC_ALL=C objdump -d --no-show-raw-insn .lake/build/bin/fv1d | awk '
+              /^[[:space:]]*[0-9a-f]+:[[:space:]]+[[:alpha:]]/ {
+                instructions++
+                if ($2 ~ /^v?f(n?madd|n?msub)/ || $0 ~ /<(__)?fma(f|l)?(@plt)?>/) {
+                  print
+                  fused++
+                }
+              }
+              END {
+                printf "Disassembled instructions: %d\nFused arithmetic or direct fma calls: %d\n", instructions, fused
+                exit (instructions == 0 || fused != 0)
+              }'
+            LC_ALL=C nm -D --undefined-only .lake/build/bin/fv1d | awk '
+              $NF ~ /^(__)?fma(f|l)?(@.*)?$/ { print; fused++ }
+              END { printf "Imported fma symbols: %d\n", fused; exit (fused != 0) }'
+          } > "$report/disassembly.txt"
           sha256sum --check "$report/executable.sha256"
           test "$(jq -er '.scientific_revision' "$report/replay.json")" = "$proof_revision"
           test "$(jq -er '.executable_sha256' "$report/replay.json")" = "$(cut -d' ' -f1 "$report/executable.sha256")"
