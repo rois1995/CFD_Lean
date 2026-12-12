@@ -2984,7 +2984,7 @@ def c3_projected_burgers_archive():
 
 C3_UNIFORM_ARCHIVE_BINDINGS = "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json"
 C3_UNIFORM_ARCHIVE_CROSSWALK = "benchmarks/C3UniformArrayArchiveCrosswalk.lean"
-C3_UNIFORM_ARCHIVE_BINDINGS_SHA256 = "05fc0f4a839539b9ac17d41221f11961914eb96051c755b263a4fb183b20c252"
+C3_UNIFORM_ARCHIVE_BINDINGS_SHA256 = "d058d589c9e3deefd8ed9e591e0e9a5e0ebe34155836d3eeb6cdc77ad09c9e06"
 
 
 def check_c3_uniform_archive_crosswalk():

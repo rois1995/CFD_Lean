@@ -649,6 +649,6 @@
   },
   "crosswalk": {
     "source": "benchmarks/C3UniformArrayArchiveCrosswalk.lean",
-    "sha256": "2a3cd5b74d4119470a75a51ae267852f0272eaef1ccabaa97fa1f1c3d7ae1bd0"
+    "sha256": "7b2949f0678c226bc27ae919533c2f2ebb4a650ca38e91ffe7623c0fa9ff227f"
   }
 }

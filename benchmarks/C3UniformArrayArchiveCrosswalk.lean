@@ -27,8 +27,9 @@ theorem fv1d_refines : type_of% @_root_.CFDLean.Exec.FV1D.burgers_refines := by
   exact ⟨FV1D.burgers_stepArray_refines dx dt hdx hdt u old hu,
     FV1D.burgers_stepArray_eq_shared dx dt old⟩
 
-theorem fe_size : type_of% @_root_.CFDLean.Exec.eulerStepArray_size :=
-  uniformBurgersSchedule_size .forwardEuler
+theorem fe_size : type_of% @_root_.CFDLean.Exec.eulerStepArray_size := by
+  intro dx dt a
+  exact uniformBurgersSchedule_size (α := ℝ) .forwardEuler dx dt a
 
 theorem ssprk3_size : type_of% @_root_.CFDLean.Exec.ssprk3StepArray_size :=
   uniformBurgersSchedule_size .ssprk3
