@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 import check_c3_euler_profile_closure as euler_profile_closure
+from compare_c3_periodic_rate_archive import check_statement as check_periodic_rate_statement
 import replay_e1_shared_euler_interval as e1e_replay
 import replay_e1_shared_interval as e1ib_replay
 import replay_e1_shared_interval_limiter as e1im_replay
@@ -1578,6 +1579,8 @@ C3_PERIODIC_RESIDUAL_LEDGER = "specifications/CONTRACTS-C3-periodic-residual-ret
 C3_PERIODIC_RESIDUAL_CLOSURE = "benchmarks/ReviewCases/C3FVDependencyClosure.lean"
 C3_PERIODIC_RESIDUAL_ARCHIVE_CLOSURE_SHA256 = "7ff03943abefebf4fdf1c72faf44336cc286153a4f54c4b673be856b4c49aefe"
 C3_PERIODIC_RESIDUAL_CLOSURE_SHA256 = "c3b70fcdf78f185f9b855852a4d6786537a3a9d23c01fc1aa942c46456ae454e"
+C3_PERIODIC_RATE_FREEZE = "48099b888c593fd202e8ad1f2bc741f34988bd84"
+C3_PERIODIC_RATE_LEDGER = "specifications/CONTRACTS-C3-periodic-rate-retirement-results.json"
 
 FV_MATERIALIZE_PINS = {
     "CFDLean/Exec/FV/Kernel.lean": "85dea6635291a5abfeb73eb1b1de7f2b27c5952bec4dee0d3ca43db1200a7896",
@@ -1616,7 +1619,46 @@ def c3_periodic_residual_ledger():
     return json.loads(read_source(C3_PERIODIC_RESIDUAL_LEDGER))
 
 
+def c3_periodic_rate_ledger():
+    return json.loads(read_source(C3_PERIODIC_RATE_LEDGER))
+
+
+def c3_pre_periodic_rate_retirement(path, active, ledger):
+    binding = ledger["source_bindings"].get(path)
+    if binding is None:
+        return active
+    archived = git_blob(ledger["baseline"], path)
+    if (hashlib.sha256(active).hexdigest() != binding["live_sha256"]
+            or hashlib.sha256(archived).hexdigest() != binding["archived_sha256"]):
+        raise ValueError(f"Periodic rate source differs from its fixed archive or successor: {path}")
+    if binding["state"] == "unchanged" and active != archived:
+        raise ValueError(f"A retained periodic rate input changed: {path}")
+    return archived
+
+
+def check_c3_periodic_rate_sources():
+    ledger = c3_periodic_rate_ledger()
+    frozen = json.loads(git_blob(C3_PERIODIC_RATE_FREEZE, C3_PERIODIC_RATE_LEDGER))
+    if (ledger["baseline"] != frozen["baseline"]
+            or subprocess.check_output(
+                ["git", "-C", str(ROOT), "rev-parse", ledger["baseline"] + "^{tree}"],
+                text=True).strip() != frozen["tree"]):
+        raise ValueError("Periodic rate archive differs from the frozen baseline tree")
+    proposal = read_source(frozen["scope"])
+    if proposal != git_blob(C3_PERIODIC_RATE_FREEZE, frozen["scope"]):
+        raise ValueError("Periodic rate proposal differs from its freeze")
+    check_periodic_rate_statement(ledger, proposal, read_source("CFDLean/Exec/FV/Periodic2DCompatibility.lean"))
+    for path, binding in ledger["source_bindings"].items():
+        c3_pre_periodic_rate_retirement(path, read_source(path), ledger)
+        if binding["state"] == "successor":
+            binding["live_sha256"] = None
+    ledger["active_burgers_type_sha256"] = None
+    if ledger != frozen:
+        raise ValueError("Periodic rate source or theorem inventory differs from its freeze")
+
+
 def c3_pre_periodic_residual_retirement(path, active, bindings):
+    active = c3_pre_periodic_rate_retirement(path, active, c3_periodic_rate_ledger())
     if path == C3_PERIODIC_RESIDUAL_CLOSURE:
         archived = git_blob(C3_PERIODIC_RESIDUAL_BASE, path)
         if (hashlib.sha256(active).hexdigest() != C3_PERIODIC_RESIDUAL_CLOSURE_SHA256
@@ -4614,6 +4656,7 @@ def check_fp3_run_candidate():
 
 
 def main(record_raw_types=False):
+    check_c3_periodic_rate_sources()
     check_c3_periodic_residual_sources()
     generic_fv1d, prior_fv1d_types = check_c3_generic_fv1d_archive()
     check_c3_uniform_archive_sources()
@@ -5462,6 +5505,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / ".github/workflows/c3-fv1d-stage-archive.yml")
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",
         "benchmarks/C3PeriodicResidualArchive.lean", "reviews/CONTRACTS/C3-Periodic-Residual-Freeze.md",
+        "benchmarks/C3PeriodicRateArchive.lean", "reviews/CONTRACTS/C3-Periodic-Rate-Freeze.md",
         "reviews/MD-BURGERS-2D/C3-Residual-Amendment.md"))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:

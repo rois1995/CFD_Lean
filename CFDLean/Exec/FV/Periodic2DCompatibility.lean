@@ -84,6 +84,56 @@ def burgersRadius [LT α] [DecidableLT α]
   let speed := q * rate
   if valid speed then return (speed, slot) else throw slot
 
+/-- The periodic Burgers driver reads its CFL radius from the shared ordered cell rates. -/
+theorem burgersRadius_eq_cellRates [LT α] [DecidableLT α]
+    (valid : α → Bool) (mode : Mode) (one q : α) (u : Values α (N * N)) :
+    let m := Indexed2D.mesh grid topology
+    let index := Indexed2D.cellIndex grid topology
+    let traces := stageTraces grid topology seam burgersModel
+      (reconstruct grid topology seam mode one) u
+    let pair := facePair (m := m) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) () traces
+    let coefficient : m.Face → α := fun f =>
+      let (left, right) := pair f
+      Mesh2D.PeriodicBurgers.dissipation (m.area f) left right
+    let rates := cellRates (m := m) index Scalar.two coefficient
+    (∀ f : Fin (2 * (N * N)),
+      let p := pair (.inl f)
+      valid p.1 = true ∧ valid p.2 = true) →
+    (∀ f : Fin (2 * (N * N)),
+      valid (coefficient (.inl f)) = true ∧ ¬ coefficient (.inl f) < 0) →
+    (∀ c : Fin (N * N), valid grid.volume[c] = true ∧ 0 < grid.volume[c]) →
+    (∀ i : Fin m.cells.size, valid rates[i] = true ∧ ¬ rates[i] < 0) →
+    let maximum := maximumCellRate rates
+    let speed := q * maximum.1
+    burgersRadius grid topology seam valid mode one q u =
+      if valid speed then Except.ok (speed, maximum.2) else Except.error maximum.2 := by
+  intro m index traces pair coefficient rates traceValid rateValid volumeValid cellValid maximum speed
+  have facesOk : ∀ f ∈ m.orderedFaces,
+      Mesh2D.PeriodicBurgers.faceRate valid (m.area f) (pair f).1 (pair f).2 = some (coefficient f) ∧
+        valid (coefficient f) = true ∧ ¬ coefficient f < 0 := by
+    intro f _
+    cases f with
+    | inr tag => exact Fin.elim0 tag
+    | inl f =>
+      obtain ⟨leftValid, rightValid⟩ := traceValid f
+      obtain ⟨coefficientValid, coefficientNonnegative⟩ := rateValid f
+      refine ⟨?_, coefficientValid, coefficientNonnegative⟩
+      change (if valid (pair (.inl f)).1 && valid (pair (.inl f)).2 &&
+          valid (coefficient (.inl f)) then some (coefficient (.inl f)) else none) = _
+      simp [leftValid, rightValid, coefficientValid]
+  have volumesOk : ∀ i : Fin m.cells.size, valid (m.measure m.cells[i]) = true ∧ 0 < m.measure m.cells[i] := by
+    intro i
+    let j : Fin (N * N) := ⟨i.val, by simpa [m] using i.isLt⟩
+    have sameCell : m.cells[i] = j := by simp [m, j]
+    rw [sameCell]
+    exact volumeValid j
+  have checked := cellRateMaximum_eq_ok index Scalar.two valid
+    (Mesh2D.PeriodicBurgers.faceRate valid) pair coefficient facesOk volumesOk cellValid
+  exact congrArg (fun result : Except Nat (α × Nat) => do
+    let (rate, slot) ← result
+    let scaled := q * rate
+    if valid scaled then return (scaled, slot) else throw slot) checked
+
 /-- With valid face coefficients and cell rates, the shared CFL readout equals the saved
 Burgers speed, including the final finite check and earliest maximizing slot. -/
 theorem burgersRadius_eq_legacy [LT α] [DecidableLT α]

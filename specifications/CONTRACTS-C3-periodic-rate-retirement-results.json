@@ -216,32 +216,32 @@
   "source_bindings": {
     "CFDLean/Exec/PeriodicBurgers.lean": {
       "archived_sha256": "714a14dc8837c2d0283af4b215ade01b1e4e4728687fd335fbe83ff91e3afe82",
-      "live_sha256": null,
+      "live_sha256": "714a14dc8837c2d0283af4b215ade01b1e4e4728687fd335fbe83ff91e3afe82",
       "state": "successor"
     },
     "CFDLean/Exec/FV/Periodic2DRates.lean": {
       "archived_sha256": "0561dfc3d6881cdf1a66b6f97ace249408a242de19b948f4f5ee59bb3f0d1124",
-      "live_sha256": null,
+      "live_sha256": "0561dfc3d6881cdf1a66b6f97ace249408a242de19b948f4f5ee59bb3f0d1124",
       "state": "successor"
     },
     "CFDLean/Exec/FV/Reconstruction2D.lean": {
       "archived_sha256": "24b32d00ddec956868147171bfe736f874ac6069465689e5d628a6c2f4402ffb",
-      "live_sha256": null,
+      "live_sha256": "24b32d00ddec956868147171bfe736f874ac6069465689e5d628a6c2f4402ffb",
       "state": "successor"
     },
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean": {
       "archived_sha256": "af0eecda5cc8b8ff015d87ac479b1b51418289bb6d698b8786913401da973bed",
-      "live_sha256": null,
+      "live_sha256": "5ccf696d879cf8e60b3a6f1780b5bc08e5ffa42b590e2aee9da5cf1562e01c5b",
       "state": "successor"
     },
     "CFDLean/Exec/FV/Periodic2DAdvectionRate.lean": {
       "archived_sha256": "2e55dbc8c18b4a6511a6a123780e9890ed5f2be3024a513ca9c17add9a700b81",
-      "live_sha256": null,
+      "live_sha256": "304d7646755001315d62133ee29dd56f5ed6d728c9e49342d6c6d77176ee6766",
       "state": "successor"
     },
     "benchmarks/ReviewCases/C3FVDependencyClosure.lean": {
       "archived_sha256": "c3b70fcdf78f185f9b855852a4d6786537a3a9d23c01fc1aa942c46456ae454e",
-      "live_sha256": null,
+      "live_sha256": "c3b70fcdf78f185f9b855852a4d6786537a3a9d23c01fc1aa942c46456ae454e",
       "state": "successor"
     },
     "CFDLean/Exec/FV/CellRates.lean": {
