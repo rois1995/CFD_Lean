@@ -129,8 +129,8 @@ open _root_.CFDLean.Exec.FV1D (samples_size samples_getElem axpby_samples)
 /-- The first-order kernel on a stored field, written with the periodic residues. -/
 private theorem nu_stencil {S : Type} (M : FV1D.Model ℝ S) (dt : ℝ) (widths : Array ℝ) (u : ZMod n → S) :
     FV1D.nonuniformStepArray M (1/2) dt widths (samples u) = samples (fun i =>
-      M.sub (u i) (M.scale (dt / widthAt widths i.val) (M.sub (FV1D.face M (1/2) (u i) (u (i+1)))
-        (FV1D.face M (1/2) (u (i-1)) (u i))))) := by
+      M.sub (u i) (M.scale (dt / widthAt widths i.val) (M.sub (FV.rusanov (M.toShared (u i) (fun _ => true)) (1/2) () (u i) (u (i+1)))
+        (FV.rusanov (M.toShared (u (i-1)) (fun _ => true)) (1/2) () (u (i-1)) (u i))))) := by
   apply Array.ext (by simp)
   intro j hj _
   have h : 1 ≤ j+n := by have := NeZero.pos n; omega
@@ -169,7 +169,7 @@ theorem nonuniformStepArray_compatible {S : Type} [AddCommGroup S] [Module ℝ S
   have hp : (zmodGrid n).prev i = i - 1 := by simp [zmodGrid, Grid.prev, sub_eq_add_neg]
   simp only [_root_.CFDLean.FV1D.Nonuniform.firstOrderStep, _root_.CFDLean.FV1D.Nonuniform.update, meshOf_grid,
     hp]
-  simp [FV1D.face_eq_components, _root_.CFDLean.FV1D.face, zmodGrid, div_eq_mul_inv, meshOf]
+  simp [FV1D.Model.rusanov_toShared_eq_components, _root_.CFDLean.FV1D.face, zmodGrid, div_eq_mul_inv, meshOf]
 
 /-- FVNA-F (Burgers). The first-order array kernel with the real Burgers model stores the FVN first-order Burgers
 step on `meshOf widths`, in every cell. -/
@@ -323,30 +323,38 @@ section Uniform
 
 variable (dx dt : ℝ) (widths : Array ℝ)
 
-/-- FVNA-U (first order). If every width equals `dx > 0`, the first-order non-uniform kernel is the FVA `stepArray`
-with `dx`, for every real model. -/
+/-- FVNA-U (first order). If every width equals `dx > 0`, the first-order non-uniform kernel agrees with the shared
+array gather at constant width, for every real model. -/
 theorem nonuniformStepArray_uniform {S : Type} (M : FV1D.Model ℝ S) (half : ℝ) (_hdx : 0 < dx) (old : Array S)
     (hs : widths.size = old.size) (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
-    FV1D.nonuniformStepArray M half dt widths old = FV1D.stepArray M half dx dt old := by
-  apply Array.ext (by simp [FV1D.stepArray_eq_components])
-  intro j hj _
-  have hjw : j < widths.size := by rw [hs]; simpa using hj
-  simp only [FV1D.nonuniformStepArray_eq_components, FV1D.stepArray_eq_components, Array.getElem_ofFn]
-  rw [widthAt_of_lt widths hjw, hw j hjw]
+    FV1D.nonuniformStepArray M half dt widths old = FV.Periodic1D.advanceFirstOrderArray M.sub M.scale
+      (fun L R => FV.rusanov (M.toShared L (fun _ => true)) half () L R)
+      dt old (fun _ => dx) := by
+  have equalWidth : (fun i : Fin old.size => widthAt widths i.val) = fun _ => dx := by
+    funext i
+    have hi : i.val < widths.size := hs.symm ▸ i.isLt
+    rw [widthAt_of_lt widths hi, hw i.val hi]
+  unfold FV1D.nonuniformStepArray
+  rw [equalWidth]
 
 /-- FVNA-U (first order, Burgers). If every width equals `dx > 0`, the first-order non-uniform kernel with the real
-Burgers model is the FVA `stepArray` with `dx`. -/
+Burgers model agrees with the shared array gather at constant width. -/
 theorem burgers_nonuniformStepArray_uniform (hdx : 0 < dx) (old : Array ℝ) (hs : widths.size = old.size)
     (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
-    FV1D.nonuniformStepArray FV1D.burgers (1/2) dt widths old = FV1D.stepArray FV1D.burgers (1/2) dx dt old :=
+    FV1D.nonuniformStepArray FV1D.burgers (1/2) dt widths old = FV.Periodic1D.advanceFirstOrderArray FV1D.burgers.sub FV1D.burgers.scale
+      (fun L R => FV.rusanov (FV1D.burgers.toShared L (fun _ => true)) (1/2) () L R)
+      dt old (fun _ => dx) :=
   nonuniformStepArray_uniform dx dt widths FV1D.burgers (1/2) hdx old hs hw
 
 /-- FVNA-U (first order, Euler). If every width equals `dx > 0`, the first-order non-uniform kernel with the real
-Euler model of `euler_nonuniform_refines` is the FVA `stepArray` with `dx`, for every `γ`. -/
+Euler model agrees with the shared array gather at constant width, for every `γ`. -/
 theorem euler_nonuniformStepArray_uniform (γ : ℝ) (hdx : 0 < dx) (old : Array (FV1D.EulerState ℝ))
     (hs : widths.size = old.size) (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
     FV1D.nonuniformStepArray (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) dt widths old =
-      FV1D.stepArray (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) dx dt old :=
+      (let M := FV1D.euler 1 2 γ abs Real.sqrt max
+       FV.Periodic1D.advanceFirstOrderArray M.sub M.scale
+         (fun L R => FV.rusanov (M.toShared L (fun _ => true)) (1/2) () L R)
+         dt old (fun _ => dx)) :=
   nonuniformStepArray_uniform dx dt widths _ (1/2) hdx old hs hw
 
 /-- FVNA-U (MUSCL, Forward Euler). If every width equals `dx > 0`, the non-uniform MUSCL kernel is the E0c
@@ -468,13 +476,20 @@ example (L : Limiter) (dt w : ℝ) (hw : 0 < w) (u : ZMod 1 → ℝ) :
     nuLimiterSsprk3StepArray_refines L #[w] rfl (one_cell_pos w hw) u dt _ rfl⟩
 
 example {S : Type} (M : FV1D.Model ℝ S) (half dx dt : ℝ) (hdx : 0 < dx) (s : S) :
-    FV1D.nonuniformStepArray M half dt #[dx] #[s] = FV1D.stepArray M half dx dt #[s] :=
+    FV1D.nonuniformStepArray M half dt #[dx] #[s] = FV.Periodic1D.advanceFirstOrderArray M.sub M.scale
+      (fun L R => FV.rusanov (M.toShared L (fun _ => true)) half () L R)
+      dt #[s] (fun _ => dx) :=
   nonuniformStepArray_uniform dx dt #[dx] M half hdx #[s] rfl (one_cell_eq dx)
 
 example (dx dt a γ : ℝ) (hdx : 0 < dx) (s : FV1D.EulerState ℝ) :
-    FV1D.nonuniformStepArray FV1D.burgers (1/2) dt #[dx] #[a] = FV1D.stepArray FV1D.burgers (1/2) dx dt #[a] ∧
+    FV1D.nonuniformStepArray FV1D.burgers (1/2) dt #[dx] #[a] = FV.Periodic1D.advanceFirstOrderArray FV1D.burgers.sub FV1D.burgers.scale
+      (fun L R => FV.rusanov (FV1D.burgers.toShared L (fun _ => true)) (1/2) () L R)
+      dt #[a] (fun _ => dx) ∧
       FV1D.nonuniformStepArray (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) dt #[dx] #[s] =
-        FV1D.stepArray (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) dx dt #[s] :=
+        (let M := FV1D.euler 1 2 γ abs Real.sqrt max
+       FV.Periodic1D.advanceFirstOrderArray M.sub M.scale
+         (fun L R => FV.rusanov (M.toShared L (fun _ => true)) (1/2) () L R)
+         dt #[s] (fun _ => dx)) :=
   ⟨burgers_nonuniformStepArray_uniform dx dt #[dx] hdx #[a] rfl (one_cell_eq dx),
     euler_nonuniformStepArray_uniform dx dt #[dx] γ hdx #[s] rfl (one_cell_eq dx)⟩
 

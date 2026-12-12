@@ -31,15 +31,19 @@ private theorem eulerForwardEuler_eq (r : ReconstructionOption ℝ) (mesh : Mesh
     let w := mesh.toWidths u.size
     eulerForwardEuler r mesh γ Real.sqrt (positiveState γ) dt u =
       Array.ofFn (realEulerForwardEuler r hε (unifiedArrayMesh w hm.1 hm.2) γ dt (fun i => u[i])) := by
-  have hf : face (euler 1 Scalar.two γ Scalar.abs Real.sqrt Scalar.max) Scalar.half =
-      CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ) := eulerFace_real γ
+  let M := euler 1 Scalar.two γ Scalar.abs Real.sqrt Scalar.max
+  have hf (L R : EulerState ℝ) :
+      FV.rusanov (M.toShared L (fun _ => true)) Scalar.half () L R =
+        CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ) L R :=
+    eulerFace_real γ L R
   cases r with
   | firstOrder =>
     dsimp only [realEulerForwardEuler]
     cases mesh with
     | uniform dx =>
-      change stepArray (euler 1 Scalar.two γ Scalar.abs Real.sqrt Scalar.max) Scalar.half dx dt u = _
-      rw [stepArray_eq_components]
+      change FV.Periodic1D.advanceFirstOrderArray M.sub M.scale
+        (fun L R => FV.rusanov (M.toShared L (fun _ => true)) Scalar.half () L R) dt u (fun _ => dx) = _
+      rw [FV.Periodic1D.advanceFirstOrderArray_eq]
       apply congrArg Array.ofFn
       funext i
       have hw : widthAt ((MeshOption.uniform dx).toWidths u.size) i.val = dx := by
@@ -50,7 +54,7 @@ private theorem eulerForwardEuler_eq (r : ReconstructionOption ℝ) (mesh : Mesh
         unifiedArrayMesh, hw, Grid.next_prev]
       rfl
     | explicit w =>
-      change nonuniformStepArray (euler 1 Scalar.two γ Scalar.abs Real.sqrt Scalar.max) Scalar.half dt w u = _
+      change nonuniformStepArray M Scalar.half dt w u = _
       rw [nonuniformStepArray_eq_components]
       apply congrArg Array.ofFn
       funext i

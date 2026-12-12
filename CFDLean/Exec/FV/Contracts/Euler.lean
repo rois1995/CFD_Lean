@@ -107,8 +107,12 @@ theorem euler_profile_eq {N : ℕ} [NeZero N] (γ dx dt : ℝ) (hg : 1 < γ) (hd
       FV1D.Compatibility.eulerProfileForward .firstOrder (.uniform dx) γ Real.sqrt
         (eulerModel γ).testAdmissible dt (FV1D.samples (fun j => encode (U j))) := by
   rw [← FV1D.Compatibility.eulerForwardEuler_eqGeneric]
-  change _ = FV1D.stepArray (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) dx dt _
-  rw [FV1D.euler_refines γ dx dt hg hdx hdt U hU _ rfl]
+  have refines := FV1D.euler_refines γ dx dt hg hdx hdt U hU _ rfl
+  change _ = FV1D.eulerForwardEuler .firstOrder (.uniform dx) γ Real.sqrt
+    (eulerModel γ).testAdmissible dt _
+  rw [show FV1D.eulerForwardEuler .firstOrder (.uniform dx) γ Real.sqrt
+      (eulerModel γ).testAdmissible dt (FV1D.samples (fun j => encode (U j))) =
+        FV1D.samples (fun j => encode (step γ dx dt U j)) from refines]
   apply congrArg Array.ofFn
   funext c
   rw [eulerStep, uniformStep_refines _ (eulerOps γ) _ _ _ (unitFlux γ) (euler_unitSpeed γ) dx dt

@@ -52,8 +52,9 @@ theorem nonuniformStepArray_eq_components [Mul α] [Div α] [Zero α]
       let left := old[(i.val + old.size - 1) % old.size]'(pred_mod_lt i)
       let right := old[(i.val + 1) % old.size]'(succ_mod_lt i)
       M.sub old[i] (M.scale (dt / widthAt widths i.val)
-        (M.sub (face M half old[i] right) (face M half left old[i])))) :=
-  firstOrderArray_eq_components M half dt old (fun i => widthAt widths i.val)
+        (M.sub (FV.rusanov (M.toShared old[i] (fun _ => true)) half () old[i] right)
+          (FV.rusanov (M.toShared left (fun _ => true)) half () left old[i])))) :=
+  FV.Periodic1D.advanceFirstOrderArray_eq _ _ _ _ _ _
 
 @[simp] theorem size_nonuniformStepArray [Mul α] [Div α] [Zero α] (M : Model α S) (half dt : α)
     (widths : Array α) (old : Array S) :

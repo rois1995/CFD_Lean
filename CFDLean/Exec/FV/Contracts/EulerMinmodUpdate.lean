@@ -20,7 +20,8 @@ def eulerMinmodCFL (γ dx dt : ℝ) (u : Fin n → CFDLean.Vector 3) : Prop :=
     dt*(internal + speed (t c true) (t (nextIdx c) false)) ≤ dx
 
 theorem euler_unitFace (γ : ℝ) (l r : CFDLean.Vector 3) :
-    rusanov (eulerModel γ) (1/2) 1 l r = FV1D.face (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) l r := by
+    rusanov (eulerModel γ) (1/2) 1 l r =
+      rusanov ((FV1D.euler 1 2 γ abs Real.sqrt max).toShared l (fun _ => true)) (1/2) () l r := by
   let m := FV1D.euler 1 2 γ abs Real.sqrt max
   funext k
   change (1/2 : ℝ)*(1*m.flux l k + 1*m.flux r k) -
