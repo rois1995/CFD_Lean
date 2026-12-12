@@ -24,6 +24,7 @@ on:
       - 'specifications/CONTRACTS-FP2-*'
       - 'specifications/CONTRACTS-FP3-*'
       - 'benchmarks/ReviewCases/FP2FEFixture.lean'
+      - 'benchmarks/ReviewCases/FP2FECallbackType.lean'
       - 'benchmarks/ReviewCases/fp3_run_native_replay.py'
       - '.github/workflows/fp-verification.yml'
   push:
@@ -202,6 +203,37 @@ jobs:
           test "$(jq -er '.scientific_revision' "$report/replay.json")" = "$proof_revision"
           test "$(jq -er '.executable_sha256' "$report/replay.json")" = "$(cut -d' ' -f1 "$report/executable.sha256")"
           git diff --quiet HEAD --
+      - name: Compare the preserved FE callback type and axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          report="$RUNNER_TEMP/fp3-native"
+          baseline=5ee4b66094dcc10b5c5025dcc8a33a9b48f02ccb
+          archived="$RUNNER_TEMP/fp2-fe-callback-archive"
+          observer="$PWD/benchmarks/ReviewCases/FP2FECallbackType.lean"
+          git worktree add --detach "$archived" "$baseline"
+          cmp lean-toolchain "$archived/lean-toolchain"
+          cmp lake-manifest.json "$archived/lake-manifest.json"
+          printf '%s  %s\n' e459759ffc1d9e0b03e9c14b04a2f7d571b3408575101a8a13dd9063ed46f19a \
+            "$archived/FV1DUnifiedDriver.lean" | sha256sum --check
+          mkdir -p "$archived/.lake"
+          ln -s "$PWD/.lake/packages" "$archived/.lake/packages"
+          (
+            cd "$archived"
+            lake build --wfail +FV1DUnifiedDriver
+            lake env lean -DautoImplicit=false -DwarningAsError=true "$observer"
+          ) | sed -n 's/^.*FP2_FE_CALLBACK //p' > "$report/fe-callback-archived.json"
+          lake env lean -DautoImplicit=false -DwarningAsError=true "$observer" \
+            | sed -n 's/^.*FP2_FE_CALLBACK //p' > "$report/fe-callback-active.json"
+          jq -e '.name == "FV1DDriver.evolveStep_fe_callback" and (.type | length > 0) and
+                 (.axioms - ["propext", "Classical.choice", "Quot.sound"] == [])' "$report/fe-callback-active.json"
+          cmp "$report/fe-callback-archived.json" "$report/fe-callback-active.json"
+          {
+            git -C "$archived" rev-parse HEAD 'HEAD^{tree}'
+            git rev-parse HEAD 'HEAD^{tree}'
+            sha256sum "$observer" FV1DUnifiedDriver.lean
+          } > "$report/fe-callback-provenance.txt"
       - name: Save the exact executable for release review
         if: inputs.release
         run: tar -czf "$RUNNER_TEMP/fp3-native/fv1d.tar.gz" -C .lake/build/bin fv1d

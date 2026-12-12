@@ -2923,6 +2923,11 @@ C3_BURGERS_OBSERVATION_DRIVER_PROOF = "ff93f192c4f83c797cacd4a45abace695a6488125
 FP3_RUN_PREDECESSOR = "146f2d2ae09607e0f9e1fd5805ca17a7d2e25052"
 FP3_RUN_SCIENTIFIC_REVISION = "4db9bb6f594b1ecadd8029caeb97aa899fb1ecd2"
 FP3_RUN_NATIVE_SELECTOR = "CFDLean/Exec/FV/Contracts/APrioriNative.lean"
+FP3_RUN_CAPTURE_BASE = "9b32816f14b8ed3b628e162d1d52e4207ee8beb2"
+FP3_RUN_CAPTURE_SOURCES = (
+    "FVMain.lean", "FV1DUnifiedDriver.lean", "CFDLean/Exec/FV/Contracts/RunManifest.lean",
+    "CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean",
+)
 FP3_RUN_CANDIDATE_SOURCES = {
     "FV1DUnifiedDriver.lean":
         "e1c7b9186dafe88136cbbdae69d81ae08a2821066037ed124c87de6ed3cd1aad",
@@ -4826,6 +4831,9 @@ def check_fp3_run_candidate():
             raise ValueError("FP3-RUN activation must change only the fixed SSPRK3 revision selector")
         if hashlib.sha256(historical_source).hexdigest() != digest:
             raise ValueError(f"FP3-RUN source differs from its candidate binding: {path}")
+    for path in FP3_RUN_CAPTURE_SOURCES:
+        if read_source(path) != git_blob(FP3_RUN_CAPTURE_BASE, path):
+            raise ValueError(f"FP3-RUN source differs from the native capture data flow: {path}")
     if ledger["qualification"]["scientific_revision"] != FP3_RUN_SCIENTIFIC_REVISION:
         raise ValueError("FP3-RUN runtime and qualification ledger name different scientific revisions")
     fixture_entry = ledger["qualification"]["experimental_native_replay"]
@@ -5689,6 +5697,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / item for item in (C2M_DRIVER_PATCH, C2M_CLAIMS, "evidence/CONTRACTS/c2m-legacy-replay.json",
                                           "benchmarks/ReviewCases/contracts_manifest_replay.py",
                                           "benchmarks/ReviewCases/FP2FEFixture.lean",
+                                          "benchmarks/ReviewCases/FP2FECallbackType.lean",
                                           "benchmarks/ReviewCases/fp2_fe_oracle.py", "benchmarks/ReviewCases/fp3_ssprk3_oracle.py",
                                           "benchmarks/ReviewCases/fp3_run_native_replay.py",
                                           ".github/workflows/fp-verification.yml",
@@ -5708,6 +5717,8 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
+    files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Contract-Freeze.md",
+                                          "reviews/CONTRACTS/FP3-Run-Capture.md"))
     files.append(ROOT / "benchmarks/E1TrajectoryReplay.lean")
     files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)

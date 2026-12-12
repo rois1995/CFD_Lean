@@ -10,17 +10,15 @@ Apply principles 2, 7–12, 14 and 18. The certifier validates the output of the
 
 The [callback patch](CONTRACTS-FP3-run-FV1D-driver.patch) has SHA-256 `100b5d791ca96e040b21006c405b4dfe637d97802bfe4404695fbaa9661e1514`. It applies to the FP2 production driver at `5ee4b66094dcc10b5c5025dcc8a33a9b48f02ccb` with source SHA-256 `e459759ffc1d9e0b03e9c14b04a2f7d571b3408575101a8a13dd9063ed46f19a` and produces `43eb54e641a84b5b49affb3129889b22ecb61464446675991a6abc93b7293e62`. The proposed added theorem is `FV1DDriver.evolveStep_pure_callback`. It erases a successful observer's state effects for FE, SSPRK2 and SSPRK3. The existing `evolveStep_fe_callback` follows with the same statement. This patch changes the proof layer only. The existing `prepareSavedStep`, `evolveStep` and `evolve` bodies, imports and scheduler remain at the recorded bytes. After the generic proof, bind the first-order periodic Burgers SSPRK3 case to the existing shared stage output in the certification layer. The generic callback and shared output lemmas have passed focused elaboration against the pinned compiled driver. Full patched-tree CI and the FP3-RUN certificate proof are pending.
 
-The case resolver must supply the same `width : Float` to `burgersPhysics` and the certificate path selector. Bind the raw width word before decoding `d`. The `h` parameter for CFL diagnostics affects whether the step succeeds, and the scheduler supplies the saved timestep word. The exact reference uses that decoded timestep. The proposed specialized bridge has the following statement in the certification layer.
+The case resolver must supply the same `width : Float` to `burgersPhysics` and the certificate path selector. Bind the raw width word before decoding `d`. The `h` parameter for CFL diagnostics affects whether the step succeeds, and the scheduler supplies the saved timestep word. The exact reference uses that decoded timestep. In the implemented proof, `evolveStep_pure_callback` erases the successful stateful observation to the pure tableau output. The certification layer then binds that pure output to the SSPRK3 observation with the following statement.
 
 ```lean
-theorem burgers_ssprk3_observation_output {σ ε : Type}
-    (observe : Nat → Array Float → StateT σ (Except ε) Unit)
-    (width dt : Float) (u output : Array Float) (state final : σ)
-    (budget : E1.SSPRK3.Budgets)
-    (accepted : ((observedStep .ssprk3 observe
-      ((burgersPhysics .firstOrder (.uniform width) u.size).fe dt)
-      (burgersPhysics .firstOrder (.uniform width) u.size).blend u).run state) = .ok (output, final)) :
-    output = (E1.SSPRK3.observeShared width dt u budget).output
+theorem burgers_ssprk3_observation_output (width : Float) (s : SavedStep Float)
+    (budget : E1.SSPRK3.Budgets) :
+    (observedStep (M := Id) .ssprk3 (fun _ _ => ())
+      ((burgersPhysics .firstOrder (.uniform width) s.input.size).fe s.dt)
+      (burgersPhysics .firstOrder (.uniform width) s.input.size).blend s.input : Array Float) =
+      (E1.SSPRK3.observe width s.dt s.input budget).output
 ```
 
 ## Request, method and bounds
