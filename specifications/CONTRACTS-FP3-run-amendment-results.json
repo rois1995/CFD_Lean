@@ -130,6 +130,7 @@
       "native/fp2/Fp2Native.lean": "bce1e508a434ad85e86588651845ed8ef9470aee90776437ccc65e4b3aec157d"
     },
     "fp3_implementation_revision": null,
+    "scientific_revision": "4db9bb6f594b1ecadd8029caeb97aa899fb1ecd2",
     "experimental_native_replay": {
       "path": "evidence/CONTRACTS/fp3-native-fixture-131753f.json",
       "sha256": "6f100d501bd398becac63baebd6b3387bf3a3ec61836d28793ac64bfe72b12fb"

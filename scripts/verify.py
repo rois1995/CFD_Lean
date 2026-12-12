@@ -2921,12 +2921,14 @@ C3_BURGERS_OBSERVATION_DRIVER_PROOF = "ff93f192c4f83c797cacd4a45abace695a6488125
 
 
 FP3_RUN_PREDECESSOR = "146f2d2ae09607e0f9e1fd5805ca17a7d2e25052"
+FP3_RUN_SCIENTIFIC_REVISION = "4db9bb6f594b1ecadd8029caeb97aa899fb1ecd2"
+FP3_RUN_NATIVE_SELECTOR = "CFDLean/Exec/FV/Contracts/APrioriNative.lean"
 FP3_RUN_CANDIDATE_SOURCES = {
     "FV1DUnifiedDriver.lean":
         "e1c7b9186dafe88136cbbdae69d81ae08a2821066037ed124c87de6ed3cd1aad",
     "CFDLean/Exec/FV/Contracts/APrioriRun.lean":
         "8811d1911a748dbd07a7d01708268c4b7f9e58b6963fe343608509f71df1afe5",
-    "CFDLean/Exec/FV/Contracts/APrioriNative.lean":
+    FP3_RUN_NATIVE_SELECTOR:
         "df374ed510e4f51faf84d85d83fdd4b1cc9b20345f8eb0cf1bdcc0705bc08c9e",
 }
 
@@ -2940,9 +2942,21 @@ FP3_RUN_FP2_SHARED_SOURCES = {
 }
 
 
+def fp3_run_pre_activation(path, active):
+    if path != FP3_RUN_NATIVE_SELECTOR:
+        return active
+    predecessor = git_blob(FP3_RUN_SCIENTIFIC_REVISION, path)
+    disabled = b"  collectPriorWithFP3 none p selection cells planned initial\n"
+    enabled = (f'  collectPriorWithFP3 (some "{FP3_RUN_SCIENTIFIC_REVISION}") '
+               'p selection cells planned initial\n').encode()
+    if predecessor.count(disabled) == 1 and active == predecessor.replace(disabled, enabled, 1):
+        return predecessor
+    return active
+
+
 def fp3_run_pre_candidate(path, active):
     # The FP2 certificate is checked against its exact archived definitions for candidate source changes.
-    digest = hashlib.sha256(active).hexdigest()
+    digest = hashlib.sha256(fp3_run_pre_activation(path, active)).hexdigest()
     if digest == FP3_RUN_FP2_SHARED_SOURCES.get(path):
         return git_blob(FP3_RUN_FP2_SHARED_BASE, path)
     if digest == FP3_RUN_CANDIDATE_SOURCES.get(path):
@@ -4793,7 +4807,7 @@ def check_fp3_run_candidate():
     sources = {
         "CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean",
         "CFDLean/Exec/FV/Contracts/APrioriRun.lean",
-        "CFDLean/Exec/FV/Contracts/APrioriNative.lean",
+        FP3_RUN_NATIVE_SELECTOR,
         "CFDLean/Verification/ContractsAPrioriSSPRK3Capture.lean",
         "FV1DUnifiedDriver.lean",
         "fp/CFDLeanFP/BurgersFE/SSPRK3Manifest.lean",
@@ -4806,8 +4820,14 @@ def check_fp3_run_candidate():
     if set(candidate) != sources:
         raise ValueError("FP3-RUN candidate source scope changed")
     for path, digest in candidate.items():
-        if hashlib.sha256(read_source(path)).hexdigest() != digest:
+        active = read_source(path)
+        historical_source = fp3_run_pre_activation(path, active)
+        if path == FP3_RUN_NATIVE_SELECTOR and historical_source == active:
+            raise ValueError("FP3-RUN activation must change only the fixed SSPRK3 revision selector")
+        if hashlib.sha256(historical_source).hexdigest() != digest:
             raise ValueError(f"FP3-RUN source differs from its candidate binding: {path}")
+    if ledger["qualification"]["scientific_revision"] != FP3_RUN_SCIENTIFIC_REVISION:
+        raise ValueError("FP3-RUN runtime and qualification ledger name different scientific revisions")
     fixture_entry = ledger["qualification"]["experimental_native_replay"]
     fixture = read_source(fixture_entry["path"])
     if hashlib.sha256(fixture).hexdigest() != fixture_entry["sha256"]:
@@ -4826,6 +4846,7 @@ def check_fp3_run_candidate():
         raise ValueError("FP3-RUN theorem comparison and experimental replay differ in tested tree")
     for path, digest in comparison["sources"].items():
         if (hashlib.sha256(git_blob(comparison["head"], path)).hexdigest() != digest
+                or hashlib.sha256(git_blob(FP3_RUN_SCIENTIFIC_REVISION, path)).hexdigest() != digest
                 or hashlib.sha256(read_source(path)).hexdigest() != digest):
             raise ValueError(f"FP3-RUN independent comparison source has changed: {path}")
     if (ledger["status"] != "proposed" or
@@ -4945,8 +4966,10 @@ def main(record_raw_types=False):
     archived_periodic_rows = check_c3_periodic_stage_dispositions(rows, archived_reconstruction_rows)
     archived_residual_rows = check_c3_periodic_residual_types(rows | archived_reconstruction_rows)
     check_c3_periodic_rate_types(rows)
-    if archived_periodic_rows.keys() & archived_residual_rows.keys():
-        raise ValueError("Periodic stage and residual archive bindings overlap")
+    if overlap := archived_periodic_rows.keys() & (archived_reconstruction_rows.keys() | archived_residual_rows.keys()):
+        raise ValueError(f"Periodic stage archive bindings overlap with later migrations: {sorted(overlap)}")
+    # The residual verifier already checked the intermediate replacement types in the
+    # reconstruction archive. For shared names, keep the older residual rows for the original claim.
     archived_periodic_rows = archived_reconstruction_rows | archived_periodic_rows | archived_residual_rows
     c4_results = json.loads(read_source("specifications/CONTRACTS-C4-results.json"))
     c4_accepted = "d95e2438439a36e429963082e0a8f6c5ce958188"

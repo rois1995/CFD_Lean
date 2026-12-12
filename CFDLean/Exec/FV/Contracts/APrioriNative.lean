@@ -136,6 +136,6 @@ def collectPriorWithFP3 (fp3Revision : Option String) (p : Path) (selection : AP
 
 def collectPrior (p : Path) (selection : APrioriSelection) (cells : Nat) (planned : Option Nat)
     (initial : Unit → Array Float) : IO APrioriCollector :=
-  collectPriorWithFP3 none p selection cells planned initial
+  collectPriorWithFP3 (some "4db9bb6f594b1ecadd8029caeb97aa899fb1ecd2") p selection cells planned initial
 
 end CFDLean.Exec.FV.Contracts.Certification
