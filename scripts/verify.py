@@ -2996,7 +2996,6 @@ C3_UNIFORM_ARCHIVED_ONLY = {
     "Challenges/BurgersE0.comparator.json",
     "Challenges/BurgersE0.lean",
     "benchmarks/E1PropagationReplay.lean",
-    "benchmarks/E1TrajectoryReplay.lean",
     "fp/Challenges/FP2.lean",
     "fp/comparator/FP2-local.json",
     C3_UNIFORM_ARCHIVE_CROSSWALK,
@@ -3005,7 +3004,7 @@ C3_UNIFORM_LIVE_PROJECTIONS = {
     ".github/actions/certificate-replay/action.yml":
         "9ccb8b90d4a2d98f0ab24f54a3a87331ea0b27614f367b3c5ca3eea1808b05b5",
     ".github/workflows/lean-verification.yml":
-        "72c948357a6e15fbe59c0cf95bd8b23a5d9520c93c9192453b416e2c303f55d9",
+        "abaaefa55f964dfafa7bc81733f2e1bc7fb34e106311c2be2505ff0ea39bc979",
     "CFDLean.lean":
         "997ffb7187a7cc4c8a7b063d428b416a43b61a39597fe6a9dc227ba24d85f854",
     "CFDLean/Exec/E1/RestartArithmetic.lean":
@@ -3025,7 +3024,7 @@ C3_UNIFORM_LIVE_PROJECTIONS = {
     "CFDLean/Exec/RealScalar.lean":
         "a4160912491c06159548fa90c7cae9a15fc1b71a2ab67c2d7641084672d872da",
     "CFDLean/Exec/Refinement.lean":
-        "daecc560136a32c335dd70b19ce809d9a0c4a95abc7cfa254c343d9568db507e",
+        "1373e78eb110d6d24eee8d07c1a6e5e071d2872060435588a66938db15875590",
     "CFDLean/Verification/BurgersE0bChallenge.lean":
         "3d567c89e6d24781a003bf40cd2942e257ce9388b7c0dcf74d282f59f165cbf5",
     "CFDLean/Verification/BurgersE0cChallenge.lean":
@@ -3041,9 +3040,11 @@ C3_UNIFORM_LIVE_PROJECTIONS = {
     "fp/CFDLeanFP/BurgersFE/Local.lean":
         "e8f126c7773eb8c9a08e7260d8370eb54763a0db84ac347421b39a776b44aab3",
     "lakefile.toml":
-        "f7d2835b44f186ba30bfc151334880ca4cee8cdcc0ec37fc32ea7a90b80d0a7b",
+        "677236d52d28951b09a68650aab0b96863e029d142b3a2f74e3a6730a9d192b4",
     "scripts/replay_e1_shared_propagation.py":
         "8a6987ad2c878a11ccb18794b048cb3737b0cd10ff826e63062a338f3acd165d",
+    "benchmarks/E1TrajectoryReplay.lean":
+        "c76d5f4a06f78886b5cedcd9db74eb03045ae0b7c21d64ae7ba1b96cd5946a15",
 }
 
 
@@ -5135,6 +5136,7 @@ open CFDLean.Exec.FV.Contracts.Certification
                  | CURRENT_CERTIFICATE_WORKFLOWS | {U5_GENERIC_REPLAY, U5_GENERIC_ACCEPTANCE})
     files.append(ROOT / "benchmarks/ReviewCases/contracts_multi_block_replay.py")
     files.append(ROOT / "benchmarks/ReviewCases/C3FVDependencyClosure.lean")
+    files.append(ROOT / "benchmarks/E1TrajectoryReplay.lean")
     files.append(ROOT / "benchmarks/ReviewCases/C3EulerFV1DOperations.lean")
     files.extend(ROOT / path for path in C3_FP2_SHARED_CHALLENGES)
     files.append(ROOT / ".github/workflows/c3-burgers-archive.yml")

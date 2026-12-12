@@ -2402,6 +2402,12 @@
       <data key="node_module">benchmarks.E1SharedWBReplay</data>
       <data key="node_path">benchmarks/E1SharedWBReplay.lean</data>
     </node>
+    <node id="benchmarks.E1TrajectoryReplay">
+      <data key="node_label">benchmarks.E1TrajectoryReplay</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.E1TrajectoryReplay</data>
+      <data key="node_path">benchmarks/E1TrajectoryReplay.lean</data>
+    </node>
     <node id="benchmarks.E1WBReplay">
       <data key="node_label">benchmarks.E1WBReplay</data>
       <data key="node_layer">Benchmarks</data>

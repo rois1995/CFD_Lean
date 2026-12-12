@@ -140,6 +140,10 @@ comparators and the native E1 trajectory and propagation controls. Use the
 separate proof revision for the crosswalk. That commit contains the original
 declarations and their replacements, so Lean can check the original types
 directly. Both checkouts use their own pinned Lean and dependency manifests.
+The active E1 trajectory control still checks the accepted and rejected
+budgets and all three word vectors on the shared FE step. CI compares its
+output byte for byte with the archived control and checks the archived output
+against the digest of the previously qualified observations.
 
 To reproduce the crosswalk, check out
 `44fe4e34607a40cb789405d46810f27e969dded6` and run

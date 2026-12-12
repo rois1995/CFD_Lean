@@ -2794,6 +2794,13 @@
       "path": "benchmarks/E1SharedWBReplay.lean"
     },
     {
+      "id": "benchmarks.E1TrajectoryReplay",
+      "label": "benchmarks.E1TrajectoryReplay",
+      "module": "benchmarks.E1TrajectoryReplay",
+      "layer": "Benchmarks",
+      "path": "benchmarks/E1TrajectoryReplay.lean"
+    },
+    {
       "id": "benchmarks.E1WBReplay",
       "label": "benchmarks.E1WBReplay",
       "module": "benchmarks.E1WBReplay",

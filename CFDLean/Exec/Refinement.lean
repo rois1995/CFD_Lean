@@ -97,6 +97,7 @@ theorem axpby_refines {n : ℕ} (a b : ℝ) {x y : Array ℝ} {u v : Fin n → �
   refine ⟨by simp [axpby, hxs, hys], fun i => ?_⟩
   simp only [axpby, Array.getElem_zipWith, Pi.add_apply, Pi.smul_apply, smul_eq_mul, hxu, hyv]
 
+open FV1D.Compatibility in
 /-- The autonomous SSPRK3 tableau refines the real Rusanov step with the shared FE update. -/
 theorem uniformBurgersSSPRK3_refines {n : ℕ} [NeZero n] (dx dt : ℝ)
     {a : Array ℝ} {u : Fin n → ℝ} (h : Represents a u) :

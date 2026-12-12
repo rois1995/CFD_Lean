@@ -147,11 +147,19 @@ jobs:
         env:
           UNIFORM_ARCHIVE: ${{ steps.certificate-replay.outputs.uniform-archive }}
         run: |
-          ~/.elan/bin/lake build --wfail ReviewCases
+          set -euo pipefail
+          ~/.elan/bin/lake build --wfail ReviewCases e1TrajectoryReplay
           ~/.elan/bin/lean --version
           control="${UNIFORM_ARCHIVE:?missing uniform archive checkout}/.lake/build/bin/e1TrajectoryReplay"
-          sha256sum "$control"
-          "$control"
+          active=.lake/build/bin/e1TrajectoryReplay
+          sha256sum "$control" "$active"
+          archive_words="$RUNNER_TEMP/c3-archived-trajectory-words.txt"
+          active_words="$RUNNER_TEMP/c3-active-trajectory-words.txt"
+          "$control" > "$archive_words"
+          "$active" > "$active_words"
+          printf '%s  %s\n' e3ba5250fc422bbd38d93e5bbe4bff7cf1f1eeb665f92642c6ec60eb626970a3 "$archive_words" | sha256sum --check
+          cmp "$archive_words" "$active_words"
+          cat "$active_words"
           python3 benchmarks/ReviewCases/fixed_mesh_linear_oracle.py
           python3 benchmarks/ReviewCases/periodic_mesh_oracle.py
           python3 benchmarks/ReviewCases/lr_periodic_seam_oracle.py
