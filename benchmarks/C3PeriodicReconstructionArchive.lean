@@ -21,26 +21,20 @@ private theorem sharedScatter_eq_archive {N : Nat} (g : PeriodicMUSCL.Grid ℝ N
     FV.scatter (m := FV.Indexed2D.mesh g t) model (FV.Indexed2D.cellIndex g t)
       (FV.Indexed2D.faceValues inside.get (Fin.elim0 : Fin 0 → ℝ)) cell =
         (Mesh2D.scatter g inside (Vector.ofFn Fin.elim0))[cell] := by
-  let exterior : Values ℝ 0 := Vector.ofFn Fin.elim0
   have faces :
       FV.Indexed2D.faceValues inside.get (Fin.elim0 : Fin 0 → ℝ) =
-        (fun | Sum.inl f => inside[f] | Sum.inr f => exterior[f]) := by
+        (fun | Sum.inl f => inside[f] | Sum.inr f => (Vector.ofFn Fin.elim0 : Values ℝ 0)[f]) := by
     funext f
     cases f with
     | inl f => rfl
     | inr f => exact f.elim0
-  let slots := FV.scatterSlots (m := FV.Indexed2D.mesh g t) model (FV.Indexed2D.cellIndex g t)
-    (fun | Sum.inl f => inside[f] | Sum.inr f => exterior[f])
-  let archived := Mesh2D.scatter g inside exterior
-  have arrays : slots.toArray = archived.toArray :=
-    FV.Indexed2D.scatter_eqGeneric g t model zero add sub inside exterior
-  have inSlots : cell.val < slots.toArray.size := by simp [slots, FV.Indexed2D.mesh]
-  have inArchive : cell.val < archived.toArray.size := by simp [archived]
+  have arrays := FV.Indexed2D.scatter_eqGeneric g t model zero add sub inside
+    (Vector.ofFn Fin.elim0 : Values ℝ 0)
   have access := congrArg (fun entries : Array ℝ => entries[cell.val]?) arrays
-  change slots.toArray[cell.val]? = archived.toArray[cell.val]? at access
-  rw [Array.getElem?_eq_getElem inSlots, Array.getElem?_eq_getElem inArchive,
-    Vector.getElem_toArray, Vector.getElem_toArray] at access
-  simpa only [FV.scatter, FV.Indexed2D.cellIndex, Fin.getElem_fin, faces, slots, archived]
+  have inSlots : cell.val < (FV.Indexed2D.mesh g t).cells.size := by simp [FV.Indexed2D.mesh]
+  simp only [Vector.getElem?_toArray, Vector.getElem?_eq_getElem inSlots,
+    Vector.getElem?_eq_getElem cell.isLt] at access
+  simpa only [FV.scatter, FV.Indexed2D.cellIndex, Fin.getElem_fin, faces]
     using Option.some.inj access
 
 namespace PeriodicMUSCL
