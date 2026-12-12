@@ -106,7 +106,7 @@ theorem eulerMusclStep_minmod [∀ n, OfNat α n] (γ ε : α) (sqrt : α → α
       reconstructedStep (euler 1 two γ Scalar.abs sqrt Scalar.max) half dt w u
         (eulerCell .minmod ε valid w u) := by
   rw [eulerMusclStep_eq_reconstructedStep, funext (eulerMusclCell_minmod ε valid w u hw)]
-  unfold reconstructedStep FV.Periodic1D.advanceArray
+  unfold reconstructedStep FV.Periodic1D.advanceReconstructedArray FV.Periodic1D.advanceArray
   apply congrArg (Array.ofFn (n := u.size))
   funext i
   have hi : i.val < w.size := hw.symm ▸ i.isLt
