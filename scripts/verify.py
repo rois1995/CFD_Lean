@@ -4207,10 +4207,14 @@ def main(record_raw_types=False):
         subprocess.run(["lake", "build", "fv1d", "+FV2Main:olean", "CFDLean.Exec.FV.Contracts.APriori",
                         "CFDLean.Exec.FV.Contracts.C4CFL"], cwd=ROOT, env=env,
                        stdout=log, stderr=subprocess.STDOUT, check=True)
-        crosswalk = subprocess.check_output(
+        crosswalk_result = subprocess.run(
             ["lake", "env", "lean", "-DwarningAsError=true", C3_UNIFORM_ARCHIVE_CROSSWALK],
-            cwd=ROOT, env=env, stderr=log, text=True)
+            cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        crosswalk = crosswalk_result.stdout
         log.write(crosswalk)
+        if crosswalk_result.returncode:
+            print(crosswalk, file=sys.stderr)
+            crosswalk_result.check_returncode()
         observed, = [json.loads(line.split("C3_UNIFORM_CROSSWALK ", 1)[1])
                      for line in crosswalk.splitlines() if "C3_UNIFORM_CROSSWALK " in line]
         ledger = json.loads(read_source(C3_UNIFORM_ARCHIVE_BINDINGS))

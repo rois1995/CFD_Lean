@@ -82,6 +82,16 @@ jobs:
           mods=$(python3 -c 'import json,sys; print(" ".join(m for p in sys.argv[1:] for m in (json.load(open(p))["solution_module"], json.load(open(p))["challenge_module"])))' $(cat "$RUNNER_TEMP/configs.txt"))
           echo "$mods"
           ~/.elan/bin/lake build $mods
+      - name: Compile the uniform Burgers archive crosswalk
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          configs="$RUNNER_TEMP/configs.txt"
+          if ! grep -Fxq Challenges/BurgersE0.comparator.json "$configs" ||
+             ! grep -Fxq Challenges/BurgersE0Shared.comparator.json "$configs"; then
+            exit 0
+          fi
+          ~/.elan/bin/lake env lean -DwarningAsError=true benchmarks/C3UniformArrayArchiveCrosswalk.lean
       - name: Install bubblewrap sandbox
         run: |
           sudo apt-get update -qq
