@@ -1,0 +1,982 @@
+{
+  "scope": "specifications/CONTRACTS-C3-periodic-reconstruction-retirement.md",
+  "status": "proposed",
+  "baseline": "a20f06dc47d1d1bd0be7712f0c67102abd590864",
+  "tree": "07c293c96f2030319d5947e240716332fcd1bd55",
+  "results": [
+    {
+      "id": "C3-PER-RECON-ARCHIVE",
+      "principles": [
+        1,
+        2,
+        12,
+        14
+      ],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.noBoundary",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers",
+        "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric",
+        "CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric",
+        "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy",
+        "CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy",
+        "CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.flux_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.transfers_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric",
+        "CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric"
+      ],
+      "location": "baseline-only Lean replay"
+    },
+    {
+      "id": "C3-PER-RECON-REAL",
+      "principles": [
+        1,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine",
+        "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines",
+        "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines",
+        "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines",
+        "CFDLean.Exec.FV.Periodic2D.advectionSSP_invariants",
+        "CFDLean.Exec.FV.Periodic2D.burgersSSP_refines",
+        "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_refines"
+      ],
+      "location": "active Lean library and baseline proposition transports"
+    },
+    {
+      "id": "C3-PER-RECON-ZERO",
+      "principles": [
+        1,
+        7,
+        8,
+        9,
+        10
+      ],
+      "declarations": [
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero",
+        "CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero",
+        "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_zero"
+      ],
+      "location": "active Lean library and baseline proposition transports"
+    },
+    {
+      "id": "C3-PER-RECON-NATIVE",
+      "principles": [
+        2,
+        11,
+        12,
+        14,
+        18
+      ],
+      "declarations": [
+        "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_cellRates",
+        "CFDLean.Exec.FV.Periodic2D.advance_eqGeneric",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric"
+      ],
+      "location": "active and pinned archive CI"
+    }
+  ],
+  "retired_definitions": [
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.noBoundary",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersFrom",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith",
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers"
+  ],
+  "archived_statements": {
+    "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric": {
+      "raw_type_sha256": "13edca8a8e5366beff0c6a1c733e8988ba07f4e56a10475991bada89ca1a31be",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Reconstruction2D.rawGradients_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Reconstruction2D",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "The shared reconstruction uses the legacy indexed raw gradients.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric": {
+      "raw_type_sha256": "04caf8c4311ee6fd12d1243eb09d8534b054429559763b94753d688b5b270b5d",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Reconstruction2D.factors_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Reconstruction2D",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "The shared Barth\u2013Jespersen factors agree with the indexed factors.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy": {
+      "raw_type_sha256": "3fd4245b3e1ff6c6df1e384160fdc1c1844f02083cb9f15519730e2b709888ec",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Reconstruction2D.reconstruct_eq_legacy",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Reconstruction2D",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "The per-incidence reconstruction agrees with the legacy scalar trace.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy": {
+      "raw_type_sha256": "148665219599d867bf9b2a5f4aa31daf9c1b17a5661d4cc7a58e62a6356087ed",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Reconstruction2D.supplied_eq_legacy",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Reconstruction2D",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "Supplied factors give the legacy trace on each incidence.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric": {
+      "raw_type_sha256": "8f29d8026b74aa2491697728af8d71d0e3b560b325c729f52cec0019c0dbb6a1",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Reconstruction2D.traces_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Reconstruction2D",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "On the scalar instance, the shared lift gives the ordered legacy face pair.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.FV.Periodic2D.flux_eqGeneric": {
+      "raw_type_sha256": "402675729ed5aead4050435f323fac70538a5476f90e5e9c221ce4c9317b781c",
+      "axioms": [],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Periodic2D.flux_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "The periodic Burgers profile preserves the legacy flux operation order.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.FV.Periodic2D.transfers_eqGeneric": {
+      "raw_type_sha256": "661cc69dabee7328a4309ae59456fd61f23857af810e6b25881aa40b82f418dc",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Periodic2D.transfers_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "The shared lifted transfer array agrees with the array assembled from the legacy traces.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric": {
+      "raw_type_sha256": "9b7489808119cafcb1e8a0b9a1b8809a88d555470e4e9d40be8b0f20e803d3ea",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Periodic2D.tracesWith_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "Supplied factors give the legacy pair through the shared positioned lift.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.FV.Periodic2D.advectionAdvance_eqGeneric": {
+      "raw_type_sha256": "ff7dfd1a69b21e1bdf6b4f7da4328fd2d2888ca31efd266cc47379962b75f372",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersAdvance_eqGeneric": {
+      "raw_type_sha256": "6a5de31b338105cb4f99c93c4cebe96e1fa3b0fc2af6cd0b98bfbfcc25869d7d",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric": {
+      "raw_type_sha256": "9c249bc0130083967cc5dccedf3cb317046ddd099bdc0952e21b24010206b4f7",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Periodic2D.burgersTransfersWith_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "The shared Burgers transfer array agrees with the supplied-factor legacy array.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersAdvanceWith_eqGeneric": {
+      "raw_type_sha256": "e5de7c5a7c950da7aed1e152dd07da1f0e664982b8e97a733d4ddd1d10236bdb",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": null
+    }
+  },
+  "transported_statements": {
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients_refine": {
+      "archived": {
+        "raw_type_sha256": "28481d06380287f319745afe5f7c30d57a5bdb797c872bfe2b052511c27ce29d",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "catalog_binding": {
+          "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.rawGradients_refine",
+          "id": "MD-MUSCL-X-I",
+          "milestone": "MD-MUSCL-X",
+          "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+          "status": "accepted",
+          "layer": "Execution",
+          "methods": [
+            "FVM"
+          ],
+          "summary": "The indexed stencil solve agrees with the exact LR-A1 gradient.",
+          "source": "references/MD-muscl-exec.md"
+        }
+      },
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors_refine": {
+      "archived": {
+        "raw_type_sha256": "00ff1473d1a4f1cd46d9e1212b050802ff094c7f2c0d5001f06f2944dd56502f",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "catalog_binding": {
+          "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors_refine",
+          "id": "MD-MUSCL-X-I",
+          "milestone": "MD-MUSCL-X",
+          "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+          "status": "accepted",
+          "layer": "Execution",
+          "methods": [
+            "FVM"
+          ],
+          "summary": "Stage-local indexed limiter factors agree with the exact limiter.",
+          "source": "references/MD-muscl-exec.md"
+        }
+      },
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine": {
+      "archived": {
+        "raw_type_sha256": "ca14e554eefd90b411e6c423fe86502f62bbac2acf33b6586096161e323fe869",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "catalog_binding": {
+          "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine",
+          "id": "MD-MUSCL-X-E",
+          "milestone": "MD-MUSCL-X",
+          "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+          "status": "accepted",
+          "layer": "Execution",
+          "methods": [
+            "FVM"
+          ],
+          "summary": "The ordered indexed trace pair equals the mode's real reference.",
+          "source": "references/MD-muscl-exec.md"
+        }
+      },
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers_refine": {
+      "archived": {
+        "raw_type_sha256": "22e91aa36153b8a493723c758d8e146aa1561b072e08d0fe03d8875a6888707d",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "catalog_binding": {
+          "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers_refine",
+          "id": "MD-MUSCL-X-E",
+          "milestone": "MD-MUSCL-X",
+          "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+          "status": "accepted",
+          "layer": "Execution",
+          "methods": [
+            "FVM"
+          ],
+          "summary": "One upwind transfer per indexed face equals the mathematical flux.",
+          "source": "references/MD-muscl-exec.md"
+        }
+      },
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine": {
+      "archived": {
+        "raw_type_sha256": "738741cf6b959dd9bfdcddb5395d315d4d4a8613dd154a0fe8cfe371823c46d2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "catalog_binding": {
+          "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine",
+          "id": "MD-MUSCL-X-E",
+          "milestone": "MD-MUSCL-X",
+          "module": "CFDLean.Exec.PeriodicMUSCLRefinement",
+          "status": "accepted",
+          "layer": "Execution",
+          "methods": [
+            "FVM"
+          ],
+          "summary": "Indexed scatter agrees with the exact conservative residual.",
+          "source": "references/MD-muscl-exec.md"
+        }
+      },
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines": {
+      "archived": {
+        "raw_type_sha256": "da587bac31d8f6bd667f6c0a7ea4dd2c18f5e9c373521452398b8af6b9da30b9",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "catalog_binding": {
+          "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines",
+          "id": "MD-BURGERS-2D-E",
+          "milestone": "MD-BURGERS-2D",
+          "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+          "status": "accepted",
+          "layer": "Execution",
+          "methods": [
+            "FVM"
+          ],
+          "summary": "Pointwise indexed and exact-real correspondence.",
+          "source": "references/MD-burgers-2d.md"
+        }
+      },
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine": {
+      "archived": {
+        "raw_type_sha256": "ca14e554eefd90b411e6c423fe86502f62bbac2acf33b6586096161e323fe869",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "catalog_binding": {
+          "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine",
+          "id": "MD-BURGERS-2D-E",
+          "milestone": "MD-BURGERS-2D",
+          "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+          "status": "accepted",
+          "layer": "Execution",
+          "methods": [
+            "FVM"
+          ],
+          "summary": "Pointwise indexed and exact-real correspondence.",
+          "source": "references/MD-burgers-2d.md"
+        }
+      },
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine": {
+      "archived": {
+        "raw_type_sha256": "02c83fe7e77b8941b5528c9e7eaa14a6c715872c11d5bbeb87c18f8ca3b6f1eb",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "catalog_binding": {
+          "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine",
+          "id": "MD-BURGERS-2D-E",
+          "milestone": "MD-BURGERS-2D",
+          "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+          "status": "accepted",
+          "layer": "Execution",
+          "methods": [
+            "FVM"
+          ],
+          "summary": "Pointwise indexed and exact-real correspondence.",
+          "source": "references/MD-burgers-2d.md"
+        }
+      },
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine": {
+      "archived": {
+        "raw_type_sha256": "614dd14c93760bcefb4606d917ddae412268ad1ed094fa1a1fe283cd1884d2ab",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "catalog_binding": {
+          "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine",
+          "id": "MD-BURGERS-2D-E",
+          "milestone": "MD-BURGERS-2D",
+          "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+          "status": "accepted",
+          "layer": "Execution",
+          "methods": [
+            "FVM"
+          ],
+          "summary": "Pointwise indexed and exact-real correspondence.",
+          "source": "references/MD-burgers-2d.md"
+        }
+      },
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero": {
+      "archived": {
+        "raw_type_sha256": "b25750e95e8bb63b3d4cd4956b51bf5f542ce8c07dac79937d50653188ba9657",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "catalog_binding": {
+          "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero",
+          "id": "MD-BURGERS-2D-Z",
+          "milestone": "MD-BURGERS-2D",
+          "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+          "status": "accepted",
+          "layer": "Execution",
+          "methods": [
+            "FVM"
+          ],
+          "summary": "Explicit zero reconstruction factors recover first order.",
+          "source": "references/MD-burgers-2d.md"
+        }
+      },
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero": {
+      "archived": {
+        "raw_type_sha256": "64490ef7f86f51d6bf588fe94c55bbe06f177d4084bb96f06f0648d0b8a35f54",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "catalog_binding": {
+          "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero",
+          "id": "MD-BURGERS-2D-Z",
+          "milestone": "MD-BURGERS-2D",
+          "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+          "status": "accepted",
+          "layer": "Execution",
+          "methods": [
+            "FVM"
+          ],
+          "summary": "Explicit zero reconstruction factors recover first order.",
+          "source": "references/MD-burgers-2d.md"
+        }
+      },
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero": {
+      "archived": {
+        "raw_type_sha256": "6a1f8a224169b1502c4fa4b11265d77aa89c440ad1a2636314fe98ead5af00fc",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "catalog_binding": {
+          "name": "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero",
+          "id": "MD-BURGERS-2D-Z",
+          "milestone": "MD-BURGERS-2D",
+          "module": "CFDLean.Exec.PeriodicBurgersRefinement",
+          "status": "accepted",
+          "layer": "Execution",
+          "methods": [
+            "FVM"
+          ],
+          "summary": "Explicit zero reconstruction factors recover first order.",
+          "source": "references/MD-burgers-2d.md"
+        }
+      },
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null
+    }
+  },
+  "statement_unchanged": {
+    "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines": {
+      "raw_type_sha256": "336105ec3ee6be9168f575f8230beacde9ce221d93547a36857cf64fe9dbdefe",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines",
+        "id": "KU2-R",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "Periodic advection FE refines the exact-real reconstructed reference.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+      }
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines": {
+      "raw_type_sha256": "0d0560280991137f28352f7982b1d8e189fbb511d9c7f3b4d510b958521c9971",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines",
+        "id": "KU2-R",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "Periodic Burgers FE refines the exact-real reconstructed reference.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+      }
+    },
+    "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines": {
+      "raw_type_sha256": "74180e1480fc6ebd9aaf6bef9c5c68540362634d1bef2d3c8b81eba30b44082a",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Periodic2D.advectionSSP_refines",
+        "id": "KU2-R",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "Both periodic advection SSP readouts refine the exact-real schedule.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+      }
+    },
+    "CFDLean.Exec.FV.Periodic2D.advectionSSP_invariants": {
+      "raw_type_sha256": "16237abb9f89dc7640f2f474a67b989cbd5ccab2036a36733996facbd953ecb6",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersSSP_refines": {
+      "raw_type_sha256": "b5057242ff903e0b66e98211c4046e881ecf512f6031bf50df23e6f250cec26e",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Periodic2D.burgersSSP_refines",
+        "id": "KU2-R",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "Both periodic Burgers SSP readouts refine the exact-real schedule.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+      }
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_refines": {
+      "raw_type_sha256": "beace6e9ff6223ba217682e197041d5656166eeda72f1534d4d9ccc10e114377",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero": {
+      "raw_type_sha256": "87d00237255084419b9d0f11faf04368257c6eb2523ed0add3b1a62b48e3ed36",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Periodic2D.burgersForwardEulerWith_zero",
+        "id": "KU2-R",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Indexed2DRefinement",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "Over the reals zero supplied Burgers factors recover the first-order step.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-R"
+      }
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersSSPWith_zero": {
+      "raw_type_sha256": "1cd6c85d3c5e4f9e58344327d44e6635ee7fc8a75c85d4586bd56409bb5be87d",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_cellRates": {
+      "raw_type_sha256": "4135b96d17464504b099476ba9f1c283a21f8b11ba3c2a854fec7f5dbfff8a2b",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_cellRates",
+        "id": "C3-PER-RATE-BURGERS",
+        "milestone": "C3",
+        "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+        "status": "candidate",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "Valid periodic Burgers face and cell data give the shared cell-rate maximum and its slot.",
+        "source": "specifications/CONTRACTS-C3-periodic-rate-retirement-results.json C3-PER-RATE-BURGERS"
+      }
+    },
+    "CFDLean.Exec.FV.Periodic2D.advance_eqGeneric": {
+      "raw_type_sha256": "c5d305572b70eb868cdc34521b8d4cee2b170a9efccf0d1776ec38e7eaef258f",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.FV.Periodic2D.advance_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "The periodic indexed update preserves the legacy scatter and advance.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric": {
+      "raw_type_sha256": "afbf78e901c1dd847193e42115f7d595c3d8fe9ed0b4e665cd7ea0e3efeffa76",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "Over the reals the oriented cell rate gives the legacy logical speed on sheared periodic cells.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    },
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric": {
+      "raw_type_sha256": "47acf8b3faf3c0f096c9b40687c38956817100c4c881f9022d87c8500132d993",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "catalog_binding": {
+        "name": "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric",
+        "id": "KU2-E",
+        "milestone": "KU2",
+        "module": "CFDLean.Exec.FV.Periodic2DAdvectionRate",
+        "status": "accepted",
+        "layer": "Execution",
+        "methods": [
+          "FVM"
+        ],
+        "summary": "The exact-real periodic advection reduction returns the logical speed and first slot.",
+        "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
+      }
+    }
+  },
+  "source_bindings": {
+    "CFDLean/Exec/PeriodicMUSCL.lean": {
+      "state": "successor",
+      "archived_sha256": "4ef0b0aa90f0b085e369e91dc494ec0f4ce546ee20750152a445a6b4a1aeae6a",
+      "live_sha256": null
+    },
+    "CFDLean/Exec/PeriodicBurgers.lean": {
+      "state": "successor",
+      "archived_sha256": "826ed5be51eff79df84fb658ab23743b9b7b6ef2fc3e86d6f5acbbcd16abebba",
+      "live_sha256": null
+    },
+    "CFDLean/Exec/PeriodicMUSCLRefinement.lean": {
+      "state": "successor",
+      "archived_sha256": "fd0b0e529653cc365c01a5cc941442cfe87ca634b6576681e509098419ecc76c",
+      "live_sha256": null
+    },
+    "CFDLean/Exec/PeriodicBurgersRefinement.lean": {
+      "state": "successor",
+      "archived_sha256": "c45d3dc4e59512345b7efb6c926afb13ce90b4c2f860b8106cce182c157a81f5",
+      "live_sha256": null
+    },
+    "CFDLean/Exec/FV/Reconstruction2D.lean": {
+      "state": "successor",
+      "archived_sha256": "95fd233b0bc21557e3414059630aa271e7f377543637f986e2ba686519cd7979",
+      "live_sha256": null
+    },
+    "CFDLean/Exec/FV/Periodic2DCompatibility.lean": {
+      "state": "successor",
+      "archived_sha256": "18d279eae3c1298fc7fe9ef51311ba511db8dc452bdc7a397c0a92241953caff",
+      "live_sha256": null
+    },
+    "CFDLean/Exec/FV/Indexed2DRefinement.lean": {
+      "state": "successor",
+      "archived_sha256": "d2ac165861ede95041984158e8339ec65615eca330ef1362c7d8000abc0ce678",
+      "live_sha256": null
+    },
+    "benchmarks/ReviewCases/C3FVDependencyClosure.lean": {
+      "state": "successor",
+      "archived_sha256": "a4118c9eea7ff34a368daab493c183a6bb3e2f5478f150010b26a6ace7ce65dc",
+      "live_sha256": null
+    },
+    "benchmarks/ReviewCases/PeriodicMUSCL.lean": {
+      "state": "successor",
+      "archived_sha256": "d4c4b919353b970ad5540af288911c58a009f0dee869a47ef52bf310fc0561c5",
+      "live_sha256": null
+    },
+    "benchmarks/ReviewCases/PeriodicBurgers.lean": {
+      "state": "successor",
+      "archived_sha256": "654310ae2a359cf2c15312a683c7eb6dbba154e33c9878d575b9d13c9e2ad3eb",
+      "live_sha256": null
+    },
+    "benchmarks/ReviewCases/Indexed2D.lean": {
+      "state": "successor",
+      "archived_sha256": "4e01005e0e36fe8d4062e6a04b575f6d4e0f370f636f15d4c021b066fe1ce724",
+      "live_sha256": null
+    },
+    "FV2Main.lean": {
+      "state": "unchanged",
+      "archived_sha256": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
+      "live_sha256": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4"
+    },
+    "FV2Burgers.lean": {
+      "state": "unchanged",
+      "archived_sha256": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397",
+      "live_sha256": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397"
+    },
+    "CFDLean/Exec/FV/Periodic2DRates.lean": {
+      "state": "unchanged",
+      "archived_sha256": "854173ab1dbfea3e267377b866ca6206a7a6aa9f5ef290c3a1e880dc039f927b",
+      "live_sha256": "854173ab1dbfea3e267377b866ca6206a7a6aa9f5ef290c3a1e880dc039f927b"
+    },
+    "CFDLean/Exec/FV/Periodic2DAdvectionRate.lean": {
+      "state": "unchanged",
+      "archived_sha256": "d0e416a823ca90b86c346557415e471e10bb70d6539314cc4aea2ed7543275f8",
+      "live_sha256": "d0e416a823ca90b86c346557415e471e10bb70d6539314cc4aea2ed7543275f8"
+    },
+    "CFDLean/Exec/FV/CellRates.lean": {
+      "state": "unchanged",
+      "archived_sha256": "9b704741745367b7c700af92b4c0f2eab1248e2dc6e5aaa37517a378b88ec1cf",
+      "live_sha256": "9b704741745367b7c700af92b4c0f2eab1248e2dc6e5aaa37517a378b88ec1cf"
+    },
+    "CFDLean/Exec/FV/Fixed2DCompatibility.lean": {
+      "state": "unchanged",
+      "archived_sha256": "9eb5946f70745de8f8167630b64f557f0428ac930065d788730dc179b9698627",
+      "live_sha256": "9eb5946f70745de8f8167630b64f557f0428ac930065d788730dc179b9698627"
+    },
+    "CFDLean/Exec/FV/Instances/Burgers.lean": {
+      "state": "unchanged",
+      "archived_sha256": "1815ce2366c5c6c3787c4ed87e8a4dc4d9e73ce91db4903dc01bc4cc77ac68fe",
+      "live_sha256": "1815ce2366c5c6c3787c4ed87e8a4dc4d9e73ce91db4903dc01bc4cc77ac68fe"
+    },
+    "benchmarks/C3PeriodicRateArchive.lean": {
+      "state": "unchanged",
+      "archived_sha256": "a6e25ed42f7e673b4394ae5de90d51543b14d5055637f217db51775513814279",
+      "live_sha256": "a6e25ed42f7e673b4394ae5de90d51543b14d5055637f217db51775513814279"
+    },
+    "benchmarks/C3PeriodicRateTypes.lean": {
+      "state": "unchanged",
+      "archived_sha256": "89b11cacacc7b908882487ba318c685d3bf66bd65c0dc4aa3175ab57bd556e8c",
+      "live_sha256": "89b11cacacc7b908882487ba318c685d3bf66bd65c0dc4aa3175ab57bd556e8c"
+    },
+    "benchmarks/C3PeriodicResidualArchive.lean": {
+      "state": "unchanged",
+      "archived_sha256": "afa536357907325a9aa9cace32d56eafbee0f74fd9b9b3ff963ebdc5503a9f29",
+      "live_sha256": "afa536357907325a9aa9cace32d56eafbee0f74fd9b9b3ff963ebdc5503a9f29"
+    }
+  },
+  "generated_name_rule": "exact retired declaration or any descendant, after resolving private names",
+  "native_replay": {
+    "periodic_stage_baseline": "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede",
+    "u2_baseline": "c376a0b3f3aefc415a21c23bd97d29cb7f965001",
+    "periodic_stage_pairs": 36,
+    "u2_pairs": 19,
+    "last_successful_tree": "07c293c96f2030319d5947e240716332fcd1bd55",
+    "last_successful_stage_job": 150612015399,
+    "last_successful_u2_artifact": 16614442617,
+    "rejection": {
+      "count": 1,
+      "case": "burgers2d-stage-stop",
+      "step": 1,
+      "stage": 2,
+      "expected_cell_slot": 8,
+      "expected_exit": 2,
+      "expected_partial_files": 3,
+      "completion_manifest": false
+    },
+    "maximum_indexed_timing_ratio": 1.5
+  }
+}
