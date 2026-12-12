@@ -157,7 +157,7 @@
         "methods": [
           "FVM"
         ],
-        "summary": "The shared Barth\u2013Jespersen factors agree with the indexed factors.",
+        "summary": "The shared Barth–Jespersen factors agree with the indexed factors.",
         "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
       }
     },
@@ -355,8 +355,8 @@
           "source": "references/MD-muscl-exec.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "752d564fd064260860a72868d74d5c2e206051462d5dd657e66c305934e5afc3",
+      "crosswalk_raw_type_sha256": "752d564fd064260860a72868d74d5c2e206051462d5dd657e66c305934e5afc3",
       "live_module": "CFDLean.Exec.PeriodicMUSCLRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.factors_refine": {
@@ -381,8 +381,8 @@
           "source": "references/MD-muscl-exec.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "3ef20e6444a7a739eab5f84647c09047316a6785628eebc77342dfa848c2e60a",
+      "crosswalk_raw_type_sha256": "3ef20e6444a7a739eab5f84647c09047316a6785628eebc77342dfa848c2e60a",
       "live_module": "CFDLean.Exec.PeriodicMUSCLRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.traces_refine": {
@@ -407,8 +407,8 @@
           "source": "references/MD-muscl-exec.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "f136450e4890bab54e53188ad93859f4e0c2cc749757325cab73374427303fc8",
+      "crosswalk_raw_type_sha256": "f136450e4890bab54e53188ad93859f4e0c2cc749757325cab73374427303fc8",
       "live_module": "CFDLean.Exec.PeriodicMUSCLRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.transfers_refine": {
@@ -433,8 +433,8 @@
           "source": "references/MD-muscl-exec.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "97f7e4667b97964c9300e49a06aa1f609c10245bc72ef406de6b81a5a90b62e6",
+      "crosswalk_raw_type_sha256": "97f7e4667b97964c9300e49a06aa1f609c10245bc72ef406de6b81a5a90b62e6",
       "live_module": "CFDLean.Exec.PeriodicMUSCLRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicMUSCL.residual_refine": {
@@ -459,8 +459,8 @@
           "source": "references/MD-muscl-exec.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "7581c966e9534de4d780767ca184df39dd1f5319454331f83bb5da85589a504f",
+      "crosswalk_raw_type_sha256": "7581c966e9534de4d780767ca184df39dd1f5319454331f83bb5da85589a504f",
       "live_module": "CFDLean.Exec.PeriodicMUSCLRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.flux_refines": {
@@ -485,8 +485,8 @@
           "source": "references/MD-burgers-2d.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "9ea6587a5a4044d151861f45f014f766cdcb6c3f2b3d089a46f4fb61961801ee",
+      "crosswalk_raw_type_sha256": "9ea6587a5a4044d151861f45f014f766cdcb6c3f2b3d089a46f4fb61961801ee",
       "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.traces_refine": {
@@ -511,8 +511,8 @@
           "source": "references/MD-burgers-2d.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "503930c7faa129bb6a2ed96d111bfd00dc91d457d74ceeff6d5416caf252f624",
+      "crosswalk_raw_type_sha256": "503930c7faa129bb6a2ed96d111bfd00dc91d457d74ceeff6d5416caf252f624",
       "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfers_refine": {
@@ -537,8 +537,8 @@
           "source": "references/MD-burgers-2d.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "2d2d2cbc17708af621113b52f7e62e74e2aa7fe0e45dbef97898b9998a76beae",
+      "crosswalk_raw_type_sha256": "2d2d2cbc17708af621113b52f7e62e74e2aa7fe0e45dbef97898b9998a76beae",
       "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.residual_refine": {
@@ -563,8 +563,8 @@
           "source": "references/MD-burgers-2d.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "e128e82c499b662a9c2604d10b954b6c8771e0825e1a182ae4a9dab5de43b2ce",
+      "crosswalk_raw_type_sha256": "e128e82c499b662a9c2604d10b954b6c8771e0825e1a182ae4a9dab5de43b2ce",
       "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero": {
@@ -589,8 +589,8 @@
           "source": "references/MD-burgers-2d.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "20bc7cd393a7d1743829315937d63b83e952613df45e321b9ffd6b0ab5413eb8",
+      "crosswalk_raw_type_sha256": "20bc7cd393a7d1743829315937d63b83e952613df45e321b9ffd6b0ab5413eb8",
       "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.transfersWith_zero": {
@@ -615,8 +615,8 @@
           "source": "references/MD-burgers-2d.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "b0e847bbd70e0f0829ca6b4f9f96855b768be9b3fd2bfdbe35f6f8a63df2a223",
+      "crosswalk_raw_type_sha256": "b0e847bbd70e0f0829ca6b4f9f96855b768be9b3fd2bfdbe35f6f8a63df2a223",
       "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.residualWith_zero": {
@@ -641,8 +641,8 @@
           "source": "references/MD-burgers-2d.md"
         }
       },
-      "live_raw_type_sha256": null,
-      "crosswalk_raw_type_sha256": null,
+      "live_raw_type_sha256": "dd004621d2ddfb3e73431bf22ad972f8f5767ddd33edb641141a76fffb7a14ac",
+      "crosswalk_raw_type_sha256": "dd004621d2ddfb3e73431bf22ad972f8f5767ddd33edb641141a76fffb7a14ac",
       "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     }
   },
@@ -1152,8 +1152,12 @@
   "frozen_signatures_sha256": "0097d24ed0ceee9acc557d3790ec8702ffa52cadac39b4cdd22b9fe78461d03c",
   "new_statements": {
     "CFDLean.Exec.FV.Reconstruction2D.reconstruct_interior": {
-      "live_raw_type_sha256": null,
-      "axioms": null,
+      "live_raw_type_sha256": "c51654bed549f7fd2c7ce25ccdd591d50f91cb521c4636c02f18e2967b414542",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
       "module": "CFDLean.Exec.FV.Reconstruction2D",
       "catalog_binding": null
     }
