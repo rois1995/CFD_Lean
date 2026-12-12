@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+import check_c3_euler_profile_closure as euler_profile_closure
 import replay_e1_shared_euler_interval as e1e_replay
 import replay_e1_shared_interval as e1ib_replay
 import replay_e1_shared_interval_limiter as e1im_replay
@@ -3049,7 +3050,7 @@ C3_UNIFORM_LIVE_PROJECTIONS = {
 
 
 C3_GENERIC_FV1D_BINDINGS = "specifications/CONTRACTS-C3-generic-fv1d-archive-bindings.json"
-C3_GENERIC_FV1D_BINDINGS_SHA256 = "2937d38d94413753fbbfabdff838df65400a0a371d91a9002673c5209463fe30"
+C3_GENERIC_FV1D_BINDINGS_SHA256 = "cdb0ad2c2b0e2470a890fcd59aed1aa3b354d03dae059c7cb30b7c5f6db0416c"
 
 
 def c3_generic_fv1d_archive_record():
@@ -3073,7 +3074,8 @@ def c3_generic_fv1d_prior_source(path):
 def check_c3_generic_fv1d_archive():
     ledger = c3_generic_fv1d_archive_record()
     archive, crosswalk = ledger["archive"], ledger["crosswalk"]
-    for record in (archive, crosswalk):
+    observation = ledger["euler_executable_closure"]["observation"]
+    for record in (archive, crosswalk, observation):
         revision = record["revision"]
         tree = subprocess.check_output(
             ["git", "-C", str(ROOT), "rev-parse", revision + "^{tree}"], text=True).strip()
@@ -3160,20 +3162,105 @@ def check_c3_generic_fv1d_crosswalk_output(stdout, ledger):
 
 
 def check_c3_generic_fv1d_definition_identity(baseline, crosswalk, ledger):
-    expected = ledger["crosswalk"]["identity"]["definitions"]
+    expected = ledger["crosswalk"]["identity"]["dependencies"]
+    revisions = {}
     for label, output in (("baseline", baseline), ("crosswalk", crosswalk)):
-        seen = set()
+        declarations = {}
         for line in output.splitlines():
-            if "FV1D_DEFINITION " not in line:
+            if "FV1D_DEPENDENCY " not in line:
                 continue
-            row = json.loads(line.split("FV1D_DEFINITION ", 1)[1])
+            row = json.loads(line.split("FV1D_DEPENDENCY ", 1)[1])
             name = row["name"]
-            canonical = json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-            if name in seen or expected.get(name) != hashlib.sha256(canonical).hexdigest():
-                raise ValueError(f"Generic FV1D {label} definition differs from its archived identity: {name}")
-            seen.add(name)
-        if seen != set(expected):
-            raise ValueError(f"Generic FV1D {label} identity check is missing archived definitions")
+            if name in declarations:
+                raise ValueError(f"Duplicate generic FV1D {label} dependency: {name}")
+            declarations[name] = row
+        canonical = json.dumps(declarations, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        if (len(declarations) != expected[label]["count"]
+                or hashlib.sha256(canonical).hexdigest() != expected[label]["sha256"]):
+            raise ValueError(f"Generic FV1D {label} dependency closure differs from its pin")
+        revisions[label] = declarations
+    before, after = revisions["baseline"], revisions["crosswalk"]
+    changed = {name for name in before.keys() & after.keys() if before[name] != after[name]}
+    if changed != set(expected["changed_bodies"]):
+        raise ValueError("Generic FV1D changed dependency declarations differ from the equivalence scope")
+    for name in changed:
+        if (before[name]["type"] != after[name]["type"] or before[name]["levels"] or after[name]["levels"]
+                or not isinstance(before[name]["body"], str) or not isinstance(after[name]["body"], str)):
+            raise ValueError(f"Generic FV1D changed dependency requires more than body equivalence: {name}")
+    return before
+
+
+def c3_generic_fv1d_body_checks(baseline, crosswalk, ledger):
+    archived = check_c3_generic_fv1d_definition_identity(baseline, crosswalk, ledger)
+    names = ledger["crosswalk"]["identity"]["dependencies"]["changed_bodies"]
+    bound = "CFDLean.Exec.reconstructedStep._proof_2"
+    # The array bound is proof-irrelevant. Reconstitute it and check it against the exact
+    # archived expression before comparing the computational bodies that mention it.
+    code = [f"""import Lean.Elab.Command
+import CFDLean.Exec.FV.SpatialCompatibility
+import benchmarks.C3GenericFV1DArchiveCrosswalk
+
+open Lean Elab Command
+set_option maxRecDepth 8192
+set_option maxHeartbeats 1500000
+
+set_option linter.auxLemma false in
+theorem {bound} {{S : Type}} (old : Array S) (i : Fin old.size) : i.val < old.size := i.isLt
+
+run_cmd do
+  let boundType : Expr := ({archived[bound]["type"]})
+  liftCoreM <| Lean.addDecl (.thmDecl {{
+    name := `CFDLean.Exec.reconstructedStep.archiveBoundIdentity
+    levelParams := []
+    type := boundType
+    value := Expr.const `{bound} [] }})
+"""]
+    for name in names:
+        # Quote the hygiene component that Name.repr may print without delimiters.
+        former = archived[name]["body"].replace("._@.", ".«_@».")
+        code.append(f"""
+run_cmd do
+  let former : Expr := ({former})
+  let current := Expr.const `{name} []
+  let (type, proof) ← liftTermElabM do
+    return (← Meta.mkEq current former, ← Meta.mkEqRefl current)
+  liftCoreM <| Lean.addDecl (.thmDecl {{
+    name := `{name}.matchesArchive, levelParams := [], type := type, value := proof }})
+  logInfo "FV1D_BODY {name}"
+""")
+    return "".join(code)
+
+
+def check_c3_generic_fv1d_body_output(stdout, ledger):
+    expected = ledger["crosswalk"]["identity"]["dependencies"]["changed_bodies"]
+    proved = [line.split("FV1D_BODY ", 1)[1] for line in stdout.splitlines() if "FV1D_BODY " in line]
+    if proved != expected:
+        raise ValueError("Generic FV1D kernel body equivalence checks are missing or out of scope")
+
+
+def check_c3_generic_fv1d_euler_closure(archive_path, live_path):
+    check_c3_euler_profile_scope(c3_archive_results())
+    profile = json.loads(read_source("specifications/CONTRACTS-C3-euler-profile-closure-bindings.json"))
+    prior = c3_e1ib_archive_record()["euler_scalar_move"]
+    updated = c3_generic_fv1d_archive_record()["euler_executable_closure"]
+    if updated["previous_sha256"] != prior["candidate_sha256"]:
+        raise ValueError("Generic FV1D Euler closure does not extend the qualified scalar move")
+    previous = euler_profile_closure.read_closure(
+        archive_path, profile["historical_sha256"], profile["archive_constant_count"])
+    for name, binding in profile["changes"].items():
+        if previous.get(name) != binding["archive"]:
+            raise ValueError(f"Original Euler closure change differs at {name}")
+        if binding["candidate"] is None:
+            del previous[name]
+        else:
+            previous[name] = binding["candidate"]
+    live = euler_profile_closure.read_closure(
+        live_path, updated["candidate_sha256"], updated["candidate_constant_count"], scalar_move=True)
+    delta = {name: {"previous": previous.get(name), "shared": live.get(name)}
+             for name in previous.keys() | live.keys() if previous.get(name) != live.get(name)}
+    if delta != updated["changes"]:
+        raise ValueError("Euler executable closure differs outside the generic FV1D model adapter")
+    print(f"Verified the generic FV1D Euler closure and its {len(delta)} model adapter changes")
 
 
 def c3_uniform_historical_source(path):

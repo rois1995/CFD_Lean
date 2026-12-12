@@ -11,18 +11,12 @@ on:
       - 'benchmarks/FV1DDriverStageReplay.lean'
       - 'benchmarks/ReviewCases/C3FVDependencyClosure.lean'
       - 'benchmarks/ReviewCases/fv1d_unified_oracle.py'
-      - 'CFDLean/Exec/FV/**'
-      - 'CFDLean/Exec/FV1D*.lean'
-      - 'CFDLean/Exec/Nonuniform*.lean'
-      - 'CFDLean/Exec/ReconstructedKernel.lean'
-      - 'CFDLean/Exec/EulerReconstructionRefinement.lean'
-      - 'CFDLean/Exec/UnifiedBurgersRefinement.lean'
-      - 'CFDLean/Exec/UnifiedMUSCLRefinement.lean'
-      - 'CFDLean/Exec/WenoRefinement.lean'
-      - 'CFDLean/Verification/FV1D*.lean'
+      - 'CFDLean/**/*.lean'
       - 'Challenges/FV1D*'
       - 'FV1DDriverStages.lean'
       - 'FV1DUnifiedDriver.lean'
+      - 'CaseFile.lean'
+      - 'CaseFile/**/*.lean'
       - 'StatementChecks.lean'
       - 'scripts/FV1DSmoke.lean'
       - 'scripts/verify.py'
@@ -201,7 +195,7 @@ jobs:
           (
             cd "$crosswalk"
             lake build --wfail CFDLean.Exec.FV1DUnifiedSSP CFDLean.Exec.UnifiedBurgersRefinement \
-              CFDLean.Exec.FV1DRefinement
+              CFDLean.Exec.FV1DRefinement CFDLean.Exec.FV.SpatialCompatibility
             proof_module=".lake/build/lib/lean/${crosswalk_source%.lean}"
             mkdir -p "$(dirname "$proof_module")"
             lake env lean -DautoImplicit=false -DwarningAsError=true -o "$proof_module.olean" \
@@ -217,11 +211,14 @@ jobs:
           )
           (
             cd "$archive"
+            lake build --wfail CFDLean.Exec.FV1DUnifiedSSP CFDLean.Exec.FV1DRefinement \
+              CFDLean.Exec.UnifiedBurgersRefinement CFDLean.Exec.FV.SpatialCompatibility
             lake env lean -DautoImplicit=false -DwarningAsError=true --stdin < "$identity" \
               > "$report/archive-identities.log"
           )
           sha256sum "$identity" "$report/archive-identities.log" >> "$report/archive-provenance.txt"
-          python3 - "$report" <<'PY'
+          body_proof="$RUNNER_TEMP/c3-generic-fv1d-body-proof.lean"
+          python3 - "$report" "$body_proof" <<'PY'
           from pathlib import Path
           import sys
           import verify
@@ -229,11 +226,26 @@ jobs:
           report = Path(sys.argv[1])
           ledger = verify.c3_generic_fv1d_archive_record()
           identities = (report / "crosswalk-identities.log").read_text()
-          verify.check_c3_generic_fv1d_definition_identity(
+          proof = verify.c3_generic_fv1d_body_checks(
               (report / "archive-identities.log").read_text(), identities, ledger)
+          Path(sys.argv[2]).write_text(proof)
           verify.check_c3_generic_fv1d_crosswalk_output(
               (report / "crosswalk.log").read_text() + identities, ledger)
           PY
+          (
+            cd "$crosswalk"
+            lake env lean -DautoImplicit=false -DwarningAsError=true --stdin < "$body_proof" \
+              > "$report/body-equivalence.log"
+          )
+          python3 - "$report/body-equivalence.log" <<'PY'
+          from pathlib import Path
+          import sys
+          import verify
+
+          verify.check_c3_generic_fv1d_body_output(
+              Path(sys.argv[1]).read_text(), verify.c3_generic_fv1d_archive_record())
+          PY
+          sha256sum "$report/body-equivalence.log" >> "$report/crosswalk-provenance.txt"
       - name: Upload generic FV1D comparators, compiled stages and crosswalk
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
