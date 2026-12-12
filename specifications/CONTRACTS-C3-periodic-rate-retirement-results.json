@@ -216,28 +216,90 @@
   "source_bindings": {
     "CFDLean/Exec/PeriodicBurgers.lean": {
       "archived_sha256": "714a14dc8837c2d0283af4b215ade01b1e4e4728687fd335fbe83ff91e3afe82",
-      "live_sha256": null
+      "live_sha256": null,
+      "state": "successor"
     },
     "CFDLean/Exec/FV/Periodic2DRates.lean": {
       "archived_sha256": "0561dfc3d6881cdf1a66b6f97ace249408a242de19b948f4f5ee59bb3f0d1124",
-      "live_sha256": null
+      "live_sha256": null,
+      "state": "successor"
     },
     "CFDLean/Exec/FV/Reconstruction2D.lean": {
       "archived_sha256": "24b32d00ddec956868147171bfe736f874ac6069465689e5d628a6c2f4402ffb",
-      "live_sha256": null
+      "live_sha256": null,
+      "state": "successor"
     },
     "CFDLean/Exec/FV/Periodic2DCompatibility.lean": {
       "archived_sha256": "af0eecda5cc8b8ff015d87ac479b1b51418289bb6d698b8786913401da973bed",
-      "live_sha256": null
+      "live_sha256": null,
+      "state": "successor"
     },
     "CFDLean/Exec/FV/Periodic2DAdvectionRate.lean": {
       "archived_sha256": "2e55dbc8c18b4a6511a6a123780e9890ed5f2be3024a513ca9c17add9a700b81",
-      "live_sha256": null
+      "live_sha256": null,
+      "state": "successor"
     },
     "benchmarks/ReviewCases/C3FVDependencyClosure.lean": {
       "archived_sha256": "c3b70fcdf78f185f9b855852a4d6786537a3a9d23c01fc1aa942c46456ae454e",
-      "live_sha256": null
+      "live_sha256": null,
+      "state": "successor"
+    },
+    "CFDLean/Exec/FV/CellRates.lean": {
+      "state": "unchanged",
+      "archived_sha256": "9b704741745367b7c700af92b4c0f2eab1248e2dc6e5aaa37517a378b88ec1cf",
+      "live_sha256": "9b704741745367b7c700af92b4c0f2eab1248e2dc6e5aaa37517a378b88ec1cf"
+    },
+    "FV2Burgers.lean": {
+      "state": "unchanged",
+      "archived_sha256": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397",
+      "live_sha256": "8f26939434b47f077dc31d2e17f907e2b3e02ed9843b2baf1413ffc714c5b397"
+    },
+    "FV2Main.lean": {
+      "state": "unchanged",
+      "archived_sha256": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4",
+      "live_sha256": "9f15f74b38e3ffaf8ac95535b30a5b3ffc052dcaa2c4f6a2b5157a6db58404c4"
+    },
+    "CFDLean/Exec/PeriodicMUSCL.lean": {
+      "state": "unchanged",
+      "archived_sha256": "4ef0b0aa90f0b085e369e91dc494ec0f4ce546ee20750152a445a6b4a1aeae6a",
+      "live_sha256": "4ef0b0aa90f0b085e369e91dc494ec0f4ce546ee20750152a445a6b4a1aeae6a"
     }
   },
-  "active_burgers_type_sha256": null
+  "active_burgers_type_sha256": null,
+  "proposed_burgers_statement_sha256": "f95964dd490188b2bcdd3b2a04bf3bb34fb92fb7b040408fc0385e59ec2229a5",
+  "proof_dispositions": {
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate": "rewrite using shared indexed cell rates",
+    "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localRateIncidenceSum": "retain mathematical incidence lemma and use through common indexed fold correspondence",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionRate_eqGeneric": "replace the localRates_eqGeneric proof dependency",
+    "CFDLean.Exec.Mesh2D.PeriodicMUSCL.advectionMaximumRate_eqGeneric": "retain shared statement and use migrated pointwise proof"
+  },
+  "native_replay": {
+    "periodic_stage_baseline": {
+      "revision": "5fbc1b321eb94dd42f14ef58df51c842c0eb3ede",
+      "archive_pair_count": 36,
+      "accepted_job": 150562513787,
+      "accepted_artifact": 16607613661,
+      "sha256": "c7da1981429c66aa660ef2666f9279b046f3607847bb1ba4f5d374943b988611"
+    },
+    "u2_baseline": {
+      "revision": "c376a0b3f3aefc415a21c23bd97d29cb7f965001",
+      "archive_pair_count": 19,
+      "committed_report": "reviews/KERNEL-UNIFY/U2-native-replay.jsonl",
+      "committed_report_sha256": "f802bec15a02f46ba9174657739d39b08d87d8ca8fa83ac945722535e0687beb",
+      "accepted_job": 150562513826,
+      "accepted_artifact": 16607816509,
+      "sha256": "4fc203dfe69e53d9990aacb670610b71fd4e68d42a50ac8800756543f75bf103"
+    },
+    "rejection": {
+      "count": 1,
+      "case": "burgers2d-stage-stop",
+      "step": 1,
+      "stage": 2,
+      "expected_cell_slot": "same numeric slot as compiled U2 baseline console",
+      "expected_exit": 2,
+      "expected_partial_files": 3,
+      "completion_manifest": false
+    }
+  },
+  "generated_name_rule": "exact retired parent or any descendant, after resolving private names"
 }

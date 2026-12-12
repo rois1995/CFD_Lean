@@ -22,8 +22,8 @@ The other conditions were verified before the protected merge.
   traversed 15,962 declarations. [Closure check](../../benchmarks/ReviewCases/C3FVDependencyClosure.lean) · [Integration](https://github.com/rois1995/CFD_Lean/actions/runs/48952411660/job/150562513826)
 - `git grep -nE 'scatterInterior|PeriodicBurgers\.residual\b|PeriodicMUSCL\.residual\b'`
   on the exact head found matches only in the archive harness, the
-  absence checks in the closure harness, the C3 rate-independent
-  residual proposal and map, and the historical U2 proposal.
+  absence checks in the closure harness, the C3 periodic residual proposal
+  and map, and the historical U2 proposal.
   No active library, driver or workflow uses the removed constants.
 - The standalone `native` certificate job skips pull requests.
   The required integration ran the same action and passed. The

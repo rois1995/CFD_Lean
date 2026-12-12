@@ -37,6 +37,47 @@ kernel layer.
 transfers, the exact-real residual and update refinements, signed
 Burgers claims and the native arithmetic are unchanged.
 
+### Frozen shared Burgers statement
+
+Use the existing namespace and the grid, topology, seam and scalar parameters
+of the archived comparison. The following type is frozen with the proposal.
+Its compiled raw type digest is recorded once the candidate elaborates.
+
+```lean
+theorem burgersRadius_eq_cellRates [LT α] [DecidableLT α]
+    (valid : α → Bool) (mode : Mode) (one q : α) (u : Values α (N * N)) :
+    let m := Indexed2D.mesh grid topology
+    let index := Indexed2D.cellIndex grid topology
+    let traces := stageTraces grid topology seam burgersModel
+      (reconstruct grid topology seam mode one) u
+    let pair := facePair (m := m) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) () traces
+    let coefficient : m.Face → α := fun f =>
+      let (left, right) := pair f
+      Mesh2D.PeriodicBurgers.dissipation (m.area f) left right
+    let rates := cellRates (m := m) index Scalar.two coefficient
+    (∀ f : Fin (2 * (N * N)),
+      let p := pair (.inl f)
+      valid p.1 = true ∧ valid p.2 = true) →
+    (∀ f : Fin (2 * (N * N)),
+      valid (coefficient (.inl f)) = true ∧ ¬ coefficient (.inl f) < 0) →
+    (∀ c : Fin (N * N), valid grid.volume[c] = true ∧ 0 < grid.volume[c]) →
+    (∀ i : Fin m.cells.size, valid rates[i] = true ∧ ¬ rates[i] < 0) →
+    let maximum := maximumCellRate rates
+    let speed := q * maximum.1
+    burgersRadius grid topology seam valid mode one q u =
+      if valid speed then Except.ok (speed, maximum.2) else Except.error maximum.2
+```
+
+The four premises correspond to the old trace validity, stage dissipation
+validity and non-negativity, positive valid cell volumes, and normalized
+cell-rate validity and non-negativity. Volume validity retains the original
+expression. In the archived crosswalk, match the traces and coefficients
+using the per-face U2 comparisons and the cell slots using the archived
+`localRates_eqGeneric` array equality and indexed slot correspondence.
+Check the premise translation and result against the original maximum,
+including the selected slot. The live proof uses `cellRateMaximum_eq_ok`
+on the actual face pair and coefficient.
+
 ## Executable crosswalk and pins
 
 - The advection proof can read the shared `cellRates` slot with
@@ -59,9 +100,20 @@ Burgers claims and the native arithmetic are unchanged.
   bindings in U2 with their existing accepted types. Link the new
   Burgers guarantee to its active shared result under the exact
   assumptions; it makes no additional native certificate claim.
-- Pin projections of previously frozen source files to both their
-  archived bytes and their exact active successors. Preserve the
-  #309 residual archive and all original MD and U2 result ledgers.
+- The old private `localAdvectionRate` is replaced by a proof about
+  shared indexed rates. The existing private `localRateIncidenceSum`
+  states a mathematical equality for the inlined incidence sum and
+  contains no call to the removed definitions. Reuse it behind
+  `Indexed2D.incidenceFold_eq`. The two public advection proofs must no
+  longer invoke `localRates_eqGeneric`.
+- All modified source paths in the map have state `successor`. Before
+  any source-pin projection, match SHA-256 of the entire active file to
+  the reviewed and tested successor hash, and SHA-256 of the entire
+  baseline Git blob to the original hash. Only then substitute the
+  complete archived blob for an earlier source-pin comparison. A null
+  successor hash allows no substitution. Files marked `unchanged`
+  must byte-match the baseline. Preserve the #309 residual archive
+  and all original MD and U2 result ledgers.
 
 ## Acceptance checks
 
@@ -71,14 +123,22 @@ Burgers claims and the native arithmetic are unchanged.
    active Burgers bound in the accepted catalog.
 2. Run the existing Lean dependency audit over the active environment,
    driver paths, proof consumers and compiler replacement closure.
-   Require absence of all three removed declarations and descendants.
-   Check the source diff for structural copies of the old folds.
+   Check exact parent names and name-prefix absence, including
+   generated descendants and nested private Lean names. Generated
+   equation lemmas that have not yet been materialized are covered by
+   absence of their parent definitions. Check private proof consumers
+   and the source diff for structural copies of the old folds.
 3. Re-run the paired periodic stage replay at the new exact head.
    Compare all 36 input, radius, earliest maximizing cell, timestep and
    output traces by Float bits against the immutable native replay.
    Confirm the 19 U2 baseline comparisons and the later-stage CFL
-   rejection. Preserve the current indexed benchmark gate and signed
-   Burgers sources.
+   rejection. The stage-stop fixture expects step 1, stage 2, exit
+   code 2 and no completion manifest. Record the numeric cell slot
+   reported by the pinned U2 baseline and require the exact same slot
+   and console bytes from the candidate. The historical JSONL records
+   the exit, saved files and paired invocation, while the console
+   comparison in the replay checks the complete diagnostic. Preserve
+   the current indexed benchmark gate and signed Burgers sources.
 4. Freeze this proposal and its paired source and theorem map before
    deleting the archived definitions. Record independent review of the
    exact tested implementation before C3 acceptance.
