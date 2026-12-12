@@ -209,6 +209,8 @@ compiler, linker, disassembly and replay evidence. The distribution authority
 installs the authenticated record only alongside the matching binary after that
 review. The [capture record](../../reviews/CONTRACTS/FP3-Run-Capture.md) explains
 the trust assumptions for the shared mesh width, callback and stored trace.
+The [FP3 development acceptance](../../reviews/CONTRACTS/FP3-RUN-Acceptance.md)
+links the exact tested executable, comparator reports and artifact digests.
 
 See the [SSPRK3 run contract](../../specifications/CONTRACTS-FP3-run-amendment-proposal.md)
 for the supported request, guard order and argument for the error bound.

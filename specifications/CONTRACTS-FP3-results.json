@@ -1,6 +1,6 @@
 {
   "scope": "specifications/CONTRACTS-FP3-proposal.md",
-  "status": "proposed",
+  "status": "accepted",
   "baseline": "34ee30775baa0a41d73f01f24f5ed03010ded06d",
   "results": [
     {
@@ -14,7 +14,9 @@
         14,
         18
       ],
-      "declarations": [],
+      "declarations": [
+        "CFDLeanFP.BurgersFE.blend_cell_finite"
+      ],
       "verification": {
         "declaration": "CFDLeanFP.BurgersFE.blend_cell_finite",
         "comparator": "fp/comparator/FP3-blend.json"
@@ -32,7 +34,9 @@
         14,
         18
       ],
-      "declarations": [],
+      "declarations": [
+        "CFDLeanFP.BurgersFE.step_bound"
+      ],
       "verification": {
         "declaration": "CFDLeanFP.BurgersFE.step_bound",
         "comparator": "fp/comparator/FP3-step.json"
@@ -49,7 +53,9 @@
         14,
         18
       ],
-      "declarations": [],
+      "declarations": [
+        "CFDLeanFP.BurgersFE.ssprk3_trajectory_prefix"
+      ],
       "verification": {
         "declaration": "CFDLeanFP.BurgersFE.ssprk3_trajectory_prefix",
         "comparator": "fp/comparator/FP3-trajectory.json"
