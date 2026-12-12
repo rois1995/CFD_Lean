@@ -3578,7 +3578,9 @@ def c3_historical_types():
     for name, binding in rate["archived_statements"].items():
         if binding["catalog_binding"] is not None:
             entry = original_rate[name]
-            if name in types or hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]:
+            # During regeneration the old ledger still contains these rows.
+            if (types.get(name, entry) != entry
+                    or hashlib.sha256(entry["raw_type"].encode()).hexdigest() != binding["raw_type_sha256"]):
                 raise ValueError(f"Periodic rate theorem differs from its historical binding: {name}")
             types[name] = entry
     historical = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
