@@ -3,6 +3,7 @@ import FV2Main
 import FV1DUnifiedDriver
 import CFDLean.Exec.FV.Contracts.IndexedBalance
 import CFDLean.Exec.FV.Indexed2DRefinement
+import CFDLean.Exec.FV.Periodic2DAdvectionRate
 import CFDLean.Exec.E1.EulerIntervalTrajectory
 import CFDLean.Exec.E1.SharedStep
 import CFDLean.Exec.E1.SharedPropagation

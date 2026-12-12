@@ -1531,6 +1531,7 @@ digraph {
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.IndexedBalance" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Contracts.ShadowEvidence" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.FV.Periodic2DAdvectionRate" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Exec.UnifiedBurgersRefinement" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Verification.BurgersE0SharedVerify" [kind="import", source_layer="Benchmarks", target_layer="Verification"];
   "benchmarks.ReviewCases.C3FVDependencyClosure" -> "CFDLean.Verification.ContractsBurgersUniform" [kind="import", source_layer="Benchmarks", target_layer="Verification"];
