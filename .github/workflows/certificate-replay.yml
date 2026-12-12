@@ -381,6 +381,9 @@ jobs:
               awk '/U4EulerCost|u4EulerCost/ {print}' "$log" >> "$report/compiler-invocations.txt"
             )
           done
+          # The live target is built. Check source pins against the committed manifest.
+          git show HEAD:lakefile.toml > lakefile.toml
+          git diff --exit-code -- lakefile.toml lake-manifest.json
           (
             cd "$historical"
             lake build --wfail e1EulerIntervalReplay e1SharedEulerIntervalReplay

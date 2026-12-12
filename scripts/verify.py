@@ -3050,7 +3050,7 @@ C3_UNIFORM_LIVE_PROJECTIONS = {
 
 
 C3_GENERIC_FV1D_BINDINGS = "specifications/CONTRACTS-C3-generic-fv1d-archive-bindings.json"
-C3_GENERIC_FV1D_BINDINGS_SHA256 = "cdb0ad2c2b0e2470a890fcd59aed1aa3b354d03dae059c7cb30b7c5f6db0416c"
+C3_GENERIC_FV1D_BINDINGS_SHA256 = "ca40af201de33fedb2c84225d9d29a8d007c5d3a8cd1b5911954863bfe9f39b8"
 
 
 def c3_generic_fv1d_archive_record():
