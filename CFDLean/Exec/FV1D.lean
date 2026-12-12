@@ -12,6 +12,25 @@ structure Model (α S : Type) where
 
 variable {α S : Type}
 
+/-- Lift a unit-face model to the shared transfer and supply the domain data for the caller. -/
+@[inline] def Model.toShared {Area : Type} (model : Model α S) (zero : S) (valid : S → Bool) :
+    FV.Model α Area S where
+  zero := zero
+  add := model.add
+  sub := model.sub
+  scale := model.scale
+  flux := fun _ => model.flux
+  speed := fun _ => model.speed
+  admissible := fun u => valid u = true
+  testAdmissible := valid
+
+/-- The transfer depends only on the arithmetic, flux and wave speed of the lifted model. -/
+theorem Model.rusanov_toShared_eq_components {Area : Type} [Mul α]
+    (model : Model α S) (zero : S) (valid : S → Bool) (area : Area) (half : α) (L R : S) :
+    FV.rusanov (model.toShared zero valid) half area L R =
+      model.sub (model.scale half (model.add (model.flux L) (model.flux R)))
+        (model.scale (model.speed L R * half) (model.sub R L)) := rfl
+
 /-- Use the shared transfer with one unit face and the same scalar operations. -/
 def face [Mul α] (M : Model α S) (half : α) (L R : S) : S :=
   let model : FV.Model α Unit S := {
@@ -57,6 +76,12 @@ theorem firstOrderArray_eq_components [Mul α] [Div α] (M : Model α S)
 
 def stepArray [Mul α] [Div α] (M : Model α S) (half dx dt : α) (old : Array S) : Array S :=
   firstOrderArray M half dt old (fun _ => dx)
+
+theorem firstOrderArray_eq_shared [Mul α] [Div α] (M : Model α S) (half dt : α)
+    (old : Array S) (width : Fin old.size → α) :
+    firstOrderArray M half dt old width =
+      FV.Periodic1D.advanceFirstOrderArray M.sub M.scale
+        (fun L R => FV.rusanov (M.toShared L (fun _ => true)) half () L R) dt old width := rfl
 
 theorem stepArray_eq_components [Mul α] [Div α] (M : Model α S)
     (half dx dt : α) (old : Array S) :

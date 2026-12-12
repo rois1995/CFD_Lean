@@ -53,6 +53,15 @@ private theorem burgers_model :
   funext x
   simp [Scalar.burgersFlux, Burgers.physicalFlux, pow_two, real_two]
 
+/-- The shared Burgers transfer agrees with the independent real Rusanov face. -/
+theorem burgers_sharedFace_eq_real (L R : ℝ) :
+    FV.rusanov (burgers.toShared L (fun _ => true)) Scalar.half () L R =
+      _root_.CFDLean.FV1D.face Burgers.physicalFlux Burgers.Rusanov.waveSpeed L R := by
+  have half : (Scalar.half : ℝ) = 1 / 2 := rfl
+  rw [half, Model.rusanov_toShared_eq_components, burgers_model]
+  simp only [_root_.CFDLean.FV1D.face, smul_eq_mul]
+  ring
+
 private theorem euler_model (γ : ℝ) :
     euler 1 2 γ abs Real.sqrt max = ⟨(·+·), (·-·), (· • ·), Euler1D.flux γ, Euler1D.speed γ⟩ := by
   unfold euler

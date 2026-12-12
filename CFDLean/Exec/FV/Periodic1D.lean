@@ -251,4 +251,53 @@ theorem advanceArray_eq {S : Type} [Div α] (sub : S → S → S) (scale : α �
   change (Array.ofFn fun i => sub (state i) (scale (dt / width i) (gather sub (Vector.ofFn transfer).get i))) = _
   rw [transfers]
 
+/-- Advance periodic cells whose two traces are their stored state. -/
+@[inline] def advanceFirstOrderArray {S : Type} [Div α] (sub : S → S → S) (scale : α → S → S)
+    (transfer : S → S → S) (dt : α) (old : Array S) (width : Fin old.size → α) : Array S :=
+  advanceArray sub scale dt width (fun i => transfer old[i] old[nextIdx i]) (fun i => old[i])
+
+omit [Add α] [Zero α] in
+@[simp] theorem size_advanceFirstOrderArray {S : Type} [Div α]
+    (sub : S → S → S) (scale : α → S → S) (transfer : S → S → S)
+    (dt : α) (old : Array S) (width : Fin old.size → α) :
+    (advanceFirstOrderArray sub scale transfer dt old width).size = old.size :=
+  Array.size_ofFn
+
+omit [Add α] [Zero α] in
+theorem advanceFirstOrderArray_eq {S : Type} [Div α]
+    (sub : S → S → S) (scale : α → S → S) (transfer : S → S → S)
+    (dt : α) (old : Array S) (width : Fin old.size → α) :
+    advanceFirstOrderArray sub scale transfer dt old width =
+      Array.ofFn (fun i : Fin old.size =>
+        sub old[i] (scale (dt / width i) (sub (transfer old[i] old[nextIdx i])
+          (transfer old[prevIdx i] old[i])))) := by
+  unfold advanceFirstOrderArray
+  rw [advanceArray_eq]
+  apply congrArg Array.ofFn
+  funext i
+  rw [gather_apply]
+  have previousRight : old[nextIdx (prevIdx i)] = old[i] :=
+    congrArg (fun j : Fin old.size => old[j]) (next_previous i)
+  rw [previousRight]
+
+/-- Advance periodic cells from their reconstructed left and right traces. -/
+@[inline] def advanceReconstructedArray {S : Type} [Div α] (sub : S → S → S) (scale : α → S → S)
+    (transfer : S → S → S) (dt : α) (old : Array S) (width : Fin old.size → α)
+    (traces : Fin old.size → S × S) : Array S :=
+  let pairs := Vector.ofFn traces
+  advanceArray sub scale dt width
+    (fun i => transfer (pairs.get i).2 (pairs.get (nextIdx i)).1) (fun i => old[i])
+
+omit [Add α] [Zero α] in
+theorem advanceFirstOrderArray_eq_reconstructed {S : Type} [Div α]
+    (sub : S → S → S) (scale : α → S → S) (transfer : S → S → S)
+    (dt : α) (old : Array S) (width : Fin old.size → α) :
+    advanceFirstOrderArray sub scale transfer dt old width =
+      advanceReconstructedArray sub scale transfer dt old width (fun i => (old[i], old[i])) := by
+  unfold advanceFirstOrderArray advanceReconstructedArray
+  congr 1
+  funext i
+  simp [Vector.get]
+  rfl
+
 end CFDLean.Exec.FV.Periodic1D

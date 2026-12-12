@@ -43,7 +43,9 @@ def eulerForwardEuler (reconstruction : ReconstructionOption α) (mesh : MeshOpt
   match reconstruction with
   | .firstOrder =>
     match mesh with
-    | .uniform dx => stepArray model half dx dt u
+    | .uniform dx =>
+      FV.Periodic1D.advanceFirstOrderArray model.sub model.scale
+        (fun L R => FV.rusanov (model.toShared L (fun _ => true)) half () L R) dt u (fun _ => dx)
     | .explicit widths => nonuniformStepArray model half dt widths u
   | .muscl .minmod => reconstructedStep model half dt w u (eulerSelectedPair (.muscl .minmod) valid w u)
   | .muscl L => eulerMusclStep L γ sqrt valid dt w u
@@ -120,7 +122,9 @@ theorem eulerStep_dispatch (reconstruction : ReconstructionOption α) (integrato
         match reconstruction with
         | .firstOrder =>
           match mesh with
-          | .uniform dx => stepArray model half dx dt u
+          | .uniform dx =>
+            FV.Periodic1D.advanceFirstOrderArray model.sub model.scale
+              (fun L R => FV.rusanov (model.toShared L (fun _ => true)) half () L R) dt u (fun _ => dx)
           | .explicit widths => nonuniformStepArray model half dt widths u
         | .muscl .minmod => reconstructedStep model half dt w u (eulerCell .minmod 0 valid w u)
         | .muscl L => eulerMusclStep L γ sqrt valid dt w u

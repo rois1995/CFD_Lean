@@ -17,10 +17,12 @@ theorem burgersWenoStep_refines (ε : {x : ℝ // 0 < x}) (dt : ℝ) (w u : Arra
       fun j => by rw [widthAt_of_lt _ (hw.symm ▸ j.isLt)]; exact hp ⟨j.val, hw.symm ▸ j.isLt⟩⟩
     (burgersWenoStep ε.val dt w u)[i.val]?.getD 0 =
       (CFDLean.FV1D.Reconstruction.gradedWeno m ε).step
-        (FV1D.face FV1D.burgers Scalar.half) dt (fun j => u[j]) i := by
+        (CFDLean.FV1D.face Burgers.physicalFlux Burgers.Rusanov.waveSpeed) dt (fun j => u[j]) i := by
+  have sub : (FV1D.burgers : FV1D.Model ℝ ℝ).sub = (· - ·) := rfl
+  have scale : (FV1D.burgers : FV1D.Model ℝ ℝ).scale = (· * ·) := rfl
   simp [burgersWenoStep, reconstructedStep_eq_components, wenoCell, CFDLean.FV1D.Reconstruction.step,
     CFDLean.FV1D.Reconstruction.gradedWeno, CFDLean.FV1D.Nonuniform.update, arrayGrid,
-    Grid.prev, FV1D.burgers, smul_eq_mul, i.isLt]
+    Grid.prev, FV1D.burgers_sharedFace_eq_real, sub, scale, smul_eq_mul, i.isLt]
 
 /-- Representation for arbitrary intermediate arrays on the fixed width mesh. -/
 private theorem wenoStage_represents {n : Nat} (widths : Array ℝ) (hw : widths.size = n)
@@ -29,7 +31,7 @@ private theorem wenoStage_represents {n : Nat} (widths : Array ℝ) (hw : widths
     let mesh : Mesh1D (Fin n) := ⟨arrayGrid n, fun j => widthAt widths j.val,
       fun j => by rw [widthAt_of_lt _ (hw.symm ▸ j.isLt)]; exact hp ⟨j.val, hw.symm ▸ j.isLt⟩⟩
     Represents (burgersWenoStep ε.val dt widths u) ((CFDLean.FV1D.Reconstruction.gradedWeno mesh ε).step
-      (FV1D.face FV1D.burgers Scalar.half) dt v) := by
+      (CFDLean.FV1D.face Burgers.physicalFlux Burgers.Rusanov.waveSpeed) dt v) := by
   obtain ⟨hs, hu⟩ := h
   subst hs
   have hf : v = fun i => u[i] := funext fun i => (hu i).symm
@@ -47,7 +49,7 @@ theorem burgersWenoSsprk3_refines {n : Nat} (widths : Array ℝ) (hw : widths.si
     let mesh : Mesh1D (Fin n) := ⟨arrayGrid n, fun j => widthAt widths j.val,
       fun j => by rw [widthAt_of_lt _ (hw.symm ▸ j.isLt)]; exact hp ⟨j.val, hw.symm ▸ j.isLt⟩⟩
     Represents (burgersWenoSsprk3 ε.val dt widths u) (Time.SSP.ssprk3
-      ((CFDLean.FV1D.Reconstruction.gradedWeno mesh ε).step (FV1D.face FV1D.burgers Scalar.half) dt) v) :=
+      ((CFDLean.FV1D.Reconstruction.gradedWeno mesh ε).step (CFDLean.FV1D.face Burgers.physicalFlux Burgers.Rusanov.waveSpeed) dt) v) :=
   axpby_refines _ _ h (wenoStage_represents widths hw hp ε dt (axpby_refines _ _ h
     (wenoStage_represents widths hw hp ε dt (wenoStage_represents widths hw hp ε dt h))))
 

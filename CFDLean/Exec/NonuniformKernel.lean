@@ -6,7 +6,7 @@ import CFDLean.Exec.FV.TimeCompatibility
 non-uniform 1D mesh, one width per cell (`widths : Array α`). Generic over the arithmetic `α` of
 `CFDLean.Exec.Kernel`; no Mathlib.
 
-- First order, shared by every state type: the FVA `FV1D.Model` and `FV1D.face`, with the update of cell `i` divided
+- First order, shared by every state type: the common Rusanov transfer, with the update of cell `i` divided
   by its own width `w[i]`.
 - MUSCL with a limiter, scalar (Burgers): the E0c `limiterSlope` and the B0 `rusanov` flux. Both differences of
   cell `i` are rescaled to the width of cell `i`, by `two * w[i] / (w[i-1] + w[i])` and
@@ -38,11 +38,13 @@ namespace FV1D
 variable {α S : Type}
 
 /-- One first-order Forward-Euler step on the non-uniform periodic mesh `widths`; entry `i` is
-`old[i] - (dt / w[i]) • (face(old[i], old[i+1]) - face(old[i-1], old[i]))` with periodic indices. It is `stepArray`
-with `dx` replaced by the width of cell `i`. Same size as `old`. -/
+`old[i] - (dt / w[i]) • (face(old[i], old[i+1]) - face(old[i-1], old[i]))` with periodic indices.
+Uses the shared first-order gather with the width of cell `i`. Same size as `old`. -/
 def nonuniformStepArray [Mul α] [Div α] [Zero α] (M : Model α S) (half dt : α) (widths : Array α)
     (old : Array S) : Array S :=
-  firstOrderArray M half dt old (fun i => widthAt widths i.val)
+  FV.Periodic1D.advanceFirstOrderArray M.sub M.scale
+    (fun L R => FV.rusanov (M.toShared L (fun _ => true)) half () L R)
+    dt old (fun i => widthAt widths i.val)
 
 theorem nonuniformStepArray_eq_components [Mul α] [Div α] [Zero α]
     (M : Model α S) (half dt : α) (widths : Array α) (old : Array S) :
