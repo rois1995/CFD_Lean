@@ -42,6 +42,7 @@
         11,
         12
       ],
+      "location": "active Lean library",
       "statement_unchanged": {
         "CFDLean.Exec.FV.Periodic2D.advectionForwardEuler_refines": "336105ec3ee6be9168f575f8230beacde9ce221d93547a36857cf64fe9dbdefe",
         "CFDLean.Exec.FV.Periodic2D.burgersForwardEuler_refines": "0d0560280991137f28352f7982b1d8e189fbb511d9c7f3b4d510b958521c9971"
@@ -71,7 +72,9 @@
         12,
         14
       ],
-      "location": "baseline-only Lean replay",
+      "location": "baseline Lean comparisons and candidate retirement controls",
+      "equality_proof_head": "Eq.refl",
+      "additional_axioms": [],
       "controls": [
         {
           "file": "benchmarks/ReviewCases/Indexed2D.lean",
