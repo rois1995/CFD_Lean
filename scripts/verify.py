@@ -5690,7 +5690,9 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in (".github/workflows/c3-periodic-stage-archive.yml",
         "benchmarks/C3PeriodicResidualArchive.lean", "reviews/CONTRACTS/C3-Periodic-Residual-Freeze.md",
         "benchmarks/C3PeriodicRateArchive.lean", "benchmarks/C3PeriodicRateTypes.lean",
-        "reviews/CONTRACTS/C3-Periodic-Rate-Freeze.md",
+        "reviews/CONTRACTS/C3-Periodic-Rate-Freeze.md", "reviews/CONTRACTS/C3-Periodic-Rate-Acceptance.md",
+        "benchmarks/C3PeriodicReconstructionArchive.lean", "benchmarks/C3PeriodicReconstructionTypes.lean",
+        "reviews/CONTRACTS/C3-Periodic-Reconstruction-Freeze.md",
         "reviews/MD-BURGERS-2D/C3-Residual-Amendment.md"))
     files.extend((ROOT / "cases").glob("*.json"))
     for directory in ["CFDLean", "CaseFile", "Challenges", "references", "specifications", "scripts"]:
