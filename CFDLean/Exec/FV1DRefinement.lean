@@ -83,13 +83,6 @@ theorem burgers_stepArray_refines (dx dt : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt)
   rw [hu, burgers_model, exact_step]
   exact congrArg samples (funext (Burgers.fv1d_step_eq dx dt hdx hdt u))
 
-/-- FVA-B. Both equalities use the real interpretation of the kernel arithmetic. -/
-theorem burgers_refines (dx dt : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt) (u : ZMod n → ℝ)
-    (old : Array ℝ) (hu : old = samples u) :
-    stepArray burgers (1/2) dx dt old = samples (Burgers.Schemes.RusanovForwardEuler.step dx dt u) ∧
-    stepArray burgers (1/2) dx dt old = eulerStepArray dx dt old :=
-  ⟨burgers_stepArray_refines dx dt hdx hdt u old hu, burgers_stepArray_eq_shared dx dt old⟩
-
 /-- FVA-E. Equality of the three stored coordinates to the assembled M1 Euler step. -/
 theorem euler_refines (γ dx dt : ℝ) (_hg : 1 < γ) (_hdx : 0 < dx) (_hdt : 0 ≤ dt)
     (u : ZMod n → Conservative 1) (_hadm : ∀ j, (u j).Admissible γ) (old : Array (EulerState ℝ))

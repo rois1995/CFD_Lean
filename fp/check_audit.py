@@ -42,8 +42,12 @@ def check_bindings(audited):
     rows = {r["id"]: r for r in fp2["results"]}
     if list(rows) != ["FP2-LOCAL", "FP2-TRAJ", "FP2-RUN"] or len(rows) != len(fp2["results"]):
         sys.exit("Unexpected FP2 result set")
+    archive = json.loads((root / "specifications" / "CONTRACTS-C3-uniform-array-archive-bindings.json").read_text())
+    local = archive["fp2_comparator"]
+    if (set(rows["FP2-LOCAL"]["declarations"]) != set(local["bindings"])
+            or rows["FP2-LOCAL"]["comparator"] != [local["archive_config"]]):
+        sys.exit("The signed original FP2 local comparator differs from the archived scope")
     contracts = {
-        "FP2-LOCAL": ("FP2-local", "Challenges.FP2", {"local_words", "local_finite", "local_defect"}),
         "FP2-TRAJ": ("FP2-trajectory", "Challenges.FP2Trajectory", {"trajectory_prefix"}),
     }
     for result, (config, challenge, names) in contracts.items():
@@ -57,7 +61,7 @@ def check_bindings(audited):
     if rows["FP2-RUN"]["declarations"]:
         sys.exit("FP2-RUN requires a reviewed production amendment")
     for row in rows.values():
-        if row["declarations"]:
+        if row["id"] != "FP2-LOCAL" and row["declarations"]:
             groups.append((row["id"], row["declarations"], row["comparator"]))
     run = json.loads((root / "specifications/CONTRACTS-FP2-run-amendment-results.json").read_text())
     row, = run["results"]
@@ -108,6 +112,9 @@ def check_bindings(audited):
     successors = ["CFDLeanFP.BurgersFE." + name for name in
                   ("shared_fe_reference", "shared_local_words", "shared_local_finite", "shared_local_defect")]
     shared_config = "fp/comparator/FP2-shared.json"
+    if (shared_config != local["shared_config"]
+            or set(successors) != {local["reference_binding"], *local["bindings"].values()}):
+        sys.exit("The active FP2 local obligations differ from the shared archive crosswalk")
     shared = json.loads((root / shared_config).read_text())
     if (shared["definition_names"] or shared["challenge_module"] != "Challenges.FP2Shared"
             or shared["solution_module"] != "CFDLeanFP" or shared["theorem_names"] != successors

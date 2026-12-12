@@ -4,6 +4,10 @@ inputs:
   base:
     description: Base revision for the historical E1I-B paired qualification trigger.
     required: false
+outputs:
+  uniform-archive:
+    description: Pinned checkout of the original uniform Burgers array controls.
+    value: ${{ steps.u3-e1p-replay.outputs.archive }}
 runs:
   using: composite
   steps:
@@ -39,8 +43,22 @@ runs:
     shell: bash
     run: |
       set -euo pipefail
-      ~/.elan/bin/lake build --wfail e1PropagationReplay e1SharedPropagationReplay
-      PATH="$HOME/.elan/bin:$PATH" python3 scripts/replay_e1_shared_propagation.py "$CANDIDATE" > "$RUNNER_TEMP/u3-e1p-native-replay.json"
+      export PATH="$HOME/.elan/bin:$PATH"
+      binding="$GITHUB_WORKSPACE/specifications/CONTRACTS-C3-uniform-array-archive-bindings.json"
+      revision=$(jq -er '.archive_revision' "$binding")
+      tree=$(jq -er '.archive_tree' "$binding")
+      archive="$RUNNER_TEMP/cfdlean-c3-uniform-array-archive"
+      git merge-base --is-ancestor "$revision" HEAD
+      git worktree add --detach "$archive" "$revision"
+      test "$(git -C "$archive" rev-parse 'HEAD^{tree}')" = "$tree"
+      cmp lean-toolchain "$archive/lean-toolchain"
+      cmp lake-manifest.json "$archive/lake-manifest.json"
+      mkdir -p "$archive/.lake"
+      ln -s "$GITHUB_WORKSPACE/.lake/packages" "$archive/.lake/packages"
+      (cd "$archive" && lake build --wfail e1PropagationReplay e1SharedPropagationReplay e1TrajectoryReplay)
+      lake build --wfail e1SharedPropagationReplay
+      python3 scripts/replay_e1_shared_propagation.py "$CANDIDATE" "$archive" > "$RUNNER_TEMP/u3-e1p-native-replay.json"
+      echo "archive=$archive" >> "$GITHUB_OUTPUT"
   - name: Upload the U3 E1P native replay report
     if: ${{ !cancelled() && steps.u3-e1p-replay.outcome == 'success' }}
     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -824,12 +824,6 @@
       <data key="node_module">CFDLean.Exec.FixedMeshRefinement</data>
       <data key="node_path">CFDLean/Exec/FixedMeshRefinement.lean</data>
     </node>
-    <node id="CFDLean.Exec.Kernel">
-      <data key="node_label">CFDLean.Exec.Kernel</data>
-      <data key="node_layer">Exec</data>
-      <data key="node_module">CFDLean.Exec.Kernel</data>
-      <data key="node_path">CFDLean/Exec/Kernel.lean</data>
-    </node>
     <node id="CFDLean.Exec.LimiterKernel">
       <data key="node_label">CFDLean.Exec.LimiterKernel</data>
       <data key="node_layer">Exec</data>
@@ -1916,12 +1910,6 @@
       <data key="node_module">CFDLean.Verification.BurgersB4Verify</data>
       <data key="node_path">CFDLean/Verification/BurgersB4Verify.lean</data>
     </node>
-    <node id="CFDLean.Verification.BurgersE0Challenge">
-      <data key="node_label">CFDLean.Verification.BurgersE0Challenge</data>
-      <data key="node_layer">Verification</data>
-      <data key="node_module">CFDLean.Verification.BurgersE0Challenge</data>
-      <data key="node_path">CFDLean/Verification/BurgersE0Challenge.lean</data>
-    </node>
     <node id="CFDLean.Verification.BurgersE0SharedChallenge">
       <data key="node_label">CFDLean.Verification.BurgersE0SharedChallenge</data>
       <data key="node_layer">Verification</data>
@@ -1933,12 +1921,6 @@
       <data key="node_layer">Verification</data>
       <data key="node_module">CFDLean.Verification.BurgersE0SharedVerify</data>
       <data key="node_path">CFDLean/Verification/BurgersE0SharedVerify.lean</data>
-    </node>
-    <node id="CFDLean.Verification.BurgersE0Verify">
-      <data key="node_label">CFDLean.Verification.BurgersE0Verify</data>
-      <data key="node_layer">Verification</data>
-      <data key="node_module">CFDLean.Verification.BurgersE0Verify</data>
-      <data key="node_path">CFDLean/Verification/BurgersE0Verify.lean</data>
     </node>
     <node id="CFDLean.Verification.BurgersE0bChallenge">
       <data key="node_label">CFDLean.Verification.BurgersE0bChallenge</data>
@@ -2234,12 +2216,6 @@
       <data key="node_module">Challenges.BurgersB4</data>
       <data key="node_path">Challenges/BurgersB4.lean</data>
     </node>
-    <node id="Challenges.BurgersE0">
-      <data key="node_label">Challenges.BurgersE0</data>
-      <data key="node_layer">Verification</data>
-      <data key="node_module">Challenges.BurgersE0</data>
-      <data key="node_path">Challenges/BurgersE0.lean</data>
-    </node>
     <node id="Challenges.BurgersE0Shared">
       <data key="node_label">Challenges.BurgersE0Shared</data>
       <data key="node_layer">Verification</data>
@@ -2365,12 +2341,6 @@
       <data key="node_layer">Benchmarks</data>
       <data key="node_module">benchmarks.E1IntervalLimiterReplay</data>
       <data key="node_path">benchmarks/E1IntervalLimiterReplay.lean</data>
-    </node>
-    <node id="benchmarks.E1PropagationReplay">
-      <data key="node_label">benchmarks.E1PropagationReplay</data>
-      <data key="node_layer">Benchmarks</data>
-      <data key="node_module">benchmarks.E1PropagationReplay</data>
-      <data key="node_path">benchmarks/E1PropagationReplay.lean</data>
     </node>
     <node id="benchmarks.E1SSPRK3Replay">
       <data key="node_label">benchmarks.E1SSPRK3Replay</data>
@@ -3873,11 +3843,6 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.FV1DUnifiedSSP" target="CFDLean.Exec.Kernel">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="CFDLean.Exec.FV1DUnifiedSSP" target="CFDLean.Exec.UnifiedMUSCL">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3917,11 +3882,6 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Schemes</data>
-    </edge>
-    <edge source="CFDLean.Exec.Kernel" target="CFDLean.Exec.FV.Instances.BurgersPeriodic">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Exec</data>
-      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.LimiterKernel" target="CFDLean.Exec.MusclKernel">
       <data key="edge_kind">import</data>
@@ -4108,7 +4068,7 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Exec.RealScalar" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Exec.RealScalar" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -5908,25 +5868,15 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="CFDLean.Verification.BurgersE0Challenge" target="CFDLean.Exec.Kernel">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Verification</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="CFDLean.Verification.BurgersE0Challenge" target="CFDLean.Exec.RealScalar">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Verification</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="CFDLean.Verification.BurgersE0SharedChallenge" target="CFDLean.Exec.FV.Instances.BurgersPeriodic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.BurgersE0SharedChallenge" target="CFDLean.Verification.BurgersE0Challenge">
+    <edge source="CFDLean.Verification.BurgersE0SharedChallenge" target="CFDLean.Exec.RealScalar">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
-      <data key="edge_target_layer">Verification</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Verification.BurgersE0SharedVerify" target="CFDLean.Exec.FV1DUnifiedSSP">
       <data key="edge_kind">import</data>
@@ -5938,27 +5888,12 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="CFDLean.Verification.BurgersE0SharedVerify" target="CFDLean.Verification.BurgersE0Verify">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Verification</data>
-      <data key="edge_target_layer">Verification</data>
-    </edge>
     <edge source="CFDLean.Verification.BurgersE0SharedVerify" target="CFDLean.Verification.ContractsBurgersUniform">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="CFDLean.Verification.BurgersE0Verify" target="CFDLean.Exec.Refinement">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Verification</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="CFDLean.Verification.BurgersE0Verify" target="CFDLean.Verification.BurgersE0Challenge">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Verification</data>
-      <data key="edge_target_layer">Verification</data>
-    </edge>
-    <edge source="CFDLean.Verification.BurgersE0bChallenge" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Verification.BurgersE0bChallenge" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -5983,7 +5918,7 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="CFDLean.Verification.BurgersE0cChallenge" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Verification.BurgersE0cChallenge" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -6023,7 +5958,7 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.ContractsAPriori" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Verification.ContractsAPriori" target="CFDLean.Exec.FV.Instances.BurgersPeriodic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -6183,12 +6118,12 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.FV1DNonuniformArrayChallenge" target="CFDLean.Exec.FV1D">
+    <edge source="CFDLean.Verification.FV1DNonuniformArrayChallenge" target="CFDLean.Exec.Arithmetic">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean.Verification.FV1DNonuniformArrayChallenge" target="CFDLean.Exec.Kernel">
+    <edge source="CFDLean.Verification.FV1DNonuniformArrayChallenge" target="CFDLean.Exec.FV1D">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Exec</data>
@@ -6933,11 +6868,6 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean" target="CFDLean.Exec.Kernel">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Library</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.LimiterKernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -7448,11 +7378,6 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="Challenges.BurgersE0" target="CFDLean.Verification.BurgersE0Challenge">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Verification</data>
-      <data key="edge_target_layer">Verification</data>
-    </edge>
     <edge source="Challenges.BurgersE0Shared" target="CFDLean.Verification.BurgersE0SharedChallenge">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -7768,11 +7693,6 @@
       <data key="edge_source_layer">Verification</data>
       <data key="edge_target_layer">Verification</data>
     </edge>
-    <edge source="KernelAudit" target="CFDLean.Verification.BurgersE0Verify">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Verification</data>
-      <data key="edge_target_layer">Verification</data>
-    </edge>
     <edge source="KernelAudit" target="CFDLean.Verification.BurgersE0bVerify">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Verification</data>
@@ -7949,11 +7869,6 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="benchmarks.E1IntervalLimiterReplay" target="CFDLean.Exec.E1.Limiter">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Benchmarks</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="benchmarks.E1PropagationReplay" target="CFDLean.Exec.E1.PropagationChecker">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Benchmarks</data>
       <data key="edge_target_layer">Exec</data>

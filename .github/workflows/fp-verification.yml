@@ -110,7 +110,7 @@ jobs:
         run: |
           start=$(date +%s)
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run Challenges.FP3Blend Challenges.FP3Step Challenges.FP3Trajectory Challenges.FP3Run
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run Challenges.FP3Blend Challenges.FP3Step Challenges.FP3Trajectory Challenges.FP3Run
           end=$(date +%s)
           kind=cold; [ "$CACHE_HIT" = true ] && kind=warm
           echo "fp-build $kind build (FloatLib cache hit: ${CACHE_HIT:-false}): $((end - start)) s" | tee build-time.txt
@@ -212,6 +212,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          ref: ${{ matrix.config == 'FP2-local' && 'c1ac5946fb8c6375c4b06544773041fea6405f64' || '' }}
+      - name: Verify the original FP2 local checkout
+        if: matrix.config == 'FP2-local'
+        run: |
+          test "$(git rev-parse HEAD)" = c1ac5946fb8c6375c4b06544773041fea6405f64
+          test "$(git rev-parse 'HEAD^{tree}')" = 5a1b30f749403ca587b02eb203779675dc9bb5c5
       - name: Stage the repository at HEAD into fp/
         run: ./fp/stage.sh
       - name: Add swap space
@@ -239,9 +245,14 @@ jobs:
           fail-on-cache-miss: true
       - name: Build the challenge and the solution
         working-directory: fp
+        env:
+          CONFIG: ${{ matrix.config }}
         run: |
           ~/.elan/bin/lake build --wfail CFDLeanFP
-          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run Challenges.FP3Blend Challenges.FP3Step Challenges.FP3Trajectory Challenges.FP3Run
+          if [[ "$CONFIG" == FP2-local ]]; then
+            ~/.elan/bin/lake build Challenges.FP2
+          fi
+          ~/.elan/bin/lake build Challenges.FP1 Challenges.FP2Shared Challenges.FP2Trajectory Challenges.FP2Run Challenges.FP3Blend Challenges.FP3Step Challenges.FP3Trajectory Challenges.FP3Run
       - name: Install bubblewrap sandbox
         run: |
           sudo apt-get update -qq

@@ -135,7 +135,6 @@ digraph {
   "CFDLean.Exec.FixedMesh" [label="CFDLean.Exec.FixedMesh", layer="Exec", module="CFDLean.Exec.FixedMesh", path="CFDLean/Exec/FixedMesh.lean"];
   "CFDLean.Exec.FixedMeshFixtures" [label="CFDLean.Exec.FixedMeshFixtures", layer="Exec", module="CFDLean.Exec.FixedMeshFixtures", path="CFDLean/Exec/FixedMeshFixtures.lean"];
   "CFDLean.Exec.FixedMeshRefinement" [label="CFDLean.Exec.FixedMeshRefinement", layer="Exec", module="CFDLean.Exec.FixedMeshRefinement", path="CFDLean/Exec/FixedMeshRefinement.lean"];
-  "CFDLean.Exec.Kernel" [label="CFDLean.Exec.Kernel", layer="Exec", module="CFDLean.Exec.Kernel", path="CFDLean/Exec/Kernel.lean"];
   "CFDLean.Exec.LimiterKernel" [label="CFDLean.Exec.LimiterKernel", layer="Exec", module="CFDLean.Exec.LimiterKernel", path="CFDLean/Exec/LimiterKernel.lean"];
   "CFDLean.Exec.LimiterRefinement" [label="CFDLean.Exec.LimiterRefinement", layer="Exec", module="CFDLean.Exec.LimiterRefinement", path="CFDLean/Exec/LimiterRefinement.lean"];
   "CFDLean.Exec.MusclKernel" [label="CFDLean.Exec.MusclKernel", layer="Exec", module="CFDLean.Exec.MusclKernel", path="CFDLean/Exec/MusclKernel.lean"];
@@ -317,10 +316,8 @@ digraph {
   "CFDLean.Verification.BurgersB3bVerify" [label="CFDLean.Verification.BurgersB3bVerify", layer="Verification", module="CFDLean.Verification.BurgersB3bVerify", path="CFDLean/Verification/BurgersB3bVerify.lean"];
   "CFDLean.Verification.BurgersB4Challenge" [label="CFDLean.Verification.BurgersB4Challenge", layer="Verification", module="CFDLean.Verification.BurgersB4Challenge", path="CFDLean/Verification/BurgersB4Challenge.lean"];
   "CFDLean.Verification.BurgersB4Verify" [label="CFDLean.Verification.BurgersB4Verify", layer="Verification", module="CFDLean.Verification.BurgersB4Verify", path="CFDLean/Verification/BurgersB4Verify.lean"];
-  "CFDLean.Verification.BurgersE0Challenge" [label="CFDLean.Verification.BurgersE0Challenge", layer="Verification", module="CFDLean.Verification.BurgersE0Challenge", path="CFDLean/Verification/BurgersE0Challenge.lean"];
   "CFDLean.Verification.BurgersE0SharedChallenge" [label="CFDLean.Verification.BurgersE0SharedChallenge", layer="Verification", module="CFDLean.Verification.BurgersE0SharedChallenge", path="CFDLean/Verification/BurgersE0SharedChallenge.lean"];
   "CFDLean.Verification.BurgersE0SharedVerify" [label="CFDLean.Verification.BurgersE0SharedVerify", layer="Verification", module="CFDLean.Verification.BurgersE0SharedVerify", path="CFDLean/Verification/BurgersE0SharedVerify.lean"];
-  "CFDLean.Verification.BurgersE0Verify" [label="CFDLean.Verification.BurgersE0Verify", layer="Verification", module="CFDLean.Verification.BurgersE0Verify", path="CFDLean/Verification/BurgersE0Verify.lean"];
   "CFDLean.Verification.BurgersE0bChallenge" [label="CFDLean.Verification.BurgersE0bChallenge", layer="Verification", module="CFDLean.Verification.BurgersE0bChallenge", path="CFDLean/Verification/BurgersE0bChallenge.lean"];
   "CFDLean.Verification.BurgersE0bVerify" [label="CFDLean.Verification.BurgersE0bVerify", layer="Verification", module="CFDLean.Verification.BurgersE0bVerify", path="CFDLean/Verification/BurgersE0bVerify.lean"];
   "CFDLean.Verification.BurgersE0cChallenge" [label="CFDLean.Verification.BurgersE0cChallenge", layer="Verification", module="CFDLean.Verification.BurgersE0cChallenge", path="CFDLean/Verification/BurgersE0cChallenge.lean"];
@@ -370,7 +367,6 @@ digraph {
   "Challenges.BurgersB3" [label="Challenges.BurgersB3", layer="Verification", module="Challenges.BurgersB3", path="Challenges/BurgersB3.lean"];
   "Challenges.BurgersB3b" [label="Challenges.BurgersB3b", layer="Verification", module="Challenges.BurgersB3b", path="Challenges/BurgersB3b.lean"];
   "Challenges.BurgersB4" [label="Challenges.BurgersB4", layer="Verification", module="Challenges.BurgersB4", path="Challenges/BurgersB4.lean"];
-  "Challenges.BurgersE0" [label="Challenges.BurgersE0", layer="Verification", module="Challenges.BurgersE0", path="Challenges/BurgersE0.lean"];
   "Challenges.BurgersE0Shared" [label="Challenges.BurgersE0Shared", layer="Verification", module="Challenges.BurgersE0Shared", path="Challenges/BurgersE0Shared.lean"];
   "Challenges.BurgersE0b" [label="Challenges.BurgersE0b", layer="Verification", module="Challenges.BurgersE0b", path="Challenges/BurgersE0b.lean"];
   "Challenges.BurgersE0c" [label="Challenges.BurgersE0c", layer="Verification", module="Challenges.BurgersE0c", path="Challenges/BurgersE0c.lean"];
@@ -392,7 +388,6 @@ digraph {
   "benchmarks.E1DirectIntervalReplay" [label="benchmarks.E1DirectIntervalReplay", layer="Benchmarks", module="benchmarks.E1DirectIntervalReplay", path="benchmarks/E1DirectIntervalReplay.lean"];
   "benchmarks.E1GenericIntervalQualification" [label="benchmarks.E1GenericIntervalQualification", layer="Benchmarks", module="benchmarks.E1GenericIntervalQualification", path="benchmarks/E1GenericIntervalQualification.lean"];
   "benchmarks.E1IntervalLimiterReplay" [label="benchmarks.E1IntervalLimiterReplay", layer="Benchmarks", module="benchmarks.E1IntervalLimiterReplay", path="benchmarks/E1IntervalLimiterReplay.lean"];
-  "benchmarks.E1PropagationReplay" [label="benchmarks.E1PropagationReplay", layer="Benchmarks", module="benchmarks.E1PropagationReplay", path="benchmarks/E1PropagationReplay.lean"];
   "benchmarks.E1SSPRK3Replay" [label="benchmarks.E1SSPRK3Replay", layer="Benchmarks", module="benchmarks.E1SSPRK3Replay", path="benchmarks/E1SSPRK3Replay.lean"];
   "benchmarks.E1ShadowBurgersReplay" [label="benchmarks.E1ShadowBurgersReplay", layer="Benchmarks", module="benchmarks.E1ShadowBurgersReplay", path="benchmarks/E1ShadowBurgersReplay.lean"];
   "benchmarks.E1SharedEulerIntervalReplay" [label="benchmarks.E1SharedEulerIntervalReplay", layer="Benchmarks", module="benchmarks.E1SharedEulerIntervalReplay", path="benchmarks/E1SharedEulerIntervalReplay.lean"];
@@ -683,7 +678,6 @@ digraph {
   "CFDLean.Exec.FV1DRefinement" -> "CFDLean.Schemes.Euler.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.FV1DUnifiedSSP" -> "CFDLean.Exec.FV.Instances.BurgersPeriodic" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DUnifiedSSP" -> "CFDLean.Exec.FV.TimeCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.FV1DUnifiedSSP" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DUnifiedSSP" -> "CFDLean.Exec.UnifiedMUSCL" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DUnifiedSSPRefinement" -> "CFDLean.Exec.FV1DUnifiedSSPSpec" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV1DUnifiedSSPRefinement" -> "CFDLean.Exec.UnifiedMUSCLRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -692,7 +686,6 @@ digraph {
   "CFDLean.Exec.FixedMeshFixtures" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FixedMeshRefinement" -> "CFDLean.Exec.FixedMesh" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FixedMeshRefinement" -> "CFDLean.Schemes.ScalarAdvectionGeometry" [kind="import", source_layer="Exec", target_layer="Schemes"];
-  "CFDLean.Exec.Kernel" -> "CFDLean.Exec.FV.Instances.BurgersPeriodic" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.LimiterKernel" -> "CFDLean.Exec.MusclKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.LimiterRefinement" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.LimiterRefinement" -> "CFDLean.Exec.MusclRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -730,7 +723,7 @@ digraph {
   "CFDLean.Exec.PeriodicMesh2D" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.PeriodicMeshSeam" -> "CFDLean.Discrete.PeriodicMeshSeam" [kind="import", source_layer="Exec", target_layer="Discrete"];
   "CFDLean.Exec.PeriodicMeshSeam" -> "CFDLean.Exec.PeriodicMesh2D" [kind="import", source_layer="Exec", target_layer="Exec"];
-  "CFDLean.Exec.RealScalar" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.RealScalar" -> "CFDLean.Exec.Arithmetic" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.RealScalarSign" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.RealScalarSign" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.ReconstructedKernel" -> "CFDLean.Discrete.Periodic.WenoStencil" [kind="import", source_layer="Exec", target_layer="Discrete"];
@@ -1090,22 +1083,17 @@ digraph {
   "CFDLean.Verification.BurgersB3bVerify" -> "CFDLean.Verification.BurgersB3bChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.BurgersB4Verify" -> "CFDLean.Entropy.Scalar.Burgers" [kind="import", source_layer="Verification", target_layer="Entropy"];
   "CFDLean.Verification.BurgersB4Verify" -> "CFDLean.Verification.BurgersB4Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
-  "CFDLean.Verification.BurgersE0Challenge" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Verification", target_layer="Exec"];
-  "CFDLean.Verification.BurgersE0Challenge" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0SharedChallenge" -> "CFDLean.Exec.FV.Instances.BurgersPeriodic" [kind="import", source_layer="Verification", target_layer="Exec"];
-  "CFDLean.Verification.BurgersE0SharedChallenge" -> "CFDLean.Verification.BurgersE0Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
+  "CFDLean.Verification.BurgersE0SharedChallenge" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0SharedVerify" -> "CFDLean.Exec.FV1DUnifiedSSP" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0SharedVerify" -> "CFDLean.Verification.BurgersE0SharedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
-  "CFDLean.Verification.BurgersE0SharedVerify" -> "CFDLean.Verification.BurgersE0Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.BurgersE0SharedVerify" -> "CFDLean.Verification.ContractsBurgersUniform" [kind="import", source_layer="Verification", target_layer="Verification"];
-  "CFDLean.Verification.BurgersE0Verify" -> "CFDLean.Exec.Refinement" [kind="import", source_layer="Verification", target_layer="Exec"];
-  "CFDLean.Verification.BurgersE0Verify" -> "CFDLean.Verification.BurgersE0Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
-  "CFDLean.Verification.BurgersE0bChallenge" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.BurgersE0bChallenge" -> "CFDLean.Exec.Arithmetic" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0bChallenge" -> "CFDLean.Exec.MusclKernel" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0bChallenge" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0bVerify" -> "CFDLean.Exec.MusclRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0bVerify" -> "CFDLean.Verification.BurgersE0bChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
-  "CFDLean.Verification.BurgersE0cChallenge" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.BurgersE0cChallenge" -> "CFDLean.Exec.Arithmetic" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0cChallenge" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0cChallenge" -> "CFDLean.Exec.MusclKernel" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0cChallenge" -> "CFDLean.Exec.RealScalar" [kind="import", source_layer="Verification", target_layer="Exec"];
@@ -1113,7 +1101,7 @@ digraph {
   "CFDLean.Verification.BurgersE0cVerify" -> "CFDLean.Exec.LimiterRefinement" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.BurgersE0cVerify" -> "CFDLean.Verification.BurgersE0cChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "CFDLean.Verification.ContractsAPriori" -> "CFDLean.Exec.FV.Contracts.APriori" [kind="import", source_layer="Verification", target_layer="Exec"];
-  "CFDLean.Verification.ContractsAPriori" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.ContractsAPriori" -> "CFDLean.Exec.FV.Instances.BurgersPeriodic" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsAPrioriCapture" -> "CFDLean.Exec.FV.Contracts.APrioriRun" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsAPrioriRun" -> "CFDLean.Exec.FV.Contracts.APrioriRun" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsAPrioriSSPRK3Capture" -> "CFDLean.Exec.FV.Contracts.APrioriRun" [kind="import", source_layer="Verification", target_layer="Exec"];
@@ -1145,8 +1133,8 @@ digraph {
   "CFDLean.Verification.ContractsMultiBlock" -> "CFDLean.Exec.E1.SharedIntervalLimiter" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsRun" -> "CFDLean.Exec.FV.Contracts.RunManifest" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.ContractsShadow" -> "CFDLean.Exec.FV.Contracts.ShadowEvidence" [kind="import", source_layer="Verification", target_layer="Exec"];
+  "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.Arithmetic" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.FV1D" [kind="import", source_layer="Verification", target_layer="Exec"];
-  "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.MusclKernel" [kind="import", source_layer="Verification", target_layer="Exec"];
   "CFDLean.Verification.FV1DNonuniformArrayChallenge" -> "CFDLean.Exec.NonuniformKernel" [kind="import", source_layer="Verification", target_layer="Exec"];
@@ -1295,7 +1283,6 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.FV1DUnifiedSSPRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FixedMeshRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
-  "CFDLean" -> "CFDLean.Exec.Kernel" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.LimiterRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.MusclKernel" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1398,7 +1385,6 @@ digraph {
   "Challenges.BurgersB3" -> "CFDLean.Verification.BurgersB3Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.BurgersB3b" -> "CFDLean.Verification.BurgersB3bChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.BurgersB4" -> "CFDLean.Verification.BurgersB4Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
-  "Challenges.BurgersE0" -> "CFDLean.Verification.BurgersE0Challenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.BurgersE0Shared" -> "CFDLean.Verification.BurgersE0SharedChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.BurgersE0b" -> "CFDLean.Verification.BurgersE0bChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
   "Challenges.BurgersE0c" -> "CFDLean.Verification.BurgersE0cChallenge" [kind="import", source_layer="Verification", target_layer="Verification"];
@@ -1462,7 +1448,6 @@ digraph {
   "KernelAudit" -> "CFDLean.Verification.BurgersB3bVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersB4Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersE0SharedVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
-  "KernelAudit" -> "CFDLean.Verification.BurgersE0Verify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersE0bVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.BurgersE0cVerify" [kind="import", source_layer="Verification", target_layer="Verification"];
   "KernelAudit" -> "CFDLean.Verification.ContractsAPriori" [kind="import", source_layer="Verification", target_layer="Verification"];
@@ -1499,7 +1484,6 @@ digraph {
   "benchmarks.E1GenericIntervalQualification" -> "CFDLean.Exec.E1.IntervalQualification" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1IntervalLimiterReplay" -> "CFDLean.Exec.E1.IntervalLimiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1IntervalLimiterReplay" -> "CFDLean.Exec.E1.Limiter" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
-  "benchmarks.E1PropagationReplay" -> "CFDLean.Exec.E1.PropagationChecker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SSPRK3Replay" -> "CFDLean.Exec.E1.SSPRK3Checker" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1ShadowBurgersReplay" -> "CFDLean.Exec.E1.ShadowBurgers" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.E1SharedEulerIntervalReplay" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];

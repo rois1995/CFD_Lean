@@ -36,10 +36,7 @@ def observe (dx dt : Float) (old : Array Float) (budget : Budgets) : Step :=
   ⟨dt, slots[0], slots[1], slots[2], slots[3], slots[4], budget⟩
 
 theorem observe_output (dx dt : Float) (old : Array Float) (b : Budgets) :
-    (observe dx dt old b).output = ssprk3StepArray dx dt old := by
-  unfold observe
-  rw [← funext (FV1D.Compatibility.eulerStepArray_eqGeneric dx dt)]
-  rfl
+    (observe dx dt old b).output = uniformBurgersSchedule .ssprk3 dx dt old := rfl
 
 def localBudget (A : Rat) (b : Budgets) : Rat :=
   (2 / 3) * ((b.e1 + b.e2) / 4 + b.r2 + b.e3) + b.r3 + A / 2^54

@@ -137,17 +137,29 @@ jobs:
           name: u2-native-replay
           path: ${{ runner.temp }}/u2-native-replay.jsonl
       - name: Replay accepted native certificates
+        id: certificate-replay
         if: steps.docs.outputs.only != 'true'
         uses: ./.github/actions/certificate-replay
         with:
           base: ${{ github.event.pull_request.base.sha || github.event.before }}
       - name: Check proposed arithmetic and finite-volume controls
         if: steps.docs.outputs.only != 'true'
+        env:
+          UNIFORM_ARCHIVE: ${{ steps.certificate-replay.outputs.uniform-archive }}
         run: |
+          set -euo pipefail
           ~/.elan/bin/lake build --wfail ReviewCases e1TrajectoryReplay
           ~/.elan/bin/lean --version
-          sha256sum .lake/build/bin/e1TrajectoryReplay
-          .lake/build/bin/e1TrajectoryReplay
+          control="${UNIFORM_ARCHIVE:?missing uniform archive checkout}/.lake/build/bin/e1TrajectoryReplay"
+          active=.lake/build/bin/e1TrajectoryReplay
+          sha256sum "$control" "$active"
+          archive_words="$RUNNER_TEMP/c3-archived-trajectory-words.txt"
+          active_words="$RUNNER_TEMP/c3-active-trajectory-words.txt"
+          "$control" > "$archive_words"
+          "$active" > "$active_words"
+          printf '%s  %s\n' e3ba5250fc422bbd38d93e5bbe4bff7cf1f1eeb665f92642c6ec60eb626970a3 "$archive_words" | sha256sum --check
+          cmp "$archive_words" "$active_words"
+          cat "$active_words"
           python3 benchmarks/ReviewCases/fixed_mesh_linear_oracle.py
           python3 benchmarks/ReviewCases/periodic_mesh_oracle.py
           python3 benchmarks/ReviewCases/lr_periodic_seam_oracle.py
@@ -170,7 +182,7 @@ jobs:
         run: ~/.elan/bin/lake build --wfail CFDLean.Schemes.Burgers.Controls CFDLean.Schemes.Burgers.GridControls CFDLean.Schemes.Burgers.StabilityControls CFDLean.Schemes.Burgers.SSPControls CFDLean.Schemes.Burgers.MusclControls CFDLean.Schemes.Burgers.LimiterControls CFDLean.Entropy.Scalar.Controls CFDLean.Discrete.Periodic.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformChecks CFDLean.Schemes.Burgers.NonuniformControls CFDLean.Schemes.Euler.NonuniformControls CFDLean.Exec.NonuniformControls CFDLean.Exec.NonuniformKernelSmoke
       - name: Check implementation against trusted Burgers statements
         if: steps.docs.outputs.only != 'true'
-        run: ~/.elan/bin/lake build --wfail CFDLean.Verification.BurgersB0Verify CFDLean.Verification.BurgersB1Verify CFDLean.Verification.BurgersB2Verify CFDLean.Verification.BurgersB3Verify CFDLean.Verification.BurgersB3bVerify CFDLean.Verification.BurgersB4Verify CFDLean.Verification.BurgersE0Verify CFDLean.Verification.BurgersE0bVerify CFDLean.Verification.BurgersE0cVerify CFDLean.Verification.FV1DNonuniformVerify CFDLean.Verification.FV1DNonuniformArrayVerify
+        run: ~/.elan/bin/lake build --wfail CFDLean.Verification.BurgersB0Verify CFDLean.Verification.BurgersB1Verify CFDLean.Verification.BurgersB2Verify CFDLean.Verification.BurgersB3Verify CFDLean.Verification.BurgersB3bVerify CFDLean.Verification.BurgersB4Verify CFDLean.Verification.BurgersE0SharedVerify CFDLean.Verification.BurgersE0bVerify CFDLean.Verification.BurgersE0cVerify CFDLean.Verification.FV1DNonuniformVerify CFDLean.Verification.FV1DNonuniformArrayVerify
       # The machine size and the memory pressure during the build are logged, to explain slow builds (lines [mem …]).
       - name: Build full package and integrity target
         if: steps.docs.outputs.only != 'true'

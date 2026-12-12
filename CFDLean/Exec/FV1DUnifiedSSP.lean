@@ -1,5 +1,4 @@
 import CFDLean.Exec.FV.TimeCompatibility
-import CFDLean.Exec.Kernel
 import CFDLean.Exec.FV.Instances.BurgersPeriodic
 import CFDLean.Exec.UnifiedMUSCL
 
@@ -106,35 +105,6 @@ def burgersStep (reconstruction : ReconstructionOption α) (integrator : TimeInt
   | .wenoJS5 ε, .forwardEuler, mesh => burgersWenoStep ε dt (mesh.toWidths u.size) u
   | .wenoJS5 ε, .ssprk2, mesh => burgersWenoSsprk2 ε dt (mesh.toWidths u.size) u
   | .wenoJS5 ε, .ssprk3, mesh => burgersWenoSsprk3 ε dt (mesh.toWidths u.size) u
-
-/-- U-I. Every Burgers selector combination reduces to its specified array kernel. -/
-theorem burgersStep_dispatch (reconstruction : ReconstructionOption α) (integrator : TimeIntegrator)
-    (mesh : MeshOption α) (dt : α) (u : Array α) :
-    burgersStep reconstruction integrator mesh dt u =
-      match reconstruction with
-      | .firstOrder =>
-        match mesh, integrator with
-        | .uniform dx, .forwardEuler => eulerStepArray dx dt u
-        | .uniform dx, .ssprk2 => ssprk2StepArray dx dt u
-        | .uniform dx, .ssprk3 => ssprk3StepArray dx dt u
-        | .explicit w, .forwardEuler => nonuniformStepArray burgers half dt w u
-        | .explicit w, .ssprk2 => burgersNonuniformSsprk2 dt w u
-        | .explicit w, .ssprk3 => burgersNonuniformSsprk3 dt w u
-      | .muscl L =>
-        match mesh, integrator with
-        | .uniform dx, .forwardEuler => limiterEulerStepArray L dx dt u
-        | .uniform dx, .ssprk2 => limiterSsprk2StepArray L dx dt u
-        | .uniform dx, .ssprk3 => limiterSsprk3StepArray L dx dt u
-        | .explicit w, .forwardEuler => nuLimiterEulerStepArray L dt w u
-        | .explicit w, .ssprk2 => nuLimiterSsprk2StepArray L dt w u
-        | .explicit w, .ssprk3 => nuLimiterSsprk3StepArray L dt w u
-      | .wenoJS5 ε =>
-        let w := mesh.toWidths u.size
-        match integrator with
-        | .forwardEuler => burgersWenoStep ε dt w u
-        | .ssprk2 => burgersWenoSsprk2 ε dt w u
-        | .ssprk3 => burgersWenoSsprk3 ε dt w u := by
-  cases reconstruction <;> cases mesh <;> cases integrator <;> rfl
 
 /-- U-I. Every Euler selector combination reduces to its specified array kernel. -/
 theorem eulerStep_dispatch (reconstruction : ReconstructionOption α) (integrator : TimeIntegrator)

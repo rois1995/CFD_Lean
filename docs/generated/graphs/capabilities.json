@@ -454,6 +454,7 @@
           "type": "milestones",
           "status": "accepted",
           "paths": [
+            "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json",
             "specifications/FV1D-array-results.json"
           ]
         },
@@ -1290,6 +1291,7 @@
           "type": "result_ids",
           "status": "accepted",
           "paths": [
+            "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json",
             "specifications/FV1D-unified-results.json"
           ]
         }

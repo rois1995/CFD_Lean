@@ -1,5 +1,5 @@
 import CFDLean.Exec.FV.Contracts.APriori
-import CFDLean.Exec.Kernel
+import CFDLean.Exec.FV.Instances.BurgersPeriodic
 
 namespace CFDLean.Verification.ContractsAPriori
 open CFDLean.Exec FV.Contracts.APriori
@@ -15,7 +15,7 @@ theorem tiny_width :
     let d : ℚ := 16/2^1074
     let t : ℚ := 1/2^1074
     4*t ≤ d ∧ maxFinite < (forwardEuler 1 d t).peak ∧
-      ((eulerStepArray (Float.ofBits 16) (Float.ofBits 1) #[-1, 1, 1]).map Float.isFinite) =
+      ((FV1D.Compatibility.uniformBurgersFirstOrder (Float.ofBits 16) (Float.ofBits 1) #[-1, 1, 1]).map Float.isFinite) =
         #[false, false, false] := by decide +kernel
 
 end CFDLean.Verification.ContractsAPriori

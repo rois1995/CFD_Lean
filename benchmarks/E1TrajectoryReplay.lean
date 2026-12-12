@@ -17,7 +17,7 @@ def main : IO Unit := do
     #[0x3fef489e06522c3f, 0x3fef2e70329161fa, 0x3ff0c478e38e38e4]]
   let mut u := initial
   for words in expected do
-    u := eulerStepArray 3 1 u
+    u := FV1D.Compatibility.uniformBurgersFirstOrder 3 1 u
     let observed := u.map Float.toBits
     unless observed == words do
       throw (IO.userError "E1 trajectory binary64 word mismatch")

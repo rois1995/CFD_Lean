@@ -1035,8 +1035,8 @@ variable {n : ℕ} [NeZero n]
 example (dx dt : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt) (u : ZMod n → ℝ)
     (old : Array ℝ) (hu : old = samples u) :
     stepArray burgers (1/2) dx dt old = samples (Burgers.Schemes.RusanovForwardEuler.step dx dt u) ∧
-    stepArray burgers (1/2) dx dt old = eulerStepArray dx dt old :=
-  burgers_refines dx dt hdx hdt u old hu
+    stepArray burgers (1/2) dx dt old = Compatibility.uniformBurgersFirstOrder dx dt old :=
+  ⟨burgers_stepArray_refines dx dt hdx hdt u old hu, burgers_stepArray_eq_shared dx dt old⟩
 
 example (γ dx dt : ℝ) (_hg : 1 < γ) (_hdx : 0 < dx) (_hdt : 0 ≤ dt)
     (u : ZMod n → Conservative 1) (_hadm : ∀ j, (u j).Admissible γ) (old : Array (EulerState ℝ))

@@ -32,10 +32,8 @@ example : stepArray model (1/2) 1 (1/16) #[wave 1, wave 4, wave 9] =
   interval_cases j <;> fin_cases k <;> norm_num [face_eq_components, model, euler, pressure, wave]
 
 example : stepArray burgers (1/2) 1 (1/8) #[(1 : ℝ), -2, 4] =
-    eulerStepArray 1 (1/8) #[1, -2, 4] := by
-  let old : Array ℝ := #[1, -2, 4]
-  exact (burgers_refines (n := 3) 1 (1/8) (by norm_num) (by norm_num)
-    (fun j => old[j.val]'(j.val_lt)) old (samples_entries old rfl).symm).2
+    Compatibility.uniformBurgersFirstOrder 1 (1/8) #[1, -2, 4] :=
+  burgers_stepArray_eq_shared 1 (1/8) #[1, -2, 4]
 
 example : stepArray model (1/2) 1 1 #[] = #[] := Array.eq_empty_of_size_eq_zero (by simp)
 

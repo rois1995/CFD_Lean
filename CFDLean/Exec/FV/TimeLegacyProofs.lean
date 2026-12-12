@@ -7,12 +7,6 @@ namespace CFDLean.Exec.FV1D.Compatibility
 
 variable {α X : Type} [Scalar α]
 
-theorem ssprk2StepArray_eqTableau (dx dt : α) (u : Array α) :
-    ssprk2StepArray dx dt u = runAutonomous (FV.ssprk2Tableau (@Zero.zero α Scalar.toZero)) (eulerStepArray dx dt) axpby u := rfl
-
-theorem ssprk3StepArray_eqTableau (dx dt : α) (u : Array α) :
-    ssprk3StepArray dx dt u = runAutonomous (FV.ssprk3Tableau (@Zero.zero α Scalar.toZero)) (eulerStepArray dx dt) axpby u := rfl
-
 theorem musclSsprk2StepArray_eqTableau (dx dt : α) (u : Array α) :
     musclSsprk2StepArray dx dt u =
       runAutonomous (FV.ssprk2Tableau (@Zero.zero α Scalar.toZero)) (musclEulerStepArray dx dt) axpby u := rfl

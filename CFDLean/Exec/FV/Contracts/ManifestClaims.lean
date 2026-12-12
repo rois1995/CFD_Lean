@@ -19,7 +19,7 @@ private def integratorClaim (s : TimeIntegrator) (fe rk2 rk3 : String) : String 
 def refinementNames (p : Path) (id : String) : List String := Id.run do
   let select := integratorClaim p.time
   return match id with
-  | "FVA-B" => ["burgers_refines"]
+  | "FVA-B" => ["burgers_stepArray_refines", "burgers_stepArray_eq_shared"]
   | "FVA-E" => ["euler_refines"]
   | "FVNA-F" => match p.model with
     | .burgers => ["burgers_nonuniform_refines"]
@@ -45,7 +45,7 @@ def refinementNames (p : Path) (id : String) : List String := Id.run do
     | .forwardEuler => []
   | "U-L2" => ["eulerMusclStep_refines"]
   | "U-I" => match p.model with
-    | .burgers => ["burgersStep_dispatch"]
+    | .burgers => ["burgersStep_shared_dispatch"]
     | .euler _ => ["eulerStep_dispatch"]
     | _ => []
   | _ => []

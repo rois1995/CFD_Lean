@@ -94,9 +94,6 @@ def uniformBurgersMUSCL (limit : α → α → α) (dx dt : α) (u : Array α) :
     (scalarComponents α) (Internal.muscl1D .uniformBurgers limit)
     (fun i => #[prevIdx i, i, nextIdx i]) Scalar.half 0 dt (fun i => u[i]))
 
-theorem eulerStepArray_eqGeneric (dx dt : α) (u : Array α) :
-    eulerStepArray dx dt u = uniformBurgersFirstOrder dx dt u := rfl
-
 theorem musclEulerStepArray_eqGeneric (dx dt : α) (u : Array α) :
     musclEulerStepArray dx dt u = uniformBurgersMUSCL Scalar.minmod dx dt u := by
   unfold musclEulerStepArray uniformBurgersMUSCL

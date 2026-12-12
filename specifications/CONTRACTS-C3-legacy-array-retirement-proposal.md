@@ -111,6 +111,73 @@ table. Its uniform first-order cases use the shared schedule. The graded,
 MUSCL and WENO cases retain their existing selectors and expressions. Qualify
 this proof before changing the displayed exact-real dispatch witness.
 
+## Uniform array deletion amendment
+
+The [archive and successor ledger](CONTRACTS-C3-uniform-array-archive-bindings.json)
+pins the integrated #306 tree. Both the original and shared E0 comparators
+and both FP2 local comparators passed on that tree. Use it to reproduce the
+original signed types, proof bridges, comparator sources and tooling. Preserve
+the original human sign-off at its original revision.
+
+Remove the three uniform array aliases from the active package after moving
+their consumers. Archive the thirteen catalogued statements and two internal
+refinement helpers listed in the ledger. Point the manifest to the shared U-I
+dispatch proof. The FVA-B crosswalk retains both equalities through
+`burgers_stepArray_eq_shared` and `burgers_stepArray_refines`. Specialize
+the shared schedule refinement, size, stability and conservation theorems to
+recover the corresponding FE, SSPRK2 and SSPRK3 conclusions.
+
+Extend the shared E0 comparator with the four arithmetic and diagnostic
+obligations using the same operations and mathematical expressions. The
+six step and prefix obligations stay in that comparator. Run the signed
+ten-obligation comparator from the archived checkout. The named archive
+crosswalk retrieves each original type from its declaration and derives it
+from the shared successor. Its ten proposition equalities preserve the
+independent E0 challenge boundary.
+
+Use the `archive_revision` in the ledger for the signed E0 and original FP2
+comparators and the native E1 trajectory and propagation controls. Use the
+separate proof revision for the crosswalk. That commit contains the original
+declarations and their replacements, so Lean can check the original types
+directly. Both checkouts use their own pinned Lean and dependency manifests.
+The active E1 trajectory control still checks the accepted and rejected
+budgets and all three word vectors on the shared FE step. CI compares its
+output byte for byte with the archived control and checks the archived output
+against the digest of the previously qualified observations.
+
+To reproduce the crosswalk, check out
+`44fe4e34607a40cb789405d46810f27e969dded6` and run
+
+```sh
+lake build --wfail CFDLean.Exec.FV1DRefinement CFDLean.Verification.BurgersE0Verify CFDLean.Verification.BurgersE0SharedVerify
+lake env lean -DwarningAsError=true benchmarks/C3UniformArrayArchiveCrosswalk.lean
+```
+
+On the signed archive checkout, build the original E0 bridge and run
+`lake comparator --paranoid --config Challenges/BurgersE0.comparator.json`
+with the sandbox configuration from its pinned comparator workflow.
+The active tree runs the shared E0 comparator under the same kernel policy. [Hosted crosswalk and comparator run](https://github.com/rois1995/CFD_Lean/actions/runs/48918861855).
+
+Keep the E0b and E0c comparator obligations and rerun both comparators on
+the active tree. Their archived baseline is recorded in the ledger. The
+archived alias dependency audit does not reach either E0b or E0c proof.
+The pinned historical trusted sources remain reproducible in the ancestor
+checkout recorded above.
+
+The FP2 local comparator and its three original statements run in the
+archived checkout. Run the independent FP2 shared comparator on the current
+tree and keep the active FP2 trajectory and run controls. Use the pinned
+`fp/stage.sh`, toolchain and dependency manifest from the checkout being
+tested before invoking its FP2 comparator. The active bridge, archive bridge,
+configuration and output are all identified by exact source and tree.
+
+The archived checkout must reproduce the existing evidence and comparator
+results. The active package must prove the live successors, compile its
+runtime and checker controls, and pass native word, rejection and performance
+comparisons. Audit the full active dependency graph for the retired
+definitions, including proofs and compiler replacements. The generic FV1D
+face and step APIs have their own remaining retirement obligations.
+
 ## Accepted statement dispositions
 
 - Preserve the original E0 contracts and human sign-off at their original statement and trusted challenge revisions. Record the archive revisions and original raw type digest per migrated declaration. Keep the existing signed references available from the active catalogue as historical evidence.

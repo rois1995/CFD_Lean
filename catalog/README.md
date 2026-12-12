@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-1004 promised theorems, grouped by layer.
+997 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 375 | 0 | 353 | 0 | 22 |
-| **Total** | 1004 | 17 | 764 | 30 | 193 |
+| Execution | 368 | 0 | 346 | 0 | 22 |
+| **Total** | 997 | 17 | 757 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 794 |
+| FVM | 787 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -96,14 +96,14 @@ that this file equals the generated text. Do not edit by hand.
 | B2 | accepted | 23 |
 | B3 | accepted | 24 |
 | B4 | accepted | 14 |
-| E0 | accepted | 20 |
+| E0 | accepted | 9 |
 | E0b | accepted | 14 |
 | B3b | accepted | 40 |
 | E0c | accepted | 19 |
 | JST1 | candidate | 121 |
 | FV1D | accepted | 4 |
 | FVP | accepted | 1 |
-| FVA | accepted | 2 |
+| FVA | accepted | 3 |
 | FVN | accepted | 17 |
 | FVNA | accepted | 20 |
 | E1 | accepted | 1 |
@@ -790,29 +790,18 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (375)
+## Execution (368)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
-| `CFDLean.Exec.eulerStepArray_size` | E0-K | FVM | accepted | The kernel Euler step returns an array of the same size. |
 | `CFDLean.Exec.axpby_size` | E0-K | FVM | accepted | The kernel linear combination returns an array of the smaller of the two sizes. |
-| `CFDLean.Exec.ssprk3StepArray_size` | E0-K | FVM | accepted | The kernel SSPRK3 step returns an array of the same size. |
 | `CFDLean.Exec.run_size` | E0-K | FVM | accepted | Running a size-preserving step k times preserves the size. |
 | `CFDLean.Exec.rusanov_eq` | E0-R | FVM | accepted | With real arithmetic the kernel flux is the Burgers Rusanov flux. |
 | `CFDLean.Exec.represents_iff_eq_ofFn` | E0-R | FVM | accepted | An array represents a cell function on Fin n exactly when it is Array.ofFn of that function. |
-| `CFDLean.Exec.eulerStepArray_refines` | E0-S | FVM | accepted | If an array represents u, the kernel Euler step of the array represents the Rusanov Forward Euler step of u on the periodic grid Fin n. |
 | `CFDLean.Exec.axpby_refines` | E0-S | FVM | accepted | The kernel linear combination of two arrays represents the pointwise linear combination of the two cell functions. |
-| `CFDLean.Exec.ssprk2StepArray_refines` | E0-S | FVM | accepted | The kernel SSPRK2 step represents the Rusanov SSPRK2 step. |
-| `CFDLean.Exec.ssprk3StepArray_refines` | E0-S | FVM | accepted | The kernel SSPRK3 step represents the Rusanov SSPRK3 step. |
 | `CFDLean.Exec.run_refines` | E0-N | FVM | accepted | k applications of a kernel step that refines T represent the k-fold iterate of T. |
 | `CFDLean.Exec.sumArray_eq` | E0-D | FVM | accepted | The kernel sum diagnostic of an array that represents u is the sum of the cell values of u. |
 | `CFDLean.Exec.totalVariationArray_eq` | E0-D | FVM | accepted | The kernel total-variation diagnostic of an array that represents u is the periodic total variation of u. |
-| `CFDLean.Exec.run_eulerStepArray_bounds` | E0-T | FVM | accepted | With real arithmetic, dx > 0, dt ≥ 0 and 2 · dt · max(\|m\|, \|M\|) ≤ dx, every entry stays in [m, M] after k kernel Euler steps. |
-| `CFDLean.Exec.run_ssprk3StepArray_bounds` | E0-T | FVM | accepted | The same bounds result after k kernel SSPRK3 steps. |
-| `CFDLean.Exec.run_eulerStepArray_sum` | E0-T | FVM | accepted | With real arithmetic and dx ≠ 0, k kernel Euler steps keep the sum of the entries. |
-| `CFDLean.Exec.run_ssprk3StepArray_sum` | E0-T | FVM | accepted | With real arithmetic and dx ≠ 0, k kernel SSPRK3 steps keep the sum of the entries. |
-| `CFDLean.Exec.run_eulerStepArray_totalVariation_le` | E0-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel Euler steps do not increase the total variation of the entries. |
-| `CFDLean.Exec.run_ssprk3StepArray_totalVariation_le` | E0-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel SSPRK3 steps do not increase the total variation of the entries. |
 | `CFDLean.Exec.instScalarReal_standard` | E0-K | FVM | accepted | The real instance of the kernel arithmetic is the standard real arithmetic of Mathlib, field by field. |
 | `CFDLean.Exec.musclEulerStepArray_size` | E0b-K | FVM | accepted | The kernel MUSCL Euler step returns an array of the same size. |
 | `CFDLean.Exec.musclSsprk2StepArray_size` | E0b-K | FVM | accepted | The kernel MUSCL SSPRK2 step returns an array of the same size. |
@@ -847,7 +836,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.run_limiterSsprk3StepArray_bounds` | E0c-T | FVM | accepted | The same bounds result after k kernel MUSCL SSPRK3 steps. |
 | `CFDLean.Exec.run_limiterEulerStepArray_totalVariation_le` | E0c-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel MUSCL Euler steps do not increase the total variation of the entries. |
 | `CFDLean.Exec.run_limiterSsprk3StepArray_totalVariation_le` | E0c-T | FVM | accepted | Under the hypotheses of the bounds result, k kernel MUSCL SSPRK3 steps do not increase the total variation of the entries. |
-| `CFDLean.Exec.FV1D.burgers_refines` | FVA-B | FVM | accepted | The shared real Burgers array step equals the assembled B0 and existing E0 updates. |
 | `CFDLean.Exec.FV1D.euler_refines` | FVA-E | FVM | accepted | All three coordinates of the real Euler array step represent the assembled FV1D update. |
 | `CFDLean.Exec.burgers_nonuniform_refines` | FVNA-F | FVM | accepted | Over the reals the first-order non-uniform array kernel with the Burgers model stores the FVN first-order Burgers step on the mesh of the width array, in every cell. |
 | `CFDLean.Exec.euler_nonuniform_refines` | FVNA-F | FVM | accepted | For γ > 1 and an array storing an admissible Euler field, the first-order non-uniform array kernel stores the FVN Euler step on the mesh of the width array, in all three components of every cell. |
@@ -932,7 +920,6 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV1D.eulerSsprk3Stages_constant` | U-S3 | FVM | accepted | Every Euler SSPRK3 FE output and blend preserves an admissible constant. |
 | `CFDLean.Exec.FV1D.eulerSsprk2Stage_tracesAdmissible` | U-S4 | FVM | accepted | The selected faces are admissible at an admissible Euler SSPRK2 FE input. |
 | `CFDLean.Exec.FV1D.eulerSsprk3Stage_tracesAdmissible` | U-S4 | FVM | accepted | The selected faces are admissible at an admissible Euler SSPRK3 FE input. |
-| `CFDLean.Exec.FV1D.burgersStep_dispatch` | U-I | FVM | accepted | The shared selectors dispatch Burgers to the frozen array kernels. |
 | `CFDLean.Exec.FV1D.eulerStep_dispatch` | U-I | FVM | accepted | The shared selectors dispatch Euler to the frozen array kernels. |
 | `CFDLean.Exec.E1.Interval.round_encloses` | E1I-B-1 | method-free | accepted | Outward rounding preserves enclosure. |
 | `CFDLean.Exec.E1.Interval.singleton_encloses` | E1I-B-1 | method-free | accepted | The finite represented dyadic input lies in its singleton. |
@@ -1169,3 +1156,9 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Certification.CheckedShadowRun.serialized_sound` | C2m-RUN | FVM | accepted | Every serialized shadow row uses the actual prefix of a successful weighted L1 checker run. |
 | `CFDLean.Exec.FV.Contracts.Certification.IssuedDyadic.serialized_weighted_prefix` | C2m-RUN | FVM | accepted | At every positive Burgers prefix the exact rational weighted L1 field bounds the decoded trajectory error on the original cell count. |
 | `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines` | C3-UNIFORM | FVM | candidate | Every supported time schedule for uniform first-order Burgers refines its exact-real periodic Rusanov evolution. |
+| `CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_stable` | C3-UNIFORM | FVM | candidate | At each prefix, the shared Burgers schedule preserves the initial cell bounds and does not increase total variation under the proved CFL restriction. |
+| `CFDLean.Exec.FV.Contracts.run_uniformBurgersSchedule_sum` | C3-UNIFORM | FVM | candidate | Repeated shared uniform Burgers steps preserve the cell sum with a nonzero cell width. |
+| `CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_size` | C3-UNIFORM | FVM | candidate | The shared uniform Burgers schedule preserves the number of cells. |
+| `CFDLean.Exec.FV1D.burgersStep_shared_dispatch` | U-I | FVM | accepted | Uniform Burgers selectors dispatch exactly to the selected shared schedule. |
+| `CFDLean.Exec.FV1D.burgers_stepArray_eq_shared` | FVA-B | FVM | accepted | The real one-dimensional Burgers array step equals the shared uniform Burgers schedule step. |
+| `CFDLean.Exec.FV1D.burgers_stepArray_refines` | FVA-B | FVM | accepted | The real one-dimensional Burgers array step returns the samples of the periodic Rusanov step. |

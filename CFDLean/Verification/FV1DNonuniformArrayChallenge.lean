@@ -2,7 +2,7 @@ import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Module.Pi
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.ZMod.Basic
-import CFDLean.Exec.Kernel
+import CFDLean.Exec.Arithmetic
 import CFDLean.Exec.RealScalar
 import CFDLean.Exec.MusclKernel
 import CFDLean.Exec.LimiterKernel
