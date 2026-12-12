@@ -157,7 +157,7 @@
         "methods": [
           "FVM"
         ],
-        "summary": "The shared Barth–Jespersen factors agree with the indexed factors.",
+        "summary": "The shared Barth\u2013Jespersen factors agree with the indexed factors.",
         "source": "specifications/KERNEL-UNIFY-U2-results.json KU2-E"
       }
     },
@@ -563,8 +563,8 @@
           "source": "references/MD-burgers-2d.md"
         }
       },
-      "live_raw_type_sha256": "e128e82c499b662a9c2604d10b954b6c8771e0825e1a182ae4a9dab5de43b2ce",
-      "crosswalk_raw_type_sha256": "e128e82c499b662a9c2604d10b954b6c8771e0825e1a182ae4a9dab5de43b2ce",
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null,
       "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     },
     "CFDLean.Exec.Mesh2D.PeriodicBurgers.tracesWith_zero": {
@@ -641,8 +641,8 @@
           "source": "references/MD-burgers-2d.md"
         }
       },
-      "live_raw_type_sha256": "dd004621d2ddfb3e73431bf22ad972f8f5767ddd33edb641141a76fffb7a14ac",
-      "crosswalk_raw_type_sha256": "dd004621d2ddfb3e73431bf22ad972f8f5767ddd33edb641141a76fffb7a14ac",
+      "live_raw_type_sha256": null,
+      "crosswalk_raw_type_sha256": null,
       "live_module": "CFDLean.Exec.PeriodicBurgersRefinement"
     }
   },
@@ -883,7 +883,7 @@
     "CFDLean/Exec/PeriodicBurgersRefinement.lean": {
       "state": "successor",
       "archived_sha256": "c45d3dc4e59512345b7efb6c926afb13ce90b4c2f860b8106cce182c157a81f5",
-      "live_sha256": "2912a40959b5d31292126f3a7c589937d26c36a42785ba1e3001ecd631290486"
+      "live_sha256": "2b79e3c3955ca04fb2194ab81576427f880ba23c74a50d7ddef827e026ee5c5c"
     },
     "CFDLean/Exec/FV/Reconstruction2D.lean": {
       "state": "successor",

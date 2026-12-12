@@ -215,11 +215,12 @@ theorem residual_refine_archiveTransport (mode : Mode) (h : 2 ≤ N) (s : ℝ)
     let g := realMesh h s
     let t := FV.Periodic2D.generatedTopology N (fun n => (n : ℝ)) s
     let z := realSeam h s
-    let M := FV.Periodic2D.burgersModel
     let fs := (FV.Fixed2D.faceArrays g t FV.Periodic2D.burgersTransfer
-      (FV.Periodic2D.stageTraces g t z M (FV.Reconstruction2D.reconstruct g t z mode 1) u)
+      (FV.Periodic2D.stageTraces g t z FV.Periodic2D.burgersModel
+        (FV.Reconstruction2D.reconstruct g t z mode 1) u)
       (Vector.ofFn Fin.elim0)).1
-    FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t)
+    FV.scatter (m := FV.Indexed2D.mesh g t) FV.Periodic2D.burgersModel
+      (FV.Indexed2D.cellIndex g t)
       (FV.Indexed2D.faceValues fs.get (Fin.elim0 : Fin 0 → ℝ)) (cellIndex N k) =
         refResidual mode h s (PeriodicMUSCL.read u) k := by
   dsimp only
@@ -266,19 +267,18 @@ theorem transfersWith_zero_archiveTransport (g : PeriodicMUSCL.Grid ℝ N)
 theorem residualWith_zero_archiveTransport (g : PeriodicMUSCL.Grid ℝ N)
     (t : FV.Indexed2D.Topology ℝ (N * N) (2 * (N * N)) 0)
     (z : Periodic.SeamData ℝ N) (u : Values ℝ (N * N)) :
-    let M := FV.Periodic2D.burgersModel
-    let F := FV.Periodic2D.burgersTransfer
-    let before := (FV.Fixed2D.faceArrays g t F
-      (FV.Periodic2D.stageTraces g t z M (FV.Reconstruction2D.supplied g t z (fun _ => 0)) u)
-      (Vector.ofFn Fin.elim0)).1
-    let first := (FV.Fixed2D.faceArrays g t F
-      (FV.Periodic2D.stageTraces g t z M (FV.Reconstruction2D.reconstruct g t z .first 1) u)
-      (Vector.ofFn Fin.elim0)).1
-    FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t)
-      (FV.Indexed2D.faceValues before.get (Fin.elim0 : Fin 0 → ℝ)) =
-    FV.scatter (m := FV.Indexed2D.mesh g t) M (FV.Indexed2D.cellIndex g t)
-      (FV.Indexed2D.faceValues first.get (Fin.elim0 : Fin 0 → ℝ)) := by
-  dsimp only
+    FV.scatter (m := FV.Indexed2D.mesh g t) FV.Periodic2D.burgersModel (FV.Indexed2D.cellIndex g t)
+      (FV.Indexed2D.faceValues
+        ((FV.Fixed2D.faceArrays g t FV.Periodic2D.burgersTransfer
+          (FV.Periodic2D.stageTraces g t z FV.Periodic2D.burgersModel
+            (FV.Reconstruction2D.supplied g t z (fun _ => 0)) u) (Vector.ofFn Fin.elim0)).1.get)
+        (Fin.elim0 : Fin 0 → ℝ)) =
+      FV.scatter (m := FV.Indexed2D.mesh g t) FV.Periodic2D.burgersModel (FV.Indexed2D.cellIndex g t)
+        (FV.Indexed2D.faceValues
+          ((FV.Fixed2D.faceArrays g t FV.Periodic2D.burgersTransfer
+            (FV.Periodic2D.stageTraces g t z FV.Periodic2D.burgersModel
+              (FV.Reconstruction2D.reconstruct g t z .first 1) u) (Vector.ofFn Fin.elim0)).1.get)
+          (Fin.elim0 : Fin 0 → ℝ)) := by
   funext cell
   rw [sharedScatter_eq_archive _ _ _ rfl rfl rfl, sharedScatter_eq_archive _ _ _ rfl rfl rfl,
     sharedInside_zero_eq_archive, sharedInside_eq_archive]
