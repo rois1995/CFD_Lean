@@ -13,6 +13,22 @@ open Lean Elab Command
 
 namespace CFDLean.Exec.Mesh2D
 
+private theorem readValues_eq_get {α : Type} {n : Nat} (u : Values α n) :
+    (fun j : Fin n => u[j]) = u.get := by
+  funext j
+  rfl
+
+private theorem stageTraces_eq_lift {α : Type} [Scalar α] {N : Nat}
+    (g : PeriodicMUSCL.Grid α N) (t : FV.Indexed2D.Topology α (N * N) (2 * (N * N)) 0)
+    (z : Periodic.SeamData α N) (model : FV.Model α (Area α) α)
+    (reconstruct : FV.ScalarReconstruction (FV.Indexed2D.mesh g t)) (u : Values α (N * N)) :
+    FV.Periodic2D.stageTraces g t z model reconstruct u =
+      FV.lift (m := FV.Indexed2D.mesh g t) model (FV.scalarComponents α) reconstruct
+        (FV.Reconstruction2D.stencilCells z) (FV.Indexed2D.cellIndex g t)
+        (FV.Indexed2D.incidenceIndex g t) (fun j => u[j]) := by
+  simp only [FV.Periodic2D.stageTraces, FV.lift, FV.liftWithComponents,
+    FV.liftCells_eq_withComponents_const, readValues_eq_get]
+
 private theorem sharedScatter_eq_archive {N : Nat} (g : PeriodicMUSCL.Grid ℝ N)
     (t : FV.Indexed2D.Topology ℝ (N * N) (2 * (N * N)) 0)
     (model : FV.Model ℝ (Area ℝ) ℝ)
@@ -70,14 +86,14 @@ private theorem sharedInside_eq_archive (g : Grid ℝ N)
 theorem rawGradients_refine_archiveTransport (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N * N)) (k : PeriodicMesh2D.Cell N) :
     areaVector (FV.Reconstruction2D.rawGradient (realSeam h s) u.get (PeriodicMesh2D.cellIndex N k)) =
       PeriodicScalarMUSCL.rawGradient h s (read u) k := by
-  simpa only [FV.Reconstruction2D.rawGradients_eqGeneric] using rawGradients_refine h s u k
+  simpa only [FV.Reconstruction2D.rawGradients_eqGeneric, readValues_eq_get] using rawGradients_refine h s u k
 
 theorem factors_refine_archiveTransport (h : 2 ≤ N) (s : ℝ) (u : Values ℝ (N * N)) (k : PeriodicMesh2D.Cell N) :
     let i := PeriodicMesh2D.cellIndex N k
     FV.Reconstruction2D.barthJespersen 1 (realSeam h s) u.get i
       (FV.Reconstruction2D.rawGradient (realSeam h s) u.get i) =
       PeriodicScalarMUSCL.factor h s (read u) k := by
-  simpa only [FV.Reconstruction2D.factors_eqGeneric] using factors_refine h s u k
+  simpa only [FV.Reconstruction2D.factors_eqGeneric, readValues_eq_get] using factors_refine h s u k
 
 theorem traces_refine_archiveTransport (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v : Area ℝ)
     (u : Values ℝ (N * N)) (f : PeriodicMesh2D.Face N) :
@@ -89,7 +105,7 @@ theorem traces_refine_archiveTransport (mode : Mode) (h : 2 ≤ N) (s : ℝ) (v 
         (FV.Reconstruction2D.reconstruct g t z mode 1) u) (.inl (PeriodicMesh2D.faceIndex N f)) =
       refTraces mode h s (read u) f := by
   dsimp only
-  rw [FV.Reconstruction2D.traces_eqGeneric (realMesh h s)
+  rw [stageTraces_eq_lift, FV.Reconstruction2D.traces_eqGeneric (realMesh h s)
     (FV.Periodic2D.generatedTopology N (fun n => (n : ℝ)) s) (realSeam h s) mode 1
     (FV.Periodic2D.advectionModel v) rfl rfl u (PeriodicMesh2D.faceIndex N f)]
   exact traces_refine mode h s u f
@@ -176,7 +192,7 @@ theorem traces_refine_archiveTransport (mode : Mode) (h : 2 ≤ N) (s : ℝ) (u 
         (FV.Reconstruction2D.reconstruct g t z mode 1) u) (.inl (faceIndex N f)) =
       refTraces mode h s (PeriodicMUSCL.read u) f := by
   dsimp only
-  rw [FV.Reconstruction2D.traces_eqGeneric (realMesh h s)
+  rw [stageTraces_eq_lift, FV.Reconstruction2D.traces_eqGeneric (realMesh h s)
     (FV.Periodic2D.generatedTopology N (fun n => (n : ℝ)) s) (realSeam h s) mode 1
     FV.Periodic2D.burgersModel rfl rfl u (faceIndex N f)]
   exact traces_refine mode h s u f
@@ -230,7 +246,7 @@ theorem tracesWith_zero_archiveTransport (g : PeriodicMUSCL.Grid ℝ N)
     simp [factors, Vector.get]
   simp only [Vector.getElem_ofFn]
   rw [readFactors, FV.Periodic2D.tracesWith_eqGeneric g t z FV.Periodic2D.burgersModel
-    rfl rfl factors u f, FV.Reconstruction2D.traces_eqGeneric g t z .first 1
+    rfl rfl factors u f, stageTraces_eq_lift, FV.Reconstruction2D.traces_eqGeneric g t z .first 1
       FV.Periodic2D.burgersModel rfl rfl u f]
   exact congrArg (fun (traces : Values (ℝ × ℝ) (2 * (N * N))) => traces[f])
     (tracesWith_zero g z u)
