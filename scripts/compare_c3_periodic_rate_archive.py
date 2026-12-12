@@ -66,7 +66,7 @@ def check_active(ledger, log):
         if sha256(rows[name]["raw_type"].encode()) != binding["raw_type_sha256"]:
             raise ValueError(f"The active periodic advection statement changed type: {name}")
     pin = sha256(rows[burgers]["raw_type"].encode())
-    if ledger["active_burgers_type_sha256"] not in (None, pin):
+    if ledger["active_burgers_type_sha256"] != pin:
         raise ValueError("The active periodic Burgers statement differs from its fixed raw type")
     return pin
 

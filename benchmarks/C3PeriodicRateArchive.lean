@@ -77,11 +77,13 @@ theorem sharedRatePremises [LT α] [DecidableLT α]
       exact getElem_congr_coll ratesEq
   · have sizeEq : m.cells.size = N * N := by simp [m]
     have sameRates : rates.cast sizeEq = oldRates := Vector.toArray_inj.mp ratesEq
-    have castMax {k l : Nat} (h : k = l) (v : Vector α k) :
+    have castMax {k l : Nat} (h : k = l) (v : _root_.Vector α k) :
         maximumCellRate (v.cast h) = maximumCellRate v := by
       cases h
       rfl
     rw [Mesh2D.PeriodicBurgers.speed_eqGeneric, ← sameRates, castMax]
+
+end CFDLean.Verification.ContractsC3PeriodicRateArchive
 
 private def archivedClaims : List Name :=
   [`CFDLean.Exec.FV.Reconstruction2D.stageDissipations_eqGeneric,
@@ -102,5 +104,3 @@ run_cmd do
     let record := Json.mkObj [("name", toJson name.toString), ("raw_type", toJson raw),
       ("axioms", toJson (axioms.toList.mergeSort Name.lt |>.map Name.toString))]
     logInfo ("C3_PERIODIC_RATE " ++ record.compress)
-
-end CFDLean.Verification.ContractsC3PeriodicRateArchive

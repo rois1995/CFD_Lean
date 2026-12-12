@@ -3800,7 +3800,7 @@ def check_c3_periodic_residual_types(rows):
     return archived_rows
 
 
-def check_c3_periodic_rate_types(rows, *, record_raw_types=False):
+def check_c3_periodic_rate_types(rows):
     ledger = c3_periodic_rate_ledger()
     original = json.loads(git_blob(ledger["baseline"], "evidence/verification.json"))["declarations"]
     removed = set(ledger["retired"]) | ledger["archived_statements"].keys()
@@ -3820,7 +3820,7 @@ def check_c3_periodic_rate_types(rows, *, record_raw_types=False):
     row = rows[name]
     if not trusted_theorem(row):
         raise ValueError(f"The shared periodic Burgers result is not a trusted theorem: {name}")
-    if not record_raw_types and hashlib.sha256(row["raw_type"].encode()).hexdigest() != ledger["active_burgers_type_sha256"]:
+    if hashlib.sha256(row["raw_type"].encode()).hexdigest() != ledger["active_burgers_type_sha256"]:
         raise ValueError(f"The shared periodic Burgers theorem differs from its compiled raw type pin: {name}")
 
 
@@ -4830,7 +4830,7 @@ def main(record_raw_types=False):
     check_c3_burgers_checker_bindings(rows)
     archived_periodic_rows = check_c3_periodic_stage_dispositions(rows)
     archived_residual_rows = check_c3_periodic_residual_types(rows)
-    check_c3_periodic_rate_types(rows, record_raw_types=record_raw_types)
+    check_c3_periodic_rate_types(rows)
     if archived_periodic_rows.keys() & archived_residual_rows.keys():
         raise ValueError("Periodic stage and residual archive bindings overlap")
     archived_periodic_rows.update(archived_residual_rows)

@@ -265,7 +265,7 @@
       "live_sha256": "4ef0b0aa90f0b085e369e91dc494ec0f4ce546ee20750152a445a6b4a1aeae6a"
     }
   },
-  "active_burgers_type_sha256": null,
+  "active_burgers_type_sha256": "4135b96d17464504b099476ba9f1c283a21f8b11ba3c2a854fec7f5dbfff8a2b",
   "proposed_burgers_statement_sha256": "f95964dd490188b2bcdd3b2a04bf3bb34fb92fb7b040408fc0385e59ec2229a5",
   "proof_dispositions": {
     "_private.CFDLean.Exec.FV.Periodic2DAdvectionRate.0.CFDLean.Exec.Mesh2D.PeriodicMUSCL.localAdvectionRate": "rewrite using shared indexed cell rates",
