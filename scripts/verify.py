@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+import check_c3_euler_profile_closure as euler_profile_closure
 import replay_e1_shared_euler_interval as e1e_replay
 import replay_e1_shared_interval as e1ib_replay
 import replay_e1_shared_interval_limiter as e1im_replay
@@ -273,7 +274,7 @@ JST1_COUNT = 121
 # so the pin is the v4.36 state at MR-3. `python3 scripts/verify.py --record-raw-types` rewrites the file from the
 # current run (for a deliberate, reviewed re-pin) and prints its hash.
 RAW_TYPES = "evidence/raw-types.json"
-RAW_TYPES_SHA256 = "0083825e2299a0e9a4f60988a0911ff8bc227a8ec03789d3d5aa93daaf0639fb"
+RAW_TYPES_SHA256 = "ded4a5b0da2d69307a746c238c44aabd16a204b98d374e6eea10fcc2fe0c5847"
 JST1_ROOT = "CFDLean/Papers/JST1/"
 JST1_FROZEN = "specifications/JST1/frozen.sha256"
 JST1_FROZEN_SHA256 = "aca9e5e5b35684f53cb078156165fd62ba376ee5eba3c8a898dd4629aeca1405"
@@ -567,7 +568,7 @@ def c3_pre_obsolete_profiles(path, active):
 def check_c3_obsolete_profile_sources():
     subprocess.run(["git", "merge-base", "--is-ancestor", C3_OBSOLETE_PROFILES_ARCHIVE, "HEAD"], check=True)
     for path, digest in C3_OBSOLETE_PROFILES_SOURCES.items():
-        if hashlib.sha256(c3_pre_remaining_1d(path, read_source(path))).hexdigest() != digest:
+        if hashlib.sha256(c3_pre_remaining_1d(path, c3_generic_fv1d_prior_source(path))).hexdigest() != digest:
             raise ValueError(f"C3 obsolete profile removal differs from its fixed source: {path}")
 
 
@@ -3048,12 +3049,226 @@ C3_UNIFORM_LIVE_PROJECTIONS = {
 }
 
 
+C3_GENERIC_FV1D_BINDINGS = "specifications/CONTRACTS-C3-generic-fv1d-archive-bindings.json"
+C3_GENERIC_FV1D_BINDINGS_SHA256 = "ca40af201de33fedb2c84225d9d29a8d007c5d3a8cd1b5911954863bfe9f39b8"
+
+
+def c3_generic_fv1d_archive_record():
+    payload = read_source(C3_GENERIC_FV1D_BINDINGS)
+    if hashlib.sha256(payload).hexdigest() != C3_GENERIC_FV1D_BINDINGS_SHA256:
+        raise ValueError("The generic FV1D archive ledger differs from its fixed scope")
+    return json.loads(payload)
+
+
+def c3_generic_fv1d_prior_source(path):
+    active = read_source(path)
+    ledger = c3_generic_fv1d_archive_record()
+    digest = ledger["shared_sources"].get(path)
+    if digest is None:
+        return active
+    if hashlib.sha256(active).hexdigest() != digest:
+        raise ValueError(f"Shared generic FV1D source differs from its fixed source: {path}")
+    return git_blob(ledger["archive"]["revision"], path)
+
+
+def check_c3_generic_fv1d_archive():
+    ledger = c3_generic_fv1d_archive_record()
+    archive, crosswalk = ledger["archive"], ledger["crosswalk"]
+    observation = ledger["euler_executable_closure"]["observation"]
+    for record in (archive, crosswalk, observation):
+        revision = record["revision"]
+        tree = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", revision + "^{tree}"], text=True).strip()
+        if tree != record["tree"]:
+            raise ValueError("A generic FV1D archive revision differs from its fixed tree")
+        subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+    if ((ROOT / crosswalk["source"]).exists()
+            or hashlib.sha256(git_blob(crosswalk["revision"], crosswalk["source"])).hexdigest()
+            != crosswalk["sha256"]):
+        raise ValueError("Generic FV1D archival proof source differs from its fixed revision")
+    identity = crosswalk["identity"]
+    if hashlib.sha256(read_source(identity["source"])).hexdigest() != identity["sha256"]:
+        raise ValueError("Generic FV1D identity check differs from its fixed source")
+    for path, digest in archive["sources"].items():
+        if hashlib.sha256(git_blob(archive["revision"], path)).hexdigest() != digest:
+            raise ValueError(f"Generic FV1D historical source differs from its pin: {path}")
+    for path in ledger["shared_sources"]:
+        c3_generic_fv1d_prior_source(path)
+    baseline = json.loads(git_blob(archive["revision"], RAW_TYPES))["theorems"]
+    expected = {name for name, row in baseline.items()
+                if any(alias in row["raw_type"] for alias in ledger["retired"])}
+    if expected != set(ledger["bindings"]):
+        raise ValueError("The generic FV1D archive must cover every affected assigned type")
+    for name in expected:
+        if hashlib.sha256(baseline[name]["raw_type"].encode()).hexdigest() != (
+                ledger["bindings"][name]["baseline_raw_type_sha256"]):
+            raise ValueError(f"Generic FV1D historical type differs from its pin: {name}")
+    return ledger, {name: baseline[name]["raw_type"] for name in expected}
+
+
+def check_c3_generic_fv1d_live(rows, ledger):
+    retired = set(ledger["retired"])
+    if remaining := retired.intersection(rows):
+        raise ValueError(f"Retired generic FV1D declarations remain live: {sorted(remaining)}")
+    if dependent := {name for name, row in rows.items() if retired.intersection(row["direct"])}:
+        raise ValueError(f"Active declarations reach the generic FV1D archive: {sorted(dependent)}")
+    for name, binding in ledger["bindings"].items():
+        row = rows[name]
+        if not trusted_theorem(row) or hashlib.sha256(row["raw_type"].encode()).hexdigest() != (
+                binding["live_raw_type_sha256"]):
+            raise ValueError(f"Live generic FV1D type differs from its pinned successor: {name}")
+
+
+def check_c3_generic_fv1d_crosswalk_output(stdout, ledger):
+    baseline = json.loads(git_blob(ledger["archive"]["revision"], RAW_TYPES))["theorems"]
+    expected = {}
+    matchers = set()
+    for name, binding in ledger["bindings"].items():
+        expected[name] = (name, binding["live_raw_type_sha256"])
+        expected[binding["crosswalk"]] = (name, binding["crosswalk_raw_type_sha256"])
+        matchers.update(binding.get("generated_matcher_correspondence", {}).items())
+    seen = set()
+    seen_matchers = set()
+    for line in stdout.splitlines():
+        if "FV1D_MATCHER " in line:
+            generated, historical = json.loads(line.split("FV1D_MATCHER ", 1)[1])
+            pair = (generated, historical)
+            if pair not in matchers or pair in seen_matchers:
+                raise ValueError(f"Unexpected generic FV1D matcher equivalence: {pair}")
+            seen_matchers.add(pair)
+        if "FV1D_TYPE " not in line:
+            continue
+        row = json.loads(line.split("FV1D_TYPE ", 1)[1])
+        target = row["name"]
+        binding = (row["original"], hashlib.sha256(row["raw_type"].encode()).hexdigest())
+        if (target in seen or expected.get(target) != binding or not set(row["axioms"]) <= ALLOWED):
+            raise ValueError(f"Generic FV1D crosswalk evidence differs from its pin: {target}")
+        if target != row["original"]:
+            original = baseline[row["original"]]["raw_type"]
+            matching = ledger["bindings"][row["original"]].get("generated_matcher_correspondence")
+            if matching:
+                renamed = row["raw_type"]
+                for generated, historical in matching.items():
+                    if renamed.count(generated) != 1:
+                        raise ValueError(f"Missing unique archived matcher {generated}")
+                    renamed = renamed.replace(generated, historical)
+                if renamed.split() != original.split():
+                    raise ValueError(f"Matcher renaming changed the historical proposition: {target}")
+            elif row["raw_type"] != original:
+                raise ValueError(f"Generic FV1D crosswalk differs from its historical type: {target}")
+        seen.add(target)
+    if seen != set(expected) or seen_matchers != matchers:
+        raise ValueError("Generic FV1D crosswalk evidence does not cover every original, successor and matcher")
+
+
+def check_c3_generic_fv1d_definition_identity(baseline, crosswalk, ledger):
+    expected = ledger["crosswalk"]["identity"]["dependencies"]
+    revisions = {}
+    for label, output in (("baseline", baseline), ("crosswalk", crosswalk)):
+        declarations = {}
+        for line in output.splitlines():
+            if "FV1D_DEPENDENCY " not in line:
+                continue
+            row = json.loads(line.split("FV1D_DEPENDENCY ", 1)[1])
+            name = row["name"]
+            if name in declarations:
+                raise ValueError(f"Duplicate generic FV1D {label} dependency: {name}")
+            declarations[name] = row
+        canonical = json.dumps(declarations, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        if (len(declarations) != expected[label]["count"]
+                or hashlib.sha256(canonical).hexdigest() != expected[label]["sha256"]):
+            raise ValueError(f"Generic FV1D {label} dependency closure differs from its pin")
+        revisions[label] = declarations
+    before, after = revisions["baseline"], revisions["crosswalk"]
+    changed = {name for name in before.keys() & after.keys() if before[name] != after[name]}
+    if changed != set(expected["changed_bodies"]):
+        raise ValueError("Generic FV1D changed dependency declarations differ from the equivalence scope")
+    for name in changed:
+        if (before[name]["type"] != after[name]["type"] or before[name]["levels"] or after[name]["levels"]
+                or not isinstance(before[name]["body"], str) or not isinstance(after[name]["body"], str)):
+            raise ValueError(f"Generic FV1D changed dependency requires more than body equivalence: {name}")
+    return before
+
+
+def c3_generic_fv1d_body_checks(baseline, crosswalk, ledger):
+    archived = check_c3_generic_fv1d_definition_identity(baseline, crosswalk, ledger)
+    names = ledger["crosswalk"]["identity"]["dependencies"]["changed_bodies"]
+    bound = "CFDLean.Exec.reconstructedStep._proof_2"
+    # The array bound is proof-irrelevant. Reconstitute it and check it against the exact
+    # archived expression before comparing the computational bodies that mention it.
+    code = [f"""import Lean.Elab.Command
+import CFDLean.Exec.FV.SpatialCompatibility
+import benchmarks.C3GenericFV1DArchiveCrosswalk
+
+open Lean Elab Command
+set_option maxRecDepth 8192
+set_option maxHeartbeats 1500000
+
+set_option linter.auxLemma false in
+theorem {bound} {{S : Type}} (old : Array S) (i : Fin old.size) : i.val < old.size := i.isLt
+
+run_cmd do
+  let boundType : Expr := ({archived[bound]["type"]})
+  liftCoreM <| Lean.addDecl (.thmDecl {{
+    name := `CFDLean.Exec.reconstructedStep.archiveBoundIdentity
+    levelParams := []
+    type := boundType
+    value := Expr.const `{bound} [] }})
+"""]
+    for name in names:
+        # Quote the hygiene component that Name.repr may print without delimiters.
+        former = archived[name]["body"].replace("._@.", ".«_@».")
+        code.append(f"""
+run_cmd do
+  let former : Expr := ({former})
+  let current := Expr.const `{name} []
+  let (type, proof) ← liftTermElabM do
+    return (← Meta.mkEq current former, ← Meta.mkEqRefl current)
+  liftCoreM <| Lean.addDecl (.thmDecl {{
+    name := `{name}.matchesArchive, levelParams := [], type := type, value := proof }})
+  logInfo "FV1D_BODY {name}"
+""")
+    return "".join(code)
+
+
+def check_c3_generic_fv1d_body_output(stdout, ledger):
+    expected = ledger["crosswalk"]["identity"]["dependencies"]["changed_bodies"]
+    proved = [line.split("FV1D_BODY ", 1)[1] for line in stdout.splitlines() if "FV1D_BODY " in line]
+    if proved != expected:
+        raise ValueError("Generic FV1D kernel body equivalence checks are missing or out of scope")
+
+
+def check_c3_generic_fv1d_euler_closure(archive_path, live_path):
+    check_c3_euler_profile_scope(c3_archive_results())
+    profile = json.loads(read_source("specifications/CONTRACTS-C3-euler-profile-closure-bindings.json"))
+    prior = c3_e1ib_archive_record()["euler_scalar_move"]
+    updated = c3_generic_fv1d_archive_record()["euler_executable_closure"]
+    if updated["previous_sha256"] != prior["candidate_sha256"]:
+        raise ValueError("Generic FV1D Euler closure does not extend the qualified scalar move")
+    previous = euler_profile_closure.read_closure(
+        archive_path, profile["historical_sha256"], profile["archive_constant_count"])
+    for name, binding in profile["changes"].items():
+        if previous.get(name) != binding["archive"]:
+            raise ValueError(f"Original Euler closure change differs at {name}")
+        if binding["candidate"] is None:
+            del previous[name]
+        else:
+            previous[name] = binding["candidate"]
+    live = euler_profile_closure.read_closure(
+        live_path, updated["candidate_sha256"], updated["candidate_constant_count"], scalar_move=True)
+    delta = {name: {"previous": previous.get(name), "shared": live.get(name)}
+             for name in previous.keys() | live.keys() if previous.get(name) != live.get(name)}
+    if delta != updated["changes"]:
+        raise ValueError("Euler executable closure differs outside the generic FV1D model adapter")
+    print(f"Verified the generic FV1D Euler closure and its {len(delta)} model adapter changes")
+
+
 def c3_uniform_historical_source(path):
     if path in C3_UNIFORM_ARCHIVED_ONLY:
         if (ROOT / path).exists():
             raise ValueError(f"Retired uniform Burgers source remains live: {path}")
         return git_blob(C3_UNIFORM_PROOF_REVISION, path)
-    active = read_source(path)
+    active = c3_generic_fv1d_prior_source(path)
     digest = C3_UNIFORM_LIVE_PROJECTIONS.get(path)
     if digest is None:
         return active
@@ -3186,7 +3401,7 @@ def retire_c3_uniform_catalog_entries(indices, ledger):
                 raise ValueError(f"Conflicting catalog binding for uniform Burgers theorem: {name}")
 
 
-def check_c3_uniform_live_bindings(rows, historical, ledger):
+def check_c3_uniform_live_bindings(rows, historical, ledger, prior_types):
     migrated = {"archive-and-prove-shared-output", "migrate-live-control"}
     retired = set(ledger["archived_definitions"]) | {
         name for name, entry in ledger["dependent_declarations"].items()
@@ -3203,7 +3418,8 @@ def check_c3_uniform_live_bindings(rows, historical, ledger):
             name = successor["declaration"]
             row = rows[name]
             if (not trusted_theorem(row) or row["module"] != successor["module"]
-                    or hashlib.sha256(row["raw_type"].encode()).hexdigest() != successor["raw_type_sha256"]):
+                    or hashlib.sha256(prior_types.get(name, row["raw_type"]).encode()).hexdigest()
+                    != successor["raw_type_sha256"]):
                 raise ValueError(f"Live uniform Burgers theorem differs from the frozen successor: {name}")
 
     for name, entry in ledger["dependent_declarations"].items():
@@ -3232,6 +3448,10 @@ def c3_uniform_refinement_index(rows):
 
 def c3_historical_types():
     types = json.loads(read_source(RAW_TYPES))["theorems"]
+    generic = c3_generic_fv1d_archive_record()
+    generic_types = json.loads(git_blob(generic["archive"]["revision"], RAW_TYPES))["theorems"]
+    for name in generic["bindings"]:
+        types[name] = generic_types[name]
     historical = json.loads(git_blob(C3_PROOF_BASE, RAW_TYPES))["theorems"]
     for entry in c3_archive_results()["archived_bindings"]:
         name = entry["declaration"]
@@ -4302,6 +4522,7 @@ def check_fp3_run_candidate():
 
 
 def main(record_raw_types=False):
+    generic_fv1d, prior_fv1d_types = check_c3_generic_fv1d_archive()
     check_c3_uniform_archive_sources()
     check_c3_uniform_archive_crosswalk()
     check_c3_shared_e0_challenge()
@@ -5001,7 +5222,8 @@ def main(record_raw_types=False):
     check_u3_e1m_rational_sign(rows)
     burger_indices = {milestone: catalog_index(milestone, record) for milestone, record in burgers.items()}
     retire_c3_uniform_catalog_entries({"E0": burger_indices["E0"], **fv_indices}, uniform)
-    check_c3_uniform_live_bindings(rows, uniform_historical, uniform)
+    check_c3_generic_fv1d_live(rows, generic_fv1d)
+    check_c3_uniform_live_bindings(rows, uniform_historical, uniform, prior_fv1d_types)
     burgers_promised["E0"] = sorted(burger_indices["E0"])
     all_burgers = {name for names in burgers_promised.values() for name in names}
     catalog_expected = m1_accepted_theorems((ROOT / "Integrity.lean").read_text())

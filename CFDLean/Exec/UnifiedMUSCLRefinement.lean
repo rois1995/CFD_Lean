@@ -48,8 +48,10 @@ private theorem eulerMusclStep_real (L : Limiter) (γ dt : ℝ) (hg : 1 < γ) (w
     eulerMusclStep L γ Real.sqrt (positiveState γ) dt w u =
       Array.ofFn ((realEulerMusclReconstruction L (unifiedArrayMesh w hw hp) γ).step
         (CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ)) dt (fun i => u[i])) := by
-  have hf : face (euler 1 Scalar.two γ Scalar.abs Real.sqrt Scalar.max) Scalar.half =
-      CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ) := eulerFace_real γ
+  have hf (L R : EulerState ℝ) :
+      FV.rusanov ((euler 1 Scalar.two γ Scalar.abs Real.sqrt Scalar.max).toShared L (fun _ => true))
+        Scalar.half () L R = CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ) L R :=
+    eulerFace_real γ L R
   rw [eulerMusclStep_eq_reconstructedStep]
   rw [reconstructedStep_eq_components]
   apply congrArg Array.ofFn

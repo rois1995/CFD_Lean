@@ -20,34 +20,21 @@ private theorem gatherTracePairs {u : Array S} (sub : S → S → S) (flux : S �
 /-- Use the legacy half convention and weighted update over the common periodic gather. -/
 def advanceGather [Mul α] [Div α] (model : FV1D.Model α S) (half dt : α)
     (u : Array S) (width : Fin u.size → α) (traces : Fin u.size → S × S) : Array S :=
-  let pairs := Vector.ofFn traces
-  FV.Periodic1D.advanceArray model.sub model.scale dt width
-    (fun i => FV1D.face model half (pairs.get i).2 (pairs.get (nextIdx i)).1)
-    (fun i => u[i])
+  FV.Periodic1D.advanceReconstructedArray model.sub model.scale
+    (fun L R => FV.rusanov (model.toShared L (fun _ => true)) half () L R) dt u width traces
 
-theorem stepArray_eqGeneric [Mul α] [Div α] (model : FV1D.Model α S)
-    (half dx dt : α) (u : Array S) :
-    FV1D.stepArray model half dx dt u =
-      advanceGather model half dt u (fun _ => dx) (fun i => (u[i], u[i])) := by
-  rw [FV1D.stepArray_eq_components]
-  dsimp only [advanceGather]
-  rw [FV.Periodic1D.advanceArray_eq]
-  congr 1
-  funext i
-  rw [gatherTracePairs]
-  rfl
+theorem firstOrderArray_eq_advanceGather [Mul α] [Div α] (model : FV1D.Model α S)
+    (half dt : α) (u : Array S) (width : Fin u.size → α) :
+    FV.Periodic1D.advanceFirstOrderArray model.sub model.scale
+      (fun L R => FV.rusanov (model.toShared L (fun _ => true)) half () L R) dt u width =
+      advanceGather model half dt u width (fun i => (u[i], u[i])) :=
+  FV.Periodic1D.advanceFirstOrderArray_eq_reconstructed _ _ _ _ _ _
 
 theorem nonuniformStepArray_eqGeneric [Mul α] [Div α] [Zero α] (model : FV1D.Model α S)
     (half dt : α) (w : Array α) (u : Array S) :
     FV1D.nonuniformStepArray model half dt w u =
-      advanceGather model half dt u (fun i => widthAt w i.val) (fun i => (u[i], u[i])) := by
-  rw [FV1D.nonuniformStepArray_eq_components]
-  dsimp only [advanceGather]
-  rw [FV.Periodic1D.advanceArray_eq]
-  congr 1
-  funext i
-  rw [gatherTracePairs]
-  rfl
+      advanceGather model half dt u (fun i => widthAt w i.val) (fun i => (u[i], u[i])) :=
+  firstOrderArray_eq_advanceGather model half dt u (fun i => widthAt w i.val)
 
 theorem reconstructedStep_eqGeneric [Mul α] [Div α] [Zero α] (model : FV1D.Model α S)
     (half dt : α) (w : Array α) (u : Array S) (traces : Fin u.size → S × S) :
@@ -58,15 +45,8 @@ variable [Scalar α]
 
 open FV
 
-def unitModel (model : FV1D.Model α S) (zero : S) (valid : S → Bool) : FV.Model α α S where
-  zero := zero
-  add := model.add
-  sub := model.sub
-  scale := model.scale
-  flux := fun _ => model.flux
-  speed := fun _ => model.speed
-  admissible := fun u => valid u = true
-  testAdmissible := valid
+def unitModel (model : FV1D.Model α S) (zero : S) (valid : S → Bool) : FV.Model α α S :=
+  model.toShared zero valid
 
 theorem advanceGather_eq_profile (model : FV1D.Model α S) (zero : S) (valid : S → Bool)
     (half one dt : α) (u : Array S) (width : Fin u.size → α)
@@ -79,11 +59,12 @@ theorem advanceGather_eq_profile (model : FV1D.Model α S) (zero : S) (valid : S
     advanceGather model half dt u width traces =
       Array.ofFn (Internal.periodicStep .fv1d width one (unitModel model zero valid) coordinates
         reconstruct stencil half 0 dt (fun j => u[j])) := by
-  dsimp only [advanceGather]
+  dsimp only [advanceGather, FV.Periodic1D.advanceReconstructedArray]
   rw [FV.Periodic1D.advanceArray_eq]
   apply congrArg (Array.ofFn (n := u.size))
   funext i
-  rw [gatherTracePairs]
+  rw [gatherTracePairs model.sub
+    (fun L R => FV.rusanov (model.toShared L (fun _ => true)) half () L R)]
   simp only [Internal.periodicStep, Internal.periodicOperator, Internal.advanceProfile, advanceFV, fvOperator, Internal.fvResidualProfile,
     Internal.assemble, Periodic1D.gather_apply, transfers, facePair]
   rw [hTrace, hTrace, hTrace, hTrace, nextOfPrevious]

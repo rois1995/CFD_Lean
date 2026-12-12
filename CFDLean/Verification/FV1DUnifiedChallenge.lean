@@ -44,7 +44,7 @@ abbrev BurgersWenoRk2Refines : Prop :=
       fun j => by rw [widthAt_of_lt _ (hw.symm ▸ j.isLt)]; exact hp ⟨j.val, hw.symm ▸ j.isLt⟩⟩
     Represents (burgersWenoSsprk2 ε.val dt w u) (Time.SSP.ssprk2
       ((CFDLean.FV1D.Reconstruction.gradedWeno mesh ε).step
-        (Exec.FV1D.face Exec.FV1D.burgers Scalar.half) dt) v)
+        (CFDLean.FV1D.face Burgers.physicalFlux Burgers.Rusanov.waveSpeed) dt) v)
 
 abbrev EulerSsprk2Refines : Prop :=
   ∀ {n : Nat} (r : ReconstructionOption ℝ) (mesh : MeshOption ℝ)

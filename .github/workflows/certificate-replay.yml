@@ -381,6 +381,9 @@ jobs:
               awk '/U4EulerCost|u4EulerCost/ {print}' "$log" >> "$report/compiler-invocations.txt"
             )
           done
+          # The live target is built. Check source pins against the committed manifest.
+          git show HEAD:lakefile.toml > lakefile.toml
+          git diff --exit-code -- lakefile.toml lake-manifest.json
           (
             cd "$historical"
             lake build --wfail e1EulerIntervalReplay e1SharedEulerIntervalReplay
@@ -406,8 +409,13 @@ jobs:
             check_sha256 "$(jq -er '.operations_sha256' "$profile_binding")" "$operations"
             (cd "$historical" && lake env lean -DautoImplicit=false -DwarningAsError=true "$operations")
             lake env lean -DautoImplicit=false -DwarningAsError=true "$operations"
-            python3 scripts/check_c3_euler_profile_closure.py "$RUNNER_TEMP/e1e-archive-expressions" \
-              "$RUNNER_TEMP/e1e-live-expressions" "$profile_binding"
+            if [[ -f specifications/CONTRACTS-C3-generic-fv1d-archive-bindings.json ]]; then
+              PYTHONPATH=scripts python3 -c 'import sys, verify; verify.check_c3_generic_fv1d_euler_closure(*sys.argv[1:])' \
+                "$RUNNER_TEMP/e1e-archive-expressions" "$RUNNER_TEMP/e1e-live-expressions"
+            else
+              python3 scripts/check_c3_euler_profile_closure.py "$RUNNER_TEMP/e1e-archive-expressions" \
+                "$RUNNER_TEMP/e1e-live-expressions" "$profile_binding"
+            fi
           else
             check_sha256 "$(jq -er '.executable_closure.expected_live_sha256' "$map")" "$RUNNER_TEMP/e1e-live-expressions"
             cmp "$RUNNER_TEMP/e1e-archive-expressions" "$RUNNER_TEMP/e1e-live-expressions"

@@ -44,7 +44,7 @@ private theorem wenoStage_represents (w : Array ℝ) (hw : w.size = n)
     let mesh : Mesh1D (Fin n) := ⟨arrayGrid n, fun j => widthAt w j.val,
       fun j => by rw [widthAt_of_lt _ (hw.symm ▸ j.isLt)]; exact hp ⟨j.val, hw.symm ▸ j.isLt⟩⟩
     Represents (burgersWenoStep ε.val dt w u) ((CFDLean.FV1D.Reconstruction.gradedWeno mesh ε).step
-      (FV1D.face FV1D.burgers Scalar.half) dt v) := by
+      (CFDLean.FV1D.face Burgers.physicalFlux Burgers.Rusanov.waveSpeed) dt v) := by
   obtain ⟨hs, hu⟩ := h
   subst hs
   have hf : v = fun i => u[i] := funext fun i => (hu i).symm
@@ -63,7 +63,7 @@ theorem burgersWenoSsprk2_refines (_hn : 0 < n) (w : Array ℝ) (hw : w.size = n
     let mesh : Mesh1D (Fin n) := ⟨arrayGrid n, fun j => widthAt w j.val,
       fun j => by rw [widthAt_of_lt _ (hw.symm ▸ j.isLt)]; exact hp ⟨j.val, hw.symm ▸ j.isLt⟩⟩
     Represents (burgersWenoSsprk2 ε.val dt w u) (Time.SSP.ssprk2
-      ((CFDLean.FV1D.Reconstruction.gradedWeno mesh ε).step (FV1D.face FV1D.burgers Scalar.half) dt) v) :=
+      ((CFDLean.FV1D.Reconstruction.gradedWeno mesh ε).step (CFDLean.FV1D.face Burgers.physicalFlux Burgers.Rusanov.waveSpeed) dt) v) :=
   axpby_refines _ _ h (wenoStage_represents w hw hp ε dt (wenoStage_represents w hw hp ε dt h))
 
 open scoped BigOperators
@@ -110,7 +110,7 @@ private theorem wenoStep_weightedTotal (w : Array ℝ) (hp : ∀ i : Fin w.size,
   let mesh : Mesh1D (Fin w.size) := ⟨arrayGrid w.size, fun i => widthAt w i.val,
     fun i => by rw [widthAt_of_lt w i.isLt]; exact hp i⟩
   let R := CFDLean.FV1D.Reconstruction.gradedWeno mesh ε
-  let face := FV1D.face FV1D.burgers (Scalar.half : ℝ)
+  let face := CFDLean.FV1D.face Burgers.physicalFlux Burgers.Rusanov.waveSpeed
   have he := CFDLean.FV1D.Reconstruction.step_weighted_sum R face dt U
   change (∑ i, widthAt w i.val • R.step face dt U i) = ∑ i, widthAt w i.val • U i at he
   have hwidth (i : Fin w.size) : widthAt w i.val = w[i] := widthAt_of_lt w i.isLt

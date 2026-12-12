@@ -81,9 +81,10 @@ theorem eulerCell_refines (method : EulerReconstruction) (γ : ℝ) (ε : {x : �
     rfl
   case _ => rfl
 
-private theorem face_real_euler (γ : ℝ) :
-    face (euler 1 2 γ abs Real.sqrt max) (1/2) =
-      CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ) := by
+/-- The shared real Euler transfer is the oriented mathematical Rusanov face. -/
+theorem eulerFace_real (γ : ℝ) (L R : EulerState ℝ) :
+    FV.rusanov ((euler 1 2 γ abs Real.sqrt max).toShared L (fun _ => true)) (1/2) () L R =
+      CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ) L R := by
   have hmodel : euler 1 2 γ abs Real.sqrt max =
       ⟨(·+·), (·-·), (· • ·), Euler1D.flux γ, Euler1D.speed γ⟩ := by
     unfold euler
@@ -95,8 +96,7 @@ private theorem face_real_euler (γ : ℝ) :
       simp [pressure, Euler1D.speed, Euler1D.endpointSpeed, Euler1D.decode, Conservative.pressure,
         squareSum, pow_two]
   rw [hmodel]
-  funext l r
-  simp [face_eq_components, CFDLean.FV1D.face, div_eq_mul_inv]
+  simp [Model.rusanov_toShared_eq_components, CFDLean.FV1D.face, div_eq_mul_inv]
 
 /-- A full native Forward Euler update over reals is the mathematical reconstruction step. -/
 theorem eulerReconstructedStep_refines (method : EulerReconstruction) (γ : ℝ)
@@ -108,16 +108,9 @@ theorem eulerReconstructedStep_refines (method : EulerReconstruction) (γ : ℝ)
     (reconstructedStep model (1/2) dt w u (eulerCell method ε.val (positiveState γ) w u))[i.val]?.getD 0 =
       (realEulerReconstruction method m ε γ).step (CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ))
         dt (fun j => u[j]) i := by
-  rw [← face_real_euler]
   simp only [reconstructedStep_eq_components, Array.getElem?_ofFn, i.isLt, dite_eq_left, Option.getD_some,
     Vector.getElem_ofFn, Fin.getElem_fin, eulerCell_refines method γ ε w u hw hp,
-    CFDLean.FV1D.Reconstruction.step, CFDLean.FV1D.Nonuniform.update, realEulerReconstruction]
+    CFDLean.FV1D.Reconstruction.step, CFDLean.FV1D.Nonuniform.update, realEulerReconstruction, eulerFace_real]
   rfl
-
-/-- The real executable face is the oriented mathematical Euler Rusanov face. -/
-theorem eulerFace_real (γ : ℝ) :
-    face (euler 1 2 γ abs Real.sqrt max) (1/2) =
-      CFDLean.FV1D.face (Euler1D.flux γ) (Euler1D.speed γ) :=
-  face_real_euler γ
 
 end CFDLean.Exec.FV1D

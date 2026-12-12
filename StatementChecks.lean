@@ -1034,14 +1034,18 @@ variable {n : ℕ} [NeZero n]
 
 example (dx dt : ℝ) (hdx : 0 < dx) (hdt : 0 ≤ dt) (u : ZMod n → ℝ)
     (old : Array ℝ) (hu : old = samples u) :
-    stepArray burgers (1/2) dx dt old = samples (Burgers.Schemes.RusanovForwardEuler.step dx dt u) ∧
-    stepArray burgers (1/2) dx dt old = Compatibility.uniformBurgersFirstOrder dx dt old :=
+    FV.Periodic1D.advanceFirstOrderArray burgers.sub burgers.scale
+      (fun L R => FV.rusanov (burgers.toShared L (fun _ => true)) (1/2) () L R) dt old (fun _ => dx) = samples (Burgers.Schemes.RusanovForwardEuler.step dx dt u) ∧
+    FV.Periodic1D.advanceFirstOrderArray burgers.sub burgers.scale
+      (fun L R => FV.rusanov (burgers.toShared L (fun _ => true)) (1/2) () L R) dt old (fun _ => dx) = Compatibility.uniformBurgersFirstOrder dx dt old :=
   ⟨burgers_stepArray_refines dx dt hdx hdt u old hu, burgers_stepArray_eq_shared dx dt old⟩
 
 example (γ dx dt : ℝ) (_hg : 1 < γ) (_hdx : 0 < dx) (_hdt : 0 ≤ dt)
     (u : ZMod n → Conservative 1) (_hadm : ∀ j, (u j).Admissible γ) (old : Array (EulerState ℝ))
     (hu : old = samples (fun j => Euler1D.encode (u j))) :
-    stepArray (euler 1 2 γ abs Real.sqrt max) (1/2) dx dt old =
+    let M := euler 1 2 γ abs Real.sqrt max
+    FV.Periodic1D.advanceFirstOrderArray M.sub M.scale
+      (fun L R => FV.rusanov (M.toShared L (fun _ => true)) (1/2) () L R) dt old (fun _ => dx) =
       samples (fun j => Euler1D.encode (Euler1D.step γ dx dt u j)) :=
   euler_refines γ dx dt _hg _hdx _hdt u _hadm old hu
 end CFDLean.Exec.FV1D
@@ -1235,13 +1239,17 @@ example (L : Limiter) (widths : Array ℝ) (hw : widths.size = n)
 
 example (dx dt : ℝ) (widths : Array ℝ) (hdx : 0 < dx) (old : Array ℝ) (hs : widths.size = old.size)
     (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
-    FV1D.nonuniformStepArray FV1D.burgers (1/2) dt widths old = FV1D.stepArray FV1D.burgers (1/2) dx dt old :=
+    FV1D.nonuniformStepArray FV1D.burgers (1/2) dt widths old =
+      FV.Periodic1D.advanceFirstOrderArray FV1D.burgers.sub FV1D.burgers.scale
+        (fun L R => FV.rusanov (FV1D.burgers.toShared L (fun _ => true)) (1/2) () L R) dt old (fun _ => dx) :=
   burgers_nonuniformStepArray_uniform dx dt widths hdx old hs hw
 
 example (dx dt : ℝ) (widths : Array ℝ) (γ : ℝ) (hdx : 0 < dx) (old : Array (FV1D.EulerState ℝ))
     (hs : widths.size = old.size) (hw : ∀ (i : ℕ) (hi : i < widths.size), widths[i] = dx) :
     FV1D.nonuniformStepArray (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) dt widths old =
-      FV1D.stepArray (FV1D.euler 1 2 γ abs Real.sqrt max) (1/2) dx dt old :=
+      (let M := FV1D.euler 1 2 γ abs Real.sqrt max
+       FV.Periodic1D.advanceFirstOrderArray M.sub M.scale
+         (fun L R => FV.rusanov (M.toShared L (fun _ => true)) (1/2) () L R) dt old (fun _ => dx)) :=
   euler_nonuniformStepArray_uniform dx dt widths γ hdx old hs hw
 
 example (dx dt : ℝ) (widths : Array ℝ) (L : Limiter) (hdx : 0 < dx) (u : Array ℝ) (hs : widths.size = u.size)

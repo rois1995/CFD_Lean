@@ -192,7 +192,7 @@ theorem eulerForwardEuler_eqGeneric (r : ReconstructionOption α) (mesh : MeshOp
       eulerProfileForward r mesh gamma sqrt valid dt u := by
   cases r with
   | firstOrder =>
-    cases mesh <;> simp only [eulerForwardEuler, eulerProfileForward, stepArray_eqGeneric,
+    cases mesh <;> simp only [eulerForwardEuler, eulerProfileForward, firstOrderArray_eq_advanceGather,
       nonuniformStepArray_eqGeneric]
     all_goals exact eulerFirstOrderGather_eqProfile gamma sqrt valid dt u _
   | muscl limiter =>
