@@ -79,7 +79,7 @@ private def decodeScheme (j : Json) : D Reconstruction := do
   let scheme ← choice (o.at "reconstruction") ["first-order", "muscl"] (← o.req "reconstruction")
   match scheme, o.get? "limiter" with
   | "muscl", some limiter =>
-    return .muscl (← choice (o.at "limiter") ["none", "barth-jespersen"] limiter)
+    return .muscl (← choice (o.at "limiter") limiters limiter)
   | "muscl", none => return .muscl "none"
   | _, some _ => throw "$.scheme.limiter: limiter is only used with muscl reconstruction"
   | _, none => return .firstOrder
@@ -100,9 +100,11 @@ def decode2 (o : Obj) : D Case := do
   let scheme ← decodeScheme (← o.req "scheme")
   if let .euler _ := model then
     if shear != 0 then throw "$.mesh.shear: periodic Euler requires a Cartesian mesh"
-    match scheme with
-    | .firstOrder => pure ()
-    | _ => throw "$.scheme.reconstruction: periodic Euler currently requires first-order"
+  if let .muscl limiter := scheme then
+    if limiter != "none" && limiter != "barth-jespersen" then
+      if let .advection _ := model then
+        throw "$.scheme.limiter: directional limiters are available for Burgers and Euler in 2D"
+      if shear != 0 then throw "$.mesh.shear: directional limiters require a Cartesian mesh"
   let time ← decodeTime (← o.req "time")
   let snapshotEvery ← match o.get? "output" with
     | none => pure none

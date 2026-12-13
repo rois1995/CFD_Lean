@@ -638,14 +638,14 @@ class SchemaTests(unittest.TestCase):
         code, out = run(self.mutated(base, ["scheme"], {"reconstruction": "muscl"}))
         self.assertEqual((code, out["scheme"]["limiter"]), (0, "none"))
         self.rejects(self.mutated(base, ["scheme"], {"reconstruction": "muscl", "limiter": "vanLeer"}),
-                     "$.scheme.limiter: must be one of none, minmod, mc, superbee, vanleer, vanalbada")
+                     "$.scheme.limiter: must be one of none, minmod, mc, superbee, vanleer, vanalbada, barth-jespersen")
         self.rejects(self.mutated(base, ["scheme"], {"reconstruction": "first-order", "limiter": "minmod"}),
                      "$.scheme.limiter: limiter is only used with muscl")
         self.rejects(self.mutated(base, ["scheme"], {"reconstruction": "muscl", "limiter": "mc",
                                                      "weno_epsilon": 1e-6}), "$.scheme.weno_epsilon: weno_epsilon")
         self.rejects(self.mutated(base, ["scheme"], {"reconstruction": "weno-js5", "weno_epsilon": -1}),
                      "$.scheme.weno_epsilon: must be greater than zero")
-        for limiter in ["none", "minmod", "mc", "superbee", "vanleer", "vanalbada"]:
+        for limiter in ["none", "minmod", "mc", "superbee", "vanleer", "vanalbada", "barth-jespersen"]:
             code, out = run(self.mutated(base, ["scheme"], {"reconstruction": "muscl", "limiter": limiter}))
             self.assertEqual(out["scheme"]["limiter"], limiter)
         code, out = run(self.mutated(base, ["scheme"], {"reconstruction": "weno-js5"}))
@@ -782,15 +782,30 @@ class PlanarSchemaTests(unittest.TestCase):
                 code, err = run(case, "--time", "0")
                 self.assertEqual(code, 1)
                 self.assertIn(message, err)
-        for limiter in ("minmod", "mc", "superbee", "vanleer", "vanalbada", "bj"):
+        for limiter in ("minmod", "mc", "superbee", "vanleer", "vanalbada"):
             case = self.case | {"scheme": {"reconstruction": "muscl", "limiter": limiter}}
             code, err = run(case, "--time", "0")
             self.assertEqual(code, 1)
-            self.assertIn("none, barth-jespersen", err)
-        case = burgers() | {"scheme": {"reconstruction": "muscl", "limiter": "barth-jespersen"}}
+            self.assertIn("$.scheme.limiter: directional limiters are available for Burgers and Euler", err)
+        case = self.case | {"scheme": {"reconstruction": "muscl", "limiter": "bj"}}
+        code, err = run(case, "--time", "0")
+        self.assertEqual(code, 1)
+        self.assertIn("$.scheme.limiter: must be one of", err)
+        case = burgers(grading={"kind": "widths", "values": [.2, .2, .2, .4]}) | {
+            "scheme": {"reconstruction": "muscl", "limiter": "barth-jespersen"}}
         code, err = run(case)
         self.assertEqual(code, 1)
-        self.assertIn("none, minmod, mc, superbee, vanleer, vanalbada", err)
+        self.assertIn("$.scheme.limiter: Barth–Jespersen requires uniform 1D grading", err)
+        case = burgers() | {"model": {"name": "advection", "velocity": 1},
+                            "scheme": {"reconstruction": "muscl", "limiter": "barth-jespersen"}}
+        code, err = run(case)
+        self.assertEqual(code, 1)
+        self.assertIn("$.scheme.limiter: Barth–Jespersen is available for Burgers and Euler", err)
+        case = json.loads((ROOT / "cases/burgers2d-sine-sheared-bj.json").read_text())
+        case["scheme"]["limiter"] = "minmod"
+        code, err = run(case)
+        self.assertEqual(code, 1)
+        self.assertIn("$.mesh.shear: directional limiters require a Cartesian mesh", err)
         code, err = run(burgers() | {"mesh": self.case["mesh"]})
         self.assertEqual(code, 1)
         self.assertIn("$.mesh.kind", err)
