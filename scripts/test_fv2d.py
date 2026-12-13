@@ -1,4 +1,4 @@
-"""Native regressions for the fixed-mesh fixture and periodic scalar routes."""
+"""Native regressions for the fixed-mesh fixtures and periodic routes."""
 from contextlib import redirect_stdout
 import hashlib
 import io
@@ -128,7 +128,7 @@ class FixedMeshDriver(unittest.TestCase):
             self.assertTrue(all(p > 0 for p in run.values(run.at_time(), "pressure").values()))
 
             scalar = json.loads((CASES / "fixed-scalar-triangles.json").read_text())
-            scalar["time"] = case["time"]
+            scalar["time"] = dict(case["time"])
             case["time"]["dt"] = .01
             for invalid, diagnostic in [(scalar, b"CFL-controlled indexed runs require Euler"),
                                         (case, b"$.time.dt")]:
@@ -262,6 +262,107 @@ class PeriodicDriver(unittest.TestCase):
                                  + sinc / 2 * math.cos(math.tau * (y + snap.time)))
                             self.assertAlmostEqual(row["u"], u, delta=2e-14)
                             self.assertEqual(float(run.mesh[i]["x"]), x + shear * y)
+
+    def test_euler_periodic_tableaux(self):
+        case = json.loads((CASES / "euler2d-density-wave.json").read_text())
+        n = 8
+        vx, vy = .4, .2
+        sinc = math.sin(math.pi / n) / (math.pi / n)
+        finals = []
+
+        # A constant-pressure contact reduces the exact Rusanov density flux to this scalar formula.
+        def speed(left, right, velocity):
+            return velocity + math.sqrt(1.4 / min(left, right))
+
+        def adjacent(i):
+            y, x = divmod(i, n)
+            return y * n + (x - 1) % n, y * n + (x + 1) % n, (i - n) % (n * n), (i + n) % (n * n)
+
+        def rate(state):
+            return n / 2 * max(sum(speed(u, state[j], v) for j, v in zip(adjacent(i), (vx, vx, vy, vy)))
+                               for i, u in enumerate(state))
+
+        def fe(state, dt):
+            def flux(left, right, velocity):
+                return (velocity * (left + right) - speed(left, right, velocity) * (right - left)) / 2
+            result = []
+            for i, u in enumerate(state):
+                west, east, south, north = adjacent(i)
+                dx = flux(u, state[east], vx) - flux(state[west], u, vx)
+                dy = flux(u, state[north], vy) - flux(state[south], u, vy)
+                result.append(u - dt * n * (dx + dy))
+            return result
+
+        components = ["density", "x_momentum_density", "y_momentum_density", "total_energy_density"]
+        for integrator in ("fe", "ssprk2", "ssprk3"):
+            with self.subTest(integrator=integrator):
+                case["time"]["integrator"] = integrator
+                path, process = self.solve(case, "--cells", str(n), "--dump", name=integrator)
+                run = Run(path)
+                self.assertEqual(run.components, components)
+                self.assertEqual(run.manifest["time_integrator"], "forward-euler" if integrator == "fe" else integrator)
+                self.assertEqual(run.manifest["mesh"]["boundary"], "periodic")
+                self.assertEqual(run.manifest["exact_real_refinement"], [])
+                self.assertEqual(run.times[-1], .12)
+                self.assertEqual(run.manifest["steps"], 16)
+                self.assertLess(float(run.history[-1]["dt"]), float(run.history[-2]["dt"]))
+                self.assertLess(run.manifest["run_summary"]["max_stage_cfl"], .23)
+                self.assertEqual(len(next(line for line in process.stdout.splitlines()
+                                          if line.startswith("L1 errors = ")).split("= ")[1].split()), 4)
+
+                final = run.at_time()
+                initial = run.snapshot(0)
+                reference = run.read_snapshot(path / run.manifest["reference"], final.step)
+                for sample in (initial, reference):
+                    for i, density in run.values(sample, "density").items():
+                        x, y = (i % n + .5) / n, (i // n + .5) / n
+                        expected = (1 + .15 * sinc**2 * math.sin(math.tau * (x + y - .6 * sample.time))
+                                    + .07 * sinc * math.cos(math.tau * (y - vy * sample.time)))
+                        self.assertAlmostEqual(density, expected, delta=1e-10)
+
+                predicted = list(run.values(initial, "density").values())
+                for i, row in enumerate(run.history[1:]):
+                    dt = float(row["dt"])
+                    self.assertAlmostEqual(dt, min(.2 / rate(predicted), .12 - run.times[i]), delta=3e-15)
+                    first = fe(predicted, dt)
+                    if integrator == "fe":
+                        predicted = first
+                    else:
+                        second = fe(first, dt)
+                        if integrator == "ssprk2":
+                            predicted = [(a + b) / 2 for a, b in zip(predicted, second)]
+                        else:
+                            mixed = [.75 * a + .25 * b for a, b in zip(predicted, second)]
+                            predicted = [a / 3 + 2 * b / 3 for a, b in zip(predicted, fe(mixed, dt))]
+                    for component in components:
+                        self.assertAlmostEqual(float(row["drift_" + component]), 0, delta=5e-14)
+                        self.assertEqual(float(row["boundary_rate_" + component]), 0)
+                for i, density in run.values(final, "density").items():
+                    self.assertAlmostEqual(density, predicted[i], delta=3e-13)
+                    self.assertAlmostEqual(final.state[i]["x_momentum_density"], vx * density, delta=3e-13)
+                    self.assertAlmostEqual(final.state[i]["y_momentum_density"], vy * density, delta=3e-13)
+                for pressure in run.values(final, "pressure").values():
+                    self.assertAlmostEqual(pressure, 1, delta=3e-13)
+                finals.append(predicted)
+        for first, second in zip(finals, finals[1:]):
+            self.assertGreater(max(abs(a - b) for a, b in zip(first, second)), 1e-6)
+
+    def test_periodic_euler_rejects_invalid_cases(self):
+        source = CASES / "euler2d-density-wave.json"
+        variants = [
+            ("model", "gamma", 1, "$.model.gamma"),
+            ("mesh", "shear", .1, "$.mesh.shear"),
+            ("scheme", "reconstruction", "muscl", "$.scheme.reconstruction"),
+            ("initial_condition", "velocity", ["1"], "$.initial_condition.velocity"),
+            ("initial_condition", "density", "-1", "$.initial_condition.density"),
+            ("exact_solution", "pressure", "-1", "$.exact_solution.pressure"),
+        ]
+        for index, (section, field, value, diagnostic) in enumerate(variants):
+            case = json.loads(source.read_text())
+            case[section][field] = value
+            path, process = self.solve(case, name=f"invalid-euler-{index}", code=1)
+            self.assertIn(diagnostic, process.stderr)
+            self.assertFalse(path.exists())
 
     def test_first_order_periodic_step(self):
         case = benchmark()

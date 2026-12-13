@@ -11,7 +11,8 @@ lake build fv1d caseCheck
 .lake/build/bin/caseCheck cases/euler-density-wave.json --cells 64 --time 0.125
 ```
 
-[Version 2](#periodic-2d-schema-version-2) configures periodic advection or [indexed 2D runs](#indexed-2d-schema-version-2) in `fv2d`.
+[Version 2](#periodic-2d-schema-version-2) configures periodic advection, Burgers, Euler and
+[indexed 2D runs](#indexed-2d-schema-version-2) in `fv2d`.
 
 ## Running a case
 
@@ -310,18 +311,28 @@ lake build fv2d caseCheck
 .lake/build/bin/fv2d --case cases/burgers2d-sine-sheared-bj.json --cells 32 --output runs/burgers2d
 .lake/build/bin/fv2d --case cases/advection2d-sine-cosine.json --cells 32 --output runs/cartesian
 .lake/build/bin/fv2d --case cases/advection2d-sine-cosine-sheared-bj.json --cells 32 --output runs/sheared
+.lake/build/bin/fv2d --case cases/euler2d-density-wave.json --cells 32 --output runs/euler2d
 .lake/build/bin/caseCheck cases/advection2d-sine-cosine-sheared-bj.json --cells 4 --time 0.5
 ```
 
 | Key | Rule |
 | --- | --- |
 | `schema_version` | `2`. Version 1 retains the 1D schema above. |
-| `model` | `{"name":"advection","velocity":[ax,ay]}` with finite components, or `{"name":"burgers"}`. Burgers fixes the flux direction to `(1,1)` and rejects `velocity`. |
-| `mesh` | `{"kind":"periodic-2d","cells":N,"shear":s}`. `N ≥ 2` is the count in each direction and `s` defaults to 0. The domain is the affine image of the periodic unit square. |
-| `initial_condition`, `exact_solution` | The initial condition is required and the exact solution is optional. Each has `sampling` and a scalar expression `u`. |
-| `scheme.reconstruction` | `first-order` or `muscl`. |
+| `model` | `{"name":"advection","velocity":[ax,ay]}` with finite components, `{"name":"burgers"}` with flux direction `(1,1)`, or `{"name":"euler","gamma":1.4}` with `gamma > 1`. |
+| `mesh` | `{"kind":"periodic-2d","cells":N,"shear":s}`. `N ≥ 2` is the count in each direction and `s` defaults to 0. Euler requires `s = 0`. |
+| `initial_condition`, `exact_solution` | The initial condition is required and the exact solution is optional. Each has `sampling`. Scalar models use an expression `u`. Euler uses primitive expressions `density`, `velocity` as `[vx, vy]`, and `pressure`. |
+| `scheme.reconstruction` | `first-order` for all three models. Advection and Burgers also support `muscl`. |
 | `scheme.limiter` | With MUSCL, `none` (default) or `barth-jespersen`. |
 | `time`, `output` | The same time keys, policies, stop rules and snapshot cadence as in version 1. |
+
+Euler checks each sampled primitive state and averages conservative quantities over the cell. The
+[density wave example](../../cases/euler2d-density-wave.json) transports a two-dimensional density
+field with constant pressure and velocity. All three integrators (`fe`, `ssprk2`, `ssprk3`) use
+the first-order Rusanov flux. At each Forward Euler input the driver validates the cell states
+and divides the sum of area-weighted incident wave speeds by twice the cell volume. The maximum
+cell rate sets the timestep scale. Output includes density, both momenta and total energy density.
+Periodic boundary transfer is zero. Runtime admissibility checks and numerical conservation controls
+cover this execution path.
 
 The affine map sends the logical point `(ξ, η)` to `(ξ + s*η, η)`. Expressions use physical `x` and `y`,
 and exact solutions may use `t`. Write `x - s*y` to recover the logical first coordinate from a case constant

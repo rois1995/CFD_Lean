@@ -22,9 +22,9 @@ bounds for that geometry, plus Euler admissibility checks. WENO's stencil and ad
 have their own checks. Verify executable configurations through case files and record the selected
 blocks and outcomes.
 
-1. Complete Euler 2D's basic execution: CFL-controlled first order on indexed meshes, then the
-   periodic Cartesian reference route and time-tableau parity. Exercise balance and rejection at the
-   executable boundary before changing reconstruction.
+1. Euler 2D first order uses CFL-controlled Forward Euler on indexed meshes and all three time
+   tableaus on the periodic Cartesian reference route. Native cases exercise conservation, the
+   selected time tableau and rejection of inadmissible inputs before extending reconstruction.
 2. Complete MUSCL and limiter parity in both dimensions. Check constant preservation, face traces
    and Euler density and pressure for the chosen combination. Keep Barth–Jespersen in the common list.
 3. Complete WENO parity on the reference geometry. Use Burgers 2D for a scalar stencil and smooth

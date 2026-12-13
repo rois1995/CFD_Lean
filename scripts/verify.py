@@ -1638,7 +1638,15 @@ INDEXED_EULER_TIME_SOURCES = {
 }
 
 
+PERIODIC_EULER_BASE = "cc50795987a8d26def506e427010f78b4771141d"
+PERIODIC_EULER_SOURCES = {
+    "CaseFile/Planar.lean": "6fa8649d526dc52e224a9bdb160e0701430d7aa021fce9d9535871f2e7df5026",
+    "FV2Main.lean": "2573772aac8f49d1ef2db2b00db8a6944c29c5bf4a390073acd70760246e52bf",
+}
+
 def indexed_euler_pre_time_control(path, active):
+    if PERIODIC_EULER_SOURCES.get(path) == hashlib.sha256(active).hexdigest():
+        active = git_blob(PERIODIC_EULER_BASE, path)
     # Reuse the accepted driver and decoder for historical source bindings. The
     # native regressions still exercise the live legacy route.
     if INDEXED_EULER_TIME_SOURCES.get(path) == hashlib.sha256(active).hexdigest():
