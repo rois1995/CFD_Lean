@@ -379,9 +379,18 @@ The retired `--model` and `--mesh triangles|patch` options point to these cases.
 
 The reader checks volumes, finite coordinates and area vectors, valid indices and distinct interior owners and
 neighbours. Cell closure and agreement between polygon vertices, volumes and areas are the case author's
-responsibility. Indexed runs apply no CFL check, and `--cells` applies only to periodic cases.
+responsibility. The explicit `dt` benchmark mode uses its supplied timestep directly. `--cells` applies only to periodic cases.
 
-The driver prints initial and final amounts and the boundary rate of the last step. `--dump` prints the last
+Indexed Euler can also use `"time":{"integrator":"fe","policy":"adaptive","cfl":0.15,"final_time":0.2}`.
+This route chooses the timestep from the largest volume-normalized sum of incident Rusanov wave speeds,
+checked at every Forward Euler input. It clips the final step to the requested time and checks density and
+pressure on the updated state. It accepts the same fixed and adaptive schedule fields as the periodic time
+reader. For this CFL-controlled route, `--dump` prints the final cell states in cell order. Structured output
+records the timestep and the signed boundary rate at each step, so the change in each weighted conserved
+quantity can be compared with the time-integrated boundary transfer. The CLI reports the completed step count
+and final time on the `steps` line.
+
+The driver prints initial and final amounts and the boundary rate of the last step. For explicit `dt` cases, `--dump` prints the last
 step's interior face transfers in record order, then final cell states in cell order. Zero steps produce a zero
 boundary rate and no face lines. `caseCheck` reports the decoded geometry and conserved initial and exterior
 state words with hashes. Geometry record hashes cover the compact JSON arrays, including indices and boundary

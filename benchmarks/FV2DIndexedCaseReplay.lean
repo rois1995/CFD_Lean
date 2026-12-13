@@ -19,8 +19,10 @@ private def replay : IO Unit := do
       let file := s!"cases/fixed-{model}-{name}.json"
       let (header, version) ← IO.ofExcept (Planar.caseHeader (← IO.FS.readFile file))
       let c ← IO.ofExcept (Indexed.decode2 header)
+      let .benchmark dt steps := c.time
+        | throw (IO.userError s!"expected a fixed benchmark timestep: {file}")
       unless version == 2 && meshWords c.mesh == meshWords mesh &&
-          c.dt.toBits == (0.125 : Float).toBits && c.steps == 1 do
+          dt.toBits == (0.125 : Float).toBits && steps == 1 do
         throw (IO.userError s!"mesh or time words differ: {file}")
       match c.input with
       | .scalar velocity u exterior =>
