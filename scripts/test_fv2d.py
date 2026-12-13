@@ -117,7 +117,7 @@ class FixedMeshDriver(unittest.TestCase):
             run = Run(root / "run")
             self.assertEqual(run.manifest["time_integrator"], "forward-euler")
             self.assertEqual(run.times[-1], .2)
-            self.assertGreater(run.manifest["steps"], 1)
+            self.assertEqual(run.manifest["steps"], 13)
             self.assertLessEqual(run.manifest["run_summary"]["max_stage_cfl"], .15 * (1 + 1e-12))
             for component in run.components:
                 initial = float(run.history[0]["integral_" + component])
@@ -126,6 +126,16 @@ class FixedMeshDriver(unittest.TestCase):
                                     for row in run.history[1:])
                 self.assertAlmostEqual(final - initial + boundary, 0, delta=1e-11, msg=component)
             self.assertTrue(all(p > 0 for p in run.values(run.at_time(), "pressure").values()))
+
+            scalar = json.loads((CASES / "fixed-scalar-triangles.json").read_text())
+            scalar["time"] = case["time"]
+            case["time"]["dt"] = .01
+            for invalid, diagnostic in [(scalar, b"CFL-controlled indexed runs require Euler"),
+                                        (case, b"$.time.dt")]:
+                source.write_text(json.dumps(invalid))
+                result = subprocess.run([BINARY, "--case", source], capture_output=True)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(diagnostic, result.stderr)
 
     def test_indexed_steps_and_schema_errors(self):
         case = json.loads((CASES / "fixed-scalar-triangles.json").read_text())

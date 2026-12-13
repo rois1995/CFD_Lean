@@ -113,7 +113,7 @@ private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time
   let rows := Array.map coords
   let amount := fun (state : Array (Euler.State Float)) =>
     Fin.foldl c.records.cells.size (fun acc i =>
-      model.add acc (model.scale records.volume[i] (field state)[i])) model.zero
+      model.add acc (model.scale records.volume[i] state[i.val]!)) model.zero
   let boundaryRate := fun (state : Array (Euler.State Float)) =>
     let u := field state
     records.boundary.toArray.foldl (fun acc (i, area) =>

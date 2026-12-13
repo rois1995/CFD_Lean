@@ -387,7 +387,8 @@ checked at every Forward Euler input. It clips the final step to the requested t
 pressure on the updated state. It accepts the same fixed and adaptive schedule fields as the periodic time
 reader. For this CFL-controlled route, `--dump` prints the final cell states in cell order. Structured output
 records the timestep and the signed boundary rate at each step, so the change in each weighted conserved
-quantity can be compared with the time-integrated boundary transfer.
+quantity can be compared with the time-integrated boundary transfer. The CLI reports the completed step count
+and final time on the `steps` line.
 
 The driver prints initial and final amounts and the boundary rate of the last step. For explicit `dt` cases, `--dump` prints the last
 step's interior face transfers in record order, then final cell states in cell order. Zero steps produce a zero
