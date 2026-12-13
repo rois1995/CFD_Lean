@@ -1,0 +1,50 @@
+name: Burgers 2D WENO refinement
+
+on:
+  push:
+    branches: [study/burgers2d-weno-refinement]
+    paths:
+      - .github/workflows/burgers2d-weno-refinement.yml
+      - tools/refine_burgers2d_weno.py
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  refinement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [96, 192]
+        cfl: ['0.12', '0.06']
+    env:
+      STUDY_N: ${{ matrix.n }}
+      STUDY_CFL: ${{ matrix.cfl }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-study-drivers
+          run-id: 49104797958
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/native-drivers
+      - name: Run the pinned native driver with the original smooth case
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/native-drivers"
+          tar -xf "$bin/native-drivers.tar" -C "$bin" ./fv2d
+          rm -- "$bin/native-drivers.tar"
+          python3 tools/refine_burgers2d_weno.py "$bin/fv2d" "$RUNNER_TEMP/result" "$STUDY_N" "$STUDY_CFL"
+          lscpu > "$RUNNER_TEMP/result/runner-cpu.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: burgers2d-n${{ matrix.n }}-cfl${{ matrix.cfl }}
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: warn
+          retention-days: 14
