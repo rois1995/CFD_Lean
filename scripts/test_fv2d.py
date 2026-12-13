@@ -271,19 +271,26 @@ class PeriodicDriver(unittest.TestCase):
         finals = []
 
         # A constant-pressure contact reduces the exact Rusanov density flux to this scalar formula.
+        def speed(left, right, velocity):
+            return velocity + math.sqrt(1.4 / min(left, right))
+
+        def adjacent(i):
+            y, x = divmod(i, n)
+            return y * n + (x - 1) % n, y * n + (x + 1) % n, (i - n) % (n * n), (i + n) % (n * n)
+
+        def rate(state):
+            return n / 2 * max(sum(speed(u, state[j], v) for j, v in zip(adjacent(i), (vx, vx, vy, vy)))
+                               for i, u in enumerate(state))
+
         def fe(state, dt):
             def flux(left, right, velocity):
-                speed = velocity + math.sqrt(1.4 / min(left, right))
-                return (velocity * (left + right) - speed * (right - left)) / 2
-            def cell(y, x):
-                return state[(y % n) * n + x % n]
+                return (velocity * (left + right) - speed(left, right, velocity) * (right - left)) / 2
             result = []
-            for y in range(n):
-                for x in range(n):
-                    u = cell(y, x)
-                    dx = flux(u, cell(y, x + 1), vx) - flux(cell(y, x - 1), u, vx)
-                    dy = flux(u, cell(y + 1, x), vy) - flux(cell(y - 1, x), u, vy)
-                    result.append(u - dt * n * (dx + dy))
+            for i, u in enumerate(state):
+                west, east, south, north = adjacent(i)
+                dx = flux(u, state[east], vx) - flux(state[west], u, vx)
+                dy = flux(u, state[north], vy) - flux(state[south], u, vy)
+                result.append(u - dt * n * (dx + dy))
             return result
 
         components = ["density", "x_momentum_density", "y_momentum_density", "total_energy_density"]
@@ -297,6 +304,7 @@ class PeriodicDriver(unittest.TestCase):
                 self.assertEqual(run.manifest["mesh"]["boundary"], "periodic")
                 self.assertEqual(run.manifest["exact_real_refinement"], [])
                 self.assertEqual(run.times[-1], .12)
+                self.assertEqual(run.manifest["steps"], 16)
                 self.assertLess(float(run.history[-1]["dt"]), float(run.history[-2]["dt"]))
                 self.assertLess(run.manifest["run_summary"]["max_stage_cfl"], .23)
                 self.assertEqual(len(next(line for line in process.stdout.splitlines()
@@ -313,8 +321,9 @@ class PeriodicDriver(unittest.TestCase):
                         self.assertAlmostEqual(density, expected, delta=1e-10)
 
                 predicted = list(run.values(initial, "density").values())
-                for row in run.history[1:]:
+                for i, row in enumerate(run.history[1:]):
                     dt = float(row["dt"])
+                    self.assertAlmostEqual(dt, min(.2 / rate(predicted), .12 - run.times[i]), delta=3e-15)
                     first = fe(predicted, dt)
                     if integrator == "fe":
                         predicted = first
@@ -330,6 +339,8 @@ class PeriodicDriver(unittest.TestCase):
                         self.assertEqual(float(row["boundary_rate_" + component]), 0)
                 for i, density in run.values(final, "density").items():
                     self.assertAlmostEqual(density, predicted[i], delta=3e-13)
+                    self.assertAlmostEqual(final.state[i]["x_momentum_density"], vx * density, delta=3e-13)
+                    self.assertAlmostEqual(final.state[i]["y_momentum_density"], vy * density, delta=3e-13)
                 for pressure in run.values(final, "pressure").values():
                     self.assertAlmostEqual(pressure, 1, delta=3e-13)
                 finals.append(predicted)

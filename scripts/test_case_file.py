@@ -721,6 +721,25 @@ class PlanarSchemaTests(unittest.TestCase):
         self.assertEqual(len(result["initial_condition"]["state"]), 9)
         self.assertIsNone(result["exact_solution"])
 
+    def test_planar_euler_model(self):
+        case = json.loads((ROOT / "cases/euler2d-density-wave.json").read_text())
+        code, result = run(case, "--cells", "3", "--time", "0.12")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["model"], {"name": "euler", "gamma_word": word(1.4)})
+        components = ["density", "x_momentum_density", "y_momentum_density", "total_energy_density"]
+        for condition, expected_hash in (
+            (result["initial_condition"], result["initial_state_words_sha256"]),
+            (result["exact_solution"], result["exact_solution"]["state_words_sha256"]),
+        ):
+            self.assertEqual(condition["components"], components)
+            rows = condition["state"]
+            self.assertEqual(len(rows), 9)
+            self.assertTrue(all(len(row) == len(components) for row in rows))
+            words = [row[k] for k in range(len(components)) for row in rows]
+            self.assertEqual(hashlib.sha256(json.dumps(words, separators=(",", ":")).encode()).hexdigest(),
+                             expected_hash)
+        self.assertNotEqual(result["initial_condition"]["state"], result["exact_solution"]["state"])
+
     def test_planar_rejections(self):
         variants = [
             ("mesh", "grading", {"kind": "uniform"}, "$.mesh.grading"),
@@ -730,7 +749,8 @@ class PlanarSchemaTests(unittest.TestCase):
             ("mesh", "shear", 1e200, "invalid periodic geometry"),
             ("model", "velocity", None, "$.model.velocity"),
             ("model", "velocity", [1], "$.model.velocity"),
-            ("model", "name", "euler", "advection, burgers"),
+            ("model", "name", "navier", "advection, burgers, euler"),
+            ("model", "name", "euler", "$.model.velocity"),
             ("model", "name", "burgers", "$.model.velocity"),
             ("scheme", "reconstruction", "weno-js5", "first-order, muscl"),
             ("scheme", "limiter", "barth-jespersen", "limiter is only used with muscl"),
