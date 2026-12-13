@@ -1,6 +1,6 @@
 # CFD_Lean theorem catalog (MC-C)
 
-991 promised theorems, grouped by layer.
+992 promised theorems, grouped by layer.
 
 ## Rules
 
@@ -74,13 +74,13 @@ that this file equals the generated text. Do not edit by hand.
 | Physics models | 93 | 0 | 0 | 0 | 93 |
 | Schemes | 146 | 7 | 121 | 7 | 11 |
 | Time | 111 | 0 | 90 | 0 | 21 |
-| Execution | 362 | 0 | 340 | 0 | 22 |
-| **Total** | 991 | 17 | 751 | 30 | 193 |
+| Execution | 363 | 0 | 341 | 0 | 22 |
+| **Total** | 992 | 17 | 752 | 30 | 193 |
 
 | Method tag | Theorems carrying it |
 |---|---:|
 | FEM | 47 |
-| FVM | 781 |
+| FVM | 782 |
 | method-free | 193 |
 
 | Milestone | Status | Theorems |
@@ -125,7 +125,7 @@ that this file equals the generated text. Do not edit by hand.
 | U3-E1E | accepted | 3 |
 | U3-E1W-B | accepted | 4 |
 | C1 | accepted | 19 |
-| BLK | pending | 6 |
+| BLK | pending | 7 |
 
 ## Foundations (12)
 
@@ -791,7 +791,7 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.FixedMesh.step_reindex` | FG-R | FVM | accepted | A cellwise Forward Euler update commutes with relabeling of fixed geometry and the field. |
 | `CFDLean.Time.l1_contraction` | E1P-1 | method-free | accepted | Order and cell-sum preservation on a box imply finite L¹ contraction. |
 
-## Execution (362)
+## Execution (363)
 
 | Theorem | ID | Methods | Status | Summary |
 |---|---|---|---|---|
@@ -1157,3 +1157,4 @@ that this file equals the generated text. Do not edit by hand.
 | `CFDLean.Exec.FV.Contracts.Blocks.periodic_scatter_agrees` | BLK-LOCAL | FVM | pending | The periodic gather agrees with the signed occurrence sum. |
 | `CFDLean.Exec.FV.Contracts.Blocks.indexed_scatter_agrees` | BLK-LOCAL | FVM | pending | The indexed face fold agrees with the signed occurrence sum. |
 | `CFDLean.Exec.FV.Contracts.Blocks.firstOrder_mem` | BLK-FE | FVM | pending | The four spatial block contracts and the local CFL in every cell preserve a convex invariant domain. |
+| `CFDLean.Exec.FV.Contracts.Blocks.cellRateSums_eq_contrib` | BLK-FE | FVM | pending | The executable cell rate reduction uses the same oriented face occurrences as the first-order CFL. |

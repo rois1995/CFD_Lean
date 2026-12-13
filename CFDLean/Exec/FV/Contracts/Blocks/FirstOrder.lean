@@ -1,4 +1,5 @@
 import CFDLean.Exec.FV.Contracts.Blocks.Interfaces
+import CFDLean.Exec.FV.CellRates
 import Mathlib.Algebra.BigOperators.Option
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Data.List.FinRange
@@ -15,8 +16,8 @@ open scoped BigOperators
 
 section Scatter
 
-variable {α S : Type} {m : Mesh α} [AddCommGroup S]
-variable (model : Model α m.Area S) (indices : CellIndex m)
+variable {α S : Type} {m : Mesh α} [AddCommMonoid S]
+variable (indices : CellIndex m) (onNeighbor : S → S)
 
 private theorem slot_val_eq {a b : m.Cell} :
     (indices.slot a).val = (indices.slot b).val ↔ a = b := by
@@ -27,46 +28,47 @@ private theorem slot_val_eq {a b : m.Cell} :
   · rintro rfl
     rfl
 
-private noncomputable def signedFace (c : m.Cell) (f : m.Face) (value : S) : S :=
+private noncomputable def faceAt (onNeighbor : S → S) (c : m.Cell) (f : m.Face) (value : S) : S :=
   open Classical in
   (if m.incidentCell (m.owner f) = c then value else 0) +
-    (if (m.neighbor f).getLeft?.map m.incidentCell = some c then -value else 0)
+    (if (m.neighbor f).getLeft?.map m.incidentCell = some c then onNeighbor value else 0)
 
-private theorem addFaceAt (hAdd : model.add = (· + ·)) (hSub : model.sub = (· - ·))
+private theorem addFaceAt
     (acc : Vector S m.cells.size) (c : m.Cell) (f : m.Face) (value : S) :
-    (Internal.addFace model indices acc f value)[indices.slot c] =
-      acc[indices.slot c] + signedFace c f value := by
+    (Internal.updateIncidentCells (· + ·) (fun old x => old + onNeighbor x) indices acc f value)[indices.slot c] =
+      acc[indices.slot c] + faceAt onNeighbor c f value := by
   classical
-  unfold Internal.addFace Internal.updateIncidentCells signedFace
-  simp only [hAdd, hSub]
+  unfold Internal.updateIncidentCells faceAt
   cases h : m.neighbor f with
   | inl i =>
     by_cases howner : m.incidentCell (m.owner f) = c <;>
       by_cases hneighbor : m.incidentCell i = c <;>
-      simp [Vector.getElem_set, slot_val_eq indices, howner, hneighbor, sub_eq_add_neg, add_assoc]
+      simp [Vector.getElem_set, slot_val_eq indices, howner, hneighbor, add_assoc]
   | inr tag =>
     by_cases howner : m.incidentCell (m.owner f) = c <;>
       simp [slot_val_eq indices, howner]
 
-private theorem foldAddFaceAt (hAdd : model.add = (· + ·)) (hSub : model.sub = (· - ·))
+private theorem foldAddFaceAt
     (faces : List m.Face) (acc : Vector S m.cells.size) (c : m.Cell) (flux : m.Face → S) :
-    (faces.foldl (fun v f => Internal.addFace model indices v f (flux f)) acc)[indices.slot c] =
-      acc[indices.slot c] + (faces.map fun f => signedFace c f (flux f)).sum := by
+    (faces.foldl (fun v f => Internal.updateIncidentCells (· + ·)
+      (fun old x => old + onNeighbor x) indices v f (flux f)) acc)[indices.slot c] =
+      acc[indices.slot c] + (faces.map fun f => faceAt onNeighbor c f (flux f)).sum := by
   induction faces generalizing acc with
   | nil => simp
   | cons f rest ih =>
-    rw [List.foldl_cons, ih, addFaceAt model indices hAdd hSub]
+    rw [List.foldl_cons, ih, addFaceAt indices onNeighbor]
     simp [add_assoc]
 
-/-- Sum the executed face occurrences and include both sides of any self-face. -/
-theorem scatter_eq_signedSum (hZero : model.zero = 0) (hAdd : model.add = (· + ·))
-    (hSub : model.sub = (· - ·)) (flux : m.Face → S) (c : m.Cell) :
-    scatter model indices flux c = ∑ k ∈ contrib m c, k.orient (flux k.face) := by
+/-- The kernel incidence fold counts both sides of a self-face and every repeated occurrence. -/
+theorem orderedIncidenceFold_eq_sum (value : m.Face → S) (c : m.Cell) :
+    (m.orderedFaces.foldl (fun acc f => Internal.updateIncidentCells (· + ·)
+      (fun old x => old + onNeighbor x) indices acc f (value f))
+      (Vector.replicate _ 0))[indices.slot c] =
+      ∑ k ∈ contrib m c, if k.2 then onNeighbor (value k.face) else value k.face := by
   classical
-  unfold scatter scatterSlots
-  rw [← Array.foldl_toList, foldAddFaceAt model indices hAdd hSub]
-  change (Vector.replicate _ model.zero)[(indices.slot c).val] + _ = _
-  simp only [Vector.getElem_replicate, hZero, zero_add]
+  rw [← Array.foldl_toList, foldAddFaceAt indices onNeighbor]
+  change (Vector.replicate m.cells.size (0 : S))[(indices.slot c).val] + _ = _
+  simp only [Vector.getElem_replicate, zero_add]
   have listed : m.orderedFaces.toList =
       (List.finRange m.orderedFaces.size).map (fun j => m.orderedFaces[j]) := by
     rw [← List.ofFn_eq_map, ← Array.toList_ofFn]
@@ -77,11 +79,30 @@ theorem scatter_eq_signedSum (hZero : model.zero = 0) (hAdd : model.add = (· + 
   apply congrArg List.sum
   apply congrArg (fun f => (List.finRange m.orderedFaces.size).map f)
   funext j
-  simp only [signedFace, Contribution.cell, Contribution.orient, Contribution.face,
+  simp only [faceAt, Contribution.cell, Contribution.face,
     Bool.false_eq_true, ↓reduceIte, Option.some.injEq]
   exact add_comm _ _
 
 end Scatter
+
+section Reduction
+
+variable {α S : Type} {m : Mesh α} (indices : CellIndex m)
+
+/-- Sum the signed transfers on the contributions used for closure and the CFL. -/
+theorem scatter_eq_signedSum [AddCommGroup S] (model : Model α m.Area S)
+    (hZero : model.zero = 0) (hAdd : model.add = (· + ·)) (hSub : model.sub = (· - ·))
+    (flux : m.Face → S) (c : m.Cell) :
+    scatter model indices flux c = ∑ k ∈ contrib m c, k.orient (flux k.face) := by
+  simpa only [scatter, scatterSlots, Internal.addFace, hZero, hAdd, hSub, sub_eq_add_neg,
+    Contribution.orient] using orderedIncidenceFold_eq_sum indices Neg.neg flux c
+
+/-- The computable CFL reduction counts the same occurrences as the exact sum. -/
+theorem cellRateSums_eq_contrib [AddCommMonoid α] (rate : m.Face → α) (c : m.Cell) :
+    (cellRateSums indices rate)[indices.slot c] = ∑ k ∈ contrib m c, rate k.face := by
+  simpa only [cellRateSums_eq_fold, id, ite_self] using orderedIncidenceFold_eq_sum indices id rate c
+
+end Reduction
 
 variable {S : Type} [AddCommGroup S] [Module ℝ S]
 
@@ -187,7 +208,7 @@ theorem firstOrder_decomposition (ops : StateOps model) (time dt : ℝ)
       (lift model components firstOrder stencil cells incidences) flux exterior time u c =
       ∑ k ∈ contrib m c, μ k • (u c - w k) := by
     unfold fvResidual Internal.assemble
-    rw [scatter_eq_signedSum model cells ops.zero ops.add ops.sub]
+    rw [scatter_eq_signedSum cells model ops.zero ops.add ops.sub]
     calc
       _ = ∑ k ∈ contrib m c, (central • k.orient (model.flux (m.area k.face) (u c)) +
           μ k • (u c - w k)) := by

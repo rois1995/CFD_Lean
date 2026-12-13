@@ -154,9 +154,7 @@ import CFDLean.Exec.FV.PeriodicRefinement
 import CFDLean.Exec.FV.Periodic2DRates
 import CFDLean.Exec.FV.Periodic2DAdvectionRate
 import CFDLean.Exec.FV.EulerCompatibility
-import CFDLean.Exec.FV.Contracts.Blocks.FirstOrder
-import CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter
-import CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine
+import CFDLean.Exec.FV.Contracts.Blocks
 import CFDLean.Exec.E1.SharedPropagation
 import CFDLean.Exec.E1.SharedSSPRK3
 import CFDLean.Exec.E1.SharedLimiter

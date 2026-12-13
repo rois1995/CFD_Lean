@@ -35,7 +35,8 @@
         17
       ],
       "declarations": [
-        "CFDLean.Exec.FV.Contracts.Blocks.firstOrder_mem"
+        "CFDLean.Exec.FV.Contracts.Blocks.firstOrder_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.cellRateSums_eq_contrib"
       ]
     },
     {

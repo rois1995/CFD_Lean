@@ -25,7 +25,7 @@ private def topology : Indexed2D.Topology Rat 2 1 4 where
   faceEdges := fun _ => #[]
 
 private def triangleProbe (reversed : Bool) (dt : Rat) :
-    Option (Array Rat × Array Rat × Array Bool × Array Rat) := do
+    Option (Array Rat × Array Rat × Array Bool × Array Rat × Array Rat) := do
   let fixture := Mesh2D.Fixtures.triangles (α := Rat)
   let records ← if reversed then
     Mesh2D.decode? (0 < ·) fixture.volumes fixture.faces #[(0,0,-2),(0,-1,0),(1,1,2),(1,-2,0)]
@@ -44,12 +44,13 @@ private def triangleProbe (reversed : Bool) (dt : Rat) :
   let rates := cellRateSums (m := m) cells fun f => Scalar.abs (speed (m.area f))
   let cfl := m.cells.map fun c => decide (dt * rates.get (cells.slot c) ≤ m.measure c)
   let closureX := Mesh2D.scatter records (records.interior.map fun f => f.area.1) (records.boundary.map fun f => f.2.1)
-  return (step.1.toArray, rates.toArray, cfl, closureX.toArray)
+  let closureY := Mesh2D.scatter records (records.interior.map fun f => f.area.2) (records.boundary.map fun f => f.2.2)
+  return (step.1.toArray, rates.toArray, cfl, closureX.toArray, closureY.toArray)
 
 -- Controls (a) and (b) exercise the production indexed step and occurrence-counted cell rates.
-#guard triangleProbe false (1/8) == some (#[3/2, 63/16], #[8, 10], #[true, true], #[0, 0])
-#guard triangleProbe false (1/2) == some (#[0, 3/4], #[8, 10], #[false, false], #[0, 0])
-#guard triangleProbe true (1/8) == some (#[5/4, 1], #[8, 10], #[true, true], #[-2, 0])
+#guard triangleProbe false (1/8) == some (#[3/2, 63/16], #[8, 10], #[true, true], #[0, 0], #[0, 0])
+#guard triangleProbe false (1/2) == some (#[0, 3/4], #[8, 10], #[false, false], #[0, 0], #[0, 0])
+#guard triangleProbe true (1/8) == some (#[5/4, 1], #[8, 10], #[true, true], #[-2, 0], #[0, 0])
 
 private abbrev repeatedFaces : Mesh Rat where
   Cell := Unit
@@ -97,6 +98,8 @@ private def repeatProbe (dt : Rat) : Rat × Rat × Bool :=
   (step (), rate, decide (dt * rate ≤ repeatedFaces.measure ()))
 
 -- Control (f) compares a timestep that misses the repeated faces with its occurrence-counted limit.
+#guard (repeatedFaces.incidences ()).size == 2
+#guard decide ((1/2 : Rat) * (repeatedFaces.incidences ()).size ≤ repeatedFaces.measure ())
 #guard repeatProbe (1/2) == (-1/2, 6, false)
 #guard repeatProbe (1/6) == (1/2, 6, true)
 

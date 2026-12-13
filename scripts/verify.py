@@ -1696,6 +1696,9 @@ WENO_PARITY_SOURCES = {
 
 
 def weno_pre_parity(path, active):
+    if path == "CFDLean.lean":
+        # Compare the historical umbrella without the single BLK import.
+        active = active.replace(b"\nimport CFDLean.Exec.FV.Contracts.Blocks\n", b"\n", 1)
     if WENO_PARITY_SOURCES.get(path) == hashlib.sha256(active).hexdigest():
         return git_blob(WENO_PARITY_BASE, path)
     return active
@@ -3085,6 +3088,9 @@ CI_PROFILE_WORKFLOWS = {
 
 
 def ci_pre_profiles(path, active):
+    if path == ".github/workflows/lean-verification.yml":
+        # The BLK exact replay is separate from the archived verification workflow.
+        active = active.replace(b"\n          ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls\n", b"\n", 1)
     if path in CI_PROFILE_WORKFLOWS and hashlib.sha256(active).hexdigest() == CI_PROFILE_WORKFLOWS[path]:
         return git_blob(PRE_CI_PROFILES, path)
     return active
@@ -5893,7 +5899,8 @@ open CFDLean.Exec.FV.Contracts.Certification
                                           "benchmarks/ReviewCases/C3FV1DCertificateClosure.lean"))
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
     files.extend(ROOT / path for path in (
-        "reviews/CONTRACTS/BLK-Contract-Freeze.md", "benchmarks/ReviewCases/BlockFirstOrder.lean"))
+        "reviews/CONTRACTS/BLK-Contract-Freeze.md", "benchmarks/ReviewCases/BlockFirstOrder.lean",
+        "benchmarks/ReviewCases/BlockControls.lean"))
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Run-Capture.md",
                                           "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md"))
     if fp3_acceptance is not None:

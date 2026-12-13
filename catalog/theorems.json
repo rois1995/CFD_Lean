@@ -12916,6 +12916,19 @@
       ],
       "summary": "The four spatial block contracts and the local CFL in every cell preserve a convex invariant domain.",
       "source": "specifications/CONTRACTS-BLK-results.json BLK-FE"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.cellRateSums_eq_contrib",
+      "id": "BLK-FE",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The executable cell rate reduction uses the same oriented face occurrences as the first-order CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-FE"
     }
   ]
 }

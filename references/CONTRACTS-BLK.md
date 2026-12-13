@@ -13,8 +13,12 @@
 [PeriodicLine](../CFDLean/Exec/FV/Contracts/Blocks/Instances/PeriodicLine.lean) and
 [IndexedScatter](../CFDLean/Exec/FV/Contracts/Blocks/Instances/IndexedScatter.lean) relate the existing
 periodic gather and indexed face fold to the signed occurrence sum.
+The mesh contract depends only on the mesh. The cell index is an argument to the scatter and step
+theorems, and the same contribution set is used for any valid index of that mesh.
+`cellRateSums_eq_contrib` relates the executable rate reduction to the formal contribution sum.
 
 The [first-order replay](../benchmarks/ReviewCases/BlockFirstOrder.lean) uses exact rationals with the
 production indexed and generic kernels. It checks the accepted and rejected triangle timesteps,
 the reversed normal with a valid CFL, and the repeated-face counterexample.
 Run `lake build +ReviewCases.BlockFirstOrder` with the pinned toolchain.
+The extension PR will add the independent rational oracle for all seven controls.

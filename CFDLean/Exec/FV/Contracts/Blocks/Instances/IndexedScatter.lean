@@ -9,20 +9,21 @@ variable {α S : Type} {n ni nb : ℕ} [AddCommGroup S]
 
 theorem indexed_scatter_agrees (records : Mesh2D.Mesh α n ni nb)
     (topology : Indexed2D.Topology α n ni nb)
-    (model : Model α ((Indexed2D.mesh records topology).Area) S)
-    (zero : model.zero = 0) (add : model.add = (· + ·)) (sub : model.sub = (· - ·))
     (inside : Mesh2D.Values S ni) (outside : Mesh2D.Values S nb) (c : Fin n) :
     (Mesh2D.scatter records inside outside)[c] =
       ∑ k ∈ contrib (Indexed2D.mesh records topology) c,
         k.orient (Indexed2D.faceValues inside.get outside.get k.face) := by
   let m := Indexed2D.mesh records topology
   let indices := Indexed2D.cellIndex records topology
-  rw [← scatter_eq_signedSum model indices zero add sub]
+  simp only [Contribution.orient]
+  rw [← orderedIncidenceFold_eq_sum indices Neg.neg]
   symm
-  change (scatterSlots (m := m) model indices
-    (Indexed2D.faceValues inside.get outside.get)).toArray[c.val]'(by simp [m]) = _
+  change (m.orderedFaces.foldl (fun acc f =>
+    Internal.updateIncidentCells (· + ·) (fun old x => old + -x) indices acc f
+      (Indexed2D.faceValues inside.get outside.get f))
+    (Vector.replicate _ 0)).toArray[c.val]'(by simp [m]) = _
   apply getElem_congr_coll
-  simp only [scatterSlots, Internal.addFace, zero, add, sub]
+  simp only [← sub_eq_add_neg]
   exact Indexed2D.incidenceFold_eq records topology (· + ·) (· - ·) 0
     (fun f => inside[f]) (fun f => outside[f])
 

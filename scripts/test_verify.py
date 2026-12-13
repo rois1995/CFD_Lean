@@ -669,7 +669,9 @@ class CatalogTests(unittest.TestCase):
             {"combined": expected, "C3-uniform": c3_uniform}, verify.read_c3_uniform_archive_bindings())
         expected.update(c3_uniform)
         expected.update(periodic_rate)
-        self.assertEqual(verify.check_catalog(catalog, expected, rows), len(expected))
+        blk, recovered = verify.blk_catalog_bindings(rows)
+        expected.update(blk)
+        self.assertEqual(verify.check_catalog(catalog, expected, rows, recovered), len(expected))
         verify.check_catalog_readme(catalog, (root / verify.CATALOG_README).read_text(encoding="utf-8"),
                                     verify.load_catalog_renderer())
 

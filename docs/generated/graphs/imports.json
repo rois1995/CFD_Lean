@@ -582,6 +582,13 @@
       "path": "CFDLean/Exec/FV/Contracts/Blocks/Interfaces.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Burgers",
       "label": "CFDLean.Exec.FV.Contracts.Burgers",
       "module": "CFDLean.Exec.FV.Contracts.Burgers",
@@ -2906,6 +2913,13 @@
       "path": "benchmarks/FV2DIndexedCaseReplay.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.BlockControls",
+      "label": "benchmarks.ReviewCases.BlockControls",
+      "module": "benchmarks.ReviewCases.BlockControls",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/BlockControls.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.BlockFirstOrder",
       "label": "benchmarks.ReviewCases.BlockFirstOrder",
       "module": "benchmarks.ReviewCases.BlockFirstOrder",
@@ -4176,6 +4190,13 @@
     },
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "target": "CFDLean.Exec.FV.CellRates",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.Interfaces",
       "kind": "import",
       "source_layer": "Exec",
@@ -4226,6 +4247,27 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.Interfaces",
       "target": "CFDLean.Exec.FV.Tableau",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -9076,21 +9118,7 @@
     },
     {
       "source": "CFDLean",
-      "target": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
-      "kind": "import",
-      "source_layer": "Library",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean",
-      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
-      "kind": "import",
-      "source_layer": "Library",
-      "target_layer": "Exec"
-    },
-    {
-      "source": "CFDLean",
-      "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks",
       "kind": "import",
       "source_layer": "Library",
       "target_layer": "Exec"

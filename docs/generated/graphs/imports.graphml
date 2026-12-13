@@ -506,6 +506,12 @@
       <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks.Interfaces</data>
       <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks/Interfaces.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.Contracts.Blocks">
+      <data key="node_label">CFDLean.Exec.FV.Contracts.Blocks</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.Contracts.Blocks</data>
+      <data key="node_path">CFDLean/Exec/FV/Contracts/Blocks.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.Contracts.Burgers">
       <data key="node_label">CFDLean.Exec.FV.Contracts.Burgers</data>
       <data key="node_layer">Exec</data>
@@ -2498,6 +2504,12 @@
       <data key="node_module">benchmarks.FV2DIndexedCaseReplay</data>
       <data key="node_path">benchmarks/FV2DIndexedCaseReplay.lean</data>
     </node>
+    <node id="benchmarks.ReviewCases.BlockControls">
+      <data key="node_label">benchmarks.ReviewCases.BlockControls</data>
+      <data key="node_layer">Benchmarks</data>
+      <data key="node_module">benchmarks.ReviewCases.BlockControls</data>
+      <data key="node_path">benchmarks/ReviewCases/BlockControls.lean</data>
+    </node>
     <node id="benchmarks.ReviewCases.BlockFirstOrder">
       <data key="node_label">benchmarks.ReviewCases.BlockFirstOrder</data>
       <data key="node_layer">Benchmarks</data>
@@ -3442,6 +3454,11 @@
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" target="CFDLean.Exec.FV.CellRates">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" target="CFDLean.Exec.FV.Contracts.Blocks.Interfaces">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
@@ -3478,6 +3495,21 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.Contracts.Blocks.Interfaces" target="CFDLean.Exec.FV.Tableau">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.Contracts.Blocks" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -6942,17 +6974,7 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
-    <edge source="CFDLean" target="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Library</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="CFDLean" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter">
-      <data key="edge_kind">import</data>
-      <data key="edge_source_layer">Library</data>
-      <data key="edge_target_layer">Exec</data>
-    </edge>
-    <edge source="CFDLean" target="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine">
+    <edge source="CFDLean" target="CFDLean.Exec.FV.Contracts.Blocks">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
