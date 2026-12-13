@@ -96,6 +96,18 @@ class CaseRunTests(unittest.TestCase):
         self.assertFalse(directory.exists(), "an invalid case must not create the output directory")
         return result
 
+    def test_uniform_barth_jespersen_manifest(self):
+        spatial = {"reconstruction": "muscl", "limiter": "barth-jespersen"}
+        for case in (burgers_case(scheme=spatial), euler_case(scheme=spatial)):
+            name = case["model"]["name"]
+            with self.subTest(model=name):
+                _, manifest, _ = self.run_case(case, name=name)
+                self.assertEqual(manifest["limiter"], "barth-jespersen")
+                self.assertEqual(manifest["parameters"]["limiter"], "barth-jespersen")
+                self.assertEqual(manifest["exact_real_refinement"], [])
+        self.assert_rejected("certificate requests for this uniform slope use mc", "--e1-budget", "1/1",
+                             case=burgers_case(scheme=spatial))
+
     # ---------------------------------------------------------------------------------------------------------------
     def test_cli_conflicts(self):
         case = self.write(burgers_case())

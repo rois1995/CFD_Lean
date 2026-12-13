@@ -566,9 +566,9 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 11305,
+    "roots": 11310,
     "unsafe_reached": [],
-    "visited": 75111
+    "visited": 75116
   },
   "source_modules": {
     "CFDLean": {
@@ -1037,7 +1037,7 @@
     },
     "CFDLean.Exec.FV.Periodic2DCompatibility": {
       "path": "CFDLean/Exec/FV/Periodic2DCompatibility.lean",
-      "sha256": "79ac9ddf299b8576619cc0e09cc3ee54e49faf30616b41e3661632fcf7241ac1"
+      "sha256": "f4735ce2587c47a3c53e242bf54a2535d145301253fb5f22f8b839bf25eb4c7e"
     },
     "CFDLean.Exec.FV.Periodic2DRates": {
       "path": "CFDLean/Exec/FV/Periodic2DRates.lean",
@@ -1057,7 +1057,7 @@
     },
     "CFDLean.Exec.FV.Reconstruction2D": {
       "path": "CFDLean/Exec/FV/Reconstruction2D.lean",
-      "sha256": "8480c2de13ccf72706198f9293ba163aba0d19af42d719161fb13774ad400f1e"
+      "sha256": "8937c3053d726716a189c0e0ab59fbe0424e7f8adfec06a1b7d8df3bfb9806d4"
     },
     "CFDLean.Exec.FV.SSPRK3Slots": {
       "path": "CFDLean/Exec/FV/SSPRK3Slots.lean",
@@ -108240,36 +108240,14 @@
         "Quot.sound"
       ],
       "direct": [
-        "CFDLean.Exec.FV.Mesh.BoundaryTag",
         "CFDLean.Exec.Scalar",
-        "CFDLean.Exec.FV.Indexed2D.mesh",
-        "CFDLean.Exec.Scalar.toAdd",
-        "CFDLean.Exec.Scalar.toMul",
-        "CFDLean.Exec.Scalar.two",
-        "CFDLean.Exec.FV.facePair",
-        "CFDLean.Exec.FV.Periodic2D.burgersRadius.match_1",
-        "CFDLean.Exec.FV.Indexed2D.cellIndex",
-        "CFDLean.Exec.FV.Indexed2D.incidenceIndex",
         "CFDLean.Exec.FV.Indexed2D.Topology",
-        "CFDLean.Exec.FV.Mesh.Incidence",
         "CFDLean.Exec.Mesh2D.Periodic.SeamData",
-        "CFDLean.Exec.FV.LiftedTraces",
-        "CFDLean.Exec.FV.Reconstruction2D.stencilCells",
-        "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
-        "CFDLean.Exec.Scalar.toDiv",
-        "CFDLean.Exec.FV.cellRateMaximum",
-        "CFDLean.Exec.FV.Mesh",
-        "CFDLean.Exec.FV.Mesh.Face",
-        "CFDLean.Exec.FV.Periodic2D.burgersModel",
+        "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith",
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
-        "CFDLean.Exec.FV.liftCells",
         "CFDLean.Exec.FV.Reconstruction2D.reconstruct",
-        "CFDLean.Exec.FV.LiftedTraces.use",
-        "CFDLean.Exec.Mesh2D.Values",
-        "CFDLean.Exec.Scalar.toZero",
-        "CFDLean.Exec.FV.scalarComponents",
-        "CFDLean.Exec.FV.CellIndex"
+        "CFDLean.Exec.Mesh2D.Values"
       ],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
@@ -108312,67 +108290,145 @@
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.burgersRadius._redArg._closed_0": {
+    "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.BoundaryTag",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.FV.facePair",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.FV.Indexed2D.cellIndex",
+        "CFDLean.Exec.FV.Indexed2D.incidenceIndex",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.Mesh2D.Periodic.SeamData",
+        "CFDLean.Exec.FV.LiftedTraces",
+        "CFDLean.Exec.FV.Reconstruction2D.stencilCells",
+        "CFDLean.Exec.Mesh2D.PeriodicBurgers.faceRate",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.FV.cellRateMaximum",
+        "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith.match_1",
+        "CFDLean.Exec.FV.Mesh",
+        "CFDLean.Exec.FV.Mesh.Face",
+        "CFDLean.Exec.FV.Periodic2D.burgersModel",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.liftCells",
+        "CFDLean.Exec.FV.LiftedTraces.use",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Scalar.toZero",
+        "CFDLean.Exec.FV.scalarComponents",
+        "CFDLean.Exec.FV.CellIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    {N : \u2115} \u2192\n      (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) \u2192\n        (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0) \u2192\n          CFDLean.Exec.Mesh2D.Periodic.SeamData \u03b1 N \u2192\n            [inst : LT \u03b1] \u2192\n              [DecidableLT \u03b1] \u2192\n                (\u03b1 \u2192 Bool) \u2192\n                  CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Indexed2D.mesh grid topology) \u2192\n                    \u03b1 \u2192 CFDLean.Exec.Mesh2D.Values \u03b1 (N * N) \u2192 Except \u2115 (\u03b1 \u00d7 \u2115)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius._redArg._closed_0",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.burgersRadius._redArg._closed_1": {
+    "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius._redArg._closed_1",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.burgersRadius._redArg._lam_0": {
+    "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg._boxed": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius._redArg._lam_0",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg._boxed",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.burgersRadius._redArg._lam_3": {
+    "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg._closed_0": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius._redArg._lam_3",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg._closed_0",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.burgersRadius._redArg._lam_3._boxed": {
+    "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg._closed_1": {
       "axioms": [],
       "direct": [],
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius._redArg._lam_3._boxed",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg._closed_1",
       "raw_type": null,
       "root": false,
       "type": null,
       "unsafe": null
     },
-    "CFDLean.Exec.FV.Periodic2D.burgersRadius.match_1": {
+    "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg._lam_3._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith._redArg._lam_3._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith.match_1": {
       "axioms": [],
       "direct": [],
       "kind": "definition",
       "module": "CFDLean.Exec.FV.Periodic2DCompatibility",
-      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadius.match_1",
+      "name": "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith.match_1",
       "raw_type": null,
       "root": true,
       "type": "{\u03b1 : Type} \u2192 (motive : \u03b1 \u00d7 \u2115 \u2192 Sort u_1) \u2192 (x : \u03b1 \u00d7 \u2115) \u2192 ((rate : \u03b1) \u2192 (slot : \u2115) \u2192 motive (rate, slot)) \u2192 motive x",
@@ -108396,7 +108452,6 @@
         "CFDLean.Exec.Scalar.two",
         "CFDLean.Exec.FV.facePair",
         "CFDLean.Exec.FV.Fixed2D.Trace",
-        "CFDLean.Exec.FV.Periodic2D.burgersRadius.match_1",
         "CFDLean.Exec.FV.Mesh.orderedFaces",
         "CFDLean.Exec.FV.Indexed2D.cellIndex",
         "CFDLean.Exec.FV.Mesh.area",
@@ -108410,6 +108465,7 @@
         "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Mode",
         "CFDLean.Exec.Scalar.toDiv",
         "CFDLean.Exec.FV.cellRateMaximum",
+        "CFDLean.Exec.FV.Periodic2D.burgersRadiusWith.match_1",
         "CFDLean.Exec.FV.Periodic2D.burgersRadius_eq_cellRates._proof_4",
         "CFDLean.Exec.FV.Mesh",
         "CFDLean.Exec.FV.Mesh.Face",
@@ -109681,6 +109737,124 @@
       "root": false,
       "type": null,
       "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.directional": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Mesh.Cell",
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.two",
+        "CFDLean.Exec.FV.ScalarReconstruction",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.FV.Reconstruction2D.directional.match_1",
+        "CFDLean.Exec.ScalarSign",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.Exec.FV.CellField",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid",
+        "CFDLean.Exec.FV.Reconstruction2D.directional.match_3",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.Exec.Limiter",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "CFDLean.Exec.FV.Reconstruction2D.directional._proof_1",
+        "CFDLean.Exec.limiterSlope",
+        "CFDLean.PeriodicMesh2D.faceIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.directional",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    [inst : CFDLean.Exec.Scalar \u03b1] \u2192\n      [CFDLean.Exec.ScalarSign \u03b1] \u2192\n        (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) \u2192\n          (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0) \u2192\n            CFDLean.Exec.Limiter \u2192 CFDLean.Exec.FV.ScalarReconstruction (CFDLean.Exec.FV.Indexed2D.mesh grid topology)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.directional._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.directional._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.directional._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.directional._proof_1",
+      "raw_type": "NeZero (HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "NeZero (1 + 1)",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.directional._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.directional._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.directional._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.directional._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.directional.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.directional.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{N : \u2115} \u2192\n  (motive : CFDLean.PeriodicMesh2D.Cell N \u2192 Sort u_1) \u2192\n    (x : CFDLean.PeriodicMesh2D.Cell N) \u2192 ((row column : Fin N) \u2192 motive (row, column)) \u2192 motive x",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.Reconstruction2D.directional.match_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Indexed2D.mesh",
+        "CFDLean.Exec.FV.Indexed2D.Topology",
+        "CFDLean.Exec.FV.Mesh.Incidence",
+        "CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.Reconstruction2D",
+      "name": "CFDLean.Exec.FV.Reconstruction2D.directional.match_3",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  {N : \u2115} \u2192\n    (grid : CFDLean.Exec.Mesh2D.PeriodicMUSCL.Grid \u03b1 N) \u2192\n      (topology : CFDLean.Exec.FV.Indexed2D.Topology \u03b1 (N * N) (2 * (N * N)) 0) \u2192\n        (motive : (CFDLean.Exec.FV.Indexed2D.mesh grid topology).Incidence \u2192 Sort u_1) \u2192\n          (incidence : (CFDLean.Exec.FV.Indexed2D.mesh grid topology).Incidence) \u2192\n            ((boundary : Fin 0) \u2192 motive (Sum.inr boundary)) \u2192\n              ((face : Fin (2 * (N * N))) \u2192 (side : Bool) \u2192 motive (Sum.inl (face, side))) \u2192 motive incidence",
+      "unsafe": false
     },
     "CFDLean.Exec.FV.Reconstruction2D.rawGradient": {
       "axioms": [

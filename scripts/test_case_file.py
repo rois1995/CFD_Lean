@@ -796,6 +796,16 @@ class PlanarSchemaTests(unittest.TestCase):
         code, err = run(case)
         self.assertEqual(code, 1)
         self.assertIn("$.scheme.limiter: Barth–Jespersen requires uniform 1D grading", err)
+        case = burgers() | {"model": {"name": "advection", "velocity": 1},
+                            "scheme": {"reconstruction": "muscl", "limiter": "barth-jespersen"}}
+        code, err = run(case)
+        self.assertEqual(code, 1)
+        self.assertIn("$.scheme.limiter: Barth–Jespersen is available for Burgers and Euler", err)
+        case = json.loads((ROOT / "cases/burgers2d-sine-sheared-bj.json").read_text())
+        case["scheme"]["limiter"] = "minmod"
+        code, err = run(case)
+        self.assertEqual(code, 1)
+        self.assertIn("$.mesh.shear: directional limiters require a Cartesian mesh", err)
         code, err = run(burgers() | {"mesh": self.case["mesh"]})
         self.assertEqual(code, 1)
         self.assertIn("$.mesh.kind", err)

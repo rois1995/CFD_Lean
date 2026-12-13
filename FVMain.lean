@@ -323,6 +323,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     | .muscl l => ("muscl", some (limiterName l), none)
     | .wenoJS5 e => ("weno-js5", none, some e)
   let limiterLabel := setup.limiterLabel.or limiter
+  let claims := if setup.limiterLabel.isSome then [] else refinementIds model r options.integrator mesh
   let rows := Array.map row
   let modelName := match model with
     | .burgers => "burgers"
@@ -339,13 +340,13 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
       return (revision, ← sha256 #["--zero", "--", executable.toString])
     FV.Contracts.Certification.collectGuarantees path request w.size plan.count options.cfl options.cflMax initial row provenance
   let target := options.schedule.target.elim Json.null RunOutput.number
-  let writer ← output1d output args modelName setup.flux spatial (integratorName options.integrator) limiter
+  let writer ← output1d output args modelName setup.flux spatial (integratorName options.integrator) limiterLabel
     w xs setup.meshKind columns (rows initial) options.cfl options.schedule.name
     (setup.modelParameters ++ [("cfl", RunOutput.number options.cfl),
       ("cfl_max", RunOutput.number options.cflMax), ("final_time", target), ("steps_planned", toJson plan.count),
       ("reconstruction", toJson spatial), ("limiter", toJson limiterLabel),
       ("weno_epsilon", epsilon.elim Json.null RunOutput.number)])
-    ([("exact_real_refinement", toJson (refinementIds model r options.integrator mesh))] ++ setup.extra)
+    ([("exact_real_refinement", toJson claims)] ++ setup.extra)
   if let some writer := writer then
     writer.sample 0 0 0 (rows initial) (some options.cfl) none
     writer.diagnostics.flush
@@ -554,6 +555,10 @@ private def caseMain (rawArgs args : List String) (output : Option RunOutput.Opt
   let c ← match CaseFile.decode text with
     | .ok c => pure c
     | .error e => return ← invalid e
+  if let .muscl "barth-jespersen" := c.scheme then
+    let budget := output.any (fun o => o.e1Budget.isSome || o.e1sBudget.isSome || o.interval.isSome || o.eulerInterval.isSome)
+    if request.isSome || budget then
+      return ← invalid "$.scheme.limiter: certificate requests for this uniform slope use mc"
   if let (.widths values, some k) := (c.grading, cells) then
     if k != values.size then
       return ← invalid s!"--cells {k} conflicts with $.mesh.grading.values ({values.size} widths)"

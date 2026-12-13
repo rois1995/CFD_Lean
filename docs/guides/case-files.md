@@ -214,6 +214,7 @@ A missing limiter selects unlimited MUSCL. The limiter names map to the Lean con
 `.mc`, `.superbee`, `.vanLeer` and `.vanAlbada`. A uniform cell has symmetric face offsets. Bounding both
 centred traces by the three neighbouring means yields the MC slope in one dimension. The
 `barth-jespersen` setting uses that same implementation and records the selected name in the run.
+Requests for the existing certificates use the canonical `mc` setting and its established scope.
 
 ### Burgers example
 
@@ -336,15 +337,17 @@ cell rate sets the timestep scale. Output includes density, both momenta and tot
 Periodic boundary transfer is zero. Runtime admissibility checks and numerical conservation controls
 cover this execution path.
 
-For a directional limiter the backward and forward differences come from adjacent averages along
-the face normal. The shared limiter supplies one slope for the pair of faces in that direction.
+The directional limiter uses the generated row-major periodic cells and the east and north face families.
+Its backward and forward differences come from adjacent averages along the face normal. The shared limiter
+supplies one slope for the pair of faces in that direction.
 Barth–Jespersen in two dimensions scales a cell gradient using the bounds at its four faces.
 Euler checks the reconstructed conservative states. If any face trace is inadmissible, all traces
 from that cell use its average for that stage. The flux and CFL reduction consume the same traces.
 
 The affine map sends the logical point `(ξ, η)` to `(ξ + s*η, η)`. Expressions use physical `x` and `y`,
 and exact solutions may use `t`. Write `x - s*y` to recover the logical first coordinate from a case constant
-`s`. The benchmark files keep this constant equal to the mesh shear. Sheared cases retain unlimited
+`s`. The benchmark files keep this constant equal to the mesh shear. Periodic 2D cases reject 1D grading.
+Sheared cases retain unlimited
 MUSCL and Barth–Jespersen where supported. The directional limiters require a Cartesian grid.
 The generated geometry and logical wave speed must be finite. The Burgers study cases use
 `1 + sin(2*pi*(x - s*y + y))/4` with `s` equal to `mesh.shear`, as checked by the native regression.
