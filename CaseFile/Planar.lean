@@ -156,9 +156,10 @@ structure Resolved (n : Nat) where
 def spacing (n : Nat) : Float := 1 / n.toFloat
 variable {n : Nat}
 
-private def sampleField {S : Type} (path : String) (c : Case) (grid : Periodic.Generated Float n)
+private def sampleField {S : Type} (c : Case) (grid : Periodic.Generated Float n)
     (sampling : Sampling) (zero : S) (add : S → S → S) (scale : Float → S → S)
-    (checked : Nat → Float → Float → D S) (valid : S → Bool) : D (Array S) := do
+    (checked : Nat → Float → Float → D S) (valid : S → Bool) (averageError : Nat → String) :
+    D (Array S) := do
   let q := spacing n
   let (split, points) := match sampling with
     | .center => (1, 0)
@@ -185,7 +186,7 @@ private def sampleField {S : Type} (path : String) (c : Case) (grid : Periodic.G
         for (xi, wx) in xs[i % n]! do
           let u ← checked i (xi + c.shear * y) y
           sum := add sum (scale (wx * wy) u)
-      unless valid sum do throw s!"{path}: invalid average in cell {i}"
+      unless valid sum do throw (averageError i)
       result := result.push sum
   return result
 
@@ -199,8 +200,8 @@ private def sample (path : String) (c : Case) (grid : Periodic.Generated Float n
     return value
   match c.model, condition.fields with
   | .advection _, .scalar u | .burgers, .scalar u =>
-    return .scalar (← sampleField (path ++ ".u") c grid condition.sampling 0 (· + ·) (· * ·)
-      (evaluate u "u") Float.isFinite)
+    return .scalar (← sampleField c grid condition.sampling 0 (· + ·) (· * ·)
+      (evaluate u "u") Float.isFinite (fun i => s!"{path}.u: non-finite average in cell {i}"))
   | .euler gamma, .euler rho vx vy p =>
     let checked (i : Nat) (x y : Float) : D (Euler.State Float) := do
       let r ← evaluate rho "density" i x y
@@ -214,8 +215,9 @@ private def sample (path : String) (c : Case) (grid : Periodic.Generated Float n
       let q := Euler.state r mx my (pressure / (gamma - 1) + (mx * u + my * v) / 2)
       unless eulerAdmissible gamma q do throw s!"{path}: inadmissible conserved state in cell {i}"
       return q
-    return .euler (← sampleField path c grid condition.sampling (fun _ => 0)
-      (fun a b k => a k + b k) (fun w a k => w * a k) checked (eulerAdmissible gamma))
+    return .euler (← sampleField c grid condition.sampling (fun _ => 0)
+      (fun a b k => a k + b k) (fun w a k => w * a k) checked (eulerAdmissible gamma)
+      (fun i => s!"{path}: inadmissible averaged state in cell {i}"))
   | _, _ => throw s!"{path}: fields do not match the model"
 
 def resolve (c : Case) {n : Nat} (h : 2 ≤ n) : D (Resolved n) := do
@@ -255,9 +257,9 @@ def reference (c : Case) (r : Resolved n) (time : Option Float) : D (Option Samp
 def wordsHash (words : Array String) : String :=
   Sha256.hash (Lean.toJson words).compress.toUTF8
 
-private def Sampled.words (values : Sampled) : Array String :=
-  let rows := values.rows
-  (List.range values.components.length).toArray.flatMap fun i => rows.map fun row => word row[i]!
+private def Sampled.words : Sampled → Array String
+  | .scalar values => values.map word
+  | .euler values => (Array.ofFn fun i : Fin 4 => values.map (fun q => word (q i))).flatten
 
 def samplingJson (sampling : Sampling) : Json :=
   let rule := match sampling with

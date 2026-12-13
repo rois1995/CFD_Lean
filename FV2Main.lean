@@ -121,9 +121,9 @@ private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time
     Fin.foldl c.records.cells.size (fun acc i =>
       model.add acc (model.scale records.volume[i] state[i.val]!)) model.zero
   let boundaryRate := fun (state : Array (Euler.State Float)) =>
-    let u := field state
     records.boundary.toArray.foldl (fun acc (i, area) =>
-      model.add acc (flux area u[i] u[i])) model.zero
+      let u := state[i.val]!
+      model.add acc (flux area u u)) model.zero
   let writer ← output.mapM fun opts => do
     let cells := c.records.cells.map fun cell =>
       { x := cell.center.1, y := cell.center.2, measure := cell.volume, vertices := cell.vertices.toList }
