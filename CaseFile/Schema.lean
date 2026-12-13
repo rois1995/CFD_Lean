@@ -92,7 +92,7 @@ def Sampling.pointsPerCell : Sampling → Nat
   | .gauss n => n
   | .composite m n => m * n
 
-def limiters : List String := ["none", "minmod", "mc", "superbee", "vanleer", "vanalbada"]
+def limiters : List String := ["none", "minmod", "mc", "superbee", "vanleer", "vanalbada", "barth-jespersen"]
 def integrators : List String := ["fe", "ssprk2", "ssprk3"]
 
 /-! ## Decoding helpers -/
@@ -321,6 +321,12 @@ def decode (text : String) : D Case := do
   let initial ← decodeCondition (o.at "initial_condition") model (.initial names) (← o.req "initial_condition")
   let exact ← (o.get? "exact_solution").mapM (decodeCondition (o.at "exact_solution") model (.exact names))
   let scheme ← decodeScheme (← o.req "scheme")
+  if let .muscl "barth-jespersen" := scheme then
+    match grading with
+    | .uniform => pure ()
+    | _ => throw "$.scheme.limiter: Barth–Jespersen requires uniform 1D grading"
+    if let .advection _ := model then
+      throw "$.scheme.limiter: Barth–Jespersen is available for Burgers and Euler in 1D"
   let time ← decodeTime (← o.req "time")
   let snapshotEvery ← match o.get? "output" with
     | none => pure none

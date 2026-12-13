@@ -1644,7 +1644,27 @@ PERIODIC_EULER_SOURCES = {
     "FV2Main.lean": "2573772aac8f49d1ef2db2b00db8a6944c29c5bf4a390073acd70760246e52bf",
 }
 
+MUSCL_PARITY_BASE = "914ec2412718b1c8aaa292ec50eb3026ea0d5db6"
+MUSCL_PARITY_SOURCES = {
+    "CFDLean/Exec/FV/Periodic2DCompatibility.lean": "f4735ce2587c47a3c53e242bf54a2535d145301253fb5f22f8b839bf25eb4c7e",
+    "CFDLean/Exec/FV/Reconstruction2D.lean": "8937c3053d726716a189c0e0ab59fbe0424e7f8adfec06a1b7d8df3bfb9806d4",
+    "CaseFile/Planar.lean": "618bc9bba2ee7916c020148b34d2f403c687e9e99527407f3ed503e212372ff0",
+    "CaseFile/Schema.lean": "b5aeb679fc0e780ab2396aecefcfff61fa361d09abe09fea807b5bebc60fa748",
+    "FV2Burgers.lean": "c5aa016d0eabb63e5495eb5243e24fe7da1b5005a2df497a92e3e275802eb5a6",
+    "FV2Main.lean": "3ed77c3b0f4f6532429c3d07f7fe7b7ce478c3ecb749e62ee58ce19cec179f19",
+    "FVMain.lean": "058169ffdfd838ae0a2c922d5b7f3c3c2239c6ac0958d1bc033d48fe6733340a",
+}
+
+
+def muscl_pre_parity(path, active):
+    # Native CI still exercises the live drivers. Historical contracts keep their exact source bindings.
+    if MUSCL_PARITY_SOURCES.get(path) == hashlib.sha256(active).hexdigest():
+        return git_blob(MUSCL_PARITY_BASE, path)
+    return active
+
+
 def indexed_euler_pre_time_control(path, active):
+    active = muscl_pre_parity(path, active)
     if PERIODIC_EULER_SOURCES.get(path) == hashlib.sha256(active).hexdigest():
         active = git_blob(PERIODIC_EULER_BASE, path)
     # Reuse the accepted driver and decoder for historical source bindings. The
@@ -3127,6 +3147,7 @@ C3_BURGERS_RESTART_TABLEAU_SOURCES = {
 
 
 def c3_burgers_pre_crosswalk(path, active):
+    active = muscl_pre_parity(path, active)
     active = c3_pre_autonomous_split(path, active)
     digest = hashlib.sha256(active).hexdigest()
     if path == "CFDLean/Exec/FV/SpatialCompatibility.lean" and digest == C3_BURGERS_UNIT_MODEL_SHA256:
@@ -4872,7 +4893,7 @@ def check_fp3_run_candidate():
         if hashlib.sha256(historical_source).hexdigest() != digest:
             raise ValueError(f"FP3-RUN source differs from its candidate binding: {path}")
     for path in FP3_RUN_CAPTURE_SOURCES:
-        if read_source(path) != git_blob(FP3_RUN_CAPTURE_BASE, path):
+        if muscl_pre_parity(path, read_source(path)) != git_blob(FP3_RUN_CAPTURE_BASE, path):
             raise ValueError(f"FP3-RUN source differs from the native capture data flow: {path}")
     if ledger["qualification"]["scientific_revision"] != FP3_RUN_SCIENTIFIC_REVISION:
         raise ValueError("FP3-RUN runtime and qualification ledger name different scientific revisions")

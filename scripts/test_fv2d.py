@@ -352,7 +352,7 @@ class PeriodicDriver(unittest.TestCase):
         variants = [
             ("model", "gamma", 1, "$.model.gamma"),
             ("mesh", "shear", .1, "$.mesh.shear"),
-            ("scheme", "reconstruction", "muscl", "$.scheme.reconstruction"),
+            ("scheme", "reconstruction", "weno-js5", "$.scheme.reconstruction"),
             ("initial_condition", "velocity", ["1"], "$.initial_condition.velocity"),
             ("initial_condition", "density", "-1", "$.initial_condition.density"),
             ("exact_solution", "pressure", "-1", "$.exact_solution.pressure"),
@@ -363,6 +363,81 @@ class PeriodicDriver(unittest.TestCase):
             path, process = self.solve(case, name=f"invalid-euler-{index}", code=1)
             self.assertIn(diagnostic, process.stderr)
             self.assertFalse(path.exists())
+
+    def test_periodic_muscl_selector_matrix(self):
+        limiters = ("none", "minmod", "mc", "superbee", "vanleer", "vanalbada", "barth-jespersen")
+        for model, filename in (("burgers", "burgers2d-sine-bj.json"), ("euler", "euler2d-density-wave.json")):
+            case = json.loads((CASES / filename).read_text())
+            for limiter in limiters:
+                for integrator in ("fe", "ssprk2", "ssprk3"):
+                    with self.subTest(model=model, limiter=limiter, integrator=integrator):
+                        case["scheme"] = {"reconstruction": "muscl", "limiter": limiter}
+                        case["time"] = {"integrator": integrator, "policy": "fixed", "steps": 2, "cfl": .12}
+                        path, _ = self.solve(case, "--cells", "6", name=f"{model}-{limiter}-{integrator}")
+                        run = Run(path)
+                        manifest = run.manifest
+                        self.assertEqual((manifest["model"], manifest["reconstruction"], manifest["limiter"]),
+                                         (model, "muscl", limiter))
+                        self.assertEqual(manifest["time_integrator"], "forward-euler" if integrator == "fe" else integrator)
+                        self.assertEqual(manifest["steps"], 2)
+                        for row in run.history[1:]:
+                            for component in run.components:
+                                self.assertAlmostEqual(float(row["drift_" + component]), 0, delta=2e-13)
+                        observable = "u" if model == "burgers" else "density"
+                        initial = run.values(run.snapshot(0), observable)
+                        final = run.values(run.at_time(), observable)
+                        self.assertGreater(max(abs(initial[i] - final[i]) for i in initial), 1e-5)
+                        if model == "euler":
+                            self.assertTrue(all(p > 0 for p in run.values(run.at_time(), "pressure").values()))
+                        if model == "euler" or limiter not in ("none", "barth-jespersen"):
+                            self.assertEqual(manifest["exact_real_refinement"], [])
+
+    def test_cartesian_directional_muscl_face_pairs(self):
+        n = 5
+        case = json.loads((CASES / "burgers2d-sine-bj.json").read_text())
+        case["initial_condition"]["u"] = "1 + 0.21*sin(2*pi*x) + 0.1*cos(2*pi*(x+y))"
+        case["time"] = {"integrator": "fe", "policy": "fixed", "final_time": .015, "cfl": .3}
+
+        def slope(limiter, a, b):
+            if a * b <= 0:
+                return 0
+            if limiter == "vanleer":
+                return 2 * a * b / (a + b)
+            if limiter == "vanalbada":
+                return a * b * (a + b) / (a * a + b * b)
+            aa, bb = abs(a), abs(b)
+            magnitude = {
+                "minmod": min(aa, bb),
+                "mc": min(2 * aa, 2 * bb, (aa + bb) / 2),
+                "superbee": max(min(2 * aa, bb), min(aa, 2 * bb)),
+            }[limiter]
+            return math.copysign(magnitude, a)
+
+        for limiter in ("minmod", "mc", "superbee", "vanleer", "vanalbada"):
+            with self.subTest(limiter=limiter):
+                case["scheme"] = {"reconstruction": "muscl", "limiter": limiter}
+                path, _ = self.solve(case, "--cells", str(n), name=f"traces-{limiter}")
+                run = Run(path)
+                self.assertEqual(run.manifest["steps"], 1)
+                old = run.values(run.snapshot(0), "u")
+
+                def value(x, y):
+                    return old[(y % n) * n + x % n]
+
+                def traces(x, y, dx, dy):
+                    center = value(x, y)
+                    inc = slope(limiter, center - value(x - dx, y - dy), value(x + dx, y + dy) - center) / 2
+                    return center - inc, center + inc
+
+                def flux(x, y, dx, dy):
+                    left = traces(x, y, dx, dy)[1]
+                    right = traces(x + dx, y + dy, dx, dy)[0]
+                    return (left * left + right * right) / 4 - max(abs(left), abs(right)) * (right - left) / 2
+
+                for i, current in run.values(run.at_time(), "u").items():
+                    y, x = divmod(i, n)
+                    residual = flux(x, y, 1, 0) - flux(x - 1, y, 1, 0) + flux(x, y, 0, 1) - flux(x, y - 1, 0, 1)
+                    self.assertAlmostEqual(current, old[i] - .015 * n * residual, delta=5e-14)
 
     def test_first_order_periodic_step(self):
         case = benchmark()

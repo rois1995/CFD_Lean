@@ -190,7 +190,7 @@ value of a duplicated key.
 | `initial_condition` | yes | `sampling` and the model fields |
 | `exact_solution` | no | `sampling` and the model fields; expressions may use `t` |
 | `scheme.reconstruction` | yes | `first-order`, `muscl` or `weno-js5` |
-| `scheme.limiter` | with `muscl` only, optional, default `none` (unlimited) | `none`, `minmod`, `mc`, `superbee`, `vanleer`, `vanalbada` |
+| `scheme.limiter` | with `muscl` only, optional, default `none` (unlimited) | `none`, `minmod`, `mc`, `superbee`, `vanleer`, `vanalbada`. Uniform Burgers and Euler also accept `barth-jespersen`. |
 | `scheme.weno_epsilon` | with `weno-js5` only | finite, > 0, default `1e-6` |
 | `time.integrator` | yes | `fe`, `ssprk2` or `ssprk3` |
 | `time.cfl` | yes | Finite positive planning CFL |
@@ -211,7 +211,9 @@ positive final time, the run takes one step and its exact reference preserves th
 step count requires a nonzero initial speed. The [periodic sine case](../../cases/advection-sine.json) includes a translated exact solution.
 
 A missing limiter selects unlimited MUSCL. The limiter names map to the Lean constructors `.none`, `.minmod`,
-`.mc`, `.superbee`, `.vanLeer` and `.vanAlbada`.
+`.mc`, `.superbee`, `.vanLeer` and `.vanAlbada`. A uniform cell has symmetric face offsets. Bounding both
+centred traces by the three neighbouring means yields the MC slope in one dimension. The
+`barth-jespersen` setting uses that same implementation and records the selected name in the run.
 
 ### Burgers example
 
@@ -321,22 +323,29 @@ lake build fv2d caseCheck
 | `model` | `{"name":"advection","velocity":[ax,ay]}` with finite components, `{"name":"burgers"}` with flux direction `(1,1)`, or `{"name":"euler","gamma":1.4}` with `gamma > 1`. |
 | `mesh` | `{"kind":"periodic-2d","cells":N,"shear":s}`. `N ≥ 2` is the count in each direction and `s` defaults to 0. Euler requires `s = 0`. |
 | `initial_condition`, `exact_solution` | The initial condition is required and the exact solution is optional. Each has `sampling`. Scalar models use an expression `u`. Euler uses primitive expressions `density`, `velocity` as `[vx, vy]`, and `pressure`. |
-| `scheme.reconstruction` | `first-order` for all three models. Advection and Burgers also support `muscl`. |
-| `scheme.limiter` | With MUSCL, `none` (default) or `barth-jespersen`. |
+| `scheme.reconstruction` | `first-order` or `muscl` for all three models. |
+| `scheme.limiter` | With MUSCL, `none` (default) or `barth-jespersen`. Cartesian Burgers and Euler also accept `minmod`, `mc`, `superbee`, `vanleer` and `vanalbada`. |
 | `time`, `output` | The same time keys, policies, stop rules and snapshot cadence as in version 1. |
 
 Euler checks each sampled primitive state and averages conservative quantities over the cell. The
 [density wave example](../../cases/euler2d-density-wave.json) transports a two-dimensional density
 field with constant pressure and velocity. All three integrators (`fe`, `ssprk2`, `ssprk3`) use
-the first-order Rusanov flux. At each Forward Euler input the driver validates the cell states
+Rusanov with the selected reconstruction. At each Forward Euler input the driver validates the cell states
 and divides the sum of area-weighted incident wave speeds by twice the cell volume. The maximum
 cell rate sets the timestep scale. Output includes density, both momenta and total energy density.
 Periodic boundary transfer is zero. Runtime admissibility checks and numerical conservation controls
 cover this execution path.
 
+For a directional limiter the backward and forward differences come from adjacent averages along
+the face normal. The shared limiter supplies one slope for the pair of faces in that direction.
+Barth–Jespersen in two dimensions scales a cell gradient using the bounds at its four faces.
+Euler checks the reconstructed conservative states. If any face trace is inadmissible, all traces
+from that cell use its average for that stage. The flux and CFL reduction consume the same traces.
+
 The affine map sends the logical point `(ξ, η)` to `(ξ + s*η, η)`. Expressions use physical `x` and `y`,
 and exact solutions may use `t`. Write `x - s*y` to recover the logical first coordinate from a case constant
-`s`. The benchmark files keep this constant equal to the mesh shear. Cases reject 1D grading and the 1D limiter names.
+`s`. The benchmark files keep this constant equal to the mesh shear. Sheared cases retain unlimited
+MUSCL and Barth–Jespersen where supported. The directional limiters require a Cartesian grid.
 The generated geometry and logical wave speed must be finite. The Burgers study cases use
 `1 + sin(2*pi*(x - s*y + y))/4` with `s` equal to `mesh.shear`, as checked by the native regression.
 

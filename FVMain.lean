@@ -295,6 +295,7 @@ private structure RunSetup where
   burgers : Bool := false
   flux : String := "rusanov"
   fluxDisplay : String := "Rusanov"
+  limiterLabel : Option String := none
 
 private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physics S)
     (initial : Array S) (columns : List String) (row : S → List Float)
@@ -321,6 +322,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     | .firstOrder => ("first-order", none, none)
     | .muscl l => ("muscl", some (limiterName l), none)
     | .wenoJS5 e => ("weno-js5", none, some e)
+  let limiterLabel := setup.limiterLabel.or limiter
   let rows := Array.map row
   let modelName := match model with
     | .burgers => "burgers"
@@ -341,7 +343,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
     w xs setup.meshKind columns (rows initial) options.cfl options.schedule.name
     (setup.modelParameters ++ [("cfl", RunOutput.number options.cfl),
       ("cfl_max", RunOutput.number options.cflMax), ("final_time", target), ("steps_planned", toJson plan.count),
-      ("reconstruction", toJson spatial), ("limiter", toJson limiter),
+      ("reconstruction", toJson spatial), ("limiter", toJson limiterLabel),
       ("weno_epsilon", epsilon.elim Json.null RunOutput.number)])
     ([("exact_real_refinement", toJson (refinementIds model r options.integrator mesh))] ++ setup.extra)
   if let some writer := writer then
@@ -381,7 +383,7 @@ private def driveUnified {S : Type} (model : FV1DDriver.Model) (physics : Physic
   if summary.abovePlanned > 0 then
     IO.eprintln (s!"fv1d: warning: stage CFL exceeded the planned {sci options.cfl} " ++
       s!"at {summary.abovePlanned} FE inputs (max {sci summary.maximum}, cfl-max {sci options.cflMax})")
-  let scheme := limiter.elim spatial (fun name => s!"muscl({name})")
+  let scheme := limiterLabel.elim spatial (fun name => s!"muscl({name})")
   IO.println s!"{modelName} {setup.fluxDisplay} / {scheme} / {integratorName options.integrator}  N = {w.size}  steps = {steps}  time = {sci time}"
   if let (true, some ref) := (setup.errors, exact) then
     let errors := (List.range columns.length).map fun k =>
@@ -445,6 +447,8 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
   let n := res.mesh.widths.size
   let r : FV1D.ReconstructionOption Float := match c.scheme with
     | .firstOrder => .firstOrder
+    -- On a symmetric uniform cell, limiting both centred face traces gives the MC slope.
+    | .muscl "barth-jespersen" => .muscl .mc
     | .muscl name => .muscl ((limiterOfName? name).getD .none)
     | .weno ε => .wenoJS5 ε
   let integrator : FV1D.TimeIntegrator := match c.time.integrator with
@@ -495,6 +499,9 @@ private def runCase (path : String) (bytes : ByteArray) (content : Json) (res : 
   let run {S : Type} (model : FV1DDriver.Model) (physics : Physics S) (initial : Array S)
       (columns : List String) (row : S → List Float) (certificates : Certificates S) (setup : RunSetup) :=
     let legacyEligible := match model with | .burgers => burgersEligible r options mesh | _ => false
+    let setup := match c.scheme with
+      | .muscl "barth-jespersen" => { setup with limiterLabel := some "barth-jespersen" }
+      | _ => setup
     driveUnified model physics initial columns row reference certificates r mesh w xs setup dump options output args
       ⟨c.model, r, options.integrator, mesh⟩ legacyEligible request
   let dispatch : IO UInt32 ← match c.model with

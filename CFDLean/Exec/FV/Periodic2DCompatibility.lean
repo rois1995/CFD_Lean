@@ -70,18 +70,22 @@ theorem advectionRadius_eq_ok (speed : Float) (finite : speed.isFinite = true) :
     advectionRadius speed = .ok (speed, 0) := by
   simp [advectionRadius, constantCellRateMaximum, finite]
 
-def burgersRadius [LT α] [DecidableLT α]
-    (valid : α → Bool) (mode : Mode) (one q : α) (u : Values α (N * N)) :
+def burgersRadiusWith [LT α] [DecidableLT α] (valid : α → Bool)
+    (reconstruction : ScalarReconstruction (Indexed2D.mesh grid topology)) (q : α) (u : Values α (N * N)) :
     Except Nat (α × Nat) := do
   let m := Indexed2D.mesh grid topology
   let index := Indexed2D.cellIndex grid topology
   let stored := liftCells (m := m) burgersModel (scalarComponents α)
-    (reconstruct grid topology seam mode one) (stencilCells seam) u.get
+    reconstruction (stencilCells seam) u.get
   let (rate, slot) ← stored.use index (Indexed2D.incidenceIndex grid topology) fun traces =>
     let pair := facePair (m := m) (fun (_ : Unit) _ tag _ => Fin.elim0 tag) () traces
     cellRateMaximum (m := m) index Scalar.two valid (Mesh2D.PeriodicBurgers.faceRate valid) pair
   let speed := q * rate
   if valid speed then return (speed, slot) else throw slot
+
+def burgersRadius [LT α] [DecidableLT α]
+    (valid : α → Bool) (mode : Mode) (one q : α) (u : Values α (N * N)) : Except Nat (α × Nat) :=
+  burgersRadiusWith grid topology seam valid (reconstruct grid topology seam mode one) q u
 
 /-- The periodic Burgers driver reads its CFL radius from the shared ordered cell rates. -/
 theorem burgersRadius_eq_cellRates [LT α] [DecidableLT α]

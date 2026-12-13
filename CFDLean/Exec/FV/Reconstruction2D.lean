@@ -1,5 +1,6 @@
 import CFDLean.Exec.FV.Indexed2D
 import CFDLean.Exec.FV.Periodic2DRates
+import CFDLean.Exec.LimiterKernel
 
 /-! Indexed scalar reconstruction and component-independent seam geometry. -/
 
@@ -51,6 +52,23 @@ def reconstruct (grid : Grid α N) (topology : Indexed2D.Topology α (N * N) (2 
   | .first => firstOrder
   | .musclNone => reconstructWith grid topology seam (fun _ _ _ => one)
   | .musclBJ => reconstructWith grid topology seam (barthJespersen one seam)
+
+/-- Cartesian MUSCL reconstructs along each face normal using the shared 1D slope limiter. -/
+def directional [ScalarSign α] (grid : Grid α N)
+    (topology : Indexed2D.Topology α (N * N) (2 * (N * N)) 0)
+    (limiter : Limiter) : ScalarReconstruction (Indexed2D.mesh grid topology) :=
+  fun values cell incidence =>
+    match incidence with
+    | .inr boundary => boundary.elim0
+    | .inl (face, side) =>
+      let horizontal := ((CFDLean.PeriodicMesh2D.faceIndex N).symm face).1 == 0
+      let cells := CFDLean.PeriodicMesh2D.cellIndex N
+      let (row, column) := cells.symm cell
+      let before := if horizontal then cells (row, prevIdx column) else cells (prevIdx row, column)
+      let after := if horizontal then cells (row, nextIdx column) else cells (nextIdx row, column)
+      let center := values cell
+      let increment := limiterSlope limiter (center - values before) (values after - center) / Scalar.two
+      if side then center - increment else center + increment
 
 /-- Evaluate the selected reconstruction at one oriented interior incidence. -/
 theorem reconstruct_interior (g : Grid α N)

@@ -86,27 +86,37 @@ private def eulerCellModel (gamma : Float) : Model Float (Area Float) EulerCell 
 open CaseFile.Planar (EulerCell) in
 private def eulerPhysics {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Float n ni nb)
     (topology : Indexed2D.Topology Float n ni nb) (gamma : Float)
-    (exterior : Values EulerCell n → Values EulerCell nb) : FV1DDriver.Physics EulerCell :=
+    (exterior : Values EulerCell n → Values EulerCell nb)
+    (reconstruction : Option (ScalarReconstruction (Indexed2D.mesh records topology)) := none)
+    (stencil : Fin n → Array (Fin n) := fun i => #[i]) : FV1DDriver.Physics EulerCell :=
   let mesh := Indexed2D.mesh records topology
   let valid := CaseFile.Planar.eulerAdmissible gamma
   let model := eulerCellModel gamma
   let flux := rusanov model (1 / 2)
   let field (state : Array EulerCell) : Values EulerCell n :=
     Vector.ofFn fun i => state[i.val]!
-  -- With first-order reconstruction each incidence reads its owner's mean.
-  let traces (u : Values EulerCell n) : Fixed2D.Trace records topology EulerCell :=
-    fun i => u[Indexed2D.incidentCell records i]
+  let indices := Indexed2D.cellIndex records topology
+  let withTraces {T : Type} (u : Values EulerCell n)
+      (consume : Fixed2D.Trace records topology EulerCell → T) : T :=
+    match reconstruction with
+    | none => consume (fun i => u[Indexed2D.incidentCell records i])
+    | some reconstruct =>
+      let coordinates : Components Float EulerCell := ⟨4, Vector.ofFn, Vector.get⟩
+      let stored := liftCells (m := mesh) model coordinates reconstruct stencil u.get
+      stored.use indices (Indexed2D.incidenceIndex records topology) consume
   let rate (area : Area Float) (left right : EulerCell) : Option Float :=
     if valid left && valid right then some (model.speed area left right) else none
   ⟨valid, "inadmissible Euler state",
       fun state =>
         let u := field state
         let ext := exterior u
-        let pair := facePair (m := mesh) (fun (_ : Unit) _ tag _ => ext[tag]) () (traces u)
-        cellRateMaximum (m := mesh) (Indexed2D.cellIndex records topology) 2 Float.isFinite rate pair,
+        withTraces u (fun traces =>
+          let pair := facePair (m := mesh) (fun (_ : Unit) _ tag _ => ext[tag]) () traces
+          cellRateMaximum (m := mesh) indices 2 Float.isFinite rate pair),
       fun dt state =>
         let u := field state
-        let (inside, outside) := Fixed2D.faceArrays records topology flux (traces u) (exterior u)
+        let (inside, outside) := withTraces u (fun traces =>
+          Fixed2D.faceArrays records topology flux traces (exterior u))
         (Fixed2D.advanceFromTransfers records topology model 1 dt u inside outside).toArray,
       fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v⟩
 
@@ -349,6 +359,9 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
   let mode := match c.scheme with
     | .muscl l => if l == "barth-jespersen" then PeriodicMUSCL.Mode.musclBJ else .musclNone
     | _ => .first
+  let directional := match c.scheme with
+    | .muscl name => if name == "none" || name == "barth-jespersen" then none else limiterOfName? name
+    | _ => none
   let scalar (physics : FV1DDriver.Physics Float) (model flux : String) (params : List (String × Json))
       (claims : List String) : IO UInt32 :=
     runPeriodicModel c r ⟨physics, q, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
@@ -364,12 +377,20 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     let claims := spatial ++ ["MD-MUSCL-X-E"] ++ if c.time.integrator == "fe" then [] else ["MD-MUSCL-X-S"]
     scalar (FV2Driver.physics mode r c.shear velocity speed) "advection" "upwind" params claims
   | .burgers =>
+    if let some limiter := directional then
+      return ← scalar (FV2Driver.directionalBurgersPhysics limiter r q) "burgers" "rusanov" [] []
     let claims := ["MD-BURGERS-2D-C", "MD-BURGERS-2D-K", "MD-BURGERS-2D-R", "MD-BURGERS-2D-E"] ++
       if c.time.integrator == "fe" then [] else ["MD-BURGERS-2D-S"]
     scalar (FV2Driver.burgersPhysics mode r c.shear q) "burgers" "rusanov" [] claims
   | .euler gamma =>
     let topology := Periodic2D.generatedTopology n Nat.toFloat c.shear
+    let reconstruction := match c.scheme with
+      | .muscl _ => some (match directional with
+        | some limiter => Reconstruction2D.directional r.grid.mesh topology limiter
+        | none => Reconstruction2D.reconstruct r.grid.mesh topology r.seam mode 1)
+      | _ => none
     let physics := eulerPhysics r.grid.mesh topology gamma (fun _ => Vector.ofFn Fin.elim0)
+      reconstruction (Reconstruction2D.stencilCells r.seam)
     -- Euler's face-rate reduction already divides by cell area.
     runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
       CaseFile.Planar.eulerComponents, "euler", "rusanov", [("gamma", RunOutput.number gamma)], []⟩

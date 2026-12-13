@@ -669,6 +669,7 @@ digraph {
   "CFDLean.Exec.FV.Reconstruction1D" -> "CFDLean.Exec.ReconstructedKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Reconstruction2D" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Reconstruction2D" -> "CFDLean.Exec.FV.Periodic2DRates" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Reconstruction2D" -> "CFDLean.Exec.LimiterKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.SSPRK3Slots" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.SpatialCompatibility" -> "CFDLean.Exec.FV.Instances.BurgersPeriodic" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.SpatialCompatibility" -> "CFDLean.Exec.FV.Reconstruction1D" [kind="import", source_layer="Exec", target_layer="Exec"];
