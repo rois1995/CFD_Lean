@@ -401,7 +401,9 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     let params := [("weno_epsilon", RunOutput.number epsilon)]
     match c.model with
     | .burgers =>
-      let physics := periodicWenoPhysics r Periodic2D.burgersModel (scalarComponents Float)
+      let model : Model Float (Area Float) Float := { Periodic2D.burgersModel with
+        admissible := fun u => u.isFinite = true, testAdmissible := Float.isFinite }
+      let physics := periodicWenoPhysics r model (scalarComponents Float)
         Periodic2D.burgersTransfer epsilon
       return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
         "burgers", "rusanov", params, []⟩ caseJson dump output args

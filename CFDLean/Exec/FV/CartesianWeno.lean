@@ -11,12 +11,12 @@ open Mesh2D (Area Values)
 variable {α S : Type} {n : Nat} [Scalar α] [∀ k, OfNat α k]
 
 /-- Nodes use the unit-width face coordinate. Weights integrate the face average. -/
-abbrev Quadrature (α : Type) := Vector (α × α) 3
+abbrev Quadrature (α : Type) := _root_.Vector (α × α) 3
 
 private def square (a : α) : α := a * a
 
 /-- Nonconstant coefficients in the zero-mean basis ξ, ξ²−1/12, ξ³, ξ⁴−1/80. -/
-private abbrev Polynomial (α : Type) := Vector α 4
+private abbrev Polynomial (α : Type) := _root_.Vector α 4
 
 private def evaluate (mean : α) (p : Polynomial α) (x : α) : α :=
   let xx := square x
@@ -51,7 +51,7 @@ private def transverse (epsilon : α) (u : GradedWeno.Stencil α) : Polynomial �
   let left : Polynomial α := #v[l₂ / 2 - 2 * l, l₂ / 2 - l, 0, 0]
   let middle : Polynomial α := #v[(r - l) / 2, (l + r) / 2, 0, 0]
   let right : Polynomial α := #v[2 * r - r₂ / 2, r₂ / 2 - r, 0, 0]
-  let central : Polynomial α := Vector.ofFn fun k => 2 * opt[k] - (left[k] + middle[k] + right[k]) / 3
+  let central : Polynomial α := _root_.Vector.ofFn fun k => 2 * opt[k] - (left[k] + middle[k] + right[k]) / 3
   let a := epsilon + smoothness central
   let b := epsilon + smoothness left
   let c := epsilon + smoothness middle
@@ -63,7 +63,7 @@ private def transverse (epsilon : α) (u : GradedWeno.Stencil α) : Polynomial �
   let wc := square (smallest / c)
   let wd := square (smallest / d)
   let total := wa + wb + wc + wd
-  Vector.ofFn fun k => (wa * central[k] + wb * left[k] + wc * middle[k] + wd * right[k]) / total
+  _root_.Vector.ofFn fun k => (wa * central[k] + wb * left[k] + wc * middle[k] + wd * right[k]) / total
 
 private def shiftCell (alongX : Bool) (shift : Fin n → Fin n) :
     PeriodicMesh2D.Cell n → PeriodicMesh2D.Cell n :=
@@ -81,11 +81,11 @@ private def normalTraces (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
     Values (S × S) (2 * (n * n)) :=
   let index := PeriodicMesh2D.cellIndex n
   let widths : GradedWeno.Stencil α := ⟨1, 1, 1, 1, 1⟩
-  Vector.ofFn fun f =>
+  _root_.Vector.ofFn fun f =>
     let horizontal := ((PeriodicMesh2D.faceIndex n).symm f).1 == 0
     let shift (step : Fin n → Fin n) (cell : Fin (n * n)) := index (shiftCell horizontal step (index.symm cell))
     let read (prev next : Fin n → Fin n) (i : Fin (n * n)) :=
-      let values := Vector.ofFn fun k =>
+      let values := _root_.Vector.ofFn fun k =>
         GradedWeno.edge epsilon widths
           (GradedWeno.gather (shift prev) (shift next) (fun j => coordinates.unpack u[j] k) i)
       coordinates.pack values.get
@@ -94,21 +94,21 @@ private def normalTraces (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
 
 private def sideSamples (coordinates : Components α S) (valid : S → Bool) (epsilon : α)
     (quadrature : Quadrature α) (u : Fin (2 * (n * n)) → S) (f : Fin (2 * (n * n)))
-    (mean : S) : Vector S 3 :=
-  let polynomials : Vector (Polynomial α) coordinates.count := Vector.ofFn fun k =>
+    (mean : S) : _root_.Vector S 3 :=
+  let polynomials : _root_.Vector (Polynomial α) coordinates.count := _root_.Vector.ofFn fun k =>
     transverse epsilon (GradedWeno.gather (shiftFace prevIdx) (shiftFace nextIdx) (fun i => coordinates.unpack (u i) k) f)
   let points := quadrature.map fun (x, _) =>
-    let values := Vector.ofFn fun k => evaluate (coordinates.unpack (u f) k) polynomials[k] x
+    let values := _root_.Vector.ofFn fun k => evaluate (coordinates.unpack (u f) k) polynomials[k] x
     coordinates.pack values.get
-  if points.toArray.all valid then points else Vector.replicate 3 mean
+  if points.toArray.all valid then points else _root_.Vector.replicate 3 mean
 
 /-- Sample both sides at common quadrature points. An inadmissible side falls back to its
 cell mean at every point of that face. -/
 def faceSamples (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
     (coordinates : Components α S) (valid : S → Bool) (epsilon : α)
-    (quadrature : Quadrature α) (u : Values S (n * n)) : Values (Vector S 3 × Vector S 3) (2 * (n * n)) :=
+    (quadrature : Quadrature α) (u : Values S (n * n)) : Values (_root_.Vector S 3 × _root_.Vector S 3) (2 * (n * n)) :=
   let normal := normalTraces grid coordinates epsilon u
-  Vector.ofFn fun f =>
+  _root_.Vector.ofFn fun f =>
     let inside := grid.interior[f]
     let left := sideSamples (n := n) coordinates valid epsilon quadrature (fun i => normal[i].1) f u[inside.owner]
     let right := sideSamples (n := n) coordinates valid epsilon quadrature (fun i => normal[i].2) f u[inside.neighbor]
@@ -116,12 +116,12 @@ def faceSamples (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
 
 /-- Integrate one oriented transfer, using the full face area at each quadrature point. -/
 def integrate (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S)
-    (quadrature : Quadrature α) (area : Area α) (left right : Vector S 3) : S :=
+    (quadrature : Quadrature α) (area : Area α) (left right : _root_.Vector S 3) : S :=
   Fin.foldl 3 (fun total j => model.add total (model.scale quadrature[j].2 (flux area left[j] right[j]))) model.zero
 
 /-- The stage CFL uses the largest valid wave speed among the face quadrature points. -/
 def faceRate [LT α] [DecidableLT α] (model : Model α (Area α) S) (valid : α → Bool)
-    (area : Area α) (left right : Vector S 3) : Option α :=
+    (area : Area α) (left right : _root_.Vector S 3) : Option α :=
   (List.finRange 3).foldlM (fun best j => do
     let l := left[j]
     let r := right[j]

@@ -557,6 +557,15 @@ class PeriodicDriver(unittest.TestCase):
         for i, current in run.values(run.at_time(), "u").items():
             self.assertAlmostEqual(current, reference[i], delta=8e-13, msg=f"cell {i}")
 
+    def test_periodic_weno_falls_back_when_weight_denominators_underflow(self):
+        case = json.loads((CASES / "burgers2d-sine-bj.json").read_text())
+        case["initial_condition"] = {"sampling": {"kind": "center"}, "u": "1"}
+        case["scheme"] = {"reconstruction": "weno-js5", "weno_epsilon": 1e-200}
+        case["time"] = {"integrator": "fe", "policy": "fixed", "steps": 1, "cfl": .1}
+        path, _ = self.solve(case, "--cells", "4")
+        run = Run(path)
+        self.assertEqual(list(run.values(run.at_time(), "u").values()), [1.0] * 16)
+
     def test_periodic_weno_euler_density_wave_refinement(self):
         case = json.loads((CASES / "euler2d-density-wave.json").read_text())
         case["scheme"] = {"reconstruction": "weno-js5"}
