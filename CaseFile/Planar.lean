@@ -118,24 +118,29 @@ def decode (text : String) : D Case := do
 
 private def finitePoint (p : Area Float) : Bool := p.1.isFinite && p.2.isFinite
 
-def eulerCoordinates (u : Euler.State Float) : List Float := [u 0, u 1, u 2, u 3]
+/-- Store density, the two momenta and energy as values at the driver boundary. -/
+abbrev EulerCell := Vector Float 4
+
+def eulerCell (u : Euler.State Float) : EulerCell := #v[u 0, u 1, u 2, u 3]
+
+def eulerCoordinates (u : EulerCell) : List Float := u.toArray.toList
 
 def eulerComponents : List String :=
   ["density", "x_momentum_density", "y_momentum_density", "total_energy_density"]
 
-def eulerAdmissible (gamma : Float) (u : Euler.State Float) : Bool :=
-  let p := Euler.pressure gamma u
-  (eulerCoordinates u).all (·.isFinite) && u 0 > 0 && p.isFinite && p > 0
+def eulerAdmissible (gamma : Float) (u : EulerCell) : Bool :=
+  let p := Euler.pressure gamma u.get
+  u.toArray.all (·.isFinite) && u[0] > 0 && p.isFinite && p > 0
 
 inductive Sampled where
   | scalar (values : Array Float)
-  | euler (values : Array (Euler.State Float))
+  | euler (values : Array EulerCell)
 
 def Sampled.scalar? : Sampled → Option (Array Float)
   | .scalar values => some values
   | _ => none
 
-def Sampled.euler? : Sampled → Option (Array (Euler.State Float))
+def Sampled.euler? : Sampled → Option (Array EulerCell)
   | .euler values => some values
   | _ => none
 
@@ -203,7 +208,7 @@ private def sample (path : String) (c : Case) (grid : Periodic.Generated Float n
     return .scalar (← sampleField c grid condition.sampling 0 (· + ·) (· * ·)
       (evaluate u "u") Float.isFinite (fun i => s!"{path}.u: non-finite average in cell {i}"))
   | .euler gamma, .euler rho vx vy p =>
-    let checked (i : Nat) (x y : Float) : D (Euler.State Float) := do
+    let checked (i : Nat) (x y : Float) : D EulerCell := do
       let r ← evaluate rho "density" i x y
       let u ← evaluate vx "velocity[0]" i x y
       let v ← evaluate vy "velocity[1]" i x y
@@ -212,13 +217,12 @@ private def sample (path : String) (c : Case) (grid : Periodic.Generated Float n
       unless pressure > 0 do throw s!"{path}.pressure: must be positive in cell {i}"
       let mx := r * u
       let my := r * v
-      let q := Euler.state r mx my (pressure / (gamma - 1) + (mx * u + my * v) / 2)
+      let q := #v[r, mx, my, pressure / (gamma - 1) + (mx * u + my * v) / 2]
       unless eulerAdmissible gamma q do throw s!"{path}: inadmissible conserved state in cell {i}"
       return q
-    -- Store the four sums at each point, so composite quadrature keeps no chain of deferred additions.
-    let add (a b : Euler.State Float) := Euler.state (a 0 + b 0) (a 1 + b 1) (a 2 + b 2) (a 3 + b 3)
-    return .euler (← sampleField c grid condition.sampling (fun _ => 0)
-      add (fun w a k => w * a k) checked (eulerAdmissible gamma)
+    return .euler (← sampleField c grid condition.sampling (#v[0, 0, 0, 0])
+      (fun a b => Vector.ofFn fun k => a[k] + b[k]) (fun w a => Vector.ofFn fun k => w * a[k])
+      checked (eulerAdmissible gamma)
       (fun i => s!"{path}: inadmissible averaged state in cell {i}"))
   | _, _ => throw s!"{path}: fields do not match the model"
 
@@ -261,7 +265,7 @@ def wordsHash (words : Array String) : String :=
 
 private def Sampled.words : Sampled → Array String
   | .scalar values => values.map word
-  | .euler values => (Array.ofFn fun i : Fin 4 => values.map (fun q => word (q i))).flatten
+  | .euler values => (Array.ofFn fun i : Fin 4 => values.map (fun q => word q[i])).flatten
 
 def samplingJson (sampling : Sampling) : Json :=
   let rule := match sampling with

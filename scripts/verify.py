@@ -1640,8 +1640,8 @@ INDEXED_EULER_TIME_SOURCES = {
 
 PERIODIC_EULER_BASE = "cc50795987a8d26def506e427010f78b4771141d"
 PERIODIC_EULER_SOURCES = {
-    "CaseFile/Planar.lean": "ccdcc35e8a1779281b80f7007d99df73497c75450a5bb2e1084fcdb28ff05fa2",
-    "FV2Main.lean": "a25413d43deba048b757ad360433ca47d1b16feeb57f88957bbebae722e22a17",
+    "CaseFile/Planar.lean": "6fa8649d526dc52e224a9bdb160e0701430d7aa021fce9d9535871f2e7df5026",
+    "FV2Main.lean": "2573772aac8f49d1ef2db2b00db8a6944c29c5bf4a390073acd70760246e52bf",
 }
 
 def indexed_euler_pre_time_control(path, active):

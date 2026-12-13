@@ -69,28 +69,34 @@ private def report2d (c : CaseFile.Indexed.Case) (dt : Float) (steps : Nat) {S :
     for q in faces do line "face" (coords q)
     for q in state.toArray do line "cell" (coords q)
 
-/-- Keep component evaluation outside the closure read by later faces and RK stages. -/
-@[noinline] private def storedEulerState (u : Euler.State Float) : Euler.State Float :=
-  Euler.state (u 0) (u 1) (u 2) (u 3)
+open CaseFile.Planar (EulerCell eulerCell) in
+private def eulerCellModel (gamma : Float) : Model Float (Area Float) EulerCell :=
+  let valid := CaseFile.Planar.eulerAdmissible gamma
+  let base := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid (eulerCell u) = true)
+    (fun u => valid (eulerCell u))
+  { zero := eulerCell base.zero
+    add := fun l r => eulerCell (base.add l.get r.get)
+    sub := fun l r => eulerCell (base.sub l.get r.get)
+    scale := fun a u => eulerCell (base.scale a u.get)
+    flux := fun area u => eulerCell (base.flux area u.get)
+    speed := fun area l r => base.speed area l.get r.get
+    admissible := fun u => valid u = true
+    testAdmissible := valid }
 
+open CaseFile.Planar (EulerCell) in
 private def eulerPhysics {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Float n ni nb)
     (topology : Indexed2D.Topology Float n ni nb) (gamma : Float)
-    (exterior : Values (Euler.State Float) n → Values (Euler.State Float) nb) :
-    FV1DDriver.Physics (Euler.State Float) :=
+    (exterior : Values EulerCell n → Values EulerCell nb) : FV1DDriver.Physics EulerCell :=
   let mesh := Indexed2D.mesh records topology
   let valid := CaseFile.Planar.eulerAdmissible gamma
-  let base := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
-  let model := { base with
-    add := fun l r => storedEulerState (base.add l r)
-    sub := fun l r => storedEulerState (base.sub l r)
-    scale := fun a u => storedEulerState (base.scale a u) }
+  let model := eulerCellModel gamma
   let flux := rusanov model (1 / 2)
-  let field (state : Array (Euler.State Float)) : Values (Euler.State Float) n :=
+  let field (state : Array EulerCell) : Values EulerCell n :=
     Vector.ofFn fun i => state[i.val]!
   -- With first-order reconstruction each incidence reads its owner's mean.
-  let traces (u : Values (Euler.State Float) n) : Fixed2D.Trace records topology (Euler.State Float) :=
+  let traces (u : Values EulerCell n) : Fixed2D.Trace records topology EulerCell :=
     fun i => u[Indexed2D.incidentCell records i]
-  let rate (area : Area Float) (left right : Euler.State Float) : Option Float :=
+  let rate (area : Area Float) (left right : EulerCell) : Option Float :=
     if valid left && valid right then some (model.speed area left right) else none
   ⟨valid, "inadmissible Euler state",
       fun state =>
@@ -104,14 +110,14 @@ private def eulerPhysics {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Flo
         (Fixed2D.advanceFromTransfers records topology model 1 dt u inside outside).toArray,
       fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v⟩
 
-open FV1DDriver in
+open FV1DDriver CaseFile.Planar in
 private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time)
-    (gamma : Float) (initial : Values (Euler.State Float) c.records.cells.size)
+    (gamma : Float) (input : Values (Euler.State Float) c.records.cells.size)
     (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
   let records := c.mesh
-  let valid := CaseFile.Indexed.admissible gamma
-  let model := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
-  let flux := Fixed2D.eulerTransfer gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
+  let initial := input.toArray.map eulerCell
+  let model := eulerCellModel gamma
+  let flux := rusanov model (1 / 2)
   let physics := eulerPhysics records (indexedTopology c.records) gamma (CaseFile.Indexed.copyOwner records)
   let schedule := match control.stop with
     | .steps n => Schedule.fixedSteps n
@@ -121,22 +127,22 @@ private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time
     IO.eprintln s!"fv2d: {msg}"
     return 2
   -- cellRateMaximum already normalizes by cell volume, so the shared driver uses scale one.
-  let plan ← match planRun options 1 physics initial.toArray with
+  let plan ← match planRun options 1 physics initial with
     | .ok plan => pure plan
     | .error msg => return ← fail msg
-  let coords := CaseFile.Indexed.eulerCoordinates
+  let coords := CaseFile.Planar.eulerCoordinates
   let rows := Array.map coords
-  let amount := fun (state : Array (Euler.State Float)) =>
+  let amount := fun (state : Array EulerCell) =>
     Fin.foldl c.records.cells.size (fun acc i =>
       model.add acc (model.scale records.volume[i] state[i.val]!)) model.zero
-  let boundaryRate := fun (state : Array (Euler.State Float)) =>
+  let boundaryRate := fun (state : Array EulerCell) =>
     records.boundary.toArray.foldl (fun acc (i, area) =>
       let u := state[i.val]!
       model.add acc (flux area u u)) model.zero
   let writer ← output.mapM fun opts => do
     let cells := c.records.cells.map fun cell =>
       { x := cell.center.1, y := cell.center.2, measure := cell.volume, vertices := cell.vertices.toList }
-    let out ← RunOutput.start opts cells CaseFile.Indexed.eulerComponents (rows initial.toArray) [
+    let out ← RunOutput.start opts cells CaseFile.Indexed.eulerComponents (rows initial) [
       ("executable", toJson "fv2d"), ("model", toJson "euler"), ("arguments", toJson args),
       ("flux", toJson "rusanov"), ("reconstruction", toJson "first-order"), ("limiter", .null),
       ("time_integrator", toJson "forward-euler"), ("cfl_limit", RunOutput.number options.cfl),
@@ -146,10 +152,10 @@ private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time
         ("final_time", schedule.target.elim Json.null RunOutput.number), ("steps_planned", toJson plan.count)]),
       ("mesh", Json.mkObj [("dimension", toJson (2 : Nat)), ("cells", toJson c.records.cells.size),
         ("kind", toJson c.name), ("boundary", toJson "copy-owner")])]
-    out.sample 0 0 0 (rows initial.toArray) (some options.cfl) none
+    out.sample 0 0 0 (rows initial) (some options.cfl) none
     return out
   let lastBoundary ← IO.mkRef model.zero
-  let (steps, time, finalState, summary) ← match ← evolve physics options plan 1 initial.toArray (fun saved => do
+  let (steps, time, finalState, summary) ← match ← evolve physics options plan 1 initial (fun saved => do
     let boundary := boundaryRate saved.input
     lastBoundary.set boundary
     if let some out := writer then
@@ -162,7 +168,7 @@ private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time
     let info := Json.mkObj [("max_stage_cfl", RunOutput.number summary.maximum),
       ("stage_cfl_above_planned", toJson summary.abovePlanned)]
     { out with metadata := out.metadata ++ [("run_summary", info)] }.finish steps time
-  line "before" (coords (amount initial.toArray))
+  line "before" (coords (amount initial))
   line "boundary" (coords (← lastBoundary.get))
   line "after" (coords (amount finalState))
   IO.println s!"steps {steps} time {sci time}"
