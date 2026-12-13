@@ -158,7 +158,8 @@ def decode2 (o : Obj) : D Case := do
   let timeJson ← o.req "time"
   let time ← obj "$.time" timeJson ["integrator", "policy", "dt", "steps", "final_time", "cfl", "cfl_max"]
   let control ← if (time.get? "cfl").isSome || (time.get? "final_time").isSome then do
-    let .euler _ _ := input | throw "$.time: CFL-controlled indexed runs require Euler"
+    let field := if (time.get? "cfl").isSome then "cfl" else "final_time"
+    let .euler _ _ := input | throw s!"{time.at field}: CFL-controlled indexed runs require Euler"
     let options ← decodeTime timeJson
     let _ ← choice "$.time.integrator" ["fe"] (toJson options.integrator)
     pure (TimeControl.cfl options)

@@ -1634,7 +1634,7 @@ def c3_periodic_reconstruction_ledger():
 INDEXED_EULER_TIME_BASE = "e2980fb02792f9d3992f022d7b79f72069a77db0"
 INDEXED_EULER_TIME_SOURCES = {
     "FV2Main.lean": "e8b8924960cd9c996b0e3896b4d7a2f48be87b1ef92b2ee2e0167a837ec503f1",
-    "CaseFile/Indexed.lean": "5ed01679e4cdf4bba2f4f9bcb2876e5d8dd9cb72eb0fbaf7825a5900c7073cbd",
+    "CaseFile/Indexed.lean": "45448483f658a6d1d66df9231cd384335434e6f9afb8f3fb7b9598895c69ada2",
 }
 
 
