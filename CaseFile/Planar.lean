@@ -215,8 +215,10 @@ private def sample (path : String) (c : Case) (grid : Periodic.Generated Float n
       let q := Euler.state r mx my (pressure / (gamma - 1) + (mx * u + my * v) / 2)
       unless eulerAdmissible gamma q do throw s!"{path}: inadmissible conserved state in cell {i}"
       return q
+    -- Store the four sums at each point, so composite quadrature keeps no chain of deferred additions.
+    let add (a b : Euler.State Float) := Euler.state (a 0 + b 0) (a 1 + b 1) (a 2 + b 2) (a 3 + b 3)
     return .euler (← sampleField c grid condition.sampling (fun _ => 0)
-      (fun a b k => a k + b k) (fun w a k => w * a k) checked (eulerAdmissible gamma)
+      add (fun w a k => w * a k) checked (eulerAdmissible gamma)
       (fun i => s!"{path}: inadmissible averaged state in cell {i}"))
   | _, _ => throw s!"{path}: fields do not match the model"
 

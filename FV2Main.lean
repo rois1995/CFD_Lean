@@ -69,31 +69,40 @@ private def report2d (c : CaseFile.Indexed.Case) (dt : Float) (steps : Nat) {S :
     for q in faces do line "face" (coords q)
     for q in state.toArray do line "cell" (coords q)
 
+/-- Keep component evaluation outside the closure read by later faces and RK stages. -/
+@[noinline] private def storedEulerState (u : Euler.State Float) : Euler.State Float :=
+  Euler.state (u 0) (u 1) (u 2) (u 3)
+
 private def eulerPhysics {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Float n ni nb)
     (topology : Indexed2D.Topology Float n ni nb) (gamma : Float)
     (exterior : Values (Euler.State Float) n → Values (Euler.State Float) nb) :
     FV1DDriver.Physics (Euler.State Float) :=
   let mesh := Indexed2D.mesh records topology
   let valid := CaseFile.Planar.eulerAdmissible gamma
-  let model := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
-  let flux := Fixed2D.eulerTransfer gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
-  let components := conservedComponents Float 4
+  let base := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
+  let model := { base with
+    add := fun l r => storedEulerState (base.add l r)
+    sub := fun l r => storedEulerState (base.sub l r)
+    scale := fun a u => storedEulerState (base.scale a u) }
+  let flux := rusanov model (1 / 2)
   let field (state : Array (Euler.State Float)) : Values (Euler.State Float) n :=
     Vector.ofFn fun i => state[i.val]!
+  -- With first-order reconstruction each incidence reads its owner's mean.
+  let traces (u : Values (Euler.State Float) n) : Fixed2D.Trace records topology (Euler.State Float) :=
+    fun i => u[Indexed2D.incidentCell records i]
   let rate (area : Area Float) (left right : Euler.State Float) : Option Float :=
     if valid left && valid right then some (model.speed area left right) else none
   ⟨valid, "inadmissible Euler state",
       fun state =>
         let u := field state
         let ext := exterior u
-        let traces := Fixed2D.firstTraces records topology model components u
-        let pair := facePair (m := mesh) (fun (_ : Unit) _ tag _ => ext[tag]) () traces
+        let pair := facePair (m := mesh) (fun (_ : Unit) _ tag _ => ext[tag]) () (traces u)
         cellRateMaximum (m := mesh) (Indexed2D.cellIndex records topology) 2 Float.isFinite rate pair,
       fun dt state =>
         let u := field state
-        (Fixed2D.firstOrderStepStored records topology model components flux 1 dt u (exterior u)).1.toArray,
-      fun a u b v => Array.zipWith (fun x y =>
-        components.materialize (model.add (model.scale a x) (model.scale b y))) u v⟩
+        let (inside, outside) := Fixed2D.faceArrays records topology flux (traces u) (exterior u)
+        (Fixed2D.advanceFromTransfers records topology model 1 dt u inside outside).toArray,
+      fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v⟩
 
 open FV1DDriver in
 private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time)

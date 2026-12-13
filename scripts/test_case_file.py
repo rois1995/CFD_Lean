@@ -740,6 +740,20 @@ class PlanarSchemaTests(unittest.TestCase):
                              expected_hash)
         self.assertNotEqual(result["initial_condition"]["state"], result["exact_solution"]["state"])
 
+    def test_planar_euler_composite_averaging(self):
+        case = json.loads((ROOT / "cases/euler2d-density-wave.json").read_text())
+        del case["exact_solution"]
+        case["initial_condition"] = {
+            "sampling": {"kind": "composite", "subcells": 32, "points": 4},
+            "density": "1", "velocity": ["0.4", "0.2"], "pressure": "1",
+        }
+        code, result = run(case, "--cells", "2")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(len(result["initial_condition"]["state"]), 4)
+        for row in result["initial_condition"]["state"]:
+            for value, expected in zip(map(f64, row), (1, .4, .2, 2.6), strict=True):
+                self.assertAlmostEqual(value, expected, delta=5e-12)
+
     def test_planar_rejections(self):
         variants = [
             ("mesh", "grading", {"kind": "uniform"}, "$.mesh.grading"),
