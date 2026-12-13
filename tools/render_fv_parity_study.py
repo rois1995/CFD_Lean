@@ -8,11 +8,12 @@ from itertools import groupby
 import json
 from pathlib import Path
 import shutil
+import subprocess
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.animation as animation
 import matplotlib.pyplot as plt
+from matplotlib.ticker import NullLocator
 import numpy as np
 
 from fv_parity_study import METHODS
@@ -25,13 +26,17 @@ COLORS = {"first": "#526579", "muscl": "#087f80", "weno": "#b44b25"}
 def convergence(data, output, stem):
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.1), layout="constrained")
     component = data["variable"]
+    grids = sorted({row["n"] for row in data["convergence"]})
     for axis, norm, symbol in zip(axes, ("l1", "linf"), (r"$L^1$", r"$L^\infty$"), strict=True):
         for (method, color), marker in zip(COLORS.items(), ("s", "o", "^"), strict=True):
             selected = [r for r in data["convergence"] if r["method"] == method and r["component"] == component]
             order = selected[-1][f"order_{norm}"]
             label = LABELS[method] if order is None else f"{LABELS[method]}  ·  p = {order:.2f}"
             axis.loglog([r["n"] for r in selected], [r[norm] for r in selected], marker=marker,
-                        color=color, label=label, linewidth=1.8, markersize=5, base=2)
+                        color=color, label=label, linewidth=1.8, markersize=5)
+        axis.set_xscale("log", base=2)
+        axis.set_xticks(grids, labels=[str(n) for n in grids])
+        axis.xaxis.set_minor_locator(NullLocator())
         axis.set(xlabel="Celle per direzione", ylabel=f"Errore {symbol}")
         axis.grid(which="major", linewidth=.45, alpha=.45)
         axis.legend(frameon=False, loc="best", fontsize=8)
@@ -78,7 +83,7 @@ def video(data, source, output, stem, ffmpeg):
             raise ValueError(f"incomplete frame times for {key}")
     bounds = [min(values.min() for _, values in series.values()), max(values.max() for _, values in series.values())]
     fig, axes = plt.subplots(1, 3, figsize=(12, 4), layout="constrained")
-    title = fig.suptitle("", fontsize=14, fontweight="medium")
+    title = fig.suptitle("", fontsize=14, fontweight="bold")
     for axis, method in zip(axes, METHODS, strict=True):
         axis.set(xlabel="x", xlim=(0, 1))
         axis.set_title(LABELS[method], color=COLORS[method], fontsize=11, loc="left")
@@ -104,27 +109,52 @@ def video(data, source, output, stem, ffmpeg):
         axes[0].set_ylabel(label)
     else:
         fig.colorbar(artists["first"], ax=list(axes), label=label, shrink=.77, pad=.025)
-    matplotlib.rcParams["animation.ffmpeg_path"] = str(ffmpeg)
-    writer = animation.FFMpegWriter(fps=18, codec="libx264",
-                                    extra_args=["-threads", "1", "-preset", "fast", "-crf", "20",
-                                                "-pix_fmt", "yuv420p", "-movflags", "+faststart"])
     frames = []
     title_prefix = f"{data['model'].capitalize()} {dim}D · {size} celle per direzione"
-    with writer.saving(fig, str(output / f"{stem}-evoluzione.mp4"), dpi=105):
-        for t in np.linspace(0, end, 150):
-            actual = {"target_time": float(t)}
-            title.set_text(f"{title_prefix} · t = {t:.3f}")
-            for method, (times, solutions) in series.items():
-                index = closest(times, t)
-                state = solutions[index]
-                actual[method] = float(times[index])
-                stamps[method].set_text(f"t = {times[index]:.4f}")
-                if dim == 1:
-                    artists[method].set_data(values=state)
-                else:
-                    artists[method].set_data(state.reshape(size, size))
-            frames.append(actual)
-            writer.grab_frame(facecolor="white")
+    title.set_text(title_prefix + " · t = 0.000")
+    fig.set_dpi(105)
+    fig.canvas.draw()
+    fig.set_layout_engine("none")
+    # Keep axes, grids and colorbar in a single background. Render only changing artists.
+    for artist in [title, *stamps.values(), *artists.values()]:
+        artist.set_animated(True)
+    fig.canvas.draw()
+    background = fig.canvas.copy_from_bbox(fig.bbox)
+    width, height = fig.canvas.get_width_height()
+    target = output / f"{stem}-evoluzione.mp4"
+    partial = output / f".{stem}-evoluzione.mp4"
+    command = [str(ffmpeg), "-y", "-nostdin", "-loglevel", "error", "-f", "rawvideo", "-pixel_format", "rgba",
+               "-video_size", f"{width}x{height}", "-framerate", "18", "-i", "pipe:0", "-an", "-threads", "1",
+               "-filter_threads", "1", "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
+               "-movflags", "+faststart", str(partial)]
+    with subprocess.Popen(command, stdin=subprocess.PIPE) as encoder:
+        try:
+            for t in np.linspace(0, end, 150):
+                actual = {"target_time": float(t)}
+                fig.canvas.restore_region(background)
+                title.set_text(f"{title_prefix} · t = {t:.3f}")
+                fig.draw_artist(title)
+                for axis, (method, (times, solutions)) in zip(axes, series.items(), strict=True):
+                    index = closest(times, t)
+                    state = solutions[index]
+                    actual[method] = float(times[index])
+                    stamps[method].set_text(f"t = {times[index]:.4f}")
+                    if dim == 1:
+                        artists[method].set_data(values=state)
+                    else:
+                        artists[method].set_data(state.reshape(size, size))
+                    axis.draw_artist(artists[method])
+                    axis.draw_artist(stamps[method])
+                frames.append(actual)
+                encoder.stdin.write(memoryview(fig.canvas.buffer_rgba()).cast("B"))
+            encoder.stdin.close()
+            if encoder.wait(timeout=45):
+                raise subprocess.CalledProcessError(encoder.returncode, command)
+        except BaseException:
+            encoder.kill()
+            partial.unlink(missing_ok=True)
+            raise
+    partial.replace(target)
     plt.close(fig)
     with (output / f"{stem}-tempi-video.csv").open("w", newline="", encoding="utf-8") as file:
         rows = csv.DictWriter(file, fieldnames=frames[0])
