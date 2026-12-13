@@ -21,4 +21,4 @@ The [first-order replay](../benchmarks/ReviewCases/BlockFirstOrder.lean) uses ex
 production indexed and generic kernels. It checks the accepted and rejected triangle timesteps,
 the reversed normal with a valid CFL, and the repeated-face counterexample.
 Run `lake build +ReviewCases.BlockFirstOrder` with the pinned toolchain.
-The extension PR will add the independent rational oracle for all seven controls.
+The third PR will add the independent rational oracle for all seven controls, before the HLL extension exercises its scope guard.

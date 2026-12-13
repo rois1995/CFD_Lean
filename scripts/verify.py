@@ -3352,6 +3352,11 @@ def c3_generic_fv1d_archive_record():
 
 def c3_generic_fv1d_prior_source(path):
     active = ci_pre_profiles(path, weno_pre_parity(path, read_source(path)))
+    # BLK re-proves euler_admissible with the same type. The active binding is
+    # checked by blk_catalog_bindings; the archived crosswalk uses the old proof.
+    if (path == "CFDLean/Exec/FV/Contracts/Euler.lean"
+            and hashlib.sha256(active).hexdigest() == "6e296e62080143ee5fbee249af45209ae1998a0cea954d8413e0436c1b7fb8b5"):
+        active = git_blob("6059847d0dad2dd2dc421863db10857303e0185e", path)
     if path == C3_PERIODIC_RESIDUAL_CLOSURE:
         active = c3_pre_periodic_residual_retirement(path, active, {})
     ledger = c3_generic_fv1d_archive_record()
