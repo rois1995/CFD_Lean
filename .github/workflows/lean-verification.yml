@@ -162,6 +162,7 @@ jobs:
         if: steps.docs.outputs.only != 'true'
         run: |
           set -euo pipefail
+          ~/.elan/bin/lake build --wfail +ReviewCases.BlockFirstOrder
           python3 benchmarks/ReviewCases/fixed_mesh_linear_oracle.py
           python3 benchmarks/ReviewCases/periodic_mesh_oracle.py
           python3 benchmarks/ReviewCases/lr_periodic_seam_oracle.py

@@ -1,3 +1,4 @@
+import CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine
 import CFDLean.Exec.FV.Contracts.Rusanov
 import CFDLean.Exec.FV.PeriodicConservation
 import CFDLean.Exec.NonuniformRefinement
@@ -19,19 +20,21 @@ def SelectedRoundTrip (u : Fin n → S) : Prop :=
     | some atCell => atCell ((stencil c).map u) (u c)
   view.pack (view.unpack (u c)) = u c
 
+omit [AddCommGroup S] [Module ℝ S] in
+private theorem selectedRoundTrip_at (u : Fin n → S)
+    (roundTrip : SelectedRoundTrip model coordinates stencil u) (c : Fin n) :
+    Blocks.SelectedRoundTripAt (m := mesh width 1) model coordinates stencil u c := by
+  have localRoundTrip := roundTrip c
+  dsimp only at localRoundTrip
+  dsimp only [Blocks.SelectedRoundTripAt]
+  cases h : model.variableMap <;> rw [h] at localRoundTrip <;> exact localRoundTrip
+
 variable {coordinates stencil} in
 omit [AddCommGroup S] [Module ℝ S] in
 theorem lift_mean (u : Fin n → S) (roundTrip : SelectedRoundTrip model coordinates stencil u)
     (i : (mesh width 1).Incidence) :
     lift model coordinates firstOrder stencil (cellIndex width 1) (incidenceIndex width 1) u i = u i.1 := by
-  rw [lift_apply]
-  unfold Internal.cellTraces Internal.cellTracesWithComponents
-  dsimp only [firstOrder]
-  have equal := roundTrip i.1
-  dsimp only at equal
-  revert equal
-  cases model.variableMap <;> intro equal <;> simp only [mesh] <;> split <;>
-    simp [Vector.get] <;> exact equal
+  exact Blocks.lift_firstOrder_at _ _ _ _ _ _ _ (selectedRoundTrip_at width model coordinates stencil u roundTrip i.1)
 
 variable (ops : RealStateOps model)
 include ops
@@ -79,38 +82,24 @@ theorem advance_rusanov_mem {K : Set S} (convex : Convex ℝ K)
       barState model 1 (u i) (u (nextIdx i)) ∈ K)
     (cfl : dt * (model.speed 1 (u (prevIdx c)) (u c) + model.speed 1 (u c) (u (nextIdx c))) ≤ width c) :
     (advancePeriodic width 1 model coordinates firstOrder stencil (rusanov model (1/2)) time dt u).get c ∈ K := by
-  let s := dt / width c
-  let a := model.speed 1 (u (prevIdx c)) (u c)
-  let b := model.speed 1 (u c) (u (nextIdx c))
-  let w : Fin 3 → ℝ := ![1-s*(a+b), s*a, s*b]
-  let z : Fin 3 → S := ![u c, barState model 1 (u (prevIdx c)) (u c), barState model 1 (u c) (u (nextIdx c))]
-  have hs : 0 ≤ s := div_nonneg hdt hw.le
-  have ha : 0 ≤ a := by simpa [a, nextIdx_prevIdx] using rate (prevIdx c)
-  have hb : 0 ≤ b := rate c
-  have bound : s * (a + b) ≤ 1 := by
-    change dt / width c * _ ≤ _
-    rw [div_mul_eq_mul_div, div_le_one hw]
-    exact cfl
   have faceMem (i : Fin n) : barState model 1 (u i) (u (nextIdx i)) ∈ K := by
     rcases (rate i).eq_or_lt with h | h
     · simpa [barState, h.symm] using old i
     · exact bars i h
   have leftZero := compatible (prevIdx c)
   rw [nextIdx_prevIdx] at leftZero
-  apply advance_mem_of_decomposition width model convex _ time dt u c Finset.univ w z
-  · rw [advance_firstOrder width model ops _ time dt u roundTrip c, rusanov_cell model ops _ _ _ _ leftZero (compatible c)]
-    simp [Fin.sum_univ_three, w, z, s, a, b]
-  · intro j _
-    fin_cases j
-    · exact sub_nonneg.mpr bound
-    · exact mul_nonneg hs ha
-    · exact mul_nonneg hs hb
-  · simp [Fin.sum_univ_three, w]
-    ring
-  · intro j _
-    fin_cases j
-    · exact old c
-    · simpa [z, nextIdx_prevIdx] using faceMem (prevIdx c)
-    · exact faceMem c
+  have leftRate : 0 ≤ model.speed 1 (u (prevIdx c)) (u c) := by
+    simpa only [nextIdx_prevIdx] using rate (prevIdx c)
+  have leftMem : barState model 1 (u (prevIdx c)) (u c) ∈ K := by
+    simpa only [nextIdx_prevIdx] using faceMem (prevIdx c)
+  exact Blocks.periodic_mem_of_witnesses width 1 model coordinates stencil
+    ⟨ops.zero, ops.add, ops.sub, ops.scale⟩ convex (rusanov model (1/2)) time dt u
+    (selectedRoundTrip_at width model coordinates stencil u roundTrip)
+    c hw hdt (old c) 1 (model.speed 1 (u c) (u (nextIdx c))) (model.speed 1 (u (prevIdx c)) (u c))
+    (barState model 1 (u c) (u (nextIdx c))) (barState model 1 (u (prevIdx c)) (u c))
+    (rate c) leftRate (faceMem c) leftMem
+    (by simpa only [one_smul] using (rusanov_face model ops 1 (u c) (u (nextIdx c)) (compatible c)).1)
+    (by simpa only [one_smul] using (rusanov_face model ops 1 (u (prevIdx c)) (u c) leftZero).2)
+    (by simpa only [add_comm] using cfl)
 
 end CFDLean.Exec.FV.Contracts

@@ -90,7 +90,8 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "FV1D-U": "accepted", "E1M": "accepted", "E1I-B": "accepted", "E1I-M": "accepted", "E1E": "accepted", "MD-BURGERS-2D": "accepted", "E1W-B": "accepted", "KU2": "accepted", "U3-E1": "accepted",
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
-                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate"}
+                  "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
+                  "BLK": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1267,20 +1268,23 @@ def check_c2m_catalog(bindings, catalog, direct):
             raise ValueError(f"C2m {rid} does not name its applied, accepted soundness theorem")
 
 
-def check_catalog(record, expected, rows):
+def check_catalog(record, expected, rows, additional_results=None):
     """The catalog covers exactly the expected promised theorems, with valid IDs, modules, layers, tags and status."""
     entries = record["theorems"]
     names = [entry.get("name") for entry in entries]
     if len(set(names)) != len(names) or set(names) != set(expected):
         raise ValueError("Catalog does not cover exactly the promised theorems")
+    shared = dict(additional_results or {})
+    if expected.get(E1S_PER_CELL) == ("E1P", "E1P-3"):
+        shared[E1S_PER_CELL] = "E1S-3"
     for entry in entries:
         name = entry["name"]
         milestone, result_id = expected[name]
         fields = set(CATALOG_FIELDS)
-        if name == E1S_PER_CELL and (milestone, result_id) == ("E1P", "E1P-3"):
+        if name in shared:
             fields.add("also_satisfies")
-            if entry.get("also_satisfies") != "E1S-3":
-                raise ValueError("Catalog is missing the shared E1S per-cell result")
+            if entry.get("also_satisfies") != shared[name]:
+                raise ValueError(f"Catalog is missing the shared result {shared[name]} for {name}")
         if set(entry) != fields or any(
                 not isinstance(entry[field], str) or not entry[field].strip()
                 for field in CATALOG_FIELDS if field != "methods"):
@@ -1512,6 +1516,33 @@ def check_raw_types(types, data):
 
 def git_blob(revision, path):
     return subprocess.check_output(["git", "show", f"{revision}:{path}"], stderr=subprocess.DEVNULL)
+
+
+def blk_catalog_bindings(rows):
+    """Keep the scientific scope frozen and share the recovered C1 catalog entries."""
+    path = "specifications/CONTRACTS-BLK-results.json"
+    revision = "7d9303357eeae491c2782d10a8aa26b3b3910322"
+    record = json.loads(read_source(path))
+    frozen = json.loads(git_blob(revision, path))
+    freeze = "reviews/CONTRACTS/BLK-Contract-Freeze.md"
+    if (record.get("reviewed_proposal_revision") != revision or record.get("freeze_record") != freeze
+            or revision not in read_source(freeze).decode()
+            or record["baseline"] != frozen["baseline"] or record["scope"] != frozen["scope"]
+            or read_source(record["scope"]) != git_blob(revision, frozen["scope"])
+            or [dict(claim, declarations=[]) for claim in record["results"]] != frozen["results"]):
+        raise ValueError("BLK claims differ from the independently frozen proposal")
+    index = catalog_index("BLK", record)
+    original = json.loads(git_blob(frozen["baseline"], RAW_TYPES))["theorems"]
+    recovered = {}
+    for theorem in ("advance_rusanov_mem", "euler_admissible"):
+        name = f"CFDLean.Exec.FV.Contracts.{theorem}"
+        if (index.pop(name, None) != ("BLK", "BLK-RECOVER")
+                or rows[name]["raw_type"] != original[name]["raw_type"]
+                or rows[name]["type"] != original[name]["type"]
+                or "CFDLean.Exec.FV.Contracts.Blocks.periodic_mem_of_witnesses" not in rows[name]["direct"]):
+            raise ValueError(f"BLK spatial recovery changed its original statement or proof route: {name}")
+        recovered[name] = "BLK-RECOVER"
+    return index, recovered
 
 
 
@@ -5692,6 +5723,7 @@ def main(record_raw_types=False):
                 raise ValueError(f"{milestone} acceptance differs from the independently reviewed bindings")
         fv_indices[milestone] = catalog_index(milestone, current)
     check_c1_independence(fv_indices["C1"], rows)
+    fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["KU2"] = u2_catalog_index()
     fv_indices["C3-periodic-rate"] = c3_periodic_rate_catalog_index(fv_indices["KU2"])
     retire_c3_periodic_reconstruction_catalog_entries(fv_indices["KU2"])
@@ -5734,7 +5766,9 @@ def main(record_raw_types=False):
             mcn_promised) | all_burgers | set(jst1_promised) | set().union(*fv_indices.values()):
         raise ValueError("Catalog promise index differs from the active promised theorems")
     catalog = json.loads((ROOT / CATALOG).read_text(encoding="utf-8"))
-    catalog_entries = check_catalog(catalog, catalog_expected, rows)
+    if not set(blk_recovered) <= set(catalog_expected):
+        raise ValueError("BLK recovers a theorem missing from the original catalog")
+    catalog_entries = check_catalog(catalog, catalog_expected, rows, blk_recovered)
     family_query = """import CFDLean.Exec.FV.Contracts.CertificateSelection
 open CFDLean.Exec.FV.Contracts.Certification
 #eval IO.println (Lean.toJson ([Family.burgersDyadic, .musclDyadic, .eulerDyadic, .burgersShadow].map
@@ -5858,6 +5892,8 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in ("benchmarks/ReviewCases/C3FVDependencyClosure.lean",
                                           "benchmarks/ReviewCases/C3FV1DCertificateClosure.lean"))
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
+    files.extend(ROOT / path for path in (
+        "reviews/CONTRACTS/BLK-Contract-Freeze.md", "benchmarks/ReviewCases/BlockFirstOrder.lean"))
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Run-Capture.md",
                                           "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md"))
     if fp3_acceptance is not None:

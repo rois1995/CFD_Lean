@@ -56,33 +56,32 @@ theorem euler_admissible {n : ℕ} (γ dx dt : ℝ) (hg : 1 < γ) (hdx : 0 < dx)
   let R := u (nextIdx c)
   let a := speed γ L C
   let b := speed γ C R
-  let s := dt/dx
   have ha : 0 < a := faceSpeed_pos hg (hu (prevIdx c))
   have hb : 0 < b := faceSpeed_pos hg (hu c)
-  have hs : 0 ≤ s := div_nonneg hdt hdx.le
-  let w : Fin 3 → ℝ := ![1-s*(a+b)/2, s*a/2, s*b/2]
-  let z : Fin 3 → Vector 3 := ![C, L+(1/a) • flux γ L, R+(-(1/b)) • flux γ R]
-  change eulerStep γ dx dt u c ∈ {x : Vector 3 | (decode x).Admissible γ}
-  apply advance_mem_of_decomposition _ _ (eulerDomain_convex γ hg) _ _ _ _ c Finset.univ w z
-  · rw [← uniformStep, ← eulerStep, euler_split_update _ _ _ _ _ ha hb]
-    simp [Fin.sum_univ_three, w, z, s, a, b, C, L, R]
-  · intro j _
-    fin_cases j
-    · have h := hcfl c
-      change dt*(a+b) ≤ 2*dx at h
-      change 0 ≤ 1 - s*(a+b)/2
-      have bound : s*(a+b) ≤ 2 := by
-        change dt/dx*(a+b) ≤ 2
-        rwa [div_mul_eq_mul_div, div_le_iff₀ hdx]
-      linarith
-    · exact div_nonneg (mul_nonneg hs ha.le) (by norm_num)
-    · exact div_nonneg (mul_nonneg hs hb.le) (by norm_num)
-  · simp [Fin.sum_univ_three, w]; ring
-  · intro j _
-    fin_cases j
-    · exact hu c
-    · exact splitState_admissible hg L (hu _) a _ (le_max_left _ _) (Or.inl rfl)
-    · exact splitState_admissible hg R (hu _) b _ (le_max_right _ _) (Or.inr rfl)
+  let win := L + (1/a) • flux γ L
+  let wout := R + (-(1/b)) • flux γ R
+  have leftMem : (decode win).Admissible γ :=
+    splitState_admissible hg L (hu _) a _ (le_max_left _ _) (Or.inl rfl)
+  have rightMem : (decode wout).Admissible γ :=
+    splitState_admissible hg R (hu _) b _ (le_max_right _ _) (Or.inr rfl)
+  have owner : rusanov (eulerModel γ) (1/2) 1 C R =
+      (1/2 : ℝ) • (eulerModel γ).flux 1 C + (b/2) • (C - wout) := by
+    simp only [rusanov_eq _ (eulerOps γ), unitFlux, euler_unitSpeed, wout]
+    change (1/2 : ℝ) • (flux γ C + flux γ R) - (b * (1/2)) • (R - C) = _
+    match_scalars <;> field_simp [hb.ne']
+  have neighbor : rusanov (eulerModel γ) (1/2) 1 L C =
+      (1/2 : ℝ) • (eulerModel γ).flux 1 C - (a/2) • (C - win) := by
+    simp only [rusanov_eq _ (eulerOps γ), unitFlux, euler_unitSpeed, win]
+    change (1/2 : ℝ) • (flux γ L + flux γ C) - (a * (1/2)) • (C - L) = _
+    match_scalars <;> field_simp [ha.ne']
+  have localCFL : dt * (b/2 + a/2) ≤ dx := by
+    have h := hcfl c
+    change dt * (a + b) ≤ 2 * dx at h
+    nlinarith
+  exact Blocks.periodic_mem_of_witnesses (fun _ => dx) 1 (eulerModel γ)
+    (conservedComponents ℝ 3) (fun i => #[i]) ⟨rfl, rfl, rfl, rfl⟩ (eulerDomain_convex γ hg)
+    (rusanov (eulerModel γ) (1/2)) 0 dt u (fun _ => rfl) c hdx hdt (hu c) (1/2)
+    (b/2) (a/2) wout win (by positivity) (by positivity) rightMem leftMem owner neighbor localCFL
 
 theorem euler_step_admissible {N : ℕ} [NeZero N] (γ dx dt : ℝ) (hg : 1 < γ) (hdx : 0 < dx)
     (hdt : 0 ≤ dt) (U : ZMod N → Conservative 1) (hU : ∀ j, (U j).Admissible γ)

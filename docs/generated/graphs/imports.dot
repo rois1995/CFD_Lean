@@ -79,6 +79,8 @@ digraph {
   "CFDLean.Exec.FV.Contracts.APrioriRun" [label="CFDLean.Exec.FV.Contracts.APrioriRun", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriRun", path="CFDLean/Exec/FV/Contracts/APrioriRun.lean"];
   "CFDLean.Exec.FV.Contracts.APrioriSSPRK3" [label="CFDLean.Exec.FV.Contracts.APrioriSSPRK3", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriSSPRK3", path="CFDLean/Exec/FV/Contracts/APrioriSSPRK3.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" [label="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.FirstOrder", path="CFDLean/Exec/FV/Contracts/Blocks/FirstOrder.lean"];
+  "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter" [label="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter", path="CFDLean/Exec/FV/Contracts/Blocks/Instances/IndexedScatter.lean"];
+  "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine" [label="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine", path="CFDLean/Exec/FV/Contracts/Blocks/Instances/PeriodicLine.lean"];
   "CFDLean.Exec.FV.Contracts.Blocks.Interfaces" [label="CFDLean.Exec.FV.Contracts.Blocks.Interfaces", layer="Exec", module="CFDLean.Exec.FV.Contracts.Blocks.Interfaces", path="CFDLean/Exec/FV/Contracts/Blocks/Interfaces.lean"];
   "CFDLean.Exec.FV.Contracts.Burgers" [label="CFDLean.Exec.FV.Contracts.Burgers", layer="Exec", module="CFDLean.Exec.FV.Contracts.Burgers", path="CFDLean/Exec/FV/Contracts/Burgers.lean"];
   "CFDLean.Exec.FV.Contracts.BurgersMinmodTVD" [label="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD", layer="Exec", module="CFDLean.Exec.FV.Contracts.BurgersMinmodTVD", path="CFDLean/Exec/FV/Contracts/BurgersMinmodTVD.lean"];
@@ -412,6 +414,7 @@ digraph {
   "benchmarks.FV1DDriverStageReplay" [label="benchmarks.FV1DDriverStageReplay", layer="Benchmarks", module="benchmarks.FV1DDriverStageReplay", path="benchmarks/FV1DDriverStageReplay.lean"];
   "benchmarks.FV2DDriverStageReplay" [label="benchmarks.FV2DDriverStageReplay", layer="Benchmarks", module="benchmarks.FV2DDriverStageReplay", path="benchmarks/FV2DDriverStageReplay.lean"];
   "benchmarks.FV2DIndexedCaseReplay" [label="benchmarks.FV2DIndexedCaseReplay", layer="Benchmarks", module="benchmarks.FV2DIndexedCaseReplay", path="benchmarks/FV2DIndexedCaseReplay.lean"];
+  "benchmarks.ReviewCases.BlockFirstOrder" [label="benchmarks.ReviewCases.BlockFirstOrder", layer="Benchmarks", module="benchmarks.ReviewCases.BlockFirstOrder", path="benchmarks/ReviewCases/BlockFirstOrder.lean"];
   "benchmarks.ReviewCases.C3EulerClosure" [label="benchmarks.ReviewCases.C3EulerClosure", layer="Benchmarks", module="benchmarks.ReviewCases.C3EulerClosure", path="benchmarks/ReviewCases/C3EulerClosure.lean"];
   "benchmarks.ReviewCases.C3EulerFV1DOperations" [label="benchmarks.ReviewCases.C3EulerFV1DOperations", layer="Benchmarks", module="benchmarks.ReviewCases.C3EulerFV1DOperations", path="benchmarks/ReviewCases/C3EulerFV1DOperations.lean"];
   "benchmarks.ReviewCases.C3FV1DCertificateClosure" [label="benchmarks.ReviewCases.C3FV1DCertificateClosure", layer="Benchmarks", module="benchmarks.ReviewCases.C3FV1DCertificateClosure", path="benchmarks/ReviewCases/C3FV1DCertificateClosure.lean"];
@@ -593,6 +596,11 @@ digraph {
   "CFDLean.Exec.FV.Contracts.APrioriSSPRK3" -> "CFDLean.Exec.E1.SSPRK3" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.APrioriSSPRK3" -> "CFDLean.Exec.FV.Contracts.APriori" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" -> "CFDLean.Exec.FV.Contracts.Blocks.Interfaces" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter" -> "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine" -> "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine" -> "CFDLean.Exec.FV.PeriodicRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.Interfaces" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Blocks.Interfaces" -> "CFDLean.Exec.FV.Tableau" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.Burgers" -> "CFDLean.Exec.FV.Contracts.PeriodicBindings" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -622,6 +630,7 @@ digraph {
   "CFDLean.Exec.FV.Contracts.GuaranteeRequest" -> "CaseFile.Sha256" [kind="import", source_layer="Exec", target_layer="Entry points"];
   "CFDLean.Exec.FV.Contracts.IndexedBalance" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.IndexedBoundary" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.Contracts.Rusanov" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.InvariantDomain" -> "CFDLean.Exec.NonuniformRefinement" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1287,6 +1296,8 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Indexed2DRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1539,6 +1550,10 @@ digraph {
   "benchmarks.FV2DDriverStageReplay" -> "FV2Main" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
   "benchmarks.FV2DIndexedCaseReplay" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.FV2DIndexedCaseReplay" -> "CaseFile.Indexed" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];
+  "benchmarks.ReviewCases.BlockFirstOrder" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.BlockFirstOrder" -> "CFDLean.Exec.FV.Fixed2DCompatibility" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.BlockFirstOrder" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
+  "benchmarks.ReviewCases.BlockFirstOrder" -> "CFDLean.Exec.FixedMeshFixtures" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3EulerClosure" -> "CFDLean.Exec.E1.EulerIntervalTrajectory" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3EulerFV1DOperations" -> "CFDLean.Exec.E1.EulerInterval" [kind="import", source_layer="Benchmarks", target_layer="Exec"];
   "benchmarks.ReviewCases.C3FV1DCertificateClosure" -> "FVMain" [kind="import", source_layer="Benchmarks", target_layer="Entry points"];

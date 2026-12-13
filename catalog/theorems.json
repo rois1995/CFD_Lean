@@ -11808,7 +11808,8 @@
         "FVM"
       ],
       "summary": "The two incident bar states and the local face-sum CFL preserve a convex domain for the periodic Rusanov update.",
-      "source": "specifications/CONTRACTS-C1-results.json C1-FE"
+      "source": "specifications/CONTRACTS-C1-results.json C1-FE",
+      "also_satisfies": "BLK-RECOVER"
     },
     {
       "name": "CFDLean.Exec.FV.Contracts.burgers_bounds",
@@ -11886,7 +11887,8 @@
         "FVM"
       ],
       "summary": "Strict Euler admissibility survives the selected first-order FV update under the adjacent-rate CFL with factor two.",
-      "source": "specifications/CONTRACTS-C1-results.json C1-E"
+      "source": "specifications/CONTRACTS-C1-results.json C1-E",
+      "also_satisfies": "BLK-RECOVER"
     },
     {
       "name": "CFDLean.Exec.FV.Contracts.euler_step_admissible",
@@ -12836,6 +12838,84 @@
       ],
       "summary": "The real one-dimensional Burgers array step returns the samples of the periodic Rusanov step.",
       "source": "specifications/CONTRACTS-C3-uniform-array-archive-bindings.json FVA-B"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.scatter_eq_signedSum",
+      "id": "BLK-LOCAL",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Scatter sums the signed occurrences in the same contribution index used by closure and the CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.firstOrder_decomposition",
+      "id": "BLK-LOCAL",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The local CFL gives a unit-sum decomposition of the shared first-order step with nonnegative weights.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.firstOrder_cell_mem",
+      "id": "BLK-LOCAL",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Actual face witnesses and local physical-flux cancellation give invariant-domain membership in one cell.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.periodic_scatter_agrees",
+      "id": "BLK-LOCAL",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The periodic gather agrees with the signed occurrence sum.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.indexed_scatter_agrees",
+      "id": "BLK-LOCAL",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The indexed face fold agrees with the signed occurrence sum.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-LOCAL"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.firstOrder_mem",
+      "id": "BLK-FE",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The four spatial block contracts and the local CFL in every cell preserve a convex invariant domain.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-FE"
     }
   ]
 }
