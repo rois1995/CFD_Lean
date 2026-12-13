@@ -69,35 +69,41 @@ private def report2d (c : CaseFile.Indexed.Case) (dt : Float) (steps : Nat) {S :
     for q in faces do line "face" (coords q)
     for q in state.toArray do line "cell" (coords q)
 
-open FV1DDriver in
-private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time)
-    (gamma : Float) (initial : Values (Euler.State Float) c.records.cells.size)
-    (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
-  let records := c.mesh
-  let topology := indexedTopology c.records
+private def eulerPhysics {n ni nb : Nat} (records : CFDLean.Exec.Mesh2D.Mesh Float n ni nb)
+    (topology : Indexed2D.Topology Float n ni nb) (gamma : Float)
+    (exterior : Values (Euler.State Float) n → Values (Euler.State Float) nb) :
+    FV1DDriver.Physics (Euler.State Float) :=
   let mesh := Indexed2D.mesh records topology
-  let valid := CaseFile.Indexed.admissible gamma
+  let valid := CaseFile.Planar.eulerAdmissible gamma
   let model := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
   let flux := Fixed2D.eulerTransfer gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
   let components := conservedComponents Float 4
-  let field (state : Array (Euler.State Float)) : Values (Euler.State Float) c.records.cells.size :=
+  let field (state : Array (Euler.State Float)) : Values (Euler.State Float) n :=
     Vector.ofFn fun i => state[i.val]!
   let rate (area : Area Float) (left right : Euler.State Float) : Option Float :=
     if valid left && valid right then some (model.speed area left right) else none
-  let physics : Physics (Euler.State Float) :=
-    ⟨valid, "inadmissible Euler state",
+  ⟨valid, "inadmissible Euler state",
       fun state =>
         let u := field state
-        let ext := CaseFile.Indexed.copyOwner records u
+        let ext := exterior u
         let traces := Fixed2D.firstTraces records topology model components u
         let pair := facePair (m := mesh) (fun (_ : Unit) _ tag _ => ext[tag]) () traces
         cellRateMaximum (m := mesh) (Indexed2D.cellIndex records topology) 2 Float.isFinite rate pair,
       fun dt state =>
         let u := field state
-        (Fixed2D.firstOrderStepStored records topology model components flux 1 dt u
-          (CaseFile.Indexed.copyOwner records u)).1.toArray,
+        (Fixed2D.firstOrderStepStored records topology model components flux 1 dt u (exterior u)).1.toArray,
       fun a u b v => Array.zipWith (fun x y =>
         components.materialize (model.add (model.scale a x) (model.scale b y))) u v⟩
+
+open FV1DDriver in
+private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time)
+    (gamma : Float) (initial : Values (Euler.State Float) c.records.cells.size)
+    (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
+  let records := c.mesh
+  let valid := CaseFile.Indexed.admissible gamma
+  let model := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
+  let flux := Fixed2D.eulerTransfer gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
+  let physics := eulerPhysics records (indexedTopology c.records) gamma (CaseFile.Indexed.copyOwner records)
   let schedule := match control.stop with
     | .steps n => Schedule.fixedSteps n
     | .finalTime t => if control.policy == "adaptive" then .adaptive t else .fixedTime t
@@ -230,17 +236,28 @@ def FV2Driver.physics {n : Nat} (mode : PeriodicMUSCL.Mode) (r : CaseFile.Planar
     (CFDLean.Exec.FV.upwind (PeriodicMUSCL.dotPair velocity)) mode r shear
     (fun _ _ => radius)
 
+private structure PeriodicExecution (S : Type) where
+  physics : FV1DDriver.Physics S
+  scale : Float
+  states : CaseFile.Planar.Sampled → Option (Array S)
+  coords : S → List Float
+  components : List String
+  model : String
+  flux : String
+  parameters : List (String × Json)
+  claims : List String
+
 open FV1DDriver in
-private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
+private def periodicRun {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
+    (execution : PeriodicExecution S)
     (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
   let fail (code : UInt32) (msg : String) : IO UInt32 := do
     IO.eprintln s!"fv2d: {msg}"
     return code
   let q := CaseFile.Planar.spacing n
-  let (mode, spatial, limiter) := match c.scheme with
-    | .muscl l => (if l == "barth-jespersen" then PeriodicMUSCL.Mode.musclBJ else .musclNone,
-        "muscl", toJson l)
-    | _ => (.first, "first-order", Json.null)
+  let (spatial, limiter) := match c.scheme with
+    | .muscl l => ("muscl", toJson l)
+    | _ => ("first-order", Json.null)
   let integrator : CFDLean.Exec.FV1D.TimeIntegrator := match c.time.integrator with
     | "fe" => .forwardEuler
     | "ssprk2" => .ssprk2
@@ -250,21 +267,8 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     | .finalTime t, "adaptive" => .adaptive t
     | .finalTime t, _ => .fixedTime t
   let options : NumericalOptions := ⟨c.time.cfl, c.time.cflMax, integrator, schedule⟩
-  let advectionSpeed := match c.model with
-    | .advection velocity => Periodic2D.advectionLogicalSpeed c.shear velocity
-    | .burgers => 0
-  if !advectionSpeed.isFinite then return ← fail 1 "$.model.velocity: non-finite logical speed for this shear"
-  let (physics, model, flux, modelParams, claims) := match c.model with
-    | .advection velocity =>
-      let params := [("velocity", Json.arr #[RunOutput.number velocity.1, RunOutput.number velocity.2])]
-      let claims := (if spatial == "muscl" then ["MD-MUSCL-X-I"] else []) ++ ["MD-MUSCL-X-E"]
-      (FV2Driver.physics mode r c.shear velocity advectionSpeed, "advection", "upwind", params,
-        claims ++ if c.time.integrator == "fe" then [] else ["MD-MUSCL-X-S"])
-    | .burgers =>
-      (FV2Driver.burgersPhysics mode r c.shear q, "burgers", "rusanov", [],
-        ["MD-BURGERS-2D-C", "MD-BURGERS-2D-K", "MD-BURGERS-2D-R", "MD-BURGERS-2D-E"] ++
-          if c.time.integrator == "fe" then [] else ["MD-BURGERS-2D-S"])
-  let plan ← match planRun options q physics r.initial with
+  let some initial := execution.states r.initial | return ← fail 1 "initial state does not match model"
+  let plan ← match planRun options execution.scale execution.physics initial with
     | .ok plan => pure plan
     | .error msg => return ← fail 2 (msg.replace "--final-time" "time.final_time")
   let plannedFinal := match schedule, plan.dt with
@@ -272,29 +276,33 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     | .fixedSteps _, none => 0
     | .fixedTime t, _ | .adaptive t, _ => t
   let exact ← match CaseFile.Planar.reference c r (some plannedFinal) with
-    | .ok values => pure values
+    | .ok (some values) =>
+      let some state := execution.states values | return ← fail 1 "reference state does not match model"
+      pure (some state)
+    | .ok none => pure none
     | .error msg => return ← fail 1 s!"{msg} (at the planned final time {sci plannedFinal})"
-  let rows := Array.map (fun u : Float => [u])
+  let rows := Array.map execution.coords
+  let zero := execution.components.map (fun _ => 0.0)
   let cells := r.grid.centers.toArray.mapIdx fun i (x, y) =>
     ({ x, y, measure := q * q, vertices := r.vertices[i]! } : RunOutput.Cell)
   let writer ← output.mapM fun opts => do
-    let out ← RunOutput.start opts cells ["u"] (rows r.initial) [
-      ("executable", toJson "fv2d"), ("model", toJson model), ("arguments", toJson args),
-      ("flux", toJson flux), ("reconstruction", toJson spatial), ("limiter", limiter),
+    let out ← RunOutput.start opts cells execution.components (rows initial) [
+      ("executable", toJson "fv2d"), ("model", toJson execution.model), ("arguments", toJson args),
+      ("flux", toJson execution.flux), ("reconstruction", toJson spatial), ("limiter", limiter),
       ("time_integrator", toJson (integratorName integrator)), ("cfl_limit", RunOutput.number options.cfl),
-      ("timestep_policy", toJson schedule.name), ("case", caseJson), ("exact_real_refinement", toJson claims),
-      ("parameters", Json.mkObj (modelParams ++ [("cfl", RunOutput.number options.cfl), ("cfl_max", RunOutput.number options.cflMax),
+      ("timestep_policy", toJson schedule.name), ("case", caseJson), ("exact_real_refinement", toJson execution.claims),
+      ("parameters", Json.mkObj (execution.parameters ++ [("cfl", RunOutput.number options.cfl), ("cfl_max", RunOutput.number options.cflMax),
         ("final_time", schedule.target.elim Json.null RunOutput.number), ("steps_planned", toJson plan.count)])),
       ("mesh", Json.mkObj [("dimension", toJson (2 : Nat)), ("kind", toJson "periodic-2d"),
         ("boundary", toJson "periodic"), ("cells", toJson (n * n)), ("n", toJson n),
         ("shear", RunOutput.number c.shear), ("edge_scale", RunOutput.number (Float.sqrt r.grid.scaleSquared))])]
-    out.sample 0 0 0 (rows r.initial) (some options.cfl) none false [0]
+    out.sample 0 0 0 (rows initial) (some options.cfl) none false zero
     out.diagnostics.flush
     pure out
-  let (steps, time, state, summary) ← match ← evolve physics options plan q r.initial (fun saved => do
+  let (steps, time, state, summary) ← match ← evolve execution.physics options plan execution.scale initial (fun saved => do
       if let some out := writer then
         out.sample saved.number saved.time saved.dt (rows saved.output) (some options.cfl) (some saved.cfl)
-          saved.final [0]
+          saved.final zero
         out.diagnostics.flush) with
     | .ok result => pure result
     | .error msg => return ← fail 2 msg
@@ -304,17 +312,53 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
     { out with metadata := out.metadata ++ [("run_summary", info)] }.finish steps time (exact.map rows)
   if summary.abovePlanned > 0 then
     IO.eprintln s!"fv2d: warning: stage CFL exceeded the planned {sci options.cfl} at {summary.abovePlanned} FE inputs"
-  let amount := fun (u : Array Float) => u.foldl (fun acc x => acc + (q * q) * x) 0
-  line "before" [amount r.initial]
-  line "boundary" [0]
-  line "after" [amount state]
+  let indices := List.range execution.components.length
+  let amount (u : Array S) := indices.map fun i =>
+    u.foldl (fun acc x => acc + (q * q) * (execution.coords x)[i]!) 0
+  line "before" (amount initial)
+  line "boundary" zero
+  line "after" (amount state)
   IO.println s!"steps {steps} time {sci time}"
   if let some values := exact then
-    let l1 := (Array.zipWith (fun a b => (q * q) * Float.abs (a - b)) state values).sum
-    IO.println s!"L1 errors = {sci l1}"
+    let l1 := indices.map fun i =>
+      (Array.zipWith (fun a b => (q * q) * Float.abs ((execution.coords a)[i]! - (execution.coords b)[i]!))
+        state values).sum
+    IO.println ("L1 errors = " ++ String.intercalate " " (l1.map sci))
   if dump then
-    for u in state do line "cell" [u]
+    for u in state do line "cell" (execution.coords u)
   return 0
+
+private def periodicCaseRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
+    (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
+  let q := CaseFile.Planar.spacing n
+  let mode := match c.scheme with
+    | .muscl l => if l == "barth-jespersen" then PeriodicMUSCL.Mode.musclBJ else .musclNone
+    | _ => .first
+  let scalar (physics : FV1DDriver.Physics Float) (model flux : String) (params : List (String × Json))
+      (claims : List String) : IO UInt32 :=
+    periodicRun c r ⟨physics, q, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
+      model, flux, params, claims⟩ caseJson dump output args
+  match c.model with
+  | .advection velocity =>
+    let speed := Periodic2D.advectionLogicalSpeed c.shear velocity
+    if !speed.isFinite then
+      IO.eprintln "fv2d: $.model.velocity: non-finite logical speed for this shear"
+      return 1
+    let params := [("velocity", Json.arr #[RunOutput.number velocity.1, RunOutput.number velocity.2])]
+    let spatial := match c.scheme with | .muscl _ => ["MD-MUSCL-X-I"] | _ => []
+    let claims := spatial ++ ["MD-MUSCL-X-E"] ++ if c.time.integrator == "fe" then [] else ["MD-MUSCL-X-S"]
+    scalar (FV2Driver.physics mode r c.shear velocity speed) "advection" "upwind" params claims
+  | .burgers =>
+    let claims := ["MD-BURGERS-2D-C", "MD-BURGERS-2D-K", "MD-BURGERS-2D-R", "MD-BURGERS-2D-E"] ++
+      if c.time.integrator == "fe" then [] else ["MD-BURGERS-2D-S"]
+    scalar (FV2Driver.burgersPhysics mode r c.shear q) "burgers" "rusanov" [] claims
+  | .euler gamma =>
+    let topology := Periodic2D.generatedTopology n Nat.toFloat c.shear
+    let physics := eulerPhysics r.grid.mesh topology gamma (fun _ => Vector.ofFn Fin.elim0)
+    -- Euler's face-rate reduction already divides by cell area.
+    periodicRun c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
+      CaseFile.Planar.eulerComponents, "euler", "rusanov", [("gamma", RunOutput.number gamma)], []⟩
+      caseJson dump output args
 
 private def caseMain (args : List String) (output : Option RunOutput.Options) (snapshot : Bool) : IO UInt32 := do
   let bad (msg : String) : IO UInt32 := do IO.eprintln s!"fv2d: {msg}"; return 1
@@ -357,7 +401,7 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
       ("content", (Json.parse text).toOption.getD Json.null),
       ("overrides", Json.mkObj [("cells", toJson cells), ("snapshot_every", toJson snapshotOverride)]),
       ("resolved", resolved)]
-    periodicRun c r caseJson dump output args
+    periodicCaseRun c r caseJson dump output args
   else
     bad "$.mesh.cells: must be an integer >= 2"
 

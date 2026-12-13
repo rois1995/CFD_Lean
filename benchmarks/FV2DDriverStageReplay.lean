@@ -16,22 +16,24 @@ private def replay : IO Unit := do
   for file in cases do
     let c ← IO.ofExcept (CaseFile.Planar.decode (← IO.FS.readFile s!"cases/{file}.json"))
     let r ← IO.ofExcept (CaseFile.Planar.resolve c (n := 8) (by decide))
+    let some initial := r.initial.scalar? | throw (IO.userError s!"expected scalar data in {file}")
     let q := CaseFile.Planar.spacing 8
     for (spatial, mode) in [("first", PeriodicMUSCL.Mode.first), ("unlimited", .musclNone), ("BJ", .musclBJ)] do
       for (temporal, integrator) in [("FE", CFDLean.Exec.FV1D.TimeIntegrator.forwardEuler),
           ("SSPRK2", .ssprk2), ("SSPRK3", .ssprk3)] do
-        let physics := match c.model with
+        let physics ← match c.model with
           | .advection velocity =>
             let speed := Float.abs (velocity.1 - c.shear * velocity.2) + Float.abs velocity.2
-            FV2Driver.physics mode r c.shear velocity speed
-          | .burgers => FV2Driver.burgersPhysics mode r c.shear q
-        let (speed, _) ← IO.ofExcept ((physics.radius r.initial).mapError fun cell =>
+            pure (FV2Driver.physics mode r c.shear velocity speed)
+          | .burgers => pure (FV2Driver.burgersPhysics mode r c.shear q)
+          | .euler _ => throw (IO.userError s!"expected a scalar model in {file}")
+        let (speed, _) ← IO.ofExcept ((physics.radius initial).mapError fun cell =>
           s!"invalid starting speed in {file}, cell {cell}")
         let dt := c.time.cfl * q / speed
         let capture (stage : Nat) (u : Array Float) : StateM (Array (Nat × Array Float)) Unit :=
           modify (·.push (stage, u))
         let (output, stages) := (FV1DDriver.observedStep integrator capture
-          (physics.fe dt) physics.blend r.initial).run #[]
+          (physics.fe dt) physics.blend initial).run #[]
         let observed := output.map Float.toBits
         let observations := stages.map fun (stage, values) => Lean.Json.mkObj [
           ("stage", Lean.toJson stage),
