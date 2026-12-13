@@ -248,7 +248,7 @@ private structure PeriodicExecution (S : Type) where
   claims : List String
 
 open FV1DDriver in
-private def periodicRun {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
+private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
     (execution : PeriodicExecution S)
     (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
   let fail (code : UInt32) (msg : String) : IO UInt32 := do
@@ -328,7 +328,7 @@ private def periodicRun {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r : Cas
     for u in state do line "cell" (execution.coords u)
   return 0
 
-private def periodicCaseRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
+private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
     (caseJson : Json) (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
   let q := CaseFile.Planar.spacing n
   let mode := match c.scheme with
@@ -336,7 +336,7 @@ private def periodicCaseRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.P
     | _ => .first
   let scalar (physics : FV1DDriver.Physics Float) (model flux : String) (params : List (String × Json))
       (claims : List String) : IO UInt32 :=
-    periodicRun c r ⟨physics, q, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
+    runPeriodicModel c r ⟨physics, q, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
       model, flux, params, claims⟩ caseJson dump output args
   match c.model with
   | .advection velocity =>
@@ -356,7 +356,7 @@ private def periodicCaseRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.P
     let topology := Periodic2D.generatedTopology n Nat.toFloat c.shear
     let physics := eulerPhysics r.grid.mesh topology gamma (fun _ => Vector.ofFn Fin.elim0)
     -- Euler's face-rate reduction already divides by cell area.
-    periodicRun c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
+    runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
       CaseFile.Planar.eulerComponents, "euler", "rusanov", [("gamma", RunOutput.number gamma)], []⟩
       caseJson dump output args
 
@@ -401,7 +401,7 @@ private def caseMain (args : List String) (output : Option RunOutput.Options) (s
       ("content", (Json.parse text).toOption.getD Json.null),
       ("overrides", Json.mkObj [("cells", toJson cells), ("snapshot_every", toJson snapshotOverride)]),
       ("resolved", resolved)]
-    periodicCaseRun c r caseJson dump output args
+    periodicRun c r caseJson dump output args
   else
     bad "$.mesh.cells: must be an integer >= 2"
 
