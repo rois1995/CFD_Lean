@@ -1,0 +1,91 @@
+{
+  "scope": "specifications/CONTRACTS-BLK-proposal.md",
+  "status": "proposal pending independent freeze",
+  "baseline": "8d7aa5cb92b75a413ab3d95f712cd1e6ebf94532",
+  "results": [
+    {
+      "id": "BLK-LOCAL",
+      "claim": "For one cell, the actual first-order Forward Euler step is a convex combination of the cell mean and the interface witnesses. It stays in K given compatible state operations, convexity, a mean in K, positive measure, nonnegative dt, cancellation of the signed physical-flux sum, the selected coordinate round trip, and the witness CFL on scatter-counted contributions.",
+      "principles": [
+        3,
+        4,
+        5,
+        8,
+        16,
+        17
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-FE",
+      "claim": "With universal model, flux, mesh and boundary contracts, every cell of the first-order Forward Euler step stays in K under the CFL counted over the same oriented contributions as scatter.",
+      "principles": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        16,
+        17
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-TIME",
+      "claim": "In the pure monad, any Shu-Osher tableau with convex blends preserves a predicate that holds initially and that each Forward Euler instruction preserves under a premise on its actual stage label, time, dt and state; FE, SSPRK2 and SSPRK3 meet the time contract.",
+      "principles": [
+        7,
+        8,
+        10,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-PATH",
+      "claim": "Blocks meeting the spatial contracts and a time-contract tableau keep every output cell in K, given an initial field in K and nonnegative dt, the selected coordinate round trip and the CFL at every actual Forward Euler instruction.",
+      "principles": [
+        3,
+        7,
+        8,
+        10,
+        16,
+        17
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-INST",
+      "claim": "The existing Rusanov, upwind, Burgers and 2D Euler transfers, the periodic 1D, generated periodic 2D and fixed indexed 2D meshes, fixed exterior data and the real owner-trace rule, and the advection, Burgers and Euler models meet their contracts under the stated instance hypotheses. The owner-trace rule agrees at first order with the indexed driver’s owner-mean boundary data.",
+      "principles": [
+        4,
+        5,
+        6,
+        16,
+        17
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-RECOVER",
+      "claim": "The accepted periodic Rusanov and Euler invariant-domain theorems follow from BLK-LOCAL with their original hypotheses, and the accepted SSP theorems follow from BLK-TIME with their original hypotheses. Strict admissibility holds for indexed first-order real 2D Euler with FE, SSPRK2 and SSPRK3 under the stated stage CFL and boundary rules.",
+      "principles": [
+        1,
+        8,
+        11,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-EXT",
+      "claim": "A new scalar HLL transfer, parametrized by an additive area projection, obtains its invariant interval on every contracted mesh and tableau by proving only its flux contract, with no change to the general theorems or other instances.",
+      "principles": [
+        7,
+        16,
+        17
+      ],
+      "declarations": []
+    }
+  ]
+}
