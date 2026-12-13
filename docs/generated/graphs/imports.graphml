@@ -440,6 +440,12 @@
       <data key="node_module">CFDLean.Exec.FV.AdvectionRefinement</data>
       <data key="node_path">CFDLean/Exec/FV/AdvectionRefinement.lean</data>
     </node>
+    <node id="CFDLean.Exec.FV.CartesianWeno">
+      <data key="node_label">CFDLean.Exec.FV.CartesianWeno</data>
+      <data key="node_layer">Exec</data>
+      <data key="node_module">CFDLean.Exec.FV.CartesianWeno</data>
+      <data key="node_path">CFDLean/Exec/FV/CartesianWeno.lean</data>
+    </node>
     <node id="CFDLean.Exec.FV.CellRates">
       <data key="node_label">CFDLean.Exec.FV.CellRates</data>
       <data key="node_layer">Exec</data>
@@ -3342,6 +3348,26 @@
       <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="CFDLean.Exec.FV.AdvectionRefinement" target="CFDLean.Exec.FV.PeriodicConservation">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.CartesianWeno" target="CFDLean.Discrete.Periodic.WenoStencil">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.CartesianWeno" target="CFDLean.Discrete.PeriodicMesh2D">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Discrete</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.CartesianWeno" target="CFDLean.Exec.FV.Fixed2DCompatibility">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Exec</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
+    <edge source="CFDLean.Exec.FV.CartesianWeno" target="CFDLean.Exec.MusclKernel">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Exec</data>
       <data key="edge_target_layer">Exec</data>
@@ -6831,6 +6857,11 @@
       <data key="edge_source_layer">Library</data>
       <data key="edge_target_layer">Exec</data>
     </edge>
+    <edge source="CFDLean" target="CFDLean.Exec.FV.CartesianWeno">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Library</data>
+      <data key="edge_target_layer">Exec</data>
+    </edge>
     <edge source="CFDLean" target="CFDLean.Exec.FV.CellRates">
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Library</data>
@@ -7650,6 +7681,11 @@
       <data key="edge_kind">import</data>
       <data key="edge_source_layer">Entry points</data>
       <data key="edge_target_layer">Entry points</data>
+    </edge>
+    <edge source="FV2Main" target="CFDLean.Exec.FV.CartesianWeno">
+      <data key="edge_kind">import</data>
+      <data key="edge_source_layer">Entry points</data>
+      <data key="edge_target_layer">Exec</data>
     </edge>
     <edge source="FV2Main" target="CFDLean.Exec.PeriodicMUSCL">
       <data key="edge_kind">import</data>

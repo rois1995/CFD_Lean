@@ -28,8 +28,9 @@ blocks and outcomes.
 2. MUSCL and all common limiter choices run on uniform 1D and Cartesian periodic 2D Euler and
    Burgers with each time tableau. The native matrix exercises conservative balance and Euler
    admissibility. Directional face traces have an independent Burgers oracle.
-3. Complete WENO parity on the reference geometry. Use Burgers 2D for a scalar stencil and smooth
-   convergence control, then validate the Euler route and its treatment of inadmissible traces.
+3. WENO uses the existing 1D path and a Cartesian 2D normal JS5 reconstruction with transverse
+   CWENO and face quadrature. The native controls cover both models, their time tableaus,
+   an independent Burgers transfer calculation and a smooth 2D Euler refinement check.
 4. After the capability changes merge, run representative first-order, MUSCL and WENO studies for
    each equation and dimension. Compare at common final times on successively refined grids, separate
    temporal error when measuring spatial order, and report weighted conservation and boundary

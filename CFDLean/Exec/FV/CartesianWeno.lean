@@ -1,0 +1,132 @@
+import CFDLean.Discrete.PeriodicMesh2D
+import CFDLean.Discrete.Periodic.WenoStencil
+import CFDLean.Exec.FV.Fixed2DCompatibility
+import CFDLean.Exec.MusclKernel
+
+/-! WENO reconstruction and face quadrature for the periodic Cartesian finite-volume mesh. -/
+namespace CFDLean.Exec.FV.CartesianWeno
+
+open Mesh2D (Area Values)
+
+variable {α S : Type} {n : Nat} [Scalar α] [∀ k, OfNat α k]
+
+/-- Nodes use the unit-width face coordinate. Weights integrate the face average. -/
+abbrev Quadrature (α : Type) := _root_.Vector (α × α) 3
+
+private def square (a : α) : α := a * a
+
+/-- Nonconstant coefficients in the zero-mean basis ξ, ξ²−1/12, ξ³, ξ⁴−1/80. -/
+private abbrev Polynomial (α : Type) := _root_.Vector α 4
+
+private def evaluate (mean : α) (p : Polynomial α) (x : α) : α :=
+  let xx := square x
+  let averageSquare : α := (1 : α) / (12 : α)
+  let averageFourth : α := (1 : α) / (80 : α)
+  mean + (p[0] * x + p[1] * (xx - averageSquare) + p[2] * xx * x + p[3] * (square xx - averageFourth))
+
+/-- Integral of the squared derivatives of orders one through four on the unit cell.
+Each line uses the orthogonal Legendre basis on the cell. -/
+private def smoothness (p : Polynomial α) : α :=
+  let b := p[0]
+  let c := p[1]
+  let d := p[2]
+  let e := p[3]
+  square (b + d / 4) + square (c + 3 * e / 10) / 3 + square (d / 2) / 5 + square (e / 5) / 7 +
+    square (2 * c + e) + square (3 * d) / 3 + square (2 * e) / 5 +
+    square (6 * d) + square (12 * e) / 3 + square (24 * e)
+
+/-- Transverse CWENO. The three quadratic polynomials fit consecutive triples of cell averages.
+The fourth polynomial makes the positive ideal blend (1/2, 1/6, 1/6, 1/6) equal the quartic
+that fits all five averages. Coefficients use differences from the central mean. -/
+private def transverse (epsilon : α) (u : GradedWeno.Stencil α) : Polynomial α :=
+  let l₂ := u.farLeft - u.center
+  let l := u.left - u.center
+  let r := u.right - u.center
+  let r₂ := u.farRight - u.center
+  let opt : Polynomial α := #v[
+    5 * (l₂ - r₂) / 48 + 17 * (r - l) / 24,
+    3 * (l + r) / 4 - (l₂ + r₂) / 16,
+    (r₂ - l₂) / 12 + (l - r) / 6,
+    (l₂ + r₂) / 24 - (l + r) / 6]
+  let left : Polynomial α := #v[l₂ / 2 - 2 * l, l₂ / 2 - l, 0, 0]
+  let middle : Polynomial α := #v[(r - l) / 2, (l + r) / 2, 0, 0]
+  let right : Polynomial α := #v[2 * r - r₂ / 2, r₂ / 2 - r, 0, 0]
+  let central : Polynomial α := _root_.Vector.ofFn fun k => 2 * opt[k] - (left[k] + middle[k] + right[k]) / 3
+  let a := epsilon + smoothness central
+  let b := epsilon + smoothness left
+  let c := epsilon + smoothness middle
+  let d := epsilon + smoothness right
+  let smallest := Scalar.min a (Scalar.min b (Scalar.min c d))
+  -- Divide by the smallest denominator first to avoid squaring tiny denominators.
+  let wa := 3 * square (smallest / a)
+  let wb := square (smallest / b)
+  let wc := square (smallest / c)
+  let wd := square (smallest / d)
+  let total := wa + wb + wc + wd
+  _root_.Vector.ofFn fun k => (wa * central[k] + wb * left[k] + wc * middle[k] + wd * right[k]) / total
+
+private def shiftCell (alongX : Bool) (shift : Fin n → Fin n) :
+    PeriodicMesh2D.Cell n → PeriodicMesh2D.Cell n :=
+  fun (row, column) => if alongX then (row, shift column) else (shift row, column)
+
+private def shiftFace (shift : Fin n → Fin n) (face : Fin (2 * (n * n))) : Fin (2 * (n * n)) :=
+  let index := PeriodicMesh2D.faceIndex n
+  let (direction, cell) := index.symm face
+  index (direction, shiftCell (direction != 0) shift cell)
+
+/-- The normal finite-volume reconstruction gives a face average for each side in each row
+or column. Retain the component values for the transverse pass. -/
+private def normalTraces (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
+    (coordinates : Components α S) (epsilon : α) (u : Values S (n * n)) :
+    Values (S × S) (2 * (n * n)) :=
+  let index := PeriodicMesh2D.cellIndex n
+  let widths : GradedWeno.Stencil α := ⟨1, 1, 1, 1, 1⟩
+  _root_.Vector.ofFn fun f =>
+    let horizontal := ((PeriodicMesh2D.faceIndex n).symm f).1 == 0
+    let shift (step : Fin n → Fin n) (cell : Fin (n * n)) := index (shiftCell horizontal step (index.symm cell))
+    let read (prev next : Fin n → Fin n) (i : Fin (n * n)) :=
+      let values := _root_.Vector.ofFn fun k =>
+        GradedWeno.edge epsilon widths
+          (GradedWeno.gather (shift prev) (shift next) (fun j => coordinates.unpack u[j] k) i)
+      coordinates.pack values.get
+    let inside := grid.interior[f]
+    (read prevIdx nextIdx inside.owner, read nextIdx prevIdx inside.neighbor)
+
+private def sideSamples (coordinates : Components α S) (valid : S → Bool) (epsilon : α)
+    (quadrature : Quadrature α) (u : Fin (2 * (n * n)) → S) (f : Fin (2 * (n * n)))
+    (mean : S) : _root_.Vector S 3 :=
+  let polynomials : _root_.Vector (Polynomial α) coordinates.count := _root_.Vector.ofFn fun k =>
+    transverse epsilon (GradedWeno.gather (shiftFace prevIdx) (shiftFace nextIdx) (fun i => coordinates.unpack (u i) k) f)
+  let points := quadrature.map fun (x, _) =>
+    let values := _root_.Vector.ofFn fun k => evaluate (coordinates.unpack (u f) k) polynomials[k] x
+    coordinates.pack values.get
+  if points.toArray.all valid then points else _root_.Vector.replicate 3 mean
+
+/-- Sample both sides at common quadrature points. An inadmissible side falls back to its
+cell mean at every point of that face. -/
+def faceSamples (grid : Mesh2D.Mesh α (n * n) (2 * (n * n)) 0)
+    (coordinates : Components α S) (valid : S → Bool) (epsilon : α)
+    (quadrature : Quadrature α) (u : Values S (n * n)) : Values (_root_.Vector S 3 × _root_.Vector S 3) (2 * (n * n)) :=
+  let normal := normalTraces grid coordinates epsilon u
+  _root_.Vector.ofFn fun f =>
+    let inside := grid.interior[f]
+    let left := sideSamples (n := n) coordinates valid epsilon quadrature (fun i => normal[i].1) f u[inside.owner]
+    let right := sideSamples (n := n) coordinates valid epsilon quadrature (fun i => normal[i].2) f u[inside.neighbor]
+    (left, right)
+
+/-- Integrate one oriented transfer, using the full face area at each quadrature point. -/
+def integrate (model : Model α (Area α) S) (flux : NumericalTransfer (Area α) S)
+    (quadrature : Quadrature α) (area : Area α) (left right : _root_.Vector S 3) : S :=
+  Fin.foldl 3 (fun total j => model.add total (model.scale quadrature[j].2 (flux area left[j] right[j]))) model.zero
+
+/-- The stage CFL uses the largest valid wave speed among the face quadrature points. -/
+def faceRate [LT α] [DecidableLT α] (model : Model α (Area α) S) (valid : α → Bool)
+    (area : Area α) (left right : _root_.Vector S 3) : Option α :=
+  (List.finRange 3).foldlM (fun best j => do
+    let l := left[j]
+    let r := right[j]
+    if !model.testAdmissible l || !model.testAdmissible r then none else
+    let speed := model.speed area l r
+    if !valid speed || speed < 0 then none else some (Scalar.max best speed)) 0
+
+end CFDLean.Exec.FV.CartesianWeno

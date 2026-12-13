@@ -279,6 +279,7 @@
     "CFDLean.Exec.EulerReconstructionRefinement",
     "CFDLean.Exec.EulerTraces",
     "CFDLean.Exec.FV.AdvectionRefinement",
+    "CFDLean.Exec.FV.CartesianWeno",
     "CFDLean.Exec.FV.CellRates",
     "CFDLean.Exec.FV.Contracts.APriori",
     "CFDLean.Exec.FV.Contracts.APrioriNative",
@@ -566,14 +567,14 @@
       "Classical.choice",
       "Quot.sound"
     ],
-    "roots": 11310,
+    "roots": 11353,
     "unsafe_reached": [],
-    "visited": 75116
+    "visited": 75159
   },
   "source_modules": {
     "CFDLean": {
       "path": "CFDLean.lean",
-      "sha256": "997ffb7187a7cc4c8a7b063d428b416a43b61a39597fe6a9dc227ba24d85f854"
+      "sha256": "5cf14a2c677dc8e5af8f86a8f96e28e0b6efbf73ccfb5d4d7ab5829b4b2586b6"
     },
     "CFDLean.Discrete.Assembly": {
       "path": "CFDLean/Discrete/Assembly.lean",
@@ -862,6 +863,10 @@
     "CFDLean.Exec.FV.AdvectionRefinement": {
       "path": "CFDLean/Exec/FV/AdvectionRefinement.lean",
       "sha256": "4486184ef86646f264a53625490603fd9a53a33e90e1ca01df321ea7740eb8ae"
+    },
+    "CFDLean.Exec.FV.CartesianWeno": {
+      "path": "CFDLean/Exec/FV/CartesianWeno.lean",
+      "sha256": "f9e05c91c22f94b9e57032b088da7db06e8c577ec9ca783b0fddccea1a85e4fb"
     },
     "CFDLean.Exec.FV.CellRates": {
       "path": "CFDLean/Exec/FV/CellRates.lean",
@@ -54893,6 +54898,474 @@
       "root": true,
       "type": "(Type \u2192 Type) \u2192 Type \u2192 Type \u2192 Type \u2192 Type",
       "unsafe": false
+    },
+    "CFDLean.Exec.FV.CartesianWeno.Quadrature": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.Quadrature",
+      "raw_type": null,
+      "root": true,
+      "type": "Type \u2192 Type",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Model.testAdmissible",
+        "CFDLean.Exec.FV.Model.speed",
+        "CFDLean.Exec.Scalar.max",
+        "CFDLean.Exec.FV.CartesianWeno.integrate._proof_2"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 S : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    [(k : \u2115) \u2192 OfNat \u03b1 k] \u2192\n      [inst : LT \u03b1] \u2192\n        [DecidableLT \u03b1] \u2192\n          CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) S \u2192\n            (\u03b1 \u2192 Bool) \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 Vector S 3 \u2192 Vector S 3 \u2192 Option \u03b1",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_10": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_10",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceRate._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceSamples": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_4",
+        "CFDLean.Exec.FV.CartesianWeno.faceSamples._proof_3",
+        "CFDLean.Exec.FV.CartesianWeno.faceSamples._proof_4",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.FV.CartesianWeno.Quadrature",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceSamples",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 S : Type} \u2192\n  {n : \u2115} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      [(k : \u2115) \u2192 OfNat \u03b1 k] \u2192\n        CFDLean.Exec.Mesh2D.Mesh \u03b1 (n * n) (2 * (n * n)) 0 \u2192\n          CFDLean.Exec.FV.Components \u03b1 S \u2192\n            (S \u2192 Bool) \u2192\n              \u03b1 \u2192\n                CFDLean.Exec.FV.CartesianWeno.Quadrature \u03b1 \u2192\n                  CFDLean.Exec.Mesh2D.Values S (n * n) \u2192\n                    CFDLean.Exec.Mesh2D.Values (Vector S 3 \u00d7 Vector S 3) (2 * (n * n))",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceSamples._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_2",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceSamples._proof_1",
+      "raw_type": "\u2200 {\u03b1 : Type} {n : Nat}\n  (grid : CFDLean.Exec.Mesh2D.Mesh \u03b1 (HMul.hMul n n) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n)) (OfNat.ofNat 0))\n  (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n))),\n  Not (LT.lt (getElem grid.interior f \u22ef).owner.val (HMul.hMul n n)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n : \u2115} (grid : CFDLean.Exec.Mesh2D.Mesh \u03b1 (n * n) (2 * (n * n)) 0) (f : Fin (2 * (n * n))),\n  \u00ac\u2191grid.interior[f].owner < n * n \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceSamples._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_2",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceSamples._proof_2",
+      "raw_type": "\u2200 {\u03b1 : Type} {n : Nat}\n  (grid : CFDLean.Exec.Mesh2D.Mesh \u03b1 (HMul.hMul n n) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n)) (OfNat.ofNat 0))\n  (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n))),\n  Not (LT.lt (getElem grid.interior f \u22ef).neighbor.val (HMul.hMul n n)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n : \u2115} (grid : CFDLean.Exec.Mesh2D.Mesh \u03b1 (n * n) (2 * (n * n)) 0) (f : Fin (2 * (n * n))),\n  \u00ac\u2191grid.interior[f].neighbor < n * n \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceSamples._proof_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_4",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_2",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.FV.CartesianWeno.faceSamples._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceSamples._proof_3",
+      "raw_type": "\u2200 {\u03b1 : Type} {n : Nat}\n  (grid : CFDLean.Exec.Mesh2D.Mesh \u03b1 (HMul.hMul n n) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n)) (OfNat.ofNat 0))\n  (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n))), LT.lt (getElem grid.interior f \u22ef).owner.val (HMul.hMul n n)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n : \u2115} (grid : CFDLean.Exec.Mesh2D.Mesh \u03b1 (n * n) (2 * (n * n)) 0) (f : Fin (2 * (n * n))),\n  \u2191grid.interior[f].owner < n * n",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceSamples._proof_4": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.CartesianWeno.faceSamples._proof_2",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_4",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_2",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceSamples._proof_4",
+      "raw_type": "\u2200 {\u03b1 : Type} {n : Nat}\n  (grid : CFDLean.Exec.Mesh2D.Mesh \u03b1 (HMul.hMul n n) (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n)) (OfNat.ofNat 0))\n  (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n))), LT.lt (getElem grid.interior f \u22ef).neighbor.val (HMul.hMul n n)",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} {n : \u2115} (grid : CFDLean.Exec.Mesh2D.Mesh \u03b1 (n * n) (2 * (n * n)) 0) (f : Fin (2 * (n * n))),\n  \u2191grid.interior[f].neighbor < n * n",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.faceSamples._redArg._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.integrate": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Model",
+        "CFDLean.Exec.Mesh2D.Area",
+        "CFDLean.Exec.FV.Model.add",
+        "CFDLean.Exec.FV.NumericalTransfer",
+        "CFDLean.Exec.FV.Model.scale",
+        "CFDLean.Exec.FV.CartesianWeno.Quadrature",
+        "CFDLean.Exec.FV.Model.zero",
+        "CFDLean.Exec.FV.CartesianWeno.integrate._proof_2"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.integrate",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 S : Type} \u2192\n  CFDLean.Exec.FV.Model \u03b1 (CFDLean.Exec.Mesh2D.Area \u03b1) S \u2192\n    CFDLean.Exec.FV.NumericalTransfer (CFDLean.Exec.Mesh2D.Area \u03b1) S \u2192\n      CFDLean.Exec.FV.CartesianWeno.Quadrature \u03b1 \u2192 CFDLean.Exec.Mesh2D.Area \u03b1 \u2192 Vector S 3 \u2192 Vector S 3 \u2192 S",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.CartesianWeno.integrate._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.integrate._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.integrate._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.integrate._proof_1",
+      "raw_type": "\u2200 (j : Fin (OfNat.ofNat 3)), Not (LT.lt j.val (OfNat.ofNat 3)) \u2192 False",
+      "root": true,
+      "type": "\u2200 (j : Fin 3), \u00ac\u2191j < 3 \u2192 False",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.CartesianWeno.integrate._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.CartesianWeno.integrate._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.integrate._proof_2",
+      "raw_type": "\u2200 (j : Fin (OfNat.ofNat 3)), LT.lt j.val (OfNat.ofNat 3)",
+      "root": true,
+      "type": "\u2200 (j : Fin 3), \u2191j < 3",
+      "unsafe": false
+    },
+    "CFDLean.Exec.FV.CartesianWeno.integrate._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.integrate._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "CFDLean.Exec.FV.CartesianWeno.integrate._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "CFDLean.Exec.FV.CartesianWeno.integrate._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
     },
     "CFDLean.Exec.FV.CellField": {
       "axioms": [],
@@ -284272,6 +284745,50 @@
       "type": "\u2200 {n : \u2115} {motive : Fin (n + 1) \u2192 Sort u_1} (zero : motive 0) (succ : (i : Fin n) \u2192 motive i.succ) (i : Fin (n + 1)),\n  Fin.cases zero succ i = Fin.induction zero (fun i x => succ i) i",
       "unsafe": false
     },
+    "Fin.foldl.loop._at_.CFDLean.Exec.FV.CartesianWeno.integrate.spec_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "Fin.foldl.loop._at_.CFDLean.Exec.FV.CartesianWeno.integrate.spec_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Fin.foldl.loop._at_.CFDLean.Exec.FV.CartesianWeno.integrate.spec_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "Fin.foldl.loop._at_.CFDLean.Exec.FV.CartesianWeno.integrate.spec_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Fin.foldl.loop._at_.CFDLean.Exec.FV.CartesianWeno.integrate.spec_0._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "Fin.foldl.loop._at_.CFDLean.Exec.FV.CartesianWeno.integrate.spec_0._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "Fin.foldl.loop._at_.CFDLean.Exec.FV.CartesianWeno.integrate.spec_0._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "Fin.foldl.loop._at_.CFDLean.Exec.FV.CartesianWeno.integrate.spec_0._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
     "Fin.foldl.loop._at_.CFDLean.Exec.Mesh2D.scatter._at_._private.CFDLean.Verification.ContractsGeometry.0.CFDLean.Verification.ContractsGeometry.areaDefect.spec_0.spec_0": {
       "axioms": [],
       "direct": [],
@@ -305098,6 +305615,1070 @@
       "kind": "compiler_metadata_only",
       "module": "CFDLean.Exec.FV.AdvectionRefinement",
       "name": "_private.CFDLean.Exec.FV.AdvectionRefinement.0.List.forIn'_cons.match_1.splitter._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.Polynomial": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.Polynomial",
+      "raw_type": null,
+      "root": true,
+      "type": "Type \u2192 Type",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.square",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_7",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_5",
+        "CFDLean.Exec.Scalar.toDiv",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_8",
+        "CFDLean.Exec.Scalar.toSub",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.Polynomial",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_6"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 [(k : \u2115) \u2192 OfNat \u03b1 k] \u2192 \u03b1 \u2192 CFDLean.Exec.FV.CartesianWeno.Polynomial\u271d \u03b1 \u2192 \u03b1 \u2192 \u03b1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_1",
+      "raw_type": "Not (LT.lt (OfNat.ofNat 0) (OfNat.ofNat 4)) \u2192 False",
+      "root": true,
+      "type": "\u00ac0 < 4 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_2",
+      "raw_type": "Not (LT.lt (OfNat.ofNat 1) (OfNat.ofNat 4)) \u2192 False",
+      "root": true,
+      "type": "\u00ac1 < 4 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_3",
+      "raw_type": "Not (LT.lt (OfNat.ofNat 2) (OfNat.ofNat 4)) \u2192 False",
+      "root": true,
+      "type": "\u00ac2 < 4 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_4": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_4",
+      "raw_type": "Not (LT.lt (OfNat.ofNat 3) (OfNat.ofNat 4)) \u2192 False",
+      "root": true,
+      "type": "\u00ac3 < 4 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_5": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_5",
+      "raw_type": "LT.lt (OfNat.ofNat 0) (OfNat.ofNat 4)",
+      "root": true,
+      "type": "0 < 4",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_6": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_6",
+      "raw_type": "LT.lt (OfNat.ofNat 1) (OfNat.ofNat 4)",
+      "root": true,
+      "type": "1 < 4",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_7": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_3"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_7",
+      "raw_type": "LT.lt (OfNat.ofNat 2) (OfNat.ofNat 4)",
+      "root": true,
+      "type": "2 < 4",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_8": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_4"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_8",
+      "raw_type": "LT.lt (OfNat.ofNat 3) (OfNat.ofNat 4)",
+      "root": true,
+      "type": "3 < 4",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.GradedWeno.gather",
+        "CFDLean.Exec.Mesh2D.Mesh",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftFace._proof_1",
+        "CFDLean.GradedWeno.Stencil.mk",
+        "CFDLean.GradedWeno.Stencil",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_4",
+        "CFDLean.Exec.Mesh2D.Interior.owner",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Mesh2D.Interior",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.Mesh2D.Values",
+        "CFDLean.Exec.Mesh2D.Mesh.interior",
+        "CFDLean.Exec.prevIdx",
+        "CFDLean.GradedWeno.edge",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "CFDLean.Exec.FV.Components.unpack",
+        "CFDLean.Exec.Mesh2D.Interior.neighbor",
+        "CFDLean.PeriodicMesh2D.cellIndex",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_3",
+        "CFDLean.PeriodicMesh2D.faceIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 S : Type} \u2192\n  {n : \u2115} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      [(k : \u2115) \u2192 OfNat \u03b1 k] \u2192\n        CFDLean.Exec.Mesh2D.Mesh \u03b1 (n * n) (2 * (n * n)) 0 \u2192\n          CFDLean.Exec.FV.Components \u03b1 S \u2192\n            \u03b1 \u2192 CFDLean.Exec.Mesh2D.Values S (n * n) \u2192 CFDLean.Exec.Mesh2D.Values (S \u00d7 S) (2 * (n * n))",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_1",
+      "raw_type": "\u2200 {n : Nat} (j : Fin (HMul.hMul n n)), Not (LT.lt j.val (HMul.hMul n n)) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (j : Fin (n * n)), \u00ac\u2191j < n * n \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_2": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_2",
+      "raw_type": "\u2200 {n : Nat} (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n))),\n  Not (LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n))) \u2192 False",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (f : Fin (2 * (n * n))), \u00ac\u2191f < 2 * (n * n) \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_3",
+      "raw_type": "\u2200 {n : Nat} (j : Fin (HMul.hMul n n)), LT.lt j.val (HMul.hMul n n)",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (j : Fin (n * n)), \u2191j < n * n",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_4": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_2"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._proof_4",
+      "raw_type": "\u2200 {n : Nat} (f : Fin (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n))),\n  LT.lt f.val (HMul.hMul (OfNat.ofNat 2) (HMul.hMul n n))",
+      "root": true,
+      "type": "\u2200 {n : \u2115} (f : Fin (2 * (n * n))), \u2191f < 2 * (n * n)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_1._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_4._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.normalTraces._redArg._lam_4._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell": {
+      "axioms": [],
+      "direct": [
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell.match_1",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192 Bool \u2192 (Fin n \u2192 Fin n) \u2192 CFDLean.PeriodicMesh2D.Cell n \u2192 CFDLean.PeriodicMesh2D.Cell n",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192\n  (motive : CFDLean.PeriodicMesh2D.Cell n \u2192 Sort u_1) \u2192\n    (x : CFDLean.PeriodicMesh2D.Cell n) \u2192 ((row column : Fin n) \u2192 motive (row, column)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftFace": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftCell",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftFace._proof_1",
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftFace.match_1",
+        "CFDLean.PeriodicMesh2D.faceIndex"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftFace",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192 (Fin n \u2192 Fin n) \u2192 Fin (2 * (n * n)) \u2192 Fin (2 * (n * n))",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftFace._proof_1": {
+      "axioms": [
+        "propext"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftFace._proof_1",
+      "raw_type": "NeZero (HAdd.hAdd (OfNat.ofNat 1) (OfNat.ofNat 1))",
+      "root": true,
+      "type": "NeZero (1 + 1)",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftFace.match_1": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.PeriodicMesh2D.Face",
+        "CFDLean.PeriodicMesh2D.Cell"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftFace.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{n : \u2115} \u2192\n  (motive : CFDLean.PeriodicMesh2D.Face n \u2192 Sort u_1) \u2192\n    (x : CFDLean.PeriodicMesh2D.Face n) \u2192\n      ((direction : Fin 2) \u2192 (cell : CFDLean.PeriodicMesh2D.Cell n) \u2192 motive (direction, cell)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples": {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.shiftFace",
+        "CFDLean.Exec.nextIdx",
+        "CFDLean.Exec.Scalar",
+        "CFDLean.GradedWeno.gather",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples.match_1",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._proof_1",
+        "CFDLean.Exec.FV.Components.pack",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.Components",
+        "CFDLean.Exec.prevIdx",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate",
+        "CFDLean.Exec.FV.CartesianWeno.Quadrature",
+        "CFDLean.Exec.FV.Components.unpack",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.Polynomial",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 S : Type} \u2192\n  {n : \u2115} \u2192\n    [CFDLean.Exec.Scalar \u03b1] \u2192\n      [(k : \u2115) \u2192 OfNat \u03b1 k] \u2192\n        CFDLean.Exec.FV.Components \u03b1 S \u2192\n          (S \u2192 Bool) \u2192\n            \u03b1 \u2192\n              CFDLean.Exec.FV.CartesianWeno.Quadrature \u03b1 \u2192 (Fin (2 * (n * n)) \u2192 S) \u2192 Fin (2 * (n * n)) \u2192 S \u2192 Vector S 3",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._proof_3",
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.Components"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._proof_1",
+      "raw_type": "\u2200 {\u03b1 S : Type} (coordinates : CFDLean.Exec.FV.Components \u03b1 S) (k : Fin coordinates.count), LT.lt k.val coordinates.count",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} (coordinates : CFDLean.Exec.FV.Components \u03b1 S) (k : Fin coordinates.count), \u2191k < coordinates.count",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._proof_3": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.FV.Components.count",
+        "CFDLean.Exec.FV.Components"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._proof_3",
+      "raw_type": "\u2200 {\u03b1 S : Type} (coordinates : CFDLean.Exec.FV.Components \u03b1 S) (k : Fin coordinates.count),\n  Not (LT.lt k.val coordinates.count) \u2192 False",
+      "root": true,
+      "type": "\u2200 {\u03b1 S : Type} (coordinates : CFDLean.Exec.FV.Components \u03b1 S) (k : Fin coordinates.count),\n  \u00ac\u2191k < coordinates.count \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_5": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_5",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_6": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_6",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_7": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_7",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_8": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_8",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_9": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._closed_9",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_2": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_2",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_2._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_2._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_3": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_3",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_4": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_4",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_4._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples._redArg._lam_4._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples.match_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.sideSamples.match_1",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 (motive : \u03b1 \u00d7 \u03b1 \u2192 Sort u_1) \u2192 (x : \u03b1 \u00d7 \u03b1) \u2192 ((x snd : \u03b1) \u2192 motive (x, snd)) \u2192 motive x",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.smoothness": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.square",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_7",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_5",
+        "CFDLean.Exec.Scalar.toDiv",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_8",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.Polynomial",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.evaluate._proof_6"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.smoothness",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 [(k : \u2115) \u2192 OfNat \u03b1 k] \u2192 CFDLean.Exec.FV.CartesianWeno.Polynomial\u271d \u03b1 \u2192 \u03b1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.smoothness._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.smoothness._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.smoothness._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.smoothness._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.smoothness._redArg._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.smoothness._redArg._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.square": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toMul"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.square",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192 [CFDLean.Exec.Scalar \u03b1] \u2192 \u03b1 \u2192 \u03b1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.square._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.square._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.square",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_2",
+        "CFDLean.GradedWeno.Stencil.right",
+        "CFDLean.GradedWeno.Stencil",
+        "CFDLean.Exec.Scalar.min",
+        "CFDLean.GradedWeno.Stencil.center",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_3",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_5",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_4",
+        "CFDLean.GradedWeno.Stencil.farRight",
+        "CFDLean.GradedWeno.Stencil.farLeft",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_6",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.Polynomial",
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.smoothness",
+        "CFDLean.GradedWeno.Stencil.left"
+      ],
+      "kind": "definition",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse",
+      "raw_type": null,
+      "root": true,
+      "type": "{\u03b1 : Type} \u2192\n  [CFDLean.Exec.Scalar \u03b1] \u2192\n    [(k : \u2115) \u2192 OfNat \u03b1 k] \u2192 \u03b1 \u2192 CFDLean.GradedWeno.Stencil \u03b1 \u2192 CFDLean.Exec.FV.CartesianWeno.Polynomial\u271d \u03b1",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_1": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_1",
+      "raw_type": "\u2200 (k : Fin (OfNat.ofNat 4)), Not (LT.lt k.val (OfNat.ofNat 4)) \u2192 False",
+      "root": true,
+      "type": "\u2200 (k : Fin 4), \u00ac\u2191k < 4 \u2192 False",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_2": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.GradedWeno.Stencil.right",
+        "CFDLean.GradedWeno.Stencil",
+        "CFDLean.GradedWeno.Stencil.center",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.GradedWeno.Stencil.farRight",
+        "CFDLean.GradedWeno.Stencil.farLeft",
+        "CFDLean.GradedWeno.Stencil.left"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_2",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (k : Nat) \u2192 OfNat \u03b1 k] (u : CFDLean.GradedWeno.Stencil \u03b1),\n  Eq\n    (List.cons\n          (HAdd.hAdd\n            (HDiv.hDiv\n              (HMul.hMul (OfNat.ofNat 5) (HSub.hSub (HSub.hSub u.farLeft u.center) (HSub.hSub u.farRight u.center)))\n              (OfNat.ofNat 48))\n            (HDiv.hDiv (HMul.hMul (OfNat.ofNat 17) (HSub.hSub (HSub.hSub u.right u.center) (HSub.hSub u.left u.center)))\n              (OfNat.ofNat 24)))\n          (List.cons\n            (HSub.hSub\n              (HDiv.hDiv\n                (HMul.hMul (OfNat.ofNat 3) (HAdd.hAdd (HSub.hSub u.left u.center) (HSub.hSub u.right u.center)))\n                (OfNat.ofNat 4))\n              (HDiv.hDiv (HAdd.hAdd (HSub.hSub u.farLeft u.center) (HSub.hSub u.farRight u.center)) (OfNat.ofNat 16)))\n            (List.cons\n              (HAdd.hAdd\n                (HDiv.hDiv (HSub.hSub (HSub.hSub u.farRight u.center) (HSub.hSub u.farLeft u.center)) (OfNat.ofNat 12))\n                (HDiv.hDiv (HSub.hSub (HSub.hSub u.left u.center) (HSub.hSub u.right u.center)) (OfNat.ofNat 6)))\n              (List.cons\n                (HSub.hSub\n                  (HDiv.hDiv (HAdd.hAdd (HSub.hSub u.farLeft u.center) (HSub.hSub u.farRight u.center))\n                    (OfNat.ofNat 24))\n                  (HDiv.hDiv (HAdd.hAdd (HSub.hSub u.left u.center) (HSub.hSub u.right u.center)) (OfNat.ofNat 6)))\n                List.nil)))).toArray.size\n    (List.cons\n          (HAdd.hAdd\n            (HDiv.hDiv\n              (HMul.hMul (OfNat.ofNat 5) (HSub.hSub (HSub.hSub u.farLeft u.center) (HSub.hSub u.farRight u.center)))\n              (OfNat.ofNat 48))\n            (HDiv.hDiv (HMul.hMul (OfNat.ofNat 17) (HSub.hSub (HSub.hSub u.right u.center) (HSub.hSub u.left u.center)))\n              (OfNat.ofNat 24)))\n          (List.cons\n            (HSub.hSub\n              (HDiv.hDiv\n                (HMul.hMul (OfNat.ofNat 3) (HAdd.hAdd (HSub.hSub u.left u.center) (HSub.hSub u.right u.center)))\n                (OfNat.ofNat 4))\n              (HDiv.hDiv (HAdd.hAdd (HSub.hSub u.farLeft u.center) (HSub.hSub u.farRight u.center)) (OfNat.ofNat 16)))\n            (List.cons\n              (HAdd.hAdd\n                (HDiv.hDiv (HSub.hSub (HSub.hSub u.farRight u.center) (HSub.hSub u.farLeft u.center)) (OfNat.ofNat 12))\n                (HDiv.hDiv (HSub.hSub (HSub.hSub u.left u.center) (HSub.hSub u.right u.center)) (OfNat.ofNat 6)))\n              (List.cons\n                (HSub.hSub\n                  (HDiv.hDiv (HAdd.hAdd (HSub.hSub u.farLeft u.center) (HSub.hSub u.farRight u.center))\n                    (OfNat.ofNat 24))\n                  (HDiv.hDiv (HAdd.hAdd (HSub.hSub u.left u.center) (HSub.hSub u.right u.center)) (OfNat.ofNat 6)))\n                List.nil)))).toArray.size",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (k : \u2115) \u2192 OfNat \u03b1 k] (u : CFDLean.GradedWeno.Stencil \u03b1),\n  #[5 * (u.farLeft - u.center - (u.farRight - u.center)) / 48 + 17 * (u.right - u.center - (u.left - u.center)) / 24,\n        3 * (u.left - u.center + (u.right - u.center)) / 4 - (u.farLeft - u.center + (u.farRight - u.center)) / 16,\n        (u.farRight - u.center - (u.farLeft - u.center)) / 12 + (u.left - u.center - (u.right - u.center)) / 6,\n        (u.farLeft - u.center + (u.farRight - u.center)) / 24 - (u.left - u.center + (u.right - u.center)) / 6].size =\n    #[5 * (u.farLeft - u.center - (u.farRight - u.center)) / 48 + 17 * (u.right - u.center - (u.left - u.center)) / 24,\n        3 * (u.left - u.center + (u.right - u.center)) / 4 - (u.farLeft - u.center + (u.farRight - u.center)) / 16,\n        (u.farRight - u.center - (u.farLeft - u.center)) / 12 + (u.left - u.center - (u.right - u.center)) / 6,\n        (u.farLeft - u.center + (u.farRight - u.center)) / 24 - (u.left - u.center + (u.right - u.center)) / 6].size",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_3": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.GradedWeno.Stencil",
+        "CFDLean.GradedWeno.Stencil.center",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.GradedWeno.Stencil.farLeft",
+        "CFDLean.GradedWeno.Stencil.left"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_3",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (k : Nat) \u2192 OfNat \u03b1 k] (u : CFDLean.GradedWeno.Stencil \u03b1),\n  Eq\n    (List.cons\n          (HSub.hSub (HDiv.hDiv (HSub.hSub u.farLeft u.center) (OfNat.ofNat 2))\n            (HMul.hMul (OfNat.ofNat 2) (HSub.hSub u.left u.center)))\n          (List.cons (HSub.hSub (HDiv.hDiv (HSub.hSub u.farLeft u.center) (OfNat.ofNat 2)) (HSub.hSub u.left u.center))\n            (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 0) List.nil)))).toArray.size\n    (List.cons\n          (HSub.hSub (HDiv.hDiv (HSub.hSub u.farLeft u.center) (OfNat.ofNat 2))\n            (HMul.hMul (OfNat.ofNat 2) (HSub.hSub u.left u.center)))\n          (List.cons (HSub.hSub (HDiv.hDiv (HSub.hSub u.farLeft u.center) (OfNat.ofNat 2)) (HSub.hSub u.left u.center))\n            (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 0) List.nil)))).toArray.size",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (k : \u2115) \u2192 OfNat \u03b1 k] (u : CFDLean.GradedWeno.Stencil \u03b1),\n  #[(u.farLeft - u.center) / 2 - 2 * (u.left - u.center), (u.farLeft - u.center) / 2 - (u.left - u.center), 0, 0].size =\n    #[(u.farLeft - u.center) / 2 - 2 * (u.left - u.center), (u.farLeft - u.center) / 2 - (u.left - u.center), 0, 0].size",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_4": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toAdd",
+        "CFDLean.GradedWeno.Stencil.right",
+        "CFDLean.GradedWeno.Stencil",
+        "CFDLean.GradedWeno.Stencil.center",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.GradedWeno.Stencil.left"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_4",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (k : Nat) \u2192 OfNat \u03b1 k] (u : CFDLean.GradedWeno.Stencil \u03b1),\n  Eq\n    (List.cons (HDiv.hDiv (HSub.hSub (HSub.hSub u.right u.center) (HSub.hSub u.left u.center)) (OfNat.ofNat 2))\n          (List.cons (HDiv.hDiv (HAdd.hAdd (HSub.hSub u.left u.center) (HSub.hSub u.right u.center)) (OfNat.ofNat 2))\n            (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 0) List.nil)))).toArray.size\n    (List.cons (HDiv.hDiv (HSub.hSub (HSub.hSub u.right u.center) (HSub.hSub u.left u.center)) (OfNat.ofNat 2))\n          (List.cons (HDiv.hDiv (HAdd.hAdd (HSub.hSub u.left u.center) (HSub.hSub u.right u.center)) (OfNat.ofNat 2))\n            (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 0) List.nil)))).toArray.size",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (k : \u2115) \u2192 OfNat \u03b1 k] (u : CFDLean.GradedWeno.Stencil \u03b1),\n  #[(u.right - u.center - (u.left - u.center)) / 2, (u.left - u.center + (u.right - u.center)) / 2, 0, 0].size =\n    #[(u.right - u.center - (u.left - u.center)) / 2, (u.left - u.center + (u.right - u.center)) / 2, 0, 0].size",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_5": {
+      "axioms": [],
+      "direct": [
+        "CFDLean.Exec.Scalar",
+        "CFDLean.Exec.Scalar.toMul",
+        "CFDLean.GradedWeno.Stencil.right",
+        "CFDLean.GradedWeno.Stencil",
+        "CFDLean.GradedWeno.Stencil.center",
+        "CFDLean.Exec.Scalar.toDiv",
+        "CFDLean.Exec.Scalar.toSub",
+        "CFDLean.GradedWeno.Stencil.farRight"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_5",
+      "raw_type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (k : Nat) \u2192 OfNat \u03b1 k] (u : CFDLean.GradedWeno.Stencil \u03b1),\n  Eq\n    (List.cons\n          (HSub.hSub (HMul.hMul (OfNat.ofNat 2) (HSub.hSub u.right u.center))\n            (HDiv.hDiv (HSub.hSub u.farRight u.center) (OfNat.ofNat 2)))\n          (List.cons\n            (HSub.hSub (HDiv.hDiv (HSub.hSub u.farRight u.center) (OfNat.ofNat 2)) (HSub.hSub u.right u.center))\n            (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 0) List.nil)))).toArray.size\n    (List.cons\n          (HSub.hSub (HMul.hMul (OfNat.ofNat 2) (HSub.hSub u.right u.center))\n            (HDiv.hDiv (HSub.hSub u.farRight u.center) (OfNat.ofNat 2)))\n          (List.cons\n            (HSub.hSub (HDiv.hDiv (HSub.hSub u.farRight u.center) (OfNat.ofNat 2)) (HSub.hSub u.right u.center))\n            (List.cons (OfNat.ofNat 0) (List.cons (OfNat.ofNat 0) List.nil)))).toArray.size",
+      "root": true,
+      "type": "\u2200 {\u03b1 : Type} [inst : CFDLean.Exec.Scalar \u03b1] [inst_1 : (k : \u2115) \u2192 OfNat \u03b1 k] (u : CFDLean.GradedWeno.Stencil \u03b1),\n  #[2 * (u.right - u.center) - (u.farRight - u.center) / 2, (u.farRight - u.center) / 2 - (u.right - u.center), 0,\n        0].size =\n    #[2 * (u.right - u.center) - (u.farRight - u.center) / 2, (u.farRight - u.center) / 2 - (u.right - u.center), 0,\n        0].size",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_6": {
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "direct": [
+        "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_1"
+      ],
+      "kind": "theorem",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._proof_6",
+      "raw_type": "\u2200 (k : Fin (OfNat.ofNat 4)), LT.lt k.val (OfNat.ofNat 4)",
+      "root": true,
+      "type": "\u2200 (k : Fin 4), \u2191k < 4",
+      "unsafe": false
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._redArg": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._redArg",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._redArg._lam_0": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._redArg._lam_0",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._redArg._lam_0._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._redArg._lam_0._boxed",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._redArg._lam_1": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._redArg._lam_1",
+      "raw_type": null,
+      "root": false,
+      "type": null,
+      "unsafe": null
+    },
+    "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._redArg._lam_1._boxed": {
+      "axioms": [],
+      "direct": [],
+      "kind": "compiler_metadata_only",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "name": "_private.CFDLean.Exec.FV.CartesianWeno.0.CFDLean.Exec.FV.CartesianWeno.transverse._redArg._lam_1._boxed",
       "raw_type": null,
       "root": false,
       "type": null,

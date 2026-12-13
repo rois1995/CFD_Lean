@@ -71,6 +71,7 @@ digraph {
   "CFDLean.Exec.EulerReconstructionRefinement" [label="CFDLean.Exec.EulerReconstructionRefinement", layer="Exec", module="CFDLean.Exec.EulerReconstructionRefinement", path="CFDLean/Exec/EulerReconstructionRefinement.lean"];
   "CFDLean.Exec.EulerTraces" [label="CFDLean.Exec.EulerTraces", layer="Exec", module="CFDLean.Exec.EulerTraces", path="CFDLean/Exec/EulerTraces.lean"];
   "CFDLean.Exec.FV.AdvectionRefinement" [label="CFDLean.Exec.FV.AdvectionRefinement", layer="Exec", module="CFDLean.Exec.FV.AdvectionRefinement", path="CFDLean/Exec/FV/AdvectionRefinement.lean"];
+  "CFDLean.Exec.FV.CartesianWeno" [label="CFDLean.Exec.FV.CartesianWeno", layer="Exec", module="CFDLean.Exec.FV.CartesianWeno", path="CFDLean/Exec/FV/CartesianWeno.lean"];
   "CFDLean.Exec.FV.CellRates" [label="CFDLean.Exec.FV.CellRates", layer="Exec", module="CFDLean.Exec.FV.CellRates", path="CFDLean/Exec/FV/CellRates.lean"];
   "CFDLean.Exec.FV.Contracts.APriori" [label="CFDLean.Exec.FV.Contracts.APriori", layer="Exec", module="CFDLean.Exec.FV.Contracts.APriori", path="CFDLean/Exec/FV/Contracts/APriori.lean"];
   "CFDLean.Exec.FV.Contracts.APrioriNative" [label="CFDLean.Exec.FV.Contracts.APrioriNative", layer="Exec", module="CFDLean.Exec.FV.Contracts.APrioriNative", path="CFDLean/Exec/FV/Contracts/APrioriNative.lean"];
@@ -577,6 +578,10 @@ digraph {
   "CFDLean.Exec.EulerTraces" -> "CFDLean.Schemes.Euler.FV1D" [kind="import", source_layer="Exec", target_layer="Schemes"];
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.Instances.Advection" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.AdvectionRefinement" -> "CFDLean.Exec.FV.PeriodicConservation" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.CartesianWeno" -> "CFDLean.Discrete.Periodic.WenoStencil" [kind="import", source_layer="Exec", target_layer="Discrete"];
+  "CFDLean.Exec.FV.CartesianWeno" -> "CFDLean.Discrete.PeriodicMesh2D" [kind="import", source_layer="Exec", target_layer="Discrete"];
+  "CFDLean.Exec.FV.CartesianWeno" -> "CFDLean.Exec.FV.Fixed2DCompatibility" [kind="import", source_layer="Exec", target_layer="Exec"];
+  "CFDLean.Exec.FV.CartesianWeno" -> "CFDLean.Exec.MusclKernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.CellRates" -> "CFDLean.Exec.FV.Kernel" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.APrioriNative" -> "CFDLean.Exec.FV.Contracts.GuaranteeRequest" [kind="import", source_layer="Exec", target_layer="Exec"];
   "CFDLean.Exec.FV.Contracts.APrioriRequest" -> "CFDLean.Exec.FV.Contracts.APrioriRun" [kind="import", source_layer="Exec", target_layer="Exec"];
@@ -1274,6 +1279,7 @@ digraph {
   "CFDLean" -> "CFDLean.Exec.EulerReconstructionRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.EulerTraces" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.AdvectionRefinement" [kind="import", source_layer="Library", target_layer="Exec"];
+  "CFDLean" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.CellRates" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.EulerCompatibility" [kind="import", source_layer="Library", target_layer="Exec"];
   "CFDLean" -> "CFDLean.Exec.FV.Indexed2D" [kind="import", source_layer="Library", target_layer="Exec"];
@@ -1438,6 +1444,7 @@ digraph {
   "FV2Burgers" -> "CFDLean.Exec.FV.Periodic2DCompatibility" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Burgers" -> "CaseFile.Planar" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Burgers" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];
+  "FV2Main" -> "CFDLean.Exec.FV.CartesianWeno" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CFDLean.Exec.PeriodicMUSCL" [kind="import", source_layer="Entry points", target_layer="Exec"];
   "FV2Main" -> "CaseFile.Indexed" [kind="import", source_layer="Entry points", target_layer="Entry points"];
   "FV2Main" -> "FV1DUnifiedDriver" [kind="import", source_layer="Entry points", target_layer="Entry points"];

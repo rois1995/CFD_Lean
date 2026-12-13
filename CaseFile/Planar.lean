@@ -74,16 +74,6 @@ def caseHeader (text : String) : D (Obj × Nat) := do
     throw "$.boundary_condition: unknown key"
   return (o, version)
 
-private def decodeScheme (j : Json) : D Reconstruction := do
-  let o ← obj "$.scheme" j ["reconstruction", "limiter"]
-  let scheme ← choice (o.at "reconstruction") ["first-order", "muscl"] (← o.req "reconstruction")
-  match scheme, o.get? "limiter" with
-  | "muscl", some limiter =>
-    return .muscl (← choice (o.at "limiter") limiters limiter)
-  | "muscl", none => return .muscl "none"
-  | _, some _ => throw "$.scheme.limiter: limiter is only used with muscl reconstruction"
-  | _, none => return .firstOrder
-
 def decode2 (o : Obj) : D Case := do
   if (o.get? "boundary_condition").isSome then throw "$.boundary_condition: unknown key"
   let _ ← (o.get? "description").mapM (str (o.at "description"))
@@ -97,7 +87,7 @@ def decode2 (o : Obj) : D Case := do
   let shear ← (mesh.get? "shear").elim (pure 0) (number (mesh.at "shear"))
   let initial ← decodeCondition model "$.initial_condition" names false (← o.req "initial_condition")
   let exact ← (o.get? "exact_solution").mapM (decodeCondition model "$.exact_solution" names true)
-  let scheme ← decodeScheme (← o.req "scheme")
+  let scheme ← CaseFile.decodeScheme (← o.req "scheme")
   if let .euler _ := model then
     if shear != 0 then throw "$.mesh.shear: periodic Euler requires a Cartesian mesh"
   if let .muscl limiter := scheme then
@@ -105,6 +95,10 @@ def decode2 (o : Obj) : D Case := do
       if let .advection _ := model then
         throw "$.scheme.limiter: directional limiters are available for Burgers and Euler in 2D"
       if shear != 0 then throw "$.mesh.shear: directional limiters require a Cartesian mesh"
+  if let .weno _ := scheme then
+    if let .advection _ := model then
+      throw "$.scheme.reconstruction: WENO is available for Burgers and Euler in 2D"
+    if shear != 0 then throw "$.mesh.shear: WENO requires a Cartesian mesh"
   let time ← decodeTime (← o.req "time")
   let snapshotEvery ← match o.get? "output" with
     | none => pure none
@@ -302,7 +296,8 @@ def report (c : Case) (r : Resolved n) (t : Option Float) : D Json := do
     | .euler gamma => Json.mkObj [("name", toJson "euler"), ("gamma_word", toJson (word gamma))]
   let scheme := match c.scheme with
     | .muscl limiter => [("reconstruction", toJson "muscl"), ("limiter", toJson limiter)]
-    | _ => [("reconstruction", toJson "first-order")]
+    | .weno epsilon => [("reconstruction", toJson "weno-js5"), ("weno_epsilon_word", toJson (word epsilon))]
+    | .firstOrder => [("reconstruction", toJson "first-order")]
   let stop := match c.time.stop with
     | .finalTime finish => ("final_time_word", toJson (word finish))
     | .steps count => ("steps", toJson count)

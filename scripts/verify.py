@@ -1656,7 +1656,22 @@ MUSCL_PARITY_SOURCES = {
 }
 
 
+WENO_PARITY_BASE = "6ad9dbcc8c9d96e48d23eca53513b78f2d1e35ca"
+WENO_PARITY_SOURCES = {
+    "CFDLean.lean": "5cf14a2c677dc8e5af8f86a8f96e28e0b6efbf73ccfb5d4d7ab5829b4b2586b6",
+    "CaseFile/Planar.lean": "1efd282cb8d06bd1c7c1b4ee79083dcbef9c62f0ee0d01b4934e52f3e0c4413c",
+    "FV2Main.lean": "4e3d00b5da20e40140298c82b844808b22e5b4a6090a5ca31f43b078a3de2f4a",
+}
+
+
+def weno_pre_parity(path, active):
+    if WENO_PARITY_SOURCES.get(path) == hashlib.sha256(active).hexdigest():
+        return git_blob(WENO_PARITY_BASE, path)
+    return active
+
+
 def muscl_pre_parity(path, active):
+    active = weno_pre_parity(path, active)
     # Native CI still exercises the live drivers. Historical contracts keep their exact source bindings.
     if MUSCL_PARITY_SOURCES.get(path) == hashlib.sha256(active).hexdigest():
         return git_blob(MUSCL_PARITY_BASE, path)
@@ -3299,7 +3314,7 @@ def c3_generic_fv1d_archive_record():
 
 
 def c3_generic_fv1d_prior_source(path):
-    active = ci_pre_profiles(path, read_source(path))
+    active = ci_pre_profiles(path, weno_pre_parity(path, read_source(path)))
     if path == C3_PERIODIC_RESIDUAL_CLOSURE:
         active = c3_pre_periodic_residual_retirement(path, active, {})
     ledger = c3_generic_fv1d_archive_record()

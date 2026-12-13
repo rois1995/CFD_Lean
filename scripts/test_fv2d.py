@@ -21,6 +21,87 @@ from periodic_convergence import study
 from run_data import Run
 
 
+def mean_moment(cell, degree):
+    right, left = Fraction(2 * cell + 1, 2), Fraction(2 * cell - 1, 2)
+    return (right**(degree + 1) - left**(degree + 1)) / (degree + 1)
+
+
+def cell_average_coefficients(cells):
+    """Independent exact inversion of the cell-average moment matrix."""
+    count = len(cells)
+    rows = [[mean_moment(cell, k) for k in range(count)] +
+            [Fraction(cell == other) for other in cells] for cell in cells]
+    for k in range(count):
+        pivot = next(i for i in range(k, count) if rows[i][k])
+        rows[k], rows[pivot] = rows[pivot], rows[k]
+        rows[k] = [entry / rows[k][k] for entry in rows[k]]
+        for i in range(count):
+            if i != k:
+                rows[i] = [a - rows[i][k] * b for a, b in zip(rows[i], rows[k])]
+    return [row[count:] for row in rows]
+
+
+def weno_burgers_step(initial, n, dt, epsilon):
+    """One independent normal JS5 / transverse CWENO flux-quadrature step."""
+    directions = ((1, 0), (0, 1))
+    offsets = (range(-2, 1), range(-1, 2), range(0, 3))
+    matrices = [cell_average_coefficients(js) for js in (range(-2, 3), *offsets)]
+
+    def cell(x, y):
+        return initial[(y % n) * n + x % n]
+
+    def normal(a, b, c, d, e):
+        values = ((2*a - 7*b + 11*c) / 6, (-b + 5*c + 2*d) / 6, (2*c + 5*d - e) / 6)
+        smooth = (13/12*(a - 2*b + c)**2 + (a - 4*b + 3*c)**2/4,
+                  13/12*(b - 2*c + d)**2 + (b - d)**2/4,
+                  13/12*(c - 2*d + e)**2 + (3*c - 4*d + e)**2/4)
+        weights = [ideal / (epsilon + beta)**2 for ideal, beta in zip((1, 6, 3), smooth)]
+        return sum(w * v for w, v in zip(weights, values)) / sum(weights)
+
+    def polynomial(inv, values):
+        coefficients = [sum(a*b for a, b in zip(row, values)) for row in inv]
+        return coefficients + [0.0] * (5 - len(coefficients))
+
+    def beta(p):
+        result = 0.0
+        for _ in range(4):
+            p = [i * v for i, v in enumerate(p) if i]
+            result += sum(a*b*float(mean_moment(0, i+j)) for i, a in enumerate(p) for j, b in enumerate(p))
+        return result
+
+    def transverse(data):
+        optimal = polynomial(matrices[0], data)
+        low = [polynomial(m, data[i:i+3]) for i, m in enumerate(matrices[1:])]
+        center = [2 * a - sum(b) / 3 for a, b in zip(optimal, zip(*low))]
+        candidates = [center, *low]
+        weights = [d / (epsilon + beta(p))**2 for d, p in zip((.5, 1/6, 1/6, 1/6), candidates)]
+        return [sum(w*a for w, a in zip(weights, coefficients)) / sum(weights)
+                for coefficients in zip(*candidates)]
+
+    def flux(direction, x, y):
+        dx, dy = directions[direction]
+        tx, ty = directions[1 - direction]
+        left, right = [], []
+        for k in range(-2, 3):
+            a, b = x + k*tx, y + k*ty
+            left.append(normal(*(cell(a+i*dx, b+i*dy) for i in range(-2, 3))))
+            right.append(normal(*(cell(a+(1-i)*dx, b+(1-i)*dy) for i in range(-2, 3))))
+        left, right = transverse(left), transverse(right)
+        v = math.sqrt(.6) / 2
+        total = 0
+        for point, weight in ((-v, 5/18), (0, 4/9), (v, 5/18)):
+            l = sum(a * point**i for i, a in enumerate(left))
+            r = sum(a * point**i for i, a in enumerate(right))
+            total += weight * ((l*l + r*r)/4 - max(abs(l), abs(r))*(r-l)/2)
+        return total
+
+    faces = {(direction, x, y): flux(direction, x, y)
+             for direction in (0, 1) for y in range(n) for x in range(n)}
+    return [cell(x, y) - dt*n*(faces[0, x, y] - faces[0, (x-1)%n, y]
+                               + faces[1, x, y] - faces[1, x, (y-1)%n])
+            for y in range(n) for x in range(n)]
+
+
 class FixedMeshDriver(unittest.TestCase):
     def check_run(self, model, mesh, expected):
         output = subprocess.check_output([BINARY, "--case", CASES / f"fixed-{model}-{mesh}.json", "--dump"], text=True)
@@ -352,7 +433,7 @@ class PeriodicDriver(unittest.TestCase):
         variants = [
             ("model", "gamma", 1, "$.model.gamma"),
             ("mesh", "shear", .1, "$.mesh.shear"),
-            ("scheme", "reconstruction", "weno-js5", "$.scheme.reconstruction"),
+            ("scheme", "reconstruction", "eno-3", "$.scheme.reconstruction"),
             ("initial_condition", "velocity", ["1"], "$.initial_condition.velocity"),
             ("initial_condition", "density", "-1", "$.initial_condition.density"),
             ("exact_solution", "pressure", "-1", "$.exact_solution.pressure"),
@@ -438,6 +519,68 @@ class PeriodicDriver(unittest.TestCase):
                     y, x = divmod(i, n)
                     residual = flux(x, y, 1, 0) - flux(x - 1, y, 1, 0) + flux(x, y, 0, 1) - flux(x, y - 1, 0, 1)
                     self.assertAlmostEqual(current, old[i] - .015 * n * residual, delta=5e-14)
+
+    def test_periodic_weno_selector_matrix(self):
+        for model, filename in (("burgers", "burgers2d-sine-bj.json"), ("euler", "euler2d-density-wave.json")):
+            case = json.loads((CASES / filename).read_text())
+            case["scheme"] = {"reconstruction": "weno-js5", "weno_epsilon": 1e-5}
+            for integrator in ("fe", "ssprk2", "ssprk3"):
+                with self.subTest(model=model, integrator=integrator):
+                    case["time"] = {"integrator": integrator, "policy": "fixed", "steps": 2, "cfl": .12}
+                    path, _ = self.solve(case, "--cells", "6", name=f"weno-{model}-{integrator}")
+                    run = Run(path)
+                    meta = run.manifest
+                    self.assertEqual((meta["model"], meta["reconstruction"], meta["limiter"]), (model, "weno-js5", None))
+                    self.assertEqual(meta["parameters"]["weno_epsilon"], 1e-5)
+                    self.assertEqual(meta["time_integrator"], "forward-euler" if integrator == "fe" else integrator)
+                    self.assertEqual(meta["steps"], 2)
+                    self.assertEqual(meta["exact_real_refinement"], [])
+                    for row in run.history[1:]:
+                        for component in run.components:
+                            self.assertAlmostEqual(float(row["drift_" + component]), 0, delta=2e-13)
+                    variable = "u" if model == "burgers" else "density"
+                    before, after = run.values(run.snapshot(0), variable), run.values(run.at_time(), variable)
+                    self.assertGreater(max(abs(after[i] - before[i]) for i in before), 1e-5)
+                    if model == "euler":
+                        self.assertTrue(all(p > 0 for p in run.values(run.at_time(), "pressure").values()))
+
+    def test_periodic_weno_integrates_the_burgers_face(self):
+        case = json.loads((CASES / "burgers2d-sine-bj.json").read_text())
+        case["initial_condition"]["u"] = "1 + .21*sin(2*pi*x) + .13*cos(2*pi*(x+y))"
+        case["scheme"] = {"reconstruction": "weno-js5", "weno_epsilon": 1e-5}
+        case["time"] = {"integrator": "fe", "policy": "fixed", "final_time": .012, "cfl": .3}
+        n = 6
+        path, _ = self.solve(case, "--cells", str(n))
+        run = Run(path)
+        self.assertEqual(run.manifest["steps"], 1)
+        reference = weno_burgers_step(run.values(run.snapshot(0), "u"), n, .012, 1e-5)
+        for i, current in run.values(run.at_time(), "u").items():
+            self.assertAlmostEqual(current, reference[i], delta=8e-13, msg=f"cell {i}")
+
+    def test_periodic_weno_falls_back_when_weight_denominators_underflow(self):
+        case = json.loads((CASES / "burgers2d-sine-bj.json").read_text())
+        case["initial_condition"] = {"sampling": {"kind": "center"}, "u": "1"}
+        case["scheme"] = {"reconstruction": "weno-js5", "weno_epsilon": 1e-200}
+        case["time"] = {"integrator": "fe", "policy": "fixed", "steps": 1, "cfl": .1}
+        path, _ = self.solve(case, "--cells", "4")
+        run = Run(path)
+        self.assertEqual(list(run.values(run.at_time(), "u").values()), [1.0] * 16)
+
+    def test_periodic_weno_euler_density_wave_refinement(self):
+        case = json.loads((CASES / "euler2d-density-wave.json").read_text())
+        case["scheme"] = {"reconstruction": "weno-js5"}
+        case["time"] |= {"cfl": .10, "final_time": .04}
+        errors = []
+        for n in (8, 16):
+            path, _ = self.solve(case, "--cells", str(n), "--snapshot-every", "1000", name=f"weno-wave-{n}")
+            run = Run(path)
+            final = run.at_time()
+            reference = run.read_snapshot(path / run.manifest["reference"], final.step)
+            expected = run.values(reference, "density")
+            errors.append(math.fsum(abs(density - expected[i]) / n**2
+                                    for i, density in run.values(final, "density").items()))
+        self.assertGreater(errors[1], 0)
+        self.assertLess(errors[1], errors[0] / 6, errors)
 
     def test_first_order_periodic_step(self):
         case = benchmark()
