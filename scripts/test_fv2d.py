@@ -105,6 +105,28 @@ class FixedMeshDriver(unittest.TestCase):
                           for p in directory.rglob("*.csv")}
                 self.assertEqual(actual, {k: v for k, v in hashes.items() if k != "manifest_without_arguments"})
 
+    def test_indexed_euler_cfl_run(self):
+        case = json.loads((CASES / "fixed-euler-triangles.json").read_text())
+        case["time"] = {"integrator": "fe", "policy": "adaptive", "cfl": .15, "final_time": .2}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "case.json"
+            source.write_text(json.dumps(case))
+            subprocess.run([BINARY, "--case", source, "--output", root / "run"],
+                           check=True, capture_output=True, text=True)
+            run = Run(root / "run")
+            self.assertEqual(run.manifest["time_integrator"], "forward-euler")
+            self.assertEqual(run.times[-1], .2)
+            self.assertGreater(run.manifest["steps"], 1)
+            self.assertLessEqual(run.manifest["run_summary"]["max_stage_cfl"], .15 * (1 + 1e-12))
+            for component in run.components:
+                initial = float(run.history[0]["integral_" + component])
+                final = float(run.history[-1]["integral_" + component])
+                boundary = math.fsum(float(row["dt"]) * float(row["boundary_rate_" + component])
+                                    for row in run.history[1:])
+                self.assertAlmostEqual(final - initial + boundary, 0, delta=1e-11, msg=component)
+            self.assertTrue(all(p > 0 for p in run.values(run.at_time(), "pressure").values()))
+
     def test_indexed_steps_and_schema_errors(self):
         case = json.loads((CASES / "fixed-scalar-triangles.json").read_text())
         with tempfile.TemporaryDirectory() as tmp:

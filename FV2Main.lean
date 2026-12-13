@@ -19,7 +19,7 @@ private def indexedTopology (r : CaseFile.Indexed.Records) :
 private def line (label : String) (xs : List Float) : IO Unit :=
   IO.println (String.intercalate " " (label :: xs.map toString))
 
-private def report2d (c : CaseFile.Indexed.Case) {S : Type}
+private def report2d (c : CaseFile.Indexed.Case) (dt : Float) (steps : Nat) {S : Type}
     (operations : Model Float (Area Float) S)
     (step : Indexed2D.Topology Float c.records.cells.size c.records.faces.size c.records.boundaries.size →
       Values S c.records.cells.size → Values S c.records.boundaries.size →
@@ -49,7 +49,7 @@ private def report2d (c : CaseFile.Indexed.Case) {S : Type}
   let mut state := u
   let mut faces := #[]
   let mut boundary := operations.zero
-  for i in [:c.steps] do
+  for i in [:steps] do
     let (next, fs, bs) := step topology state (exterior state)
     for (value, j) in next.toArray.zipIdx do
       unless valid value do
@@ -58,10 +58,10 @@ private def report2d (c : CaseFile.Indexed.Case) {S : Type}
     faces := fs.toArray
     boundary := bs.toArray.foldl operations.add operations.zero
     if let some w := writer then
-      w.sample (i + 1) ((i + 1).toFloat * c.dt) c.dt (state.toArray.map coords) none none
-        (i + 1 == c.steps) (coords boundary)
+      w.sample (i + 1) ((i + 1).toFloat * dt) dt (state.toArray.map coords) none none
+        (i + 1 == steps) (coords boundary)
   if let some w := writer then
-    w.finish c.steps (c.steps.toFloat * c.dt)
+    w.finish steps (steps.toFloat * dt)
   line "before" (coords (amount u))
   line "boundary" (coords boundary)
   line "after" (coords (amount state))
@@ -69,22 +69,114 @@ private def report2d (c : CaseFile.Indexed.Case) {S : Type}
     for q in faces do line "face" (coords q)
     for q in state.toArray do line "cell" (coords q)
 
+open FV1DDriver in
+private def indexedEulerRun (c : CaseFile.Indexed.Case) (control : CaseFile.Time)
+    (gamma : Float) (initial : Values (Euler.State Float) c.records.cells.size)
+    (dump : Bool) (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
+  let records := c.mesh
+  let topology := indexedTopology c.records
+  let mesh := Indexed2D.mesh records topology
+  let valid := CaseFile.Indexed.admissible gamma
+  let model := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
+  let flux := Fixed2D.eulerTransfer gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
+  let components := conservedComponents Float 4
+  let field (state : Array (Euler.State Float)) : Values (Euler.State Float) c.records.cells.size :=
+    Vector.ofFn fun i => state[i.val]!
+  let rate (area : Area Float) (left right : Euler.State Float) : Option Float :=
+    if valid left && valid right then some (model.speed area left right) else none
+  let physics : Physics (Euler.State Float) :=
+    ⟨valid, "inadmissible Euler state",
+      fun state =>
+        let u := field state
+        let ext := CaseFile.Indexed.copyOwner records u
+        let traces := Fixed2D.firstTraces records topology model components u
+        let pair := facePair (m := mesh) (fun (_ : Unit) _ tag _ => ext[tag]) () traces
+        cellRateMaximum (m := mesh) (Indexed2D.cellIndex records topology) 2 Float.isFinite rate pair,
+      fun dt state =>
+        let u := field state
+        (Fixed2D.firstOrderStepStored records topology model components flux 1 dt u
+          (CaseFile.Indexed.copyOwner records u)).1.toArray,
+      fun a u b v => Array.zipWith (fun x y =>
+        components.materialize (model.add (model.scale a x) (model.scale b y))) u v⟩
+  let schedule := match control.stop with
+    | .steps n => Schedule.fixedSteps n
+    | .finalTime t => if control.policy == "adaptive" then .adaptive t else .fixedTime t
+  let options : NumericalOptions := ⟨control.cfl, control.cflMax, .forwardEuler, schedule⟩
+  let fail (msg : String) : IO UInt32 := do
+    IO.eprintln s!"fv2d: {msg}"
+    return 2
+  -- cellRateMaximum already normalizes by cell volume, so the shared driver uses scale one.
+  let plan ← match planRun options 1 physics initial.toArray with
+    | .ok plan => pure plan
+    | .error msg => return ← fail msg
+  let coords := CaseFile.Indexed.eulerCoordinates
+  let rows := Array.map coords
+  let amount := fun (state : Array (Euler.State Float)) =>
+    Fin.foldl c.records.cells.size (fun acc i =>
+      model.add acc (model.scale records.volume[i] (field state)[i])) model.zero
+  let boundaryRate := fun (state : Array (Euler.State Float)) =>
+    let u := field state
+    records.boundary.toArray.foldl (fun acc (i, area) =>
+      model.add acc (flux area u[i] u[i])) model.zero
+  let writer ← output.mapM fun opts => do
+    let cells := c.records.cells.map fun cell =>
+      { x := cell.center.1, y := cell.center.2, measure := cell.volume, vertices := cell.vertices.toList }
+    let out ← RunOutput.start opts cells CaseFile.Indexed.eulerComponents (rows initial.toArray) [
+      ("executable", toJson "fv2d"), ("model", toJson "euler"), ("arguments", toJson args),
+      ("flux", toJson "rusanov"), ("reconstruction", toJson "first-order"), ("limiter", .null),
+      ("time_integrator", toJson "forward-euler"), ("cfl_limit", RunOutput.number options.cfl),
+      ("timestep_policy", toJson schedule.name),
+      ("parameters", Json.mkObj [("gamma", RunOutput.number gamma), ("cfl", RunOutput.number options.cfl),
+        ("cfl_max", RunOutput.number options.cflMax),
+        ("final_time", schedule.target.elim Json.null RunOutput.number), ("steps_planned", toJson plan.count)]),
+      ("mesh", Json.mkObj [("dimension", toJson (2 : Nat)), ("cells", toJson c.records.cells.size),
+        ("kind", toJson c.name), ("boundary", toJson "copy-owner")])]
+    out.sample 0 0 0 (rows initial.toArray) (some options.cfl) none
+    return out
+  let lastBoundary ← IO.mkRef model.zero
+  let (steps, time, finalState, summary) ← match ← evolve physics options plan 1 initial.toArray (fun saved => do
+    let boundary := boundaryRate saved.input
+    lastBoundary.set boundary
+    if let some out := writer then
+      out.sample saved.number saved.time saved.dt (rows saved.output) (some options.cfl)
+        (some saved.cfl) saved.final (coords boundary)
+      out.diagnostics.flush) with
+    | .ok result => pure result
+    | .error msg => return ← fail msg
+  if let some out := writer then
+    let info := Json.mkObj [("max_stage_cfl", RunOutput.number summary.maximum),
+      ("stage_cfl_above_planned", toJson summary.abovePlanned)]
+    { out with metadata := out.metadata ++ [("run_summary", info)] }.finish steps time
+  line "before" (coords (amount initial.toArray))
+  line "boundary" (coords (← lastBoundary.get))
+  line "after" (coords (amount finalState))
+  IO.println s!"steps {steps} time {sci time}"
+  if dump then
+    for q in finalState do line "cell" (coords q)
+  return 0
+
 private def indexedRun (c : CaseFile.Indexed.Case) (dump : Bool)
     (output : Option RunOutput.Options) (args : List String) : IO UInt32 := do
+  if let .cfl options := c.time then
+    match c.input with
+    | .euler gamma u => return ← indexedEulerRun c options gamma u dump output args
+    | .scalar .. => throw (IO.userError "$.time: CFL-controlled indexed runs require Euler")
+  let .benchmark dt steps := c.time
+    | throw (IO.userError "$.time: expected a benchmark step")
   match c.input with
   | .scalar velocity u ext =>
     let operations := Periodic2D.advectionModel velocity
     let flux := CFDLean.Exec.FV.upwind (PeriodicMUSCL.dotPair velocity)
-    report2d c operations (fun topology =>
-      Fixed2D.firstOrderStep c.mesh topology operations (scalarComponents Float) flux 1 c.dt)
+    report2d c dt steps operations (fun topology =>
+      Fixed2D.firstOrderStep c.mesh topology operations (scalarComponents Float) flux 1 dt)
       (fun a => [a]) u (fun _ => ext) Float.isFinite dump output "scalar" args
       [("velocity", toJson [RunOutput.number velocity.1, RunOutput.number velocity.2])] ["u"]
   | .euler gamma u =>
     let valid := CaseFile.Indexed.admissible gamma
     let operations := Fixed2D.eulerModel gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
     let flux := Fixed2D.eulerTransfer gamma Float.abs Float.sqrt max (fun u => valid u = true) valid
-    report2d c operations (fun topology =>
-      Fixed2D.firstOrderStepStored c.mesh topology operations (conservedComponents Float 4) flux 1 c.dt)
+    report2d c dt steps operations (fun topology =>
+      Fixed2D.firstOrderStepStored c.mesh topology operations (conservedComponents Float 4) flux 1 dt)
       CaseFile.Indexed.eulerCoordinates u (CaseFile.Indexed.copyOwner c.mesh) (CaseFile.Indexed.admissible gamma)
       dump output "euler" args [("gamma", RunOutput.number gamma)] CaseFile.Indexed.eulerComponents
   return 0

@@ -64,13 +64,16 @@ inductive Input (n nb : Nat) where
   | scalar (velocity : Area Float) (state : Values Float n) (exterior : Values Float nb)
   | euler (gamma : Float) (state : Values (Euler.State Float) n)
 
+inductive TimeControl where
+  | benchmark (dt : Float) (steps : Nat)
+  | cfl (options : Time)
+
 structure Case where
   records : Records
   mesh : Records.Decoded records
   input : Input records.cells.size records.boundaries.size
   name : String
-  dt : Float
-  steps : Nat
+  time : TimeControl
   snapshotEvery : Option Nat
 
 private def array (path : String) (j : Json) (read : String → Json → D α) : D (Array α) := do
@@ -152,19 +155,28 @@ def decode2 (o : Obj) : D Case := do
   let input ← readInput o records.cells.size records.boundaries.size
   let scheme ← obj "$.scheme" (← o.req "scheme") ["reconstruction"]
   let _ ← choice (scheme.at "reconstruction") ["first-order"] (← scheme.req "reconstruction")
-  let time ← obj "$.time" (← o.req "time") ["integrator", "policy", "dt", "steps"]
-  let _ ← choice (time.at "integrator") ["fe"] (← time.req "integrator")
-  let _ ← choice (time.at "policy") ["fixed"] (← time.req "policy")
-  let dt ← positive (time.at "dt") (← time.req "dt")
-  let steps ← natAtLeast (time.at "steps") 0 (← time.req "steps")
-  if steps > 10^9 then throw "$.time.steps: must be at most 1000000000"
-  unless (dt * steps.toFloat).isFinite do throw "$.time.dt: total run time must be finite"
+  let timeJson ← o.req "time"
+  let time ← obj "$.time" timeJson ["integrator", "policy", "dt", "steps", "final_time", "cfl", "cfl_max"]
+  let control ← if (time.get? "cfl").isSome || (time.get? "final_time").isSome then do
+    let .euler _ _ := input | throw "$.time: CFL-controlled indexed runs require Euler"
+    let options ← decodeTime timeJson
+    let _ ← choice "$.time.integrator" ["fe"] (toJson options.integrator)
+    pure (TimeControl.cfl options)
+  else do
+    let time ← obj "$.time" timeJson ["integrator", "policy", "dt", "steps"]
+    let _ ← choice (time.at "integrator") ["fe"] (← time.req "integrator")
+    let _ ← choice (time.at "policy") ["fixed"] (← time.req "policy")
+    let dt ← positive (time.at "dt") (← time.req "dt")
+    let steps ← natAtLeast (time.at "steps") 0 (← time.req "steps")
+    if steps > 10^9 then throw "$.time.steps: must be at most 1000000000"
+    unless (dt * steps.toFloat).isFinite do throw "$.time.dt: total run time must be finite"
+    pure (TimeControl.benchmark dt steps)
   let snapshotEvery ← match o.get? "output" with
     | none => pure none
     | some j => do
       let out ← obj "$.output" j ["snapshot_every"]
       (out.get? "snapshot_every").mapM (natAtLeast (out.at "snapshot_every") 1)
-  return ⟨records, mesh, input, name, dt, steps, snapshotEvery⟩
+  return ⟨records, mesh, input, name, control, snapshotEvery⟩
 
 def eulerCoordinates (u : Euler.State Float) : List Float := [u 0, u 1, u 2, u 3]
 
@@ -201,8 +213,14 @@ def report (c : Case) : Json :=
     ("vertices", toJson (c.records.cells.map (·.vertices.map pair))),
     ("initial_condition", Json.mkObj [("components", toJson components), ("state", toJson state)]),
     ("boundary_condition", Json.mkObj [("state", toJson exterior)]),
-    ("time", Json.mkObj [("integrator", toJson "fe"), ("policy", toJson "fixed"),
-      ("dt_word", toJson (word c.dt)), ("steps", toJson c.steps)]),
+    ("time", match c.time with
+      | .benchmark dt steps => Json.mkObj [("integrator", toJson "fe"), ("policy", toJson "fixed"),
+          ("dt_word", toJson (word dt)), ("steps", toJson steps)]
+      | .cfl options => Json.mkObj ([("integrator", toJson options.integrator), ("policy", toJson options.policy),
+          ("cfl_word", toJson (word options.cfl)), ("cfl_max_word", toJson (word options.cflMax))] ++
+          match options.stop with
+          | .finalTime t => [("final_time_word", toJson (word t))]
+          | .steps n => [("steps", toJson n)])),
     ("volumes_words_sha256", toJson (Planar.wordsHash volumes)),
     ("faces_words_sha256", toJson (hash (toJson faces))),
     ("boundaries_words_sha256", toJson (hash (toJson boundaries))),
