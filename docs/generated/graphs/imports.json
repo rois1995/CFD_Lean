@@ -505,6 +505,13 @@
       "path": "CFDLean/Exec/FV/AdvectionRefinement.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.CartesianWeno",
+      "label": "CFDLean.Exec.FV.CartesianWeno",
+      "module": "CFDLean.Exec.FV.CartesianWeno",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/CartesianWeno.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.CellRates",
       "label": "CFDLean.Exec.FV.CellRates",
       "module": "CFDLean.Exec.FV.CellRates",
@@ -4044,6 +4051,34 @@
     {
       "source": "CFDLean.Exec.FV.AdvectionRefinement",
       "target": "CFDLean.Exec.FV.PeriodicConservation",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.CartesianWeno",
+      "target": "CFDLean.Discrete.Periodic.WenoStencil",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Exec.FV.CartesianWeno",
+      "target": "CFDLean.Discrete.PeriodicMesh2D",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Discrete"
+    },
+    {
+      "source": "CFDLean.Exec.FV.CartesianWeno",
+      "target": "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.CartesianWeno",
+      "target": "CFDLean.Exec.MusclKernel",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -8929,6 +8964,13 @@
     },
     {
       "source": "CFDLean",
+      "target": "CFDLean.Exec.FV.CartesianWeno",
+      "kind": "import",
+      "source_layer": "Library",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean",
       "target": "CFDLean.Exec.FV.CellRates",
       "kind": "import",
       "source_layer": "Library",
@@ -10074,6 +10116,13 @@
       "kind": "import",
       "source_layer": "Entry points",
       "target_layer": "Entry points"
+    },
+    {
+      "source": "FV2Main",
+      "target": "CFDLean.Exec.FV.CartesianWeno",
+      "kind": "import",
+      "source_layer": "Entry points",
+      "target_layer": "Exec"
     },
     {
       "source": "FV2Main",

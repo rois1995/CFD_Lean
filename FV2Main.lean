@@ -3,6 +3,7 @@ import RunOutput
 import CFDLean.Exec.PeriodicMUSCL
 import CaseFile.Indexed
 import FV1DUnifiedDriver
+import CFDLean.Exec.FV.CartesianWeno
 
 open CFDLean.Exec.Mesh2D Lean
 
@@ -272,6 +273,35 @@ private structure PeriodicExecution (S : Type) where
   parameters : List (String × Json)
   claims : List String
 
+private def periodicWenoPhysics {n : Nat} {S : Type} [Inhabited S] (r : CaseFile.Planar.Resolved n)
+    (model : Model Float (Area Float) S) (coordinates : Components Float S)
+    (flux : NumericalTransfer (Area Float) S) (epsilon : Float) : FV1DDriver.Physics S :=
+  let records := r.grid.mesh
+  let topology := Periodic2D.generatedTopology n Nat.toFloat 0
+  let mesh := Indexed2D.mesh records topology
+  let indices := Indexed2D.cellIndex records topology
+  let gauss := CaseFile.gaussRule 3
+  let quadrature : CartesianWeno.Quadrature Float := Vector.ofFn fun i =>
+    let (node, weight) := gauss[i.val]!
+    (node / 2, weight / 2)
+  let field (state : Array S) : Values S (n * n) := Vector.ofFn fun i => state[i.val]!
+  let samples := CartesianWeno.faceSamples (n := n) records coordinates model.testAdmissible epsilon quadrature
+  ⟨model.testAdmissible, "inadmissible periodic WENO state",
+    fun state =>
+      let face := samples (field state)
+      let pairs : mesh.Face → Vector S 3 × Vector S 3 := fun f =>
+        match f with
+        | .inl i => face[i]
+        | .inr tag => tag.elim0
+      cellRateMaximum (m := mesh) indices 2 Float.isFinite (CartesianWeno.faceRate model Float.isFinite) pairs,
+    fun dt state =>
+      let u := field state
+      let face := samples u
+      let inside := Vector.ofFn fun i =>
+        CartesianWeno.integrate model flux quadrature records.interior[i].area face[i].1 face[i].2
+      (Fixed2D.advanceFromTransfers records topology model 1 dt u inside (Vector.ofFn Fin.elim0)).toArray,
+    fun a u b v => Array.zipWith (fun x y => model.add (model.scale a x) (model.scale b y)) u v⟩
+
 open FV1DDriver in
 private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r : CaseFile.Planar.Resolved n)
     (execution : PeriodicExecution S)
@@ -282,7 +312,8 @@ private def runPeriodicModel {n : Nat} {S : Type} (c : CaseFile.Planar.Case) (r 
   let q := CaseFile.Planar.spacing n
   let (spatial, limiter) := match c.scheme with
     | .muscl l => ("muscl", toJson l)
-    | _ => ("first-order", Json.null)
+    | .weno _ => ("weno-js5", Json.null)
+    | .firstOrder => ("first-order", Json.null)
   let integrator : CFDLean.Exec.FV1D.TimeIntegrator := match c.time.integrator with
     | "fe" => .forwardEuler
     | "ssprk2" => .ssprk2
@@ -366,6 +397,23 @@ private def periodicRun {n : Nat} (c : CaseFile.Planar.Case) (r : CaseFile.Plana
       (claims : List String) : IO UInt32 :=
     runPeriodicModel c r ⟨physics, q, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
       model, flux, params, claims⟩ caseJson dump output args
+  if let .weno epsilon := c.scheme then
+    let params := [("weno_epsilon", RunOutput.number epsilon)]
+    match c.model with
+    | .burgers =>
+      let physics := periodicWenoPhysics r Periodic2D.burgersModel (scalarComponents Float)
+        Periodic2D.burgersTransfer epsilon
+      return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.scalar?, (fun x => [x]), ["u"],
+        "burgers", "rusanov", params, []⟩ caseJson dump output args
+    | .euler gamma =>
+      let model := eulerCellModel gamma
+      let physics := periodicWenoPhysics r model ⟨4, Vector.ofFn, Vector.get⟩ (rusanov model (1 / 2)) epsilon
+      return ← runPeriodicModel c r ⟨physics, 1, CaseFile.Planar.Sampled.euler?, CaseFile.Planar.eulerCoordinates,
+        CaseFile.Planar.eulerComponents, "euler", "rusanov", ("gamma", RunOutput.number gamma) :: params, []⟩
+        caseJson dump output args
+    | .advection _ =>
+      IO.eprintln "fv2d: $.scheme.reconstruction: WENO is available for Burgers and Euler in 2D"
+      return 1
   match c.model with
   | .advection velocity =>
     let speed := Periodic2D.advectionLogicalSpeed c.shear velocity

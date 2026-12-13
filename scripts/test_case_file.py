@@ -766,7 +766,7 @@ class PlanarSchemaTests(unittest.TestCase):
             ("model", "name", "navier", "advection, burgers, euler"),
             ("model", "name", "euler", "$.model.velocity"),
             ("model", "name", "burgers", "$.model.velocity"),
-            ("scheme", "reconstruction", "weno-js5", "first-order, muscl"),
+            ("scheme", "reconstruction", "weno-js5", "WENO is available for Burgers and Euler"),
             ("scheme", "limiter", "barth-jespersen", "limiter is only used with muscl"),
             ("initial_condition", "u", "xi", "physical x and y"),
             ("initial_condition", "u", "t", "only available in exact_solution"),
@@ -806,6 +806,14 @@ class PlanarSchemaTests(unittest.TestCase):
         code, err = run(case)
         self.assertEqual(code, 1)
         self.assertIn("$.mesh.shear: directional limiters require a Cartesian mesh", err)
+        case["scheme"] = {"reconstruction": "weno-js5", "weno_epsilon": 1e-5}
+        code, err = run(case)
+        self.assertEqual(code, 1)
+        self.assertIn("$.mesh.shear: WENO requires a Cartesian mesh", err)
+        case["mesh"]["shear"] = 0
+        code, result = run(case)
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["scheme"], {"reconstruction": "weno-js5", "weno_epsilon_word": word(1e-5)})
         code, err = run(burgers() | {"mesh": self.case["mesh"]})
         self.assertEqual(code, 1)
         self.assertIn("$.mesh.kind", err)

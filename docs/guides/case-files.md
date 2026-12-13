@@ -324,8 +324,9 @@ lake build fv2d caseCheck
 | `model` | `{"name":"advection","velocity":[ax,ay]}` with finite components, `{"name":"burgers"}` with flux direction `(1,1)`, or `{"name":"euler","gamma":1.4}` with `gamma > 1`. |
 | `mesh` | `{"kind":"periodic-2d","cells":N,"shear":s}`. `N ≥ 2` is the count in each direction and `s` defaults to 0. Euler requires `s = 0`. |
 | `initial_condition`, `exact_solution` | The initial condition is required and the exact solution is optional. Each has `sampling`. Scalar models use an expression `u`. Euler uses primitive expressions `density`, `velocity` as `[vx, vy]`, and `pressure`. |
-| `scheme.reconstruction` | `first-order` or `muscl` for all three models. |
+| `scheme.reconstruction` | `first-order` or `muscl` for all three models. Cartesian Burgers and Euler also accept `weno-js5`. |
 | `scheme.limiter` | With MUSCL, `none` (default) or `barth-jespersen`. Cartesian Burgers and Euler also accept `minmod`, `mc`, `superbee`, `vanleer` and `vanalbada`. |
+| `scheme.weno_epsilon` | Positive regularization for `weno-js5`, default `1e-6`. |
 | `time`, `output` | The same time keys, policies, stop rules and snapshot cadence as in version 1. |
 
 Euler checks each sampled primitive state and averages conservative quantities over the cell. The
@@ -343,6 +344,14 @@ supplies one slope for the pair of faces in that direction.
 Barth–Jespersen in two dimensions scales a cell gradient using the bounds at its four faces.
 Euler checks the reconstructed conservative states. If any face trace is inadmissible, all traces
 from that cell use its average for that stage. The flux and CFL reduction consume the same traces.
+
+WENO uses five periodic cell averages in the direction normal to the face. The transverse CWENO
+reconstruction turns five of those face averages into a polynomial along the face. Three Gauss points
+then supply the pair states for the integrated Rusanov flux. If any point on a side is inadmissible,
+that side uses its cell mean at all three points. The stage CFL takes the largest wave speed among
+the points of each face. Euler and Burgers use the same reconstruction and quadrature interface.
+Choose `fe`, `ssprk2` or `ssprk3` independently of the reconstruction. A convergence study intended
+to measure fifth-order spatial behavior needs a separate time-step refinement check.
 
 The affine map sends the logical point `(ξ, η)` to `(ξ + s*η, η)`. Expressions use physical `x` and `y`,
 and exact solutions may use `t`. Write `x - s*y` to recover the logical first coordinate from a case constant
