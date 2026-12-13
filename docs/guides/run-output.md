@@ -329,3 +329,24 @@ python3 tools/periodic_convergence.py runs/burgers2d-study --case cases/burgers2
 Compare successive grids at the same final time by volume-averaging their four fine cell means
 onto each coarse cell. The reported rates and shock visualization are empirical.
 [Exact-real contract](../../specifications/MD-burgers-2d-proposal.md)
+
+## Euler and Burgers parity studies
+
+The study uses periodic uniform 1D and Cartesian 2D meshes. It compares first order with forward Euler,
+MUSCL with van Leer and SSPRK2, and WENO5 with SSPRK3. Run it with the native drivers from the revision you want to measure.
+
+```sh
+lake build --wfail fv1d fv2d
+python3 tools/fv_parity_study.py euler-2d runs/euler-2d --revision "$(git rev-parse HEAD)"
+python3 tools/render_fv_parity_study.py runs/euler-2d figures
+```
+
+The other scenarios are `euler-1d`, `burgers-1d` and `burgers-2d`. The renderer requires NumPy, Matplotlib and FFmpeg.
+The workflow **Euler and Burgers numerical studies** can run the numerical studies separately from ordinary PR CI.
+
+The smooth tests compare volume-weighted errors for each conserved component with cell averages of a translated
+Euler contact or the pre-shock Burgers characteristic solution. A halved planning CFL on the finest WENO grid
+measures timestep sensitivity. Periodic balance is checked against the initial integral at every recorded step.
+The longer runs produce native snapshots for a Burgers shock or an Euler pressure pulse. The video shows the three
+methods on the same display scale and labels the actual sampled physical time in every panel. The recorded values
+and observed refinement rates describe binary64 simulations.

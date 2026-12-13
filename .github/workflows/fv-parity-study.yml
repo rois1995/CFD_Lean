@@ -1,0 +1,94 @@
+name: Euler and Burgers numerical studies
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/fv-parity-studies]
+    paths:
+      - .github/workflows/fv-parity-study.yml
+      - tools/fv_parity_study.py
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Give Lean headroom on the hosted runner
+        run: |
+          sudo fallocate -l 8G /swapfile-fv-study
+          sudo chmod 600 /swapfile-fv-study
+          sudo mkswap /swapfile-fv-study
+          sudo swapon /swapfile-fv-study
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .lake/build
+          key: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: cfdlean-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}-
+      - name: Build native drivers and record their provenance
+        run: |
+          set -euo pipefail
+          export LEAN_NUM_THREADS=2
+          lake build --wfail fv1d fv2d
+          bundle="$RUNNER_TEMP/driver-bundle"
+          mkdir "$bundle"
+          cp .lake/build/bin/{fv1d,fv2d} "$bundle/"
+          {
+            git rev-parse HEAD 'HEAD^{tree}'
+            lean --version
+            sha256sum lean-toolchain lake-manifest.json
+          } > "$bundle/provenance.txt"
+          (cd "$bundle" && sha256sum fv1d fv2d > driver-sha256.txt)
+          tar -cf "$RUNNER_TEMP/native-drivers.tar" -C "$bundle" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-study-drivers
+          path: ${{ runner.temp }}/native-drivers.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  study:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [burgers-1d, burgers-2d, euler-1d, euler-2d]
+    env:
+      SCENARIO: ${{ matrix.scenario }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: native-study-drivers
+          path: ${{ runner.temp }}/native-drivers
+      - name: Run convergence, conservation and long trajectories
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/native-drivers"
+          tar -xf "$bin/native-drivers.tar" -C "$bin"
+          test "$(head -n 1 "$bin/provenance.txt")" = "$GITHUB_SHA"
+          (cd "$bin" && sha256sum -c driver-sha256.txt)
+          python3 tools/fv_parity_study.py "$SCENARIO" "$RUNNER_TEMP/study" \
+            --bin-dir "$bin" --revision "$GITHUB_SHA"
+          cp "$bin/provenance.txt" "$bin/driver-sha256.txt" "$RUNNER_TEMP/study/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: fv-study-${{ matrix.scenario }}
+          path: ${{ runner.temp }}/study/
+          if-no-files-found: warn
+          retention-days: 14
