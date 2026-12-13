@@ -34,6 +34,10 @@ block with its own obligation (6). Certificates compose through the interfaces (
 global invariant of the assembled step (8). Any Shu–Osher tableau with convex blends inherits it (10).
 Existing instances stress-test the interfaces (16), and models enter through capabilities (17).
 Principles 1, 2 and 11 govern the statement review. Every claim is exact-real. Machine qualification is excluded.
+This follows the [positivity and admissibility sequence](../roadmap/SEQUENCING.md#7-positivity--admissibility-framework),
+using the [model capability](../roadmap/SEQUENCING.md#5-extensible-pde--physical-model-capability-architecture),
+[boundary](../roadmap/SEQUENCING.md#6-boundary-condition-framework) and
+[CFL](../roadmap/SEQUENCING.md#10-variable-timestep--cfl-policy) interfaces.
 
 **Design change for review.** Block properties become named `Prop` structures, not loose theorem
 premises. Existing lemmas such as `rusanov_face` become the instance proofs. Reviewers should check that
@@ -46,16 +50,15 @@ All contracts are over `ℝ`, for states `S` with `[AddCommGroup S] [Module ℝ 
 
 ```text
 ModelContract model K
-  ops      : model.zero/add/sub/scale are the module operations     (generalizes RealStateOps to any A)
+  ops      : model.zero/add/sub/scale are the module operations     (an area-generic form of RealStateOps)
   convex   : Convex ℝ K
   fluxAdd  : model.flux (a + b) u = model.flux a u + model.flux b u
-  fluxZero : model.flux 0 u = 0
 
-FluxContract model K H ρ c                 -- H : NumericalTransfer A S, ρ : A → S → S → ℝ, c : ℝ
+FluxContract model K H ρ c₀                -- H : NumericalTransfer A S, ρ : A → S → S → ℝ, c₀ : ℝ
   for all a, and L R ∈ K:
   0 ≤ ρ a L R
-  owner side:    ∃ μ ∈ [0, ρ a L R], ∃ w ∈ K,  H a L R = c • model.flux a L + μ • (L - w)
-  neighbor side: ∃ μ ∈ [0, ρ a L R], ∃ w ∈ K,  H a L R = c • model.flux a R - μ • (R - w)
+  owner side:    ∃ μ ∈ [0, ρ a L R], ∃ w ∈ K,  H a L R = c₀ • model.flux a L + μ • (L - w)
+  neighbor side: ∃ μ ∈ [0, ρ a L R], ∃ w ∈ K,  H a L R = c₀ • model.flux a R - μ • (R - w)
 
 Contrib m                                  -- one index for residual, closure and CFL
   the oriented contributions are the pairs (j, side) with j : Fin m.orderedFaces.size and
@@ -83,14 +86,16 @@ exterior 0, two upwind boundary faces of area `+1` and `-1`, each occurring thre
 Closure holds. A CFL that counts each geometric incidence once allows `dt = 1/2`. The kernel returns `-1/2`,
 outside `[0,1]`. With `contrib`, the CFL is `dt · 6 ≤ 1` and the step stays in `[0,1]`.
 
-**Why the flux contract has this form.** For a cell `C`, the residual is the signed sum of the face values
-over `contrib C`. Each value is `c • f(C, ±a_k) + μ_k • (C - w_k)`. Because the flux is additive in
-the area, the `c • f` terms add to `c • f(C, Σ signed areas)`. Mesh closure makes this zero. What remains
-is `Σ μ_k (C - w_k)`. So the update is a convex combination of `C` and the `w_k`. This is the general
-form of the Perthame–Shu and Guermond–Popov argument. The constant `c` must be the same for all faces.
+**Why the flux contract has this form.** For a cell with mean `C`, each signed transfer has the form
+`sign k • (c₀ • model.flux (area k) C) + μ_k • (C - w_k)`. BLK-LOCAL assumes that the signed
+physical-flux sum cancels at this cell. BLK-FE gets this cancellation from mesh closure and the
+additivity of the flux in the area, which also gives `model.flux 0 C = 0`. The two unit-area terms
+of a periodic 1D cell cancel for any physical flux, including models without area additivity. The
+remaining sum is `Σ μ_k (C - w_k)`, so the update is a convex combination of `C` and the `w_k`.
+This is the general form of the Perthame–Shu and Guermond–Popov argument. The constant `c₀` is common to all faces.
 The contract allows any constant, so it covers two different splits:
 
-| Instance | `c` | owner-side `μ`, `w` | neighbor-side `μ`, `w` | `ρ` |
+| Instance | `c₀` | owner-side `μ`, `w` | neighbor-side `μ`, `w` | `ρ` |
 |---|---|---|---|---|
 | Rusanov, any model (existing `rusanov_face`) | 1 | `λ`, `bar(L,R)` | `λ`, `bar(L,R)` | `λ = model.speed a L R` |
 | Signed upwind, advection, `σ = v·a` | 1 | `max(-σ,0)`, upwind trace | `max(σ,0)`, upwind trace | `abs σ` |
@@ -109,12 +114,12 @@ The Euler split form gives the existing CFL factor of 2. The bar form gives the 
 
 | ID | Exact-real statement |
 |---|---|
-| **BLK-LOCAL** | **One cell, actual faces only.** Fix a kernel mesh `m` with `CellIndex` and `IncidenceIndex`, a model with `ModelContract`, and one cell `c`. Assume: `0 < m.measure c`; `u c ∈ K`; `dt ≥ 0`; closure at `c` over `contrib c`; the round trip of the coordinate view actually selected at `c` (`components` when `model.variableMap = none`, `atCell …` otherwise, as in `SelectedRoundTrip`). With this round trip both branches of the trace fallback return the mean. For each `k ∈ contrib c`, take the pair `(L,R)` that the actual step evaluates at that face, and assume a witness `μ_k ≥ 0`, `w_k ∈ K` with the owner-side identity (owner contribution) or the neighbor-side identity (neighbor contribution), for one common constant `c₀`. Assume `dt · Σ_{k ∈ contrib c} μ_k ≤ m.measure c`. Then the actual first-order `advanceFV` step built with `fvOperator`, `fvResidual` and the `firstOrder` lift is in `K` at `c`. Also prove the explicit convex decomposition with nonnegative weights that sum to one. No premise refers to other cells, to other areas or to traces that the step does not evaluate. |
+| **BLK-LOCAL** | **One cell, actual faces only.** Fix a kernel mesh `m` with `CellIndex` and `IncidenceIndex`, a model with the state operations in `ModelContract.ops`, a convex set `K` and one cell `c`. Assume positive measure at `c`, `u c ∈ K`, `dt ≥ 0`, and cancellation `Σ_{k ∈ contrib c} sign k • model.flux (area k) (u c) = 0`. Assume the round trip of the coordinate view selected at `c` (`components` when `model.variableMap = none`, `atCell …` otherwise, as in `SelectedRoundTrip`). Both branches of the trace fallback then return the mean at `c`. For each `k ∈ contrib c`, use the pair `(L,R)` actually evaluated at that face and a witness `μ_k ≥ 0`, `w_k ∈ K` with the owner-side or neighbor-side identity for a common constant `c₀`. If `dt · Σ_{k ∈ contrib c} μ_k ≤ m.measure c`, the actual first-order `advanceFV` step built with `fvOperator`, `fvResidual` and the `firstOrder` lift is in `K` at `c`. Prove its explicit convex decomposition with nonnegative weights summing to one. Positivity, cancellation and the round trip are local to the concluded cell. The witness premises concern only the faces and traces the step actually evaluates for that cell. |
 | **BLK-FE** | **Global corollary.** With `ModelContract`, `FluxContract`, `MeshContract` and `BoundaryContract` for one set `K`, the selected round trip at every cell, `u c ∈ K` for all cells, `dt ≥ 0` and `dt · Σ_{k ∈ contrib c} ρ_k ≤ m.measure c` at every cell (with `ρ_k` evaluated on the actual traces), the step is in `K` at every cell. The universal contracts supply the BLK-LOCAL witnesses. |
-| **BLK-TIME** | In the pure monad `M = Id` only. For any `ShuOsherTableau ℝ` with `TimeContract`, any representation `X` and predicate `P : X → Prop`, assume `P initial`. Let `safe : Fin tab.count → T → T → X → Prop` take the stage label, the stage time, the `dt` and the state actually passed to that FE instruction. Suppose each FE action maps a state with `P` and `safe` to a state with `P`, each blend with convex coefficients preserves `P`, and `safe` holds at every FE instruction of the actual run. Then the output of `runTableau` satisfies `P`. This includes output slot zero and the tableau with zero instructions, where `P initial` is the conclusion. Prove `TimeContract` for the existing FE, SSPRK2 and SSPRK3 tableaus. |
-| **BLK-PATH** | Compose BLK-FE and BLK-TIME, in `Id`. For any blocks with the four spatial contracts and any `TimeContract` tableau, assume `∀ c, u₀ c ∈ K`, and the BLK-FE CFL at the stage time, `dt` and state of every FE instruction of the actual run. Then every cell of the output is in `K`. The kernel `blend` preserves `K` by `ModelContract.convex`. |
-| **BLK-INST** | Prove the contracts of the existing blocks. **Flux:** generic Rusanov from `rusanov_face` under its `compatible` premise and `bar ∈ K`. Signed upwind for advection with `K` any interval. Burgers Rusanov with `K = [m,M]`. 2D Euler Rusanov (`Fixed2D.eulerTransfer`) in split form, with `K` the strictly admissible set and `γ > 1`. **Mesh:** `Periodic1D.mesh` for positive widths. The generated periodic 2D mesh for every `N ≥ 2` and shear, from C1g-PER closure. The fixed indexed 2D mesh under positive volumes and the existing `FixedMesh.residual … = 0` closure premise. **Boundary:** a constant exterior vector in `K` (the indexed `ext` argument), and `CaseFile.Indexed.copyOwner`, the rule that the indexed driver actually uses. `copyOwner` gives the pair `(u, u)`, so it preserves `K` directly. **Model:** advection, Burgers and 2D Euler. |
-| **BLK-RECOVER** | Derive these existing theorems with their **original hypotheses**, from BLK-LOCAL and BLK-TIME: `advance_rusanov_mem`, `euler_admissible` (the CFL factor 2), `ssprk2_mem` and `ssprk3_mem`. For `advance_rusanov_mem`, the hypotheses stay: positive width and CFL at the concluded cell only, and the rate, `compatible` and `bars` premises on the pairs of the input trajectory. `rusanov_face` builds the BLK-LOCAL witnesses from them. No universal `FluxContract` and no mesh-wide positivity are added. Keep the old statements and declaration names unchanged. Only their proofs change, or new equal statements are added. Check this recovery on `advance_rusanov_mem` **before** the final signatures of BLK-LOCAL are fixed. Then derive the new statement: the indexed 2D Euler first-order FE step keeps strict admissibility under the local CFL, with `copyOwner` or constant admissible exterior data. C1g left this result open. The same holds for SSPRK2/3 as a theorem about the real kernel. The indexed driver currently selects Forward Euler only. |
+| **BLK-TIME** | In the pure monad `M = Id` only. For any `ShuOsherTableau ℝ` with `TimeContract`, any representation `X` and predicate `P : X → Prop`, assume `P initial`. Let `safe : Fin tab.count → T → T → X → Prop` take the stage label, stage time, `dt` and exact input state of each FE instruction. Form this premise using the prefixes of `runTableau.evaluate` and show how it specializes to the existing SSP stage premises. Suppose each FE action preserves `P` under `safe`, each convex blend preserves `P`, and `safe` holds at every FE instruction of the actual run. Then the output of `runTableau` satisfies `P`, including output slot zero and the tableau with zero instructions. Prove `TimeContract` for the existing FE, SSPRK2 and SSPRK3 tableaus. |
+| **BLK-PATH** | Compose BLK-FE and BLK-TIME in `Id`. For any blocks with the four spatial contracts and any `TimeContract` tableau, assume `∀ c, u₀ c ∈ K`. At every actual FE instruction, assume a nonnegative timestep, the selected coordinate round trip on the stage input, and the BLK-FE CFL at that stage time, timestep and input. Then every cell of the output is in `K`. The kernel `blend` preserves `K` by `ModelContract.convex`. |
+| **BLK-INST** | Prove the contracts of the existing blocks. **Flux.** Generic Rusanov from `rusanov_face` when `0 ≤ model.speed a L R`, `compatible` holds and the bar state belongs to `K` for traces `L, R ∈ K`. Signed upwind for advection with `K` any interval. Burgers Rusanov with `K = [m,M]`. 2D Euler Rusanov (`Fixed2D.eulerTransfer`) in split form, with the ordinary real absolute value, `Real.sqrt` and real maximum, `K` the strictly admissible set and `γ > 1`. **Mesh.** `Periodic1D.mesh` for positive widths. The generated periodic 2D mesh for every `N ≥ 2` and shear, from C1g-PER closure. The fixed indexed 2D mesh under positive volumes and the existing `FixedMesh.residual … = 0` closure premise. **Boundary.** Fixed exterior data in `K` (the indexed `ext` argument) and the real owner-trace rule `fun _ _ _ left => left`. At first order the selected coordinate round trip makes this rule give the same face pair as the indexed driver's per-boundary vector of owner means. **Model.** Advection, Burgers and 2D Euler. |
+| **BLK-RECOVER** | Derive these existing theorems with their **original hypotheses** from BLK-LOCAL and BLK-TIME respectively: `advance_rusanov_mem`, `euler_admissible` (the CFL factor 2), `ssprk2_mem` and `ssprk3_mem`. For `advance_rusanov_mem`, positive width and CFL are required at the concluded cell only. The existing rate, `compatible` and `bars` premises on the input trajectory supply the witnesses via `rusanov_face`. Retain the old statements and declaration names, by changing their proofs or adding equal statements. Check both spatial recoveries **before** fixing the final signatures of BLK-LOCAL. Then prove that the real indexed 2D Euler first-order FE step keeps strict admissibility under the local CFL, with the owner-trace rule or fixed admissible exterior data. Prove the SSPRK2/3 corollaries for the real kernel. The indexed driver currently selects Forward Euler only. |
 | **BLK-EXT** | **The extension control.** Add one new transfer that is not in the repository: the scalar HLL transfer for Burgers. Parametrize it by an additive projection of the area `π : A →+ ℝ`, with physical flux `π(a) · u²/2`: `π = id` on 1D meshes, and `π(a) = a.1 + a.2` for the 2D diagonal Burgers model (`burgersDiagonal`). Use the Davis signal speeds `s_L = min(0, π(a)·L, π(a)·R)` and `s_R = max(0, π(a)·L, π(a)·R)`, which bound the characteristic speed `π(a)·u` between the traces for either sign of `π(a)`. When `s_L = s_R = 0`, the transfer is zero (zero-rate branch). Otherwise `s_L ≤ 0 ≤ s_R` and `s_L < s_R`. Prove only its `FluxContract` (`c = 1`, owner side `μ = -s_L`, neighbor side `μ = s_R`, both with `w = u*`, the HLL intermediate state, in `[m,M]`). Get its invariant interval on all BLK-INST meshes and all three tableaus from BLK-PATH. The PR for BLK-EXT must not change any file of BLK-FE, BLK-TIME, BLK-PATH or the other instances. A CI check enforces this. |
 
 **Exclusions.** These have their own later scopes:
@@ -148,8 +153,10 @@ No production code changes, and no dispatch, profile or driver pin changes. New 
 
 BLK-FE needs one general scatter identity on the kernel `Mesh`: the scatter value at a cell is the signed sum of the face values over `contrib c`. Today this exists only for each mesh, as
 `scatter_eq_gather` (periodic) and `Indexed2D.incidenceFold_eq` (indexed). Prove it once for any `CellIndex`. Then
-derive both existing lemmas from it or show that they agree with it. Bind the indexed instances through the existing
-`Fixed2D.step_eqGeneric` and `advance_eqGeneric`. The real HLL transfer in BLK-EXT is a `NumericalTransfer A ℝ` for each area type `A` with its projection `π`.
+derive both existing lemmas from it or show that they agree with it. Bind the indexed invariant-domain theorem directly
+to `advanceFV`, `fvOperator`, `fvResidual` and the first-order lift. Use the existing
+`Fixed2D.step_eqGeneric` and `advance_eqGeneric` to relate the indexed APIs and verify the owner-mean boundary binding.
+The real HLL transfer in BLK-EXT is a `NumericalTransfer A ℝ` for each area type `A` with its projection `π`.
 An arithmetic-polymorphic executable HLL and its refinement are not required for this batch.
 
 **Risks to resolve before the freeze.**
@@ -176,19 +183,26 @@ An arithmetic-polymorphic executable HLL and its refinement are not required for
    - (d) Force the HLL intermediate formula outside its branch: periodic 1D Burgers, states `(2,2,1)`, `s_L = 1`,
      `s_R = 2`, `dx = 1`, `dt = 1/8`. The second state becomes `33/16`, outside `[1,2]`. This shows that the sign
      condition `s_L ≤ 0` is necessary.
+   - (e) Give a 2D Euler two-cell case that satisfies the split-form CFL but exceeds the bar-form CFL.
+     This checks the larger timestep allowed by the split form.
    - (f) The reviewer's multiplicity case: one cell of volume 1, state 1, exterior 0, upwind boundary faces of
      area `+1` and `-1`, each three times in `orderedFaces`. Check that `dt = 1/2` gives `-1/2` and that the
      `contrib` CFL rejects it. This shows that the CFL must count `scatter` occurrences.
    - (g) A real asymmetric HLL transfer: unit area, `L = 1`, `R = 2`. HLL gives `1/2`. Rusanov gives `1/4`. So the
      extension is a new block, not Rusanov under another name.
-   - (e) Give a 2D Euler two-cell case that satisfies the split-form CFL but not the bar-form CFL. This shows that
-     the split form gives the larger allowed timestep.
 3. **Independent oracle.** A separate rational program recomputes controls (a)–(g).
-4. **Extension check.** CI diffs the BLK-EXT PR against the merged BLK-PATH revision. CI fails if a file
-   outside `Contracts/Blocks/Extension/`, the umbrella import, the result map or the catalog changes.
-5. **Sequence.** There are four PRs: (i) interfaces, `contrib`, the general scatter identity, BLK-LOCAL, the
-   `advance_rusanov_mem` recovery and BLK-FE; (ii) BLK-TIME
-   and BLK-PATH; (iii) BLK-INST and BLK-RECOVER; (iv) BLK-EXT. An independent reviewer freezes this scope at
-   the proposal commit. The reviewer completes the Principles and both no-copy checklist items in
-   [CONTRIBUTING](../CONTRIBUTING.md#milestone-workflow), and reviews the combined `develop` revision with exact
-   statement bindings and CI evidence. Archive the verdict at `reviews/CONTRACTS/BLK-Acceptance.md`.
+4. **Extension check.** CI diffs the BLK-EXT PR against its `develop` base after PR (iii) merges.
+   Permit only `CFDLean/Exec/FV/Contracts/Blocks/Extension/`, the umbrella import, the result map,
+   the catalog and its generated index, the proof map, and regenerated audit evidence and import-graph exports.
+   Add the check in PR (iii) so the extension itself exercises the existing guard.
+5. **Sequence.** Four implementation PRs merge in order.
+   1. Interfaces, `contrib`, the general scatter identity, BLK-LOCAL, BLK-FE and the two spatial recoveries
+      (`advance_rusanov_mem` and `euler_admissible`).
+   2. BLK-TIME, BLK-PATH and the two SSP recoveries.
+   3. BLK-INST, the remaining indexed BLK-RECOVER results and the extension check.
+   4. BLK-EXT.
+
+An independent reviewer freezes the exact proposal revision and completes the Principles and no-copy checks
+in [CONTRIBUTING](../CONTRIBUTING.md#milestone-workflow). After integration, the reviewer checks the combined
+`develop` revision with exact statement bindings and CI evidence. Archive that verdict at
+`reviews/CONTRACTS/BLK-Acceptance.md`.

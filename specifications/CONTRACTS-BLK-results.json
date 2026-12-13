@@ -5,7 +5,7 @@
   "results": [
     {
       "id": "BLK-LOCAL",
-      "claim": "For one cell, the actual first-order Forward Euler step stays in K given positive measure, closure over the scatter-counted oriented contributions, the selected coordinate round trip, flux witnesses on the faces actually evaluated, and dt times the sum of the witness rates at most the cell measure.",
+      "claim": "For one cell, the actual first-order Forward Euler step is a convex combination of the cell mean and the interface witnesses. It stays in K given compatible state operations, convexity, a mean in K, positive measure, nonnegative dt, cancellation of the signed physical-flux sum, the selected coordinate round trip, and the witness CFL on scatter-counted contributions.",
       "principles": [
         3,
         4,
@@ -43,7 +43,7 @@
     },
     {
       "id": "BLK-PATH",
-      "claim": "Blocks meeting the spatial contracts and a time-contract tableau keep every output cell in K, given an initial field in K and the CFL at every actual Forward Euler instruction.",
+      "claim": "Blocks meeting the spatial contracts and a time-contract tableau keep every output cell in K, given an initial field in K and nonnegative dt, the selected coordinate round trip and the CFL at every actual Forward Euler instruction.",
       "principles": [
         3,
         7,
@@ -56,7 +56,7 @@
     },
     {
       "id": "BLK-INST",
-      "claim": "The existing Rusanov, upwind, Burgers and 2D Euler transfers, the periodic 1D, generated periodic 2D and fixed indexed 2D meshes, constant exterior data and copyOwner, and the advection, Burgers and Euler models meet their contracts.",
+      "claim": "The existing Rusanov, upwind, Burgers and 2D Euler transfers, the periodic 1D, generated periodic 2D and fixed indexed 2D meshes, fixed exterior data and the real owner-trace rule, and the advection, Burgers and Euler models meet their contracts under the stated instance hypotheses. The owner-trace rule agrees at first order with the indexed driver’s owner-mean boundary data.",
       "principles": [
         4,
         5,
@@ -68,7 +68,7 @@
     },
     {
       "id": "BLK-RECOVER",
-      "claim": "The accepted periodic Rusanov, Euler and SSP invariant-domain theorems follow from BLK-LOCAL with their original hypotheses, and the indexed 2D Euler first-order step keeps strict admissibility; SSPRK2/3 holds for the real kernel.",
+      "claim": "The accepted periodic Rusanov and Euler invariant-domain theorems follow from BLK-LOCAL with their original hypotheses, and the accepted SSP theorems follow from BLK-TIME with their original hypotheses. Strict admissibility holds for indexed first-order real 2D Euler with FE, SSPRK2 and SSPRK3 under the stated stage CFL and boundary rules.",
       "principles": [
         1,
         8,
