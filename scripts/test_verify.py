@@ -1249,6 +1249,72 @@ class MRLayoutTests(unittest.TestCase):
             verify.check_mc_n_sources(sorted(changed), changed.__getitem__, blob, moves)
 
 
+class BlockComparatorTests(unittest.TestCase):
+    def fixture(self):
+        manifest = json.loads(verify.read_source(verify.BLOCK_CHALLENGE_INPUTS))
+        inputs = {item["path"] for item in manifest["modules"].values()}
+        inputs.add(verify.BLOCK_CHALLENGE_INPUTS)
+        indices = {}
+        rows = {}
+        for name, milestone in (("BlocksBLK", "BLK"), ("BlocksHLLX", "BLK-HLLX"), ("BlocksHO", "BLK-HO")):
+            results = json.loads(verify.read_source(f"specifications/CONTRACTS-{milestone}-results.json"))
+            indices[milestone] = {original for result in results["results"] for original in result["declarations"]}
+            originals = {original.rsplit(".", 1)[-1]: original
+                         for original in indices[milestone] | verify.BLOCK_CHALLENGE_SUPPLEMENTS[milestone]}
+            config_path = f"Challenges/{name}.comparator.json"
+            config = json.loads(verify.read_source(config_path))
+            statement_module = f"CFDLean.Verification.{name}Challenge"
+            inputs.update((config_path, f"Challenges/{name}.lean", f"CFDLean/Verification/{name}Challenge.lean"))
+            for bridge in config["theorem_names"]:
+                suffix = bridge.rsplit(".", 1)[-1]
+                statement = statement_module + "." + "".join(word[0].upper() + word[1:] for word in suffix.split("_"))
+                rows[statement] = dict(record(statement), kind="definition", module=statement_module, direct=[])
+                rows[bridge] = dict(record(bridge), module=config["solution_module"], type=statement,
+                                    direct=[statement, originals[suffix.removesuffix("_unfolded")]])
+        return rows, indices, {path: verify.read_source(path) for path in inputs}
+
+    def check(self, rows, indices, inputs):
+        return verify.check_block_challenges(rows, indices, inputs.__getitem__)
+
+    def test_registered_comparator_counts(self):
+        report = self.check(*self.fixture())
+        self.assertEqual({name: row["theorems"] for name, row in report.items()},
+                         {"BlocksBLK": 53, "BlocksHLLX": 22, "BlocksHO": 61})
+
+    def test_tampered_statement_hash(self):
+        rows, indices, inputs = self.fixture()
+        for name in verify.BLOCK_CHALLENGES:
+            with self.subTest(name=name):
+                path = f"CFDLean/Verification/{name}Challenge.lean"
+                updated = dict(inputs)
+                updated[path] += b"\n-- changed trusted statement\n"
+                with self.assertRaisesRegex(ValueError, "trusted statements changed"):
+                    self.check(rows, indices, updated)
+
+    def test_tampered_transitive_trusted_input(self):
+        rows, indices, inputs = self.fixture()
+        inputs["CFDLean/Exec/FV/Kernel.lean"] += b"\n-- changed trusted code\n"
+        with self.assertRaisesRegex(ValueError, "trusted input changed"):
+            self.check(rows, indices, inputs)
+
+    def test_missing_bridge(self):
+        rows, indices, inputs = self.fixture()
+        rows.pop("CFDLean.Verification.BlocksHOVerify.advance_reconstructed_mem")
+        with self.assertRaisesRegex(ValueError, "missing comparator bridge"):
+            self.check(rows, indices, inputs)
+
+    def test_indirect_solution_dependency(self):
+        rows, indices, inputs = self.fixture()
+        statement = rows["CFDLean.Verification.BlocksBLKChallenge.FirstOrderMem"]
+        statement["direct"] = ["CFDLean.Exec.FV.ContractProbe"]
+        rows["CFDLean.Exec.FV.ContractProbe"] = {
+            "module": "CFDLean.Exec.FV.Kernel",
+            "direct": ["CFDLean.Exec.FV.Contracts.Blocks.firstOrder_mem"],
+        }
+        with self.assertRaisesRegex(ValueError, "trusted statements depend on a solution proof"):
+            self.check(rows, indices, inputs)
+
+
 class BurgersTests(unittest.TestCase):
     STATEMENTS = b"import Mathlib.Basic.Real.Basic\n\ndef S.Claim : Prop := True\n"
     CHALLENGE = b"import S\n\nnamespace V\ntheorem claim : S.Claim := sorry\nend V\n"
