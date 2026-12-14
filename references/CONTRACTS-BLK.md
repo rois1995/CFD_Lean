@@ -2,6 +2,7 @@
 
 [Frozen proposal](../specifications/CONTRACTS-BLK-proposal.md) ·
 [Independent freeze](../reviews/CONTRACTS/BLK-Contract-Freeze.md) ·
+[Independent acceptance](../reviews/CONTRACTS/BLK-Acceptance.md) ·
 [Result bindings](../specifications/CONTRACTS-BLK-results.json)
 
 | Result | Lean implementation |

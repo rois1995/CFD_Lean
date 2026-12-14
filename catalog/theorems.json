@@ -12846,7 +12846,7 @@
       "id": "BLK-LOCAL",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12859,7 +12859,7 @@
       "id": "BLK-LOCAL",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12872,7 +12872,7 @@
       "id": "BLK-LOCAL",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12885,7 +12885,7 @@
       "id": "BLK-LOCAL",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12898,7 +12898,7 @@
       "id": "BLK-LOCAL",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12911,7 +12911,7 @@
       "id": "BLK-FE",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12924,7 +12924,7 @@
       "id": "BLK-FE",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -12937,7 +12937,7 @@
       "id": "BLK-TIME",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -12950,7 +12950,7 @@
       "id": "BLK-TIME",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -12963,7 +12963,7 @@
       "id": "BLK-TIME",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -12976,7 +12976,7 @@
       "id": "BLK-TIME",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -12989,7 +12989,7 @@
       "id": "BLK-TIME",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -13002,7 +13002,7 @@
       "id": "BLK-TIME",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "method-free"
@@ -13015,7 +13015,7 @@
       "id": "BLK-PATH",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -13028,7 +13028,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -13041,7 +13041,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -13054,7 +13054,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -13067,7 +13067,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -13080,7 +13080,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -13093,7 +13093,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Physics models",
       "methods": [
         "FVM"
@@ -13106,7 +13106,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Physics models",
       "methods": [
         "FVM"
@@ -13119,7 +13119,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Physics models",
       "methods": [
         "FVM"
@@ -13132,7 +13132,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Physics models",
       "methods": [
         "FVM"
@@ -13145,7 +13145,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Physics models",
       "methods": [
         "FVM"
@@ -13158,7 +13158,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -13171,7 +13171,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -13184,7 +13184,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -13197,7 +13197,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Geometry",
       "methods": [
         "FVM"
@@ -13210,7 +13210,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13223,7 +13223,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13236,7 +13236,7 @@
       "id": "BLK-INST",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13249,7 +13249,7 @@
       "id": "BLK-RECOVER",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13262,7 +13262,7 @@
       "id": "BLK-RECOVER",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13275,7 +13275,7 @@
       "id": "BLK-RECOVER",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13288,7 +13288,7 @@
       "id": "BLK-RECOVER",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Execution",
       "methods": [
         "FVM"
@@ -13301,7 +13301,7 @@
       "id": "BLK-RECOVER",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -13314,7 +13314,7 @@
       "id": "BLK-RECOVER",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -13327,7 +13327,7 @@
       "id": "BLK-EXT",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -13340,7 +13340,7 @@
       "id": "BLK-EXT",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -13353,7 +13353,7 @@
       "id": "BLK-EXT",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Schemes",
       "methods": [
         "FVM"
@@ -13366,7 +13366,7 @@
       "id": "BLK-EXT",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -13379,7 +13379,7 @@
       "id": "BLK-EXT",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -13392,7 +13392,7 @@
       "id": "BLK-EXT",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -13405,7 +13405,7 @@
       "id": "BLK-EXT",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
@@ -13418,7 +13418,7 @@
       "id": "BLK-EXT",
       "milestone": "BLK",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
-      "status": "pending",
+      "status": "accepted",
       "layer": "Time",
       "methods": [
         "FVM"
