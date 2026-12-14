@@ -396,12 +396,21 @@ BLK_HO_DRIVER_SOURCES = {
 }
 
 
+WENO_LITERAL_DRIVER_BASE = "4d9c8e472cfaaa26fa49686ea567de78ae7e786f"
+WENO_LITERAL_DRIVER_SOURCES = {
+    "FV2Main.lean": "791156f6253724245c5ebb39e1be8394aac2f69cbefcd2543f0af89010485bf8",
+}
+
+
 def blk_hllx_pre_driver(path, active):
-    """Follow exact, audited HO and HLLX driver successors when checking older pins."""
-    if hashlib.sha256(active).hexdigest() == BLK_HO_DRIVER_SOURCES.get(path):
-        active = git_blob(BLK_HO_DRIVER_BASE, path)
-    if hashlib.sha256(active).hexdigest() == BLK_HLLX_DRIVER_SOURCES.get(path):
-        return git_blob(BLK_HLLX_DRIVER_BASE, path)
+    """Follow exact, audited driver successors when checking older pins."""
+    for base, sources in (
+        (WENO_LITERAL_DRIVER_BASE, WENO_LITERAL_DRIVER_SOURCES),
+        (BLK_HO_DRIVER_BASE, BLK_HO_DRIVER_SOURCES),
+        (BLK_HLLX_DRIVER_BASE, BLK_HLLX_DRIVER_SOURCES),
+    ):
+        if hashlib.sha256(active).hexdigest() == sources.get(path):
+            active = git_blob(base, path)
     return active
 
 
