@@ -3093,8 +3093,12 @@ CI_PROFILE_WORKFLOWS = {
 
 def ci_pre_profiles(path, active):
     if path == ".github/workflows/lean-verification.yml":
-        # The BLK exact replay is separate from the archived verification workflow.
+        # The BLK exact replay and extension check are separate from the archived workflow.
         active = active.replace(b"\n          ~/.elan/bin/lake build --wfail +ReviewCases.BlockControls\n", b"\n", 1)
+        active = active.replace(b"\n          python3 benchmarks/ReviewCases/blk_invariant_oracle.py\n", b"\n", 1)
+        active = active.replace(
+            b'\n          if git cat-file -e "$BASE_SHA:.github/scripts/check_blk_extension.py"; then git show '
+            b'"$BASE_SHA:.github/scripts/check_blk_extension.py" | python3 - "$BASE_SHA" HEAD; fi\n', b"\n", 1)
     if path in CI_PROFILE_WORKFLOWS and hashlib.sha256(active).hexdigest() == CI_PROFILE_WORKFLOWS[path]:
         return git_blob(PRE_CI_PROFILES, path)
     return active
@@ -5909,7 +5913,8 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
     files.extend(ROOT / path for path in (
         "reviews/CONTRACTS/BLK-Contract-Freeze.md", "benchmarks/ReviewCases/BlockFirstOrder.lean",
-        "benchmarks/ReviewCases/BlockControls.lean", "benchmarks/ReviewCases/BlockTime.lean"))
+        "benchmarks/ReviewCases/BlockControls.lean", "benchmarks/ReviewCases/BlockTime.lean",
+        "benchmarks/ReviewCases/blk_invariant_oracle.py", ".github/scripts/check_blk_extension.py"))
     files.extend(ROOT / path for path in ("reviews/CONTRACTS/FP3-Run-Capture.md",
                                           "reviews/CONTRACTS/FP3-RUN-Contract-Freeze.md"))
     if fp3_acceptance is not None:
