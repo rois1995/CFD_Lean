@@ -135,6 +135,11 @@ support. Exact-real acceptance covers the conditions of its Lean statements.
 A machine certificate is issued only when the corresponding checker
 accepts the saved run with the required provenance and qualification.
 
+The first-order uniform Burgers manifest labels the C3-UNIFORM schedule
+refinement as candidate. The 2D Burgers SSP refinement includes archived
+MD-BURGERS-2D bindings and their [shared successors](../specifications/CONTRACTS-C3-periodic-stage-dispositions.json).
+
+
 ## Verification infrastructure
 
 The repository currently uses:

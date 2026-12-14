@@ -63,7 +63,8 @@
       "planned_deliverables": {
         "checks": [
           "benchmarks/ReviewCases/finite_volume_composability.py",
-          "CaseCheckMain.lean"
+          "CaseCheckMain.lean",
+          "benchmarks/ReviewCases/composability_native_drivers.py"
         ],
         "ci": [
           ".github/workflows/lean-verification.yml"
@@ -101,5 +102,5 @@
   ],
   "reviewed_proposal_revision": "8e21c8ddaa84852117de995ecc4b5b894ddd0fd9",
   "freeze_record": "reviews/CONTRACTS/COMPOSABILITY-Contract-Freeze.md",
-  "matrix_sha256": "0caada787f4a6c1cc5bfdbe972b985b48791554eee7935f8b5c0ae651155702a"
+  "matrix_sha256": "3e632c3f37c7eb17d7027181442157adb13863457b056c0c9f010f4a15c8cb33"
 }

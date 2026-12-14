@@ -267,7 +267,7 @@ def decode_control(binary, matrix, work, index, row, rules, mutation="unchanged"
                 "guarantees": scoped_guarantees(matrix, row)}
     observed = [rule["id"] for rule in rules if contains_diagnostic(rule, output.stderr)]
     require(output.returncode == 1 and not output.stdout and observed, f"{key}: {output.stderr}")
-    return {"selector": key, "case_sha256": digest(path), "excluded": observed, "reason": output.stderr.strip()}
+    return {"selector": key, "case_sha256": digest(path), "excluded": observed, "mutation": mutation, "reason": output.stderr.strip()}
 
 
 def decoder_report(binary, matrix):

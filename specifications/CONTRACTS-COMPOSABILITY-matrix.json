@@ -118,6 +118,14 @@
     {"id": "fp3-ssprk3", "property": "machine", "grade": "qualified-build-required", "when": {"geometry": "line-uniform", "model": "burgers", "reconstruction": "first-order", "transfer": "rusanov", "integrator": "ssprk3", "domain": "absent"},
       "bindings": {"FP3": ["FP3-TRAJ"], "FP3-RUN": ["FP3-RUN-CAPTURE", "FP3-RUN-CHECK", "FP3-RUN-QUALIFY"]}, "hypotheses": "Matching exact executable and scientific revision, authenticated distribution record, acceptable runtime arithmetic, saved timestep and amplitude envelope, step cap and weighted L1 error budget."}
   ],
+  "manifest_status": {
+    "archived_stage_bindings": "specifications/CONTRACTS-C3-periodic-stage-dispositions.json",
+    "stage_acceptance": "reviews/MD-BURGERS-2D/Implementation_Acceptance.md",
+    "candidate_context": {
+      "CFDLean.Exec.FV.Contracts.uniformBurgersSchedule_refines": "The driver reports this C3-UNIFORM statement as candidate. It does not contribute an accepted matrix guarantee."
+    },
+    "barth_jespersen_1d": "The normal run manifest includes the underlying MC adapter's methods. The case entry point refuses certificate requests for the Barth–Jespersen spelling."
+  },
   "machine_status": {
     "issuance": "An accepted native manifest issues evidence for its own request and prefixes.",
     "fp2_fe": "The FE a priori selector has a separate checker and record. The local and trajectory FP2 acceptance and release fixture do not supply a distribution qualification.",
