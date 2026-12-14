@@ -13685,6 +13685,19 @@
       ],
       "summary": "The stored periodic Burgers blend agrees cellwise with the exact-real interpreter.",
       "source": "specifications/CONTRACTS-BLK-HLLX-results.json BLK-HLLX-DRIVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.sum_externalOccurrences",
+      "id": "BLK-HO-RECON",
+      "milestone": "BLK-HO",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+      "status": "pending",
+      "layer": "Execution",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The external quadrature sum counts each oriented scatter occurrence with all of its quadrature points.",
+      "source": "specifications/CONTRACTS-BLK-HO-results.json BLK-HO-RECON"
     }
   ]
 }

@@ -672,6 +672,7 @@ class CatalogTests(unittest.TestCase):
         blk, recovered = verify.blk_catalog_bindings(rows)
         expected.update(blk)
         expected.update(verify.blk_followup_catalog_index("BLK-HLLX"))
+        expected.update(verify.blk_followup_catalog_index("BLK-HO"))
         self.assertEqual(verify.check_catalog(catalog, expected, rows, recovered), len(expected))
         verify.check_catalog_readme(catalog, (root / verify.CATALOG_README).read_text(encoding="utf-8"),
                                     verify.load_catalog_renderer())

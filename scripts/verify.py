@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "pending"}
+                  "BLK": "accepted", "BLK-HLLX": "pending", "BLK-HO": "pending"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -5790,6 +5790,7 @@ def main(record_raw_types=False):
     check_c1_independence(fv_indices["C1"], rows)
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
+    fv_indices["BLK-HO"] = blk_followup_catalog_index("BLK-HO")
     fv_indices["KU2"] = u2_catalog_index()
     fv_indices["C3-periodic-rate"] = c3_periodic_rate_catalog_index(fv_indices["KU2"])
     retire_c3_periodic_reconstruction_catalog_entries(fv_indices["KU2"])
@@ -5960,7 +5961,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.append(ROOT / "reviews/CONTRACTS/C3-Closure-Audit.md")
     files.extend(ROOT / path for path in (
         "reviews/CONTRACTS/BLK-Contract-Freeze.md", "reviews/CONTRACTS/BLK-Acceptance.md",
-        "reviews/CONTRACTS/BLK-HLLX-Contract-Freeze.md",
+        "reviews/CONTRACTS/BLK-HLLX-Contract-Freeze.md", "reviews/CONTRACTS/BLK-HO-Contract-Freeze.md",
         ".github/workflows/blk-hllx-replay.yml", "scripts/replay_blk_hllx.py",
         "benchmarks/ReviewCases/BlockHLLXDriver.lean", "cases/hll-burgers-line.json",
         "cases/hll-burgers-periodic-grid.json", "cases/hll-burgers-indexed-triangles.json",
