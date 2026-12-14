@@ -603,6 +603,27 @@
       "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Interfaces.lean"
     },
     {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Local.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Step.lean"
+    },
+    {
+      "id": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "label": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "layer": "Exec",
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Tableau.lean"
+    },
+    {
       "id": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
       "label": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
       "module": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
@@ -3032,6 +3053,13 @@
       "path": "benchmarks/ReviewCases/BlockHLLXDriver.lean"
     },
     {
+      "id": "benchmarks.ReviewCases.BlockHOLocal",
+      "label": "benchmarks.ReviewCases.BlockHOLocal",
+      "module": "benchmarks.ReviewCases.BlockHOLocal",
+      "layer": "Benchmarks",
+      "path": "benchmarks/ReviewCases/BlockHOLocal.lean"
+    },
+    {
       "id": "benchmarks.ReviewCases.BlockTime",
       "label": "benchmarks.ReviewCases.BlockTime",
       "module": "benchmarks.ReviewCases.BlockTime",
@@ -4399,6 +4427,41 @@
       "target_layer": "Exec"
     },
     {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
       "source": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
       "kind": "import",
@@ -4583,6 +4646,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.Blocks",
       "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.Blocks",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -4856,6 +4926,13 @@
     {
       "source": "CFDLean.Exec.FV.Contracts.PeriodicBindings",
       "target": "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "kind": "import",
+      "source_layer": "Exec",
+      "target_layer": "Exec"
+    },
+    {
+      "source": "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
       "kind": "import",
       "source_layer": "Exec",
       "target_layer": "Exec"
@@ -11341,6 +11418,13 @@
       "kind": "import",
       "source_layer": "Benchmarks",
       "target_layer": "Entry points"
+    },
+    {
+      "source": "benchmarks.ReviewCases.BlockHOLocal",
+      "target": "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "kind": "import",
+      "source_layer": "Benchmarks",
+      "target_layer": "Exec"
     },
     {
       "source": "benchmarks.ReviewCases.BlockTime",

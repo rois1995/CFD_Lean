@@ -31,7 +31,14 @@
         9,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_average_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_update_average",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_sum",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_residual_zero",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_central_cancel",
+        "CFDLean.Exec.FV.Contracts.Blocks.subcell_flux_mem"
+      ]
     },
     {
       "id": "BLK-HO-FE",
@@ -47,7 +54,9 @@
         16,
         17
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructed_fe_mem"
+      ]
     },
     {
       "id": "BLK-HO-RECOVER",
@@ -60,7 +69,9 @@
         11,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.advance_reconstructed_mem"
+      ]
     },
     {
       "id": "BLK-HO-PATH",
@@ -72,7 +83,9 @@
         10,
         16
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.reconstructedRun_mem"
+      ]
     },
     {
       "id": "BLK-HO-MUSCL",
