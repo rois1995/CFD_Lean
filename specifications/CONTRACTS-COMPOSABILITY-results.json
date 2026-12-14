@@ -1,0 +1,62 @@
+{
+  "scope": "specifications/CONTRACTS-COMPOSABILITY-proposal.md",
+  "status": "proposed",
+  "baseline": "b0553dcc230fae0621895813d3927d11ebd17371",
+  "results": [
+    {
+      "id": "COMP-STATE",
+      "claim": "Reconcile the active execution inventory and accepted, qualified and open scopes with the roadmap.",
+      "principles": [
+        1,
+        7,
+        11,
+        14
+      ],
+      "declarations": []
+    },
+    {
+      "id": "COMP-MATRIX",
+      "claim": "Record compatible and excluded Burgers and Euler block configurations with scoped conservation, domain, entropy and machine evidence.",
+      "principles": [
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        16,
+        17
+      ],
+      "declarations": []
+    },
+    {
+      "id": "COMP-DRIVER",
+      "claim": "Verify the compatibility inventory against the production decoders, driver observations and audited bindings with positive, negative and drift controls.",
+      "principles": [
+        1,
+        2,
+        7,
+        12,
+        14,
+        16
+      ],
+      "declarations": []
+    },
+    {
+      "id": "COMP-REPLAY",
+      "claim": "Verify the compiled MUSCL demonstration, original FP3 prefix replay with both shadow producers, and incompatible-method controls.",
+      "principles": [
+        7,
+        11,
+        12,
+        14,
+        16,
+        18
+      ],
+      "declarations": []
+    }
+  ]
+}
