@@ -1,0 +1,942 @@
+{
+  "sets": {
+    "BlocksBLK": [
+      "CFDLean.Discrete.Assembly",
+      "CFDLean.Discrete.FixedGeometry",
+      "CFDLean.Discrete.FixedMesh",
+      "CFDLean.Discrete.FixedMeshReconstruction",
+      "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "CFDLean.Discrete.Periodic.Conservation",
+      "CFDLean.Discrete.Periodic.Convexity",
+      "CFDLean.Discrete.Periodic.FiniteVolume",
+      "CFDLean.Discrete.Periodic.Grid",
+      "CFDLean.Discrete.Periodic.Limiters",
+      "CFDLean.Discrete.Periodic.Mesh1D",
+      "CFDLean.Discrete.Periodic.Muscl",
+      "CFDLean.Discrete.Periodic.Nonuniform",
+      "CFDLean.Discrete.Periodic.NonuniformMuscl",
+      "CFDLean.Discrete.Periodic.NonuniformMusclStability",
+      "CFDLean.Discrete.Periodic.Rusanov",
+      "CFDLean.Discrete.Periodic.TotalVariation",
+      "CFDLean.Discrete.Periodic.WenoStencil",
+      "CFDLean.Discrete.PeriodicMesh2D",
+      "CFDLean.Discrete.PeriodicMeshSeam",
+      "CFDLean.Exec.Arithmetic",
+      "CFDLean.Exec.Euler2D",
+      "CFDLean.Exec.Euler2DRefinement",
+      "CFDLean.Exec.EulerReconstruction",
+      "CFDLean.Exec.FV.CellRates",
+      "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine",
+      "CFDLean.Exec.FV.Contracts.Blocks.Interfaces",
+      "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "CFDLean.Exec.FV.Contracts.Burgers",
+      "CFDLean.Exec.FV.Contracts.Euler",
+      "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "CFDLean.Exec.FV.Contracts.Rusanov",
+      "CFDLean.Exec.FV.EulerCompatibility",
+      "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "CFDLean.Exec.FV.Indexed2D",
+      "CFDLean.Exec.FV.Indexed2DRefinement",
+      "CFDLean.Exec.FV.IndexedPeriodicFE",
+      "CFDLean.Exec.FV.Instances.Advection",
+      "CFDLean.Exec.FV.Instances.Burgers",
+      "CFDLean.Exec.FV.Instances.BurgersPeriodic",
+      "CFDLean.Exec.FV.Instances.Euler",
+      "CFDLean.Exec.FV.Kernel",
+      "CFDLean.Exec.FV.Mesh",
+      "CFDLean.Exec.FV.Periodic1D",
+      "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "CFDLean.Exec.FV.Periodic2DRates",
+      "CFDLean.Exec.FV.PeriodicConservation",
+      "CFDLean.Exec.FV.PeriodicRefinement",
+      "CFDLean.Exec.FV.Reconstruction1D",
+      "CFDLean.Exec.FV.Reconstruction2D",
+      "CFDLean.Exec.FV.SpatialCompatibility",
+      "CFDLean.Exec.FV.Tableau",
+      "CFDLean.Exec.FV.TimeCompatibility",
+      "CFDLean.Exec.FV.TimeLegacyProofs",
+      "CFDLean.Exec.FV1D",
+      "CFDLean.Exec.FV1DRefinement",
+      "CFDLean.Exec.FV1DUnifiedSSP",
+      "CFDLean.Exec.FixedMesh",
+      "CFDLean.Exec.FixedMeshRefinement",
+      "CFDLean.Exec.LimiterKernel",
+      "CFDLean.Exec.LimiterRefinement",
+      "CFDLean.Exec.MusclKernel",
+      "CFDLean.Exec.MusclRefinement",
+      "CFDLean.Exec.NonuniformKernel",
+      "CFDLean.Exec.NonuniformRefinement",
+      "CFDLean.Exec.PeriodicBurgers",
+      "CFDLean.Exec.PeriodicBurgersRefinement",
+      "CFDLean.Exec.PeriodicMUSCL",
+      "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "CFDLean.Exec.PeriodicMesh2D",
+      "CFDLean.Exec.PeriodicMeshSeam",
+      "CFDLean.Exec.RealScalar",
+      "CFDLean.Exec.RealScalarSign",
+      "CFDLean.Exec.ReconstructedKernel",
+      "CFDLean.Exec.Refinement",
+      "CFDLean.Exec.UnifiedMUSCL",
+      "CFDLean.Foundations.Coordinates",
+      "CFDLean.Physics.Burgers.Flux",
+      "CFDLean.Physics.Euler.PhysicalFlux",
+      "CFDLean.Physics.Euler.PhysicalJacobian",
+      "CFDLean.Physics.Euler.State",
+      "CFDLean.Physics.Roe.Averages",
+      "CFDLean.Physics.Roe.Linearization",
+      "CFDLean.Physics.Roe.Spectral",
+      "CFDLean.Physics.Scalar.ConservationLaw",
+      "CFDLean.Schemes.Burgers.FV1D",
+      "CFDLean.Schemes.Burgers.Nonuniform",
+      "CFDLean.Schemes.Burgers.Rusanov",
+      "CFDLean.Schemes.Burgers.RusanovForwardEuler",
+      "CFDLean.Schemes.Burgers.RusanovLimiters",
+      "CFDLean.Schemes.Burgers.RusanovMuscl",
+      "CFDLean.Schemes.Burgers.RusanovSSP",
+      "CFDLean.Schemes.Burgers.RusanovStability",
+      "CFDLean.Schemes.Euler.FV1D",
+      "CFDLean.Schemes.Euler.FV1DPositivity",
+      "CFDLean.Schemes.Euler.Nonuniform",
+      "CFDLean.Schemes.FixedMeshEuler",
+      "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "CFDLean.Schemes.Roe.Flux",
+      "CFDLean.Schemes.Scalar.Lipschitz",
+      "CFDLean.Schemes.Scalar.Monotone",
+      "CFDLean.Schemes.Scalar.NumericalFlux",
+      "CFDLean.Schemes.ScalarAdvection",
+      "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "CFDLean.Schemes.ScalarMUSCL",
+      "CFDLean.Time.ForwardEuler",
+      "CFDLean.Time.SSP"
+    ],
+    "BlocksHLLX": [
+      "CFDLean.Discrete.Assembly",
+      "CFDLean.Discrete.FixedGeometry",
+      "CFDLean.Discrete.FixedMesh",
+      "CFDLean.Discrete.FixedMeshReconstruction",
+      "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "CFDLean.Discrete.Periodic.Conservation",
+      "CFDLean.Discrete.Periodic.Convexity",
+      "CFDLean.Discrete.Periodic.FiniteVolume",
+      "CFDLean.Discrete.Periodic.Grid",
+      "CFDLean.Discrete.Periodic.Limiters",
+      "CFDLean.Discrete.Periodic.Mesh1D",
+      "CFDLean.Discrete.Periodic.Muscl",
+      "CFDLean.Discrete.Periodic.Nonuniform",
+      "CFDLean.Discrete.Periodic.NonuniformMuscl",
+      "CFDLean.Discrete.Periodic.NonuniformMusclStability",
+      "CFDLean.Discrete.Periodic.Rusanov",
+      "CFDLean.Discrete.Periodic.TotalVariation",
+      "CFDLean.Discrete.Periodic.WenoStencil",
+      "CFDLean.Discrete.PeriodicMesh2D",
+      "CFDLean.Discrete.PeriodicMeshSeam",
+      "CFDLean.Exec.Arithmetic",
+      "CFDLean.Exec.Euler2D",
+      "CFDLean.Exec.Euler2DRefinement",
+      "CFDLean.Exec.EulerReconstruction",
+      "CFDLean.Exec.FV.CellRates",
+      "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement",
+      "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths",
+      "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine",
+      "CFDLean.Exec.FV.Contracts.Blocks.Interfaces",
+      "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "CFDLean.Exec.FV.Contracts.Burgers",
+      "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "CFDLean.Exec.FV.Contracts.Rusanov",
+      "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "CFDLean.Exec.FV.Indexed2D",
+      "CFDLean.Exec.FV.Indexed2DRefinement",
+      "CFDLean.Exec.FV.IndexedPeriodicFE",
+      "CFDLean.Exec.FV.Instances.Advection",
+      "CFDLean.Exec.FV.Instances.Burgers",
+      "CFDLean.Exec.FV.Instances.BurgersHLL",
+      "CFDLean.Exec.FV.Instances.BurgersPeriodic",
+      "CFDLean.Exec.FV.Kernel",
+      "CFDLean.Exec.FV.Mesh",
+      "CFDLean.Exec.FV.Periodic1D",
+      "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "CFDLean.Exec.FV.Periodic2DRates",
+      "CFDLean.Exec.FV.PeriodicConservation",
+      "CFDLean.Exec.FV.PeriodicRefinement",
+      "CFDLean.Exec.FV.Reconstruction1D",
+      "CFDLean.Exec.FV.Reconstruction2D",
+      "CFDLean.Exec.FV.SpatialCompatibility",
+      "CFDLean.Exec.FV.Tableau",
+      "CFDLean.Exec.FV.TimeCompatibility",
+      "CFDLean.Exec.FV.TimeLegacyProofs",
+      "CFDLean.Exec.FV1D",
+      "CFDLean.Exec.FV1DRefinement",
+      "CFDLean.Exec.FV1DUnifiedSSP",
+      "CFDLean.Exec.FixedMesh",
+      "CFDLean.Exec.FixedMeshRefinement",
+      "CFDLean.Exec.LimiterKernel",
+      "CFDLean.Exec.LimiterRefinement",
+      "CFDLean.Exec.MusclKernel",
+      "CFDLean.Exec.MusclRefinement",
+      "CFDLean.Exec.NonuniformKernel",
+      "CFDLean.Exec.NonuniformRefinement",
+      "CFDLean.Exec.PeriodicBurgers",
+      "CFDLean.Exec.PeriodicBurgersRefinement",
+      "CFDLean.Exec.PeriodicMUSCL",
+      "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "CFDLean.Exec.PeriodicMesh2D",
+      "CFDLean.Exec.PeriodicMeshSeam",
+      "CFDLean.Exec.RealScalar",
+      "CFDLean.Exec.RealScalarSign",
+      "CFDLean.Exec.ReconstructedKernel",
+      "CFDLean.Exec.Refinement",
+      "CFDLean.Exec.UnifiedMUSCL",
+      "CFDLean.Foundations.Coordinates",
+      "CFDLean.Physics.Burgers.Flux",
+      "CFDLean.Physics.Euler.PhysicalFlux",
+      "CFDLean.Physics.Euler.PhysicalJacobian",
+      "CFDLean.Physics.Euler.State",
+      "CFDLean.Physics.Roe.Averages",
+      "CFDLean.Physics.Roe.Linearization",
+      "CFDLean.Physics.Roe.Spectral",
+      "CFDLean.Physics.Scalar.ConservationLaw",
+      "CFDLean.Schemes.Burgers.FV1D",
+      "CFDLean.Schemes.Burgers.Nonuniform",
+      "CFDLean.Schemes.Burgers.Rusanov",
+      "CFDLean.Schemes.Burgers.RusanovForwardEuler",
+      "CFDLean.Schemes.Burgers.RusanovLimiters",
+      "CFDLean.Schemes.Burgers.RusanovMuscl",
+      "CFDLean.Schemes.Burgers.RusanovSSP",
+      "CFDLean.Schemes.Burgers.RusanovStability",
+      "CFDLean.Schemes.Euler.FV1D",
+      "CFDLean.Schemes.Euler.Nonuniform",
+      "CFDLean.Schemes.FixedMeshEuler",
+      "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "CFDLean.Schemes.Roe.Flux",
+      "CFDLean.Schemes.Scalar.Lipschitz",
+      "CFDLean.Schemes.Scalar.Monotone",
+      "CFDLean.Schemes.Scalar.NumericalFlux",
+      "CFDLean.Schemes.ScalarAdvection",
+      "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "CFDLean.Schemes.ScalarMUSCL",
+      "CFDLean.Time.ForwardEuler",
+      "CFDLean.Time.SSP"
+    ],
+    "BlocksHO": [
+      "CFDLean.Discrete.Assembly",
+      "CFDLean.Discrete.FixedGeometry",
+      "CFDLean.Discrete.FixedMesh",
+      "CFDLean.Discrete.FixedMeshReconstruction",
+      "CFDLean.Discrete.FixedMeshReconstructionSeam",
+      "CFDLean.Discrete.Periodic.Conservation",
+      "CFDLean.Discrete.Periodic.Convexity",
+      "CFDLean.Discrete.Periodic.FiniteVolume",
+      "CFDLean.Discrete.Periodic.Grid",
+      "CFDLean.Discrete.Periodic.Limiters",
+      "CFDLean.Discrete.Periodic.Mesh1D",
+      "CFDLean.Discrete.Periodic.Muscl",
+      "CFDLean.Discrete.Periodic.Nonuniform",
+      "CFDLean.Discrete.Periodic.NonuniformMuscl",
+      "CFDLean.Discrete.Periodic.NonuniformMusclStability",
+      "CFDLean.Discrete.Periodic.Rusanov",
+      "CFDLean.Discrete.Periodic.TotalVariation",
+      "CFDLean.Discrete.Periodic.WenoStencil",
+      "CFDLean.Discrete.PeriodicMesh2D",
+      "CFDLean.Discrete.PeriodicMeshSeam",
+      "CFDLean.Exec.Arithmetic",
+      "CFDLean.Exec.Euler2D",
+      "CFDLean.Exec.Euler2DRefinement",
+      "CFDLean.Exec.EulerReconstruction",
+      "CFDLean.Exec.FV.CartesianWeno",
+      "CFDLean.Exec.FV.CellRates",
+      "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.Local",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.Step",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau",
+      "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter",
+      "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine",
+      "CFDLean.Exec.FV.Contracts.Blocks.Interfaces",
+      "CFDLean.Exec.FV.Contracts.Blocks.Tableau",
+      "CFDLean.Exec.FV.Contracts.Burgers",
+      "CFDLean.Exec.FV.Contracts.Euler",
+      "CFDLean.Exec.FV.Contracts.InvariantDomain",
+      "CFDLean.Exec.FV.Contracts.Periodic2DBalance",
+      "CFDLean.Exec.FV.Contracts.PeriodicBindings",
+      "CFDLean.Exec.FV.Contracts.ReconstructedUpdate",
+      "CFDLean.Exec.FV.Contracts.Rusanov",
+      "CFDLean.Exec.FV.EulerCompatibility",
+      "CFDLean.Exec.FV.Fixed2DCompatibility",
+      "CFDLean.Exec.FV.HighOrderSamples",
+      "CFDLean.Exec.FV.Indexed2D",
+      "CFDLean.Exec.FV.Indexed2DRefinement",
+      "CFDLean.Exec.FV.IndexedPeriodicFE",
+      "CFDLean.Exec.FV.Instances.Advection",
+      "CFDLean.Exec.FV.Instances.Burgers",
+      "CFDLean.Exec.FV.Instances.BurgersPeriodic",
+      "CFDLean.Exec.FV.Instances.Euler",
+      "CFDLean.Exec.FV.Kernel",
+      "CFDLean.Exec.FV.Mesh",
+      "CFDLean.Exec.FV.Periodic1D",
+      "CFDLean.Exec.FV.Periodic2DCompatibility",
+      "CFDLean.Exec.FV.Periodic2DRates",
+      "CFDLean.Exec.FV.PeriodicConservation",
+      "CFDLean.Exec.FV.PeriodicRefinement",
+      "CFDLean.Exec.FV.Reconstruction1D",
+      "CFDLean.Exec.FV.Reconstruction2D",
+      "CFDLean.Exec.FV.SpatialCompatibility",
+      "CFDLean.Exec.FV.Tableau",
+      "CFDLean.Exec.FV.TimeCompatibility",
+      "CFDLean.Exec.FV.TimeLegacyProofs",
+      "CFDLean.Exec.FV1D",
+      "CFDLean.Exec.FV1DRefinement",
+      "CFDLean.Exec.FV1DUnifiedSSP",
+      "CFDLean.Exec.FixedMesh",
+      "CFDLean.Exec.FixedMeshRefinement",
+      "CFDLean.Exec.LimiterKernel",
+      "CFDLean.Exec.LimiterRefinement",
+      "CFDLean.Exec.MusclKernel",
+      "CFDLean.Exec.MusclRefinement",
+      "CFDLean.Exec.NonuniformKernel",
+      "CFDLean.Exec.NonuniformRefinement",
+      "CFDLean.Exec.PeriodicBurgers",
+      "CFDLean.Exec.PeriodicBurgersRefinement",
+      "CFDLean.Exec.PeriodicMUSCL",
+      "CFDLean.Exec.PeriodicMUSCLRefinement",
+      "CFDLean.Exec.PeriodicMesh2D",
+      "CFDLean.Exec.PeriodicMeshSeam",
+      "CFDLean.Exec.RealScalar",
+      "CFDLean.Exec.RealScalarSign",
+      "CFDLean.Exec.ReconstructedKernel",
+      "CFDLean.Exec.Refinement",
+      "CFDLean.Exec.UnifiedMUSCL",
+      "CFDLean.Foundations.Coordinates",
+      "CFDLean.Physics.Burgers.Flux",
+      "CFDLean.Physics.Euler.PhysicalFlux",
+      "CFDLean.Physics.Euler.PhysicalJacobian",
+      "CFDLean.Physics.Euler.State",
+      "CFDLean.Physics.Roe.Averages",
+      "CFDLean.Physics.Roe.Linearization",
+      "CFDLean.Physics.Roe.Spectral",
+      "CFDLean.Physics.Scalar.ConservationLaw",
+      "CFDLean.Schemes.Burgers.FV1D",
+      "CFDLean.Schemes.Burgers.Nonuniform",
+      "CFDLean.Schemes.Burgers.Rusanov",
+      "CFDLean.Schemes.Burgers.RusanovForwardEuler",
+      "CFDLean.Schemes.Burgers.RusanovLimiters",
+      "CFDLean.Schemes.Burgers.RusanovMuscl",
+      "CFDLean.Schemes.Burgers.RusanovSSP",
+      "CFDLean.Schemes.Burgers.RusanovStability",
+      "CFDLean.Schemes.Euler.FV1D",
+      "CFDLean.Schemes.Euler.FV1DPositivity",
+      "CFDLean.Schemes.Euler.Nonuniform",
+      "CFDLean.Schemes.FixedMeshEuler",
+      "CFDLean.Schemes.PeriodicScalarMUSCL",
+      "CFDLean.Schemes.Roe.Flux",
+      "CFDLean.Schemes.Scalar.Lipschitz",
+      "CFDLean.Schemes.Scalar.Monotone",
+      "CFDLean.Schemes.Scalar.NumericalFlux",
+      "CFDLean.Schemes.ScalarAdvection",
+      "CFDLean.Schemes.ScalarAdvectionGeometry",
+      "CFDLean.Schemes.ScalarMUSCL",
+      "CFDLean.Time.ForwardEuler",
+      "CFDLean.Time.SSP"
+    ]
+  },
+  "modules": {
+    "CFDLean.Discrete.Assembly": {
+      "path": "CFDLean/Discrete/Assembly.lean",
+      "sha256": "03df5c208c38fcb294e2fc500b72125ebb3ca5013b72fe16d3bebbb52d1ed1f7"
+    },
+    "CFDLean.Discrete.FixedGeometry": {
+      "path": "CFDLean/Discrete/FixedGeometry.lean",
+      "sha256": "2c4c971692d8e105a88af44a636ef698eb888e9636d01f5b265156823e9c6eec"
+    },
+    "CFDLean.Discrete.FixedMesh": {
+      "path": "CFDLean/Discrete/FixedMesh.lean",
+      "sha256": "35ea950a11d85dbabb2e30f580f239a09d23a76444798a0f15c4dc331ccbda63"
+    },
+    "CFDLean.Discrete.FixedMeshReconstruction": {
+      "path": "CFDLean/Discrete/FixedMeshReconstruction.lean",
+      "sha256": "d55e7de7992ac71950f6fb558b30057b850bd688a9d8614c8fc7cd126321b01c"
+    },
+    "CFDLean.Discrete.FixedMeshReconstructionSeam": {
+      "path": "CFDLean/Discrete/FixedMeshReconstructionSeam.lean",
+      "sha256": "7e39feaea00d28cd7d79472c9b4c404b89ffd691917f1017b0d40d35d6e88173"
+    },
+    "CFDLean.Discrete.Periodic.Conservation": {
+      "path": "CFDLean/Discrete/Periodic/Conservation.lean",
+      "sha256": "4a2729b72431af833e1cacd1385c2fb249a4e24e45fad94083b72ed2223eef78"
+    },
+    "CFDLean.Discrete.Periodic.Convexity": {
+      "path": "CFDLean/Discrete/Periodic/Convexity.lean",
+      "sha256": "1a7072ff50f2baf7d8faf2edd9b7d2037923adfc36177075bb120c97cbb8400a"
+    },
+    "CFDLean.Discrete.Periodic.FiniteVolume": {
+      "path": "CFDLean/Discrete/Periodic/FiniteVolume.lean",
+      "sha256": "2befd3d8be909ba2124d748cddd427f510dd73684c828c85aa1cdd69151516af"
+    },
+    "CFDLean.Discrete.Periodic.Grid": {
+      "path": "CFDLean/Discrete/Periodic/Grid.lean",
+      "sha256": "e0e528410356af053f212726b0eeea1445d74e05998f43750ad45a0fd3efecba"
+    },
+    "CFDLean.Discrete.Periodic.Limiters": {
+      "path": "CFDLean/Discrete/Periodic/Limiters.lean",
+      "sha256": "e93e852633534cbc260ab78fec0b4d5bfada68f8e4354c2cf08ef1a4090d2964"
+    },
+    "CFDLean.Discrete.Periodic.Mesh1D": {
+      "path": "CFDLean/Discrete/Periodic/Mesh1D.lean",
+      "sha256": "f95395d912aee3cdf1ebc925beeb35024e265831eb84071e679979d3f1e3a00c"
+    },
+    "CFDLean.Discrete.Periodic.Muscl": {
+      "path": "CFDLean/Discrete/Periodic/Muscl.lean",
+      "sha256": "14a35399a771ac0e95de4bd6c5857314cde59c63cb5498dcbcb2386858e62b9b"
+    },
+    "CFDLean.Discrete.Periodic.Nonuniform": {
+      "path": "CFDLean/Discrete/Periodic/Nonuniform.lean",
+      "sha256": "d8091ef1c519dbdd42657daeb87e25791078b5dfe92c8cfecacf53dd0843c5a4"
+    },
+    "CFDLean.Discrete.Periodic.NonuniformMuscl": {
+      "path": "CFDLean/Discrete/Periodic/NonuniformMuscl.lean",
+      "sha256": "c54d78173df4c4b149f91ece41817f126737cbb595b077b3158540c748d210ce"
+    },
+    "CFDLean.Discrete.Periodic.NonuniformMusclStability": {
+      "path": "CFDLean/Discrete/Periodic/NonuniformMusclStability.lean",
+      "sha256": "f5a053c44cf5505cda7dd31957b35ff4ee7e5c0a67e48350d92e8b5e3e37158e"
+    },
+    "CFDLean.Discrete.Periodic.Rusanov": {
+      "path": "CFDLean/Discrete/Periodic/Rusanov.lean",
+      "sha256": "9c1081c17498fc2f54bfafa121a7fac2bb03737ded9ec1ccd1cb9b9e7df3843a"
+    },
+    "CFDLean.Discrete.Periodic.TotalVariation": {
+      "path": "CFDLean/Discrete/Periodic/TotalVariation.lean",
+      "sha256": "29170c6df9c9d892f6ec3338e60e6799f85088f9f43c4cf0edfb96e9921b1a69"
+    },
+    "CFDLean.Discrete.Periodic.WenoStencil": {
+      "path": "CFDLean/Discrete/Periodic/WenoStencil.lean",
+      "sha256": "bd61ceb50f217c17cae31d949ca7c874efba024062cf7c86c3cd842dd44ed5be"
+    },
+    "CFDLean.Discrete.PeriodicMesh2D": {
+      "path": "CFDLean/Discrete/PeriodicMesh2D.lean",
+      "sha256": "73d1535d0ee29a62c1351d1957c3929bf481987e45f62df4c120dedae123345e"
+    },
+    "CFDLean.Discrete.PeriodicMeshSeam": {
+      "path": "CFDLean/Discrete/PeriodicMeshSeam.lean",
+      "sha256": "8cfad412cf9d4a5521e378224d2cd15acdfe60caa9cf44d8ceef1defbb0b0ed5"
+    },
+    "CFDLean.Exec.Arithmetic": {
+      "path": "CFDLean/Exec/Arithmetic.lean",
+      "sha256": "1435125437df660db88c19a2a5ed2293a659891bea6d347a757195d7b753edda"
+    },
+    "CFDLean.Exec.Euler2D": {
+      "path": "CFDLean/Exec/Euler2D.lean",
+      "sha256": "d307e1d6478ca409c2f09635afe783c80a1ec2fb0e99a4cd73c8bf4b19249f14"
+    },
+    "CFDLean.Exec.Euler2DRefinement": {
+      "path": "CFDLean/Exec/Euler2DRefinement.lean",
+      "sha256": "ead64c30ab79d9bdafe288ce2f4d9886ba84613047a576cb3850354264af821d"
+    },
+    "CFDLean.Exec.EulerReconstruction": {
+      "path": "CFDLean/Exec/EulerReconstruction.lean",
+      "sha256": "e920c259180dd228e6e90e89e48173d89952edffc8833c26696a7780d91101a3"
+    },
+    "CFDLean.Exec.FV.CartesianWeno": {
+      "path": "CFDLean/Exec/FV/CartesianWeno.lean",
+      "sha256": "b168f9f39d2d7aaf1b319eb406df1ae48f96995ae216377ac59ebee7ad90213c"
+    },
+    "CFDLean.Exec.FV.CellRates": {
+      "path": "CFDLean/Exec/FV/CellRates.lean",
+      "sha256": "9b704741745367b7c700af92b4c0f2eab1248e2dc6e5aaa37517a378b88ec1cf"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Extension/HLL.lean",
+      "sha256": "8309ac72157a634c6a7cc3dddc9c4187fb0d77c681c5ed33f290801f8f6a1c19"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Extension/Paths.lean",
+      "sha256": "c9600b96ce394631e666d46f4b05cb3d31a9d913caadb802846382a7507f1d0b"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.FirstOrder": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/FirstOrder.lean",
+      "sha256": "1a0f38992b550f21a987be9eb716795c3fcd1379edfe39112874267944bda1a6"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HLLX.DriverRefinement": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HLLX/DriverRefinement.lean",
+      "sha256": "722924cc9d88160a7af2bb55ec21ba879e99aa995d5a00f55783500025bd695e"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Paths": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HLLX/Paths.lean",
+      "sha256": "788080b8a46ebcb54197dc1ec5d303751bb28f5ed2c9a850c11420220bcc621f"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HLLX.Refinement": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HLLX/Refinement.lean",
+      "sha256": "883bc47659b4a2bdf4dcded0fc31418cd72e1dce41e4e8430c7b688f861a24a9"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianChains": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianChains.lean",
+      "sha256": "e89561529ea0dce18b9160e6e983b5d7e7d8aab18ec177b6643153010cb0b794"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianMUSCL": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianMUSCL.lean",
+      "sha256": "a4e763ae2b78bd7a9d3142701ddeee55617e87d4b1c964b39f9a1d004731f4ba"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.CartesianSamples": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/CartesianSamples.lean",
+      "sha256": "b20c952e89f0d3dd9c445fd913db94278889ca16814c01aa67c736edce056121"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.Chains": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Chains.lean",
+      "sha256": "73419614e9a19b2ab5db6f2fbc4730c16ab169d801044f23e30cd2b557c873fd"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.DriverRefinement": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/DriverRefinement.lean",
+      "sha256": "85bf9e12cd39d165af24f5c0adf26f1b95eabeb30a14a6367e3ba29a9d1fe912"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.Euler": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Euler.lean",
+      "sha256": "c55207d7fbe215e06c8342272783c7def256bd0c80f579e77f433fde710d0a7a"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerReconstruction": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/EulerReconstruction.lean",
+      "sha256": "5c4d6fa051e55dcc3873ea1fed1dd2e95e2855d83d8995ca7e1da2fdcc01a49e"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.EulerStages": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/EulerStages.lean",
+      "sha256": "bce0f3c9d7941d44f2d63bcb825f1ff444a8436f11cb077f1faa777f0f3a45ac"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.ExecutedTransfers": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/ExecutedTransfers.lean",
+      "sha256": "ba5f41f9fc38ffacaab61c71e130f9653bc33e1ca292ed9e5c1274293fd9ac72"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.Interfaces": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Interfaces.lean",
+      "sha256": "bf77d3edf3b40ee0e1a1fcaad0d8dc475ee2d66fc7f40cc21d8bba9e91e52f72"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.Local": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Local.lean",
+      "sha256": "dda82da21f3edbb38f5d12d11b8f3b0f452ee95881d848a1c42e49be87816374"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.MUSCL": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/MUSCL.lean",
+      "sha256": "d64941092cbe41a03252f7d902df4f8333b9484e6bb705fff6a0f2ea63577b7c"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicChains": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicChains.lean",
+      "sha256": "d5bcfe65cb5be9999edd4af5b9fbe6572689c5b95602604caa5c6871b89eeeaa"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.PeriodicSamples": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/PeriodicSamples.lean",
+      "sha256": "0f9de42e79cf0a1a35865d84fc2ab4ec23fc89cef11def677bb0a84e366973c1"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.Step": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Step.lean",
+      "sha256": "99158e3f5ab4719b4d46d6305e22163508c46b779d870ad6ac2b289075ea0937"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.Tableau": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/Tableau.lean",
+      "sha256": "445a8aa6d0e9b63a727b24cb64ffbecd2ded5b4a521141f99d0c8148f4dd3166"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.HO.WENO": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/HO/WENO.lean",
+      "sha256": "ccbd1500fa3d875659d48c6a581c4e866b18b26d71efc949d2702961cd535e67"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.Instances.Euler2D": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Instances/Euler2D.lean",
+      "sha256": "a75c70a8c07b1e107b9dfcc653f35dd9d11637eda2ebd3b4645f9f87858c175b"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.Instances.Fluxes": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Instances/Fluxes.lean",
+      "sha256": "9b2b95e9e01b60bc0f845bab26ed8f6dd997194c186a43f4c17bd6f5c93f6053"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.Instances.Geometry": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Instances/Geometry.lean",
+      "sha256": "0df9a906812b248debe8d5c0c518c44558ea5eec8a1522df4d20e29da8c1b719"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Instances/IndexedEuler.lean",
+      "sha256": "54492304288ced09ed5a54634221d91b3176607499be3419e689a180d7511346"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Instances/IndexedScatter.lean",
+      "sha256": "fd6521747ef8b33aa0628453b3af43a9cbc1174f74cfa7ac6e2ff131cc57738f"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Instances/PeriodicLine.lean",
+      "sha256": "a6e0ac8305efb9b68f88a507b3d820cbe5e3082eca3476dfefa2e68bcee70d50"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.Interfaces": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Interfaces.lean",
+      "sha256": "f057a327af2634e1b0295320b8a3ca15db6d30bb36f9197c1f6fbff677dabee2"
+    },
+    "CFDLean.Exec.FV.Contracts.Blocks.Tableau": {
+      "path": "CFDLean/Exec/FV/Contracts/Blocks/Tableau.lean",
+      "sha256": "0e15262b2508d705fa7b098cb90859d4bb50e1511b23c7620fc02a6a49a70719"
+    },
+    "CFDLean.Exec.FV.Contracts.Burgers": {
+      "path": "CFDLean/Exec/FV/Contracts/Burgers.lean",
+      "sha256": "02dc304a98f34c411231ab2ccc7f4f520525fdf30323354d62a9541ae35638dd"
+    },
+    "CFDLean.Exec.FV.Contracts.Euler": {
+      "path": "CFDLean/Exec/FV/Contracts/Euler.lean",
+      "sha256": "6e296e62080143ee5fbee249af45209ae1998a0cea954d8413e0436c1b7fb8b5"
+    },
+    "CFDLean.Exec.FV.Contracts.InvariantDomain": {
+      "path": "CFDLean/Exec/FV/Contracts/InvariantDomain.lean",
+      "sha256": "19f436241a81b3b57ffcb6e6aeae67e45ed4155d6260ccd0667425ca66f26cfc"
+    },
+    "CFDLean.Exec.FV.Contracts.Periodic2DBalance": {
+      "path": "CFDLean/Exec/FV/Contracts/Periodic2DBalance.lean",
+      "sha256": "daa9277f359a9b0cbf3ed136a3befcd84a7ebc2f68dc678e9002ad475050a1be"
+    },
+    "CFDLean.Exec.FV.Contracts.PeriodicBindings": {
+      "path": "CFDLean/Exec/FV/Contracts/PeriodicBindings.lean",
+      "sha256": "5a0336e2500e1efac63a675b18f4c5b341047717bf1b7836542b624e23d324c4"
+    },
+    "CFDLean.Exec.FV.Contracts.ReconstructedUpdate": {
+      "path": "CFDLean/Exec/FV/Contracts/ReconstructedUpdate.lean",
+      "sha256": "63f0f5c8bfc4af9b2a2dc68b893c1bf702b2f60d0a09a4a1bfca16b40c5a188e"
+    },
+    "CFDLean.Exec.FV.Contracts.Rusanov": {
+      "path": "CFDLean/Exec/FV/Contracts/Rusanov.lean",
+      "sha256": "b74d0d55f5e8eda814d218dbeafeef45c3dd74dd33d09fdfa42a2891e14586ba"
+    },
+    "CFDLean.Exec.FV.EulerCompatibility": {
+      "path": "CFDLean/Exec/FV/EulerCompatibility.lean",
+      "sha256": "5fe121085c0f07f9143046209b22f54797520675a4247826d0d0d40b929b8e24"
+    },
+    "CFDLean.Exec.FV.Fixed2DCompatibility": {
+      "path": "CFDLean/Exec/FV/Fixed2DCompatibility.lean",
+      "sha256": "9eb5946f70745de8f8167630b64f557f0428ac930065d788730dc179b9698627"
+    },
+    "CFDLean.Exec.FV.HighOrderSamples": {
+      "path": "CFDLean/Exec/FV/HighOrderSamples.lean",
+      "sha256": "9bd17d6833ab8297bca2d6a745567de09e25e5f231ca6c7df3363869f9c7c1e4"
+    },
+    "CFDLean.Exec.FV.Indexed2D": {
+      "path": "CFDLean/Exec/FV/Indexed2D.lean",
+      "sha256": "319f9ab51031d4670455fbf4daf4e54c46525c003853f543d0a55112e6f10cdc"
+    },
+    "CFDLean.Exec.FV.Indexed2DRefinement": {
+      "path": "CFDLean/Exec/FV/Indexed2DRefinement.lean",
+      "sha256": "f067597ea09c83fbc7f3026cf2d8ebb3370c31f1bbbdcb58536bd2ad02b22458"
+    },
+    "CFDLean.Exec.FV.IndexedPeriodicFE": {
+      "path": "CFDLean/Exec/FV/IndexedPeriodicFE.lean",
+      "sha256": "ee00d7045c146b3bc8e4a503666b9baa7a29d164e465c23efbccc82bf96a0970"
+    },
+    "CFDLean.Exec.FV.Instances.Advection": {
+      "path": "CFDLean/Exec/FV/Instances/Advection.lean",
+      "sha256": "32a75ff61f1bdcfa2925ab50d5eed2f41d0d2261b959ece79ead3135683030c8"
+    },
+    "CFDLean.Exec.FV.Instances.Burgers": {
+      "path": "CFDLean/Exec/FV/Instances/Burgers.lean",
+      "sha256": "1815ce2366c5c6c3787c4ed87e8a4dc4d9e73ce91db4903dc01bc4cc77ac68fe"
+    },
+    "CFDLean.Exec.FV.Instances.BurgersHLL": {
+      "path": "CFDLean/Exec/FV/Instances/BurgersHLL.lean",
+      "sha256": "ff2d49b8162265dc42e967d208494deadd31772fc4b73b2b2da0968714aaf85c"
+    },
+    "CFDLean.Exec.FV.Instances.BurgersPeriodic": {
+      "path": "CFDLean/Exec/FV/Instances/BurgersPeriodic.lean",
+      "sha256": "9da6a73a1524335cd2aa999a603ca884da92fc1134c0999952438c4995a01e77"
+    },
+    "CFDLean.Exec.FV.Instances.Euler": {
+      "path": "CFDLean/Exec/FV/Instances/Euler.lean",
+      "sha256": "cf2e22422c8ebe3717a779b39e6254c277556567a6126f8469eb102c972247a1"
+    },
+    "CFDLean.Exec.FV.Kernel": {
+      "path": "CFDLean/Exec/FV/Kernel.lean",
+      "sha256": "13574110d444a84d2d9206e28ef79b637665574c4c8a1ef4f966116cc58ae7c1"
+    },
+    "CFDLean.Exec.FV.Mesh": {
+      "path": "CFDLean/Exec/FV/Mesh.lean",
+      "sha256": "5fe4f1150bc59ec3fd3b39dc32022905d225b307a3d4106412c4a9b3ce8f2609"
+    },
+    "CFDLean.Exec.FV.Periodic1D": {
+      "path": "CFDLean/Exec/FV/Periodic1D.lean",
+      "sha256": "74d8c2e171c1d96a69b614d76310021edf3fe840dc66b1e089f41669189fa798"
+    },
+    "CFDLean.Exec.FV.Periodic2DCompatibility": {
+      "path": "CFDLean/Exec/FV/Periodic2DCompatibility.lean",
+      "sha256": "f4735ce2587c47a3c53e242bf54a2535d145301253fb5f22f8b839bf25eb4c7e"
+    },
+    "CFDLean.Exec.FV.Periodic2DRates": {
+      "path": "CFDLean/Exec/FV/Periodic2DRates.lean",
+      "sha256": "854173ab1dbfea3e267377b866ca6206a7a6aa9f5ef290c3a1e880dc039f927b"
+    },
+    "CFDLean.Exec.FV.PeriodicConservation": {
+      "path": "CFDLean/Exec/FV/PeriodicConservation.lean",
+      "sha256": "9e8599b5492852bd42cc048142dab0226fee3a7f9ed123cbc98b1d2faa73bf60"
+    },
+    "CFDLean.Exec.FV.PeriodicRefinement": {
+      "path": "CFDLean/Exec/FV/PeriodicRefinement.lean",
+      "sha256": "5404b2c9013c18e7785fdc419d9405764c8a929d04e3883449d5f0aff7a466c4"
+    },
+    "CFDLean.Exec.FV.Reconstruction1D": {
+      "path": "CFDLean/Exec/FV/Reconstruction1D.lean",
+      "sha256": "d1fde328b1107edd091135cd731afa647ff78bb4a8a141a204bbdc7b1f5581ba"
+    },
+    "CFDLean.Exec.FV.Reconstruction2D": {
+      "path": "CFDLean/Exec/FV/Reconstruction2D.lean",
+      "sha256": "8937c3053d726716a189c0e0ab59fbe0424e7f8adfec06a1b7d8df3bfb9806d4"
+    },
+    "CFDLean.Exec.FV.SpatialCompatibility": {
+      "path": "CFDLean/Exec/FV/SpatialCompatibility.lean",
+      "sha256": "391df1b59f9acf4f98a33e9afca8fcb868632d3cfabcc6da30181d7fc116d246"
+    },
+    "CFDLean.Exec.FV.Tableau": {
+      "path": "CFDLean/Exec/FV/Tableau.lean",
+      "sha256": "223f4f707025432164db6770fe2a86d18101c93966a9c1bbc89e0969dc956f54"
+    },
+    "CFDLean.Exec.FV.TimeCompatibility": {
+      "path": "CFDLean/Exec/FV/TimeCompatibility.lean",
+      "sha256": "4f182c488597bc8052455eee82ef6f64019126bdc44685b529135231c468ba48"
+    },
+    "CFDLean.Exec.FV.TimeLegacyProofs": {
+      "path": "CFDLean/Exec/FV/TimeLegacyProofs.lean",
+      "sha256": "bd50eb4223479d850160898494885420ff42748f700c3659486747709ee36149"
+    },
+    "CFDLean.Exec.FV1D": {
+      "path": "CFDLean/Exec/FV1D.lean",
+      "sha256": "9698e845f4b6cbc1cb8dc7637561cd9b81766221d85eafcfd99ce10d5ca7ebdb"
+    },
+    "CFDLean.Exec.FV1DRefinement": {
+      "path": "CFDLean/Exec/FV1DRefinement.lean",
+      "sha256": "d682cfac072b582c0e10afca7c28c575d07b14ac4c8f66e12bccda9393ec522f"
+    },
+    "CFDLean.Exec.FV1DUnifiedSSP": {
+      "path": "CFDLean/Exec/FV1DUnifiedSSP.lean",
+      "sha256": "8c5b1a00097802cc30874e5be26979301ef649b0fa06ecfbec49d94d0d9d6398"
+    },
+    "CFDLean.Exec.FixedMesh": {
+      "path": "CFDLean/Exec/FixedMesh.lean",
+      "sha256": "06d0639c01c90707891c9a987c22e324d0bce92f46bb12a1bd77f584e75fb3dd"
+    },
+    "CFDLean.Exec.FixedMeshRefinement": {
+      "path": "CFDLean/Exec/FixedMeshRefinement.lean",
+      "sha256": "89be80ee3744bf27d6a1482239b0f71fa43351ae3adbb752aee38dbc0227bb01"
+    },
+    "CFDLean.Exec.LimiterKernel": {
+      "path": "CFDLean/Exec/LimiterKernel.lean",
+      "sha256": "ca3223409971be33a593ed31d8e28f64a55e74a083711393ed96db7c9bf32e50"
+    },
+    "CFDLean.Exec.LimiterRefinement": {
+      "path": "CFDLean/Exec/LimiterRefinement.lean",
+      "sha256": "33570793580a9bc61bd13b992a7d665fc5cefb6aa53fd81d9e02ad2d16910e03"
+    },
+    "CFDLean.Exec.MusclKernel": {
+      "path": "CFDLean/Exec/MusclKernel.lean",
+      "sha256": "8206db3b381877ff48cff4031d931481edb60bfb69532c9b9f14c4ba2b508c33"
+    },
+    "CFDLean.Exec.MusclRefinement": {
+      "path": "CFDLean/Exec/MusclRefinement.lean",
+      "sha256": "938b26b7a08d6bc5c2e0950b369a67c27834feef2a1b8ed2667d8ef7ef68726f"
+    },
+    "CFDLean.Exec.NonuniformKernel": {
+      "path": "CFDLean/Exec/NonuniformKernel.lean",
+      "sha256": "51283ecce3659fb2a6af1ccff22f45f3c709077e03a003e272827b2d35e96662"
+    },
+    "CFDLean.Exec.NonuniformRefinement": {
+      "path": "CFDLean/Exec/NonuniformRefinement.lean",
+      "sha256": "2d5732ac406ebd81ec6054a7c5db48158751a53ec913ee431053464003769049"
+    },
+    "CFDLean.Exec.PeriodicBurgers": {
+      "path": "CFDLean/Exec/PeriodicBurgers.lean",
+      "sha256": "e290532376c9d94017f3121415c64818263d0715b0b4ecfa71f63ce946ef5dbd"
+    },
+    "CFDLean.Exec.PeriodicBurgersRefinement": {
+      "path": "CFDLean/Exec/PeriodicBurgersRefinement.lean",
+      "sha256": "2b79e3c3955ca04fb2194ab81576427f880ba23c74a50d7ddef827e026ee5c5c"
+    },
+    "CFDLean.Exec.PeriodicMUSCL": {
+      "path": "CFDLean/Exec/PeriodicMUSCL.lean",
+      "sha256": "51f9c3b8469447a27ec7b9bc3d74e78d80ac101575739c057cbe5b38ed0ce70f"
+    },
+    "CFDLean.Exec.PeriodicMUSCLRefinement": {
+      "path": "CFDLean/Exec/PeriodicMUSCLRefinement.lean",
+      "sha256": "ce649863dd668a25f5cfb60ceaaa2109dc9b0656e24ef0afd2cb54d041fb2839"
+    },
+    "CFDLean.Exec.PeriodicMesh2D": {
+      "path": "CFDLean/Exec/PeriodicMesh2D.lean",
+      "sha256": "2ec5e20d91713a84d500888b5e241bbc049df497f662d17ebe7f6b8c45377f24"
+    },
+    "CFDLean.Exec.PeriodicMeshSeam": {
+      "path": "CFDLean/Exec/PeriodicMeshSeam.lean",
+      "sha256": "bfab932867ff7e94c6cb0a8ee5fec6ffd95ff27fc7ab29e4a2f7bf3f88d04403"
+    },
+    "CFDLean.Exec.RealScalar": {
+      "path": "CFDLean/Exec/RealScalar.lean",
+      "sha256": "a4160912491c06159548fa90c7cae9a15fc1b71a2ab67c2d7641084672d872da"
+    },
+    "CFDLean.Exec.RealScalarSign": {
+      "path": "CFDLean/Exec/RealScalarSign.lean",
+      "sha256": "d0959ddb8e4b4cda2b31b5cc1947ae3bbea5cfb7450ad8f0d12334497d43a6e2"
+    },
+    "CFDLean.Exec.ReconstructedKernel": {
+      "path": "CFDLean/Exec/ReconstructedKernel.lean",
+      "sha256": "1908ce375f833c2590f57273d56e7b5bc7ec3b3e98c824495cb92dd598f8d46e"
+    },
+    "CFDLean.Exec.Refinement": {
+      "path": "CFDLean/Exec/Refinement.lean",
+      "sha256": "1373e78eb110d6d24eee8d07c1a6e5e071d2872060435588a66938db15875590"
+    },
+    "CFDLean.Exec.UnifiedMUSCL": {
+      "path": "CFDLean/Exec/UnifiedMUSCL.lean",
+      "sha256": "361dcf7ea2e7b78604ac88e5acfad788efb1874d482886f47cea7c5680c26e65"
+    },
+    "CFDLean.Foundations.Coordinates": {
+      "path": "CFDLean/Foundations/Coordinates.lean",
+      "sha256": "481af318e787520cbc28fc0b65744189086e8dfb303c02a1b2c91f29d3d7e6c7"
+    },
+    "CFDLean.Physics.Burgers.Flux": {
+      "path": "CFDLean/Physics/Burgers/Flux.lean",
+      "sha256": "f502ede069d3fb1494a128e7892c4c38be361ddcdba2ae95c1f26d9654e06e04"
+    },
+    "CFDLean.Physics.Euler.PhysicalFlux": {
+      "path": "CFDLean/Physics/Euler/PhysicalFlux.lean",
+      "sha256": "d61139b2dd6cf9cf983498946b71983cbacfd80416fee3c4bb31e9f1facc3279"
+    },
+    "CFDLean.Physics.Euler.PhysicalJacobian": {
+      "path": "CFDLean/Physics/Euler/PhysicalJacobian.lean",
+      "sha256": "b9dfdd9571ba34fe9ade44b85b20d4cda43f50777b5ccb928c9737d37161529d"
+    },
+    "CFDLean.Physics.Euler.State": {
+      "path": "CFDLean/Physics/Euler/State.lean",
+      "sha256": "12393e69560decd073adf9559988f75aa9a98f3f2f1d717cb450a340bc680149"
+    },
+    "CFDLean.Physics.Roe.Averages": {
+      "path": "CFDLean/Physics/Roe/Averages.lean",
+      "sha256": "f7e88d21072581e7df658e62adea27ef059b8000a884fa7223a3c16e995c94e3"
+    },
+    "CFDLean.Physics.Roe.Linearization": {
+      "path": "CFDLean/Physics/Roe/Linearization.lean",
+      "sha256": "87018e3df7d17883f2c868b43c8f2a50034b2fe77158f31745c8f4e6ec9ce254"
+    },
+    "CFDLean.Physics.Roe.Spectral": {
+      "path": "CFDLean/Physics/Roe/Spectral.lean",
+      "sha256": "2207cad52ab6881702bd3d18c86b009f6248a43f38ab0fd3bb0eed9ec523abc8"
+    },
+    "CFDLean.Physics.Scalar.ConservationLaw": {
+      "path": "CFDLean/Physics/Scalar/ConservationLaw.lean",
+      "sha256": "3c36c67a660e1310279a34ed2793aefc9e8e1be3516da23c445a856c2ccf448a"
+    },
+    "CFDLean.Schemes.Burgers.FV1D": {
+      "path": "CFDLean/Schemes/Burgers/FV1D.lean",
+      "sha256": "0fd7ee9d427d0a5d317219e48b19076fea26150ed337149b1ef1768199f994fe"
+    },
+    "CFDLean.Schemes.Burgers.Nonuniform": {
+      "path": "CFDLean/Schemes/Burgers/Nonuniform.lean",
+      "sha256": "0cd15a34152225456466f45a902a204e5fd9837d4dfe6c0fd30737c45b2f60d3"
+    },
+    "CFDLean.Schemes.Burgers.Rusanov": {
+      "path": "CFDLean/Schemes/Burgers/Rusanov.lean",
+      "sha256": "3745a2a8f0ab2241b06540f5e439e1eaae0beab7229e899a5a2c7798120ed041"
+    },
+    "CFDLean.Schemes.Burgers.RusanovForwardEuler": {
+      "path": "CFDLean/Schemes/Burgers/RusanovForwardEuler.lean",
+      "sha256": "22a783901d060cf47fd303bd85eb0ebd712aa6e8c0ee87de6f185a784e9b5b55"
+    },
+    "CFDLean.Schemes.Burgers.RusanovLimiters": {
+      "path": "CFDLean/Schemes/Burgers/RusanovLimiters.lean",
+      "sha256": "3451202513b9fa3e5c572ec5efc44d33b87ba74e12ad021136ad11f2189acee5"
+    },
+    "CFDLean.Schemes.Burgers.RusanovMuscl": {
+      "path": "CFDLean/Schemes/Burgers/RusanovMuscl.lean",
+      "sha256": "ab66d8703c7934ee796bebc62d6e5c27c14d87e09403a937e0b5203583ea956d"
+    },
+    "CFDLean.Schemes.Burgers.RusanovSSP": {
+      "path": "CFDLean/Schemes/Burgers/RusanovSSP.lean",
+      "sha256": "4bf15ebf8fe5b06feda07a5e4a2adacdfac5636f4ecebaa08eac921009b67c53"
+    },
+    "CFDLean.Schemes.Burgers.RusanovStability": {
+      "path": "CFDLean/Schemes/Burgers/RusanovStability.lean",
+      "sha256": "1a0017537a10a189f080629c73a18973695088cbc481efc7170ca968d0a3c1b9"
+    },
+    "CFDLean.Schemes.Euler.FV1D": {
+      "path": "CFDLean/Schemes/Euler/FV1D.lean",
+      "sha256": "538a52b9ad9b2b9eb2f697247fb2359fcf3d0679fd53b375a72a52acb575a32a"
+    },
+    "CFDLean.Schemes.Euler.FV1DPositivity": {
+      "path": "CFDLean/Schemes/Euler/FV1DPositivity.lean",
+      "sha256": "b6f29c4e3bf0b69d70504966aa9b7f0d84defc5d518d96181ade296292945b78"
+    },
+    "CFDLean.Schemes.Euler.Nonuniform": {
+      "path": "CFDLean/Schemes/Euler/Nonuniform.lean",
+      "sha256": "4b306d2aea3133357309ccf83cde9e202837f47773864737cb2018703a2c7d2a"
+    },
+    "CFDLean.Schemes.FixedMeshEuler": {
+      "path": "CFDLean/Schemes/FixedMeshEuler.lean",
+      "sha256": "02333b3fcdb30d9028ad70c6003d3619a124662f942d254797382ff1d8f1c85a"
+    },
+    "CFDLean.Schemes.PeriodicScalarMUSCL": {
+      "path": "CFDLean/Schemes/PeriodicScalarMUSCL.lean",
+      "sha256": "c627675c64eabf07be25f81a5034e5f1d83b7a9f20e69e0cadd6834930488ae3"
+    },
+    "CFDLean.Schemes.Roe.Flux": {
+      "path": "CFDLean/Schemes/Roe/Flux.lean",
+      "sha256": "17bb3e4b14cb503f24a0594c8a6deb5440897f7176944d74eb27ae3333025f0b"
+    },
+    "CFDLean.Schemes.Scalar.Lipschitz": {
+      "path": "CFDLean/Schemes/Scalar/Lipschitz.lean",
+      "sha256": "90de60eb8999fb4f2d58ebff9578a0fe59a6f1a0d4a283ac9cc740d36bbd1afd"
+    },
+    "CFDLean.Schemes.Scalar.Monotone": {
+      "path": "CFDLean/Schemes/Scalar/Monotone.lean",
+      "sha256": "a2844e75b1ff692b641611179fd8338bb72246a327bfd3b9bf96ff7f3a0328b7"
+    },
+    "CFDLean.Schemes.Scalar.NumericalFlux": {
+      "path": "CFDLean/Schemes/Scalar/NumericalFlux.lean",
+      "sha256": "18be4c02d87b6ca6bbdaf5ecb1bf72f6d55339b8dd44002aa1a173878563d100"
+    },
+    "CFDLean.Schemes.ScalarAdvection": {
+      "path": "CFDLean/Schemes/ScalarAdvection.lean",
+      "sha256": "c25efbe1908ed6d383fdbccfc63f3417fa30a1b02a24240b7c54daa0871e25d5"
+    },
+    "CFDLean.Schemes.ScalarAdvectionGeometry": {
+      "path": "CFDLean/Schemes/ScalarAdvectionGeometry.lean",
+      "sha256": "74c3bbc3081db7c0e58ff9c7c68742f3ec99cd9c7111881a473cbce80feb9674"
+    },
+    "CFDLean.Schemes.ScalarMUSCL": {
+      "path": "CFDLean/Schemes/ScalarMUSCL.lean",
+      "sha256": "839e8306f50c285f30bc3409861bacc666af1def6d4d57c84bf0b885e183e367"
+    },
+    "CFDLean.Time.ForwardEuler": {
+      "path": "CFDLean/Time/ForwardEuler.lean",
+      "sha256": "970e50e0b49f4069cb58193e533e4644128853559dbdd060910f6c1a0f920fbe"
+    },
+    "CFDLean.Time.SSP": {
+      "path": "CFDLean/Time/SSP.lean",
+      "sha256": "9628435596cb3ee8c336a15b3fc187ef983dce852d66f5f4f1e3c8ce86afc7c4"
+    }
+  }
+}

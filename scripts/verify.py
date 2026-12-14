@@ -1144,6 +1144,27 @@ def imported_modules(data):
     return re.findall(r"^[ \t]*(?:public[ \t]+)?import[ \t]+(\S+)", data.decode(), re.MULTILINE)
 
 
+BLOCK_CHALLENGE_INPUTS = "specifications/CONTRACTS-BLK-comparator-inputs.json"
+BLOCK_CHALLENGE_INPUTS_SHA256 = "749347a33922d4f2ab86e908d416bb460bed4191938d4ae57fe2fa296e124e98"
+BLOCK_CHALLENGES = {
+    "BlocksBLK": {
+        "statements_sha256": "920e47e69f5b881146741a5db55ba54d2575d9c8a251388792402ccb7f8efba8",
+        "challenge_sha256": "435e06294dded35ae53f7fbef5023542e0d97baeb2415c5190fcd6f6aaad6ad8",
+        "count": 50, "bridges": 53,
+    },
+    "BlocksHLLX": {
+        "statements_sha256": "1167c3fe0e1f7194a2135f926219498bd7d1d99b78701f229b83a0b4226c21e2",
+        "challenge_sha256": "aa36d365e445c3d597cebbbf9e03083b421d99b5b5a74c6d4182f9671f8e2589",
+        "count": 22, "bridges": 22,
+    },
+    "BlocksHO": {
+        "statements_sha256": "b388d9e08e59da1d630bf2e9e0cdc69387ceb3f5588c094dffc30a3738a5487e",
+        "challenge_sha256": "c1fdac3357d83535125c83a012755d435d435e879fc920c4623330f2165f4c25",
+        "count": 61, "bridges": 61,
+    },
+}
+
+
 def burgers_bridge(milestone, pins=None):
     """The bridge module of a milestone of BURGERS (or of the given pins)."""
     pins = BURGERS[milestone] if pins is None else pins
@@ -5841,6 +5862,11 @@ def main(record_raw_types=False):
     fv_indices["BLK"], blk_recovered = blk_catalog_bindings(rows)
     fv_indices["BLK-HLLX"] = blk_followup_catalog_index("BLK-HLLX")
     fv_indices["BLK-HO"], ho_recovered = blk_ho_catalog_bindings(rows)
+    block_comparators = check_block_challenges(rows, {
+        "BLK": fv_indices["BLK"].keys() | blk_recovered.keys(),
+        "BLK-HLLX": fv_indices["BLK-HLLX"],
+        "BLK-HO": fv_indices["BLK-HO"].keys() | ho_recovered.keys(),
+    })
     fv_indices["KU2"] = u2_catalog_index()
     fv_indices["C3-periodic-rate"] = c3_periodic_rate_catalog_index(fv_indices["KU2"])
     retire_c3_periodic_reconstruction_catalog_entries(fv_indices["KU2"])
@@ -6068,6 +6094,7 @@ open CFDLean.Exec.FV.Contracts.Certification
             "path": module.replace(".", "/") + ".lean",
             "sha256": hashlib.sha256((ROOT / (module.replace(".", "/") + ".lean")).read_bytes()).hexdigest()
         } for module in sorted(modules[0])},
+        "block_comparators": block_comparators,
         "declarations": dict(sorted(rows.items())),
         "deferred_result_ids": [r["id"] for r in m4["results"] if
             ("M4a", "M4b").index(r["stage"]) > ("M4a", "M4b").index(m4["current_stage"])],
