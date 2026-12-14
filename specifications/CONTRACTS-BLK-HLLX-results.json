@@ -1,0 +1,65 @@
+{
+  "scope": "specifications/CONTRACTS-BLK-HLLX-proposal.md",
+  "status": "scope frozen pending implementation",
+  "baseline": "ceff2a932eea11eedc6077ef891e4969882df914",
+  "results": [
+    {
+      "id": "BLK-HLLX-KERNEL",
+      "claim": "One arithmetic-polymorphic Burgers HLL transfer and signal-rate function use the Davis speeds, with a zero result for coincident speeds.",
+      "principles": [
+        2,
+        3,
+        7,
+        17,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-HLLX-REFINE",
+      "claim": "At real arithmetic the shared transfer and rate agree with accepted BLK-EXT for both area projections, including the zero branch. The transfer is consistent on equal states and antisymmetric under reversal of the oriented face and trace order. The Davis rate is the absolute projected area times the maximum absolute trace.",
+      "principles": [
+        1,
+        2,
+        7,
+        11,
+        16,
+        18
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-HLLX-PATH",
+      "claim": "The executable first-order step and tableau instantiated over the reals preserve the Burgers interval on the three supported mesh families under the accepted path hypotheses and the occurrence-counted CFL using the selected HLL rate.",
+      "principles": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        16,
+        17
+      ],
+      "declarations": []
+    },
+    {
+      "id": "BLK-HLLX-DRIVER",
+      "claim": "The Burgers HLL case choice reaches fv1d and both fv2d mesh paths, checks the once-normalized HLL occurrence rate, and records the exact-real refinement. The new indexed default diagonal Rusanov route binds its occurrence-counted contract rate to the guarded FE real path. Both new routes report Float certificates unavailable and preserve legacy case outputs. Native controls and first-order convergence are measured evidence.",
+      "principles": [
+        2,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "declarations": []
+    }
+  ],
+  "reviewed_proposal_revision": "97817a4b54ff96b8caf1a681389efa3ffb7cd05c",
+  "freeze_record": "reviews/CONTRACTS/BLK-HLLX-Contract-Freeze.md"
+}
