@@ -13321,6 +13321,110 @@
       ],
       "summary": "SSPRK3 on the exact-real indexed Euler kernel preserves strict admissibility under the actual-stage CFL.",
       "source": "specifications/CONTRACTS-BLK-results.json BLK-RECOVER"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_waveBounds",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Davis signal speeds bound the Burgers characteristic speed on the interval between the traces.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_fluxContract",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Burgers HLL with an additive area projection meets the two-sided flux contract on any closed interval.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_asymmetric",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.HLL",
+      "status": "pending",
+      "layer": "Schemes",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "For the asymmetric unit-area Burgers pair, HLL gives one half and Rusanov gives one quarter.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_run_mem",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The Burgers HLL flux contract gives interval preservation under the shared exact-real tableau theorem.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_standardTableau_contract",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "The HLL path can use Forward Euler, SSPRK2 and SSPRK3 through their existing time contracts.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicLine_mem",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Burgers HLL preserves its interval on a periodic line with positive cell widths and actual-stage CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_indexed_mem",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Diagonal Burgers HLL preserves its interval on a positive closed indexed mesh with admissible exterior traces and actual-stage CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
+    },
+    {
+      "name": "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicGrid_mem",
+      "id": "BLK-EXT",
+      "milestone": "BLK",
+      "module": "CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths",
+      "status": "pending",
+      "layer": "Time",
+      "methods": [
+        "FVM"
+      ],
+      "summary": "Diagonal Burgers HLL preserves its interval on generated periodic grids with arbitrary shear and actual-stage CFL.",
+      "source": "specifications/CONTRACTS-BLK-results.json BLK-EXT"
     }
   ]
 }

@@ -12,6 +12,7 @@
 | BLK-PATH | `firstOrderRun_mem` composes the spatial and temporal results. Each executed Forward Euler instruction supplies its own timestep, selected coordinate round trip and occurrence-based CFL. Convexity of the model domain gives preservation under the kernel blend. |
 | BLK-INST | [Fluxes](../CFDLean/Exec/FV/Contracts/Blocks/Instances/Fluxes.lean) binds generic bar-state Rusanov, signed upwind, advection and Burgers. [Euler2D](../CFDLean/Exec/FV/Contracts/Blocks/Instances/Euler2D.lean) proves convex strict admissibility and the split witnesses for the actual indexed Rusanov speed. [Geometry](../CFDLean/Exec/FV/Contracts/Blocks/Instances/Geometry.lean) binds the three mesh families and both exterior rules. |
 | BLK-RECOVER | [PeriodicLine](../CFDLean/Exec/FV/Contracts/Blocks/Instances/PeriodicLine.lean) reduces the two periodic contributions to opposite unit-area terms, which cancel for any physical flux. The original periodic [Rusanov](../CFDLean/Exec/FV/Contracts/InvariantDomain.lean) and [Euler](../CFDLean/Exec/FV/Contracts/Euler.lean) statements use this reduction. The Euler proof uses split witnesses with half the speed in each weight. The original [periodic SSP statements](../CFDLean/Exec/FV/Contracts/SSP.lean) now apply the generic tableau theorem with their original stage premises. |
+| BLK-EXT | [HLL](../CFDLean/Exec/FV/Contracts/Blocks/Extension/HLL.lean) proves the two flux identities for Burgers with an additive projection of the area. The Davis speeds bound the whole interval between the traces, the intermediate state is a convex combination of those traces, and coincident zero speeds give zero transfer. [Paths](../CFDLean/Exec/FV/Contracts/Blocks/Extension/Paths.lean) obtains interval preservation from BLK-PATH on periodic lines, generated periodic grids and fixed indexed meshes, with FE, SSPRK2 and SSPRK3 among the supported tableaus. |
 
 [PeriodicLine](../CFDLean/Exec/FV/Contracts/Blocks/Instances/PeriodicLine.lean) and
 [IndexedScatter](../CFDLean/Exec/FV/Contracts/Blocks/Instances/IndexedScatter.lean) relate the existing
@@ -44,3 +45,9 @@ to `(17/8, 23/8)` while both pressures stay positive.
 The [independent rational oracle](../benchmarks/ReviewCases/blk_invariant_oracle.py) computes all seven
 controls. Integration CI runs it and evaluates the HLL extension diff using the
 [scope check](../.github/scripts/check_blk_extension.py) from the PR's `develop` base.
+
+The HLL control (d) runs the existing periodic Forward Euler kernel on `(2, 2, 1)` with unit width
+and `dt = 1/8`. Forcing signal speeds `(1, 2)` gives `33/16` in the second cell, outside `[1, 2]`.
+Control (g) compares the actual real transfers on traces `(1, 2)` at unit area. HLL gives `1/2`
+and Rusanov gives `1/4`. Run `lake build +CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths`
+to check the extension proofs and these two controls.

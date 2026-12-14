@@ -132,7 +132,16 @@
         16,
         17
       ],
-      "declarations": []
+      "declarations": [
+        "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_waveBounds",
+        "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_fluxContract",
+        "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_asymmetric",
+        "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_run_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_standardTableau_contract",
+        "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicLine_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_indexed_mem",
+        "CFDLean.Exec.FV.Contracts.Blocks.burgersHLL_periodicGrid_mem"
+      ]
     }
   ],
   "reviewed_proposal_revision": "7d9303357eeae491c2782d10a8aa26b3b3910322",

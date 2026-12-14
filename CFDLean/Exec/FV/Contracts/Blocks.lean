@@ -3,3 +3,4 @@ import CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedScatter
 import CFDLean.Exec.FV.Contracts.Blocks.Instances.PeriodicLine
 import CFDLean.Exec.FV.Contracts.Blocks.Tableau
 import CFDLean.Exec.FV.Contracts.Blocks.Instances.IndexedEuler
+import CFDLean.Exec.FV.Contracts.Blocks.Extension.Paths
