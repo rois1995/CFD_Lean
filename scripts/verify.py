@@ -91,7 +91,7 @@ CATALOG_STATUS = {"M1": "accepted", "M2": "accepted", "M3": "accepted", "M4": "a
                   "U3-E1P": "accepted", "U3-E1S": "accepted", "U3-E1M": "accepted", "U3-E1I-B": "accepted", "U3-E1I-M": "accepted", "U3-E1E": "accepted", "U3-E1W-B": "accepted",
                   "U5-E1I-B": "accepted", "U5-E1I-M": "accepted", "U5-E1W-B": "accepted", "U5-shadow": "accepted",
                   "U5-generic-interval": "accepted", "E1E-shared": "accepted", "C1": "accepted", "C1b": "accepted", "C1g": "accepted", "C2m": "accepted", "C3": "candidate",
-                  "BLK": "accepted", "BLK-HLLX": "pending", "BLK-HO": "pending"}
+                  "BLK": "accepted", "BLK-HLLX": "pending", "BLK-HO": "accepted"}
 FV_CONTRACTS = [
     ("FV1D", "specifications/FV1D", "e0dcc57abe9c253a3f0b34ce9400b888a0f9a16b"),
     ("FVP", "specifications/FV1D-positivity", "bb7fcc79eb4ccea8f321090a01fa30f3999b0f01"),
@@ -1752,13 +1752,21 @@ def blk_followup_catalog_index(milestone):
     freeze = f"reviews/CONTRACTS/{milestone}-Contract-Freeze.md"
     record = json.loads(read_source(path))
     frozen = json.loads(git_blob(revision, path))
+    status = "accepted" if milestone == "BLK-HO" else "scope frozen pending implementation"
     if (record.get("reviewed_proposal_revision") != revision or record.get("freeze_record") != freeze
             or revision not in read_source(freeze).decode()
-            or record.get("status") != "scope frozen pending implementation"
+            or record.get("status") != status
             or record["baseline"] != frozen["baseline"] or record["scope"] != frozen["scope"]
             or read_source(record["scope"]) != git_blob(revision, frozen["scope"])
             or [dict(claim, declarations=[]) for claim in record["results"]] != frozen["results"]):
         raise ValueError(f"{milestone} claims differ from the independently frozen proposal")
+    if milestone == "BLK-HO":
+        accepted = "4d9c8e472cfaaa26fa49686ea567de78ae7e786f"
+        acceptance = "reviews/CONTRACTS/BLK-HO-Acceptance.md"
+        if (record.get("accepted_revision") != accepted or record.get("acceptance_record") != acceptance
+                or accepted not in read_source(acceptance).decode()
+                or record["results"] != json.loads(git_blob(accepted, path))["results"]):
+            raise ValueError("BLK-HO bindings differ from the owner's accepted implementation")
     return catalog_index(milestone, record)
 
 
@@ -6148,6 +6156,7 @@ open CFDLean.Exec.FV.Contracts.Certification
     files.extend(ROOT / path for path in (
         "reviews/CONTRACTS/BLK-Contract-Freeze.md", "reviews/CONTRACTS/BLK-Acceptance.md",
         "reviews/CONTRACTS/BLK-HLLX-Contract-Freeze.md", "reviews/CONTRACTS/BLK-HO-Contract-Freeze.md",
+        "reviews/CONTRACTS/BLK-HO-Acceptance.md",
         ".github/workflows/blk-hllx-replay.yml", "scripts/replay_blk_hllx.py",
         ".github/workflows/blk-ho-replay.yml", "scripts/replay_blk_ho.py", "scripts/replay_blk_ho_controls.py",
         "benchmarks/ReviewCases/BlockHLLXDriver.lean", "cases/hll-burgers-line.json",
